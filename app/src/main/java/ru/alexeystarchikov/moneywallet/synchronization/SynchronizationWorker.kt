@@ -95,7 +95,7 @@ class SynchronizationWorker(
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setProgress(0, 0, true)
@@ -138,7 +138,7 @@ class SynchronizationWorker(
                 if (exception !is CancellationException)
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
-                builder = createNotificationBuilder(CHANNEL_ID)
+                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_failed))
                     .setStyle(
@@ -179,7 +179,7 @@ class SynchronizationWorker(
             if (exception is SocketTimeoutException) {
                 networkErrorNotification(exception)
             } else {
-                builder = createNotificationBuilder(CHANNEL_ID)
+                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_failed))
                     .setStyle(
@@ -229,7 +229,7 @@ class SynchronizationWorker(
             log(exception.message ?: "")
             log(exception.cause?.message ?: "")
 
-            builder = createNotificationBuilder(CHANNEL_ID)
+            builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_failed))
                 .setStyle(
@@ -331,7 +331,7 @@ class SynchronizationWorker(
                     }
                 }
             } catch (exception: Throwable) {
-                builder = createNotificationBuilder(CHANNEL_ID)
+                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_title))
                     .setSubText(getString(R.string.notifications_sync_failed))
@@ -400,7 +400,7 @@ class SynchronizationWorker(
                 processIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
-            builder = createNotificationBuilder(CHANNEL_ID)
+            builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setContentText(getString(R.string.notifications_sync_data))
@@ -564,7 +564,7 @@ class SynchronizationWorker(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_sync_channel_name)
             val descriptionText = getString(R.string.notifications_sync_channel_description)
-            val importance = NotificationManager.IMPORTANCE_LOW
+            val importance = NotificationManager.IMPORTANCE_NONE
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 setShowBadge(false)
                 description = descriptionText
@@ -572,6 +572,7 @@ class SynchronizationWorker(
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+//            notificationManager.deleteNotificationChannel(CHANNEL_ID)
             notificationManager.createNotificationChannel(channel)
         }
     }
@@ -617,7 +618,7 @@ class SynchronizationWorker(
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
         } else {
-            builder = createNotificationBuilder(CHANNEL_ID)
+            builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setStyle(
@@ -693,7 +694,7 @@ class SynchronizationWorker(
                 resultIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(getString(R.string.notifications_sync_failed_license_check))
@@ -737,7 +738,7 @@ class SynchronizationWorker(
         val purchasePendingIntent =
             purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(
@@ -772,7 +773,7 @@ class SynchronizationWorker(
     }
 
     private fun networkErrorNotification(exception: Throwable) {
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setStyle(
@@ -803,6 +804,7 @@ class SynchronizationWorker(
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
         private const val CHANNEL_ID = "database_full_sync_channel"
+        private const val GROUP_ID = "Sync"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"
         const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"

@@ -70,11 +70,17 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     protected fun getString(stringId: Int, vararg formatArgs: Any): String =
         applicationContext.getString(stringId, *formatArgs)
 
-    protected fun createNotificationBuilder(channelId: String): Notification.Builder =
-        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+    protected fun createNotificationBuilder(channelId: String, groupId: String = ""): Notification.Builder {
+        val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(applicationContext, channelId)
         else Notification.Builder(applicationContext))
             .setSmallIcon(R.drawable.ic_stat_tile)
+        if (groupId.isNotBlank())
+            builder.setGroup(groupId)
+
+        return builder
+    }
+
 
     protected fun createNotificationAction(
         iconId: Int,
