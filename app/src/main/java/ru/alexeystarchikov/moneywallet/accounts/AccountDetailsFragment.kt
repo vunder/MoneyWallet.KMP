@@ -90,7 +90,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             mViewModel = ViewModelProvider(
                 requireActivity(),
                 mViewModelFactory
-            ).get(AccountDetailsViewModel::class.java)
+            )[AccountDetailsViewModel::class.java]
             if (arguments != null) {
                 val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
                 mViewModel.setAccountId(accountId)
@@ -433,7 +433,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         }
         mViewModel.filter().removeObservers(this)
-        mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum? ->
+        mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)

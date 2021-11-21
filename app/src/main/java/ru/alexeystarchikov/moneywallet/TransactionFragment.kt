@@ -517,7 +517,7 @@ ${item.name}"""
             isScheduled: Boolean,
             duplicate: Boolean,
             scheduleTransaction: Boolean,
-            accountId: Int?,
+            accountId: UUID,
             execute: Boolean,
             date: Date?
         ): TransactionFragment {
@@ -527,8 +527,8 @@ ${item.name}"""
             args.putBoolean(ARG_SCHEDULE_FLAG, isScheduled)
             args.putBoolean(ARG_DUPLICATE, duplicate)
             args.putBoolean(ARG_SCHEDULE, scheduleTransaction)
-            if (accountId != null) {
-                args.putInt(ARG_ACCOUNT_ID, accountId)
+            if (accountId.isNotEmpty()) {
+                args.putUUID(ARG_ACCOUNT_ID, accountId)
             }
             args.putBoolean(ARG_EDIT_AND_EXECUTE, execute)
             if (date != null)

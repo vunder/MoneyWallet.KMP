@@ -30,7 +30,7 @@ class TransactionActivity : SingleFragmentActivity() {
         var isSchedule = false
         var scheduleTransaction = false
         var isDuplicate = false
-        var accountId: Int? = null
+        var accountId: UUID = emptyGuid()
         var isExecute = false
         var date: Date? = null
         if (intent != null && intent.extras != null) {
@@ -49,7 +49,7 @@ class TransactionActivity : SingleFragmentActivity() {
                 isDuplicate = extras.getBoolean(EXTRA_DUPLICATE, false)
                 scheduleTransaction = extras.getBoolean(EXTRA_SCHEDULE, false)
                 if (extras.containsKey(EXTRA_ACCOUNT_ID)) {
-                    accountId = extras.getInt(EXTRA_ACCOUNT_ID)
+                    accountId = extras.getUUID(EXTRA_ACCOUNT_ID)
                 }
                 isExecute = extras.getBoolean(EXTRA_EDIT_AND_EXECUTE, false)
                 if (extras.containsKey(EXTRA_DATE)) date =
