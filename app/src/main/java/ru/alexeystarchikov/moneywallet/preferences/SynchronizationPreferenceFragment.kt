@@ -74,6 +74,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
         (activity?.application as App).appComponent.inject(this)
 
+        setInitialState()
+
         if (activity?.intent?.extras?.getString("action") == "ResetLicense")
             runBlocking {
                 licenseService.resetSavedLicense(requireContext())
@@ -164,7 +166,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 licenseService.refreshLicenceStatus(requireContext())
             }
         }
-        setInitialState()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -346,6 +347,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync")?.isEnabled = true
         val syncEnabled = PreferencesHelper.getSyncEnabled(context)
         findPreference<Preference>("auto_sync_section")?.isVisible = syncEnabled
+        findPreference<Preference>("auto_sync_period")?.isEnabled = true
+        findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
         findPreference<Preference>("sync_button")?.isVisible = syncEnabled
         findPreference<Preference>("sync_status")?.isVisible = syncEnabled
     }
