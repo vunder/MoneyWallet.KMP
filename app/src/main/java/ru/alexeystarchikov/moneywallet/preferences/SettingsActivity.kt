@@ -191,7 +191,7 @@ class SettingsActivity : SingleFragmentActivity(),
                 ?.toIntOrNull() ?: 0
             SynchronizationWorker.launchPeriodically(
                 this,
-                2.0.pow(period).toInt(),
+                2.0.pow(period),
                 sharedPreferences.getBoolean(
                     PreferencesHelper.AUTO_SYNC_WIFI_ONLY,
                     false

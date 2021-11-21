@@ -866,7 +866,7 @@ class SynchronizationWorker(
 
         fun launchPeriodically(
             context: Context,
-            hoursPeriod: Int,
+            hoursPeriod: Double,
             wifiOnly: Boolean
         ) {
             val constraints = Constraints.Builder()
@@ -874,8 +874,8 @@ class SynchronizationWorker(
                 .build()
             val syncRequest = PeriodicWorkRequest.Builder(
                 SynchronizationWorker::class.java,
-                hoursPeriod.toLong(),
-                TimeUnit.HOURS
+                (hoursPeriod * 60).toLong(),
+                TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
                 .addTag(PERIODIC_JOB_UNIQUE_NAME)
