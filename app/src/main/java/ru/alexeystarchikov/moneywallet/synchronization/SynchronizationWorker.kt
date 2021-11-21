@@ -589,8 +589,6 @@ class SynchronizationWorker(
             } catch (exception: Exception) {
                 hasError = false
                 CrashesHelper.logError(exception, "SynchronizationWorker.catch")
-                helper.writableDatabase.rawQuery("ROLLBACK TRANSACTION", null)
-                    .use { it.moveToNext() }
                 notifyStatus(storage, progress = false, success = false)
                 notificationManager.cancel(notificationId)
 
