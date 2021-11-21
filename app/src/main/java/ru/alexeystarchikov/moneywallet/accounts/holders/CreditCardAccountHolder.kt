@@ -14,8 +14,9 @@ import java.math.MathContext
 
 internal class CreditCardAccountHolder(
     view: View,
+    clickHandler: (AccountWithCurrency) -> Unit,
     contextMenuHandler: ((AccountWithCurrency) -> Unit)?
-) : AccountHolder(view, contextMenuHandler) {
+) : AccountHolder(view, clickHandler, contextMenuHandler) {
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
     private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
     private val spendingProgressBar = itemView.findViewById<ProgressBar>(R.id.progress)

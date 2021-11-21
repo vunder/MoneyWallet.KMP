@@ -4,10 +4,8 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -18,6 +16,7 @@ import kotlin.math.max
 
 internal open class AccountHolder(
     view: View,
+    private val clickHandler: (AccountWithCurrency) -> Unit,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)?
 ) : RecyclerView.ViewHolder(view) {
     private val mImageView = itemView.findViewById<ImageView>(R.id.account_image)
@@ -79,14 +78,13 @@ internal open class AccountHolder(
     }
 
     init {
-        itemView.setOnClickListener {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(itemView.context)
-            preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account?.account?.id ?: emptyGuid())
-                .apply()
-            //launching account details
-            val intent = AccountDetailsActivity.newIntent(itemView.context, account?.account?.id ?: emptyGuid())
-            it.context.startActivity(intent)
+        itemView.setOnClickListener { account?.let { clickHandler.invoke(it) } }
+        itemView.setOnCreateContextMenuListener { _, _, _ ->
+            account?.let {
+                contextMenuHandler?.invoke(
+                    it
+                )
+            }
         }
-        itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler?.invoke(account!!) }
     }
 }

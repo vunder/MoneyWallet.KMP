@@ -61,11 +61,11 @@ class AccountsSelectionDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         (activity?.application as App?)?.appComponent?.inject(this)
         val reportsViewModel: ReportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel =
-                ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
+                ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
             viewModel!!.setPresenter(presenter, requireActivity())
         }
     }
@@ -223,9 +223,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
             this.tracker = tracker
         }
 
-        override fun getItemCount(): Int {
-            return accounts.size
-        }
+        override fun getItemCount(): Int = accounts.size
 
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = accounts[position]
@@ -245,15 +243,12 @@ class AccountsSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-//        override fun getItemId(position: Int): Long {
-//            if (position < 0 || position >= this.itemCount) return -1
-//            val account = accounts[position]
-//            return account.id.toLong()
-//        }
+        override fun getItemId(position: Int): Long =
+            accounts[position].run { id.mostSignificantBits xor id.leastSignificantBits }
 
-        init {
-            setHasStableIds(true)
-        }
+//        init {
+//            setHasStableIds(true)
+//        }
     }
 
     private class AccountDiffCallback(

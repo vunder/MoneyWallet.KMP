@@ -21,16 +21,15 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 
 internal class AccountAdapter(
     private val database: MoneyWalletDatabase,
-    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
+    private val clickHandler: (AccountWithCurrency) -> Unit,
+    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
     var mAccounts = mutableListOf<AccountWithCurrency>()
     var position = 0
     private var reorder = false
     var touchHelper: ItemTouchHelper? = null
 
-    override fun getItemCount(): Int {
-        return mAccounts.size
-    }
+    override fun getItemCount(): Int = mAccounts.size
 
     override fun onBindViewHolder(holder: AccountHolder, position: Int) {
         val account = mAccounts[position]
@@ -59,6 +58,7 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
+                clickHandler,
                 contextMenuHandler
             )
             AccountType.DebitCard -> DebitCardAccountHolder(
@@ -67,6 +67,7 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
+                clickHandler,
                 contextMenuHandler
             )
             AccountType.CreditCard -> CreditCardAccountHolder(
@@ -75,10 +76,12 @@ internal class AccountAdapter(
                     parent,
                     false
                 ),
+                clickHandler,
                 contextMenuHandler
             )
             else -> AccountHolder(
                 layoutInflater.inflate(R.layout.list_item_account, parent, false),
+                clickHandler,
                 contextMenuHandler
             )
         }
@@ -89,12 +92,12 @@ internal class AccountAdapter(
         return viewHolder
     }
 
-    override fun getItemViewType(position: Int): Int {
-        return mAccounts[position].account.type.int
-    }
+    override fun getItemViewType(position: Int): Int =
+        mAccounts[position].account.type.int
 
     fun setItems(accounts: List<AccountWithCurrency>) {
-        val diffResult = DiffUtil.calculateDiff(AccountWithCurrencyDiffCallback(mAccounts, accounts))
+        val diffResult =
+            DiffUtil.calculateDiff(AccountWithCurrencyDiffCallback(mAccounts, accounts))
         mAccounts = accounts.toMutableList()
         diffResult.dispatchUpdatesTo(this)
     }
@@ -107,6 +110,12 @@ internal class AccountAdapter(
     }
 
     override fun onViewSwiped(position: Int) {}
+
+    override fun getItemId(position: Int): Long =
+        mAccounts[position].account.id.mostSignificantBits xor
+                mAccounts[position].account.id.leastSignificantBits xor
+                mAccounts[position].currency.id.leastSignificantBits xor
+                mAccounts[position].currency.id.leastSignificantBits
 
     var reorderMode
         get() = reorder
@@ -136,7 +145,9 @@ internal class AccountAdapter(
                     && oldItem.balance == newItem.balance
                     && oldItem.isOpen == newItem.isOpen
                     && oldItem.additionalInfo == newItem.additionalInfo
-                    && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(newItem.image))
+                    && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(
+                newItem.image
+            ))
         }
     }
 }

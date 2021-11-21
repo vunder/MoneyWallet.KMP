@@ -31,13 +31,10 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
 import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
-import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
@@ -84,7 +81,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
-        mAdapter = AccountAdapter(mDatabase, ::callAccountMenu).apply {
+        mAdapter = AccountAdapter(mDatabase, ::accountClick, ::callAccountMenu).apply {
             val helper = TouchHelper(this)
             this.touchHelper = ItemTouchHelper(helper).apply {
                 attachToRecyclerView(binding.accountRecyclerView)
@@ -370,6 +367,15 @@ class AccountListFragment : Fragment(), OnBackPressed {
             return false
         }
         return true
+    }
+
+    private fun accountClick(account: AccountWithCurrency) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
+            .apply()
+        //launching account details
+        val intent = AccountDetailsActivity.newIntent(requireContext(), account.account.id)
+        requireContext().startActivity(intent)
     }
 
     private fun callAccountMenu(account: AccountWithCurrency) {
