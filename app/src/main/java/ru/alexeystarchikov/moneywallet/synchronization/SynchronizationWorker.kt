@@ -204,381 +204,404 @@ class SynchronizationWorker(
             null,
             DB_VERSION
         ).use { helper ->
-//            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
+            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null)
+                .use { it.moveToNext() }
 
-            val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
-
-            updateNotification(R.string.notifications_sync_getting_user_data)
-            var scopeId: UUID? = null
-            var deleteMetaData = false
+            var hasError = false
+            helper.writableDatabase.rawQuery("BEGIN TRANSACTION", null).use { it.moveToNext() }
             try {
-                val hasScopeTable =
-                    helper.readableDatabase.rawQuery(
-                        "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
-                        null
-                    )
-                        .use { cursor ->
-                            cursor.moveToNext()
-                        }
-                if (hasScopeTable) {
-                    scopeId =
+                val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
+
+                updateNotification(R.string.notifications_sync_getting_user_data)
+                var scopeId: UUID? = null
+                var deleteMetaData = false
+                try {
+                    val hasScopeTable =
                         helper.readableDatabase.rawQuery(
-                            "SELECT sync_scope_id FROM scope_info",
+                            "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
                             null
                         )
                             .use { cursor ->
-                                if (cursor.moveToNext())
-                                    UUID.fromString(cursor.getString(0))
-                                else
-                                    null
+                                cursor.moveToNext()
                             }
-                }
-            } catch (exception: Exception) {
-                CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
-                log(exception.message ?: "")
-                log(exception.cause?.message ?: "")
-
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
-//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
-                notificationManager.notify(notificationId, builder.build())
-
-                notifyStatus(storage, progress = false, success = false)
-                return Result.failure(resultData)
-            }
-            val userData = try {
-                syncService.getUserData(authHeader, scopeId)
-            } catch (exception: Throwable) {
-                when (exception) {
-                    is SocketTimeoutException -> networkErrorNotification(exception)
-                    is CancellationException -> notificationManager.cancel(notificationId)
-                    else -> {
-                        CrashesHelper.logError(
-                            exception,
-                            "SynchronizationWorker.SyncService.getUserData"
-                        )
-                        builder
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                    if (hasScopeTable) {
+                        scopeId =
+                            helper.readableDatabase.rawQuery(
+                                "SELECT sync_scope_id FROM scope_info",
+                                null
                             )
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
-                        notificationManager.notify(notificationId, builder.build())
+                                .use { cursor ->
+                                    if (cursor.moveToNext())
+                                        UUID.fromString(cursor.getString(0))
+                                    else
+                                        null
+                                }
                     }
+                } catch (exception: Exception) {
+                    hasError = true
+                    CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
+                    log(exception.message ?: "")
+                    log(exception.cause?.message ?: "")
+
+                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_failed))
+                        .setStyle(
+                            Notification.BigTextStyle()
+//                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
+                    notificationManager.notify(notificationId, builder.build())
+
+                    notifyStatus(storage, progress = false, success = false)
+                    return Result.failure(resultData)
+                }
+                val userData = try {
+                    syncService.getUserData(authHeader, scopeId)
+                } catch (exception: Throwable) {
+                    hasError = true
+                    when (exception) {
+                        is SocketTimeoutException -> networkErrorNotification(exception)
+                        is CancellationException -> notificationManager.cancel(notificationId)
+                        else -> {
+                            CrashesHelper.logError(
+                                exception,
+                                "SynchronizationWorker.SyncService.getUserData"
+                            )
+                            builder
+                                .setStyle(
+                                    Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                                )
+                                .setProgress(0, 0, false)
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(false)
+                            notificationManager.notify(notificationId, builder.build())
+                        }
+                    }
+
+                    notifyStatus(storage, progress = false, success = false)
+                    return Result.failure(resultData)
                 }
 
-                notifyStatus(storage, progress = false, success = false)
-                return Result.failure(resultData)
-            }
-
-            val hasServerData = userData.data.hasAnyData()
-            var clearCurrentData =
-                inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-            //No sync on client -> checking for unique primary keys
-            if (scopeId == null && !clearCurrentData)// && !hasServerData)
-                try {
-                    var updated = 0
-                    for (table in syncSetup.tables) {
-                        // Executing query to update all duplicated primary key values
-                        // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
-                        val column = helper.writableDatabase.tableColumns(table.tableName)
-                            .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
-                        helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
-                        updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
-                            .use { cursor ->
+                val hasServerData = userData.data.hasAnyData()
+                var clearCurrentData =
+                    inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                //No sync on client -> checking for unique primary keys
+                if (scopeId == null && !clearCurrentData)// && !hasServerData)
+                    try {
+                        var updated = 0
+                        for (table in syncSetup.tables) {
+                            // Executing query to update all duplicated primary key values
+                            // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
+                            val column = helper.writableDatabase.tableColumns(table.tableName)
+                                .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
+                            helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
+                            updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
+                                .use { cursor ->
+                                    if (cursor.moveToNext())
+                                        cursor.getInt(0)
+                                    else
+                                        0
+                                }
+                        }
+                        if (updated == 0 && hasServerData) {
+                            val transactionsCount =
+                                helper.writableDatabase.rawQuery(
+                                    "SELECT COUNT(*) FROM `Transaction`",
+                                    null
+                                )
+                                    .use { cursor ->
+                                        if (cursor.moveToNext())
+                                            cursor.getInt(0)
+                                        else
+                                            0
+                                    }
+                            val budgetsCount =
+                                helper.writableDatabase.rawQuery(
+                                    "SELECT COUNT(*) FROM `Budget`",
+                                    null
+                                )
+                                    .use { cursor ->
+                                        if (cursor.moveToNext())
+                                            cursor.getInt(0)
+                                        else
+                                            0
+                                    }
+                            val scheduledTransactionsCount = helper.writableDatabase.rawQuery(
+                                "SELECT COUNT(*) FROM `ScheduledTransaction`",
+                                null
+                            ).use { cursor ->
                                 if (cursor.moveToNext())
                                     cursor.getInt(0)
                                 else
                                     0
                             }
-                    }
-                    if (updated == 0 && hasServerData) {
-                        val transactionsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Transaction`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
-                        val budgetsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Budget`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
-                        val scheduledTransactionsCount = helper.writableDatabase.rawQuery(
-                            "SELECT COUNT(*) FROM `ScheduledTransaction`",
-                            null
-                        ).use { cursor ->
-                            if (cursor.moveToNext())
-                                cursor.getInt(0)
-                            else
-                                0
+                            val projectsCount =
+                                helper.writableDatabase.rawQuery(
+                                    "SELECT COUNT(*) FROM `Project`",
+                                    null
+                                )
+                                    .use { cursor ->
+                                        if (cursor.moveToNext())
+                                            cursor.getInt(0)
+                                        else
+                                            0
+                                    }
+                            if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
+                                //"Empty" database. Clearing all tables and processing sync
+                                clearCurrentData = true
+                            }
                         }
-                        val projectsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Project`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
-                        if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
-                            //"Empty" database. Clearing all tables and processing sync
-                            clearCurrentData = true
-                        }
-                    }
-                } catch (exception: Throwable) {
-                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_title))
-                        .setSubText(getString(R.string.notifications_sync_failed))
-                        .setContentText("${exception.cause?.message ?: exception.message}")
-                        .setProgress(0, 0, false)
-                        .setOngoing(false)
-                        .setOnlyAlertOnce(false)
-                        .setAutoCancel(false)
-                    notificationManager.notify(notificationId, builder.build())
-                    notifyStatus(storage, progress = false, success = false)
-                    return Result.failure(resultData)
-                }
-            if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
-                    SyncHandlerActivity.SCHEDULE_SYNC
-                ) == null
-            ) {
-                //Takes a lot of time
-                //Options:
-                // -get server changes
-                // -replace server with local data
-                // -process sync (may take several minutes)
-
-                val replaceIntent =
-                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
-                val replaceDataFromServerIntent = PendingIntent.getActivity(
-                    applicationContext,
-                    1,
-                    replaceIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-                )
-
-                val processIntent =
-                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_NORMAL
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
-                val processSyncPendingIntent = PendingIntent.getActivity(
-                    applicationContext,
-                    2,
-                    processIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-                )
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_title))
-                    .setContentText(getString(R.string.notifications_sync_data))
-                    .setSubText(getString(R.string.notifications_sync_data_conflict))
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_replace_data_from_server,
-                            replaceDataFromServerIntent
-                        )
-                    )
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_normal_sync,
-                            processSyncPendingIntent
-                        )
-                    )
-                    .setAutoCancel(false)
-                notificationManager.notify(notificationId, builder.build())
-                notifyStatus(storage, progress = false, success = false)
-                helper.close()
-                return Result.success()
-            } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
-                //No data on server!!!
-                //Forcing sync to server
-                //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
-                deleteMetaData = true
-            }
-
-            updateNotification(
-                R.string.notifications_sync_progress,
-                R.string.notifications_sync_progress_preparing_changes
-            )
-
-            if (clearCurrentData) {
-                for (table in syncSetup.tables) {
-                    helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
-                }
-                // Forcing to delete metadata to get all data from the server
-                deleteMetaData = true
-            }
-            var currencyUpdated = false
-
-            val serverOrchestrator = WebClientOrchestrator(
-                authHeader,
-                object : Converter {
-                    override val key: String
-                        get() = "UserId"
-
-                    override fun beforeSerialize(row: SyncRow) {
-                        row["UserId"] = userId
-                    }
-
-                    override fun afterDeserialized(row: SyncRow) {
-                        row["UserId"] = null
-                    }
-                }
-            )
-            val clientProvider = SqliteSyncProvider(applicationContext, helper)
-            val syncOptions = SyncOptions(useVerboseErrors = true)
-            val agent =
-                SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
-                    localOrchestrator.onTableChangesApplied { args ->
-                        if (args.tableChangesApplied.tableName == "CurrencyRate"
-                            || args.tableChangesApplied.tableName == "Currency"
-                        )
-                            currencyUpdated = true
-                    }
-                }
-
-            val notificationsScope = CoroutineScope(Dispatchers.Default)
-            var hasError = false
-            val progress = object : Progress<ProgressArgs> {
-                override fun report(value: ProgressArgs) {
-                    Log.d(
-                        "sync-progress",
-                        "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
-                            String.format(
-                                "%.2f",
-                                value.progressPercentage * 100
-                            )
-                        }% (${value.hint})(${value.context.sessionId})"
-                    )
-
-                    if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
-                        return
-
-                    progressNotification(
-                        notificationsScope,
-                        (value.progressPercentage * 100).toInt(),
-                        value.context.syncStage.toMessage()
-                    )
-                }
-            }
-
-            if (deleteMetaData) {
-                agent.localOrchestrator.deleteMetadatas(progress = progress)
-                agent.localOrchestrator.deprovision(
-                    EnumSet.of(
-                        SyncProvision.TrackingTable,
-                        SyncProvision.StoredProcedures,
-                        SyncProvision.Triggers,
-                        SyncProvision.ClientScope
-                    )
-                )
-            }
-
-            var s1: SyncResult
-            try {
-                val scope = agent.localOrchestrator.getClientScope(progress = progress)
-                s1 = agent.synchronize(progress = progress)
-                if (scope.isNewScope && !clearCurrentData) {
-                    saveData(INITIAL_SYNC_RESULT, s1)
-                    // Get local schema
-                    val schema = agent.localOrchestrator.getSchema(progress = progress)
-                    // Update all rows on the client side that does not have any tracking rows
-                    agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
-                    s1 = agent.synchronize(progress = progress)
-                }
-                saveData(SYNC_RESULT, s1)
-            } catch (exception: Throwable) {
-                hasError = true
-
-                when (exception) {
-                    is SocketTimeoutException -> networkErrorNotification(exception)
-                    is CancellationException -> notificationManager.cancel(notificationId)
-                    else -> {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.sync")
-                        builder
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
-                            )
+                    } catch (exception: Throwable) {
+                        hasError = true
+                        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_title))
+                            .setSubText(getString(R.string.notifications_sync_failed))
+                            .setContentText("${exception.cause?.message ?: exception.message}")
                             .setProgress(0, 0, false)
                             .setOngoing(false)
                             .setOnlyAlertOnce(false)
                             .setAutoCancel(false)
                         notificationManager.notify(notificationId, builder.build())
+                        notifyStatus(storage, progress = false, success = false)
+                        return Result.failure(resultData)
+                    }
+                if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
+                        SyncHandlerActivity.SCHEDULE_SYNC
+                    ) == null
+                ) {
+                    //Takes a lot of time
+                    //Options:
+                    // -get server changes
+                    // -replace server with local data
+                    // -process sync (may take several minutes)
+
+                    val replaceIntent =
+                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                SyncHandlerActivity.SCHEDULE_SYNC,
+                                SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                            )
+                            putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                HIDE_EMPTY_NOTIFICATION,
+                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                FORCE_HIDE_NOTIFICATION,
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
+                    val replaceDataFromServerIntent = PendingIntent.getActivity(
+                        applicationContext,
+                        1,
+                        replaceIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    )
+
+                    val processIntent =
+                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                SyncHandlerActivity.SCHEDULE_SYNC,
+                                SyncHandlerActivity.SYNC_NORMAL
+                            )
+                            putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                HIDE_EMPTY_NOTIFICATION,
+                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                FORCE_HIDE_NOTIFICATION,
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
+                    val processSyncPendingIntent = PendingIntent.getActivity(
+                        applicationContext,
+                        2,
+                        processIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    )
+                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_title))
+                        .setContentText(getString(R.string.notifications_sync_data))
+                        .setSubText(getString(R.string.notifications_sync_data_conflict))
+                        .addAction(
+                            createNotificationAction(
+                                0,
+                                R.string.notifications_sync_data_replace_data_from_server,
+                                replaceDataFromServerIntent
+                            )
+                        )
+                        .addAction(
+                            createNotificationAction(
+                                0,
+                                R.string.notifications_sync_data_normal_sync,
+                                processSyncPendingIntent
+                            )
+                        )
+                        .setAutoCancel(false)
+                    notificationManager.notify(notificationId, builder.build())
+                    notifyStatus(storage, progress = false, success = false)
+                    helper.close()
+                    return Result.success()
+                } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
+                    //No data on server!!!
+                    //Forcing sync to server
+                    //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
+                    deleteMetaData = true
+                }
+
+                updateNotification(
+                    R.string.notifications_sync_progress,
+                    R.string.notifications_sync_progress_preparing_changes
+                )
+
+                if (clearCurrentData) {
+                    for (table in syncSetup.tables) {
+                        helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
+                    }
+                    // Forcing to delete metadata to get all data from the server
+                    deleteMetaData = true
+                }
+                var currencyUpdated = false
+
+                val serverOrchestrator = WebClientOrchestrator(
+                    authHeader,
+                    object : Converter {
+                        override val key: String
+                            get() = "UserId"
+
+                        override fun beforeSerialize(row: SyncRow) {
+                            row["UserId"] = userId
+                        }
+
+                        override fun afterDeserialized(row: SyncRow) {
+                            row["UserId"] = null
+                        }
+                    }
+                )
+                val clientProvider = SqliteSyncProvider(applicationContext, helper)
+                val syncOptions = SyncOptions(useVerboseErrors = true)
+                val agent =
+                    SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
+                        localOrchestrator.onTableChangesApplied { args ->
+                            if (args.tableChangesApplied.tableName == "CurrencyRate"
+                                || args.tableChangesApplied.tableName == "Currency"
+                            )
+                                currencyUpdated = true
+                        }
+                    }
+
+                val notificationsScope = CoroutineScope(Dispatchers.Default)
+                val progress = object : Progress<ProgressArgs> {
+                    override fun report(value: ProgressArgs) {
+                        Log.d(
+                            "sync-progress",
+                            "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
+                                String.format(
+                                    "%.2f",
+                                    value.progressPercentage * 100
+                                )
+                            }% (${value.hint})(${value.context.sessionId})"
+                        )
+
+                        if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
+                            return
+
+                        progressNotification(
+                            notificationsScope,
+                            (value.progressPercentage * 100).toInt(),
+                            value.context.syncStage.toMessage()
+                        )
                     }
                 }
 
+                if (deleteMetaData) {
+                    agent.localOrchestrator.deleteMetadatas(progress = progress)
+                    agent.localOrchestrator.deprovision(
+                        EnumSet.of(
+                            SyncProvision.TrackingTable,
+                            SyncProvision.StoredProcedures,
+                            SyncProvision.Triggers,
+                            SyncProvision.ClientScope
+                        )
+                    )
+                }
+
+                var s1: SyncResult
+                try {
+                    val scope = agent.localOrchestrator.getClientScope(progress = progress)
+                    s1 = agent.synchronize(progress = progress)
+                    if (scope.isNewScope && !clearCurrentData) {
+                        saveData(INITIAL_SYNC_RESULT, s1)
+                        // Get local schema
+                        val schema = agent.localOrchestrator.getSchema(progress = progress)
+                        // Update all rows on the client side that does not have any tracking rows
+                        agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
+                        s1 = agent.synchronize(progress = progress)
+                    }
+                    saveData(SYNC_RESULT, s1)
+                } catch (exception: Throwable) {
+                    hasError = true
+
+                    when (exception) {
+                        is SocketTimeoutException -> networkErrorNotification(exception)
+                        is CancellationException -> notificationManager.cancel(notificationId)
+                        else -> {
+                            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+                            builder
+                                .setStyle(
+                                    Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
+                                )
+                                .setProgress(0, 0, false)
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(false)
+                            notificationManager.notify(notificationId, builder.build())
+                        }
+                    }
+
+                    notifyStatus(storage, progress = false, success = false)
+                    return Result.failure(resultData)
+                } finally {
+                    clientProvider.close()
+                }
+
+                finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
+                notifyStatus(storage, progress = false, success = true)
+
+                // Resetting dashboard data
+                if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
+                    PreferencesHelper.resetDashboard(applicationContext)
+                    WidgetHelper.updateAllWidgets(applicationContext)
+                }
+            } catch (exception: Exception) {
+                hasError = false
+                CrashesHelper.logError(exception, "SynchronizationWorker.catch")
+                helper.writableDatabase.rawQuery("ROLLBACK TRANSACTION", null)
+                    .use { it.moveToNext() }
                 notifyStatus(storage, progress = false, success = false)
+                notificationManager.cancel(notificationId)
+
                 return Result.failure(resultData)
             } finally {
-                clientProvider.close()
-            }
-
-            finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
-            notifyStatus(storage, progress = false, success = true)
-
-            // Resetting dashboard data
-            if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
-                PreferencesHelper.resetDashboard(applicationContext)
-                WidgetHelper.updateAllWidgets(applicationContext)
+                if (!hasError)
+                    helper.writableDatabase.rawQuery("COMMIT TRANSACTION", null)
+                        .use { it.moveToNext() }
+                else
+                    helper.writableDatabase.rawQuery("ROLLBACK TRANSACTION", null)
+                        .use { it.moveToNext() }
             }
         }
 
