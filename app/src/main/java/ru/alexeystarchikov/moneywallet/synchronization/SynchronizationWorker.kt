@@ -100,6 +100,7 @@ class SynchronizationWorker(
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
+        notificationManager.notify(notificationId, builder.build())
 
         var userId = this.inputData.getString(USER_ID)
         var authHeader = this.inputData.getString(AUTH_HEADER)
@@ -605,13 +606,13 @@ class SynchronizationWorker(
     private suspend fun updateNotification(messageId: Int, subId: Int = 0) {
         val message = getString(messageId)
         setProgress(resultDataBuilder.putString(PROGRESS_MESSAGE, message).build())
-        builder
-            .setContentText(message)
-//            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-        if (subId != 0)
-            builder.setSubText(getString(subId))
-        notificationManager.notify(notificationId, builder.build())
+//        builder
+//            .setContentText(message)
+////            .setOngoing(true)
+//            .setOnlyAlertOnce(true)
+//        if (subId != 0)
+//            builder.setSubText(getString(subId))
+//        notificationManager.notify(notificationId, builder.build())
     }
 
     private fun progressNotification(
@@ -627,13 +628,13 @@ class SynchronizationWorker(
                     .build()
             )
         }
-        builder
-            .setProgress(100, progress, false)
-//            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-        if (subMessage.isNotBlank())
-            builder.setContentText(subMessage)
-        notificationManager.notify(notificationId, builder.build())
+//        builder
+//            .setProgress(100, progress, false)
+////            .setOngoing(true)
+//            .setOnlyAlertOnce(true)
+//        if (subMessage.isNotBlank())
+//            builder.setContentText(subMessage)
+//        notificationManager.notify(notificationId, builder.build())
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
