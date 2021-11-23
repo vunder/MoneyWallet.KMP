@@ -51,7 +51,6 @@ import kotlin.random.Random
 class SynchronizationWorker(
     context: Context, workerParams: WorkerParameters
 ) : BasicCoroutineWorker(context, workerParams) {
-    private lateinit var builder: Notification.Builder
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
 
@@ -93,14 +92,16 @@ class SynchronizationWorker(
 
         notifyStatus(storage, progress = true, success = true)
         setProgress(resultData)
+        notificationManager = NotificationManagerCompat.from(applicationContext)
         //Creating notification
         createNotificationChannel()
-        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+
+        createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setProgress(0, 0, true)
-        notificationManager = NotificationManagerCompat.from(applicationContext)
-        notificationManager.notify(notificationId, builder.build())
+            .build()
+            .let { notificationManager.notify(notificationId, it) }
 
         var userId = this.inputData.getString(USER_ID)
         var authHeader = this.inputData.getString(AUTH_HEADER)
@@ -141,7 +142,7 @@ class SynchronizationWorker(
                 } else {
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
-                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                         .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_failed))
                         .setStyle(
@@ -184,7 +185,7 @@ class SynchronizationWorker(
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
                     CrashesHelper.logError(exception, "SynchronizationWorker.license")
-                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                         .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_failed))
                         .setStyle(
@@ -239,7 +240,7 @@ class SynchronizationWorker(
                 log(exception.message ?: "")
                 log(exception.cause?.message ?: "")
 
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_failed))
                     .setStyle(
@@ -263,16 +264,14 @@ class SynchronizationWorker(
                             exception,
                             "SynchronizationWorker.SyncService.getUserData"
                         )
-                        builder
+                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_title))
                             .setStyle(
                                 Notification.BigTextStyle()
                                     .setBigContentTitle(getString(R.string.notifications_sync_failed))
                                     .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
                             )
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
                         notificationManager.notify(notificationId, builder.build())
                     }
                 }
@@ -351,15 +350,11 @@ class SynchronizationWorker(
                         }
                     }
                 } catch (exception: Throwable) {
-                    builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                         .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_title))
                         .setSubText(getString(R.string.notifications_sync_failed))
                         .setContentText("${exception.cause?.message ?: exception.message}")
-                        .setProgress(0, 0, false)
-                        .setOngoing(false)
-                        .setOnlyAlertOnce(false)
-                        .setAutoCancel(false)
                     notificationManager.notify(notificationId, builder.build())
                     notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
@@ -423,7 +418,7 @@ class SynchronizationWorker(
                     processIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
                 )
-                builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(getString(R.string.notifications_sync_title))
                     .setContentText(getString(R.string.notifications_sync_data))
@@ -553,16 +548,14 @@ class SynchronizationWorker(
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
                         CrashesHelper.logError(exception, "SynchronizationWorker.sync")
-                        builder
+                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_title))
                             .setStyle(
                                 Notification.BigTextStyle()
                                     .setBigContentTitle(getString(R.string.notifications_sync_failed))
                                     .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
                             )
-                            .setProgress(0, 0, false)
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(false)
                         notificationManager.notify(notificationId, builder.build())
                     }
                 }
@@ -598,21 +591,17 @@ class SynchronizationWorker(
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-//            notificationManager.deleteNotificationChannel(CHANNEL_ID)
             notificationManager.createNotificationChannel(channel)
         }
     }
 
     private suspend fun updateNotification(messageId: Int, subId: Int = 0) {
         val message = getString(messageId)
-        setProgress(resultDataBuilder.putString(PROGRESS_MESSAGE, message).build())
-//        builder
-//            .setContentText(message)
-////            .setOngoing(true)
-//            .setOnlyAlertOnce(true)
-//        if (subId != 0)
-//            builder.setSubText(getString(subId))
-//        notificationManager.notify(notificationId, builder.build())
+        setProgress(resultDataBuilder.apply {
+            putString(PROGRESS_MESSAGE, message)
+            if (subId > 0)
+                putString("$PROGRESS_MESSAGE.sub", getString(subId))
+        }.build())
     }
 
     private fun progressNotification(
@@ -628,13 +617,6 @@ class SynchronizationWorker(
                     .build()
             )
         }
-//        builder
-//            .setProgress(100, progress, false)
-////            .setOngoing(true)
-//            .setOnlyAlertOnce(true)
-//        if (subMessage.isNotBlank())
-//            builder.setContentText(subMessage)
-//        notificationManager.notify(notificationId, builder.build())
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
@@ -647,7 +629,7 @@ class SynchronizationWorker(
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
         } else {
-            builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setStyle(
@@ -669,9 +651,6 @@ class SynchronizationWorker(
                         duration
                     )
                 )
-                .setProgress(0, 0, false)
-                .setOngoing(false)
-                .setOnlyAlertOnce(false)
                 .setAutoCancel(true)
             notificationManager.notify(notificationId, builder.build())
         }
@@ -692,17 +671,15 @@ class SynchronizationWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
 
-        builder
+        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_sync_title))
             .setStyle(
                 Notification.BigTextStyle()
                     .setBigContentTitle(getString(R.string.notifications_sync_failed))
                     .bigText(getString(R.string.notifications_sync_failed_auth))
             )
             .setSubText(getString(R.string.notifications_sync_failed_auth_click))
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
             .setContentIntent(resultPendingIntent)
         notificationManager.notify(notificationId, builder.build())
     }
@@ -723,7 +700,7 @@ class SynchronizationWorker(
                 resultIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
-        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(getString(R.string.notifications_sync_failed_license_check))
@@ -767,7 +744,7 @@ class SynchronizationWorker(
         val purchasePendingIntent =
             purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
-        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(
@@ -802,7 +779,7 @@ class SynchronizationWorker(
     }
 
     private fun networkErrorNotification(exception: Throwable) {
-        builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setStyle(
