@@ -6,6 +6,9 @@
     <exclude domain="database" path="com.microsoft.appcenter.persistence-journal"/>
     <exclude domain="file" path="error" tools:ignore="FullBackupContent"/>
     <exclude domain="file" path="appcenter" tools:ignore="FullBackupContent"/>
+    <exclude
+        domain="root"
+        path="exports" />
     <!-- Exclude the shared preferences file that contains the GCM registrationId -->
 <!--    <exclude-->
 <!--        domain="sharedpref"-->
