@@ -65,7 +65,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 val receivers: MutableList<Receiver?> = ArrayList()
 
-                if (tracker != null && tracker!!.selection.size() != items!!.size || !includeEmptyReceiver) {
+                if (tracker != null && (tracker!!.selection.size() != items!!.size || !includeEmptyReceiver)) {
                     receivers.addAll(items!!.filter {
                         tracker!!.selection.contains(
                             UUIDTypeConverter.fromUUID(
