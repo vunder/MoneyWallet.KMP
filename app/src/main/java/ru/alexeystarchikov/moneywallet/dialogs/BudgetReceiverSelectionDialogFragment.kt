@@ -74,7 +74,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                         )
                     })
                 }
-                if (includeEmptyReceiver && tracker!!.selection.size() != items!!.size) {
+                if (includeEmptyReceiver && (tracker == null || tracker!!.selection.size() != items!!.size)) {
                     receivers.add(null)
                 }
 
