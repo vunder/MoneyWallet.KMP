@@ -891,9 +891,9 @@
     <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>
     <string name="notifications_sync_failed_scope_info">Ошибка при получении информации о синхронизации</string>
     <string name="notifications_sync_failed_get_user_data">Ошибка при получении данных пользователя</string>
-    <string name="notifications_sync_changes">Всего записей выгружено: %1$d\n
+    <string name="notifications_sync_changes">Всего изменений применено: %1$d\n
 Всего записей загружено: %2$d\n
-Всего изменений применено: %3$d\n
+Всего записей выгружено: %3$d\n
 Всего исправлено конфликтов: %4$d</string>
     <string name="notifications_sync_duration">Длительность: %s</string>
     <string name="notifications_sync_data">Есть данные на сервере и клиента\n

@@ -656,9 +656,9 @@ class SynchronizationWorker(
                         .bigText(
                             getString(
                                 R.string.notifications_sync_changes,
-                                syncResult.totalChangesUploaded,
-                                syncResult.totalChangesDownloaded,
                                 syncResult.totalChangesApplied,
+                                syncResult.totalChangesDownloaded,
+                                syncResult.totalChangesUploaded,
                                 syncResult.totalResolvedConflicts
                             )
                         )

@@ -891,9 +891,9 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>
     <string name="notifications_sync_failed_scope_info">Error while getting local sync status</string>
     <string name="notifications_sync_failed_get_user_data">Error while getting user data</string>
-    <string name="notifications_sync_changes">Total changes uploaded: %1$d\n
+    <string name="notifications_sync_changes">Total changes applied: %1$d\n
 Total changes downloaded: %2$d\n
-Total changes applied: %3$d\n
+Total changes uploaded: %3$d\n
 Total resolved conflicts: %4$d</string>
     <string name="notifications_sync_duration">Duration: %s</string>
     <string name="notifications_sync_data">There are data on server and client\n
