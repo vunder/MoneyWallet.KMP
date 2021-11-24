@@ -22,12 +22,6 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import androidx.work.WorkManager
-import com.mimetis.dotmim.sync.SyncAgent
-import com.mimetis.dotmim.sync.SyncOptions
-import com.mimetis.dotmim.sync.enumerations.SyncProvision
-import com.mimetis.dotmim.sync.setup.SyncSetup
-import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
-import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -242,23 +236,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
         try {
             DatabaseHelper.DbHelper(requireContext(), outfile.path, null, DB_VERSION)
-                .use { helper ->
-                    val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
-                    val serverOrchestrator = WebClientOrchestrator("")
-                    SqliteSyncProvider(requireContext(), helper).use { clientProvider ->
-                        val syncOptions = SyncOptions(useVerboseErrors = true)
-                        val agent =
-                            SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
-                        agent.localOrchestrator.deprovision(
-                            EnumSet.of(
-                                SyncProvision.TrackingTable,
-                                SyncProvision.StoredProcedures,
-                                SyncProvision.Triggers,
-                                SyncProvision.ClientScope
-                            )
-                        )
-                    }
-                }
+                .use { it.disableSync() }
         } catch (e: Exception) {
             CrashesHelper.logError(
                 e,
@@ -493,13 +471,13 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 .cancelUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME).result
         } catch (ignored: Exception) {
         }
+        PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
+        PreferencesHelper.setSyncEnabled(requireContext(), false)
         mDatabase.close()
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("moneywallet.sqlite"))
         requireActivity().getDatabasePath("temp.sqlite")
             .renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
         PreferencesHelper.readyToRestore(activity)
-        PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
-        PreferencesHelper.setSyncEnabled(requireContext(), false)
         Toast.makeText(
             activity,
             R.string.prefs_restore_restore_success,

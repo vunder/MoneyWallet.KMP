@@ -11,9 +11,13 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefClearDatabaseBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import java.util.*
 import javax.inject.Inject
 
@@ -71,12 +75,22 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             return
 
         binding.progressBar.visibility = View.VISIBLE
+
+        PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
+        PreferencesHelper.setSyncEnabled(requireContext(), false)
         if (binding.allData.isChecked) {
             mDatabase.close()
             if (context != null) {
                 SQLiteDatabase.deleteDatabase(requireContext().getDatabasePath("moneywallet.sqlite"))
             }
         } else {
+            try {
+                DatabaseHelper.DbHelper(requireContext(), requireContext().getDatabasePath("moneywallet.sqlite").path, null, DB_VERSION)
+                    .use { it.disableSync() }
+            } catch (e: Exception) {
+                CrashesHelper.logError(e, "DatabaseResetPreferenceDialogFragmentCompat.deprovision")
+            }
+
             val db = mDatabase.openHelper.writableDatabase
             db.beginTransaction()
             if (binding.budgets.isChecked) {

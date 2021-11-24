@@ -217,7 +217,7 @@ class SynchronizationWorker(
         ).use { helper ->
 //            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
-            val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
+            val syncSetup = helper.fillSyncSetup(SyncSetup())
 
             updateNotification(R.string.notifications_sync_getting_user_data)
             var scopeId: UUID? = null
@@ -487,7 +487,7 @@ class SynchronizationWorker(
                     }
                 }
             )
-            val clientProvider = SqliteSyncProvider(applicationContext, helper)
+            val clientProvider = SqliteSyncProvider(helper)
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
@@ -571,8 +571,6 @@ class SynchronizationWorker(
 
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
-            } finally {
-                clientProvider.close()
             }
 
             finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
@@ -592,7 +590,7 @@ class SynchronizationWorker(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_sync_channel_name)
             val descriptionText = getString(R.string.notifications_sync_channel_description)
-            val importance = NotificationManager.IMPORTANCE_NONE
+            val importance = NotificationManager.IMPORTANCE_LOW
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 setShowBadge(false)
                 description = descriptionText
@@ -600,6 +598,8 @@ class SynchronizationWorker(
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.deleteNotificationChannel("database_full_sync_channel")
+            notificationManager.deleteNotificationChannel("database_full_sync_channel1")
             notificationManager.createNotificationChannel(channel)
         }
     }
@@ -818,7 +818,7 @@ class SynchronizationWorker(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
-        private const val CHANNEL_ID = "database_full_sync_channel"
+        private const val CHANNEL_ID = "database_sync_channel"
         private const val GROUP_ID = "Sync"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"

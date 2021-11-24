@@ -9,12 +9,6 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.*
-import com.mimetis.dotmim.sync.SyncAgent
-import com.mimetis.dotmim.sync.SyncOptions
-import com.mimetis.dotmim.sync.enumerations.SyncProvision
-import com.mimetis.dotmim.sync.setup.SyncSetup
-import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
-import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -28,10 +22,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.File
@@ -244,23 +235,7 @@ class BackupWorker(
 
         try {
             DatabaseHelper.DbHelper(applicationContext, outfile.path, null, DB_VERSION)
-                .use { helper ->
-                    val syncSetup = SyncSetup().apply { fillSyncSetup(helper) }
-                    val serverOrchestrator = WebClientOrchestrator("")
-                    SqliteSyncProvider(applicationContext, helper).use { clientProvider ->
-                        val syncOptions = SyncOptions(useVerboseErrors = true)
-                        val agent =
-                            SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup)
-                        agent.localOrchestrator.deprovision(
-                            EnumSet.of(
-                                SyncProvision.TrackingTable,
-                                SyncProvision.StoredProcedures,
-                                SyncProvision.Triggers,
-                                SyncProvision.ClientScope
-                            )
-                        )
-                    }
-                }
+                .use { it.disableSync() }
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
             outfile.delete()
