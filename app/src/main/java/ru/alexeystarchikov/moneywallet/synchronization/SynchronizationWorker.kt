@@ -71,7 +71,16 @@ class SynchronizationWorker(
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result =
+        try {
+            doSync()
+        } catch (e: CancellationException) {
+            CrashesHelper.logError(e, "SynchronizationWorker.doWork")
+            notificationManager.cancel(notificationId)
+            Result.failure(resultData)
+        }
+
+    private suspend fun doSync(): Result {
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
         // Do not process in case sync disabled
             return Result.success()
