@@ -498,6 +498,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         requireActivity().getDatabasePath("temp.sqlite")
             .renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
         PreferencesHelper.readyToRestore(activity)
+        PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
+        PreferencesHelper.setSyncEnabled(requireContext(), false)
         Toast.makeText(
             activity,
             R.string.prefs_restore_restore_success,
