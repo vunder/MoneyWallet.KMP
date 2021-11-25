@@ -182,39 +182,23 @@ class TransactionFragment : Fragment(), OnBackPressed {
         if (ActivityCompat.checkSelfPermission(
                 requireActivity(),
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_DENIED || ActivityCompat.checkSelfPermission(
-                requireActivity(),
-                Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_DENIED
         ) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.ACCESS_FINE_LOCATION
-                ) || ActivityCompat.shouldShowRequestPermissionRationale(
-                    requireActivity(),
-                    Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             ) {
                 AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.dialog_permissions_location_request_title)
                     .setMessage(R.string.dialog_permissions_location_request_message)
                     .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                        locationPermissionObserver.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
-                        )
+                        locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
                     }
                     .setNegativeButton(R.string.dialog_permissions_deny, null)
                     .show()
             } else {
-                locationPermissionObserver.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    )
-                )
+                locationPermissionObserver.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
             }
             return
         }
@@ -243,18 +227,12 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel?.canChangeLocation()?.observe(this, { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag
-                        && (context?.let {
+                        && context?.let {
                     ActivityCompat.checkSelfPermission(
                         it,
                         Manifest.permission.ACCESS_FINE_LOCATION
                     )
                 } == PackageManager.PERMISSION_GRANTED
-                        || context?.let {
-                    ActivityCompat.checkSelfPermission(
-                        it,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    )
-                } == PackageManager.PERMISSION_GRANTED)
         })
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)
@@ -262,19 +240,12 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel?.changeLocationExistingTransaction()?.removeObservers(this)
         viewModel?.changeLocationExistingTransaction()?.observe(this, { flag: Boolean? ->
             if (flag != null)
-                optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible = flag
-                        && (context?.let {
-                    ActivityCompat.checkSelfPermission(
-                        it,
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    )
-                } == PackageManager.PERMISSION_GRANTED
-                        || context?.let {
-                    ActivityCompat.checkSelfPermission(
-                        it,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    )
-                } == PackageManager.PERMISSION_GRANTED)
+                optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
+                    flag &&
+                            ActivityCompat.checkSelfPermission(
+                                requireContext(),
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED
         })
     }
 
