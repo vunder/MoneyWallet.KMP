@@ -235,7 +235,7 @@ class CurrencyListFragment : Fragment() {
     }
 
     private fun delete(currency: Currency) {
-        if (!currency.isMain) {
+        if (!currency.isMain || currency.id != mDatabase.currencyDao.mainCurrency?.id) {
             //Cannot delete currency in case it present in accounts
             val accounts = mDatabase.accountDao.getAccountsWithCurrency(currency.id)
 
