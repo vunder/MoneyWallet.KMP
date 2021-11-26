@@ -12,6 +12,20 @@ abstract class AppMigrationBase(
         doUpdateVersion(database)
     }
 
-    protected abstract fun doMigrate(database: SupportSQLiteDatabase)
     open fun doUpdateVersion(database: SupportSQLiteDatabase) {}
+
+    protected abstract fun doMigrate(database: SupportSQLiteDatabase)
+
+    private lateinit var masterInfo: List<SqlInfo>
+
+    protected fun removeTriggersAndIndices(database: SupportSQLiteDatabase) {
+        //Removing triggers and indexes
+        masterInfo = database.getSqlInfo()
+        masterInfo.forEach { info -> database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`") }
+    }
+
+    protected fun restoreTriggersAndIndices(database: SupportSQLiteDatabase) {
+        //Restoring indices and triggers
+        masterInfo.forEach { info -> database.execSQL(info.sql) }
+    }
 }

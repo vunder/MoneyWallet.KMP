@@ -92,6 +92,26 @@ fun SupportSQLiteDatabase.getSqlInfo(): List<SqlInfo> {
 /**
  * Get list of tables in database
  */
+fun SupportSQLiteDatabase.getTablesInfo(): List<SqlInfo> {
+    val result = ArrayList<SqlInfo>()
+    this.query("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
+        .use { cursor ->
+            while (cursor.moveToNext()) {
+                val s = SqlInfo(
+                    type = cursor.getString(0),
+                    name = cursor.getString(1),
+                    tableName = cursor.getString(2),
+                    sql = cursor.getString(3)
+                )
+                result.add(s)
+            }
+        }
+    return result
+}
+
+/**
+ * Get list of tables in database
+ */
 fun SQLiteDatabase.getTablesInfo(): List<SqlInfo> {
     val result = ArrayList<SqlInfo>()
     this.rawQuery(

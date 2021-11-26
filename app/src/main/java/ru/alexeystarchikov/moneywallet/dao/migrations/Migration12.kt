@@ -20,11 +20,7 @@ object Migration12 {
             database.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
             database.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
 
-            val masterInfo = database.getSqlInfo()
-            //Removing triggers and indexes
-            for (info in masterInfo) {
-                database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
-            }
+            removeTriggersAndIndices(database)
 
             //Step 1. Updating foreign keys
             updateForeignKeys(database)
@@ -35,10 +31,7 @@ object Migration12 {
             //Step 3. Update Options table
             updateOptions(database)
 
-            //Restoring indices and triggers
-            for (info in masterInfo) {
-                database.execSQL(info.sql)
-            }
+            restoreTriggersAndIndices(database)
             Indices.createIndices(database)
             Triggers.createTriggers(database)
         }
@@ -737,6 +730,7 @@ object Migration12 {
             .replace("PRIMARY KEY(\"SyncId\")", "PRIMARY KEY(`$idColumn`)")
             .replace("PRIMARY KEY(`SyncId`)", "PRIMARY KEY(`$idColumn`)")
             .replace(", `SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'", "")
+            .replace(",`SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'", "")
 
         val tableColumns =
             database.tableColumns(tableName).filter { it.name != idColumn }.map { it.name }
