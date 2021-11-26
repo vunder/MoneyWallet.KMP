@@ -141,7 +141,7 @@ object PreferenceMigration9 {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()
         else
-            preferences.edit().putString(option, uuid.asString()).apply()
+            preferences.edit().putUUID(option, uuid).apply()
     }
 
     private fun migrateAccountsBalanceWidgets(database: MoneyWalletDatabase, context: Context) {

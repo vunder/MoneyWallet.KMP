@@ -956,6 +956,33 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(AUTO_SYNC, value) }
 
+    private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
+        if (uuid == null || uuid.isEmpty())
+            preferences.edit().remove(option).apply()
+        else
+            preferences.edit().putUUID(option, uuid).apply()
+    }
+
+    fun check(context: Context, database: MoneyWalletDatabase) {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        if (preferences.contains(LAST_USED_ACCOUNT_ID) && preferences.all[LAST_USED_ACCOUNT_ID] !is String) {
+            val uuid = database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
+            setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
+        }
+        if (preferences.contains("last_used_category_id") && preferences.all["last_used_category_id"] !is String) {
+            val uuid = database.idReferenceDao.get("Category", preferences.getInt("last_used_category_id", -1))
+            setUUID(preferences, "last_used_category_id", uuid)
+        }
+        if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
+            val uuid = database.idReferenceDao.get("Account", preferences.getInt("last_used_transfer_account_id", -1))
+            setUUID(preferences, "last_used_transfer_account_id", uuid)
+        }
+        if (preferences.contains("last_used_project_id") && preferences.all["last_used_project_id"] !is String) {
+            val uuid = database.idReferenceDao.get("Project", preferences.getInt("last_used_project_id", -1))
+            setUUID(preferences, "last_used_project_id", uuid)
+        }
+    }
+
     fun backupValues(context: Context, dao: OptionDao) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
