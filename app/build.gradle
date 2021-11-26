@@ -271,8 +271,8 @@ dependencies {
     implementation 'ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0'
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:4.2.0'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:4.2.0'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:4.3.1'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:4.3.1'
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
