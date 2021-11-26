@@ -228,6 +228,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     private fun prepareDatabaseBackup(): ByteArray? {
+        PreferencesHelper.check(requireContext(), mDatabase)
         PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
         mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
 

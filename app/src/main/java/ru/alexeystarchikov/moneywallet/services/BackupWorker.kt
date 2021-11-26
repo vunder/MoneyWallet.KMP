@@ -226,6 +226,7 @@ class BackupWorker(
 
     private fun prepareDatabaseBackup(): ByteArray? {
         val database = MoneyWalletDatabase.createInstance(applicationContext)
+        PreferencesHelper.check(applicationContext, database)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
         database.openHelper.writableDatabase.execSQL("VACUUM;")
         database.close()
