@@ -78,7 +78,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(TransactionEditViewModel::class.java)
+        )[TransactionEditViewModel::class.java]
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
