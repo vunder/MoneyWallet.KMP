@@ -54,7 +54,7 @@ android {
     defaultConfig {
         applicationId 'ru.alexeystarchikov.moneywallet'
         minSdkVersion 21
-        targetSdkVersion 30
+        targetSdkVersion 31
         multiDexEnabled true
         versionCode getVersionCode()
         versionName getFullVersion()
