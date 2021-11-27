@@ -242,7 +242,12 @@ class MainActivity : AppCompatActivity() {
                 } catch (ignored: ExecutionException) {
                 }
 
-                SynchronizationWorker.launchOnce(this, msalWrapper.userId, msalWrapper.authHeader)
+                SynchronizationWorker.launchOnce(
+                    this,
+                    msalWrapper.userId,
+                    msalWrapper.authHeader,
+                    wifiOnly = false
+                )
 
                 true
             }

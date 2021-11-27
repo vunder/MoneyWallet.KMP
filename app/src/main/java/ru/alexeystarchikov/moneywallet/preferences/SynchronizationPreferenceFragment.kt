@@ -309,7 +309,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 SynchronizationWorker.launchOnce(
                     requireContext(),
                     msalWrapper.userId,
-                    msalWrapper.authHeader
+                    msalWrapper.authHeader,
+                    wifiOnly = false
                 )
             }
         }

@@ -956,6 +956,10 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(AUTO_SYNC, value) }
 
+    fun getAutoSyncWifiOnly(context: Context?): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
+
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()

@@ -64,7 +64,15 @@ class SyncHandlerActivity : AppCompatActivity() {
                         SynchronizationWorker.launchOnce(
                             this@SyncHandlerActivity,
                             msalWrapper.userId,
-                            msalWrapper.authHeader
+                            msalWrapper.authHeader,
+                            hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
+                                ?: false,
+                            forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
+                                ?: false,
+                            forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
+                                ?: "",
+                            wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
+                                    && PreferencesHelper.getAutoSyncWifiOnly(this)
                         )
                     }
                 BACKUP ->
@@ -137,6 +145,8 @@ class SyncHandlerActivity : AppCompatActivity() {
                 forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
                     ?: false,
                 forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
+                wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
+                        && PreferencesHelper.getAutoSyncWifiOnly(this)
             )
             intent?.removeExtra(SCHEDULE_SYNC)
             finish()

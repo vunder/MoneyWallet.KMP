@@ -328,7 +328,12 @@ class App : Application(), ActivityLifecycleCallbacks,
     private fun onTransactionNotification() {
         if (PreferencesHelper.getSyncEnabled(this) && PreferencesHelper.getAutoSyncEnabled(this)) {
             // Do not keep sync notification
-            SynchronizationWorker.launchOnce(this, forceHideNotification = true, autoLaunch = true)
+            SynchronizationWorker.launchOnce(
+                this,
+                forceHideNotification = true,
+                autoLaunch = true,
+                wifiOnly = PreferencesHelper.getAutoSyncWifiOnly(this)
+            )
         }
     }
 

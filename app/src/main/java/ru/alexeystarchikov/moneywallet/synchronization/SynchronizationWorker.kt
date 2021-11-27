@@ -672,6 +672,9 @@ class SynchronizationWorker(
             putExtra(SyncHandlerActivity.SIGN_IN_ID, true)
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
             putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.SYNC_NORMAL)
+            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+            putExtra(HIDE_EMPTY_NOTIFICATION, inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false))
+            putExtra(FORCE_HIDE_NOTIFICATION, inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false))
         }
         val resultPendingIntent = PendingIntent.getActivity(
             applicationContext,
@@ -836,10 +839,11 @@ class SynchronizationWorker(
             forceHideNotification: Boolean = false,
             scheduleSyncState: String = "",
             autoLaunch: Boolean = false,
-            forceJobType: String = ""
+            forceJobType: String = "",
+            wifiOnly: Boolean
         ) {
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
             val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
                 .setConstraints(constraints)
