@@ -70,6 +70,10 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                 requireActivity(),
                 Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
         ) {
             locateReceiver = arguments?.getBoolean(ARG_LOCATE_RECEIVER, false) ?: false
             latitude = arguments?.getDouble(ARG_LATITUDE)
@@ -315,7 +319,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         fun setItems(receivers: List<ReceiverWithLocation>) {
-            val diffResult = DiffUtil.calculateDiff(ReceiverWithLocationDiffCallback(this.receivers, receivers))
+            val diffResult =
+                DiffUtil.calculateDiff(ReceiverWithLocationDiffCallback(this.receivers, receivers))
             this.receivers = receivers.toList()
             diffResult.dispatchUpdatesTo(this)
         }
@@ -369,7 +374,10 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         ): ReceiverSelectionDialogFragment {
             val fragment = ReceiverSelectionDialogFragment()
             val args = Bundle()
-            if (receiverId != null && receiverId.isNotEmpty()) args.putUUID(ARG_RECEIVER_ID, receiverId)
+            if (receiverId != null && receiverId.isNotEmpty()) args.putUUID(
+                ARG_RECEIVER_ID,
+                receiverId
+            )
             args.putBoolean(ARG_LOCATE_RECEIVER, locateReceiver)
             if (latitude != null) args.putDouble(ARG_LATITUDE, latitude)
             if (longitude != null) args.putDouble(ARG_LONGITUDE, longitude)
