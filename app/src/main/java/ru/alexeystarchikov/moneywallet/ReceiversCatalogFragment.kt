@@ -45,7 +45,7 @@ class ReceiversCatalogFragment : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(ReceiversViewModel::class.java)
+        )[ReceiversViewModel::class.java]
     }
 
     override fun onCreateView(
