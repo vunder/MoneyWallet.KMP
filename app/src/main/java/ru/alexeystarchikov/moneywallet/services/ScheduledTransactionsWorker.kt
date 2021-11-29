@@ -24,7 +24,8 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.random.Random
 
-class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) : BasicCoroutineWorker(context, workerParams) {
+class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) :
+    BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
     @Inject
@@ -47,7 +48,10 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     private fun processAutoExecution(database: MoneyWalletDatabase) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
-        calendar.add(Calendar.DATE, 1) // Shifting to one day ahead to get rid of time o day comparison
+        calendar.add(
+            Calendar.DATE,
+            1
+        ) // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = calendar.time
         var executed = false
         val schedules = database.scheduledTransactionDao.schedule
@@ -56,7 +60,8 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             executed = true
             val id = scheduledTransaction.execute(applicationContext, database)
             if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
-                val newTransaction = toTransactionModel(toNotification(database, database.transactionDao[id])!!)
+                val newTransaction =
+                    toTransactionModel(toNotification(database, database.transactionDao[id])!!)
                 saveToCache(applicationContext, null, newTransaction)
             }
             notifyAutoExecutedTransaction(id, database)
@@ -73,14 +78,24 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-        val contentIntent = PendingIntent.getActivity(applicationContext, id.hashCode(), activityIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            id.hashCode(),
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_schedule_execution_title))
-                .setAutoCancel(true)
-                .setContentText(applicationContext.getString(R.string.notifications_schedule_execution_message, currency.amountToText(transaction.amount)))
-                .setContentIntent(contentIntent)
+            .setContentTitle(getString(R.string.notifications_schedule_execution_title))
+            .setAutoCancel(true)
+            .setContentText(
+                applicationContext.getString(
+                    R.string.notifications_schedule_execution_message,
+                    currency.amountToText(transaction.amount)
+                )
+            )
+            .setContentIntent(contentIntent)
         NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), builder.build())
     }
 
@@ -88,7 +103,10 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
         val today = calendar.time
-        calendar.add(Calendar.DATE, 1) // Shifting to one day ahead to get rid of time o day comparison
+        calendar.add(
+            Calendar.DATE,
+            1
+        ) // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = calendar.time
         calendar.add(Calendar.DATE, -2) // Shifting two days to get "yesterday"
         val yesterday = calendar.time
@@ -107,19 +125,33 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                 ++expiredCount
             }
             val currency = database.currencyDao.getForAccount(accountId)
-            messages.add(String.format(
+            messages.add(
+                String.format(
                     "%s %s",
-                    if (yesterday.before(nextPayDate) && today.after(nextPayDate)) getString(R.string.notifications_schedule_reminder_yesterday) else sdf.format(nextPayDate),
+                    if (yesterday.before(nextPayDate) && today.after(nextPayDate)) getString(R.string.notifications_schedule_reminder_yesterday) else sdf.format(
+                        nextPayDate
+                    ),
                     currency.amountToText(amount)
-            ))
+                )
+            )
         }
         if (messages.isNotEmpty()) {
             val info = ArrayList<String>()
             if (expiredCount > 0) {
-                info.add(applicationContext.getString(R.string.notifications_schedule_reminder_expired_count, expiredCount))
+                info.add(
+                    applicationContext.getString(
+                        R.string.notifications_schedule_reminder_expired_count,
+                        expiredCount
+                    )
+                )
             }
             if (executeCount > 0) {
-                info.add(applicationContext.getString(R.string.notifications_schedule_reminder_today_count, executeCount))
+                info.add(
+                    applicationContext.getString(
+                        R.string.notifications_schedule_reminder_today_count,
+                        executeCount
+                    )
+                )
             }
             // Create an Intent for the activity you want to start
             val resultIntent = MainActivity.scrollToScheduleIntent(applicationContext)
@@ -127,29 +159,33 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             val stackBuilder = TaskStackBuilder.create(applicationContext)
             stackBuilder.addNextIntentWithParentStack(resultIntent)
             // Get the PendingIntent containing the entire back stack
-            val resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+            val resultPendingIntent =
+                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
             val builder = createNotificationBuilder(CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
-                    .setAutoCancel(true)
-                    .setContentText(messages.joinToString(", "))
-                    .setSubText(info.joinToString(", "))
-                    .setContentIntent(resultPendingIntent)
-            NotificationManagerCompat.from(applicationContext).notify(notificationId, builder.build())
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
+                .setAutoCancel(true)
+                .setContentText(messages.joinToString(", "))
+                .setSubText(info.joinToString(", "))
+                .setContentIntent(resultPendingIntent)
+            NotificationManagerCompat.from(applicationContext)
+                .notify(notificationId, builder.build())
         }
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_schedule_execution_channel_name)
-            val descriptionText = getString(R.string.notifications_schedule_execution_channel_description)
+            val descriptionText =
+                getString(R.string.notifications_schedule_execution_channel_description)
             val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(CHANNEL_ID, name, importance)
             channel.setShowBadge(false)
             channel.description = descriptionText
             // Register the channel with the system
-            val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }

@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
@@ -129,7 +130,12 @@ class AccountsWidgetServiceFactory internal constructor(
             }
             intent.putExtras(bundle)
             intent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
-            val pendingIntent = PendingIntent.getActivity(context, 0, intent, 0)
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                intent,
+                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            )
             // Get the layout for the App Widget and attach an on-click listener to the button
             remoteViews.setOnClickPendingIntent(R.id.widget_item_layout, pendingIntent)
         }

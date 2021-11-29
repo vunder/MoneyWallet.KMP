@@ -400,7 +400,7 @@ class SynchronizationWorker(
                     applicationContext,
                     1,
                     replaceIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                 )
 
                 val processIntent =
@@ -425,7 +425,7 @@ class SynchronizationWorker(
                     applicationContext,
                     2,
                     processIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                 )
                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
@@ -680,7 +680,7 @@ class SynchronizationWorker(
             applicationContext,
             0,
             resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -710,7 +710,7 @@ class SynchronizationWorker(
                 applicationContext,
                 0,
                 resultIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
             )
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
@@ -741,7 +741,7 @@ class SynchronizationWorker(
             applicationContext,
             1,
             resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {

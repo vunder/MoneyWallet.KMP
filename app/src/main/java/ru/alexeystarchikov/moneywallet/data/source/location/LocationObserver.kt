@@ -8,8 +8,8 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LiveData
 
 abstract class LocationObserver(
-        protected val context: Context,
-        var checkLastKnowLocation: Boolean
+    protected val context: Context,
+    var checkLastKnowLocation: Boolean
 ) : LiveData<Location>() {
     private var location: Location? = null
     private var temporaryValue = false
@@ -21,6 +21,10 @@ abstract class LocationObserver(
         if (ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+            && ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             // TODO: Consider calling
@@ -61,7 +65,11 @@ abstract class LocationObserver(
      * @param location            The new Location that you want to evaluate
      * @param currentBestLocation The current Location fix, to which you want to compare the new one
      */
-    private fun isBetterLocation(location: Location?, isActual: Boolean, currentBestLocation: Location?): Boolean {
+    private fun isBetterLocation(
+        location: Location?,
+        isActual: Boolean,
+        currentBestLocation: Location?
+    ): Boolean {
         val temp: Boolean = temporaryValue
         temporaryValue = !isActual
         if (location == null) return false
@@ -97,8 +105,10 @@ abstract class LocationObserver(
         val isSignificantlyLessAccurate = accuracyDelta > 200
 
         // Check if the old and new location are from the same provider
-        val isFromSameProvider = isSameProvider(location.provider,
-                currentBestLocation.provider)
+        val isFromSameProvider = isSameProvider(
+            location.provider,
+            currentBestLocation.provider
+        )
 
         // Determine location quality using a combination of timeliness and accuracy
         return if (isMoreAccurate) {
@@ -114,5 +124,5 @@ abstract class LocationObserver(
      * Checks whether two providers are the same
      */
     private fun isSameProvider(provider1: String?, provider2: String?): Boolean =
-            provider1 == provider2
+        provider1 == provider2
 }

@@ -350,7 +350,12 @@ class ShortcutEditFragment : Fragment() {
             return
         val pinnedShortcutCallbackIntent = shortcutManager.createShortcutResultIntent(info)
         val successCallback =
-            PendingIntent.getBroadcast(context, 11111, pinnedShortcutCallbackIntent, /* flags */ 0)
+            PendingIntent.getBroadcast(
+                context,
+                11111,
+                pinnedShortcutCallbackIntent,
+                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            )
         shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }
 
