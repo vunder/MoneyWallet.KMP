@@ -14,17 +14,14 @@ import java.util.*
 fun DatabaseHelper.DbHelper.fillSyncSetup(setup: SyncSetup): SyncSetup =
     this.readableDatabase.use { db ->
         db.getTablesInfo()
-            .filter { tableInfo ->
-                val columns = db.tableColumns(tableInfo.tableName)
-                columns.any { it.isPk && it.type == "TEXT" }
-            }
-            .map { tableInfo -> tableInfo.tableName }
-            .forEach { tableName ->
+            .map { Pair(it.tableName, db.tableColumns(it.tableName)) }
+            .filter { pair -> pair.second.any { it.isPk && it.type == "TEXT" } && pair.second.any { it.name == "UserId" } }
+            .forEach { pair ->
                 setup.tables.add(SetupTable(
-                    tableName,
+                    pair.first,
                     "",
                     SetupColumns().apply {
-                        addAll(db.tableColumns(tableName).map { it.name })
+                        addAll(pair.second.map { it.name })
                     }
                 ))
             }
@@ -34,7 +31,8 @@ fun DatabaseHelper.DbHelper.fillSyncSetup(setup: SyncSetup): SyncSetup =
 fun DatabaseHelper.DbHelper.disableSync() {
     val clientProvider = SqliteSyncProvider(this)
     val syncSetup = this.fillSyncSetup(SyncSetup())
-    val orchestrator = LocalOrchestrator(clientProvider, SyncOptions(useVerboseErrors = true), syncSetup)
+    val orchestrator =
+        LocalOrchestrator(clientProvider, SyncOptions(useVerboseErrors = true), syncSetup)
     orchestrator.deleteMetadatas()
     orchestrator.deprovision(
         EnumSet.of(
