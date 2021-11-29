@@ -126,7 +126,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         applicationContext,
                         id.hashCode(),
                         activityIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                     )
 
                     val builder = createNotificationBuilder(CHANNEL_ID)
@@ -242,7 +242,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             applicationContext,
             transaction.id.hashCode(),
             activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
@@ -277,7 +277,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             applicationContext,
             transaction.id.hashCode(),
             activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)

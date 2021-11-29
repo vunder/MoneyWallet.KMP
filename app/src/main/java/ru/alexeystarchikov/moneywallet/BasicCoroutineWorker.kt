@@ -81,7 +81,6 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         return builder
     }
 
-
     protected fun createNotificationAction(
         iconId: Int,
         buttonText: Int,

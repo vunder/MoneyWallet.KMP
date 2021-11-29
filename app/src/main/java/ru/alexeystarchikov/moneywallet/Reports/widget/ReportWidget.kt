@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -69,14 +70,14 @@ class ReportWidget : AppWidgetProvider() {
         // Configure button click
         val configureIntent = Intent(context, ReportWidgetConfigureActivity::class.java)
         configureIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        val pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, 0)
+        val pendingIntent = PendingIntent.getActivity(context, appWidgetId, configureIntent, if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         remoteViews.setViewVisibility(R.id.report_widget_configure, View.VISIBLE)
         remoteViews.setOnClickPendingIntent(R.id.report_widget_configure, pendingIntent)
 
         //Widget click
         val intent = Intent(context, ReportsActivity::class.java)
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        val openReportIntent = PendingIntent.getActivity(context, appWidgetId, intent, 0)
+        val openReportIntent = PendingIntent.getActivity(context, appWidgetId, intent, if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         remoteViews.setOnClickPendingIntent(R.id.layout, openReportIntent)
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews)
     }
