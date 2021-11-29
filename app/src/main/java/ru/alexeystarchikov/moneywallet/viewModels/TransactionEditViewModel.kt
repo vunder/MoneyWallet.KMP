@@ -1161,13 +1161,13 @@ class TransactionEditViewModel @Inject constructor(
         val dao = mDatabase.scheduledTransactionDao
         //adding splits
         for (i in mSplitsToAdd.indices) {
-            val scheduledSplit = ScheduledSplit()
-            val (_, amount1, projectId, categoryId, memo) = mSplitsToAdd[i]
-            scheduledSplit.amount = amount1
-            scheduledSplit.categoryId = categoryId
-            scheduledSplit.projectId = projectId
-            scheduledSplit.memo = memo
-            scheduledSplit.transactionId = transactionId
+            val scheduledSplit = ScheduledSplit().apply {
+                amount = mSplitsToAdd[i].amount
+                categoryId = mSplitsToAdd[i].categoryId
+                projectId = mSplitsToAdd[i].projectId
+                memo = mSplitsToAdd[i].memo
+                this.transactionId = transactionId
+            }
             dao.add(scheduledSplit)
             eventBus.publish(
                 EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,

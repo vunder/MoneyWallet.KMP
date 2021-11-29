@@ -3,11 +3,8 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
-import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
@@ -19,22 +16,43 @@ fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase
     return this.execute(context, database, false, null)
 }
 
-fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase, sync: Boolean = false, eventBus: EventBus? = null): UUID {
-    val scheduledSplits: List<ScheduledSplit?> = database.scheduledTransactionDao.getSplits(this.id)
-    val otherTransaction = if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
-    val id = doExecuteScheduledTransaction(context, database, this, otherTransaction, sync, eventBus)
+fun ScheduledTransaction.execute(
+    context: Context,
+    database: MoneyWalletDatabase,
+    sync: Boolean = false,
+    eventBus: EventBus? = null
+): UUID {
+    val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
+    val otherTransaction =
+        if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
+    val id = doExecuteScheduledTransaction(
+        context,
+        database,
+        this,
+        scheduledSplits,
+        otherTransaction,
+        sync,
+        eventBus
+    )
     //Updating history
     this.updateHistory(database, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute)
     if (this.isNothingToExecute()) {
-        this.updateHistory(database, otherTransaction, scheduledSplits, ScheduleEditHistory.NothingToExecute)
+        this.updateHistory(
+            database,
+            otherTransaction,
+            scheduledSplits,
+            ScheduleEditHistory.NothingToExecute
+        )
     }
     return id
 }
 
-fun ScheduledTransaction.updateHistory(database: MoneyWalletDatabase,
-                                       otherModel: ScheduledTransaction?,
-                                       scheduledSplits: List<ScheduledSplit?>,
-                                       editMode: ScheduleEditHistory?) {
+fun ScheduledTransaction.updateHistory(
+    database: MoneyWalletDatabase,
+    otherModel: ScheduledTransaction?,
+    scheduledSplits: List<ScheduledSplit?>,
+    editMode: ScheduleEditHistory?
+) {
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction = fromScheduledTransaction(this, editMode)
     if (historyScheduledTransaction != null) {
@@ -69,7 +87,7 @@ fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: Schedul
     } else {
         //Setting new execution date
         val historyItem = database.historyScheduledTransactionDao
-                .getLastHistory(this.id)
+            .getLastHistory(this.id)
         this.nextPayDate = if (historyItem != null) {
             this.getNextPayDate(historyItem.nextPayDate)
         } else {
@@ -92,11 +110,15 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
     dao.remove(this)
 }
 
-private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalletDatabase,
-                                          model: ScheduledTransaction,
-                                          otherModel: ScheduledTransaction?,
-                                          sync: Boolean,
-                                          eventBus: EventBus?): UUID {
+private fun doExecuteScheduledTransaction(
+    context: Context,
+    database: MoneyWalletDatabase,
+    model: ScheduledTransaction,
+    scheduledSplits: List<ScheduledSplit>,
+    otherModel: ScheduledTransaction?,
+    sync: Boolean,
+    eventBus: EventBus?
+): UUID {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
     if (account!!.balance == null) {
@@ -122,10 +144,24 @@ private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalle
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
+    } else {
+        scheduledSplits.forEach {
+            val split = Split().apply {
+                categoryId = it.categoryId
+                projectId = it.projectId
+                amount = it.amount
+                memo = MemoTemplatesHelper.processTemplates(context, it.memo, transaction.date)
+                transactionId = transaction.id
+            }
+            database.transactionDao.add(split)
+        }
     }
     if (sync) {
         val transactionNotification = toNotification(database, transaction)
-        eventBus!!.publish(TRANSACTION_NOTIFICATION_EVENT, TransactionNotificationPair(null, transactionNotification))
+        eventBus!!.publish(
+            TRANSACTION_NOTIFICATION_EVENT,
+            TransactionNotificationPair(null, transactionNotification)
+        )
     }
 
     //Skipping schedule
@@ -136,12 +172,12 @@ private fun doExecuteScheduledTransaction(context: Context, database: MoneyWalle
 
 fun ScheduledTransaction.getNextPayDate(locale: Locale): Date {
     return this.type.getNextPayDate(
-            this.date,
-            this.nextPayDate,
-            this.payedCount,
-            this.repeatPeriod,
-            this.isBusinessDaysOnly,
-            locale
+        this.date,
+        this.nextPayDate,
+        this.payedCount,
+        this.repeatPeriod,
+        this.isBusinessDaysOnly,
+        locale
     )
 }
 
@@ -151,12 +187,12 @@ fun ScheduledTransaction.getNextPayDate(): Date {
 
 fun ScheduledTransaction.getNextPayDate(lastPayedDate: Date, locale: Locale): Date {
     return this.type.getNextPayDate(
-            this.date,
-            lastPayedDate,
-            this.payedCount,
-            this.repeatPeriod,
-            this.isBusinessDaysOnly,
-            locale
+        this.date,
+        lastPayedDate,
+        this.payedCount,
+        this.repeatPeriod,
+        this.isBusinessDaysOnly,
+        locale
     )
 }
 
