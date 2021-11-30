@@ -112,7 +112,7 @@ object DatabaseHelper {
     }
 
     class DbHelper(context: Context?, name: String?, factory: CursorFactory?, version: Int) :
-        SQLiteOpenHelper(context, name, factory, version) {
+        SQLiteOpenHelper(context, name, factory, version), AutoCloseable {
         override fun onCreate(db: SQLiteDatabase) {}
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
     }
