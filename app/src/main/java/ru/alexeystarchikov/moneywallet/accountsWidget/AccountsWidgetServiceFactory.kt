@@ -134,7 +134,7 @@ class AccountsWidgetServiceFactory internal constructor(
                 context,
                 0,
                 intent,
-                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
             )
             // Get the layout for the App Widget and attach an on-click listener to the button
             remoteViews.setOnClickPendingIntent(R.id.widget_item_layout, pendingIntent)

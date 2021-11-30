@@ -92,7 +92,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 mViewModelFactory
             )[AccountDetailsViewModel::class.java]
             if (arguments != null) {
-                val accountId = requireArguments().getInt(ARG_ACCOUNT_ID)
+                val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
                 mViewModel.setAccountId(accountId)
             } else {
                 activity?.onBackPressed()
