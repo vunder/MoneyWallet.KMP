@@ -60,13 +60,13 @@ object ShortcutsHelper {
             .putExtra(HAS_INFO, true)
             .putExtra(USE_UUID, true)
             .putExtra(CONFIRM, transaction.isConfirmed)
-        if (transaction.categoryId != null) intent.putExtra(CATEGORY, transaction.categoryId)
-        if (transaction.receiverId != null) intent.putExtra(RECEIVER, transaction.receiverId)
-        if (transaction.projectId != null) intent.putExtra(PROJECT, transaction.projectId)
+        if (transaction.categoryId != null) intent.putUUID(CATEGORY, transaction.categoryId!!)
+        if (transaction.receiverId != null) intent.putUUID(RECEIVER, transaction.receiverId!!)
+        if (transaction.projectId != null) intent.putUUID(PROJECT, transaction.projectId!!)
         intent
             .putExtra(MEMO, transaction.memo)
             .putExtra(AMOUNT, transaction.amount.toDouble())
-            .putExtra(ACCOUNT, transaction.accountId)
+            .putUUID(ACCOUNT, transaction.accountId)
             .putExtra(TAGS, tags?.toTypedArray())
     }
 
