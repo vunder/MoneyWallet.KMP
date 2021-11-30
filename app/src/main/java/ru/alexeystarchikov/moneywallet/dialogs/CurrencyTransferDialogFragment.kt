@@ -57,7 +57,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
         (activity?.application as App).appComponent.inject(this)
         mViewModel =
-            ViewModelProvider(this, viewModelFactory).get(CurrencyConvertViewModel::class.java)
+            ViewModelProvider(this, viewModelFactory)[CurrencyConvertViewModel::class.java]
         if (savedInstanceState == null && arguments != null) {
             mViewModel!!.init(
                 requireArguments().getSerializable(ARG_AMOUNT) as BigDecimal?,

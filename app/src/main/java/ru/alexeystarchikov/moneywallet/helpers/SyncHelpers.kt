@@ -12,20 +12,21 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import java.util.*
 
 fun DatabaseHelper.DbHelper.fillSyncSetup(setup: SyncSetup): SyncSetup =
-    this.readableDatabase.use { db ->
+    this.readableDatabase.let { db ->
         db.getTablesInfo()
             .map { Pair(it.tableName, db.tableColumns(it.tableName)) }
             .filter { pair -> pair.second.any { it.isPk && it.type == "TEXT" } && pair.second.any { it.name == "UserId" } }
             .forEach { pair ->
-                setup.tables.add(SetupTable(
-                    pair.first,
-                    "",
-                    SetupColumns().apply {
-                        addAll(pair.second.map { it.name })
-                    }
+                setup.tables.add(
+                    SetupTable(
+                        pair.first,
+                        "",
+                        SetupColumns().apply {
+                            addAll(pair.second.map { it.name })
+                        }
                 ))
             }
-        return@use setup
+        return@let setup
     }
 
 fun DatabaseHelper.DbHelper.disableSync() {

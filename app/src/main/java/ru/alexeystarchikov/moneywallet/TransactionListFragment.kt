@@ -77,7 +77,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory
-        ).get(TransactionsListViewModel::class.java)
+        )[TransactionsListViewModel::class.java]
         mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
@@ -547,7 +547,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum? ->
+        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
