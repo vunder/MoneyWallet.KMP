@@ -5,14 +5,10 @@ import android.content.Intent
 import androidx.fragment.app.Fragment
 
 class CatalogsActivity : SingleFragmentActivity() {
-    override fun createFragment(): Fragment {
-//        int accountId = getIntent().getExtras().getInt(EXTRA_ACCOUNT_ID);
-        return CatalogsFragment.newInstance()
-    }
+    override fun createFragment(): Fragment = CatalogsFragment.newInstance()
 
     companion object {
-        fun newIntent(packageContext: Context?): Intent {
-            return Intent(packageContext, CatalogsActivity::class.java)
-        }
+        fun newIntent(packageContext: Context?): Intent =
+            Intent(packageContext, CatalogsActivity::class.java)
     }
 }
