@@ -156,7 +156,11 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
                                 override fun getPosition(key: String): Int {
                                     val viewHolder =
-                                        binding.recyclerView.findViewHolderForItemId(key.toLong())
+                                        binding.recyclerView.findViewHolderForItemId(
+                                            UUID.fromString(
+                                                key
+                                            )
+                                                .let { it.mostSignificantBits xor it.leastSignificantBits })
                                     return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
                                 }
                             },
@@ -273,10 +277,8 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return position.toLong()
-        }
+        override fun getItemId(position: Int): Long =
+            mReceivers[position].run { id.mostSignificantBits xor id.leastSignificantBits }
 
         init {
             setHasStableIds(true)

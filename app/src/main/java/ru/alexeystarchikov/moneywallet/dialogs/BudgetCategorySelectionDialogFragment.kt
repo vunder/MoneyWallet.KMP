@@ -13,6 +13,7 @@ import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
@@ -161,11 +162,9 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     private inner class CategoryAdapter(private val selectedItems: MutableList<UUID>) :
         RecyclerView.Adapter<CategoryHolder>() {
-        private val categories = ArrayList<Category>()
+        private var categories: List<Category> = ArrayList()
 
-        override fun getItemCount(): Int {
-            return categories.size
-        }
+        override fun getItemCount(): Int = categories.size
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val project = categories[position]
@@ -198,13 +197,35 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         fun setItems(items: List<Category>) {
-            categories.clear()
-            categories.addAll(items)
-            notifyDataSetChanged()
+            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(categories, items))
+            categories = items.toList()
+            diffResult.dispatchUpdatesTo(this)
         }
 
         val selected: List<UUID>
             get() = selectedItems
+
+        inner class CategoryDiffCallback(
+            val oldItems: List<Category>,
+            var newItems: List<Category>
+        ) : DiffUtil.Callback() {
+            override fun getOldListSize(): Int = oldItems.size
+
+            override fun getNewListSize(): Int = newItems.size
+
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
+                oldItems[oldItemPosition].id == newItems[newItemPosition].id
+
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+                val oldProject = oldItems[oldItemPosition]
+                val newProject = newItems[newItemPosition]
+                return oldProject.name == newProject.name
+                        && oldProject.isIncome == newProject.isIncome
+                        && oldProject.description == newProject.description
+                        && oldProject.fullName == newProject.fullName
+                        && oldProject.parentId == newProject.parentId
+            }
+        }
     }
 
     companion object {

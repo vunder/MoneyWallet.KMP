@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import java.util.*
 import javax.inject.Inject
 
 class AccountDetailsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
@@ -16,7 +17,7 @@ class AccountDetailsViewModel @Inject internal constructor(private val mDatabase
     private val mTitleData = MutableLiveData<String>()
     private val mBalanceTextData = MutableLiveData<String>()
 
-    fun setAccountId(accountId: Int) {
+    fun setAccountId(accountId: UUID) {
 //        val accountLive = mDatabase.accountDao.getLive(accountId)
         //        Transformations.switchMap(accountLive, account -> {
 //            mAccount = account;
