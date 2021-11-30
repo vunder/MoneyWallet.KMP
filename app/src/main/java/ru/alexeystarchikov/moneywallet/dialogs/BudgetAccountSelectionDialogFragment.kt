@@ -65,7 +65,13 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                 val accounts: MutableList<Account> = ArrayList()
 
                 if (tracker?.selection?.size() != items!!.size) {
-                    accounts.addAll(items!!.filter { tracker!!.selection.contains(UUIDTypeConverter.fromUUID(it.id)) })
+                    accounts.addAll(items!!.filter {
+                        tracker!!.selection.contains(
+                            UUIDTypeConverter.fromUUID(
+                                it.id
+                            )
+                        )
+                    })
                 }
 
                 okListener?.invoke(accounts)
@@ -127,15 +133,18 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
-                            object: ItemKeyProvider<String>(SCOPE_MAPPED){
+                            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
                                 override fun getKey(position: Int): String =
                                     (binding.recyclerView.adapter as AccountAdapter).accounts[position].id.asString()
 
                                 override fun getPosition(key: String): Int {
-//                                    val viewHolder = binding.recyclerView.findViewHolderForItemId(key.toLong())
-//                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
-                                    val id = key.toUUID()
-                                    return (binding.recyclerView.adapter as AccountAdapter).accounts.indexOfFirst { it.id == id }
+                                    val viewHolder =
+                                        binding.recyclerView.findViewHolderForItemId(
+                                            UUID.fromString(
+                                                key
+                                            )
+                                                .let { it.mostSignificantBits xor it.leastSignificantBits })
+                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
                                 }
                             },
                             object : ItemDetailsLookup<String>() {
@@ -242,10 +251,8 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-//        override fun getItemId(position: Int): Long {
-//            if (position < 0 || position >= this.itemCount) return -1
-//            return position.toLong()
-//        }
+        override fun getItemId(position: Int): Long =
+            accounts[position].run { id.mostSignificantBits xor id.leastSignificantBits }
 
         init {
             setHasStableIds(true)

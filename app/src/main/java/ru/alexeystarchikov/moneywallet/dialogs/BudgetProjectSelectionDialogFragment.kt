@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
+import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 import kotlin.collections.ArrayList
@@ -159,7 +160,11 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
                                 override fun getPosition(key: String): Int {
                                     val viewHolder =
-                                        binding.recyclerView.findViewHolderForItemId(key.toLong())
+                                        binding.recyclerView.findViewHolderForItemId(
+                                            UUID.fromString(
+                                                key
+                                            )
+                                                .let { it.mostSignificantBits xor it.leastSignificantBits })
                                     return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
                                 }
                             },
@@ -330,10 +335,8 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             }
         }
 
-        override fun getItemId(position: Int): Long {
-            if (position < 0 || position >= this.itemCount) return -1
-            return position.toLong()
-        }
+        override fun getItemId(position: Int): Long =
+            mProjects[position].project.run { id.mostSignificantBits xor id.leastSignificantBits }
 
         inner class ProjectItem(val project: Project, val level: Int)
 

@@ -163,9 +163,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         RecyclerView.Adapter<CategoryHolder>() {
         private val categories = ArrayList<Category>()
 
-        override fun getItemCount(): Int {
-            return categories.size
-        }
+        override fun getItemCount(): Int = categories.size
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val project = categories[position]
