@@ -43,9 +43,8 @@ abstract class LocationObserver(
     }
 
     override fun onInactive() {
-        super.onInactive()
-
         stopLocationTracking()
+        super.onInactive()
     }
 
     abstract fun updateFromLastKnowLocation()
