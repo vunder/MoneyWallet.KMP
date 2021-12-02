@@ -21,7 +21,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
                 moveCameraTo(it.latitude, it.longitude)
                 needMoveCamera = false
             }
-            run { locationObserver.removeObserver(locationObserverOwner) }
+            run { locationObserver.removeObservers(this) }
         }
 
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =

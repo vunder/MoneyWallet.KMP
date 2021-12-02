@@ -432,8 +432,8 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
             }
         }
-        mViewModel.filter().removeObservers(this)
-        mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().removeObservers(viewLifecycleOwner)
+        mViewModel.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
