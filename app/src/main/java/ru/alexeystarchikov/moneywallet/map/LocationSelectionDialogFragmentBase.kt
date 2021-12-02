@@ -51,13 +51,13 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
         (activity?.application as App).appComponent.inject(this)
 
         loadFromBundle(savedInstanceState)
-
-        if (savedInstanceState == null || !savedInstanceState.containsKey(ARG_LATITUDE))
-            locationObserver.observe(this, locationObserverOwner)
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        AlertDialog.Builder(requireContext())
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        if (savedInstanceState?.containsKey(ARG_LATITUDE) != true)
+            locationObserver.observe(viewLifecycleOwner, locationObserverOwner)
+
+        return AlertDialog.Builder(requireContext())
             .setCancelable(true)
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 if (mChanged) {
@@ -68,6 +68,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
             .setView(bindingView())
             .create()
+    }
 
     @Suppress("DEPRECATION")
     override fun onActivityCreated(savedInstanceState: Bundle?) {

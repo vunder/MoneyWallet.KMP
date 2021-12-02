@@ -167,6 +167,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     override fun onDestroyView() {
+        stopLocation()
         super.onDestroyView()
         _binding = null
         optionsMenu = null
