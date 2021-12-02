@@ -78,7 +78,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     }
 
     override fun onDestroy() {
-        locationObserver.removeObserver(locationObserverOwner)
+        locationObserver.removeObservers(this)
         super.onDestroy()
     }
 

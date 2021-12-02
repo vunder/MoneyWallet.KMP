@@ -221,11 +221,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
             return
         }
 
-        locationObserver.observe(viewLifecycleOwner, mLocationObserverOwner)
+//        locationObserver.observe(viewLifecycleOwner, mLocationObserverOwner)
     }
 
     private fun stopLocation() {
-        locationObserver.removeObserver(mLocationObserverOwner)
+        locationObserver.removeObservers(viewLifecycleOwner)
     }
 
     private val mLocationObserverOwner: Observer<Location> =
