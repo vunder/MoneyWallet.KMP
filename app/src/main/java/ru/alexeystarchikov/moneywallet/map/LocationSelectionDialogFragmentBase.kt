@@ -55,7 +55,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         if (savedInstanceState?.containsKey(ARG_LATITUDE) != true)
-            locationObserver.observe(viewLifecycleOwner, locationObserverOwner)
+            locationObserver.observe(this, locationObserverOwner)
 
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)

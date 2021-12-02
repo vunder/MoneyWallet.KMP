@@ -179,7 +179,6 @@ class TransactionFragment : Fragment(), OnBackPressed {
     }
 
     private fun lookupForLocation() {
-
         if (ActivityCompat.checkSelfPermission(
                 requireActivity(),
                 Manifest.permission.ACCESS_FINE_LOCATION
