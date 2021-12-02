@@ -5,14 +5,12 @@ import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Location
 import android.os.Bundle
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -221,28 +219,24 @@ class TransactionFragment : Fragment(), OnBackPressed {
             return
         }
 
-//        locationObserver.observe(viewLifecycleOwner, mLocationObserverOwner)
+        locationObserver.observe(this) { location -> viewModel?.location = location }
     }
 
-    private fun stopLocation() {
+    private fun stopLocation() =
         locationObserver.removeObservers(viewLifecycleOwner)
-    }
-
-    private val mLocationObserverOwner: Observer<Location> =
-        Observer { location -> viewModel?.location = location }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_transaction, menu)
         optionsMenu = menu
-        viewModel?.hasLocation()?.removeObservers(this)
+        viewModel?.hasLocation()?.removeObservers(viewLifecycleOwner)
         viewModel?.hasLocation()?.observe(
-            this,
+            viewLifecycleOwner,
             { flag: Boolean? ->
                 if (flag != null)
                     optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
             })
-        viewModel?.canChangeLocation()?.removeObservers(this)
-        viewModel?.canChangeLocation()?.observe(this, { flag: Boolean? ->
+        viewModel?.canChangeLocation()?.removeObservers(viewLifecycleOwner)
+        viewModel?.canChangeLocation()?.observe(viewLifecycleOwner, { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag
                         && (
@@ -259,21 +253,23 @@ class TransactionFragment : Fragment(), OnBackPressed {
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)
 
-        viewModel?.changeLocationExistingTransaction()?.removeObservers(this)
-        viewModel?.changeLocationExistingTransaction()?.observe(this, { flag: Boolean? ->
-            if (flag != null)
-                optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible = flag
-                        && (
-                        ActivityCompat.checkSelfPermission(
-                            requireContext(),
-                            Manifest.permission.ACCESS_FINE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                                || ActivityCompat.checkSelfPermission(
-                            requireContext(),
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                        )
-        })
+        viewModel?.changeLocationExistingTransaction()?.removeObservers(viewLifecycleOwner)
+        viewModel?.changeLocationExistingTransaction()
+            ?.observe(viewLifecycleOwner, { flag: Boolean? ->
+                if (flag != null)
+                    optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
+                        flag
+                                && (
+                                ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                        || ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                )
+            })
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
