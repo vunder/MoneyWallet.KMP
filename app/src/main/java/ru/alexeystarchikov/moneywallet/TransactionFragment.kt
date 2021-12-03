@@ -285,10 +285,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
                     viewModel?.hasNoFixedLocation() ?: true
                 )
                 dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                    viewModel?.setManualLocation(
-                        lat,
-                        lon
-                    )
+                    viewModel?.setManualLocation(lat, lon)
                 }
                 dialog.show(
                     requireActivity().supportFragmentManager,
