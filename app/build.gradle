@@ -157,7 +157,12 @@ android {
         exclude 'META-INF/NOTICE.txt'
         exclude 'META-INF/maven/**'
     }
+    aaptOptions {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+        noCompress 'db'
+    }
 }
+
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
