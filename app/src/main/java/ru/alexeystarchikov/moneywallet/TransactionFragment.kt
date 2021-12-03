@@ -219,7 +219,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
             return
         }
 
-//        locationObserver.observe(this) { location -> viewModel?.location = location }
+        locationObserver.observe(this) { location -> viewModel?.location = location }
     }
 
     private fun stopLocation() =
@@ -279,21 +279,21 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 return true
             }
             R.id.menu_transaction_location, R.id.set_location_for_existing_transaction -> {
-//                val dialog = LocationSelectionDialogFragmentBase.newInstance(
-//                    viewModel?.location?.latitude,
-//                    viewModel?.location?.longitude,
-//                    viewModel?.hasNoFixedLocation() ?: true
-//                )
-//                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-//                    viewModel?.setManualLocation(
-//                        lat,
-//                        lon
-//                    )
-//                }
-//                dialog.show(
-//                    requireActivity().supportFragmentManager,
-//                    "LocationSelectionDialog"
-//                )
+                val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                    viewModel?.location?.latitude,
+                    viewModel?.location?.longitude,
+                    viewModel?.hasNoFixedLocation() ?: true
+                )
+                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                    viewModel?.setManualLocation(
+                        lat,
+                        lon
+                    )
+                }
+                dialog.show(
+                    requireActivity().supportFragmentManager,
+                    "LocationSelectionDialog"
+                )
             }
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())
