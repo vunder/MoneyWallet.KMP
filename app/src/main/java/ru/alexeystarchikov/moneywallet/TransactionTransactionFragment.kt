@@ -373,22 +373,21 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
     }
 
     private fun receiverClick() {
-        if (activity == null) return
-        val receiver = viewModel.receiver
-        val location = viewModel.location
-        val useLocationData = viewModel.transactionLocation()
-        val useLocation = useLocationData.value != null && useLocationData.value!!
-        val locateReceiver = !viewModel.isEditMode && useLocation
-        val fragment = ReceiverSelectionDialogFragment.newInstance(
-            receiver,
-            locateReceiver,
-            if (locateReceiver && location != null) location.latitude else null,
-            if (locateReceiver && location != null) location.longitude else null
-        )
-        fragment.setOnReceiverSelectionDialogListener { value: Receiver? ->
-            viewModel.receiver = value
-        }
-        fragment.show(requireActivity().supportFragmentManager, "Receiver")
+//        val receiver = viewModel.receiver
+//        val location = viewModel.location
+//        val useLocationData = viewModel.transactionLocation()
+//        val useLocation = useLocationData.value != null && useLocationData.value!!
+//        val locateReceiver = !viewModel.isEditMode && useLocation
+//        val fragment = ReceiverSelectionDialogFragment.newInstance(
+//            receiver,
+//            locateReceiver,
+//            if (locateReceiver && location != null) location.latitude else null,
+//            if (locateReceiver && location != null) location.longitude else null
+//        )
+//        fragment.setOnReceiverSelectionDialogListener { value: Receiver? ->
+//            viewModel.receiver = value
+//        }
+//        fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 
     private fun accountClick() {
