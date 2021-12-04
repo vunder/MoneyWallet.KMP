@@ -157,19 +157,24 @@ class TransactionFragment : Fragment(), OnBackPressed {
             activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
         })
         viewModel!!.hasChanged().observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
+    }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel!!.canTrackLocation()
-                    .observe(viewLifecycleOwner, { trackLocation: Boolean ->
-                        if (trackLocation) {
-                            lookupForLocation()
-                        } else {
-                            stopLocation()
-                        }
-                    })
-            }
-        }
+    override fun onResume() {
+        super.onResume()
+        viewModel?.canTrackLocation()
+            ?.observe(viewLifecycleOwner, { trackLocation: Boolean ->
+                if (trackLocation) {
+                    lookupForLocation()
+                } else {
+                    stopLocation()
+                }
+            })
+    }
+
+    override fun onPause() {
+        stopLocation()
+        viewModel?.canTrackLocation()?.removeObservers(viewLifecycleOwner)
+        super.onPause()
     }
 
     override fun onDestroyView() {
