@@ -1576,7 +1576,7 @@ object PreferencesHelper {
                 builder,
                 ReportConfiguration.AccountsName,
                 uuidList(cfg.accounts),
-                "System.Int32[]"
+                "System.Guid[]"
             )
         }
         if (preferences.contains(ReportConfiguration.CurrencyIdName)) {
@@ -1596,7 +1596,7 @@ object PreferencesHelper {
                         "&lt;DatePeriodType&gt;" +
                         cfg.reportFrequency(ReportFrequency.Month).name +
                         "&lt;/DatePeriodType&gt;",
-                "System.Int32"
+                "MoneyWallet.Reports.DatePeriodType"
             )
         }
         if (preferences.contains(ReportConfiguration.CategoriesName)) {
