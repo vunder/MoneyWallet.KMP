@@ -54,8 +54,11 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        if (savedInstanceState?.containsKey(ARG_LATITUDE) != true)
+        if (savedInstanceState?.containsKey(ARG_LATITUDE) != true) {
             locationObserver.observe(this, locationObserverOwner)
+            if (this.isVisible)
+                locationObserver.tryStart()
+        }
 
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -75,6 +78,11 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
         super.onActivityCreated(savedInstanceState)
 
         setupDialog(savedInstanceState ?: arguments)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        locationObserver.tryStart()
     }
 
     override fun onDestroy() {

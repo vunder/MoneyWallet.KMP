@@ -91,6 +91,11 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             .create()
     }
 
+    override fun onResume() {
+        super.onResume()
+        locationObserver.tryStart()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -113,6 +118,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             locationObserver.observe(
                 this,
                 { t -> lifecycleScope.launch { locationChannel.send(t) } })
+            if (this.isVisible)
+                locationObserver.tryStart()
         }
         val initialLocation = Location("NULL")
         if (latitude != null && longitude != null) {

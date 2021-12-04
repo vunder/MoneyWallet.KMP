@@ -11,10 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
@@ -156,37 +154,36 @@ class TransactionFragment : Fragment(), OnBackPressed {
         viewModel!!.editMode().observe(viewLifecycleOwner, {
             activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
         })
-        viewModel!!.hasChanged().observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
+        viewModel?.hasChanged()?.observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
+        viewModel?.canTrackLocation()?.observe(viewLifecycleOwner) { trackLocation: Boolean ->
+            if (trackLocation) {
+                lookupForLocation()
+            } else {
+                stopLocation()
+            }
+        }
     }
 
     override fun onResume() {
+        locationObserver.tryStart()
         super.onResume()
-        viewModel?.canTrackLocation()
-            ?.observe(viewLifecycleOwner, { trackLocation: Boolean ->
-                if (trackLocation) {
-                    lookupForLocation()
-                } else {
-                    stopLocation()
-                }
-            })
     }
 
     override fun onPause() {
-        stopLocation()
-        viewModel?.canTrackLocation()?.removeObservers(viewLifecycleOwner)
+        locationObserver.tryStop()
         super.onPause()
     }
 
     override fun onDestroyView() {
         stopLocation()
-        super.onDestroyView()
         _binding = null
         optionsMenu = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         locationPermissionObserver.unregister()
+        super.onDestroy()
     }
 
     private fun lookupForLocation() {
@@ -233,6 +230,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
         }
 
         locationObserver.observe(this) { location -> viewModel?.location = location }
+        if (this.isVisible)
+            locationObserver.tryStart()
     }
 
     private fun stopLocation() =

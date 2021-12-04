@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LiveData
+import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
@@ -14,9 +15,44 @@ abstract class LocationObserver(
     private var location: Location? = null
     private var temporaryValue = false
     private val TWO_MINUTES = 1000 * 60 * 2
+    private var tracking = AtomicBoolean(false)
 
     override fun onActive() {
         super.onActive()
+//        trackLocation()
+    }
+
+    override fun onInactive() {
+        tracking.set(false)
+        stopLocationTracking()
+        super.onInactive()
+    }
+
+    fun tryStart() {
+        if (!hasActiveObservers())
+            return
+        trackLocation()
+    }
+
+    fun tryStop() {
+        tracking.set(false)
+        stopLocationTracking()
+    }
+
+    abstract fun updateFromLastKnowLocation()
+    abstract fun startLocationTracking()
+    abstract fun stopLocationTracking()
+
+    protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
+        if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
+            this.location = newLocation
+            postValue(this.location!!)
+        }
+    }
+
+    private fun trackLocation() {
+        if (tracking.getAndSet(true))
+            return
 
         if (ActivityCompat.checkSelfPermission(
                 context,
@@ -40,22 +76,6 @@ abstract class LocationObserver(
         if (checkLastKnowLocation)
             updateFromLastKnowLocation()
         startLocationTracking()
-    }
-
-    override fun onInactive() {
-        stopLocationTracking()
-        super.onInactive()
-    }
-
-    abstract fun updateFromLastKnowLocation()
-    abstract fun startLocationTracking()
-    abstract fun stopLocationTracking()
-
-    protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
-        if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
-            this.location = newLocation
-            postValue(this.location!!)
-        }
     }
 
     /**
