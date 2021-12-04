@@ -664,10 +664,13 @@ object PreferencesHelper {
                             }
                             editor.putString(name, set.joinToString(","))
                         }
-                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> editor.putUUID(
-                            name,
-                            valueRoot.textContent.toUUID()
-                        )
+                        ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> {
+                            val v = valueRoot.textContent.toUUID()
+                            if (v.isEmpty())
+                                editor.remove(name)
+                            else
+                                editor.putUUID(name, v)
+                        }
                         ReportConfiguration.ReportFrequencyName -> editor.putInt(
                             name,
                             ReportFrequency.valueOf(valueRoot.textContent).ordinal
@@ -970,19 +973,29 @@ object PreferencesHelper {
     fun check(context: Context, database: MoneyWalletDatabase) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (preferences.contains(LAST_USED_ACCOUNT_ID) && preferences.all[LAST_USED_ACCOUNT_ID] !is String) {
-            val uuid = database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
+            val uuid =
+                database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
             setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
         }
         if (preferences.contains("last_used_category_id") && preferences.all["last_used_category_id"] !is String) {
-            val uuid = database.idReferenceDao.get("Category", preferences.getInt("last_used_category_id", -1))
+            val uuid = database.idReferenceDao.get(
+                "Category",
+                preferences.getInt("last_used_category_id", -1)
+            )
             setUUID(preferences, "last_used_category_id", uuid)
         }
         if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
-            val uuid = database.idReferenceDao.get("Account", preferences.getInt("last_used_transfer_account_id", -1))
+            val uuid = database.idReferenceDao.get(
+                "Account",
+                preferences.getInt("last_used_transfer_account_id", -1)
+            )
             setUUID(preferences, "last_used_transfer_account_id", uuid)
         }
         if (preferences.contains("last_used_project_id") && preferences.all["last_used_project_id"] !is String) {
-            val uuid = database.idReferenceDao.get("Project", preferences.getInt("last_used_project_id", -1))
+            val uuid = database.idReferenceDao.get(
+                "Project",
+                preferences.getInt("last_used_project_id", -1)
+            )
             setUUID(preferences, "last_used_project_id", uuid)
         }
     }
