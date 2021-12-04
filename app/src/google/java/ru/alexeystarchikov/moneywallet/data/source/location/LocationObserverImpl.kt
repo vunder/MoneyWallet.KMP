@@ -59,10 +59,18 @@ class LocationObserverImpl(
     }
 
     override fun stopLocationTracking() {
-        if (hasGps)
+//        if (hasGps)
+        try {
             locationManager.removeUpdates(gpsLocationListener)
-        if (hasNetwork)
+        } catch (e: Exception) {
+
+        }
+//        if (hasNetwork)
+        try {
             locationManager.removeUpdates(networkLocationListener)
+        } catch (e: Exception) {
+
+        }
     }
 
     private val networkLocationListener: LocationListener = object : LocationListener {
