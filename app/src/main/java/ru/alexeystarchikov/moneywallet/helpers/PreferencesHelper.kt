@@ -665,7 +665,10 @@ object PreferencesHelper {
                             editor.putString(name, set.joinToString(","))
                         }
                         ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> {
-                            val v = valueRoot.textContent.toUUID()
+                            val v = when (valueRoot.textContent) {
+                                null, "null" -> emptyGuid()
+                                else -> valueRoot.textContent.toUUID()
+                            }
                             if (v.isEmpty())
                                 editor.remove(name)
                             else
