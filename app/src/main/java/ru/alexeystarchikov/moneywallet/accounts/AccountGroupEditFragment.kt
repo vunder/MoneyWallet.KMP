@@ -52,7 +52,7 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
         (activity?.application as App).appComponent.inject(this)
         activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
         mViewModel =
-            ViewModelProvider(this, mViewModelFactory).get(AccountGroupEditViewModel::class.java)
+            ViewModelProvider(this, mViewModelFactory)[AccountGroupEditViewModel::class.java]
         mViewModel!!.setGroupId(mGroupId)
     }
 
