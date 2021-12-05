@@ -265,7 +265,7 @@ dependencies {
     implementation 'com.github.mgbckr:nachos-v2:master-SNAPSHOT'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
 
-    implementation 'com.github.vunder:dotmimsync:1.0'
+    implementation 'com.github.vunder:dotmimsync:1.0.1'
 
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'

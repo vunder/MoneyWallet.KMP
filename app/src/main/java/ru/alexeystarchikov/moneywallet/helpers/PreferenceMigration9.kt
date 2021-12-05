@@ -23,7 +23,8 @@ object PreferenceMigration9 {
             val time = Date().time
             val items = value.split(",".toRegex())
             val with = items.joinToString(", ")
-            val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
+            val sql =
+                "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
             val uuids = database.query(sql, null).use { cursor ->
                 val table = hashMapOf<Int, String>()
                 while (cursor.moveToNext())
@@ -81,7 +82,8 @@ object PreferenceMigration9 {
         val items = value.split(",".toRegex())
             .filter { it.isNotBlank() }
         val with = items.joinToString(", ")
-        val sql = "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
+        val sql =
+            "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
         val uuids = database.query(sql, null).use { cursor ->
             val table = hashMapOf<Int, String>()
             while (cursor.moveToNext())
@@ -129,7 +131,19 @@ object PreferenceMigration9 {
         table: String
     ) {
         val time = Date().time
-        val id = preferences.getInt(option, -1)
+        val id = try {
+            preferences.getInt(option, -1)
+        } catch (e: ClassCastException) {
+            CrashesHelper.logError(
+                e,
+                "PreferenceMigration9.mapId",
+                mutableMapOf(
+                    "option" to option,
+                    "possible_value" to (preferences.getString(option, "") ?: "")
+                )
+            )
+            -1
+        }
         if (id == -1)
             return
         val uuid = database.idReferenceDao.get(table, id)
