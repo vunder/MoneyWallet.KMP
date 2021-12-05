@@ -79,7 +79,7 @@ class AccountEditFragment private constructor() : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(AccountEditViewModel::class.java)
+        )[AccountEditViewModel::class.java]
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         viewModel!!.init(requireContext(), accountId)
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
