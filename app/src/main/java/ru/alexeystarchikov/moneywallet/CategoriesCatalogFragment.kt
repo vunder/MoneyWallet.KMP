@@ -43,7 +43,7 @@ class CategoriesCatalogFragment private constructor() : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(CategoriesViewModel::class.java)
+        )[CategoriesViewModel::class.java]
     }
 
     override fun onCreateView(
