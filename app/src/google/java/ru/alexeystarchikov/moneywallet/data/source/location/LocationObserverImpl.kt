@@ -6,12 +6,14 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
+import androidx.lifecycle.Lifecycle
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class LocationObserverImpl(
     context: Context,
-    checkLastKnowLocation: Boolean = true
-) : LocationObserver(context, checkLastKnowLocation) {
+    checkLastKnowLocation: Boolean = true,
+    lifecycle: Lifecycle
+) : LocationObserver(context, checkLastKnowLocation, lifecycle) {
     private val locationManager: LocationManager =
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val hasGps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)

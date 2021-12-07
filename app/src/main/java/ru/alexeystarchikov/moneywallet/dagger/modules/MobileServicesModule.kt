@@ -15,7 +15,7 @@ class MobileServicesModule {
     @Provides
     @Singleton
     fun provideLocationObserver(application: Application): LocationObserver {
-        return LocationObserverImpl((application as App).activity!!, true)
+        return LocationObserverImpl((application as App).activity!!, true, (application as App).activity!!.lifecycle)
     }
 
     @Provides

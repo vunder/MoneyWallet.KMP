@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.AppCenter
@@ -49,7 +50,7 @@ class App : Application(), ActivityLifecycleCallbacks,
     private var _appComponent: AppComponent? = null
     val appComponent get() = _appComponent!!
 
-    private var mActivity: WeakReference<Activity?>? = null
+    private var mActivity: WeakReference<AppCompatActivity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
@@ -117,11 +118,11 @@ class App : Application(), ActivityLifecycleCallbacks,
         changesTrackingSubscription = null
     }
 
-    val activity: Activity?
+    val activity: AppCompatActivity?
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        mActivity = WeakReference(activity)
+        mActivity = WeakReference(activity as AppCompatActivity)
     }
 
     override fun onActivityStarted(activity: Activity) {
@@ -184,7 +185,7 @@ class App : Application(), ActivityLifecycleCallbacks,
     }
 
     override fun onActivityResumed(activity: Activity) {
-        mActivity = WeakReference(activity)
+        mActivity = WeakReference(activity as AppCompatActivity)
     }
 
     override fun onActivityPaused(activity: Activity) {
