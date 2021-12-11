@@ -1732,7 +1732,7 @@ class TransactionEditViewModel @Inject constructor(
             val length = min(1024 * 1024, size - start)
             val cursor = mDatabase.query(
                 "SELECT substr(Image,?,?) FROM TransactionImage WHERE TransactionImageID=?",
-                arrayOf(start + 1, length, imageId)
+                arrayOf(start + 1, length, imageId.asString())
             )
             cursor.moveToNext()
             val blob = cursor.getBlob(0)

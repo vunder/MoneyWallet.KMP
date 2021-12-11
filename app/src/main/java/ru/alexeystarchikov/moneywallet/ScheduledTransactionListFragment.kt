@@ -30,6 +30,8 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -300,6 +302,10 @@ class ScheduledTransactionListFragment : Fragment() {
                         ScheduleEditHistory.NothingToExecute
                     )
                 }
+                eventBus.publish(
+                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                )
             }
             .show()
     }
