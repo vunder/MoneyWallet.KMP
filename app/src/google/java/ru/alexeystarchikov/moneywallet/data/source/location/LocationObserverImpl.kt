@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.data.source.location
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
@@ -21,14 +24,24 @@ class LocationObserverImpl(
 
     @SuppressLint("MissingPermission")
     override fun updateFromLastKnowLocation() {
-        checkForBetterPosition(
-            locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER),
-            false
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
         )
-        checkForBetterPosition(
-            locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER),
-            false
+            checkForBetterPosition(
+                locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER),
+                false
+            )
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
         )
+            checkForBetterPosition(
+                locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER),
+                false
+            )
     }
 
     @SuppressLint("MissingPermission")
