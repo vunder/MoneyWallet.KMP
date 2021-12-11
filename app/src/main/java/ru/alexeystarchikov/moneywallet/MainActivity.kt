@@ -244,8 +244,6 @@ class MainActivity : AppCompatActivity() {
 
                 SynchronizationWorker.launchOnce(
                     this,
-                    msalWrapper.userId,
-                    msalWrapper.authHeader,
                     wifiOnly = false
                 )
 

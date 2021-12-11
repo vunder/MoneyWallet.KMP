@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
 object UUIDTypeConverter {
@@ -8,5 +10,16 @@ object UUIDTypeConverter {
     fun fromUUID(value: UUID?): String? = value?.toString()?.uppercase()
 
     @TypeConverter
-    fun toUUID(value: String?): UUID? = if (value == null) null else UUID.fromString(value)
+    fun toUUID(value: String?): UUID? = if (value == null) null else {
+        try {
+            UUID.fromString(value)
+        } catch (e: Exception) {
+            CrashesHelper.logError(
+                e,
+                "UUIDTypeConverter.toUUID",
+                mutableMapOf("value" to value)
+            )
+            emptyGuid()
+        }
+    }
 }
