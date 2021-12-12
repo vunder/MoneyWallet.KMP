@@ -122,7 +122,10 @@ class App : Application(), ActivityLifecycleCallbacks,
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        mActivity = WeakReference(activity as AppCompatActivity)
+        if (activity !is AppCompatActivity)
+            return
+
+        mActivity = WeakReference(activity)
     }
 
     override fun onActivityStarted(activity: Activity) {
@@ -185,7 +188,10 @@ class App : Application(), ActivityLifecycleCallbacks,
     }
 
     override fun onActivityResumed(activity: Activity) {
-        mActivity = WeakReference(activity as AppCompatActivity)
+        if (activity !is AppCompatActivity)
+            return
+
+        mActivity = WeakReference(activity)
     }
 
     override fun onActivityPaused(activity: Activity) {
