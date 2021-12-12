@@ -46,7 +46,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        mViewModel = ViewModelProvider(this, mViewModelFactory).get(AmountViewModel::class.java)
+        mViewModel = ViewModelProvider(this, mViewModelFactory)[AmountViewModel::class.java]
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
