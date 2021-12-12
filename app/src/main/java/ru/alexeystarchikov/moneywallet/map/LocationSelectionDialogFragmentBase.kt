@@ -21,7 +21,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
                 moveCameraTo(it.latitude, it.longitude)
                 needMoveCamera = false
             }
-            run { locationObserver.removeObservers(this) }
+            run { lifecycle.removeObserver(locationObserver) }
         }
 
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =
@@ -56,8 +56,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         if (savedInstanceState?.containsKey(ARG_LATITUDE) != true) {
             locationObserver.observe(this, locationObserverOwner)
-            if (this.isVisible)
-                locationObserver.tryStart()
+            lifecycle.addObserver(locationObserver)
         }
 
         return AlertDialog.Builder(requireContext())
@@ -80,13 +79,8 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
         setupDialog(savedInstanceState ?: arguments)
     }
 
-    override fun onResume() {
-        super.onResume()
-        locationObserver.tryStart()
-    }
-
     override fun onDestroy() {
-        locationObserver.removeObservers(this)
+        lifecycle.removeObserver(locationObserver)
         super.onDestroy()
     }
 

@@ -162,16 +162,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 stopLocation()
             }
         }
-    }
-
-    override fun onResume() {
-        locationObserver.tryStart()
-        super.onResume()
-    }
-
-    override fun onPause() {
-        locationObserver.tryStop()
-        super.onPause()
+        locationObserver.observe(viewLifecycleOwner) { location -> viewModel?.location = location }
+        viewLifecycleOwner.lifecycle.addObserver(locationObserver)
     }
 
     override fun onDestroyView() {
@@ -229,13 +221,13 @@ class TransactionFragment : Fragment(), OnBackPressed {
             return
         }
 
-        locationObserver.observe(this) { location -> viewModel?.location = location }
-        if (this.isVisible)
-            locationObserver.tryStart()
+        locationObserver.enable()
     }
 
-    private fun stopLocation() =
+    private fun stopLocation() {
         locationObserver.removeObservers(viewLifecycleOwner)
+        viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
+    }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_transaction, menu)

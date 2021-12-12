@@ -5,43 +5,38 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
-    var checkLastKnowLocation: Boolean
-) : LiveData<Location>() {
+    var checkLastKnowLocation: Boolean,
+    private val lifecycle: Lifecycle
+) : LiveData<Location>(), DefaultLifecycleObserver {
     private var location: Location? = null
     private var temporaryValue = false
-    private val TWO_MINUTES = 1000 * 60 * 2
-    private var tracking = AtomicBoolean(false)
+    private val tracking = AtomicBoolean(false)
 
-    override fun onActive() {
-        super.onActive()
-//        trackLocation()
-    }
-
-    override fun onInactive() {
-        tracking.set(false)
-        stopLocationTracking()
-        super.onInactive()
-    }
-
-    fun tryStart() {
-        if (!hasActiveObservers())
-            return
+    override fun onResume(owner: LifecycleOwner) {
         trackLocation()
     }
 
-    fun tryStop() {
+    override fun onPause(owner: LifecycleOwner) {
         tracking.set(false)
         stopLocationTracking()
     }
 
-    abstract fun updateFromLastKnowLocation()
-    abstract fun startLocationTracking()
-    abstract fun stopLocationTracking()
+    fun enable() {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+            trackLocation()
+    }
+
+    protected abstract fun updateFromLastKnowLocation()
+    protected abstract fun startLocationTracking()
+    protected abstract fun stopLocationTracking()
 
     protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
         if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
@@ -51,9 +46,6 @@ abstract class LocationObserver(
     }
 
     private fun trackLocation() {
-        if (tracking.getAndSet(true))
-            return
-
         if (ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -62,16 +54,12 @@ abstract class LocationObserver(
                 context,
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
+        )
             return
-        }
+
+        if (tracking.getAndSet(true))
+            return
+
         temporaryValue = true
         if (checkLastKnowLocation)
             updateFromLastKnowLocation()
@@ -144,4 +132,8 @@ abstract class LocationObserver(
      */
     private fun isSameProvider(provider1: String?, provider2: String?): Boolean =
         provider1 == provider2
+
+    companion object {
+        private const val TWO_MINUTES = 1000 * 60 * 2
+    }
 }
