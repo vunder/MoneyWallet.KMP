@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SplitNotificationModel
@@ -11,14 +9,13 @@ import ru.alexeystarchikov.moneywallet.models.Split
 import java.math.BigDecimal
 import java.util.*
 
-@Parcelize
 class SplitModel(
     var ID: String? = null,
     var Amount: String? = null,
     var Category: String? = null,
     var Project: String? = null,
     var Memo: String? = null
-) : Parcelable {
+) {
 
     companion object {
         fun toSplitModel(split: SplitNotificationModel?): SplitModel? {

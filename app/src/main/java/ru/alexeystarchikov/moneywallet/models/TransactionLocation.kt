@@ -1,12 +1,9 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.*
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "TransactionLocation",
     indices = [
@@ -39,7 +36,7 @@ data class TransactionLocation(
 
     @ColumnInfo(name = "Source", defaultValue = "0")
     var locationSource: LocationSourceEnum? = LocationSourceEnum.None
-) : SyncModel(), Parcelable {
+) : SyncModel() {
     fun assignData(source: TransactionLocation) {
         latitude = source.latitude
         longitude = source.longitude

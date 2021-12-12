@@ -1,12 +1,9 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.*
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "Receiver",
     indices = [
@@ -31,7 +28,7 @@ data class Receiver(
     //    private String mFullName;
     @ColumnInfo(name = "Description")
     var description: String? = null
-) : SyncModel(), Parcelable {
+) : SyncModel() {
     @Ignore
     constructor(name: String) : this(id = emptyGuid(), name = name)
 

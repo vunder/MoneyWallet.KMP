@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
@@ -10,7 +8,6 @@ import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
 
-@Parcelize
 data class TransactionModel(
         var ID: String? = null,
         var Account: String? = null,
@@ -27,7 +24,7 @@ data class TransactionModel(
         var Position: LocationModel? = null,
         var Tags: List<String>? = null,
         var OtherTransaction: TransactionModel? = null
-) : Parcelable {
+)  {
 
     companion object {
         fun toTransactionModel(transactionNotification: TransactionNotification): TransactionModel {

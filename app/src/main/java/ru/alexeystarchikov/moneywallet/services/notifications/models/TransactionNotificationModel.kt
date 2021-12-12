@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.services.notifications.models
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
 
-@Parcelize
 data class TransactionNotificationModel(
         var Id: UUID = emptyGuid(),
         var Receiver: Receiver? = null,
@@ -24,4 +21,4 @@ data class TransactionNotificationModel(
         var Splits: MutableList<SplitNotificationModel>? = null,
         var Images: MutableList<TransactionImage>? = null,
         var Tags: List<String>? = null
-) : Parcelable
+)

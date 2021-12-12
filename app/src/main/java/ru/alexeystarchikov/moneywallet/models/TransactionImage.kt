@@ -1,15 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "TransactionImage",
     indices = [
@@ -33,4 +30,4 @@ data class TransactionImage(
 
     @ColumnInfo(name = "Note")
     var note: String? = null
-) : SyncModel(), Parcelable
+) : SyncModel()

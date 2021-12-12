@@ -1,12 +1,9 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.*
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "Category",
     indices = [
@@ -33,7 +30,7 @@ data class Category(
 
     @ColumnInfo(name = "ParentCategoryCategoryID")
     var parentId: UUID? = null
-) : SyncModel(), Parcelable {
+) : SyncModel() {
     @Ignore
     constructor(name: String, income: Boolean, parent: Category?) : this() {
         this.name = name

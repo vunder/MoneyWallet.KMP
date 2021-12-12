@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.*
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "Account",
     indices = [
@@ -47,7 +44,7 @@ data class Account(
 
     @ColumnInfo(name = "ConsiderBalance")
     var isConsiderBalance: Boolean = true
-) : SyncModel(), Parcelable {
+) : SyncModel() {
     constructor(name: String, type: AccountType, currency: Currency) : this(
         name = name,
         type = type,

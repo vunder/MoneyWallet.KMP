@@ -1,12 +1,9 @@
 package ru.alexeystarchikov.moneywallet.cloud.models
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
-@Parcelize
 class LocationModel(
     var ID: String? = null,
     var Latitude: String? = null,
@@ -15,7 +12,7 @@ class LocationModel(
     var Altitude: String? = null,
     var AltitudeAccuracy: String? = null,
     var Source: String? = null
-) : Parcelable {
+) {
 
     companion object {
         fun toLocationModel(location: TransactionLocation?): LocationModel? {

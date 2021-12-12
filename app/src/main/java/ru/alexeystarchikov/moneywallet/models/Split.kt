@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import android.os.Parcelable
 import androidx.room.*
-import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
 
-@Parcelize
 @Entity(
     tableName = "Split",
     indices = [
@@ -37,7 +34,7 @@ data class Split(
 
     @ColumnInfo(name = "ParentTransactionTransactionID")
     var transactionId: UUID = emptyGuid()
-) : SyncModel(), Parcelable {
+) : SyncModel() {
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         val otherSplit = other as Split?
