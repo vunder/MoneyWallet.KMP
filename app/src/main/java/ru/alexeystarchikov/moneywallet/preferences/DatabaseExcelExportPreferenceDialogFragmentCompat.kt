@@ -54,10 +54,12 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         allAccounts = true
         account = database.accountDao.all()[0]
         val calendar = Calendar.getInstance(Locale.getDefault())
-        if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.minDate!!
+        if (!database.transactionDao.noTransactions()) calendar.time =
+            database.transactionDao.minDate!!
         calendar.resetTime()
         startDate = calendar.time
-        if (!database.transactionDao.noTransactions()) calendar.time = database.transactionDao.maxDate!!
+        if (!database.transactionDao.noTransactions()) calendar.time =
+            database.transactionDao.maxDate!!
         calendar.resetTime()
         endDate = calendar.time
     }
@@ -66,7 +68,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     override fun onBindDialogView(dialogView: View?) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefExportExcelBinding.bind(dialogView!!)
-        binding.allAccounts.setOnCheckedChangeListener { _, isChecked -> allAccountsChanged(isChecked) }
+        binding.allAccounts.setOnCheckedChangeListener { _, isChecked ->
+            allAccountsChanged(
+                isChecked
+            )
+        }
         binding.allAccounts.isChecked = allAccounts
         binding.accountInclude.account.text = account?.name
         binding.accountInclude.account.setOnClickListener { accountClick() }
@@ -100,14 +106,24 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                 }
             }
         }
-        val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat("dd-MM-yyyy HH-mm-ss", Locale.getDefault()).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xls"
+        val filename = (if (allAccounts) "MoneyWallet " + SimpleDateFormat(
+            "dd-MM-yyyy HH-mm-ss",
+            Locale.getDefault()
+        ).format(Calendar.getInstance(Locale.getDefault()).time) else account!!.name) + ".xls"
         val exportJob = Job()
         val exportSnackbar = Snackbar.make(
-                requireActivity().findViewById<View>(android.R.id.content).rootView,
-                if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(R.string.prefs_database_export_excel_progress_single_account, account!!.name),
-                Snackbar.LENGTH_INDEFINITE)
-                .setAction(R.string.dialog_cancel) { exportJob.cancel() }
-        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(ProgressBar(context), 0)
+            requireActivity().findViewById<View>(android.R.id.content).rootView,
+            if (allAccounts) getString(R.string.prefs_database_export_excel_progress_all) else getString(
+                R.string.prefs_database_export_excel_progress_single_account,
+                account!!.name
+            ),
+            Snackbar.LENGTH_INDEFINITE
+        )
+            .setAction(R.string.dialog_cancel) { exportJob.cancel() }
+        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(
+            ProgressBar(context),
+            0
+        )
         exportSnackbar.show()
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
@@ -116,33 +132,59 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)
-                    if (allAccounts) exporter.exportAllAccounts(startDate, calendar.time, os, exportJob) else exporter.exportSingleAccount(startDate, calendar.time, account!!.id, os, exportJob)
-                    os.close()
+                    if (allAccounts)
+                        exporter.exportAllAccounts(startDate, calendar.time, os, exportJob)
+                    else
+                        exporter.exportSingleAccount(
+                            startDate,
+                            calendar.time,
+                            account!!.id,
+                            os,
+                            exportJob
+                        )
                 }
             } catch (e: Exception) {
                 val dateFormat = DateFormat.getDateFormat(activity)
                 val properties = mutableMapOf(
-                        "Source" to "ExcelExport",
-                        "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                        "startDate" to dateFormat.format(startDate),
-                        "endDate" to dateFormat.format(endDate),
-                        "Filename" to filename
+                    "Source" to "ExcelExport",
+                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                    "startDate" to dateFormat.format(startDate),
+                    "endDate" to dateFormat.format(endDate),
+                    "Filename" to filename
                 )
                 CrashesHelper.logError(e, properties, null)
                 AlertDialog.Builder(app)
-                        .setTitle(R.string.prefs_database_export_excel_title)
-                        .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
-                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
-                            val emailIntent = Intent(Intent.ACTION_SENDTO)
-                            emailIntent.type = "plain/text"
-                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
-                            emailIntent.putExtra(Intent.EXTRA_SUBJECT, String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME))
-                            emailIntent.putExtra(Intent.EXTRA_TEXT, String.format(Locale.getDefault(), "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)", BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.MODEL, e.message))
-                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
-                        }
-                        .setNegativeButton(R.string.dialog_ignore, null)
-                        .create()
-                        .show()
+                    .setTitle(R.string.prefs_database_export_excel_title)
+                    .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
+                    .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+                        val emailIntent = Intent(Intent.ACTION_SENDTO)
+                        emailIntent.type = "plain/text"
+                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                        emailIntent.putExtra(
+                            Intent.EXTRA_SUBJECT,
+                            String.format(
+                                "#MoneyWallet %s support request",
+                                BuildConfig.VERSION_NAME
+                            )
+                        )
+                        emailIntent.putExtra(
+                            Intent.EXTRA_TEXT,
+                            String.format(
+                                Locale.getDefault(),
+                                "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)",
+                                BuildConfig.VERSION_NAME,
+                                Build.VERSION.RELEASE,
+                                Build.VERSION.SDK_INT,
+                                Build.MANUFACTURER,
+                                Build.MODEL,
+                                e.message
+                            )
+                        )
+                        startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                    }
+                    .setNegativeButton(R.string.dialog_ignore, null)
+                    .create()
+                    .show()
                 exportJob.cancel()
             } finally {
                 exportSnackbar.dismiss()
@@ -151,12 +193,16 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             }
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
-                val uri = FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
+                val uri =
+                    FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.ms-excel"
                     putExtra(Intent.EXTRA_STREAM, uri)
                 }
-                val chooser = Intent.createChooser(shareIntent, app.getString(R.string.prefs_database_export_excel_select_target_title)).apply {
+                val chooser = Intent.createChooser(
+                    shareIntent,
+                    app.getString(R.string.prefs_database_export_excel_select_target_title)
+                ).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
                 val resInfoList = app.packageManager
@@ -186,37 +232,41 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 
     private fun accountClick() {
         AccountSelectionDialogFragment.select(parentFragmentManager, account)
-                .doOnSuccess { x: Account ->
-                    account = x
-                    binding.accountInclude.account.text = x.name
-                }
-                .subscribe()
+            .doOnSuccess { x: Account ->
+                account = x
+                binding.accountInclude.account.text = x.name
+            }
+            .subscribe()
     }
 
     private fun fieldsOrderClick() {
-        CsvFieldsOrderDialogFragment().show(requireActivity().supportFragmentManager, "ExcelExportFieldsOrder")
+        CsvFieldsOrderDialogFragment().show(
+            requireActivity().supportFragmentManager,
+            "ExcelExportFieldsOrder"
+        )
     }
 
     private fun dateClick(v: View) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = if (v.id == R.id.start_date) startDate else endDate
-        DatePickerDialog(requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar.time = if (v.id == R.id.start_date) startDate else endDate
-                    calendar2[Calendar.YEAR] = year
-                    calendar2[Calendar.MONTH] = month
-                    calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                    if (v.id == R.id.start_date) {
-                        startDate = calendar2.time
-                    } else {
-                        endDate = calendar2.time
-                    }
-                    val dateFormat = DateFormat.getDateFormat(activity)
-                    binding.startDate.text = dateFormat.format(startDate)
-                    binding.endDate.text = dateFormat.format(endDate)
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
+        DatePickerDialog(
+            requireContext(),
+            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
+                val calendar2 = Calendar.getInstance(Locale.getDefault())
+                calendar.time = if (v.id == R.id.start_date) startDate else endDate
+                calendar2[Calendar.YEAR] = year
+                calendar2[Calendar.MONTH] = month
+                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
+                if (v.id == R.id.start_date) {
+                    startDate = calendar2.time
+                } else {
+                    endDate = calendar2.time
+                }
+                val dateFormat = DateFormat.getDateFormat(activity)
+                binding.startDate.text = dateFormat.format(startDate)
+                binding.endDate.text = dateFormat.format(endDate)
+            },
+            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
         ).show()
     }
 
