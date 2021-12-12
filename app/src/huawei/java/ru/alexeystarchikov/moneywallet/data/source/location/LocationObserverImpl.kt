@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Looper
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
@@ -13,8 +14,9 @@ import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 
 class LocationObserverImpl(
     private val activity: Activity,
-    checkLastKnowLocation: Boolean = true
-) : LocationObserver(activity, checkLastKnowLocation) {
+    checkLastKnowLocation: Boolean = true,
+    lifecycle: Lifecycle
+) : LocationObserver(activity, checkLastKnowLocation, lifecycle) {
     private val fusedLocationProviderClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
