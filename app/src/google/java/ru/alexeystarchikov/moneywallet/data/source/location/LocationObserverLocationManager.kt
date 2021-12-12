@@ -12,7 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
-class LocationObserverImpl(
+class LocationObserverLocationManager(
     context: Context,
     checkLastKnowLocation: Boolean = true,
     lifecycle: Lifecycle
