@@ -140,7 +140,6 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                         os,
                         exportJob
                     )
-                    os.close()
                 }
             } catch (e: Exception) {
                 val dateFormat = DateFormat.getDateFormat(activity)
