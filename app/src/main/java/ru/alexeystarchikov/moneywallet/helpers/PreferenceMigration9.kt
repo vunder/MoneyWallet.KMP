@@ -22,6 +22,9 @@ object PreferenceMigration9 {
         preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
             val time = Date().time
             val items = value.split(",".toRegex())
+            if (!items.any() || items.first().toIntOrNull() == null)
+                return@let
+
             val with = items.joinToString(", ")
             val sql =
                 "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
@@ -81,6 +84,9 @@ object PreferenceMigration9 {
         }
         val items = value.split(",".toRegex())
             .filter { it.isNotBlank() }
+        if (!items.any() || items.first().toIntOrNull() == null)
+            return
+
         val with = items.joinToString(", ")
         val sql =
             "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
@@ -110,7 +116,11 @@ object PreferenceMigration9 {
         tableName: String
     ) {
         val time = Date().time
-        val id = prefs.getInt(option, -1)
+        val id = try {
+            prefs.getInt(option, -1)
+        } catch (e: ClassCastException) {
+            return
+        }
         if (id < 0) {
             prefs.edit().remove(option).apply()
             return
@@ -134,14 +144,14 @@ object PreferenceMigration9 {
         val id = try {
             preferences.getInt(option, -1)
         } catch (e: ClassCastException) {
-            CrashesHelper.logError(
-                e,
-                "PreferenceMigration9.mapId",
-                mutableMapOf(
-                    "option" to option,
-                    "possible_value" to (preferences.getString(option, "") ?: "")
-                )
-            )
+//            CrashesHelper.logError(
+//                e,
+//                "PreferenceMigration9.mapId",
+//                mutableMapOf(
+//                    "option" to option,
+//                    "possible_value" to (preferences.getString(option, "") ?: "")
+//                )
+//            )
             -1
         }
         if (id == -1)

@@ -110,7 +110,14 @@ object ShortcutsHelper {
 
     fun migrateUUID(intent: Intent, database: MoneyWalletDatabase) {
         if (intent.hasExtra(ACCOUNT)) {
-            val id = intent.getIntExtra(ACCOUNT, 0)
+            val id = try {
+                intent.getIntExtra(ACCOUNT, 0)
+            } catch (e: ClassCastException) {
+                -1
+            }
+            if (id < 0)
+                return
+
             intent.removeExtra(ACCOUNT)
             database.idReferenceDao.get("Account", id)?.let { uuid ->
                 intent.putUUID(ACCOUNT, uuid)
