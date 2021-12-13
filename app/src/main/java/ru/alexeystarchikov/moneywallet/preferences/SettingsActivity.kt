@@ -73,7 +73,7 @@ class SettingsActivity : SingleFragmentActivity(),
             pref.fragment
         )
         fragment.arguments = args
-//        fragment.setTargetFragment(caller, 0)
+        fragment.setTargetFragment(caller, 0)
         // Replace the existing Fragment with the new Fragment
         supportFragmentManager.commit {
             setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
