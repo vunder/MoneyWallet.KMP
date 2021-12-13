@@ -125,7 +125,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         }
         if (dialogFragment != null) {
             // The dialog was created (it was one of our custom Preferences), show the dialog for it
-            dialogFragment.`setTargetFragment`(this, 0)
+            dialogFragment.setTargetFragment(this, 0)
             dialogFragment.show(
                 parentFragmentManager, "android.support.v7.preference" +
                         ".PreferenceFragment.DIALOG"
