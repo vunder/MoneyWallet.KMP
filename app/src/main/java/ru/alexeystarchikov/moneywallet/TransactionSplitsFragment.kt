@@ -18,8 +18,10 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
     private var _binding: FragmentTransactionSplitsBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         setHasOptionsMenu(true)
         _binding = FragmentTransactionSplitsBinding.inflate(inflater, container, false)
 
