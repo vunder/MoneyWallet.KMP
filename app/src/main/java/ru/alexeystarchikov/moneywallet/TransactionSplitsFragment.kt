@@ -34,17 +34,19 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.accountText().observe(viewLifecycleOwner, { mSplitsAdapter!!.setCurrency(viewModel.currency) })
-        viewModel.amountText().observe(viewLifecycleOwner, { binding.amountValue.text = it })
-        viewModel.splitsExtra().observe(viewLifecycleOwner, { binding.extraValue.text = it })
-        viewModel.splitsSum().observe(viewLifecycleOwner, { binding.sumValue.text = it })
-        viewModel.splitsHasExtra().observe(viewLifecycleOwner, {
+        viewModel.accountText()
+            .observe(viewLifecycleOwner) { mSplitsAdapter!!.setCurrency(viewModel.currency) }
+        viewModel.amountText().observe(viewLifecycleOwner) { binding.amountValue.text = it }
+        viewModel.splitsExtra().observe(viewLifecycleOwner) { binding.extraValue.text = it }
+        viewModel.splitsSum().observe(viewLifecycleOwner) { binding.sumValue.text = it }
+        viewModel.splitsHasExtra().observe(viewLifecycleOwner) {
             val value = if (it) View.VISIBLE else View.GONE
             binding.extraHeadersLayout.visibility = value
             binding.extraValuesLayout.visibility = value
-        })
-        viewModel.splitsExceeded().observe(viewLifecycleOwner, { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) })
-        viewModel.splits().observe(viewLifecycleOwner, { mSplitsAdapter!!.splits = it })
+        }
+        viewModel.splitsExceeded()
+            .observe(viewLifecycleOwner) { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) }
+        viewModel.splits().observe(viewLifecycleOwner) { mSplitsAdapter!!.splits = it }
     }
 
     override fun onResume() {
@@ -76,8 +78,10 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_split_add) {
-            val fragment = SplitEditDialogFragment.newInstance(null, null,
-                    viewModel.newSplitAmount, null, viewModel.currency!!.id)
+            val fragment = SplitEditDialogFragment.newInstance(
+                null, null,
+                viewModel.newSplitAmount, null, viewModel.currency!!.id
+            )
             fragment.setDialogListener { viewModel.addSplit(it) }
             fragment.show(childFragmentManager, "AddSplit")
             return true
@@ -111,8 +115,8 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
             }
             R.id.split_item_menu_duplicate -> {
                 val fragment = SplitEditDialogFragment.newInstance(
-                        split.categoryId, split.projectId, split.amount,
-                        split.memo, viewModel.currency!!.id
+                    split.categoryId, split.projectId, split.amount,
+                    split.memo, viewModel.currency!!.id
                 )
                 fragment.setDialogListener { viewModel.addSplit(it) }
                 fragment.show(childFragmentManager, "DuplicateSplit")
@@ -122,7 +126,8 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
         return super.onContextItemSelected(item)
     }
 
-    private inner class SplitsAdapter(currency: Currency?) : RecyclerView.Adapter<SplitViewHolder>() {
+    private inner class SplitsAdapter(currency: Currency?) :
+        RecyclerView.Adapter<SplitViewHolder>() {
         var mSplits: List<Split>? = ArrayList()
         private var mCurrency: Currency?
         private val mCategories: Dictionary<UUID, String?> = Hashtable()
@@ -188,17 +193,21 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
         }
     }
 
-    private inner class SplitViewHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_split, parent, false)), View.OnClickListener, OnCreateContextMenuListener {
+    private inner class SplitViewHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_split, parent, false)),
+        View.OnClickListener, OnCreateContextMenuListener {
         private val mCategoryView: TextView = itemView.findViewById(R.id.split_category)
         private val mProjectView: TextView = itemView.findViewById(R.id.split_project)
         private val mAmountView: TextView = itemView.findViewById(R.id.split_amount)
         private val mMemoView: TextView = itemView.findViewById(R.id.split_memo)
         private var mSplit: Split? = null
 
-        fun bind(split: Split?,
-                 currency: Currency?,
-                 categories: Dictionary<UUID, String?>,
-                 projects: Dictionary<UUID, String>) {
+        fun bind(
+            split: Split?,
+            currency: Currency?,
+            categories: Dictionary<UUID, String?>,
+            projects: Dictionary<UUID, String>
+        ) {
             mSplit = split
             if (mSplit!!.categoryId != null) {
                 mCategoryView.text = categories[mSplit!!.categoryId]
