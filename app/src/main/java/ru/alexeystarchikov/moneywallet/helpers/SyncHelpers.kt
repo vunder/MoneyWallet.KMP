@@ -43,5 +43,6 @@ fun DatabaseHelper.DbHelper.disableSync() {
             SyncProvision.ClientScope
         )
     )
-    this.writableDatabase.execSQL("VACUUM;")
+    // Do not do VACUUM since it takes too much time
+//    this.writableDatabase.execSQL("VACUUM;")
 }
