@@ -491,6 +491,7 @@ class SynchronizationWorker(
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
+//                    localOrchestrator.onMigrating { args -> args.cancel = true }
                     localOrchestrator.onTableChangesApplied { args ->
                         if (args.tableChangesApplied.tableName == "CurrencyRate"
                             || args.tableChangesApplied.tableName == "Currency"
