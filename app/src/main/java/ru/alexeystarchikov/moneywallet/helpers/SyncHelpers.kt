@@ -24,7 +24,7 @@ fun DatabaseHelper.DbHelper.fillSyncSetup(setup: SyncSetup): SyncSetup =
                         SetupColumns().apply {
                             addAll(pair.second.map { it.name })
                         }
-                ))
+                    ))
             }
         return@let setup
     }
