@@ -8,6 +8,7 @@ import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.OutputStream
@@ -65,7 +66,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                         arrayOf(
                             DateTypeConverter.toString(startDate),
                             DateTypeConverter.toString(endDate),
-                            id
+                            id.asString()
                         ),
                         job
                     )
@@ -95,7 +96,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                 arrayOf(
                     DateTypeConverter.toString(startDate),
                     DateTypeConverter.toString(endDate),
-                    accountId
+                    accountId.asString()
                 ),
                 job
             )
