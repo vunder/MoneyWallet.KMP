@@ -18,12 +18,15 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
@@ -36,6 +39,9 @@ class CurrencyListFragment : Fragment() {
 
     @Inject
     lateinit var currencyInfoRepository: CurrencyInfoRepository
+
+    @Inject
+    lateinit var eventBus: EventBus
 
     private val mAdapter: CurrencyAdapter by lazy {
         CurrencyAdapter { currency ->
@@ -160,12 +166,15 @@ class CurrencyListFragment : Fragment() {
                         list.firstOrNull { it.isoCode == rateInfo?.code }?.let {
                             val calendar = Calendar.getInstance(Locale.getDefault())
                                 .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
-                            mDatabase.currencyRateDao.add(
-                                CurrencyRate(
+                            val rate = CurrencyRate(
                                     calendar.time,
                                     rateInfo?.rate ?: 1.0,
                                     it
                                 )
+                            mDatabase.currencyRateDao.add(rate)
+                            eventBus.publish(
+                                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                                DataChangeNotification("CurrencyRate", rate)
                             )
                         }
                     }
@@ -213,6 +222,10 @@ class CurrencyListFragment : Fragment() {
                             .apply { timeInMillis = it.updateTime }
                         val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
                         mDatabase.currencyRateDao.add(rate)
+                        eventBus.publish(
+                            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                            DataChangeNotification("CurrencyRate", rate)
+                        )
                         withContext(Dispatchers.Main) {
                             PreferencesHelper.resetDashboard(this@CurrencyListFragment)
                         }
