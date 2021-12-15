@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Looper
 import androidx.lifecycle.Lifecycle
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -27,7 +28,7 @@ class LocationObserverImpl(
         val locationRequest = LocationRequest.create()
         locationRequest.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
         locationRequest.interval = 1000
-        locationProvider.requestLocationUpdates(locationRequest, locationCallback, null)
+        locationProvider.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
     }
 
     override fun stopLocationTracking() {
