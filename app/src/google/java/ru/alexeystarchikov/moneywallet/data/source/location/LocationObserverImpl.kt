@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.location.Location
 import android.os.Looper
 import androidx.lifecycle.Lifecycle
 import com.google.android.gms.location.LocationCallback
@@ -18,8 +19,8 @@ class LocationObserverImpl(
 
     @SuppressLint("MissingPermission")
     override fun updateFromLastKnowLocation() {
-        locationProvider.lastLocation.addOnSuccessListener {
-            checkForBetterPosition(it, false)
+        locationProvider.lastLocation.addOnSuccessListener { location: Location? ->
+            checkForBetterPosition(location, false)
         }
     }
 
@@ -30,11 +31,6 @@ class LocationObserverImpl(
                 .setInterval(1000)
                 .setFastestInterval(1000)
         locationProvider.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
-//        if (checkLastKnowLocation) {
-//            locationProvider.lastLocation.addOnSuccessListener {
-//                checkForBetterPosition(it, false)
-//            }
-//        }
     }
 
     override fun stopLocationTracking() {
