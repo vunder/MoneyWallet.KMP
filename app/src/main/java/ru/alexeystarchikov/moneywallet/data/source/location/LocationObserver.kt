@@ -20,13 +20,21 @@ abstract class LocationObserver(
     private var temporaryValue = false
     private val tracking = AtomicBoolean(false)
 
+    override fun onActive() {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+            trackLocation()
+    }
+
     override fun onResume(owner: LifecycleOwner) {
         trackLocation()
     }
 
     override fun onPause(owner: LifecycleOwner) {
-        tracking.set(false)
-        stopLocationTracking()
+        unTrackLocation()
+    }
+
+    override fun onInactive() {
+        unTrackLocation()
     }
 
     fun enable() {
@@ -64,6 +72,13 @@ abstract class LocationObserver(
         if (checkLastKnowLocation)
             updateFromLastKnowLocation()
         startLocationTracking()
+    }
+
+    private fun unTrackLocation() {
+        if (!tracking.getAndSet(false))
+            return
+
+        stopLocationTracking()
     }
 
     /**
