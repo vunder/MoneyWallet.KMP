@@ -49,7 +49,7 @@ import javax.inject.Named
 import kotlin.random.Random
 
 class SynchronizationWorker(
-    context: Context, workerParams: WorkerParameters
+        context: Context, workerParams: WorkerParameters
 ) : BasicCoroutineWorker(context, workerParams) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -69,24 +69,24 @@ class SynchronizationWorker(
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder
-            .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
+                .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
     override suspend fun doWork(): Result =
-        try {
-            doSync()
-        } catch (e: CancellationException) {
-            CrashesHelper.logError(e, "SynchronizationWorker.doWork")
-            notificationManager.cancel(notificationId)
-            Result.failure(resultData)
-        }
+            try {
+                doSync()
+            } catch (e: CancellationException) {
+                CrashesHelper.logError(e, "SynchronizationWorker.doWork")
+                notificationManager.cancel(notificationId)
+                Result.failure(resultData)
+            }
 
     private suspend fun doSync(): Result {
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
         // Do not process in case sync disabled
             return Result.success()
         if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(
-                applicationContext
-            )
+                        applicationContext
+                )
         )
         // Do not process in case auto-sync disabled and this is periodic task
             return Result.success()
@@ -106,11 +106,11 @@ class SynchronizationWorker(
         createNotificationChannel()
 
         createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_title))
-            .setProgress(0, 0, true)
-            .build()
-            .let { notificationManager.notify(notificationId, it) }
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_title))
+                .setProgress(0, 0, true)
+                .build()
+                .let { notificationManager.notify(notificationId, it) }
 
         var userId = this.inputData.getString(USER_ID)
         var authHeader = this.inputData.getString(AUTH_HEADER)
@@ -122,13 +122,13 @@ class SynchronizationWorker(
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
                         msalWrapper.state
-                            .filter {
-                                it.isDeterministic()
-                            }
-                            .collect { state ->
-                                msalChannel.send(state)
-                                this.cancel()
-                            }
+                                .filter {
+                                    it.isDeterministic()
+                                }
+                                .collect { state ->
+                                    msalChannel.send(state)
+                                    this.cancel()
+                                }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
                         delay(10_000)
@@ -152,13 +152,13 @@ class SynchronizationWorker(
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_failed))
-                        .setStyle(
-                            Notification.BigTextStyle()
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_failed))
+                            .setStyle(
+                                    Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                        )
+                                            .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                            )
                     notificationManager.notify(notificationId, builder.build())
                 }
 
@@ -173,15 +173,15 @@ class SynchronizationWorker(
             if (!licenseData.succeed || licenseData.data?.isValid == false) {
                 if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data!!.validity < Validity.Valid) {
                     licenseErrorNotification(
-                        userId,
-                        licenseData.error ?: "",
-                        licenseData.data.validity
+                            userId,
+                            licenseData.error ?: "",
+                            licenseData.data.validity
                     )
                 } else {
                     noLicenseErrorNotification(
-                        userId,
-                        licenseData.error ?: "",
-                        licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
+                            userId,
+                            licenseData.error ?: "",
+                            licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
                     )
                 }
 
@@ -195,12 +195,12 @@ class SynchronizationWorker(
                 else -> {
                     CrashesHelper.logError(exception, "SynchronizationWorker.license")
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_failed))
-                        .setStyle(
-                            Notification.BigTextStyle()
-                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
-                        )
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_failed))
+                            .setStyle(
+                                    Notification.BigTextStyle()
+                                            .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                            )
                     notificationManager.notify(notificationId, builder.build())
                 }
             }
@@ -210,10 +210,10 @@ class SynchronizationWorker(
         }
 
         DatabaseHelper.DbHelper(
-            applicationContext,
-            "moneywallet.sqlite",
-            null,
-            DB_VERSION
+                applicationContext,
+                "moneywallet.sqlite",
+                null,
+                DB_VERSION
         ).use { helper ->
 //            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
@@ -224,25 +224,25 @@ class SynchronizationWorker(
             var deleteMetaData = false
             try {
                 val hasScopeTable =
-                    helper.readableDatabase.rawQuery(
-                        "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
-                        null
-                    )
-                        .use { cursor ->
-                            cursor.moveToNext()
-                        }
+                        helper.readableDatabase.rawQuery(
+                                "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
+                                null
+                        )
+                                .use { cursor ->
+                                    cursor.moveToNext()
+                                }
                 if (hasScopeTable) {
                     scopeId =
-                        helper.readableDatabase.rawQuery(
-                            "SELECT sync_scope_id FROM scope_info",
-                            null
-                        )
-                            .use { cursor ->
-                                if (cursor.moveToNext())
-                                    UUID.fromString(cursor.getString(0))
-                                else
+                            helper.readableDatabase.rawQuery(
+                                    "SELECT sync_scope_id FROM scope_info",
                                     null
-                            }
+                            )
+                                    .use { cursor ->
+                                        if (cursor.moveToNext())
+                                            UUID.fromString(cursor.getString(0))
+                                        else
+                                            null
+                                    }
                 }
             } catch (exception: Exception) {
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
@@ -250,13 +250,13 @@ class SynchronizationWorker(
                 log(exception.cause?.message ?: "")
 
                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_failed))
+                        .setStyle(
+                                Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
-                    )
+                                        .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
+                        )
                 notificationManager.notify(notificationId, builder.build())
 
                 notifyStatus(storage, progress = false, success = false)
@@ -270,17 +270,17 @@ class SynchronizationWorker(
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
                         CrashesHelper.logError(
-                            exception,
-                            "SynchronizationWorker.SyncService.getUserData"
+                                exception,
+                                "SynchronizationWorker.SyncService.getUserData"
                         )
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
-                            .setContentTitle(getString(R.string.notifications_sync_title))
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
-                            )
+                                .setSmallIcon(R.drawable.ic_stat_tile)
+                                .setContentTitle(getString(R.string.notifications_sync_title))
+                                .setStyle(
+                                        Notification.BigTextStyle()
+                                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                                .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                                )
                         notificationManager.notify(notificationId, builder.build())
                     }
                 }
@@ -291,7 +291,7 @@ class SynchronizationWorker(
 
             val hasServerData = userData.data.hasAnyData()
             var clearCurrentData =
-                inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                    inputData.getString(SyncHandlerActivity.SCHEDULE_SYNC) == SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
             //No sync on client -> checking for unique primary keys
             if (scopeId == null && !clearCurrentData)// && !hasServerData)
                 try {
@@ -300,42 +300,42 @@ class SynchronizationWorker(
                         // Executing query to update all duplicated primary key values
                         // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
                         val column = helper.writableDatabase.tableColumns(table.tableName)
-                            .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
+                                .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
                         helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
                         updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
-                            .use { cursor ->
-                                if (cursor.moveToNext())
-                                    cursor.getInt(0)
-                                else
-                                    0
-                            }
+                                .use { cursor ->
+                                    if (cursor.moveToNext())
+                                        cursor.getInt(0)
+                                    else
+                                        0
+                                }
                     }
                     if (updated == 0 && hasServerData) {
                         val transactionsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Transaction`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
+                                helper.writableDatabase.rawQuery(
+                                        "SELECT COUNT(*) FROM `Transaction`",
+                                        null
+                                )
+                                        .use { cursor ->
+                                            if (cursor.moveToNext())
+                                                cursor.getInt(0)
+                                            else
+                                                0
+                                        }
                         val budgetsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Budget`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
+                                helper.writableDatabase.rawQuery(
+                                        "SELECT COUNT(*) FROM `Budget`",
+                                        null
+                                )
+                                        .use { cursor ->
+                                            if (cursor.moveToNext())
+                                                cursor.getInt(0)
+                                            else
+                                                0
+                                        }
                         val scheduledTransactionsCount = helper.writableDatabase.rawQuery(
-                            "SELECT COUNT(*) FROM `ScheduledTransaction`",
-                            null
+                                "SELECT COUNT(*) FROM `ScheduledTransaction`",
+                                null
                         ).use { cursor ->
                             if (cursor.moveToNext())
                                 cursor.getInt(0)
@@ -343,16 +343,16 @@ class SynchronizationWorker(
                                 0
                         }
                         val projectsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Project`",
-                                null
-                            )
-                                .use { cursor ->
-                                    if (cursor.moveToNext())
-                                        cursor.getInt(0)
-                                    else
-                                        0
-                                }
+                                helper.writableDatabase.rawQuery(
+                                        "SELECT COUNT(*) FROM `Project`",
+                                        null
+                                )
+                                        .use { cursor ->
+                                            if (cursor.moveToNext())
+                                                cursor.getInt(0)
+                                            else
+                                                0
+                                        }
                         if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
                             //"Empty" database. Clearing all tables and processing sync
                             clearCurrentData = true
@@ -360,17 +360,17 @@ class SynchronizationWorker(
                     }
                 } catch (exception: Throwable) {
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_title))
-                        .setSubText(getString(R.string.notifications_sync_failed))
-                        .setContentText("${exception.cause?.message ?: exception.message}")
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_title))
+                            .setSubText(getString(R.string.notifications_sync_failed))
+                            .setContentText("${exception.cause?.message ?: exception.message}")
                     notificationManager.notify(notificationId, builder.build())
                     notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
                 }
             if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
-                    SyncHandlerActivity.SCHEDULE_SYNC
-                ) == null
+                            SyncHandlerActivity.SCHEDULE_SYNC
+                    ) == null
             ) {
                 //Takes a lot of time
                 //Options:
@@ -379,74 +379,74 @@ class SynchronizationWorker(
                 // -process sync (may take several minutes)
 
                 val replaceIntent =
-                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
+                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                    SyncHandlerActivity.SCHEDULE_SYNC,
+                                    SyncHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                            )
+                            putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                    HIDE_EMPTY_NOTIFICATION,
+                                    inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                    FORCE_HIDE_NOTIFICATION,
+                                    inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
                 val replaceDataFromServerIntent = PendingIntent.getActivity(
-                    applicationContext,
-                    1,
-                    replaceIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                        applicationContext,
+                        1,
+                        replaceIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                 )
 
                 val processIntent =
-                    Intent(applicationContext, SyncHandlerActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SyncHandlerActivity.SCHEDULE_SYNC,
-                            SyncHandlerActivity.SYNC_NORMAL
-                        )
-                        putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
+                        Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                    SyncHandlerActivity.SCHEDULE_SYNC,
+                                    SyncHandlerActivity.SYNC_NORMAL
+                            )
+                            putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                    HIDE_EMPTY_NOTIFICATION,
+                                    inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                    FORCE_HIDE_NOTIFICATION,
+                                    inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
                 val processSyncPendingIntent = PendingIntent.getActivity(
-                    applicationContext,
-                    2,
-                    processIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                        applicationContext,
+                        2,
+                        processIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                 )
                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_title))
-                    .setContentText(getString(R.string.notifications_sync_data))
-                    .setSubText(getString(R.string.notifications_sync_data_conflict))
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_replace_data_from_server,
-                            replaceDataFromServerIntent
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_title))
+                        .setContentText(getString(R.string.notifications_sync_data))
+                        .setSubText(getString(R.string.notifications_sync_data_conflict))
+                        .addAction(
+                                createNotificationAction(
+                                        0,
+                                        R.string.notifications_sync_data_replace_data_from_server,
+                                        replaceDataFromServerIntent
+                                )
                         )
-                    )
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_normal_sync,
-                            processSyncPendingIntent
+                        .addAction(
+                                createNotificationAction(
+                                        0,
+                                        R.string.notifications_sync_data_normal_sync,
+                                        processSyncPendingIntent
+                                )
                         )
-                    )
-                    .setAutoCancel(false)
+                        .setAutoCancel(false)
                 notificationManager.notify(notificationId, builder.build())
                 notifyStatus(storage, progress = false, success = false)
                 helper.close()
@@ -459,8 +459,8 @@ class SynchronizationWorker(
             }
 
             updateNotification(
-                R.string.notifications_sync_progress,
-                R.string.notifications_sync_progress_preparing_changes
+                    R.string.notifications_sync_progress,
+                    R.string.notifications_sync_progress_preparing_changes
             )
 
             if (clearCurrentData) {
@@ -473,54 +473,54 @@ class SynchronizationWorker(
             var currencyUpdated = false
 
             val serverOrchestrator = WebClientOrchestrator(
-                authHeader,
-                object : Converter {
-                    override val key: String
-                        get() = "UserId"
+                    authHeader,
+                    object : Converter {
+                        override val key: String
+                            get() = "UserId"
 
-                    override fun beforeSerialize(row: SyncRow) {
-                        row["UserId"] = userId
-                    }
+                        override fun beforeSerialize(row: SyncRow) {
+                            row["UserId"] = userId
+                        }
 
-                    override fun afterDeserialized(row: SyncRow) {
-                        row["UserId"] = null
+                        override fun afterDeserialized(row: SyncRow) {
+                            row["UserId"] = null
+                        }
                     }
-                }
             )
             val clientProvider = SqliteSyncProvider(helper)
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
-                SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
+                    SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
 //                    localOrchestrator.onMigrating { args -> args.cancel = true }
-                    localOrchestrator.onTableChangesApplied { args ->
-                        if (args.tableChangesApplied.tableName == "CurrencyRate"
-                            || args.tableChangesApplied.tableName == "Currency"
-                        )
-                            currencyUpdated = true
+                        localOrchestrator.onTableChangesApplied { args ->
+                            if (args.tableChangesApplied.tableName == "CurrencyRate"
+                                    || args.tableChangesApplied.tableName == "Currency"
+                            )
+                                currencyUpdated = true
+                        }
                     }
-                }
 
             val notificationsScope = CoroutineScope(Dispatchers.Default)
             var hasError = false
             val progress = object : Progress<ProgressArgs> {
                 override fun report(value: ProgressArgs) {
                     Log.d(
-                        "sync-progress",
-                        "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
-                            String.format(
-                                "%.2f",
-                                value.progressPercentage * 100
-                            )
-                        }% (${value.hint})(${value.context.sessionId})"
+                            "sync-progress",
+                            "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
+                                String.format(
+                                        "%.2f",
+                                        value.progressPercentage * 100
+                                )
+                            }% (${value.hint})(${value.context.sessionId})"
                     )
 
                     if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
                         return
 
                     progressNotification(
-                        notificationsScope,
-                        (value.progressPercentage * 100).toInt(),
-                        value.context.syncStage.toMessage()
+                            notificationsScope,
+                            (value.progressPercentage * 100).toInt(),
+                            value.context.syncStage.toMessage()
                     )
                 }
             }
@@ -528,12 +528,12 @@ class SynchronizationWorker(
             if (deleteMetaData) {
                 agent.localOrchestrator.deleteMetadatas(progress = progress)
                 agent.localOrchestrator.deprovision(
-                    EnumSet.of(
-                        SyncProvision.TrackingTable,
-                        SyncProvision.StoredProcedures,
-                        SyncProvision.Triggers,
-                        SyncProvision.ClientScope
-                    )
+                        EnumSet.of(
+                                SyncProvision.TrackingTable,
+                                SyncProvision.StoredProcedures,
+                                SyncProvision.Triggers,
+                                SyncProvision.ClientScope
+                        )
                 )
             }
 
@@ -559,13 +559,13 @@ class SynchronizationWorker(
                     else -> {
                         CrashesHelper.logError(exception, "SynchronizationWorker.sync")
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
-                            .setContentTitle(getString(R.string.notifications_sync_title))
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
-                            )
+                                .setSmallIcon(R.drawable.ic_stat_tile)
+                                .setContentTitle(getString(R.string.notifications_sync_title))
+                                .setStyle(
+                                        Notification.BigTextStyle()
+                                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                                .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
+                                )
                         notificationManager.notify(notificationId, builder.build())
                     }
                 }
@@ -598,7 +598,7 @@ class SynchronizationWorker(
             }
             // Register the channel with the system
             val notificationManager =
-                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.deleteNotificationChannel("database_full_sync_channel")
             notificationManager.deleteNotificationChannel("database_full_sync_channel1")
             notificationManager.createNotificationChannel(channel)
@@ -615,53 +615,53 @@ class SynchronizationWorker(
     }
 
     private fun progressNotification(
-        scope: CoroutineScope,
-        progress: Int,
-        subMessage: String = ""
+            scope: CoroutineScope,
+            progress: Int,
+            subMessage: String = ""
     ) {
         scope.launch {
             setProgress(
-                resultDataBuilder
-                    .putString(PROGRESS_MESSAGE, subMessage)
-                    .putInt(PROGRESS_VALUE, progress)
-                    .build()
+                    resultDataBuilder
+                            .putString(PROGRESS_MESSAGE, subMessage)
+                            .putInt(PROGRESS_VALUE, progress)
+                            .build()
             )
         }
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
         if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-            (this.inputData.getBoolean(
-                HIDE_EMPTY_NOTIFICATION,
-                false
-            ) && !syncResult.hasChanges)
+                (this.inputData.getBoolean(
+                        HIDE_EMPTY_NOTIFICATION,
+                        false
+                ) && !syncResult.hasChanges)
         ) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
         } else {
             val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
-                .setContentTitle(getString(R.string.notifications_sync_title))
-                .setStyle(
-                    Notification.BigTextStyle()
-                        .setBigContentTitle(getString(R.string.notifications_sync_done))
-                        .bigText(
-                            getString(
-                                R.string.notifications_sync_changes,
-                                syncResult.totalChangesApplied,
-                                syncResult.totalChangesDownloaded,
-                                syncResult.totalChangesUploaded,
-                                syncResult.totalResolvedConflicts
-                            )
-                        )
-                )
-                .setSubText(
-                    getString(
-                        R.string.notifications_sync_duration,
-                        duration
+                    .setSmallIcon(R.drawable.ic_stat_tile)
+                    .setContentTitle(getString(R.string.notifications_sync_title))
+                    .setStyle(
+                            Notification.BigTextStyle()
+                                    .setBigContentTitle(getString(R.string.notifications_sync_done))
+                                    .bigText(
+                                            getString(
+                                                    R.string.notifications_sync_changes,
+                                                    syncResult.totalChangesApplied,
+                                                    syncResult.totalChangesDownloaded,
+                                                    syncResult.totalChangesUploaded,
+                                                    syncResult.totalResolvedConflicts
+                                            )
+                                    )
                     )
-                )
-                .setAutoCancel(true)
+                    .setSubText(
+                            getString(
+                                    R.string.notifications_sync_duration,
+                                    duration
+                            )
+                    )
+                    .setAutoCancel(true)
             notificationManager.notify(notificationId, builder.build())
         }
     }
@@ -678,22 +678,22 @@ class SynchronizationWorker(
             putExtra(FORCE_HIDE_NOTIFICATION, inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false))
         }
         val resultPendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            0,
-            resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                applicationContext,
+                0,
+                resultIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_title))
-            .setStyle(
-                Notification.BigTextStyle()
-                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                    .bigText(getString(R.string.notifications_sync_failed_auth))
-            )
-            .setSubText(getString(R.string.notifications_sync_failed_auth_click))
-            .setContentIntent(resultPendingIntent)
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_title))
+                .setStyle(
+                        Notification.BigTextStyle()
+                                .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                .bigText(getString(R.string.notifications_sync_failed_auth))
+                )
+                .setSubText(getString(R.string.notifications_sync_failed_auth_click))
+                .setContentIntent(resultPendingIntent)
         notificationManager.notify(notificationId, builder.build())
     }
 
@@ -707,24 +707,24 @@ class SynchronizationWorker(
             putExtra(SyncHandlerActivity.NOTIFICATION_ID, notificationId)
         }
         val resultPendingIntent =
-            PendingIntent.getActivity(
-                applicationContext,
-                0,
-                resultIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-            )
-        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_failed))
-            .setContentText(getString(R.string.notifications_sync_failed_license_check))
-            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-            .addAction(
-                createNotificationAction(
-                    R.drawable.ic_support_black_24,
-                    R.string.prefs_sync_support_request,
-                    resultPendingIntent
+                PendingIntent.getActivity(
+                        applicationContext,
+                        0,
+                        resultIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
                 )
-            )
+        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setContentText(getString(R.string.notifications_sync_failed_license_check))
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                .addAction(
+                        createNotificationAction(
+                                R.drawable.ic_support_black_24,
+                                R.string.prefs_sync_support_request,
+                                resultPendingIntent
+                        )
+                )
         notificationManager.notify(notificationId, builder.build())
     }
 
@@ -739,10 +739,10 @@ class SynchronizationWorker(
         }
         // Get the PendingIntent containing the entire back stack
         val supportPendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            1,
-            resultIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                applicationContext,
+                1,
+                resultIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
 
         val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {
@@ -755,65 +755,65 @@ class SynchronizationWorker(
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
         // Get the PendingIntent containing the entire back stack
         val purchasePendingIntent =
-            purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
+                purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_failed))
-            .setContentText(
-                getString(
-                    if (hasLicense)
-                        R.string.notifications_sync_failed_license_check
-                    else
-                        R.string.notifications_sync_failed_license_check_no_license
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setContentText(
+                        getString(
+                                if (hasLicense)
+                                    R.string.notifications_sync_failed_license_check
+                                else
+                                    R.string.notifications_sync_failed_license_check_no_license
+                        )
                 )
-            )
-            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-            /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
-            /// Notification.Action action = new Notification.Action.Builder(
-            ///     Icon.createWithResource(this, R.drawable.ic_prev),
-            ///     "action string",
-            ///     pendingIntent).build();
-            .addAction(
-                createNotificationAction(
-                    R.drawable.ic_shopping_cart_black_24dp,
-                    R.string.prefs_sync_buy_description,
-                    purchasePendingIntent
+                .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+                /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
+                /// Notification.Action action = new Notification.Action.Builder(
+                ///     Icon.createWithResource(this, R.drawable.ic_prev),
+                ///     "action string",
+                ///     pendingIntent).build();
+                .addAction(
+                        createNotificationAction(
+                                R.drawable.ic_shopping_cart_black_24dp,
+                                R.string.prefs_sync_buy_description,
+                                purchasePendingIntent
+                        )
                 )
-            )
-            .addAction(
-                createNotificationAction(
-                    R.drawable.ic_support_black_24,
-                    R.string.prefs_sync_support_request,
-                    supportPendingIntent
+                .addAction(
+                        createNotificationAction(
+                                R.drawable.ic_support_black_24,
+                                R.string.prefs_sync_support_request,
+                                supportPendingIntent
+                        )
                 )
-            )
         notificationManager.notify(notificationId, builder.build())
     }
 
     private fun networkErrorNotification(exception: Throwable) {
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_failed))
-            .setStyle(
-                Notification.BigTextStyle()
-                    .bigText(getString(R.string.notifications_sync_failed_network_issue) + "\n\n${exception.cause?.message ?: exception.message}")
-                    .setSummaryText(exception.localizedMessage)
-            )
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_failed))
+                .setStyle(
+                        Notification.BigTextStyle()
+                                .bigText(getString(R.string.notifications_sync_failed_network_issue) + "\n\n${exception.cause?.message ?: exception.message}")
+                                .setSummaryText(exception.localizedMessage)
+                )
         notificationManager.notify(notificationId, builder.build())
     }
 
     private fun SyncStage.toMessage(): String =
-        when (this) {
-            SyncStage.SchemaReading -> "Reading local database"
-            SyncStage.Provisioning -> "Creating service tables"
-            SyncStage.Deprovisioning -> "Deleting service tables"
-            SyncStage.ChangesSelecting -> "Getting local changes"
-            SyncStage.ChangesApplying -> "Applying new changes"
-            SyncStage.Migrating -> "Migrating database version"
-            SyncStage.MetadataCleaning -> "Removing service data"
-            else -> ""
-        }
+            when (this) {
+                SyncStage.SchemaReading -> "Reading local database"
+                SyncStage.Provisioning -> "Creating service tables"
+                SyncStage.Deprovisioning -> "Deleting service tables"
+                SyncStage.ChangesSelecting -> "Getting local changes"
+                SyncStage.ChangesApplying -> "Applying new changes"
+                SyncStage.Migrating -> "Migrating database version"
+                SyncStage.MetadataCleaning -> "Removing service data"
+                else -> ""
+            }
 
     companion object {
         private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_databaseFullSync"
@@ -833,89 +833,89 @@ class SynchronizationWorker(
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
         fun launchOnce(
-            context: Context,
-            userId: String = "",
-            authHeader: String = "",
-            hideEmptyNotification: Boolean = false,
-            forceHideNotification: Boolean = false,
-            scheduleSyncState: String = "",
-            autoLaunch: Boolean = false,
-            forceJobType: String = "",
-            wifiOnly: Boolean
+                context: Context,
+                userId: String = "",
+                authHeader: String = "",
+                hideEmptyNotification: Boolean = false,
+                forceHideNotification: Boolean = false,
+                scheduleSyncState: String = "",
+                autoLaunch: Boolean = false,
+                forceJobType: String = "",
+                wifiOnly: Boolean
         ) {
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-                .build()
+                    .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                    .build()
             val syncRequest = OneTimeWorkRequest.Builder(SynchronizationWorker::class.java)
-                .setConstraints(constraints)
-                .addTag(JOB_UNIQUE_NAME)
-                .addTag(ANY_JOB_UNIQUE_NAME)
-                .setInputData(
-                    Data.Builder()
-                        .putString(USER_ID, userId)
-                        .putString(AUTH_HEADER, authHeader)
-                        .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
-                        .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
-                        .putString(JOB_TYPE, if (autoLaunch) "auto" else "manual")
-                        .apply {
-                            if (scheduleSyncState.isNotEmpty())
-                                putString(SyncHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)
-                            val jobType = when {
-                                forceJobType.isNotBlank() -> forceJobType
-                                autoLaunch -> "auto"
-                                else -> "manual"
-                            }
-                            putString(JOB_TYPE, jobType)
-                        }
-                        .build()
-                )
-                .build()
+                    .setConstraints(constraints)
+                    .addTag(JOB_UNIQUE_NAME)
+                    .addTag(ANY_JOB_UNIQUE_NAME)
+                    .setInputData(
+                            Data.Builder()
+                                    .putString(USER_ID, userId)
+                                    .putString(AUTH_HEADER, authHeader)
+                                    .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
+                                    .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
+                                    .putString(JOB_TYPE, if (autoLaunch) "auto" else "manual")
+                                    .apply {
+                                        if (scheduleSyncState.isNotEmpty())
+                                            putString(SyncHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)
+                                        val jobType = when {
+                                            forceJobType.isNotBlank() -> forceJobType
+                                            autoLaunch -> "auto"
+                                            else -> "manual"
+                                        }
+                                        putString(JOB_TYPE, jobType)
+                                    }
+                                    .build()
+                    )
+                    .build()
             WorkManager.getInstance(context)
-                .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.KEEP,
-                    syncRequest
-                )
+                    .enqueueUniqueWork(
+                            JOB_UNIQUE_NAME,
+                            ExistingWorkPolicy.KEEP,
+                            syncRequest
+                    )
         }
 
         fun getWorkInfos(context: Context): List<WorkInfo> =
-            WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
+                WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun getWorkInfosLiveData(context: Context): LiveData<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
+                WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
 
         fun launchPeriodically(
-            context: Context,
-            hoursPeriod: Double,
-            wifiOnly: Boolean
+                context: Context,
+                hoursPeriod: Double,
+                wifiOnly: Boolean
         ) {
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-                .build()
+                    .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                    .build()
             val syncRequest = PeriodicWorkRequest.Builder(
-                SynchronizationWorker::class.java,
-                (hoursPeriod * 60).toLong(),
-                TimeUnit.MINUTES
+                    SynchronizationWorker::class.java,
+                    (hoursPeriod * 60).toLong(),
+                    TimeUnit.MINUTES
             )
-                .setConstraints(constraints)
-                .addTag(PERIODIC_JOB_UNIQUE_NAME)
-                .addTag(ANY_JOB_UNIQUE_NAME)
-                .setInputData(
-                    Data.Builder()
-                        .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
-                        .putString(JOB_TYPE, "periodic")
-                        .build()
-                )
-                .build()
+                    .setConstraints(constraints)
+                    .addTag(PERIODIC_JOB_UNIQUE_NAME)
+                    .addTag(ANY_JOB_UNIQUE_NAME)
+                    .setInputData(
+                            Data.Builder()
+                                    .putBoolean(HIDE_EMPTY_NOTIFICATION, true)
+                                    .putString(JOB_TYPE, "periodic")
+                                    .build()
+                    )
+                    .build()
             WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork(
-                    PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    syncRequest
-                )
+                    .enqueueUniquePeriodicWork(
+                            PERIODIC_JOB_UNIQUE_NAME,
+                            ExistingPeriodicWorkPolicy.KEEP,
+                            syncRequest
+                    )
         }
 
         fun cancelPeriodically(context: Context) =
-            WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)
+                WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)
     }
 }
