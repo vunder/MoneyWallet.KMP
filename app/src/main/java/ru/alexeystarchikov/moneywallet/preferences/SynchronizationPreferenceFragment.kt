@@ -18,8 +18,8 @@ import androidx.preference.SwitchPreference
 import androidx.work.*
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
@@ -166,6 +166,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 licenseService.refreshLicenceStatus(requireContext())
             }
         }
+        lifecycleScope.launch {
+            progressHideChannel.consumeAsFlow()
+                .debounce(300)
+                .collect { hideProgress(true) }
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -281,7 +286,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
                     }
                     if (msalWrapper.currentState != AuthState.SignedIn) {
-                        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isVisible = false
+                        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isVisible =
+                            false
                     }
                 }
                 findPreference<Preference>("auto_sync_section")?.isVisible = checked
@@ -320,7 +326,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onDestroyView() {
         super.onDestroyView()
 
-        hideProgress()
+        hideProgress(true)
         subscriptionHelper?.close()
         subscriptionHelper = null
     }
@@ -379,6 +385,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private var progress: Snackbar? = null
+    private val progressHideChannel = Channel<Int>()
 
     private fun showProgress(message: String) {
         if (view == null) {
@@ -399,7 +406,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         progress?.show()
     }
 
-    private fun hideProgress() {
+    private fun hideProgress(immediate: Boolean = false) {
+        if (immediate) {
+            doHideProgress()
+        } else {
+            lifecycleScope.launch {
+                progressHideChannel.send(1)
+            }
+        }
+    }
+
+    private fun doHideProgress() {
         progress?.dismiss()
         progress = null
     }

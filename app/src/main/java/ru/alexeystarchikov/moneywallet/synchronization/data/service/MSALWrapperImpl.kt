@@ -92,7 +92,7 @@ class MSALWrapperImpl(
 
     private fun signIn(activity: Activity) {
         updateState(AuthState.SigningIn)
-        msalApp?.signIn(activity, null, scopes, authenticationListener)
+        msalApp?.signIn(activity, null, scopes, getAuthenticationListener(activity))
     }
 
     private fun getAppCreatedListener(
@@ -202,15 +202,28 @@ class MSALWrapperImpl(
             }
         }
 
-    private val authenticationListener: AuthenticationCallback
-        get() = object : AuthenticationCallback {
+    private fun getAuthenticationListener(
+        activity: Activity? = null
+    ): AuthenticationCallback =
+        object : AuthenticationCallback {
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 this@MSALWrapperImpl.authenticationResult = authenticationResult
                 commitState(AuthState.SignedIn)
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("MSALWrapperImpl.authenticationListener.onError")
+                if (exception.errorCode == "invalid_parameter") {
+                    CoroutineScope(Dispatchers.IO + Job()).launch {
+                        signOut().collect {
+                            if (it && activity != null)
+                                signIn(activity)
+                            else
+                                resetState()
+                        }
+                    }
+                } else {
+                    exception.log("MSALWrapperImpl.authenticationListener.onError")
+                }
                 resetState()
             }
 
