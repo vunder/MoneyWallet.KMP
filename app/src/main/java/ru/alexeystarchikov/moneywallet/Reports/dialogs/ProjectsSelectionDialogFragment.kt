@@ -64,7 +64,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
