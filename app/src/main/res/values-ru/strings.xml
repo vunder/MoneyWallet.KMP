@@ -826,6 +826,8 @@
     <string name="receipt_error_login">Ошибка авторизации (%1$s).\nПроверьте корректность логина и пароля</string>
     <string name="receipt_error_ticket">Ошибка регистрации чека в системе (%1$s).\nПопробуйте еще раз</string>
     <string name="receipt_error_details">Ошибка получения деталей чека (%1$s).\nПопробуйте еще раз</string>
+    <string name="receipt_error_no_receipt_yet">Данные чека еще не загружены в ФНС</string>
+    <string name="receipt_error_no_receipt_value">Нет данных чека</string>
 
     <!-- Backup notifications -->
     <string name="notifications_backup_channel_name">Архивация базы данных</string>

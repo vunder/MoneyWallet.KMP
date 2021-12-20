@@ -826,6 +826,8 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="receipt_error_login">Error logging into service (%1$s).\nCheck your credentials</string>
     <string name="receipt_error_ticket">Error while registering receipt (%1$s).\nPlease try again</string>
     <string name="receipt_error_details">Error while getting receipt details (%1$s).\nPlease try again</string>
+    <string name="receipt_error_no_receipt_yet">No receipt information yet</string>
+    <string name="receipt_error_no_receipt_value">No receipt value</string>
 
     <!-- Backup notifications -->
     <string name="notifications_backup_channel_name">Database backup</string>

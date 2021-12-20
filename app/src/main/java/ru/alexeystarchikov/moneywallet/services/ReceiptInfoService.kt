@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import android.content.Context
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -12,6 +13,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.readBodyString
 import ru.alexeystarchikov.moneywallet.helpers.readString
@@ -42,6 +44,10 @@ class ReceiptInfoService {
     class ReceiptInfo {
         var kind: String? = null
         var id: String? = null
+
+        /**
+         * 3-получение данных
+         */
         var status = 0
     }
 
@@ -77,16 +83,31 @@ class ReceiptInfoService {
 
     @Serializable
     class RootObject {
+        /**
+         * 3-получение данных
+         */
         val status: Int? = null
         var ticket: Ticket? = null
     }
 
-    sealed class NetworkResult<T>(
-        val data: T?
+    sealed class NetworkResult<out T>(
     ) {
-        class Success<T>(data: T) : NetworkResult<T>(data)
+        data class Success<T>(val data: T) : NetworkResult<T>()
 
-        class Error<T>(val error: Throwable) : NetworkResult<T>(null)
+        data class Error(val error: Throwable? = null, val messageId: Int = 0) :
+            NetworkResult<Nothing>() {
+            fun getMessage(context: Context): String {
+                val messageBuilder = StringBuilder(100)
+                if (messageId > 0)
+                    messageBuilder.append(context.getString(messageId))
+                if (error?.localizedMessage?.isNotBlank() == true) {
+                    if (messageBuilder.isNotEmpty())
+                        messageBuilder.appendLine()
+                    messageBuilder.append(error.localizedMessage)
+                }
+                return messageBuilder.toString()
+            }
+        }
 
         override fun toString(): String {
             val sb = StringBuilder(300)
@@ -98,7 +119,7 @@ class ReceiptInfoService {
                     sb.append("Data is NULL;")
             } else {
                 var level = 0
-                var exception = (this as? Error<T>)?.error
+                var exception = (this as? Error)?.error
                 while (exception != null) {
                     sb.append("level=$level ")
                     sb.append("type=${exception.javaClass.name} ")
@@ -144,7 +165,10 @@ class ReceiptInfoService {
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
             val session = mApi.login(data)
             Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
-            NetworkResult.Success(session.sessionId ?: "")
+            if (session.sessionId.isNullOrBlank())
+                NetworkResult.Error()
+            else
+                NetworkResult.Success(session.sessionId ?: "")
         } catch (error: Throwable) {
             NetworkResult.Error(error)
         }
@@ -160,7 +184,7 @@ class ReceiptInfoService {
                 } kind=${receiptInfo.kind} status=${receiptInfo.status}"
             )
             if (receiptInfo.status == 3)
-                NetworkResult.Error(Throwable("No receipt information yet"))
+                NetworkResult.Error(messageId = R.string.receipt_error_no_receipt_yet)
             else
                 NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
@@ -185,9 +209,9 @@ class ReceiptInfoService {
                 }
                 NetworkResult.Success(receipt)
             } else if (root.status == 3) {
-                NetworkResult.Error(Throwable("No receipt details yet"))
+                NetworkResult.Error(messageId = R.string.receipt_no_data_message)
             } else {
-                NetworkResult.Error(Throwable("No receipt value"))
+                NetworkResult.Error(messageId = R.string.receipt_error_no_receipt_value)
             }
         } catch (error: Throwable) {
             NetworkResult.Error(error)

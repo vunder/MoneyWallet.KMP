@@ -423,26 +423,26 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_login,
-                        sessionResult.error.message
+                        sessionResult.getMessage(requireContext())
                     )
                 )
                 return@launch
             }
-            if (sessionResult.data?.isBlank() == true)
-                return@launch
 
+            val sessionId = (sessionResult as ReceiptInfoService.NetworkResult.Success).data
             val ticketResult =
-                suspend { svc.getTicket(sessionResult.data!!, receiptInfo.qr) }.retry(4)
+                suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
             if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_ticket,
-                        ticketResult.error.message
+                        ticketResult.getMessage(requireContext())
                     )
                 )
                 return@launch
             }
-            if (ticketResult.data?.isBlank() == true) {
+            val ticket = (ticketResult as ReceiptInfoService.NetworkResult.Success).data
+            if (ticket.isBlank()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.receipt_not_found_title)
                     .setMessage(R.string.receipt_not_found_message)
@@ -452,17 +452,18 @@ class TransactionFragment : Fragment(), OnBackPressed {
             }
 
             val receiptResult =
-                suspend { svc.getReceipt(sessionResult.data!!, ticketResult.data!!) }.retry(4)
+                suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
             if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_details,
-                        receiptResult.error.message
+                        receiptResult.getMessage(requireContext())
                     )
                 )
                 return@launch
             }
-            if (receiptResult.data?.items == null) {
+            val receipt = (receiptResult as ReceiptInfoService.NetworkResult.Success).data
+            if (receipt.items == null) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.receipt_no_data_title)
                     .setMessage(R.string.receipt_no_data_message)

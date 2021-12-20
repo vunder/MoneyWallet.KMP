@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import java.lang.StringBuilder
 
 class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     private var login: String = ""
@@ -54,10 +55,13 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             okButton.setOnClickListener {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val loginResult = ReceiptInfoService().login(login, password)
-                    if (loginResult is ReceiptInfoService.NetworkResult.Error || loginResult.data.isNullOrBlank()) {
+                    if (loginResult is ReceiptInfoService.NetworkResult.Error) {
+                        val messageBuilder = StringBuilder(100)
+                            .appendLine("Ошибка входа в сервис")
+                            .append(loginResult.getMessage(this@FnsLoginPreferenceDialogFragmentCompat.requireContext()))
                         AlertDialog.Builder(requireContext())
                             .setTitle("ЛК ФНС")
-                            .setMessage("Ошибка входа в сервис")
+                            .setMessage(messageBuilder.toString())
                             .setPositiveButton(R.string.dialog_ok, null)
                             .show()
                     } else {
