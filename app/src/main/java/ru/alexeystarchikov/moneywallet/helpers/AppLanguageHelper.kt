@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
+import android.util.Log
 import androidx.preference.PreferenceManager
 import java.util.*
 
@@ -48,6 +49,7 @@ object AppLanguageHelper {
     }
 
     private fun setLocale(context: Context, language: String) {
+        Log.d("AppLanguageHelper", "trying to set locale to $language")
         // updating the language for devices above android nougat
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             updateResources(context, language)
@@ -67,7 +69,7 @@ object AppLanguageHelper {
         configuration.setLocale(locale)
         configuration.setLayoutDirection(locale)
 
-         context.createConfigurationContext(configuration)
+        context.createConfigurationContext(configuration)
     }
 
     @Suppress("DEPRECATION")
@@ -75,11 +77,11 @@ object AppLanguageHelper {
         val locale = Locale(language)
         Locale.setDefault(locale)
         val resources: Resources = context.resources
-        val configuration: Configuration = resources.getConfiguration()
+        val configuration: Configuration = resources.configuration
         configuration.locale = locale
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
             configuration.setLayoutDirection(locale)
         }
-        resources.updateConfiguration(configuration, resources.getDisplayMetrics())
+        resources.updateConfiguration(configuration, resources.displayMetrics)
     }
 }
