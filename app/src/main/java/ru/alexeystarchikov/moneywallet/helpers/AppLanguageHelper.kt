@@ -39,6 +39,7 @@ object AppLanguageHelper {
                 return
 
             try {
+                Log.d("AppLanguageHelper", "Set locale from $language")
                 setLocale(context, language.substring(0, 2)) //truncating language to first two chart to get
                 // language only, without region information
             } catch (exception: Exception) {
