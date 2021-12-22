@@ -36,7 +36,7 @@ object AnalyticsHelper {
                 hashMapOf<String, String>().apply { fillOSProperties(context) })
         }
         try {
-            AGConnectCrash.getInstance().enableCrashCollection(crashReportsEnabled)
+            AGConnectCrash.getInstance()?.enableCrashCollection(crashReportsEnabled)
         } catch (e: Throwable) {
             CrashesHelper.logError(
                 e,
