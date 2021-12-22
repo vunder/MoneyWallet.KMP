@@ -228,7 +228,7 @@ class MSALWrapperImpl(
             }
 
             override fun onCancel() {
-                CrashesHelper.d("getSilentTokenListener.onCancel", "onCancel")
+//                CrashesHelper.d("getSilentTokenListener.onCancel", "onCancel")
                 resetState()
             }
         }
