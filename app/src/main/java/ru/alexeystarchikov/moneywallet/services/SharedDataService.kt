@@ -347,7 +347,7 @@ class SharedDataService(
                         scheduleReceive(resetState = true)
                     }
                 } catch (error: Throwable) {
-                    if (error !is UnauthorizedException)
+                    if (error !is UnauthorizedException && error.cause !is UnauthorizedException)
                         CrashesHelper.logError(error, "SharedDataService.receiveCache")
 
                     eventBus.publish(

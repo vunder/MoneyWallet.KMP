@@ -75,7 +75,6 @@ class SynchronizationWorker(
             try {
                 doSync()
             } catch (e: CancellationException) {
-                CrashesHelper.logError(e, "SynchronizationWorker.doWork")
                 notificationManager.cancel(notificationId)
                 Result.failure(resultData)
             }

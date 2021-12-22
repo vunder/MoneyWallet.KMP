@@ -111,7 +111,7 @@ class BackupWorker(
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
             } catch (e: Throwable) {
                 errorNotification(R.string.notifications_backup_error_session_request_error)
-                if (e !is UnknownHostException && e !is SocketTimeoutException) {
+                if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException) {
                     CrashesHelper.logError(e, "Create session exception")
                 }
                 notifyStatus(storage, progress = false, success = false)
