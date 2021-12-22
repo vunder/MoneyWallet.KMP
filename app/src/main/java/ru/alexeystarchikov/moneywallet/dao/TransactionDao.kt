@@ -88,6 +88,7 @@ abstract class TransactionDao {
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun removeLocation(transactionId: UUID)
+
     fun getForAccount(
         accountId: UUID,
         filter: String,
