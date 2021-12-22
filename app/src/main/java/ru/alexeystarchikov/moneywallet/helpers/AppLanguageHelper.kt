@@ -14,6 +14,7 @@ object AppLanguageHelper {
     fun changeLanguage(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         var language = preferences.getString("app_language", "System")
+        Log.d("AppLanguageHelper", "Prefs language is $language")
         if (language != "System") {
             if (language == "Default") {
                 preferences.edit().putString("app_language", "System").apply()
