@@ -116,6 +116,7 @@ class TransactionEditViewModel @Inject constructor(
         editAndExecute: Boolean,
         arguments: Bundle
     ) {
+        mLocation = null
         mHasChangedData.postValue(false)
         mAccountChanged = false
         mTransactionId = transactionId
