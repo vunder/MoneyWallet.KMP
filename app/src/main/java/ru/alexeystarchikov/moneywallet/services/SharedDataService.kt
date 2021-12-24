@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.io.*
 import java.math.BigDecimal
+import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -267,7 +268,7 @@ class SharedDataService(
                     )
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
-                    if (error !is UnauthorizedException)
+                    if (error !is UnauthorizedException && error !is SocketTimeoutException)
                         CrashesHelper.logError(error, "SharedDataService.sendCache")
 
                     eventBus.publish(
@@ -347,7 +348,7 @@ class SharedDataService(
                         scheduleReceive(resetState = true)
                     }
                 } catch (error: Throwable) {
-                    if (error !is UnauthorizedException && error.cause !is UnauthorizedException)
+                    if (error !is UnauthorizedException && error.cause !is UnauthorizedException && error !is SocketTimeoutException)
                         CrashesHelper.logError(error, "SharedDataService.receiveCache")
 
                     eventBus.publish(

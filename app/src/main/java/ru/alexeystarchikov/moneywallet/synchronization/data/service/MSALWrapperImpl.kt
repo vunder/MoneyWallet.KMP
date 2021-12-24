@@ -221,7 +221,7 @@ class MSALWrapperImpl(
                                 resetState()
                         }
                     }
-                } else {
+                } else if (exception.errorCode != "auth_cancelled_by_sdk") {
                     exception.log("MSALWrapperImpl.authenticationListener.onError")
                 }
                 resetState()
