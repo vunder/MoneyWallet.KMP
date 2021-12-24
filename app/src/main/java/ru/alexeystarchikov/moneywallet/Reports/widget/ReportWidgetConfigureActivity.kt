@@ -29,8 +29,8 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInt
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper.changeTheme
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.File
 import java.util.*
@@ -44,20 +44,31 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
     private var adapter: ReportAdapter? = null
     private lateinit var binding: ReportWidgetConfigureBinding
 
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(
+            AppLanguageHelper.changeLanguage(
+                newBase ?: this.applicationContext
+            )
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         (application as App).appComponent.inject(this)
-        changeTheme(this)
-        changeLanguage(this)
+        AppThemeHelper.changeTheme(this)
+//        AppLanguageHelper.changeLanguage(this)
         setResult(RESULT_CANCELED)
         binding = ReportWidgetConfigureBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setTitle(R.string.widget_report_title)
 
         // Find the widget id from the intent.
-        appWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-                ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        appWidgetId = intent?.extras?.getInt(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
         // If this activity was started with an intent without an app widget ID, finish with an error.
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {

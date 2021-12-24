@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.Context
 import android.os.Bundle
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
@@ -7,11 +8,19 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 
 abstract class FragmentActivityBase : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(
+            AppLanguageHelper.changeLanguage(
+                newBase ?: this.applicationContext
+            )
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         AppThemeHelper.changeTheme(this)
-        AppLanguageHelper.changeLanguage(this)
+//        AppLanguageHelper.changeLanguage(this)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }
 

@@ -99,6 +99,14 @@ class MainActivity : AppCompatActivity() {
         return false
     }
 
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(
+            AppLanguageHelper.changeLanguage(
+                newBase ?: this.applicationContext
+            )
+        )
+    }
+
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +120,7 @@ class MainActivity : AppCompatActivity() {
 
         PreferencesHelper.fillDefaultValues(applicationContext, database)
         AppThemeHelper.changeTheme(this)
-        AppLanguageHelper.changeLanguage(this)
+//        AppLanguageHelper.changeLanguage(this)
 
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)

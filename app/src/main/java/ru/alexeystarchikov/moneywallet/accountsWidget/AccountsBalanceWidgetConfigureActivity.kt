@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper.changeTheme
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAccountsBalanceWidget
 import androidx.appcompat.app.AppCompatActivity
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
@@ -37,11 +35,19 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     private var myItemsListAdapter: ItemsListAdapter? = null
     private lateinit var binding: AccountsBalanceWidgetConfigureBinding
 
+    override fun attachBaseContext(newBase: Context?) {
+        super.attachBaseContext(
+            AppLanguageHelper.changeLanguage(
+                newBase ?: this.applicationContext
+            )
+        )
+    }
+
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (application as App).appComponent.inject(this)
-        changeTheme(this)
-        changeLanguage(this)
+        AppThemeHelper.changeTheme(this)
+//        AppLanguageHelper.changeLanguage(this)
 
         // Set the result to CANCELED.  This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.
