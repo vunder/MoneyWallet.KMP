@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -484,31 +485,8 @@ object Migration12 {
         tableName: String
     ) {
         val time = Date().time
-        val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
-        if (nameIndex >= 0) {
-            var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-            var t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            var t2 = option.value!!.indexOf("</Value>", nameIndex)
-            if (t1 < 0 || t2 >= endIndex)
-                return
-            val id = option.value!!.substring(t1 + 11, t2 - 12)
-            val uuid = getSyncId(database, tableName, id)
-            option.value = option.value!!.substring(0, t1) +
-                    "&lt;guid&gt;$uuid&lt;/guid&gt;" +
-                    option.value!!.substring(t2)
-            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-            t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            t2 = option.value!!.indexOf("</ValueType>", t1 + 1)
-            if (t1 < 0 || t2 >= endIndex)
-                return
-            option.value = option.value!!.substring(0, t1) +
-                    "<ValueType>System.Guid" +
-                    option.value!!.substring(t2)
-        }
+        option.value =
+            PreferenceMigration9.patchReportXmlId(database, option.value!!, keyName, tableName)
         Log.d("Migration12", "patchXmlId ${option.name} $keyName in ${Date().time - time}ms")
     }
 
@@ -519,61 +497,8 @@ object Migration12 {
         tableName: String
     ) {
         val time = Date().time
-        val nameIndex = option.value!!.indexOf("<Name>$keyName</Name>")
-        if (nameIndex >= 0) {
-            var endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-            var t1 = option.value!!.indexOf("ArrayOfInt", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            option.value = option.value!!.substring(0, t1) +
-                    "ArrayOfGuid" +
-                    option.value!!.substring(t1 + 10)
-            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-            t1 = option.value!!.indexOf("ArrayOfInt", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            option.value = option.value!!.substring(0, t1) +
-                    "ArrayOfGuid" +
-                    option.value!!.substring(t1 + 10)
-
-            t1 = option.value!!.indexOf("&lt;int&gt;", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            var t2 = option.value!!.indexOf("&lt;/ArrayOfGuid&gt;", t1 + 1)
-            if (t2 < 0 || t2 >= endIndex)
-                return
-            val itemsString = option.value!!.substring(t1, t2)
-                .replace("&lt;int&gt;", "")
-            val items = itemsString.split("&lt;/int&gt;")
-                .map { it.trim() }
-                .filter { it.isNotBlank() }
-            val with = items.joinToString(", ")
-            val sql =
-                "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
-            val uuids = database.query(sql).use { cursor ->
-                val table = hashMapOf<Int, String>()
-                while (cursor.moveToNext())
-                    table[cursor.getInt(1)] = cursor.getString(0)
-                items
-                    .mapNotNull { it.toIntOrNull() }
-                    .mapNotNull { table[it] }
-            }
-            val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
-            option.value = option.value!!.substring(0, t1) +
-                    newValue +
-                    option.value!!.substring(t2)
-
-            endIndex = option.value!!.indexOf("</ContainerValue>", nameIndex)
-            if (t1 < 0 || t1 >= endIndex)
-                return
-            t1 = option.value!!.indexOf("<ValueType>", nameIndex)
-            if (t2 < 0 || t2 >= endIndex)
-                return
-            t2 = option.value!!.indexOf("</ValueType>", nameIndex)
-            option.value = option.value!!.substring(0, t1) +
-                    "<ValueType>System.Guid[]" +
-                    option.value!!.substring(t2)
-        }
+        option.value =
+            PreferenceMigration9.patchReportXmlList(database, option.value!!, keyName, tableName)
         Log.d("Migration12", "patchXmlList ${option.name} $keyName in ${Date().time - time}ms")
     }
 
