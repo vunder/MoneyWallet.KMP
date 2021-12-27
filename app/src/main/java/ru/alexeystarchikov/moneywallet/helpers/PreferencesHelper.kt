@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import org.xml.sax.InputSource
@@ -293,7 +294,7 @@ object PreferencesHelper {
     private const val APPLICATION_PREFIX = "application."
     private val TAG = PreferencesHelper::class.java.simpleName
 
-    fun restoreValues(activity: Activity, options: List<Option>) {
+    fun restoreValues(activity: Activity, options: List<Option>, database: SupportSQLiteDatabase) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit()
@@ -373,7 +374,7 @@ object PreferencesHelper {
                     USE_LOCATION_BY_DEFAULT,
                     java.lang.Boolean.parseBoolean(value)
                 )
-                "customreports" -> restoreCustomReports(activity, value!!, options)
+                "customreports" -> restoreCustomReports(activity, value!!, options, database)
                 APPLICATION_PREFIX + "viewgroupsofaccounts" -> editor.putBoolean(
                     VIEW_GROUPS_OF_ACCOUNTS,
                     java.lang.Boolean.parseBoolean(value)
@@ -416,7 +417,12 @@ object PreferencesHelper {
                         .map { it.first() }
                     editor.putString(AUTO_FILLING_FIELDS, ids.joinToString(","))
                 }
-                APPLICATION_PREFIX + "containers" -> restoreDefaultReports(activity, value, options)
+                APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
+                    activity,
+                    value,
+                    options,
+                    database
+                )
                 APPLICATION_PREFIX + "preservedecimals" -> editor.putBoolean(
                     PRESERVE_DECIMALS,
                     java.lang.Boolean.parseBoolean(value)
@@ -537,7 +543,12 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    private fun restoreCustomReports(activity: Activity, xmlString: String, options: List<Option>) {
+    private fun restoreCustomReports(
+        activity: Activity,
+        xmlString: String,
+        options: List<Option>,
+        database: SupportSQLiteDatabase
+    ) {
         val factory = DocumentBuilderFactory.newInstance()
         val configs = HashMap<String, String?>()
         try {
@@ -604,7 +615,7 @@ object PreferencesHelper {
                             ),
                             Context.MODE_PRIVATE
                         )
-                        processReportConfiguration(prefs, value!!)
+                        processReportConfiguration(prefs, value!!, database)
                         break
                     }
                 }
@@ -614,14 +625,64 @@ object PreferencesHelper {
 
     private fun processReportConfiguration(
         preferences: SharedPreferences,
-        preferencesXmlString: String
+        preferencesXmlString: String,
+        database: SupportSQLiteDatabase
     ) {
+        var xmlString = preferencesXmlString
+        // Checking wherever need to update report
+        val startIndex = preferencesXmlString.indexOf("<Name>CurrencyID</Name>")
+        if (startIndex > 0) {
+            val endIndex = preferencesXmlString.indexOf("</ContainerValue>", startIndex)
+            val guidIndex = preferencesXmlString.indexOf(
+                "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;guid&gt;",
+                startIndex
+            )
+            if (guidIndex < 0 || guidIndex > endIndex) {
+                // No guid definitions for CurrencyID - updating report
+                xmlString = PreferenceMigration9.patchReportXmlList(
+                    database,
+                    xmlString,
+                    "Accounts",
+                    "Account"
+                )
+                xmlString = PreferenceMigration9.patchReportXmlList(
+                    database,
+                    xmlString,
+                    "Categories",
+                    "Category"
+                )
+                xmlString = PreferenceMigration9.patchReportXmlList(
+                    database,
+                    xmlString,
+                    "Projects",
+                    "Project"
+                )
+                xmlString = PreferenceMigration9.patchReportXmlList(
+                    database,
+                    xmlString,
+                    "Receivers",
+                    "Receiver"
+                )
+                xmlString = PreferenceMigration9.patchReportXmlId(
+                    database,
+                    xmlString,
+                    "CurrencyID",
+                    "Currency"
+                )
+                xmlString = PreferenceMigration9.patchReportXmlId(
+                    database,
+                    xmlString,
+                    "AccountID",
+                    "Account"
+                )
+            }
+        }
         val editor = preferences.edit()
         editor.clear()
         val factory = DocumentBuilderFactory.newInstance()
         try {
             val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(preferencesXmlString)))
+            val dom = builder.parse(InputSource(StringReader(xmlString)))
             val root = dom.documentElement
             val parentNodes = root.childNodes
             for (i in 0 until parentNodes.length) {
@@ -759,7 +820,8 @@ object PreferencesHelper {
     private fun restoreDefaultReports(
         activity: Activity,
         containers: String?,
-        options: List<Option>
+        options: List<Option>,
+        database: SupportSQLiteDatabase
     ) {
         for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
             if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
@@ -777,7 +839,7 @@ object PreferencesHelper {
                                 ),
                                 Context.MODE_PRIVATE
                             )
-                            processReportConfiguration(prefs, value!!)
+                            processReportConfiguration(prefs, value!!, database)
                         }
                         break
                     }

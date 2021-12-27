@@ -147,7 +147,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 PreferencesHelper.restoreValues(
                     this,
-                    database.optionDao.all
+                    database.optionDao.all,
+                    database.openHelper.writableDatabase
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
