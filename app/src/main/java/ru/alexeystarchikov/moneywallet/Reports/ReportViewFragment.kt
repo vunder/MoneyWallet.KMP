@@ -34,11 +34,11 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
         (requireActivity().application as App).appComponent.inject(this)
         val reportsViewModel: ReportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel =
-                ViewModelProvider(requireActivity(), viewModelFactory).get(presenter.ReportType)
+                ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
             viewModel!!.setPresenter(presenter, requireActivity())
         }
         if (viewModel == null) {
@@ -76,13 +76,24 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         menu.findItem(R.id.report_view_list).isVisible = viewModel!!.hasListView()
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         val id = prefs.getInt("id", 0)
+        var hasChecked = false
         for (i in 0 until menu.size()) {
             val menuItem = menu.getItem(i)
             if (menuItem.isVisible && (menuItem.itemId == id || id == 0)) {
                 menuItem.isChecked = true
                 changeCurrentView(menuItem.itemId, true)
+                hasChecked = true
                 break
             }
+        }
+        if (!hasChecked) {
+            (0 until menu.size())
+                .map { menu.getItem(it) }
+                .firstOrNull { it.isVisible }
+                ?.let { menuItem ->
+                    menuItem.isChecked = true
+                    changeCurrentView(menuItem.itemId, true)
+                }
         }
         viewModel!!.refreshIfChanged()
 
