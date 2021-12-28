@@ -229,11 +229,10 @@ class ReportViewFragment : Fragment(), OnBackPressed {
 
     companion object {
         private const val PrefsName = "ReportPrefs"
-        fun newInstance(): ReportViewFragment {
-            val fragment = ReportViewFragment()
-            val args = Bundle()
-            fragment.arguments = args
-            return fragment
-        }
+
+        fun newInstance(): ReportViewFragment =
+            ReportViewFragment().apply {
+                arguments = Bundle()
+            }
     }
 }
