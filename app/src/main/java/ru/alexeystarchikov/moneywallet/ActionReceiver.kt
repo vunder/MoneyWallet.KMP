@@ -12,7 +12,9 @@ class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(context!!)
-            notificationManager.cancel(intent.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1)
+            notificationManager.cancel(
+                intent.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1
+            )
         }
 
         if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_GROUP) == true) {
@@ -24,25 +26,24 @@ class ActionReceiver : BroadcastReceiver() {
 
         if (intent?.extras?.containsKey(SUPPORT_REQUEST_ID) == true) {
             val messageBuilder = StringBuilder(300)
+            messageBuilder.appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
             when (intent.extras?.getString(SUPPORT_REQUEST_ID)) {
                 "BackgroundSync" -> {
-                    messageBuilder
-                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                        .appendLine("Error while checking server license")
-                        .appendLine("UserId=${intent.extras?.getString("UserId", "")}")
-                        .appendLine("Error: ${intent.extras?.getString("Error", "")}").appendLine()
-                        .appendLine()
+                    messageBuilder.appendLine("Error while checking server license")
                 }
                 "LicenseInvalid" -> {
-                    messageBuilder
-                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
-                        .appendLine("License was not approved")
-                        .appendLine("UserId=${intent.extras?.getString("UserId", "")}")
-                        .appendLine("Error: ${intent.extras?.getString("Error", "")}").appendLine()
-                        .appendLine()
+                    messageBuilder.appendLine("License was not approved")
                 }
             }
             messageBuilder
+                .appendLine("UserId=${intent.extras?.getString("UserId", "")}")
+            val error = intent.extras?.getString("Error", "") ?: ""
+            if (error.isNotBlank())
+                messageBuilder.appendLine(error)
+            messageBuilder
+                .appendLine()
+                .appendLine("PUT YOUR TEXT HERE")
+                .appendLine()
                 .appendLine("App ${BuildConfig.VERSION_NAME}")
                 .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
                 .append(if (PreferencesHelper.isProVersion(context!!)) "Pro" else "(NoPro)")
@@ -56,14 +57,17 @@ class ActionReceiver : BroadcastReceiver() {
                 )
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
-            context.startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            context.startActivity(
+                Intent.createChooser(emailIntent, "Send email...")
+                    .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
             intent.removeExtra(SUPPORT_REQUEST_ID)
         }
 
         if (!intent?.extras?.getString(SyncHandlerActivity.SCHEDULE_SYNC, "").isNullOrBlank()) {
             SynchronizationWorker.launchOnce(
                 context!!,
-                scheduleSyncState = intent?.extras?.getString(SyncHandlerActivity.SCHEDULE_SYNC) ?: "",
+                scheduleSyncState = intent?.extras?.getString(SyncHandlerActivity.SCHEDULE_SYNC)
+                    ?: "",
                 hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
                     ?: false,
                 forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
