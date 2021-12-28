@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
+import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -50,10 +50,10 @@ class SettingsActivity : SingleFragmentActivity(),
         super.onCreate(savedInstanceState)
         (application as App).appComponent.inject(this)
 
-        if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_ID) == true) {
+        if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(this)
             notificationManager.cancel(
-                intent?.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1
+                intent?.extras?.getInt(SignInHandlerActivity.NOTIFICATION_ID) ?: -1
             )
         }
     }

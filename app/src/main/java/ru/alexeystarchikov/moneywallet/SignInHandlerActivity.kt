@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import javax.inject.Inject
 import javax.inject.Named
 
-class SyncHandlerActivity : AppCompatActivity() {
+class SignInHandlerActivity : AppCompatActivity() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -60,7 +60,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                 SYNC_NORMAL ->
                     msalWrapper.wrapInitialize {
                         SynchronizationWorker.launchOnce(
-                            this@SyncHandlerActivity,
+                            this@SignInHandlerActivity,
                             msalWrapper.userId,
                             msalWrapper.authHeader,
                             hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
@@ -76,7 +76,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                 BACKUP ->
                     oneDriveAuth.wrapInitialize {
                         BackupWorker.launchOnce(
-                            this@SyncHandlerActivity,
+                            this@SignInHandlerActivity,
                             oneDriveAuth.authHeader
                         )
                     }
@@ -89,7 +89,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                 cloudService.signOut()
                 if (cloudService.init()) {
                     val quota = cloudService.getQuota()
-                    quota.checkQuotaAndShowDialog(this@SyncHandlerActivity) { finish() }
+                    quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }
             }
             intent?.removeExtra(SHARED_DATA_SIGN_IN)
@@ -97,7 +97,7 @@ class SyncHandlerActivity : AppCompatActivity() {
     }
 
     private fun MSALWrapper.wrapInitialize(callback: () -> Unit) {
-        if (!this.initialize(this@SyncHandlerActivity, true)) {
+        if (!this.initialize(this@SignInHandlerActivity, true)) {
             val channel = Channel<AuthState>()
             val scope = CoroutineScope(Dispatchers.IO + Job())
             scope.launch {
@@ -114,7 +114,7 @@ class SyncHandlerActivity : AppCompatActivity() {
                 }
             }
         }
-        this@SyncHandlerActivity.finish()
+        this@SignInHandlerActivity.finish()
     }
 
     companion object {

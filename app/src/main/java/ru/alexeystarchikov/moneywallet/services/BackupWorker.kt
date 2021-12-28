@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.SyncHandlerActivity
+import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -306,11 +306,11 @@ class BackupWorker(
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
             Date().time.toInt(),
-            Intent(applicationContext, SyncHandlerActivity::class.java).apply {
+            Intent(applicationContext, SignInHandlerActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                putExtra(SyncHandlerActivity.SHARED_DATA_SIGN_IN, true)
-                putExtra(SyncHandlerActivity.ACTION_AFTER, SyncHandlerActivity.BACKUP)
-                putExtra(SyncHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
+                putExtra(SignInHandlerActivity.SHARED_DATA_SIGN_IN, true)
+                putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.BACKUP)
+                putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
             },
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )

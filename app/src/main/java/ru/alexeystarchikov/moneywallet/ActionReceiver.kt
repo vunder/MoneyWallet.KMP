@@ -10,17 +10,17 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-        if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_ID) == true) {
+        if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(context!!)
             notificationManager.cancel(
-                intent.extras?.getInt(SyncHandlerActivity.NOTIFICATION_ID) ?: -1
+                intent.extras?.getInt(SignInHandlerActivity.NOTIFICATION_ID) ?: -1
             )
         }
 
-        if (intent?.extras?.containsKey(SyncHandlerActivity.NOTIFICATION_GROUP) == true) {
+        if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_GROUP) == true) {
             val notificationManager = NotificationManagerCompat.from(context!!)
             notificationManager.deleteNotificationChannelGroup(
-                intent.extras!!.getString(SyncHandlerActivity.NOTIFICATION_GROUP)!!
+                intent.extras!!.getString(SignInHandlerActivity.NOTIFICATION_GROUP)!!
             )
         }
 
@@ -63,10 +63,10 @@ class ActionReceiver : BroadcastReceiver() {
             intent.removeExtra(SUPPORT_REQUEST_ID)
         }
 
-        if (!intent?.extras?.getString(SyncHandlerActivity.SCHEDULE_SYNC, "").isNullOrBlank()) {
+        if (!intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC, "").isNullOrBlank()) {
             SynchronizationWorker.launchOnce(
                 context!!,
-                scheduleSyncState = intent?.extras?.getString(SyncHandlerActivity.SCHEDULE_SYNC)
+                scheduleSyncState = intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC)
                     ?: "",
                 hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
                     ?: false,
@@ -76,7 +76,7 @@ class ActionReceiver : BroadcastReceiver() {
                 wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
                         && PreferencesHelper.getAutoSyncWifiOnly(context)
             )
-            intent?.removeExtra(SyncHandlerActivity.SCHEDULE_SYNC)
+            intent?.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
         }
     }
 

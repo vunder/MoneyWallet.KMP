@@ -120,7 +120,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".SyncHandlerActivity"
+        <activity android:name=".SignInHandlerActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity=""

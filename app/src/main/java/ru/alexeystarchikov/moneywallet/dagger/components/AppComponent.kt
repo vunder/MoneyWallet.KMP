@@ -106,7 +106,7 @@ interface AppComponent {
     fun inject(wrapper: BackupWorker?)
     fun inject(wrapper: DatabaseMaintenanceWorker?)
     fun inject(wrapper: ScheduledTransactionsWorker?)
-    fun inject(activity: SyncHandlerActivity?)
+    fun inject(activity: SignInHandlerActivity?)
     fun inject(fragment: SavedBackupBottomSheetFragment?)
     fun inject(fragment: LocationSelectionDialogFragmentBase?)
 }
