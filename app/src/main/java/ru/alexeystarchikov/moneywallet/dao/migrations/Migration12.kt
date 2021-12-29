@@ -609,6 +609,7 @@ object Migration12 {
         // updated type with string uuid
         keys.forEach {
             createSQLQuery = createSQLQuery
+                .replace("\t", " ")
                 .replace("`${it.secondaryColumn}` INTEGER", "`${it.secondaryColumn}` TEXT")
                 .replace("\"${it.secondaryColumn}\" INTEGER", "`${it.secondaryColumn}` TEXT")
                 .replace("`${it.secondaryColumn}_ForeignId` TEXT,", "")
@@ -650,6 +651,7 @@ object Migration12 {
 
         var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
+            .replace("\t", " ")
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("\"$idColumn\" INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
             .replace("PRIMARY KEY(\"SyncId\")", "PRIMARY KEY(`$idColumn`)")
