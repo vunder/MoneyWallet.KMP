@@ -145,7 +145,7 @@ class SynchronizationWorker(
                 }
                 userId = msalWrapper.userId
                 authHeader = msalWrapper.authHeader
-            } catch (exception: Exception) {
+            } catch (exception: Throwable) {
                 if (exception is CancellationException) {
                     notificationManager.cancel(notificationId)
                 } else {
@@ -157,7 +157,7 @@ class SynchronizationWorker(
                         .setStyle(
                             Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                                .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
                         )
                     notificationManager.notify(notificationId, builder.build())
                 }
@@ -199,7 +199,7 @@ class SynchronizationWorker(
                         .setContentTitle(getString(R.string.notifications_sync_failed))
                         .setStyle(
                             Notification.BigTextStyle()
-                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.cause?.message ?: exception.message}")
+                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
                         )
                     notificationManager.notify(notificationId, builder.build())
                 }
@@ -244,7 +244,7 @@ class SynchronizationWorker(
                                     null
                             }
                 }
-            } catch (exception: Exception) {
+            } catch (exception: Throwable) {
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
                 log(exception.message ?: "")
                 log(exception.cause?.message ?: "")
@@ -255,7 +255,7 @@ class SynchronizationWorker(
                     .setStyle(
                         Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.cause?.message ?: exception.message}")
+                            .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.getCauseException().message ?: exception.message}")
                     )
                 notificationManager.notify(notificationId, builder.build())
 
@@ -279,7 +279,7 @@ class SynchronizationWorker(
                             .setStyle(
                                 Notification.BigTextStyle()
                                     .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.cause?.message ?: exception.message}")
+                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
                             )
                         notificationManager.notify(notificationId, builder.build())
                     }
@@ -359,11 +359,11 @@ class SynchronizationWorker(
                         }
                     }
                 } catch (exception: Throwable) {
-                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                   val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                         .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_title))
                         .setSubText(getString(R.string.notifications_sync_failed))
-                        .setContentText("${exception.cause?.message ?: exception.message}")
+                        .setContentText("${exception.getCauseException().message ?: exception.message}")
                     notificationManager.notify(notificationId, builder.build())
                     notifyStatus(storage, progress = false, success = false)
                     return Result.failure(resultData)
@@ -564,7 +564,7 @@ class SynchronizationWorker(
                             .setStyle(
                                 Notification.BigTextStyle()
                                     .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.cause?.message ?: exception.message}")
+                                    .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
                             )
                         notificationManager.notify(notificationId, builder.build())
                     }
@@ -797,7 +797,7 @@ class SynchronizationWorker(
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setStyle(
                 Notification.BigTextStyle()
-                    .bigText(getString(R.string.notifications_sync_failed_network_issue) + "\n\n${exception.cause?.message ?: exception.message}")
+                    .bigText(getString(R.string.notifications_sync_failed_network_issue) + "\n\n${exception.getCauseException().message ?: exception.message}")
                     .setSummaryText(exception.localizedMessage)
             )
         notificationManager.notify(notificationId, builder.build())
@@ -814,6 +814,14 @@ class SynchronizationWorker(
             SyncStage.MetadataCleaning -> "Removing service data"
             else -> ""
         }
+
+    private fun Throwable.getCauseException(maxLevel: Int = 20): Throwable {
+        var exception = this
+        var level = 0
+        while (level++ < maxLevel && exception.cause != null)
+            exception = exception.cause!!
+        return exception
+    }
 
     companion object {
         private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_databaseFullSync"
