@@ -90,7 +90,9 @@ android {
         }
         huawei {
             dimension 'store'
-//            applicationIdSuffix '.huawei'
+        }
+        amazon {
+            dimension 'store'
         }
     }
     buildTypes {
@@ -100,7 +102,7 @@ android {
             buildConfigField 'String', "FnsClientSecret", FnsClientSecret
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
-            resValue 'string', "app_copyright", "Copyright © 2018-2021"
+            resValue 'string', "app_copyright", "Copyright © 2018-2022"
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -136,6 +138,7 @@ android {
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
         google.java.srcDirs += 'src/google/java'
         huawei.java.srcDirs += 'src/huawei/java'
+        amazon.java.srcDirs += 'src/amazon/java'
     }
     packagingOptions {
         exclude 'repackage/**'
@@ -252,6 +255,8 @@ dependencies {
     googleImplementation 'com.google.android.gms:play-services-location:19.0.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing:4.0.0'
+    //Amazon
+    amazonImplementation(name:'amazon-maps-api-v2', ext:'aar')
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
@@ -289,4 +294,7 @@ if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().cont
     agcp {
         enableAPMS true
     }
+}
+if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("amazon")) {
+  // Add libs dir
 }
