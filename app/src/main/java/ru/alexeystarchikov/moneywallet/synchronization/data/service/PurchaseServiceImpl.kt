@@ -31,6 +31,12 @@ class PurchaseServiceImpl : PurchaseService {
             @Body model: GooglePurchaseModel
         ): DataResponse<GooglePurchaseResponse>
 
+        @POST("purchase/amazon")
+        suspend fun amazonPurchase(
+            @Header("AuthHeader") authHeader: String,
+            @Body model: AmazonPurchaseModel
+        ): DataResponse<AmazonPurchaseResponse>
+
         @GET("purchase/license-status")
         suspend fun licenseStatus(@Header("AuthHeader") authHeader: String): DataResponse<LicenseStatusResponse>
     }
@@ -51,6 +57,14 @@ class PurchaseServiceImpl : PurchaseService {
     ): DataResponse<GooglePurchaseResponse> {
         Log.d(TAG, model.toString())
         return service.googlePurchase(authHeader, model)
+    }
+
+    override suspend fun amazonPurchase(
+        authHeader: String,
+        model: AmazonPurchaseModel
+    ): DataResponse<AmazonPurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.amazonPurchase(authHeader, model)
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =

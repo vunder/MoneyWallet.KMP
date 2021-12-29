@@ -20,6 +20,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.AmazonPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -77,11 +78,6 @@ class LicenseServiceImpl(
 
         return purchase
     }
-
-    override suspend fun getHuaweiPurchase(
-        context: Context,
-        productId: String
-    ): Pair<String, String>? = null
 
     override suspend fun resetSavedLicense(context: Context) =
         saveLicense(context, null)
