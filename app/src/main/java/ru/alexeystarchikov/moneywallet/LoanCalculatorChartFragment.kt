@@ -29,7 +29,7 @@ class LoanCalculatorChartFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(LoanCalculatorViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[LoanCalculatorViewModel::class.java]
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
