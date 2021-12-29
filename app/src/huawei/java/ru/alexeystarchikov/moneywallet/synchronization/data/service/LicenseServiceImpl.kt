@@ -26,10 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
@@ -70,11 +67,6 @@ class LicenseServiceImpl(
 
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
         loadLicense(context)
-
-    override suspend fun getGooglePurchase(
-        context: Context,
-        productId: String
-    ): GooglePurchaseModel? = null
 
     override suspend fun getHuaweiPurchase(
         context: Context,

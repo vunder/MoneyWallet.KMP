@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences
 
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
@@ -20,8 +20,15 @@ suspend fun purchaseProVersion(
         purchaseService.googlePurchase(
             msalWrapper.authHeader,
             GooglePurchaseModel(
-                purchaseData = purchase.first,
-                dataSignature = purchase.second,
+                orderId = purchase.orderId,
+                isAutoRenewal = purchase.isAutoRenewal,
+                purchaseToken = purchase.purchaseToken,
+                signature = purchase.signature,
+                sku = purchase.sku,
+                purchaseTime = purchase.purchaseTime,
+                originJson = purchase.originJson,
+                purchaseState = purchase.purchaseState,
+                developerPayload = purchase.developerPayload,
                 isFree = true
             )
         )

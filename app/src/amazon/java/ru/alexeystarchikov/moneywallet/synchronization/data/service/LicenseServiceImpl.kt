@@ -64,16 +64,6 @@ class LicenseServiceImpl(
     override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
         loadLicense(context)
 
-    override suspend fun getGooglePurchase(
-        context: Context,
-        productId: String
-    ): GooglePurchaseModel? = null
-
-    override suspend fun getHuaweiPurchase(
-        context: Context,
-        productId: String
-    ): Pair<String, String>? = null
-
     override suspend fun getAmazonPurchase(
         context: Context,
         productId: String
