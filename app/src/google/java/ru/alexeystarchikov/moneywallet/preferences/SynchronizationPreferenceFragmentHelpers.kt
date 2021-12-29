@@ -13,13 +13,13 @@ suspend fun purchaseProVersion(
     purchaseService: PurchaseService,
     msalWrapper: MSALWrapper
 ) {
-    licenseService.getHuaweiPurchase(
+    licenseService.getGooglePurchase(
         context,
-        PreferencesHelper.PRO_VERSION_HMS
+        PreferencesHelper.PRO_VERSION
     )?.let { purchase ->
-        purchaseService.huaweiPurchase(
+        purchaseService.googlePurchase(
             msalWrapper.authHeader,
-            HuaweiPurchaseModel(
+            GooglePurchaseModel(
                 purchaseData = purchase.first,
                 dataSignature = purchase.second,
                 isFree = true

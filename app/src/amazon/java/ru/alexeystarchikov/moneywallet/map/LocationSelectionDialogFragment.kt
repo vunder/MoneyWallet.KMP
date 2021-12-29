@@ -32,8 +32,10 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
     override fun setupDialog(bundle: Bundle?) {
         super.setupDialog(bundle)
 
-        mapFragment = binding.mapfragment
-        mapFragment.getMapAsync(this)
+//        mapFragment = MapFragment.newInstance()
+//        mapFragment = fragmentManager!!.findFragmentById(R.id.map_fragment) as MapFragment
+//        fragmentManager!!.beginTransaction()
+//            .add(R.id.fragment_container, mapFragment, "aaaa").commit()
     }
 
     override fun moveCameraTo(lat: Double, lon: Double) {
@@ -77,7 +79,7 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
     override fun onStart() {
         super.onStart()
 
-        _binding?.hMap?.onStart()
+//        _binding?.hMap?.onStart()
     }
 
     override fun onResume() {
@@ -88,32 +90,34 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
 
         if (!mapsRuntimeAvailable) {
             AmazonMapsRuntimeUtil.getErrorDialog(resultCode, requireActivity(), 0).show()
+        } else {
+//            mapFragment.getMapAsync(this)
         }
-        _binding?.hMap?.onResume()
+//        _binding?.hMap?.onResume()
     }
 
     override fun onLowMemory() {
         super.onLowMemory()
 
-        _binding?.hMap?.onLowMemory()
+//        _binding?.hMap?.onLowMemory()
     }
 
     override fun onPause() {
         super.onPause()
 
-        _binding?.hMap?.onPause()
+//        _binding?.hMap?.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        _binding?.hMap?.onSaveInstanceState(outState)
+//        _binding?.hMap?.onSaveInstanceState(outState)
     }
 
     override fun onStop() {
         super.onStop()
 
-        _binding?.hMap?.onStop()
+//        _binding?.hMap?.onStop()
     }
 
     override fun onDestroyView() {
@@ -126,6 +130,6 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
     override fun onDestroy() {
         super.onDestroy()
 
-        _binding?.hMap?.onDestroy()
+//        _binding?.hMap?.onDestroy()
     }
 }

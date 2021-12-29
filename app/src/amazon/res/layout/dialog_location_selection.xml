@@ -7,7 +7,7 @@
     android:layout_height="fill_parent" >
 
     <fragment
-        android:id="@+id/mapfragment"
+        android:id="@+id/map_fragment"
         android:layout_width="fill_parent"
         android:layout_height="fill_parent"
         class="com.amazon.geo.mapsv2.MapFragment"/>
