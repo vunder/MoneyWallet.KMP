@@ -29,7 +29,7 @@ class LoanCalculatorOptionsFragment : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(LoanCalculatorViewModel::class.java)
+        )[LoanCalculatorViewModel::class.java]
     }
 
     override fun onCreateView(
