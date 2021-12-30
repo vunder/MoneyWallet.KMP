@@ -11,6 +11,7 @@ import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -55,18 +56,20 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
             okButton.setOnClickListener {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val loginResult = ReceiptInfoService().login(login, password)
-                    if (loginResult is ReceiptInfoService.NetworkResult.Error) {
-                        val messageBuilder = StringBuilder(100)
-                            .appendLine("Ошибка входа в сервис")
-                            .append(loginResult.getMessage(this@FnsLoginPreferenceDialogFragmentCompat.requireContext()))
-                        AlertDialog.Builder(requireContext())
-                            .setTitle("ЛК ФНС")
-                            .setMessage(messageBuilder.toString())
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    } else {
-                        this@FnsLoginPreferenceDialogFragmentCompat.onDialogClosed(true)
-                        this@FnsLoginPreferenceDialogFragmentCompat.dismiss()
+                    withContext(Dispatchers.Main) {
+                        if (loginResult is ReceiptInfoService.NetworkResult.Error) {
+                            val messageBuilder = StringBuilder(100)
+                                .appendLine("Ошибка входа в сервис")
+                                .append(loginResult.getMessage(this@FnsLoginPreferenceDialogFragmentCompat.requireContext()))
+                            AlertDialog.Builder(requireContext())
+                                .setTitle("ЛК ФНС")
+                                .setMessage(messageBuilder.toString())
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .show()
+                        } else {
+                            this@FnsLoginPreferenceDialogFragmentCompat.onDialogClosed(true)
+                            this@FnsLoginPreferenceDialogFragmentCompat.dismiss()
+                        }
                     }
                 }
             }
