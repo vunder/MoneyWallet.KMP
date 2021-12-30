@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.content.Context
 
-import android.os.Build
-
 class StoreCheck : AppStoreCheck {
     override fun checkCurrentStore(context: Context): Boolean {
         return true
