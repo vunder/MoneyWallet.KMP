@@ -262,7 +262,7 @@ dependencies {
     googleImplementation 'com.android.billingclient:billing:4.0.0'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.0.1'
-    amazonImplementation files('libs-amazon/amazon-maps-api-v2.aar')
+    amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
