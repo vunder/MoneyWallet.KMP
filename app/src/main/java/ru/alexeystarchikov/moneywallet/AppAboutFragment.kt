@@ -11,6 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
@@ -116,8 +119,10 @@ class AppAboutFragment : Fragment() {
         if (context == null)
             return
 
-        payComplete(purchased)
-        PreferencesHelper.fulfillProVersion(context, purchased)
+        lifecycleScope.launch(Dispatchers.Main) {
+            payComplete(purchased)
+            PreferencesHelper.fulfillProVersion(context, purchased)
+        }
     }
 
     private fun payComplete(completed: Boolean) {
