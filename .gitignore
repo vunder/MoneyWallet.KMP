@@ -13,6 +13,7 @@ app/build
 app/release
 app/google/release
 app/huawei/release
+app/amazon/release
 .project
 app/.classpath
 .idea

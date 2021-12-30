@@ -93,6 +93,8 @@ android {
         }
         amazon {
             dimension 'store'
+            buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
+            resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
         }
     }
     buildTypes {
@@ -259,6 +261,7 @@ dependencies {
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing:4.0.0'
     //Amazon
+    amazonImplementation 'com.google.android.gms:play-services-maps:18.0.1'
     amazonImplementation files('libs-amazon/amazon-maps-api-v2.aar')
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
