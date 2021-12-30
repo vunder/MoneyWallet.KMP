@@ -7,6 +7,7 @@ import android.content.IntentSender
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
@@ -78,7 +79,7 @@ class SubscriptionHelper(
                         }
                     }
                     .addOnFailureListener {
-                        error("Error getting current purchases")
+                        error(activity, "Error getting current purchases")
                         val properties =
                             hashMapOf<String, String>().apply { fillOSProperties(activity) }
                         CrashesHelper.logError(
@@ -97,7 +98,7 @@ class SubscriptionHelper(
                                 111
                             )//Constant.REQUEST_CODE_LOGIN)
                         } catch (ex: IntentSender.SendIntentException) {
-                            error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                            error(activity, "Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                             val properties = hashMapOf(
                                 "SourceStatusCode" to e.statusCode.toString(),
                                 "SourceStatusErrorString" to e.status.errorString,
@@ -112,13 +113,13 @@ class SubscriptionHelper(
                     } else {
                         when (e.status.statusCode) {
                             OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
-                                error("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
+                                error(activity, "You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
                             }
                             OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
-                                error("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
+                                error(activity, "This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
                             }
                             else -> {
-                                error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                                error(activity, "Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                 val properties = hashMapOf(
                                     "Source" to "SynchronizationPreferenceFragment.getIapClient.isEnvReady_unknown",
                                     "StatusCode" to e.status.statusCode.toString(),
@@ -131,7 +132,7 @@ class SubscriptionHelper(
                         }
                     }
                 } else {
-                    error("Cannot access AppGallery (${e.message})")
+                    error(activity, "Cannot access AppGallery (${e.message})")
                     val properties =
                         hashMapOf<String, String>().apply { fillOSProperties(activity) }
                     CrashesHelper.logError(
@@ -253,5 +254,13 @@ class SubscriptionHelper(
         weakActivity = null
         weakView?.clear()
         weakView = null
+    }
+
+    private fun error(activity: Activity, message: String) {
+        Snackbar.make(
+            activity.findViewById<View>(android.R.id.content).rootView,
+            message,
+            Snackbar.LENGTH_LONG
+        ).show()
     }
 }
