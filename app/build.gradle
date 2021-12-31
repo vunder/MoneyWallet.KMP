@@ -245,14 +245,14 @@ dependencies {
 
     //HMS
     huaweiImplementation 'com.huawei.hms:location:6.2.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.0.1.304'
+    huaweiImplementation 'com.huawei.hms:maps:6.2.0.301'
     huaweiImplementation 'com.huawei.hms:iap:6.2.0.300'
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.1.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.3.0.303'
-    huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.0.300'
-    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.0.300'
-    huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.305'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.3.2.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.2.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.2.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.307'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:18.0.1'
     googleImplementation 'com.google.android.gms:play-services-maps:18.0.1'
