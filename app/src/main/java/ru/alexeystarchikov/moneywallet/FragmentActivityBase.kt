@@ -20,7 +20,6 @@ abstract class FragmentActivityBase : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         AppThemeHelper.changeTheme(this)
-//        AppLanguageHelper.changeLanguage(this)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }
 

@@ -120,7 +120,6 @@ class MainActivity : AppCompatActivity() {
 
         PreferencesHelper.fillDefaultValues(applicationContext, database)
         AppThemeHelper.changeTheme(this)
-//        AppLanguageHelper.changeLanguage(this)
 
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)

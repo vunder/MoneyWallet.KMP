@@ -57,7 +57,6 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
         (application as App).appComponent.inject(this)
         AppThemeHelper.changeTheme(this)
-//        AppLanguageHelper.changeLanguage(this)
         setResult(RESULT_CANCELED)
         binding = ReportWidgetConfigureBinding.inflate(layoutInflater)
         setContentView(binding.root)
