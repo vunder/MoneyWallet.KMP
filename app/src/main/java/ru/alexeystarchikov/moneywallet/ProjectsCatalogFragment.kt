@@ -101,7 +101,7 @@ class ProjectsCatalogFragment private constructor() : Fragment() {
     private fun delete(project: Project) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.project_delete_title)
-            .setMessage(getString(R.string.project_delete_message, project.name))
+            .setMessage(getString(R.string.project_delete_message, project.name.trim()))
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.project_delete_button_yes) { _, _ ->
                 viewModel?.delete(project)

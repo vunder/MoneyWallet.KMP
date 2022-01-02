@@ -80,7 +80,7 @@ class CategoriesCatalogFragment private constructor() : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.categoriesTree().observe(viewLifecycleOwner, { adapter.setItems(it) })
+        viewModel.categoriesTree().observe(viewLifecycleOwner) { adapter.setItems(it) }
     }
 
     private fun addCategory() {
@@ -94,7 +94,7 @@ class CategoriesCatalogFragment private constructor() : Fragment() {
     private fun delete(category: Category) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.category_delete_title)
-            .setMessage(getString(R.string.category_delete_message, category.name))
+            .setMessage(getString(R.string.category_delete_message, category.name.trim()))
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.category_delete) { _: DialogInterface?, _: Int ->
                 viewModel.delete(category)

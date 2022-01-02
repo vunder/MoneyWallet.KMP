@@ -91,8 +91,9 @@ class ProjectsViewModel @Inject internal constructor(
     private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
         for (subProject in mDatabase.projectDao.getSubProjects(project.id)) {
             val prefix =
-                if (parentProject != null) parentProject.fullName + ":" else project.fullName + ":"
+                if (parentProject != null) parentProject.fullName + ":" else ""
             subProject.fullName = prefix + subProject.name
+            subProject.parentId = parentProject?.id
             mDatabase.projectDao.update(subProject)
             updateFullNameOnDelete(subProject, subProject)
         }

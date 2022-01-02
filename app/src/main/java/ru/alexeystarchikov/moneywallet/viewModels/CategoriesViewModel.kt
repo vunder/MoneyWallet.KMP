@@ -86,8 +86,9 @@ class CategoriesViewModel @Inject internal constructor(
     private fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {
         for (subCategory in mDatabase.categoryDao.getSubcategories(category!!.id)) {
             val prefix =
-                if (parentCategory != null) parentCategory.fullName + ":" else category.fullName + ":"
+                if (parentCategory != null) parentCategory.fullName + ":" else ""
             subCategory.fullName = prefix + subCategory.name
+            subCategory.parentId = parentCategory?.id
             mDatabase.categoryDao.update(subCategory)
             updateFullNameOnDelete(subCategory, subCategory)
         }
