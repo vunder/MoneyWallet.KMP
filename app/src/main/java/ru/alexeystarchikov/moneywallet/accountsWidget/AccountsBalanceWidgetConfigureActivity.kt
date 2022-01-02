@@ -47,7 +47,6 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         super.onCreate(savedInstanceState)
         (application as App).appComponent.inject(this)
         AppThemeHelper.changeTheme(this)
-//        AppLanguageHelper.changeLanguage(this)
 
         // Set the result to CANCELED.  This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.

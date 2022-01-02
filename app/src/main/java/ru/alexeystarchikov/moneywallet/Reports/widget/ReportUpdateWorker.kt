@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInte
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity.Companion.loadBackgroundColor
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper.changeLanguage
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.io.File
 import java.io.FileNotFoundException
@@ -128,6 +128,6 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
     }
 
     init {
-        changeLanguage(context)
+        AppLanguageHelper.changeLanguage(context)
     }
 }
