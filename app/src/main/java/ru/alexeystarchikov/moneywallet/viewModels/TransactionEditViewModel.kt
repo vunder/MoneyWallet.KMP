@@ -96,6 +96,7 @@ class TransactionEditViewModel @Inject constructor(
     private var mAccountChanged = false
     private var mTransactionLocation: TransactionLocation? = null
     private var mLocation: Location? = null
+    private var shouldRemoveLocation = false
     private var mIsScheduledTransaction = false
     private var mEditAndExecute = false
     private var mIsDuplicate = false
@@ -117,6 +118,7 @@ class TransactionEditViewModel @Inject constructor(
         arguments: Bundle
     ) {
         mLocation = null
+        shouldRemoveLocation = false
         mHasChangedData.postValue(false)
         mAccountChanged = false
         mTransactionId = transactionId
@@ -667,6 +669,7 @@ class TransactionEditViewModel @Inject constructor(
         }
 
     fun removeLocation() {
+        shouldRemoveLocation = true
         mTransactionLocation = null
         hasLocationData.postValue(false)
         changeLocationExistingTransactionData.postValue(!isScheduledMode)
@@ -1266,7 +1269,7 @@ class TransactionEditViewModel @Inject constructor(
                         mDatabase.transactionDao.add(otherLocation)
                     }
                 }
-            } else if (useLocation && mLocation != null) {
+            } else if (useLocation && mLocation != null && !shouldRemoveLocation) {
                 mTransactionLocation = TransactionLocation()
                 mTransactionLocation!!.transactionId = transactionId
                 mTransactionLocation!!.latitude = mLocation!!.latitude
@@ -1291,10 +1294,7 @@ class TransactionEditViewModel @Inject constructor(
                     mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                 }
-            } else if (mTransactionId.isNotEmpty() && mDatabase.transactionDao.getLocation(
-                    mTransactionId
-                ) != null
-            ) {
+            } else if (shouldRemoveLocation) {
                 mDatabase.transactionDao.removeLocation(mTransactionId)
             }
 
