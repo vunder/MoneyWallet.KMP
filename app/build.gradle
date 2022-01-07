@@ -245,7 +245,7 @@ dependencies {
 
     //HMS
     huaweiImplementation 'com.huawei.hms:location:6.2.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.2.0.301'
+    huaweiImplementation 'com.huawei.hms:maps:6.2.1.300'
     huaweiImplementation 'com.huawei.hms:iap:6.2.0.300'
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.1.0.300'
@@ -255,13 +255,13 @@ dependencies {
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.307'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:18.0.1'
-    googleImplementation 'com.google.android.gms:play-services-maps:18.0.1'
+    googleImplementation 'com.google.android.gms:play-services-maps:18.0.2'
     googleImplementation 'com.google.android.gms:play-services-basement:18.0.0'
-    googleImplementation 'com.google.android.gms:play-services-location:19.0.0'
+    googleImplementation 'com.google.android.gms:play-services-location:19.0.1'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing:4.0.0'
     //Amazon
-    amazonImplementation 'com.google.android.gms:play-services-maps:18.0.1'
+    amazonImplementation 'com.google.android.gms:play-services-maps:18.0.2'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
