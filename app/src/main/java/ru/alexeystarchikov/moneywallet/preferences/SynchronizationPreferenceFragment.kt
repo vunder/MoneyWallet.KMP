@@ -488,6 +488,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var showedFreeMonthDialog = false
     private fun freeMonthDialog() {
         if (PreferencesHelper.proVersionStatus(requireContext()) != PreferencesHelper.PurchaseStatus.Purchased
+            || !hasLicense
             || licenseData?.isValid == true
             || licenseData?.hadFree == true
             || msalWrapper.currentState != AuthState.SignedIn
