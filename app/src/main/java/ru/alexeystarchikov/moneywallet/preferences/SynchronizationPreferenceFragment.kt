@@ -281,6 +281,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 if (!checked) {
                     PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
                     findPreference<SwitchPreference>(PreferencesHelper.AUTO_SYNC)?.isChecked = false
+                    if (licenseData?.isValid != true) {
+                        findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isEnabled =
+                            false
+                    }
                     if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
                         findPreference<Preference>("auto_sync_period")?.isEnabled = true
                         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
@@ -346,13 +350,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible =
                 msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
         }
+        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.apply {
-            isEnabled = hasLicense && licenseData?.isValid == true
+            isEnabled = (hasLicense && licenseData?.isValid == true) || syncEnabled
             isVisible = true
         }
         findPreference<Preference>("sync_manually")?.isVisible = true
         findPreference<Preference>("auto_sync")?.isEnabled = true
-        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
         findPreference<Preference>("auto_sync_section")?.isVisible = syncEnabled
         findPreference<Preference>("auto_sync_period")?.isEnabled = true
         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
@@ -422,9 +426,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun updateLicenseStatus() {
+        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
         val preference = findPreference<Preference>("license_status")
         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isEnabled =
-            hasLicense && licenseData?.isValid == true
+            (hasLicense && licenseData?.isValid == true) || syncEnabled
         if (!hasLicense) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             preference?.summary = null
@@ -480,14 +485,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
     }
 
+    private var showedFreeMonthDialog = false
     private fun freeMonthDialog() {
         if (PreferencesHelper.proVersionStatus(requireContext()) != PreferencesHelper.PurchaseStatus.Purchased
-            || licenseData?.isValid != false
-            || licenseData?.hadFree != false
+            || licenseData?.isValid == true
+            || licenseData?.hadFree == true
             || msalWrapper.currentState != AuthState.SignedIn
+            || showedFreeMonthDialog
         )
             return
 
+        showedFreeMonthDialog = true
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.prefs_sync_free_title)
             .setMessage(R.string.prefs_sync_free_message)
