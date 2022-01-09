@@ -81,9 +81,9 @@ class MSALWrapperImpl(
     }
 
     private fun checkTokenExpiration() {
-        if (authenticationResult != null && Calendar.getInstance(Locale.getDefault()).time.after(
-                authenticationResult!!.expiresOn
-            )
+        val expired = authenticationResult?.expiresOn
+        if (authenticationResult != null &&
+            (expired == null || Calendar.getInstance(Locale.getDefault()).time.after(expired))
         ) {
             authenticationResult = null
             restartState()
