@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
@@ -273,7 +274,33 @@ object PreferencesHelper {
                 CrashesHelper.logError(ex, "Prefs migration 9")
             }
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 9).apply()
+        if (version < 10) {
+            //Reports
+            val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+            if (prefsDir.exists() && prefsDir.isDirectory) {
+                (prefsDir.list() ?: emptyArray())
+                    .filter { it.startsWith("Report_") }
+                    .map { it.replace(".xml", "") }
+                    .forEach { prefsFileName ->
+                        val reportPrefs =
+                            context.getSharedPreferences(prefsFileName, Context.MODE_PRIVATE)
+                        try {
+                            PreferenceMigration9.migrate(database, reportPrefs, context)
+                        } catch (ex: Exception) {
+                            val file = File(prefsDir, "$prefsFileName.xml")
+                            CrashesHelper.logError(
+                                ex,
+                                mutableMapOf("source" to "Prefs migration 9: prefsFileName"),
+                                ErrorAttachmentLog.attachmentWithText(
+                                    file.readText(),
+                                    "$prefsFileName.xml"
+                                )
+                            )
+                        }
+                    }
+            }
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 10).apply()
     }
 
     fun readyToRestore(context: Context?) {
