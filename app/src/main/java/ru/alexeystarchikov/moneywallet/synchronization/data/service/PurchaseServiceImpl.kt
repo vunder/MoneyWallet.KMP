@@ -105,7 +105,6 @@ class PurchaseServiceImpl : PurchaseService {
                             serializer<DataResponse<HuaweiPurchaseResponse>>(),
                             responseJson
                         )
-
                         "google" -> json.decodeFromString(
                             serializer<DataResponse<GooglePurchaseResponse>>(),
                             responseJson
