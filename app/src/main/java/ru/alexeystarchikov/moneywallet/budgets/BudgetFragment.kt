@@ -85,7 +85,7 @@ class BudgetFragment : Fragment() {
                 for (stringId in ids) {
                     try {
                         val id = UUIDTypeConverter.toUUID(stringId)
-                        mBudgetCategories.add(mDatabase.categoryDao[id]!!)
+                        mDatabase.categoryDao[id]?.let{mBudgetCategories.add(it)}
                     } catch (ignored: NumberFormatException) {
                     }
                 }
@@ -111,7 +111,7 @@ class BudgetFragment : Fragment() {
                 for (stringId in ids) {
                     try {
                         val id = stringId.toUUID()
-                        mBudgetAccounts.add(mDatabase.accountDao[id]!!)
+                        mDatabase.accountDao[id]?.let { mBudgetAccounts.add(it) }
                     } catch (ignored: NumberFormatException) {
                     }
                 }
