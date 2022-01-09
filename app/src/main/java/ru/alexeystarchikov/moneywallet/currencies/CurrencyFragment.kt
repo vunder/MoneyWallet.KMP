@@ -115,13 +115,15 @@ class CurrencyFragment : Fragment() {
         lifecycleScope.launch {
             currencyInfoRepository.getCurrencyList()
                 .catch {
-                    CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            "Error while getting list of currencies",
-                            Toast.LENGTH_LONG
-                        ).show()
+                    if (it !is CancellationException) {
+                        CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(
+                                context,
+                                "Error while getting list of currencies",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
                 .collect {

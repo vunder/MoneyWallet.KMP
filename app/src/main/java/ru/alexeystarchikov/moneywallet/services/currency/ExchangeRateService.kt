@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -68,13 +69,16 @@ class ExchangeRateService(
             .addInterceptor { chain: Interceptor.Chain ->
                 val request = chain.request()
                 val response = chain.proceed(request)
+                if (!response.isSuccessful && response.code != 503) {
+                    CrashesHelper.logError(response, "ExchangeRateService")
+                }
                 if (response.code == 400) {
                     return@addInterceptor okhttp3.Response.Builder()
                         .code(200)
                         .request(request)
                         .protocol(response.protocol)
                         .message(response.message)
-                        .body(response.body)
+                        .body("""{"results":{}}""".toResponseBody())
                         .build()
                 }
                 response

@@ -167,10 +167,10 @@ class CurrencyListFragment : Fragment() {
                             val calendar = Calendar.getInstance(Locale.getDefault())
                                 .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
                             val rate = CurrencyRate(
-                                    calendar.time,
-                                    rateInfo?.rate ?: 1.0,
-                                    it
-                                )
+                                calendar.time,
+                                rateInfo?.rate ?: 1.0,
+                                it
+                            )
                             mDatabase.currencyRateDao.add(rate)
                             eventBus.publish(
                                 EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
@@ -202,16 +202,18 @@ class CurrencyListFragment : Fragment() {
             )
             currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
                 .catch {
-                    CrashesHelper.logError(
-                        it,
-                        "CurrencyListFragment.currency_item_menu_refresh_rate"
-                    )
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            "Error while getting currency rate",
-                            Toast.LENGTH_LONG
-                        ).show()
+                    if (it !is CancellationException) {
+                        CrashesHelper.logError(
+                            it,
+                            "CurrencyListFragment.currency_item_menu_refresh_rate"
+                        )
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(
+                                context,
+                                "Error while getting currency rate",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
                 .onStart { snackBar.show() }
