@@ -243,7 +243,8 @@ class MSALWrapperImpl(
             }
 
             override fun onError(exception: MsalException) {
-                exception.log("MSALWrapperImpl.getSignOutListener.onError")
+                if (exception.errorCode != "no_current_account")
+                    exception.log("MSALWrapperImpl.getSignOutListener.onError")
                 revertState()
                 channel.trySend(false)
             }
