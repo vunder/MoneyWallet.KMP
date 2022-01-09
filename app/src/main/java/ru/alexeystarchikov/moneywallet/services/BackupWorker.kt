@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.*
@@ -61,7 +62,7 @@ class BackupWorker(
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setProgress(0, 0, true)
@@ -103,6 +104,13 @@ class BackupWorker(
             }
             if (bytes == null) {
                 errorNotification(R.string.notifications_backup_error_database_prepare)
+                return Result.failure(resultData)
+            }
+
+            val quotaInfo = wrapper.getQuota()
+            if (quotaInfo.remaining < bytes.size) {
+                quotaReachedErrorNotification(bytes.size, quotaInfo.remaining)
+                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
 
@@ -315,7 +323,7 @@ class BackupWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
 
-        builder = createNotificationBuilder(CHANNEL_ID)
+        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
@@ -323,12 +331,50 @@ class BackupWorker(
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(false)
-            .setGroup("sign-in-error")
+            .setGroup("auto_backup")
             .setContentIntent(pendingIntent)
             .addAction(
                 createNotificationAction(
                     0,
                     R.string.notifications_backup_signin,
+                    pendingIntent
+                )
+            )
+        notificationManager!!.notify(notificationId, builder!!.build())
+    }
+
+    private fun quotaReachedErrorNotification(required: Int, available: Long) {
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            Date().time.toInt(),
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://onedrive.live.com/?ocid=PROD%5FOneDrive%2DWeb%5FSuiteNav%5FNormal%5FHeaderDiamond&v=managestorage")
+            ),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
+        val megabytesDivider = 1024.0 * 1024.0
+        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_backup_title))
+            .setContentText(
+                getString(
+                    R.string.notifications_backup_quota_issue,
+                    required / megabytesDivider,
+                    available / megabytesDivider
+                )
+            )
+            .setProgress(0, 0, false)
+            .setOngoing(false)
+            .setOnlyAlertOnce(false)
+            .setAutoCancel(false)
+            .setGroup("auto_backup")
+            .setContentIntent(pendingIntent)
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.notifications_backup_quota_control,
                     pendingIntent
                 )
             )

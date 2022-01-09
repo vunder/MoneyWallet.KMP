@@ -848,6 +848,9 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="notifications_backup_done">Backup successfully complete</string>
     <string name="notifications_backup_done_status">Uploaded %1$.2fMb to "%2$s" file</string>
     <string name="notifications_backup_signin">Sign in</string>
+    <string name="notifications_backup_quota_issue">Insufficient space to complete the backup.\n
+Required %1$.2fMb, available %2$.2fMb</string>
+    <string name="notifications_backup_quota_control">Sign in</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Schedule execution</string>

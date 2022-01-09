@@ -848,6 +848,9 @@
     <string name="notifications_backup_done">Архивация успешно завершена</string>
     <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
     <string name="notifications_backup_signin">Выполнить вход</string>
+    <string name="notifications_backup_quota_issue">Недостаточно места для выполнения архивации.\n
+Требуется %1$.2fМб, доступно %2$.2fМб</string>
+    <string name="notifications_backup_quota_control">Управление хранилищем</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
