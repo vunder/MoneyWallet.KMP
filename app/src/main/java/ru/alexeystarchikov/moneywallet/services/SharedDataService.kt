@@ -268,7 +268,8 @@ class SharedDataService(
                     )
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
-                    if (error !is UnauthorizedException && error !is SocketTimeoutException)
+                    if (error !is UnauthorizedException && error !is SocketTimeoutException &&
+                        error.message != "canceled due to ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException")
                         CrashesHelper.logError(error, "SharedDataService.sendCache")
 
                     eventBus.publish(
@@ -348,7 +349,8 @@ class SharedDataService(
                         scheduleReceive(resetState = true)
                     }
                 } catch (error: Throwable) {
-                    if (error !is UnauthorizedException && error.cause !is UnauthorizedException && error !is SocketTimeoutException)
+                    if (error !is UnauthorizedException && error.cause !is UnauthorizedException && error !is SocketTimeoutException &&
+                            error.message != "canceled due to ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException")
                         CrashesHelper.logError(error, "SharedDataService.receiveCache")
 
                     eventBus.publish(
