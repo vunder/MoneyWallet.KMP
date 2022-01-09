@@ -143,11 +143,14 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     var currencyId: UUID
         get() = try {
             preferences.getUUID(CurrencyIdName)
-        } catch (exception: ClassCastException) {
-            CrashesHelper.logError(
-                exception, "ReportConfiguration.currencyId",
-                mutableMapOf("value" to (preferences.getString(CurrencyIdName, "") ?: "<empty>"))
-            )
+        } catch (exception: Exception) {
+            if (exception !is ClassCastException)
+                CrashesHelper.logError(
+                    exception, "ReportConfiguration.currencyId",
+                    mutableMapOf(
+                        "value" to (preferences.getString(CurrencyIdName, "") ?: "<empty>")
+                    )
+                )
             emptyGuid()
         }
         set(value) {
