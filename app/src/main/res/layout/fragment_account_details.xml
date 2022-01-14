@@ -55,7 +55,8 @@
             android:layout_height="wrap_content"
             android:text="@string/account_confirmed_balance_caption"
             android:textColor="@android:color/secondary_text_dark"
-            android:textSize="16sp" />
+            android:textSize="16sp"
+            android:maxLines="1"/>
 
         <TextView
             android:id="@+id/account_confirmed_balance"
@@ -64,7 +65,8 @@
             android:layout_marginStart="4dp"
             android:textColor="@android:color/secondary_text_dark"
             android:textSize="22sp"
-            tools:text="$123.45" />
+            tools:text="$123.45"
+            android:maxLines="1"/>
     </LinearLayout>
 
     <TextView
