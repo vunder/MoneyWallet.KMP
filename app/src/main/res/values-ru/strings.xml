@@ -617,7 +617,7 @@
     <string name="review_week_text">%1$d неделя</string>
     <string name="review_title_day_incomes">Доходы за день</string>
     <string name="review_title_day_expenses">Расходы за день</string>
-    <string name="review_title_week_incomes">Доходны за неделю</string>
+    <string name="review_title_week_incomes">Доходы за неделю</string>
     <string name="review_title_week_expenses">Расходы за неделю</string>
     <string name="review_title_month_incomes">Доходы за месяц</string>
     <string name="review_title_month_expenses">Расходы за месяц</string>
