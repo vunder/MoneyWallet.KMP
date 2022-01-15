@@ -76,7 +76,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             context,
             0,
             startActivityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
         rv.setPendingIntentTemplate(R.id.accounts_list, startActivityPendingIntent)
         // The empty view is displayed when the collection has no items.
