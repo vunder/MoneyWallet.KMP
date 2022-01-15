@@ -1245,17 +1245,20 @@ class TransactionEditViewModel @Inject constructor(
                     //updating existing location
                     mDatabase.transactionDao.update(mTransactionLocation!!)
                     if (transaction!!.otherTransactionId != null) {
-                        val location = mDatabase.transactionDao.getLocation(transaction.id)
-                        val otherLocation =
-                            mDatabase.transactionDao.getLocation(transaction.otherTransactionId!!)
-                        if (otherLocation != null) {
-                            location!!.id = otherLocation.id
-                            location.transactionId = otherLocation.transactionId
-                            mDatabase.transactionDao.update(location)
-                        } else {
-                            location!!.id = emptyGuid()
-                            location.transactionId = transaction.otherTransactionId!!
-                            mDatabase.transactionDao.add(location)
+                        mDatabase.transactionDao.getLocation(transaction.id)?.let { location ->
+                            val otherLocation =
+                                mDatabase.transactionDao.getLocation(transaction.otherTransactionId!!)
+                            if (otherLocation != null) {
+                                // Update location for other transaction by changing ids
+                                location.id = otherLocation.id
+                                location.transactionId = otherLocation.transactionId
+                                mDatabase.transactionDao.update(location)
+                            } else {
+                                // Add location to other transaction by changing ids
+                                location.id = emptyGuid()
+                                location.transactionId = transaction.otherTransactionId!!
+                                mDatabase.transactionDao.add(location)
+                            }
                         }
                     }
                 } else {
