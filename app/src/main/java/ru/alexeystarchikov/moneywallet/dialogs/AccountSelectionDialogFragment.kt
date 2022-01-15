@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -66,7 +65,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        mAdapter = AccountAdapter()
+        mAdapter = AccountAdapter { account -> setSelectedAccount(account) }
         binding.recyclerView.adapter = mAdapter
 
         lifecycleScope.launchWhenStarted {
@@ -143,9 +142,18 @@ class AccountSelectionDialogFragment : DialogFragment() {
         dismiss()
     }
 
-    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_account, parent, false)),
-        View.OnClickListener {
+    private inner class AccountHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        private val accountClick: (Account) -> Unit
+    ) :
+        RecyclerView.ViewHolder(
+            inflater.inflate(
+                R.layout.list_item_simple_account,
+                parent,
+                false
+            )
+        ) {
         //private ImageView mImageView;
         private val mNameTextView: TextView
         private val mBalanceTextView: TextView
@@ -206,19 +214,16 @@ class AccountSelectionDialogFragment : DialogFragment() {
             )
         }
 
-        override fun onClick(view: View) {
-            setSelectedAccount(mAccount!!)
-        }
-
         init {
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener { mAccount?.let { accountClick.invoke(it) } }
             //mImageView = itemView.findViewById(R.id.account_image);
             mNameTextView = itemView.findViewById(R.id.account_simple_name)
             mBalanceTextView = itemView.findViewById(R.id.account_simple_balance)
         }
     }
 
-    private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
+    private inner class AccountAdapter(private val accountClick: (Account) -> Unit) :
+        RecyclerView.Adapter<AccountHolder>() {
         private val mAccounts: MutableList<Account> = ArrayList()
         private val mCurrencies: Dictionary<UUID, Currency?> = Hashtable()
 
@@ -239,7 +244,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
             val layoutInflater = LayoutInflater.from(context)
-            return AccountHolder(layoutInflater, parent)
+            return AccountHolder(layoutInflater, parent, accountClick)
         }
 
         fun setItems(accounts: List<Account>?) {
