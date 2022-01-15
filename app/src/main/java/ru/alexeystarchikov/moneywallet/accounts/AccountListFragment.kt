@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
+import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
@@ -9,6 +10,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -123,7 +125,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     startActivity(transactionIntent)
                 }
                 R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
+                    val scheduledTransactionIntent =
+                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
                 R.id.scan_qrcode -> observer.scan()
@@ -151,6 +154,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (context == null) return super.onOptionsItemSelected(item)
         when (item.itemId) {
@@ -169,7 +173,15 @@ class AccountListFragment : Fragment(), OnBackPressed {
             }
             R.id.menu_account_view_mode -> {
                 val icon = item.icon
-                if (icon is AnimatedVectorDrawableCompat) {
+                if (item !is MenuItemImpl || !item.isActionButton) {
+                    if (item.title.toString() == getString(R.string.account_group_view_groups)) {
+                        //Switched to groups view
+                        switchToGroups()
+                    } else {
+                        //Switched to accounts view
+                        switchToAccounts()
+                    }
+                } else if (icon is AnimatedVectorDrawableCompat) {
                     icon.clearAnimationCallbacks()
                     icon.start()
                     if (item.title.toString() == getString(R.string.account_group_view_groups)) {
