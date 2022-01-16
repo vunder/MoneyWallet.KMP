@@ -225,14 +225,7 @@ class ReceiptInfoService {
 
                 Log.d("responseJson", response.body?.readString() ?: "")
                 if (!response.isSuccessful) {
-                    val requestJson = request.readBodyString()
-                    val responseJson = response.body?.readString()
-                    logError(
-                        response,
-                        "ReceiptInfoService -> Interceptor",
-                        ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"),
-                        ErrorAttachmentLog.attachmentWithText(responseJson, "response.json")
-                    )
+                    logError(response, "ReceiptInfoService -> Interceptor")
                 }
                 response
             }
