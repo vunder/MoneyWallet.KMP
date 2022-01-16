@@ -97,7 +97,7 @@ class PurchaseServiceImpl : PurchaseService {
                     .addHeader("Authorization", authHeader)
                     .build()
                 val response = chain.proceed(request)
-                val requestJson = request.readBodyString()
+//                val requestJson = request.readBodyString()
                 val responseJson = response.body?.readString() ?: ""
                 try {
                     when (store) {
@@ -119,16 +119,15 @@ class PurchaseServiceImpl : PurchaseService {
                     CrashesHelper.logError(
                         response,
                         "PurchaseServiceImpl -> Interceptor:deserialize response",
-                        ErrorAttachmentLog.attachmentWithText(requestJson, "request.json"),
-                        ErrorAttachmentLog.attachmentWithText(responseJson, "response.json")
+                        mapOf("store" to store)
                     )
-                    return@addInterceptor Response.Builder()
-                        .code(200)
-                        .request(request)
-                        .protocol(response.protocol)
-                        .message(response.message)
-                        .body("""{"succeed":false,"statusCode":"400","error":"Deserialization error"}""".toResponseBody())
-                        .build()
+//                    return@addInterceptor Response.Builder()
+//                        .code(200)
+//                        .request(request)
+//                        .protocol(response.protocol)
+//                        .message(response.message)
+//                        .body("""{"succeed":false,"statusCode":"400","error":"Deserialization error"}""".toResponseBody())
+//                        .build()
                 }
                 return@addInterceptor response
             }
