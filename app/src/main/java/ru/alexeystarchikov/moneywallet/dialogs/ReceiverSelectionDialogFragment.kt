@@ -107,10 +107,10 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         val locationChannel = Channel<Location>()
         if (locateReceiver) {
             locationObserver.checkLastKnowLocation = latitude == null || longitude == null
-            locationObserver.observe(
-                this,
-                { t -> lifecycleScope.launch { locationChannel.send(t) } })
-//            lifecycle.addObserver(locationObserver)
+            lifecycle.addObserver(locationObserver)
+            locationObserver.observe(this) { t ->
+                t?.let { lifecycleScope.launch { locationChannel.send(it) } }
+            }
         }
         val initialLocation = Location("NULL")
         if (latitude != null && longitude != null) {

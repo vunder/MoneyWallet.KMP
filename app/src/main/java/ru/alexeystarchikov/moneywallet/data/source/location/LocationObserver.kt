@@ -15,7 +15,7 @@ abstract class LocationObserver(
     protected val context: Context,
     var checkLastKnowLocation: Boolean,
     private val lifecycle: Lifecycle
-) : LiveData<Location>(), DefaultLifecycleObserver {
+) : LiveData<Location?>(), DefaultLifecycleObserver {
     private var location: Location? = null
     private var temporaryValue = false
     private val tracking = AtomicBoolean(false)
@@ -78,6 +78,7 @@ abstract class LocationObserver(
         if (!tracking.getAndSet(false))
             return
 
+        this.postValue(null)
         stopLocationTracking()
     }
 

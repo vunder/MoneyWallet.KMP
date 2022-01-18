@@ -16,6 +16,9 @@ import javax.inject.Inject
 abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     private val locationObserverOwner: Observer<Location> =
         Observer {
+            if (it == null)
+                return@Observer
+
             currentLocation = it
             if (needMoveCamera) {
                 moveCameraTo(it.latitude, it.longitude)

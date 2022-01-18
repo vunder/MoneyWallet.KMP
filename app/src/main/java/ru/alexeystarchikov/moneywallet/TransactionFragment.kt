@@ -162,7 +162,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 stopLocation()
             }
         }
-        locationObserver.observe(viewLifecycleOwner) { location -> viewModel?.location = location }
+        locationObserver.observe(viewLifecycleOwner) { location ->
+            location?.let {
+                viewModel?.location = it
+            }
+        }
         viewLifecycleOwner.lifecycle.addObserver(locationObserver)
     }
 
