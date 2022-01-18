@@ -92,7 +92,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onDestroy() {
-//        lifecycle.removeObserver(locationObserver)
+        lifecycle.removeObserver(locationObserver)
         locationObserver.removeObservers(this)
         _binding = null
         receiverSelectionDialogListener = null
