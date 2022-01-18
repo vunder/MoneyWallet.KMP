@@ -338,7 +338,7 @@ class TransactionEditViewModel @Inject constructor(
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
         canTrackLocationData.postValue(useLocationByDefault && !isEditMode && !isScheduledMode)
         transactionLocationData.postValue(useLocationByDefault)
-        val hasLocation = mTransactionLocation != null && mTransactionLocation!!.id.isNotEmpty()
+        val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
         hasLocationData.postValue(isEditMode && hasLocation)
         canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
         changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
@@ -636,10 +636,12 @@ class TransactionEditViewModel @Inject constructor(
         if (mTransactionLocation == null) {
             mTransactionLocation = TransactionLocation()
         }
+        shouldRemoveLocation = false
         mTransactionLocation!!.latitude = latitude
         mTransactionLocation!!.longitude = longitude
         mTransactionLocation!!.locationSource = LocationSourceEnum.Manual
         hasLocationData.postValue(true)
+        canChangeLocationData.postValue(true)
         changeLocationExistingTransactionData.postValue(false)
         raiseChanged()
     }
@@ -662,6 +664,9 @@ class TransactionEditViewModel @Inject constructor(
             return mLocation
         }
         set(location) {
+            if (canChangeLocationData.value == null)
+                return
+
             if (mLocation == null && location != null) canChangeLocationData.postValue(
                 canChangeLocationData.value
             )
@@ -672,6 +677,7 @@ class TransactionEditViewModel @Inject constructor(
         shouldRemoveLocation = true
         mTransactionLocation = null
         hasLocationData.postValue(false)
+        canChangeLocationData.postValue(false)
         changeLocationExistingTransactionData.postValue(!isScheduledMode)
         raiseChanged()
     }
@@ -1287,10 +1293,11 @@ class TransactionEditViewModel @Inject constructor(
                         }
                     }
                 }
-                if (mLocation!!.provider == LocationManager.GPS_PROVIDER) {
-                    mTransactionLocation!!.locationSource = LocationSourceEnum.Satellite
-                } else if (mLocation!!.provider == LocationManager.NETWORK_PROVIDER) {
-                    mTransactionLocation!!.locationSource = LocationSourceEnum.Cellular
+                mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
+                    LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
+                    LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
+                    "fused" -> LocationSourceEnum.Unknown
+                    else -> LocationSourceEnum.Unknown
                 }
                 mDatabase.transactionDao.add(mTransactionLocation!!)
                 if (transaction!!.otherTransactionId != null) {

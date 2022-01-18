@@ -162,7 +162,11 @@ class TransactionFragment : Fragment(), OnBackPressed {
                 stopLocation()
             }
         }
-        locationObserver.observe(viewLifecycleOwner) { location -> viewModel?.location = location }
+        locationObserver.observe(viewLifecycleOwner) { location ->
+            location?.let {
+                viewModel?.location = it
+            }
+        }
         viewLifecycleOwner.lifecycle.addObserver(locationObserver)
     }
 
@@ -241,18 +245,17 @@ class TransactionFragment : Fragment(), OnBackPressed {
             })
         viewModel?.canChangeLocation()?.removeObservers(viewLifecycleOwner)
         viewModel?.canChangeLocation()?.observe(viewLifecycleOwner, { flag: Boolean? ->
-            if (flag != null)
-                optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag
-                        && (
-                        ActivityCompat.checkSelfPermission(
-                            requireContext(),
-                            Manifest.permission.ACCESS_FINE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                                || ActivityCompat.checkSelfPermission(
-                            requireContext(),
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                        )
+            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
+                    && (
+                    ActivityCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                            || ActivityCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    )
         })
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
             !(viewModel?.isScheduledMode ?: true)

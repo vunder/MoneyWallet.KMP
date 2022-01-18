@@ -14,14 +14,17 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import javax.inject.Inject
 
 abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
-    private val locationObserverOwner: Observer<Location> =
+    private val locationObserverOwner: Observer<Location?> =
         Observer {
+            if (it == null)
+                return@Observer
+
             currentLocation = it
             if (needMoveCamera) {
                 moveCameraTo(it.latitude, it.longitude)
                 needMoveCamera = false
             }
-//            lifecycle.removeObserver(locationObserver)
+            lifecycle.removeObserver(locationObserver)
             locationObserver.removeObservers(this)
         }
 
@@ -56,8 +59,8 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         if (savedInstanceState?.containsKey(ARG_LATITUDE) != true) {
+            lifecycle.addObserver(locationObserver)
             locationObserver.observe(this, locationObserverOwner)
-//            lifecycle.addObserver(locationObserver)
         }
 
         return AlertDialog.Builder(requireContext())
@@ -81,7 +84,7 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     }
 
     override fun onDestroy() {
-//        lifecycle.removeObserver(locationObserver)
+        lifecycle.removeObserver(locationObserver)
         locationObserver.removeObservers(this)
         super.onDestroy()
     }
