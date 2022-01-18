@@ -1290,10 +1290,11 @@ class TransactionEditViewModel @Inject constructor(
                         }
                     }
                 }
-                if (mLocation!!.provider == LocationManager.GPS_PROVIDER) {
-                    mTransactionLocation!!.locationSource = LocationSourceEnum.Satellite
-                } else if (mLocation!!.provider == LocationManager.NETWORK_PROVIDER) {
-                    mTransactionLocation!!.locationSource = LocationSourceEnum.Cellular
+                mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
+                    LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
+                    LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
+                    "fused" -> LocationSourceEnum.Unknown
+                    else -> LocationSourceEnum.Unknown
                 }
                 mDatabase.transactionDao.add(mTransactionLocation!!)
                 if (transaction!!.otherTransactionId != null) {
