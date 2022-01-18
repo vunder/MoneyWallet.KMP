@@ -636,10 +636,12 @@ class TransactionEditViewModel @Inject constructor(
         if (mTransactionLocation == null) {
             mTransactionLocation = TransactionLocation()
         }
+        shouldRemoveLocation = false
         mTransactionLocation!!.latitude = latitude
         mTransactionLocation!!.longitude = longitude
         mTransactionLocation!!.locationSource = LocationSourceEnum.Manual
         hasLocationData.postValue(true)
+        canChangeLocationData.postValue(true)
         changeLocationExistingTransactionData.postValue(false)
         raiseChanged()
     }
@@ -672,6 +674,7 @@ class TransactionEditViewModel @Inject constructor(
         shouldRemoveLocation = true
         mTransactionLocation = null
         hasLocationData.postValue(false)
+        canChangeLocationData.postValue(false)
         changeLocationExistingTransactionData.postValue(!isScheduledMode)
         raiseChanged()
     }
