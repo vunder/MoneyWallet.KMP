@@ -338,7 +338,7 @@ class TransactionEditViewModel @Inject constructor(
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
         canTrackLocationData.postValue(useLocationByDefault && !isEditMode && !isScheduledMode)
         transactionLocationData.postValue(useLocationByDefault)
-        val hasLocation = mTransactionLocation != null && mTransactionLocation!!.id.isNotEmpty()
+        val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
         hasLocationData.postValue(isEditMode && hasLocation)
         canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
         changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
@@ -664,6 +664,9 @@ class TransactionEditViewModel @Inject constructor(
             return mLocation
         }
         set(location) {
+            if (canChangeLocationData.value == null)
+                return
+
             if (mLocation == null && location != null) canChangeLocationData.postValue(
                 canChangeLocationData.value
             )

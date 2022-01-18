@@ -78,8 +78,8 @@ abstract class LocationObserver(
         if (!tracking.getAndSet(false))
             return
 
-        this.postValue(null)
         stopLocationTracking()
+        this.postValue(null)
     }
 
     /**
