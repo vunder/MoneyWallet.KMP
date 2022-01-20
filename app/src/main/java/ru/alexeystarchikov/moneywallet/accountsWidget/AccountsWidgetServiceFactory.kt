@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accountsWidget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
@@ -111,14 +110,11 @@ class AccountsWidgetServiceFactory internal constructor(
         //Open account details on click
         // Next, set a fill-intent, which will be used to fill in the pending intent template
         // that is set on the collection view in StackWidgetProvider.
-        val fillInIntent = Intent().apply {
+        val fillInIntent = Intent()
+        val bundle = Bundle().apply {
             putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
-            Bundle().also { extras ->
-                extras.putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
-                putExtras(extras)
-            }
-            data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
         }
+        fillInIntent.putExtras(bundle)
         // Get the layout for the App Widget and attach an on-click listener to the button
         remoteViews.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent)
     }

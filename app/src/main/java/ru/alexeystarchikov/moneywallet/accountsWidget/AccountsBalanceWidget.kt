@@ -97,13 +97,13 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
         }
-        val pendingIntent = PendingIntent.getActivity(
+        val configurePendingIntent = PendingIntent.getActivity(
             context,
             appWidgetId,
             configureIntent,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
-        rv.setOnClickPendingIntent(R.id.accounts_widget_configure, pendingIntent)
+        rv.setOnClickPendingIntent(R.id.accounts_widget_configure, configurePendingIntent)
 
         //Setting background color
         val color = AccountsBalanceWidgetConfigureActivity.loadBackgroundColor(context, appWidgetId)
