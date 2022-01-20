@@ -46,8 +46,11 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         get() = mDatabaseInternal.idReferenceDao
 
     fun recreate(context: Context) {
-        mDatabaseInternal = MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
+        mDatabaseInternal =
+            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }
+
+    fun runInTransaction(body: Runnable) = mDatabaseInternal.runInTransaction(body)
 
     //Exposing Room methods
     fun close() {
@@ -68,12 +71,22 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     companion object {
         @Synchronized
         fun createInstance(context: Context): MoneyWalletDatabase {
-            return MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite"))
+            return MoneyWalletDatabase(
+                MoneyWalletDatabaseInternal.createInstance(
+                    context,
+                    "moneywallet.sqlite"
+                )
+            )
         }
 
         @Synchronized
         fun createInstance(context: Context, databaseName: String): MoneyWalletDatabase {
-            return MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(context, databaseName))
+            return MoneyWalletDatabase(
+                MoneyWalletDatabaseInternal.createInstance(
+                    context,
+                    databaseName
+                )
+            )
         }
     }
 
