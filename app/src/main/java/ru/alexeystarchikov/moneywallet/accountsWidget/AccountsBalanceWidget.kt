@@ -27,14 +27,15 @@ class AccountsBalanceWidget : AppWidgetProvider() {
     }
 
     override fun onUpdate(
-        context: Context?,
-        appWidgetManager: AppWidgetManager?,
-        appWidgetIds: IntArray?
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
     ) {
         // There may be multiple widgets active, so update all of them
-        for (appWidgetId in appWidgetIds!!) {
-            updateAppWidget(context!!, appWidgetManager!!, appWidgetId)
+        for (appWidgetId in appWidgetIds) {
+            updateAppWidget(context, appWidgetManager, appWidgetId)
         }
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
     }
 
     override fun onDeleted(context: Context?, appWidgetIds: IntArray?) {
@@ -57,8 +58,6 @@ class AccountsBalanceWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // Instantiate the RemoteViews object for the app widget layout.
-        val rv = RemoteViews(context.packageName, R.layout.accounts_balance_widget)
         // Set up the intent that starts the ListViewService, which will
         // provide the views for this collection.
         val intent = Intent(context, AccountsWidgetService::class.java).apply {
@@ -66,15 +65,19 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
         }
-        // Set up the RemoteViews object to use a RemoteViews adapter.
-        // This adapter connects
-        // to a RemoteViewsService  through the specified intent.
-        // This is how you populate the data.
-        rv.setRemoteAdapter(R.id.accounts_list, intent)
+        // Instantiate the RemoteViews object for the app widget layout.
+        val rv = RemoteViews(context.packageName, R.layout.accounts_balance_widget).apply {
+            // Set up the RemoteViews object to use a RemoteViews adapter.
+            // This adapter connects to a RemoteViewsService through the
+            // specified intent.
+            // This is how you populate the data.
+            setRemoteAdapter(R.id.accounts_list, intent)
 
-        // The empty view is displayed when the collection has no items.
-        // It should be in the same layout used to instantiate the RemoteViews  object above.
-        rv.setEmptyView(R.id.accounts_list, R.id.empty_view)
+            // The empty view is displayed when the collection has no items.
+            // It should be in the same layout used to instantiate the
+            // RemoteViews object.
+            setEmptyView(R.id.accounts_list, R.id.empty_view)
+        }
 
         // Trigger listview item click
         val startActivityIntent = Intent(context, AccountDetailsActivity::class.java)
@@ -105,6 +108,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
         //Setting background color
         val color = AccountsBalanceWidgetConfigureActivity.loadBackgroundColor(context, appWidgetId)
         rv.setInt(R.id.layout, "setBackgroundColor", color)
+
         appWidgetManager.updateAppWidget(appWidgetId, rv)
     }
 }
