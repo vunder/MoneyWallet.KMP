@@ -57,19 +57,25 @@ class AccountsBalanceWidget : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        // Set up the intent that starts the ListViewService, which will
-        // provide the views for this collection.
-        val intent = Intent(context, AccountsWidgetService::class.java)
-        // Add the app widget ID to the intent extras.
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        intent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
         // Instantiate the RemoteViews object for the app widget layout.
         val rv = RemoteViews(context.packageName, R.layout.accounts_balance_widget)
+        // Set up the intent that starts the ListViewService, which will
+        // provide the views for this collection.
+        val intent = Intent(context, AccountsWidgetService::class.java).apply {
+            // Add the app widget ID to the intent extras.
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
+        }
         // Set up the RemoteViews object to use a RemoteViews adapter.
         // This adapter connects
         // to a RemoteViewsService  through the specified intent.
         // This is how you populate the data.
         rv.setRemoteAdapter(R.id.accounts_list, intent)
+
+        // The empty view is displayed when the collection has no items.
+        // It should be in the same layout used to instantiate the RemoteViews  object above.
+        rv.setEmptyView(R.id.accounts_list, R.id.empty_view)
+
         // Trigger listview item click
         val startActivityIntent = Intent(context, AccountDetailsActivity::class.java)
         val startActivityPendingIntent = PendingIntent.getActivity(
@@ -79,17 +85,15 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         )
         rv.setPendingIntentTemplate(R.id.accounts_list, startActivityPendingIntent)
-        // The empty view is displayed when the collection has no items.
-        // It should be in the same layout used to instantiate the RemoteViews  object above.
-        rv.setEmptyView(R.id.accounts_list, R.id.empty_view)
 
         //
         // Do additional processing specific to this app widget...
         //
         // Configure button click
-        val configureIntent = Intent(context, AccountsBalanceWidgetConfigureActivity::class.java)
-        configureIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        configureIntent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
+        val configureIntent = Intent(context, AccountsBalanceWidgetConfigureActivity::class.java).apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
+        }
         val pendingIntent = PendingIntent.getActivity(
             context,
             appWidgetId,
