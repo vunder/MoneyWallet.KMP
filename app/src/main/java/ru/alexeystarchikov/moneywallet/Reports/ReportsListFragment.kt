@@ -81,7 +81,7 @@ class ReportsListFragment : Fragment() {
                     val presenter = ReportWidgetConfigureActivity.load(requireContext(), widgetId)
                     if (presenter != null) {
                         for (p in it) {
-                            if (p.ReportType == presenter.ReportType && p.ConfigName != presenter.ConfigName) {
+                            if (p.ReportType == presenter.ReportType && p.ConfigName == presenter.ConfigName) {
                                 mViewModel?.selectReport(p)
                                 break
                             }
