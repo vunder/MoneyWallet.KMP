@@ -60,7 +60,7 @@ class CategoriesViewModel @Inject internal constructor(
         mDatabase.runInTransaction {
             val sourceCategory = mDatabase.categoryDao[category.id]
             mDatabase.categoryDao.update(category)
-            if (sourceCategory!!.name != category.name) {
+            if (sourceCategory!!.fullName != category.fullName) {
                 updateFullNameOnDelete(category, category)
             }
             eventBus.publish(
