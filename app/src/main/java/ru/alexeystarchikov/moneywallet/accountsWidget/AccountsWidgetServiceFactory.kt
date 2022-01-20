@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
@@ -25,7 +23,7 @@ class AccountsWidgetServiceFactory internal constructor(
     private val context: Context,
     intent: Intent
 ) : RemoteViewsFactory {
-    private val accounts: MutableList<Account?> = ArrayList()
+    private val accounts: MutableList<Account> = ArrayList()
     private val currencies: MutableMap<UUID, Currency> = HashMap()
     private val appWidgetId: Int = intent.getIntExtra(
         AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -61,14 +59,6 @@ class AccountsWidgetServiceFactory internal constructor(
         updateItem(rv, position)
         // end feed row
 
-        // Next, set a fill-intent, which will be used to fill in the pending intent template
-        // that is set on the collection view in ListViewWidgetProvider.
-        val fillInIntent = Intent()
-        fillInIntent.putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, accounts[position]!!.id)
-        // Make it possible to distinguish the individual on-click
-        // action of a given item
-        rv.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent)
-
         // Return the RemoteViews object.
         return rv
     }
@@ -83,7 +73,8 @@ class AccountsWidgetServiceFactory internal constructor(
         return 1
     }
 
-    override fun getItemId(position: Int): Long = position.toLong()
+    override fun getItemId(position: Int): Long =
+        accounts[position].let { it.id.leastSignificantBits xor it.id.mostSignificantBits }
 
     override fun hasStableIds(): Boolean = true
 
@@ -92,53 +83,44 @@ class AccountsWidgetServiceFactory internal constructor(
             return
 
         val account = accounts[position]
-        if (account != null) {
-            if (account.image != null) {
-//                val bmp = BitmapFactory.decodeByteArray(account.image!!, 0, bytes.size)
-                try {
-                    val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
-                    remoteViews.setImageViewBitmap(R.id.account_image, bmp)
-                } catch (exception: Throwable) {
-//                    val properties = mutableMapOf<String, String>()
-//                    properties["Source"] = "AccountsWidgetServiceFactory updateItem"
-//                    properties["Image size"] = account.image?.size?.toString() ?: ""
-//                    properties["position"] = position.toString()
-//                    CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
-                    remoteViews.setImageViewResource(
-                        R.id.account_image,
-                        account.type.getImageResource()
-                    )
-                }
-            } else {
+        if (account.image != null) {
+            try {
+                val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
+                remoteViews.setImageViewBitmap(R.id.account_image, bmp)
+            } catch (exception: Throwable) {
                 remoteViews.setImageViewResource(
                     R.id.account_image,
                     account.type.getImageResource()
                 )
             }
-            remoteViews.setTextViewText(R.id.account_name, account.name)
-            val currency = currencies[account.currencyId]
-            currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
-            val balance = account.balance ?: BigDecimal.ZERO
-            remoteViews.setTextViewText(
-                R.id.account_balance,
-                currency?.amountToText(balance) ?: balance.toString()
+        } else {
+            remoteViews.setImageViewResource(
+                R.id.account_image,
+                account.type.getImageResource()
             )
-            //Open account details on click
-            val intent = Intent(context, AccountDetailsActivity::class.java)
-            val bundle = Bundle().apply {
-                putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
-            }
-            intent.putExtras(bundle)
-            intent.data = Uri.parse(intent.toUri(Intent.URI_INTENT_SCHEME))
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
-            )
-            // Get the layout for the App Widget and attach an on-click listener to the button
-            remoteViews.setOnClickPendingIntent(R.id.widget_item_layout, pendingIntent)
         }
+        remoteViews.setTextViewText(R.id.account_name, account.name)
+        val currency = currencies[account.currencyId]
+        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(context))
+        val balance = account.balance ?: BigDecimal.ZERO
+        remoteViews.setTextViewText(
+            R.id.account_balance,
+            currency?.amountToText(balance) ?: balance.toString()
+        )
+
+        //Open account details on click
+        // Next, set a fill-intent, which will be used to fill in the pending intent template
+        // that is set on the collection view in StackWidgetProvider.
+        val fillInIntent = Intent().apply {
+            putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
+            Bundle().also { extras ->
+                extras.putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
+                putExtras(extras)
+            }
+            data = Uri.parse(this.toUri(Intent.URI_INTENT_SCHEME))
+        }
+        // Get the layout for the App Widget and attach an on-click listener to the button
+        remoteViews.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent)
     }
 
     private fun refreshList() {
