@@ -110,11 +110,9 @@ class AccountsWidgetServiceFactory internal constructor(
         //Open account details on click
         // Next, set a fill-intent, which will be used to fill in the pending intent template
         // that is set on the collection view in StackWidgetProvider.
-        val fillInIntent = Intent()
-        val bundle = Bundle().apply {
+        val fillInIntent = Intent(Intent.ACTION_MAIN).apply {
             putUUID(AccountDetailsActivity.EXTRA_ACCOUNT_ID, account.id)
         }
-        fillInIntent.putExtras(bundle)
         // Get the layout for the App Widget and attach an on-click listener to the button
         remoteViews.setOnClickFillInIntent(R.id.widget_item_layout, fillInIntent)
     }
