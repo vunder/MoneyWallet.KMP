@@ -18,7 +18,7 @@ class SubscriptionHelper(
 //    private var googleBillingClient: BillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
-    private var successHandler: (() -> Unit)? = null
+    private var errorHandler: (() -> Unit)? = null
 
     fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
@@ -28,8 +28,8 @@ class SubscriptionHelper(
         this.hideProgressHandler = handler
     }
 
-    fun setSuccessHandler(handler: (() -> Unit)?) {
-        this.successHandler = handler
+    fun setErrorHandler(handler: (() -> Unit)?) {
+        this.errorHandler = handler
     }
 
     fun launchBilling(activity: Activity, view: View) {

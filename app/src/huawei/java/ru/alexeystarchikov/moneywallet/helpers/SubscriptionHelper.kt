@@ -32,7 +32,7 @@ class SubscriptionHelper(
 ) : Closeable {
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
-    private var successHandler: (() -> Unit)? = null
+    private var errorHandler: (() -> Unit)? = null
     private var weakActivity: WeakReference<Activity>? = null
     private var weakView: WeakReference<View>? = null
 
@@ -44,8 +44,8 @@ class SubscriptionHelper(
         this.hideProgressHandler = handler
     }
 
-    fun setSuccessHandler(handler: (() -> Unit)?) {
-        this.successHandler = handler
+    fun setErrorHandler(handler: (() -> Unit)?) {
+        this.ErrorHandler = handler
     }
 
     fun launchBilling(activity: Activity, view: View) {
@@ -193,7 +193,7 @@ class SubscriptionHelper(
             )
             delay(1000)
             hideProgressHandler?.invoke()
-            if (response.succeed)
+            if (!response.succeed)
                 successHandler?.invoke()
             licenseService.refreshLicenceStatus(context)
         }
