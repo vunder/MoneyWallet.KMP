@@ -45,7 +45,7 @@ class SubscriptionHelper(
     }
 
     fun setErrorHandler(handler: (() -> Unit)?) {
-        this.ErrorHandler = handler
+        this.errorHandler = handler
     }
 
     fun launchBilling(activity: Activity, view: View) {
@@ -194,7 +194,7 @@ class SubscriptionHelper(
             delay(1000)
             hideProgressHandler?.invoke()
             if (!response.succeed)
-                successHandler?.invoke()
+                errorHandler?.invoke()
             licenseService.refreshLicenceStatus(context)
         }
     }
