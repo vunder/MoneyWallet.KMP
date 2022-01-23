@@ -151,7 +151,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
         lifecycleScope.launch {
             licenseService.licenseDataStatus.filter { !it.succeed }.collect {
-                error(it.error ?: "")
+                showError(it.error ?: "")
                 if (it.statusCode == "401") {
                     msalWrapper.initialize(requireActivity(), true)
                 }
@@ -211,7 +211,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 ).apply {
                     setShowProgressHandler { text -> showProgress(text) }
                     setHideProgressHandler { hideProgress() }
-                    setSuccessHandler {
+                    setErrorHandler {
                         findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
                     }
                 }
@@ -481,7 +481,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         subscriptionHelper?.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun error(message: String) {
+    private fun showError(message: String) {
         Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
     }
 
