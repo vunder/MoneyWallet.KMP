@@ -473,6 +473,7 @@ class SynchronizationWorker(
             var currencyUpdated = false
 
             val serverOrchestrator = WebClientOrchestrator(
+                "https://money-wallet.net/sync-api/",
                 authHeader,
                 object : Converter {
                     override val key: String
