@@ -196,7 +196,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             db.endTransaction()
             db.execSQL("VACUUM;")
         }
-        PreferencesHelper.readyToRestore(context)
+        PreferencesHelper.readyToRestore(requireContext())
         triggerRebirth(requireContext(), MainActivity::class.java)
         Toast.makeText(context,
                 R.string.prefs_database_reset_complete,

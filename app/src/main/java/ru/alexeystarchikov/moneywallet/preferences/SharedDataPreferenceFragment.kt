@@ -69,7 +69,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
 
         // Starting "sync enabled check" dialog
         if (activity?.intent?.extras?.getBoolean("fromSync") != true && PreferencesHelper.getSyncEnabled(
-                context
+                requireContext()
             )
         ) {
             AlertDialog.Builder(requireContext())
@@ -82,7 +82,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     activity?.onBackPressed()
                 }
                 .setNegativeButton(R.string.prefs_shared_data_sync_warning_go_back) { _, _ ->
-                    PreferencesHelper.setSharedDataEnabled(context, false)
+                    PreferencesHelper.setSharedDataEnabled(requireContext(), false)
                     activity?.onBackPressed()
                 }
                 .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)

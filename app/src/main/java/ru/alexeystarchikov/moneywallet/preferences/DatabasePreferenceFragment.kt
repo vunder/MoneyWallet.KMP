@@ -478,7 +478,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("moneywallet.sqlite"))
         requireActivity().getDatabasePath("temp.sqlite")
             .renameTo(requireActivity().getDatabasePath("moneywallet.sqlite"))
-        PreferencesHelper.readyToRestore(activity)
+        PreferencesHelper.readyToRestore(requireContext())
         Toast.makeText(
             activity,
             R.string.prefs_restore_restore_success,

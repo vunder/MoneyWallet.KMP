@@ -303,17 +303,17 @@ object PreferencesHelper {
         sharedPreferences.edit().putInt(PREFS_VERSION, 10).apply()
     }
 
-    fun readyToRestore(context: Context?) {
+    fun readyToRestore(context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         sharedPreferences?.edit()?.putBoolean(NEED_RELOAD_KEY, true)?.apply()
     }
 
-    fun isReadyToRestore(context: Context?): Boolean {
+    fun isReadyToRestore(context: Context): Boolean {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         return sharedPreferences?.getBoolean(NEED_RELOAD_KEY, false) ?: false
     }
 
-    fun restoreDone(context: Context?) {
+    fun restoreDone(context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         sharedPreferences?.edit()?.remove(NEED_RELOAD_KEY)?.apply()
     }
@@ -513,7 +513,7 @@ object PreferencesHelper {
         }
     }
 
-    fun resetDashboard(context: Context?) {
+    fun resetDashboard(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val editor = preferences.edit()
         resetDashboard(editor)
@@ -952,19 +952,19 @@ object PreferencesHelper {
     fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
-    fun getExportDateFormat(context: Context?): String {
+    fun getExportDateFormat(context: Context): String {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString())!!
     }
 
-    fun setExportDateFormat(context: Context?, value: String?) {
+    fun setExportDateFormat(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(EXPORT_DATE_FORMAT, value)
             .apply()
     }
 
-    fun getExportDecimalSeparator(context: Context?): String {
+    fun getExportDecimalSeparator(context: Context): String {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getString(
                 EXPORT_DECIMAL_SEPARATOR,
@@ -972,14 +972,14 @@ object PreferencesHelper {
             )!!
     }
 
-    fun setExportDecimalSeparator(context: Context?, value: String?) {
+    fun setExportDecimalSeparator(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(EXPORT_DECIMAL_SEPARATOR, value)
             .apply()
     }
 
-    fun getExportGroupSeparator(context: Context?): String {
+    fun getExportGroupSeparator(context: Context): String {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getString(
                 EXPORT_GROUP_SEPARATOR,
@@ -987,7 +987,7 @@ object PreferencesHelper {
             )!!
     }
 
-    fun setExportGroupSeparator(context: Context?, value: String?) {
+    fun setExportGroupSeparator(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(EXPORT_GROUP_SEPARATOR, value)
@@ -1001,57 +1001,57 @@ object PreferencesHelper {
                 && getFnsPassword(context).isNotBlank())
     }
 
-    fun setFnsLogin(context: Context?, value: String?) {
+    fun setFnsLogin(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(FNS_LK_LOGIN, encrypt(value!!))
             .apply()
     }
 
-    fun getFnsLogin(context: Context?): String {
+    fun getFnsLogin(context: Context): String {
         val value = PreferenceManager.getDefaultSharedPreferences(context)
             .getString(FNS_LK_LOGIN, "")
         return if (!value.isNullOrBlank()) decrypt(value) else value!!
     }
 
-    fun setFnsPassword(context: Context?, value: String?) {
+    fun setFnsPassword(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(FNS_LK_PASSWORD, encrypt(value!!))
             .apply()
     }
 
-    fun getFnsPassword(context: Context?): String {
+    fun getFnsPassword(context: Context): String {
         val value = PreferenceManager.getDefaultSharedPreferences(context)
             .getString(FNS_LK_PASSWORD, "")
         return if (!value.isNullOrBlank()) decrypt(value) else value!!
     }
 
-    fun getSharedDataEnabled(context: Context?): Boolean =
+    fun getSharedDataEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(SHARED_DATA_ENABLED, false)
 
-    fun setSharedDataEnabled(context: Context?, value: Boolean) =
+    fun setSharedDataEnabled(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit {
                 putBoolean(SHARED_DATA_ENABLED, value)
             }
 
-    fun getSyncEnabled(context: Context?): Boolean =
+    fun getSyncEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
 
-    fun setSyncEnabled(context: Context?, value: Boolean) =
+    fun setSyncEnabled(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SYNC_ENABLED, value) }
 
-    fun getAutoSyncEnabled(context: Context?): Boolean =
+    fun getAutoSyncEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
 
-    fun setAutoSyncEnabled(context: Context?, value: Boolean) =
+    fun setAutoSyncEnabled(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(AUTO_SYNC, value) }
 
-    fun getAutoSyncWifiOnly(context: Context?): Boolean =
+    fun getAutoSyncWifiOnly(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
 
@@ -1438,7 +1438,7 @@ object PreferencesHelper {
         }
     }
 
-    fun reorderAccountList(list: MutableList<AccountWithCurrency>, context: Context?) {
+    fun reorderAccountList(list: MutableList<AccountWithCurrency>, context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
         if (orderValue.isNotBlank()) {

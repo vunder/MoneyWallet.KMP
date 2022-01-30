@@ -112,7 +112,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 .setPositiveButton(R.string.dialog_ok) { _, _ ->
                     mDatabase.close()
                     SQLiteDatabase.deleteDatabase(requireContext().getDatabasePath("moneywallet.sqlite"))
-                    PreferencesHelper.readyToRestore(context)
+                    PreferencesHelper.readyToRestore(requireContext())
                     AppHelper.triggerRebirth(requireContext(), MainActivity::class.java)
                 }
                 .setCancelable(false)

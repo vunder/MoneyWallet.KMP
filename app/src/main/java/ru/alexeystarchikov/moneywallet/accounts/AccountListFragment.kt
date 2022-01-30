@@ -277,7 +277,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             mDatabase.accountDao.allWithCurrency
                 .map { it.toMutableList() }
                 .collect {
-                    PreferencesHelper.reorderAccountList(it, context)
+                    PreferencesHelper.reorderAccountList(it, requireContext())
                     mAdapter?.setItems(it)
                 }
         }
@@ -429,8 +429,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     DatabaseMaintenanceWorker.runManually(requireContext())
                 }
                 //Clearing "Review" data
-                PreferencesHelper.resetDashboard(activity)
-                updateAllWidgets(activity)
+                PreferencesHelper.resetDashboard(requireContext())
+                updateAllWidgets(requireContext())
             }
             .setNegativeButton(R.string.dialog_cancel, null)
             .setCancelable(true)

@@ -96,7 +96,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
         searchText: String = "",
         scrollList: Boolean = true
     ) {
-        PreferencesHelper.reorderAccountList(list, context)
+        PreferencesHelper.reorderAccountList(list, requireContext())
 
         if (searchText.isNotBlank()) {
             var i = 0

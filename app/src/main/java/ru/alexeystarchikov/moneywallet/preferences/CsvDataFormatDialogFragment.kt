@@ -35,7 +35,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
-        val format = PreferencesHelper.getExportDateFormat(context)
+        val format = PreferencesHelper.getExportDateFormat(requireContext())
         adapter = DateAdapter(format) { x -> updateDateResult(x) }
         val helper = TouchHelper(adapter)
         val touchHelper = ItemTouchHelper(helper)
@@ -43,8 +43,8 @@ class CsvDataFormatDialogFragment : DialogFragment() {
         touchHelper.attachToRecyclerView(binding.recyclerView)
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
-        binding.decimalSeparator.setText(PreferencesHelper.getExportDecimalSeparator(context))
-        binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(context))
+        binding.decimalSeparator.setText(PreferencesHelper.getExportDecimalSeparator(requireContext()))
+        binding.groupSeparator.setText(PreferencesHelper.getExportGroupSeparator(requireContext()))
 
         val alertDialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -93,9 +93,9 @@ class CsvDataFormatDialogFragment : DialogFragment() {
             try {
                 val symbols = DecimalFormatSymbols(Locale.getDefault())
                 symbols.decimalSeparator =
-                    PreferencesHelper.getExportDecimalSeparator(context).first()
+                    PreferencesHelper.getExportDecimalSeparator(requireContext()).first()
                 symbols.groupingSeparator =
-                    PreferencesHelper.getExportGroupSeparator(context).first()
+                    PreferencesHelper.getExportGroupSeparator(requireContext()).first()
                 val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
                 decimalFormat.format(123.456)
                 inputLayout?.error = null
@@ -127,12 +127,12 @@ class CsvDataFormatDialogFragment : DialogFragment() {
     }
 
     private fun saveFormat() {
-        PreferencesHelper.setExportDateFormat(context, adapter.getFormat())
+        PreferencesHelper.setExportDateFormat(requireContext(), adapter.getFormat())
         PreferencesHelper.setExportDecimalSeparator(
-            context,
+            requireContext(),
             binding.decimalSeparator.text.toString()
         )
-        PreferencesHelper.setExportGroupSeparator(context, binding.groupSeparator.text.toString())
+        PreferencesHelper.setExportGroupSeparator(requireContext(), binding.groupSeparator.text.toString())
     }
 
     class DateAdapter(private val format: String, private val listener: (fmt: String) -> Unit) :

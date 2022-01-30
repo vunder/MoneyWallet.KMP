@@ -401,8 +401,8 @@ class TransactionFragment : Fragment(), OnBackPressed {
     private fun scanSplits(receiptInfo: ReceiptInfo) {
         if (!PreferencesHelper.isFnsEnabled(requireContext()))
             return
-        val login = PreferencesHelper.getFnsLogin(context)
-        val password = PreferencesHelper.getFnsPassword(context)
+        val login = PreferencesHelper.getFnsLogin(requireContext())
+        val password = PreferencesHelper.getFnsPassword(requireContext())
 
         if (login.isBlank() || password.isBlank()) {
             AlertDialog.Builder(requireContext())

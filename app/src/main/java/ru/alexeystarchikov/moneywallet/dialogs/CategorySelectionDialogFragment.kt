@@ -112,7 +112,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->
-                                PreferencesHelper.reorderAccountList(accounts, context)
+                                PreferencesHelper.reorderAccountList(accounts, requireContext())
                                 adapter.setAccounts(accounts)
                                 if (finalCategoryId.isEmpty()) {
                                     var accountId = emptyGuid()
@@ -180,7 +180,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->
-                                PreferencesHelper.reorderAccountList(accounts, context)
+                                PreferencesHelper.reorderAccountList(accounts, requireContext())
                                 var i = 0
                                 val text = searchText.lowercase(Locale.getDefault())
                                 while (i < accounts.size) {
