@@ -25,7 +25,9 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import com.mimetis.dotmim.sync.*
 import com.mimetis.dotmim.sync.args.ProgressArgs
+import com.mimetis.dotmim.sync.args.onApplyChangesFailed
 import com.mimetis.dotmim.sync.args.onTableChangesApplied
+import com.mimetis.dotmim.sync.enumerations.ConflictResolution
 import com.mimetis.dotmim.sync.enumerations.SyncProvision
 import com.mimetis.dotmim.sync.enumerations.SyncStage
 import com.mimetis.dotmim.sync.serialization.Converter
@@ -359,7 +361,7 @@ class SynchronizationWorker(
                         }
                     }
                 } catch (exception: Throwable) {
-                   val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                         .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_title))
                         .setSubText(getString(R.string.notifications_sync_failed))
@@ -498,6 +500,15 @@ class SynchronizationWorker(
                             || args.tableChangesApplied.tableName == "Currency"
                         )
                             currencyUpdated = true
+                    }
+                    localOrchestrator.onApplyChangesFailed { args ->
+                        // For Account table always resetting Balance field
+                        // When account balance updated on server and client any resolution policy
+                        // will lead to wrong Balance value
+                        if (args.conflict.remoteRow.table.tableName == "Account" && args.conflict.remoteRow["Balance"] != null) {
+                            args.resolution = ConflictResolution.MergeRow
+                            args.finalRow["Balance"] = null
+                        }
                     }
                 }
 
