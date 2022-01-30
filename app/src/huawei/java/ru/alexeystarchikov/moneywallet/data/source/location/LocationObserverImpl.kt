@@ -72,7 +72,7 @@ class LocationObserverImpl(
             .addOnSuccessListener {
                 //Have permissions， send requests
                 fusedLocationProviderClient
-                    .requestLocationUpdates(
+                    .requestLocationUpdatesEx(
                         locationRequest,
                         locationCallback,
                         Looper.getMainLooper()
