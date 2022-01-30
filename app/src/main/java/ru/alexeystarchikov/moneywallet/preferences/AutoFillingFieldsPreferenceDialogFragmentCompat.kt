@@ -10,7 +10,7 @@ class AutoFillingFieldsPreferenceDialogFragmentCompat : PreferenceDialogFragment
     private var _binding: DialogPrefAutoFillingFieldsBinding? = null
     private val binding get() = _binding!!
 
-    override fun onBindDialogView(v: View?) {
+    override fun onBindDialogView(v: View) {
         super.onBindDialogView(v)
         _binding = DialogPrefAutoFillingFieldsBinding.bind(v!!)
         binding.all.setOnCheckedChangeListener { _, checked -> allChecked(checked) }

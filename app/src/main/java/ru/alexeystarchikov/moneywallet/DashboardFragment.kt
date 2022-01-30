@@ -78,7 +78,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
         lifecycle.addObserver(observer!!)
         if (context != null) {
-            PreferenceManager.getDefaultSharedPreferences(context)
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(this)
         }
         lifecycleScope.launchWhenStarted {
@@ -87,7 +87,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 .flowOn(Dispatchers.Main)
                 .filter { context != null }
                 .collect {
-                    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                    val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
                     if (preferences.contains("review_total_balance")) {
                         readValues(preferences)
                     } else {
@@ -119,7 +119,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 .show()
             return
         }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         mCurrency!!.setPreserveDecimals(preserveDecimals)
         val calendar = Calendar.getInstance(Locale.getDefault())

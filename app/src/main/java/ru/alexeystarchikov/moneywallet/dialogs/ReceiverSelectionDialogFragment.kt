@@ -147,7 +147,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                 queryReceivers(pair.first)
             }
         }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         if (preferences.getBoolean("activate_receiver_search", false)) {
             binding.searchView.isIconified = false
         }

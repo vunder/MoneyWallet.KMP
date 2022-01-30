@@ -33,7 +33,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
         (activity?.application as App).appComponent.inject(this)
     }
 
-    override fun onBindDialogView(dialogView: View?) {
+    override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefClearDatabaseBinding.bind(dialogView!!)
         binding.allData.setOnCheckedChangeListener { _, _ -> updateState() }

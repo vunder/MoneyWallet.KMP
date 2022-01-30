@@ -17,7 +17,7 @@ class TransactionsPreferenceFragment : PreferenceFragmentBase(), OnSharedPrefere
         setPreferencesFromResource(R.xml.preferences_transactions, rootKey)
     }
 
-    override fun onDisplayPreferenceDialog(preference: Preference?) {
+    override fun onDisplayPreferenceDialog(preference: Preference) {
         var dialogFragment: DialogFragment? = null
         if (preference is AutoFillingFieldsPreference) {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
@@ -43,21 +43,21 @@ class TransactionsPreferenceFragment : PreferenceFragmentBase(), OnSharedPrefere
         super.onViewCreated(view, savedInstanceState)
 
         val sharedPreferences = preferenceScreen.sharedPreferences
-        if (!(sharedPreferences.contains(PreferencesHelper.FNS_LK_LOGIN) || sharedPreferences.contains(PreferencesHelper.FNS_LK_PASSWORD))) {
+        if (!(sharedPreferences?.contains(PreferencesHelper.FNS_LK_LOGIN) == true || sharedPreferences?.contains(PreferencesHelper.FNS_LK_PASSWORD) == true)) {
             val preference = findPreference<SwitchPreference>(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT)
             if (preference != null) preference.isChecked = false
             scrollToPreference(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT)
-            sharedPreferences.edit().putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
+            sharedPreferences?.edit()?.putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)?.apply()
         }
     }
 
     @SuppressLint("RestrictedApi")
-    override fun onPreferenceTreeClick(preference: Preference?): Boolean {
-        if (preference?.key == PreferencesHelper.FILL_SPLIT_FROM_RECEIPT) {
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        if (preference.key == PreferencesHelper.FILL_SPLIT_FROM_RECEIPT) {
             val sharedPreferences = preferenceScreen.sharedPreferences
-            sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
-            sharedPreferences.registerOnSharedPreferenceChangeListener(this)
-            if (sharedPreferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false) && !(sharedPreferences.contains(PreferencesHelper.FNS_LK_LOGIN) || sharedPreferences.contains(PreferencesHelper.FNS_LK_PASSWORD))) {
+            sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
+            sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
+            if (sharedPreferences?.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false) == true && !(sharedPreferences.contains(PreferencesHelper.FNS_LK_LOGIN) || sharedPreferences.contains(PreferencesHelper.FNS_LK_PASSWORD))) {
                 val p = findPreference<Preference>("fns_login_key")
                 p?.performClick()
             }
@@ -78,6 +78,6 @@ class TransactionsPreferenceFragment : PreferenceFragmentBase(), OnSharedPrefere
 
     override fun onDestroyView() {
         super.onDestroyView()
-        preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
+        preferenceScreen.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
     }
 }

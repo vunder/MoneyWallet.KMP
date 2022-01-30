@@ -315,7 +315,7 @@ class TransactionFragment : Fragment(), OnBackPressed {
     override fun onBackPressed(): Boolean {
         if (forceClosure) return true
 
-        val confirmCancellation = PreferenceManager.getDefaultSharedPreferences(activity)
+        val confirmCancellation = PreferenceManager.getDefaultSharedPreferences(requireActivity())
             .getBoolean(
                 PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
                 true

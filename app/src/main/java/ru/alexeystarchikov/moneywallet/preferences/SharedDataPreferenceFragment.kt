@@ -33,7 +33,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_shared_data, rootKey)
         val preference = findPreference<Preference>(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
-        if (preference != null) preference.summary = preferenceManager.sharedPreferences.getString(
+        preference?.summary = preferenceManager.sharedPreferences?.getString(
             PreferencesHelper.SHARED_DATA_SUBSCRIBERS,
             ""
         )
@@ -44,7 +44,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         }
     }
 
-    override fun onDisplayPreferenceDialog(preference: Preference?) {
+    override fun onDisplayPreferenceDialog(preference: Preference) {
         var dialogFragment: DialogFragment? = null
         if (preference is SharedDataSubscribersPreference) {
             // Create a new instance of TimePreferenceDialogFragment with the key of the related
@@ -90,13 +90,13 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                 .show()
         }
 
-        preferenceScreen.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
+        preferenceScreen.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
         updateAvailability()
     }
 
     override fun onPause() {
         super.onPause()
-        preferenceScreen.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
+        preferenceScreen.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
@@ -268,13 +268,13 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         val syncCategoryPreference = findPreference<Preference>("sync_category")
         if (syncCategoryPreference != null) syncCategoryPreference.isEnabled = initialized
         syncEnabledPreference.isEnabled = initialized &&
-                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
+                !sharedPreferences?.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
                     .isNullOrBlank() &&
-                !sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
+                !sharedPreferences?.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
                     .isNullOrBlank()
         if (!initialized) {
             buttonCloudProvider.setTitle(R.string.prefs_shared_data_cloud_provider)
-            if (sharedPreferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)) {
+            if (sharedPreferences?.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false) == true) {
                 sharedPreferences.edit()
                     .putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
                     .apply()
@@ -283,7 +283,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         } else {
             buttonCloudProvider.title =
                 getString(R.string.prefs_shared_data_cloud_provider) + " (OneDrive)"
-            if (sharedPreferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
+            if (sharedPreferences?.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, "")
                     .isNullOrBlank()
             ) {
                 buttonCloudProvider.setSummary(R.string.prefs_shared_data_messages_no_subscribers)

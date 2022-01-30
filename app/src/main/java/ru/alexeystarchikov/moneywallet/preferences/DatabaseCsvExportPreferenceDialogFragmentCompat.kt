@@ -65,9 +65,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onBindDialogView(dialogView: View?) {
+    override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
-        _binding = DialogPrefExportCsvBinding.bind(dialogView!!)
+        _binding = DialogPrefExportCsvBinding.bind(dialogView)
         binding.allAccounts.setOnCheckedChangeListener { _, isChecked ->
             allAccountsChanged(
                 isChecked

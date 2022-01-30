@@ -23,7 +23,7 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_security, rootKey)
-        preferenceManager.sharedPreferences.registerOnSharedPreferenceChangeListener(this)
+        preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
         val biometricManager = BiometricManager.from(requireContext())
         val sp = findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
         if (sp != null) {
@@ -50,38 +50,38 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
         }
     }
 
-    override fun onPreferenceTreeClick(preference: Preference?): Boolean {
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (activity == null)
             return super.onPreferenceTreeClick(preference)
 
-        if (preference?.key == "change_password") {
+        if (preference.key == "change_password") {
             val sharedPreferences = preferenceManager.sharedPreferences
-            val pin = decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
+            val pin = decrypt(sharedPreferences?.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
             changePin(pin, requireActivity().supportFragmentManager)
                     .onErrorReturnItem("")
                     .filter { x: String? -> !x.isNullOrBlank() }
-                    .doOnSuccess { x: String? -> sharedPreferences.edit().putString(PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(x!!)).apply() }
+                    .doOnSuccess { x: String? -> sharedPreferences?.edit()?.putString(PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(x!!))?.apply() }
                     .subscribe()
             return true
-        } else if (preference?.key == PreferencesHelper.BIOMETRICS_PROTECTION) {
+        } else if (preference.key == PreferencesHelper.BIOMETRICS_PROTECTION) {
             val sharedPreferences = preferenceManager.sharedPreferences
-            val useBiometrics = sharedPreferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+            val useBiometrics = sharedPreferences?.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false) ?: false
             if (useBiometrics) {
-                sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false).apply()
+                sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
                 val executor = ContextCompat.getMainExecutor(requireContext())
                 biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                         super.onAuthenticationSucceeded(result)
                         biometricPrompt = null
                         findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked = true
-                        sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, true).apply()
+                        sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, true)?.apply()
                     }
 
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                         super.onAuthenticationError(errorCode, errString)
                         biometricPrompt = null
                         findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked = false
-                        sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false).apply()
+                        sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
                     }
                 })
                 val promptInfo = PromptInfo.Builder()
@@ -153,7 +153,7 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
     }
 
     override fun onDestroy() {
-        preferenceManager.sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
+        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
         super.onDestroy()
     }
 }

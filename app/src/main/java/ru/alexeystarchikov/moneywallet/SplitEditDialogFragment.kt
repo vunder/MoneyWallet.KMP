@@ -130,7 +130,7 @@ class SplitEditDialogFragment : DialogFragment() {
                     binding.splitEditCategory.text = category!!.fullName
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
-                    if (PreferenceManager.getDefaultSharedPreferences(context)
+                    if (PreferenceManager.getDefaultSharedPreferences(requireContext())
                                     .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()

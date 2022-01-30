@@ -70,7 +70,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         adapter = CategoryAdapter()
         frequentAdapter = FrequentCategoryAdapter()
         binding.recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val topFrequentCategories = database.categoryDao.topFrequentCategories
         frequentAdapter.setCategories(topFrequentCategories)
 
@@ -200,8 +200,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
     }
 
     private fun setSelectedCategory(category: Category?) {
-        if (category != null && context != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        if (category != null) {
+            val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
                 .putUUID("last_used_category_id", category.id)
                 .remove("last_used_transfer_account_id")
@@ -214,8 +214,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
     }
 
     private fun setSelectedAccount(account: Account?) {
-        if (account != null && context != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        if (account != null) {
+            val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
                 .remove("last_used_category_id")
                 .putUUID("last_used_transfer_account_id", account.id)

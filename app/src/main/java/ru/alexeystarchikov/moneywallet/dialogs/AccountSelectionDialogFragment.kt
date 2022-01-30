@@ -133,7 +133,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     private fun setSelectedAccount(account: Account?) {
         mAccountSelectionDialogListener?.let {
             if (account != null) {
-                val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
                 preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
                     .apply()
             }
