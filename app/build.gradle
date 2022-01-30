@@ -244,12 +244,12 @@ dependencies {
     implementation 'com.google.android.material:material:1.4.0'
 
     //HMS
-    huaweiImplementation 'com.huawei.hms:location:6.2.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.2.1.300'
-    huaweiImplementation 'com.huawei.hms:iap:6.2.0.300'
+    huaweiImplementation 'com.huawei.hms:location:6.3.0.300'
+    huaweiImplementation 'com.huawei.hms:maps:6.3.1.300'
+    huaweiImplementation 'com.huawei.hms:iap:6.3.0.300'
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
-    huaweiImplementation 'com.huawei.hms:push:6.1.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.3.2.300'
+    huaweiImplementation 'com.huawei.hms:push:6.3.0.302'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.4.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.2.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.2.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.307'
