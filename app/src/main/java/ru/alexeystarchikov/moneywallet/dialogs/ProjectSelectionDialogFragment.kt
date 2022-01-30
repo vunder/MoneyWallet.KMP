@@ -107,7 +107,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
     private fun setSelectedProject(project: Project) {
         mProjectSelectionDialogListener?.let {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+            val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
                 .putUUID("last_used_project_id", project.id)
                 .apply()

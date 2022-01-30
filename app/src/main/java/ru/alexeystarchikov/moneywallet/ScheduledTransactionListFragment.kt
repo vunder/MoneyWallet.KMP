@@ -235,7 +235,7 @@ class ScheduledTransactionListFragment : Fragment() {
     }
 
     private fun execute(transaction: ScheduledTransactionDetails) {
-        val confirmExecution = PreferenceManager.getDefaultSharedPreferences(context)
+        val confirmExecution = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, true)
         if (confirmExecution) {
             AlertDialog.Builder(requireContext())

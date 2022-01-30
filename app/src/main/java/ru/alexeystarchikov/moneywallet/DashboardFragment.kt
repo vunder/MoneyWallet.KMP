@@ -78,7 +78,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
         lifecycle.addObserver(observer!!)
         if (context != null) {
-            PreferenceManager.getDefaultSharedPreferences(context)
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(this)
         }
         lifecycleScope.launchWhenStarted {
@@ -87,7 +87,7 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 .flowOn(Dispatchers.Main)
                 .filter { context != null }
                 .collect {
-                    val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                    val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
                     if (preferences.contains("review_total_balance")) {
                         readValues(preferences)
                     } else {
@@ -112,14 +112,14 @@ class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
                 .setPositiveButton(R.string.dialog_ok) { _, _ ->
                     mDatabase.close()
                     SQLiteDatabase.deleteDatabase(requireContext().getDatabasePath("moneywallet.sqlite"))
-                    PreferencesHelper.readyToRestore(context)
+                    PreferencesHelper.readyToRestore(requireContext())
                     AppHelper.triggerRebirth(requireContext(), MainActivity::class.java)
                 }
                 .setCancelable(false)
                 .show()
             return
         }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         mCurrency!!.setPreserveDecimals(preserveDecimals)
         val calendar = Calendar.getInstance(Locale.getDefault())

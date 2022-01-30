@@ -65,9 +65,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onBindDialogView(dialogView: View?) {
+    override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
-        _binding = DialogPrefExportCsvBinding.bind(dialogView!!)
+        _binding = DialogPrefExportCsvBinding.bind(dialogView)
         binding.allAccounts.setOnCheckedChangeListener { _, isChecked ->
             allAccountsChanged(
                 isChecked
@@ -149,9 +149,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     "startDate" to dateFormat.format(startDate),
                     "endDate" to dateFormat.format(endDate),
                     "Filename" to filename,
-                    "ExportDateFormat" to PreferencesHelper.getExportDateFormat(activity),
-                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(activity),
-                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(activity)
+                    "ExportDateFormat" to PreferencesHelper.getExportDateFormat(requireContext()),
+                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(requireContext()),
+                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(requireContext())
                 )
                 CrashesHelper.logError(e, properties)
                 AlertDialog.Builder(app)

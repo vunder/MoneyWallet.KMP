@@ -61,7 +61,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
         mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
         observer = ScanQRCodeLifecycleObserver(
             requireActivity().activityResultRegistry
@@ -142,7 +142,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val showClosedAccounts =
             preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
         menu.findItem(R.id.menu_account_list_show_all).isVisible = !showClosedAccounts
@@ -235,7 +235,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             R.id.menu_account_list_show_all -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = true
-                PreferenceManager.getDefaultSharedPreferences(context)
+                PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .edit()
                     .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
                     .apply()
@@ -245,7 +245,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             R.id.menu_account_list_show_only_open -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = false
-                PreferenceManager.getDefaultSharedPreferences(context)
+                PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .edit()
                     .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
                     .apply()
@@ -277,7 +277,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
             mDatabase.accountDao.allWithCurrency
                 .map { it.toMutableList() }
                 .collect {
-                    PreferencesHelper.reorderAccountList(it, context)
+                    PreferencesHelper.reorderAccountList(it, requireContext())
                     mAdapter?.setItems(it)
                 }
         }
@@ -307,7 +307,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
 
     private fun switchToGroups() {
         mViewGroups = true
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
             .apply()
         //Changing layout and adapter
@@ -334,7 +334,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
 
     private fun switchToAccounts() {
         mViewGroups = false
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
             .apply()
         //Changing layout and adapter
@@ -359,7 +359,7 @@ class AccountListFragment : Fragment(), OnBackPressed {
     private fun reorderAccount(apply: Boolean) {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
-            PreferenceManager.getDefaultSharedPreferences(context).edit()
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
                 .putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
                     mAdapter!!.mAccounts.joinToString(",") { it.account.id.asString() })
@@ -429,8 +429,8 @@ class AccountListFragment : Fragment(), OnBackPressed {
                     DatabaseMaintenanceWorker.runManually(requireContext())
                 }
                 //Clearing "Review" data
-                PreferencesHelper.resetDashboard(activity)
-                updateAllWidgets(activity)
+                PreferencesHelper.resetDashboard(requireContext())
+                updateAllWidgets(requireContext())
             }
             .setNegativeButton(R.string.dialog_cancel, null)
             .setCancelable(true)

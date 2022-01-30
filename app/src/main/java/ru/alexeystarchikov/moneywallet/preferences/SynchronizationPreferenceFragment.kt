@@ -350,7 +350,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             isVisible =
                 msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
         }
-        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
+        val syncEnabled = PreferencesHelper.getSyncEnabled(requireContext())
         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.apply {
             isEnabled = (hasLicense && licenseData?.isValid == true) || syncEnabled
             isVisible = true
@@ -426,7 +426,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun updateLicenseStatus() {
-        val syncEnabled = PreferencesHelper.getSyncEnabled(context)
+        val syncEnabled = PreferencesHelper.getSyncEnabled(requireContext())
         val preference = findPreference<Preference>("license_status")
         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isEnabled =
             (hasLicense && licenseData?.isValid == true) || syncEnabled
