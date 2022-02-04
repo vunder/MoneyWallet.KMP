@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -53,6 +54,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
         AccountsBalanceWidgetConfigureActivity.removePreferences(context!!)
     }
 
+    @SuppressLint("UnspecifiedImmutableFlag")
     private fun updateAppWidget(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -85,7 +87,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             context,
             0,
             startActivityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            PendingIntent.FLAG_UPDATE_CURRENT
         )
         rv.setPendingIntentTemplate(R.id.accounts_list, startActivityPendingIntent)
 
