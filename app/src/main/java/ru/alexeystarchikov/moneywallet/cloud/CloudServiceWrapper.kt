@@ -197,7 +197,7 @@ class CloudServiceWrapper(
             val connectivityManager =
                 mApp.get()?.activity?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             if (connectivityManager != null) {
-                val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity)
+                val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity!!)
                     ?.getBoolean("sync_use_wifi_only", false) ?: false
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -219,7 +219,7 @@ class CloudServiceWrapper(
     init {
         mApp = WeakReference(app)
         app.appComponent.inject(this)
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity)
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity!!)
         preferences =
             app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         if (sharedPreferences.contains(CloudServiceWrapper::class.java.name + FIELD_DEVICE_NAME)) {

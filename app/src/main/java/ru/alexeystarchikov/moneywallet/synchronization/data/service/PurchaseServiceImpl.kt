@@ -2,22 +2,18 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.readBodyString
 import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService

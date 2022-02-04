@@ -57,30 +57,32 @@ class CategoriesViewModel @Inject internal constructor(
     //        mDatabase.getCategoryDao().add(new Category(name));
     //    }
     fun update(category: Category) {
-        val sourceCategory = mDatabase.categoryDao[category.id]
-        mDatabase.categoryDao.update(category)
-        if (sourceCategory!!.name != category.name) {
-            val parentCategory =
-                if (category.parentId != null) mDatabase.categoryDao[category.parentId] else null
-            updateFullNameOnDelete(category, parentCategory)
+        mDatabase.runInTransaction {
+            val sourceCategory = mDatabase.categoryDao[category.id]
+            mDatabase.categoryDao.update(category)
+            if (sourceCategory!!.fullName != category.fullName) {
+                updateFullNameOnDelete(category, category)
+            }
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Category", category)
+            )
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Category", category)
-        )
     }
 
     fun delete(category: Category) {
-        val dbCategory = mDatabase.categoryDao[category.id] ?: return
-        val parent =
-            if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
-        updateFullNameOnDelete(dbCategory, parent)
-        //Удаляем категорию из базы
-        mDatabase.categoryDao.delete(dbCategory)
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Category", category)
-        )
+        mDatabase.runInTransaction {
+            val dbCategory = mDatabase.categoryDao[category.id] ?: return@runInTransaction
+            val parent =
+                if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
+            updateFullNameOnDelete(dbCategory, parent)
+            //Удаляем категорию из базы
+            mDatabase.categoryDao.delete(dbCategory)
+            eventBus.publish(
+                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                DataChangeNotification("Category", category)
+            )
+        }
     }
 
     private fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {

@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.view.View
 import com.android.billingclient.api.*
 import com.google.android.material.snackbar.Snackbar
@@ -29,7 +30,7 @@ class SubscriptionHelper(
     private var googleBillingClient: BillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
-    private var successHandler: (() -> Unit)? = null
+    private var errorHandler: (() -> Unit)? = null
 
     fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
@@ -39,8 +40,8 @@ class SubscriptionHelper(
         this.hideProgressHandler = handler
     }
 
-    fun setSuccessHandler(handler: (() -> Unit)?) {
-        this.successHandler = handler
+    fun setErrorHandler(handler: (() -> Unit)?) {
+        this.errorHandler = handler
     }
 
     fun launchBilling(activity: Activity, view: View) {
@@ -171,7 +172,7 @@ class SubscriptionHelper(
                         .show()
                     destroyGoogleBillingClient()
                 } else {
-                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
+                    logError("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
                 }
             }
 
@@ -195,7 +196,7 @@ class SubscriptionHelper(
                     .build()
                 googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
             } else {
-                error("Error while getting sku details " + billingResult.debugMessage)
+                logError("Error while getting sku details " + billingResult.debugMessage)
             }
         }
     }
@@ -231,8 +232,8 @@ class SubscriptionHelper(
             )
             delay(1000)
             hideProgressHandler?.invoke()
-            if (response.succeed)
-                successHandler?.invoke()
+            if (!response.succeed)
+                errorHandler?.invoke()
             licenseService.refreshLicenceStatus(context)
         }
     }
@@ -244,5 +245,9 @@ class SubscriptionHelper(
 
     override fun close() {
         destroyGoogleBillingClient()
+    }
+
+    private fun logError(message: String) {
+        Log.e(this.javaClass.simpleName, message)
     }
 }

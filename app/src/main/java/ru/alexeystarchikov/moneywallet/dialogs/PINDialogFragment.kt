@@ -169,7 +169,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         val isAskPin = arguments?.getBoolean(ASK_PIN) == true
         val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
         val isNewPin = arguments?.getBoolean(NEW_PIN) == true
-        if (context != null && PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+        if (PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
                 && (arguments?.getBoolean(ASK_PIN) == true)) {
             val biometricManager = BiometricManager.from(requireContext())
             if (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS) {

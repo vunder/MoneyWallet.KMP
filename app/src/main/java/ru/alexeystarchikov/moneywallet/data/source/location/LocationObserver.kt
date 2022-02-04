@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
+import android.location.LocationManager
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
@@ -48,6 +49,12 @@ abstract class LocationObserver(
 
     protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
         if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
+            if (newLocation.provider.isEmpty()) {
+                val sourceType = newLocation.extras.getInt("SourceType", 0)
+                if (sourceType > 0)
+                    newLocation.provider =
+                        if ((sourceType shl 4) == 1) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
+            }
             this.location = newLocation
             postValue(this.location!!)
         }

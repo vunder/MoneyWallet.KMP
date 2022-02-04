@@ -33,7 +33,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
         (activity?.application as App).appComponent.inject(this)
     }
 
-    override fun onBindDialogView(dialogView: View?) {
+    override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefClearDatabaseBinding.bind(dialogView!!)
         binding.allData.setOnCheckedChangeListener { _, _ -> updateState() }
@@ -196,7 +196,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             db.endTransaction()
             db.execSQL("VACUUM;")
         }
-        PreferencesHelper.readyToRestore(context)
+        PreferencesHelper.readyToRestore(requireContext())
         triggerRebirth(requireContext(), MainActivity::class.java)
         Toast.makeText(context,
                 R.string.prefs_database_reset_complete,

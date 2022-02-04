@@ -70,7 +70,7 @@ class SettingsActivity : SingleFragmentActivity(),
         val args = pref.extras
         val fragment = supportFragmentManager.fragmentFactory.instantiate(
             classLoader,
-            pref.fragment
+            pref.fragment ?: ""
         )
         fragment.arguments = args
         fragment.setTargetFragment(caller, 0)

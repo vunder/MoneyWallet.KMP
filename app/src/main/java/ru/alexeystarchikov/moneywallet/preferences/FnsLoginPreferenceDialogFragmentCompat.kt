@@ -26,8 +26,8 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         super.onBindDialogView(view)
 
         if (context == null) return
-        login = PreferencesHelper.getFnsLogin(context)
-        password = PreferencesHelper.getFnsPassword(context)
+        login = PreferencesHelper.getFnsLogin(requireContext())
+        password = PreferencesHelper.getFnsPassword(requireContext())
         val loginEdit = view.findViewById<TextInputEditText>(R.id.login)
         val passwordEdit = view.findViewById<TextInputEditText>(R.id.password)
         loginEdit.setText(login)
@@ -79,16 +79,17 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
 
     override fun onDialogClosed(positiveResult: Boolean) {
         if (positiveResult) {
-            PreferencesHelper.setFnsLogin(context, login)
-            PreferencesHelper.setFnsPassword(context, password)
-        } else if (preference.sharedPreferences.getString(PreferencesHelper.FNS_LK_LOGIN, "")
-                .isNullOrBlank() || preference.sharedPreferences.getString(
+            PreferencesHelper.setFnsLogin(requireContext(), login)
+            PreferencesHelper.setFnsPassword(requireContext(), password)
+        } else if (preference.sharedPreferences?.getString(PreferencesHelper.FNS_LK_LOGIN, "")
+                .isNullOrBlank() || preference.sharedPreferences?.getString(
                 PreferencesHelper.FNS_LK_PASSWORD,
                 ""
             ).isNullOrBlank()
         ) {
-            preference.sharedPreferences.edit()
-                .putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false).apply()
+            preference.sharedPreferences?.edit()
+                ?.putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
+                ?.apply()
         }
     }
 

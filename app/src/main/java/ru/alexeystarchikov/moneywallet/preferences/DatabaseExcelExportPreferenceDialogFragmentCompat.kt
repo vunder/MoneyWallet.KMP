@@ -65,7 +65,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onBindDialogView(dialogView: View?) {
+    override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
         _binding = DialogPrefExportExcelBinding.bind(dialogView!!)
         binding.allAccounts.setOnCheckedChangeListener { _, isChecked ->
