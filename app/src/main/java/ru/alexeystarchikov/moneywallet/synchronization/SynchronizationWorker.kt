@@ -25,10 +25,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import com.mimetis.dotmim.sync.*
 import com.mimetis.dotmim.sync.args.ProgressArgs
-import com.mimetis.dotmim.sync.args.onApplyChangesFailed
 import com.mimetis.dotmim.sync.args.onTableChangesApplied
-import com.mimetis.dotmim.sync.enumerations.ConflictResolution
-import com.mimetis.dotmim.sync.enumerations.ConflictType
 import com.mimetis.dotmim.sync.enumerations.SyncProvision
 import com.mimetis.dotmim.sync.enumerations.SyncStage
 import com.mimetis.dotmim.sync.serialization.Converter
@@ -502,18 +499,18 @@ class SynchronizationWorker(
                         )
                             currencyUpdated = true
                     }
-                    localOrchestrator.onApplyChangesFailed { args ->
-                        // For Account table always resetting Balance field
-                        // When account balance updated on server and client any resolution policy
-                        // will lead to wrong Balance value
-                        if (args.conflict.remoteRow.table.tableName == "Account" &&
-                            args.conflict.type != ConflictType.RemoteExistsLocalNotExists &&
-                            args.conflict.remoteRow["Balance"] != null
-                        ) {
-                            args.resolution = ConflictResolution.MergeRow
-                            args.finalRow["Balance"] = null
-                        }
-                    }
+//                    localOrchestrator.onApplyChangesFailed { args ->
+//                        // For Account table always resetting Balance field
+//                        // When account balance updated on server and client any resolution policy
+//                        // will lead to wrong Balance value
+//                        if (args.conflict.remoteRow.table.tableName == "Account" &&
+//                            args.conflict.type != ConflictType.RemoteExistsLocalNotExists &&
+//                            args.conflict.remoteRow["Balance"] != null
+//                        ) {
+//                            args.resolution = ConflictResolution.MergeRow
+//                            args.finalRow["Balance"] = null
+//                        }
+//                    }
                 }
 
             val notificationsScope = CoroutineScope(Dispatchers.Default)
