@@ -15,9 +15,11 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -41,14 +43,24 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         val helper = database.openHelper.writableDatabase
-        checkCategoriesFullName(helper)
-        checkProjectsFullName(helper)
-        var hasError = checkSplitsSum(helper) > 0
-        hasError = checkTransfers(database) > 0 || hasError
-        hasError = checkTransactionAccount(database) > 0 || hasError
-        checkBudgetCategoriesDuplicates(helper)
-        checkIdUpperCase(helper)
-        helper.execSQL("VACUUM;")
+        var hasError: Boolean
+        helper.beginTransaction()
+        try {
+            checkCategoriesFullName(helper)
+            checkProjectsFullName(helper)
+            hasError = checkSplitsSum(helper) > 0
+            hasError = checkTransfers(database) > 0 || hasError
+            hasError = checkTransactionAccount(database) > 0 || hasError
+            checkBudgetCategoriesDuplicates(helper)
+            checkIdUpperCase(helper)
+            checkEmptyCurrencyRateDate(helper)
+            helper.setTransactionSuccessful()
+            helper.execSQL("VACUUM;")
+        } catch (e: Throwable) {
+            helper.endTransaction()
+            CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
+            hasError = true
+        }
         database.close()
         notifyStatus(storage, progress = false, success = true)
         if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
@@ -231,6 +243,30 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     }
                 }
             }
+    }
+
+    private fun checkEmptyCurrencyRateDate(database: SupportSQLiteDatabase) {
+        val values = ArrayList<Pair<UUID, UUID>>()
+        database.query("SELECT RateID, ParentCurrencyCurrencyID FROM CurrencyRate WHERE Date='0001-01-01 00:00:00'")
+            .use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getUUID(0) ?: continue
+                    val cid = cursor.getUUID(1) ?: continue
+                    values.add(Pair(id, cid))
+                }
+            }
+        values.forEach {
+            // Getting latest currency rate
+            val cal = Calendar.getInstance(Locale.getDefault())
+            cal.add(Calendar.DATE, -1)
+            database.query("SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1", arrayOf(it.second.asString())).use { cursor ->
+                if (cursor.moveToNext()) {
+                    cal.time = DateTypeConverter.toDate(cursor.getString(0))
+                }
+            }
+            cal.add(Calendar.SECOND, 1)
+            database.execSQL("UPDATE CurrencyRate SET Date=? WHERE RateID=?", arrayOf(DateTypeConverter.toString(cal.time), it.first.asString()))
+        }
     }
 
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
