@@ -55,12 +55,13 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
             helper.setTransactionSuccessful()
-            helper.execSQL("VACUUM;")
         } catch (e: Throwable) {
             helper.endTransaction()
             CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
         }
+        if (!hasError)
+            helper.execSQL("VACUUM;")
         database.close()
         notifyStatus(storage, progress = false, success = true)
         if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
@@ -259,13 +260,19 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             // Getting latest currency rate
             val cal = Calendar.getInstance(Locale.getDefault())
             cal.add(Calendar.DATE, -1)
-            database.query("SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1", arrayOf(it.second.asString())).use { cursor ->
+            database.query(
+                "SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1",
+                arrayOf(it.second.asString())
+            ).use { cursor ->
                 if (cursor.moveToNext()) {
                     cal.time = DateTypeConverter.toDate(cursor.getString(0))
                 }
             }
             cal.add(Calendar.SECOND, 1)
-            database.execSQL("UPDATE CurrencyRate SET Date=? WHERE RateID=?", arrayOf(DateTypeConverter.toString(cal.time), it.first.asString()))
+            database.execSQL(
+                "UPDATE CurrencyRate SET Date=? WHERE RateID=?",
+                arrayOf(DateTypeConverter.toString(cal.time), it.first.asString())
+            )
         }
     }
 
