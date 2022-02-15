@@ -194,7 +194,8 @@ class BackupWorker(
                     return Result.failure(resultData)
                 }
                 !is CancellationException -> {
-                    CrashesHelper.logError(exception, "BackupWorker.exception")
+                    if (exception !is SocketTimeoutException)
+                        CrashesHelper.logError(exception, "BackupWorker.exception")
                     builder!!
                         .setContentText("Unknown error: ${exception.message}")
                         .setProgress(0, 0, false)
