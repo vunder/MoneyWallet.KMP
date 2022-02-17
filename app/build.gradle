@@ -194,12 +194,12 @@ dependencies {
     implementation 'androidx.datastore:datastore-preferences:1.0.0'
 
     //Lifecycle
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.4.0'
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.4.0'
-    implementation 'androidx.lifecycle:lifecycle-reactivestreams-ktx:2.4.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.4.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.4.0'
-    implementation 'androidx.lifecycle:lifecycle-common-java8:2.4.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-reactivestreams-ktx:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.4.1'
+    implementation 'androidx.lifecycle:lifecycle-common-java8:2.4.1'
 
     implementation 'androidx.recyclerview:recyclerview:1.2.1'
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
@@ -247,7 +247,7 @@ dependencies {
     huaweiImplementation 'com.huawei.hms:location:6.3.0.300'
     huaweiImplementation 'com.huawei.hms:maps:6.3.1.300'
     huaweiImplementation 'com.huawei.hms:iap:6.3.0.300'
-    huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
+    huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301' // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:push:6.3.0.302'
     huaweiImplementation 'com.huawei.hms:hianalytics:6.4.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.2.300'
