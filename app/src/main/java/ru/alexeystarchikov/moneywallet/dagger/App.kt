@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPi
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
@@ -45,7 +46,8 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class App : Application(), ActivityLifecycleCallbacks,
+class App : Application(),
+    ActivityLifecycleCallbacks,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private var _appComponent: AppComponent? = null
     val appComponent get() = _appComponent!!
@@ -102,6 +104,8 @@ class App : Application(), ActivityLifecycleCallbacks,
         }
 
         triggerWidgetsOnAppUpdate(this)
+
+        MapsHelper.initialize(applicationContext)
     }
 
     override fun onTerminate() {
