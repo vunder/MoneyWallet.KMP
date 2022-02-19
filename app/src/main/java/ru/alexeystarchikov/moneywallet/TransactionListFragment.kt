@@ -116,7 +116,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
+        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             var query = ""
             if (optionsMenu != null) {
                 val item = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
@@ -126,7 +126,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                 }
             }
             updateUI(query, filter)
-        })
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -145,6 +145,10 @@ class TransactionListFragment : Fragment(), OnBackPressed {
             }
             R.id.menu_filter_no_transfers -> {
                 mViewModel!!.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
+                return true
+            }
+            R.id.menu_filter_transfers_only -> {
+                mViewModel!!.setFilter(TransactionFilterModeEnum.TransfersOnly)
                 return true
             }
             R.id.menu_filter_incomes -> {
@@ -547,7 +551,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        mViewModel!!.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
+        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
@@ -569,6 +573,11 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                         .setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
                     optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked = true
                 }
+                TransactionFilterModeEnum.TransfersOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_transfers_only_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_transfers_only).isChecked = true
+                }
                 TransactionFilterModeEnum.Incomes -> {
                     optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
                         .setIcon(R.drawable.ic_arrow_income_24dp)
@@ -580,7 +589,7 @@ class TransactionListFragment : Fragment(), OnBackPressed {
                     optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
                 }
             }
-        })
+        }
     }
 
     override fun onBackPressed(): Boolean {

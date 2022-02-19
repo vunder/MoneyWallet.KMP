@@ -18,23 +18,27 @@
                 <item
                     android:id="@+id/menu_filter_not_confirmed"
                     android:title="@string/filter_not_confirmed"
-                    android:icon="@drawable/ic_filter_not_confirmed_black_24dp"/>
+                    android:icon="@drawable/ic_filter_not_confirmed_black_24dp" />
                 <item
                     android:id="@+id/menu_filter_confirmed"
                     android:title="@string/filter_confirmed"
-                    android:icon="@drawable/ic_filter_confirmed_black_24dp"/>
+                    android:icon="@drawable/ic_filter_confirmed_black_24dp" />
                 <item
                     android:id="@+id/menu_filter_no_transfers"
                     android:title="@string/filter_no_transfers"
-                    android:icon="@drawable/ic_filter_no_transfers_black_24dp"/>
+                    android:icon="@drawable/ic_filter_no_transfers_black_24dp" />
+                <item
+                    android:id="@+id/menu_filter_transfers_only"
+                    android:title="@string/filter_transfers_only"
+                    android:icon="@drawable/ic_filter_transfers_only_black_24dp" />
                 <item
                     android:id="@+id/menu_filter_incomes"
                     android:title="@string/review_incomes"
-                    android:icon="@drawable/ic_arrow_income_24dp"/>
+                    android:icon="@drawable/ic_arrow_income_24dp" />
                 <item
                     android:id="@+id/menu_filter_expenses"
                     android:title="@string/review_expenses"
-                    android:icon="@drawable/ic_arrow_expense_24dp"/>
+                    android:icon="@drawable/ic_arrow_expense_24dp" />
             </group>
         </menu>
     </item>

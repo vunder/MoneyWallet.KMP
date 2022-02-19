@@ -126,14 +126,14 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mViewModel.filter().observe(viewLifecycleOwner, { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             var query = ""
             optionsMenu?.findItem(R.id.account_details_menu_search)?.let { item ->
                 val searchView = item.actionView as? SearchView
                 query = searchView?.query?.toString() ?: ""
             }
             updateUI(query, filter)
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -433,7 +433,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
             }
         }
         mViewModel.filter().removeObservers(this)
-        mViewModel.filter().observe(this, { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().observe(this) { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
@@ -455,6 +455,11 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                         ?.setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
                 }
+                TransactionFilterModeEnum.TransfersOnly -> {
+                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                        ?.setIcon(R.drawable.ic_filter_transfers_only_white_24dp)
+                    optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
+                }
                 TransactionFilterModeEnum.Incomes -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_arrow_income_24dp)
@@ -466,7 +471,7 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                     optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
                 }
             }
-        })
+        }
     }
 
     private val loadStateListener = { loadState: CombinedLoadStates ->
@@ -652,6 +657,10 @@ class AccountDetailsFragment : Fragment(), OnBackPressed {
                 }
                 R.id.menu_filter_no_transfers -> {
                     mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
+                    return true
+                }
+                R.id.menu_filter_transfers_only -> {
+                    mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
                     return true
                 }
                 R.id.menu_filter_incomes -> {

@@ -142,6 +142,8 @@ abstract class TransactionDao {
             parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        } else if (filterMode == TransactionFilterModeEnum.TransfersOnly) {
+            conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
             conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {
@@ -312,6 +314,8 @@ abstract class TransactionDao {
             parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
         } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
             conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)")
+        } else if (filterMode == TransactionFilterModeEnum.TransfersOnly) {
+            conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
         } else if (filterMode == TransactionFilterModeEnum.Incomes) {
             conditionsBuilder.append("(`Transaction`.Amount>0)")
         } else if (filterMode == TransactionFilterModeEnum.Expenses) {

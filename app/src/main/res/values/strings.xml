@@ -794,6 +794,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="filter_not_confirmed">Not confirmed</string>
     <string name="filter_confirmed">Confirmed</string>
     <string name="filter_no_transfers">No transfers</string>
+    <string name="filter_transfers_only">Transfers only</string>
 
     <!-- Catalogs -->
     <string name="catalogs_activity_title">Catalogs</string>

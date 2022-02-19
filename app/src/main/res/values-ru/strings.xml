@@ -777,6 +777,7 @@
     <string name="filter_not_confirmed">Не согласованные</string>
     <string name="filter_confirmed">Согласованные</string>
     <string name="filter_no_transfers">Без переводов</string>
+    <string name="filter_transfers_only">Только переводы</string>
 
     <!-- Catalogs -->
     <string name="catalogs_activity_title">Справочники</string>
