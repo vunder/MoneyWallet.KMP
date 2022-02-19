@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemReceiverHeaderBinding
 import ru.alexeystarchikov.moneywallet.models.Tag
 
 class GroupedTagsAdapter(
-    private val onClick: (Tag) -> Unit
+    private val onContextMenuHandler: (Tag) -> Unit
 ) : RecyclerView.Adapter<GroupedTagsAdapter.Holder>(), StickyHeaderHandler {
     private var items = emptyList<ListItem>()
 
@@ -37,7 +37,11 @@ class GroupedTagsAdapter(
         return when (viewType) {
             1 -> HeaderHolder(ListItemReceiverHeaderBinding.inflate(inflater, parent, false))
             else -> TagHolder(ListItemReceiverBinding.inflate(inflater, parent, false)).apply {
-                itemView.setOnClickListener { onClick.invoke(tagItem.tag) }
+                itemView.setOnCreateContextMenuListener { _, _, _ ->
+                    onContextMenuHandler.invoke(
+                        tagItem.tag
+                    )
+                }
             }
         }
     }

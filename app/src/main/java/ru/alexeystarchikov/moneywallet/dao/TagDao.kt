@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.TagTransaction
@@ -21,6 +18,9 @@ abstract class TagDao {
 
     @Update
     abstract fun update(tag: Tag)
+
+    @Delete
+    abstract fun delete(tag: Tag)
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     abstract fun removeTag(transactionId: UUID, tag: String)

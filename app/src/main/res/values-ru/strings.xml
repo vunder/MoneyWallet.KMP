@@ -656,6 +656,11 @@
     <string name="tag_edit">Изменить тэг</string>
     <string name="tag_name">Наименование</string>
     <string name="tag_name_empty_error">Наименование тэга не можеть быть пустым</string>
+    <string name="tag_menu_edit">Изменить</string>
+    <string name="tag_menu_delete">Удалить</string>
+    <string name="tag_delete_title">Удаление категории</string>
+    <string name="tag_delete_message">Удаление тэга \"%1$s\" удалит его у всех платежей, которые ссылаются на данный тэг</string>
+    <string name="tag_delete_button_yes">Удалить</string>
 
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Кредитный калькулятор</string>
@@ -787,7 +792,7 @@
     <string name="category_edit">Изменить</string>
     <string name="category_delete">Удалить</string>
     <string name="category_delete_title">Удаление категории</string>
-    <string name="category_delete_message">Удаление категории \"%1$s\" сбросит категории проекта у всех платежей и сплитов, которые ссылаются на данную категорию.</string>
+    <string name="category_delete_message">Удаление категории \"%1$s\" сбросит значение категории у всех платежей и сплитов, которые ссылаются на данную категорию</string>
     <string name="category_delete_button_yes">Удалить</string>
     <string name="project_edit">Изменить</string>
     <string name="project_delete">Удалить</string>

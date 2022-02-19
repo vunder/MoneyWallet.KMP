@@ -1,18 +1,29 @@
 package ru.alexeystarchikov.moneywallet.tags
 
+import android.annotation.SuppressLint
+import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
+import ru.alexeystarchikov.moneywallet.databinding.TagItemMenuBinding
+import ru.alexeystarchikov.moneywallet.models.Tag
 import javax.inject.Inject
 
 class TagsCatalogFragment private constructor() : Fragment() {
@@ -29,7 +40,7 @@ class TagsCatalogFragment private constructor() : Fragment() {
 
         (activity?.application as App).appComponent.inject(this)
         viewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(TagsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[TagsViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -39,13 +50,28 @@ class TagsCatalogFragment private constructor() : Fragment() {
     ): View {
         _binding = FragmentCatalogsTagsBinding.inflate(inflater, container, false)
         adapter = GroupedTagsAdapter { tag ->
-            lifecycleScope.launch {
-                TagDialogFragment.edit(parentFragmentManager, tag.id).collect()
+            requireActivity().supportFragmentManager.let {
+                TagMenuBottomSheetFragment.newInstance(tag).apply {
+                    onEdit = ::edit
+                    onDelete = ::delete
+                    show(it, "TagsCatalog")
+                }
             }
         }
         binding.recyclerView.layoutManager =
             StickyLayoutManager(context, adapter).apply { elevateHeaders(true) }
         binding.recyclerView.adapter = adapter
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addTag.show()
+                super.onScrollStateChanged(recyclerView, newState)
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 || dy < 0 && binding.addTag.isShown) binding.addTag.hide()
+            }
+        })
+
         binding.addTag.setOnClickListener {
             lifecycleScope.launch {
                 TagDialogFragment.edit(parentFragmentManager).collect()
@@ -65,6 +91,63 @@ class TagsCatalogFragment private constructor() : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun edit(tag: Tag) {
+        lifecycleScope.launch {
+            TagDialogFragment.edit(parentFragmentManager, tag.id).collect()
+        }
+    }
+
+    private fun delete(tag: Tag) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.tag_delete_title)
+            .setMessage(getString(R.string.tag_delete_message, tag.name.trim()))
+            .setNegativeButton(R.string.dialog_no, null)
+            .setPositiveButton(R.string.tag_delete_button_yes) { _: DialogInterface?, _: Int ->
+                viewModel.delete(tag)
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    class TagMenuBottomSheetFragment(
+        private val tag: Tag
+    ) : BottomSheetDialogFragment() {
+        var onEdit: ((Tag) -> Unit)? = null
+        var onDelete: ((Tag) -> Unit)? = null
+
+        override fun getTheme(): Int = R.style.BottomSheetDialogTheme
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+            BottomSheetDialog(requireContext(), theme)
+
+        @SuppressLint("SetTextI18n")
+        override fun onCreateView(
+            inflater: LayoutInflater,
+            container: ViewGroup?,
+            savedInstanceState: Bundle?
+        ): View {
+            val binding = TagItemMenuBinding.inflate(inflater, container, false)
+
+            binding.name.text = tag.name
+            binding.edit.setOnClickListener { invoke(onEdit) }
+            binding.delete.setOnClickListener { invoke(onDelete) }
+
+            return binding.root
+        }
+
+        private fun invoke(function: ((Tag) -> Unit)?) {
+            lifecycleScope.launch {
+                delay(200)
+                function?.invoke(tag)
+                dismissAllowingStateLoss()
+            }
+        }
+
+        companion object {
+            fun newInstance(tag: Tag) = TagMenuBottomSheetFragment(tag)
+        }
     }
 
     companion object {

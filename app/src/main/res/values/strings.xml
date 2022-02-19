@@ -673,6 +673,11 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="tag_edit">Edit tag</string>
     <string name="tag_name">Name</string>
     <string name="tag_name_empty_error">Tag name cannot be empty</string>
+    <string name="tag_menu_edit">Edit</string>
+    <string name="tag_menu_delete">Delete</string>
+    <string name="tag_delete_title">Deleting tag</string>
+    <string name="tag_delete_message">Deleting tag \"%1$s\" would remove this tag from all transactions that contains it</string>
+    <string name="tag_delete_button_yes">Delete</string>
 
     <!-- Loan calculator -->
     <string name="loan_calculator_title">Loan calculator</string>
