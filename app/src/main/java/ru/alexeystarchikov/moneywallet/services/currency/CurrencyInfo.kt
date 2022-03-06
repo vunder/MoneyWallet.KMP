@@ -5,10 +5,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CurrencyInfo(
-    @SerialName("id")
+    @SerialName("isoCode")
     var code: String = "",
-    @SerialName("currencyName")
+    @SerialName("name")
     var name: String = "",
-    @SerialName("currencySymbol")
+    @SerialName("symbol")
     var suffix: String = ""
 )

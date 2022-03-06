@@ -9,29 +9,25 @@ import okhttp3.OkHttpClient
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
-import retrofit2.http.Query
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
 import java.util.*
-import kotlin.collections.HashMap
 
-class ExchangeCurrencyListService(
-    private val apiKey: String
-) : Cache<String, List<CurrencyInfo>> {
+class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
     @Serializable
     private class CurrenciesList {
-        var results: Map<String, CurrencyInfo> = HashMap()
+        var currencies: List<CurrencyInfo> = mutableListOf()
     }
 
     private interface CurrencyService {
-        @GET("currencies")
-        suspend fun getCurrencyListAsync(@Query("apiKey") apiKey: String): CurrenciesList
+        @GET("currency")
+        suspend fun getCurrencyListAsync(): CurrenciesList
     }
 
     private var service: CurrencyService
 
     override suspend fun get(key: String): List<CurrencyInfo> =
-        service.getCurrencyListAsync(apiKey).results.values.toList()
+        service.getCurrencyListAsync().currencies
 
     override suspend fun set(key: String, value: List<CurrencyInfo>, expirationDate: Date?) {}
 
@@ -49,7 +45,7 @@ class ExchangeCurrencyListService(
                         .request(request)
                         .protocol(response.protocol)
                         .message(response.message)
-                        .body("""{"results":{}}""".toResponseBody())
+                        .body("""{"currencies":[]}""".toResponseBody())
                         .build()
                 }
                 response
@@ -68,6 +64,6 @@ class ExchangeCurrencyListService(
     }
 
     companion object {
-        private const val API_BASE_URL = "https://free.currconv.com/api/v7/"
+        private const val API_BASE_URL = "https://money-wallet.net/currencies-api/"
     }
 }

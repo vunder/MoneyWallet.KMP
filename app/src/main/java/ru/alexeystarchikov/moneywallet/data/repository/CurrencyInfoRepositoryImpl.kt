@@ -13,11 +13,8 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
-                .compose(StoreCache(context, "CurrencyList").jsonSerializer())
-                .compose(ExchangeCurrencyListService("28d3923e4de9c7d37906").reuseInflight(coroutineScope), expirationDays(7))
-                .compose(ExchangeCurrencyListService("7f873517430c3a325ca6").reuseInflight(coroutineScope), expirationDays(7))
-                .compose(ExchangeCurrencyListService("717457403ab7feed364e").reuseInflight(coroutineScope), expirationDays(7))
-                .compose(ExchangeCurrencyListService("717457403ab7feed364e").reuseInflight(coroutineScope), expirationDays(7))
+            .compose(StoreCache(context, "CurrencyList").jsonSerializer())
+            .compose(ExchangeCurrencyListService().reuseInflight(coroutineScope), expirationDays(7))
     }
     private var mainCode: String = ""
     private val locker = Any()
@@ -39,7 +36,6 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
             emit(list)
         }
     }
-
 
     override fun getCurrencyRate(code: String, mainCode: String): Flow<CurrencyRateInfo?> {
         check(code.isNotBlank())
