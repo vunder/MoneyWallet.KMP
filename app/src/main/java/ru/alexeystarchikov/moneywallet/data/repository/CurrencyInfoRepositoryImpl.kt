@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.services.*
 import ru.alexeystarchikov.moneywallet.services.currency.*
 
-class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) : CurrencyInfoRepository {
+class CurrencyInfoRepositoryImpl internal constructor(private val context: Context) :
+    CurrencyInfoRepository {
     private val job = Job()
     private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
@@ -16,18 +17,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
             .compose(StoreCache(context, "CurrencyList").jsonSerializer())
             .compose(ExchangeCurrencyListService().reuseInflight(coroutineScope), expirationDays(7))
     }
-    private var mainCode: String = ""
-    private val locker = Any()
-    private lateinit var rateCache: Cache<String, CurrencyRateInfo>
-
-    private fun setMainCurrency(code: String) {
-        synchronized(locker) {
-            if (mainCode != code) {
-                mainCode = code
-                rateCache = createRateCache(mainCode)
-            }
-        }
-    }
+    private val exchangeService: ExchangeRateService by lazy { ExchangeRateService() }
 
     override fun getCurrencyList(): Flow<List<CurrencyInfo>> {
         return flow {
@@ -40,20 +30,10 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
     override fun getCurrencyRate(code: String, mainCode: String): Flow<CurrencyRateInfo?> {
         check(code.isNotBlank())
         check(mainCode.isNotBlank())
-        setMainCurrency(mainCode)
-        check(this.mainCode.isNotBlank())
 
         return flow {
-            val rate = rateCache.get(code)
+            val rate = exchangeService.get(mainCode, code)
             emit(rate)
         }
     }
-
-    private fun createRateCache(code: String): Cache<String, CurrencyRateInfo> =
-            MapCache<CurrencyRateInfo>()
-                    .compose(StoreCache(context, "CurrencyRate_${code}").jsonSerializer())
-                    .compose(ExchangeRateService("28d3923e4de9c7d37906", code).reuseInflight(coroutineScope), expirationDays(2))
-                    .compose(ExchangeRateService("7f873517430c3a325ca6", code).reuseInflight(coroutineScope), expirationDays(2))
-                    .compose(ExchangeRateService("717457403ab7feed364e", code).reuseInflight(coroutineScope), expirationDays(2))
-                    .compose(ExchangeRateService("0dc1804790a0b4e523e2", code).reuseInflight(coroutineScope), expirationDays(2))
 }
