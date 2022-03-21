@@ -323,52 +323,54 @@ class CurrencyListFragment : Fragment() {
             )
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                val mainCurrency = mDatabase.currencyDao.mainCurrency
-                //New rate for old currency
-                val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
-                var rate = CurrencyRate(
-                    Calendar.getInstance(Locale.getDefault()).time,
-                    1.0 / currencyRate,
-                    mainCurrency
-                )
-                mDatabase.currencyRateDao.delete(
-                    mDatabase.currencyRateDao.getForCurrency(
-                        mainCurrency!!.id
+                mDatabase.runInTransaction {
+                    val mainCurrency = mDatabase.currencyDao.mainCurrency
+                    //New rate for old currency
+                    val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
+                    var rate = CurrencyRate(
+                        Calendar.getInstance(Locale.getDefault()).time,
+                        1.0 / currencyRate,
+                        mainCurrency
                     )
-                )
-                mDatabase.currencyRateDao.add(rate)
-                //Adding new rates for all other currencies
-                for (c in mDatabase.currencyDao.all) {
-                    if (c.id != mainCurrency.id && c.id != currency.id) {
-                        rate = CurrencyRate(
-                            Calendar.getInstance(Locale.getDefault()).time,
-                            mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
-                            c
+                    mDatabase.currencyRateDao.delete(
+                        mDatabase.currencyRateDao.getForCurrency(
+                            mainCurrency!!.id
                         )
-                        mDatabase.currencyRateDao.delete(
-                            mDatabase.currencyRateDao.getForCurrency(
-                                c.id
+                    )
+                    mDatabase.currencyRateDao.add(rate)
+                    //Adding new rates for all other currencies
+                    for (c in mDatabase.currencyDao.all) {
+                        if (c.id != mainCurrency.id && c.id != currency.id) {
+                            rate = CurrencyRate(
+                                Calendar.getInstance(Locale.getDefault()).time,
+                                mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
+                                c
                             )
-                        )
-                        mDatabase.currencyRateDao.add(rate)
+                            mDatabase.currencyRateDao.delete(
+                                mDatabase.currencyRateDao.getForCurrency(
+                                    c.id
+                                )
+                            )
+                            mDatabase.currencyRateDao.add(rate)
+                        }
                     }
-                }
-                //New rate for new main currency
-                rate = CurrencyRate(
-                    Calendar.getInstance(Locale.getDefault()).time,
-                    1.0,
-                    currency
-                )
-                mDatabase.currencyRateDao.delete(
-                    mDatabase.currencyRateDao.getForCurrency(
-                        currency.id
+                    //New rate for new main currency
+                    rate = CurrencyRate(
+                        Calendar.getInstance(Locale.getDefault()).time,
+                        1.0,
+                        currency
                     )
-                )
-                mDatabase.currencyRateDao.add(rate)
-                mainCurrency.isMain = false
-                mDatabase.currencyDao.update(mainCurrency)
-                currency.isMain = true
-                mDatabase.currencyDao.update(currency)
+                    mDatabase.currencyRateDao.delete(
+                        mDatabase.currencyRateDao.getForCurrency(
+                            currency.id
+                        )
+                    )
+                    mDatabase.currencyRateDao.add(rate)
+                    mainCurrency.isMain = false
+                    mDatabase.currencyDao.update(mainCurrency)
+                    currency.isMain = true
+                    mDatabase.currencyDao.update(currency)
+                }
                 //Clearing "Review" data
                 PreferencesHelper.resetDashboard(this)
             }

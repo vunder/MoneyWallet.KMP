@@ -695,7 +695,10 @@ internal class DatabasePopulator {
             "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,?,?)",
             arrayOf(newUUID(), name, isoCode, suffix, prefix, 2, main)
         )
-        db.query("SELECT CurrencyID FROM Currency ORDER BY CurrencyID DESC LIMIT 1")
+        val rowId = db.query("SELECT last_insert_rowid()").use { cursor ->
+            if (cursor.moveToNext()) cursor.getString(0) else ""
+        }
+        db.query("SELECT CurrencyID FROM Currency WHERE ROWID=? LIMIT 1", arrayOf(rowId))
             .use { cursor -> return if (cursor.moveToNext()) cursor.getUUID(0)!! else emptyGuid() }
     }
 
