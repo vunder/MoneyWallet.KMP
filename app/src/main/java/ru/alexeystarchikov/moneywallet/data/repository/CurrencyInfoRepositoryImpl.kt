@@ -21,7 +21,7 @@ class CurrencyInfoRepositoryImpl internal constructor(private val context: Conte
 
     override fun getCurrencyList(): Flow<List<CurrencyInfo>> {
         return flow {
-            val list = listCache.get("list")
+            val list = listCache.get("currencies")
             check(list != null)
             emit(list)
         }
