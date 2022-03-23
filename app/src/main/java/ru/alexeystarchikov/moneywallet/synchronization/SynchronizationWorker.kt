@@ -33,6 +33,7 @@ import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
+import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -269,19 +270,23 @@ class SynchronizationWorker(
                     is SocketTimeoutException -> networkErrorNotification(exception)
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
-                        CrashesHelper.logError(
-                            exception,
-                            "SynchronizationWorker.SyncService.getUserData"
-                        )
-                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
-                            .setContentTitle(getString(R.string.notifications_sync_title))
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                        if (exception is HttpException && (exception.code() == 401 || exception.code() == 403))
+                            authErrorNotification()
+                        else {
+                            CrashesHelper.logError(
+                                exception,
+                                "SynchronizationWorker.SyncService.getUserData"
                             )
-                        notificationManager.notify(notificationId, builder.build())
+                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                                .setSmallIcon(R.drawable.ic_stat_tile)
+                                .setContentTitle(getString(R.string.notifications_sync_title))
+                                .setStyle(
+                                    Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                                )
+                            notificationManager.notify(notificationId, builder.build())
+                        }
                     }
                 }
 
@@ -570,16 +575,20 @@ class SynchronizationWorker(
                     is SocketTimeoutException -> networkErrorNotification(exception)
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.sync")
-                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
-                            .setContentTitle(getString(R.string.notifications_sync_title))
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                    .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                            )
-                        notificationManager.notify(notificationId, builder.build())
+                        if (exception is HttpException && (exception.code() == 401 || exception.code() == 403)) {
+                            authErrorNotification()
+                        } else {
+                            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                                .setSmallIcon(R.drawable.ic_stat_tile)
+                                .setContentTitle(getString(R.string.notifications_sync_title))
+                                .setStyle(
+                                    Notification.BigTextStyle()
+                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                        .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                                )
+                            notificationManager.notify(notificationId, builder.build())
+                        }
                     }
                 }
 
