@@ -307,6 +307,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             database.execSQL(
                 "DELETE FROM CurrencyRate WHERE RateID IN (${ratesToRemove.joinToString(", ")})"
             )
+            if (ratesToRemove.isNotEmpty()) {
+                PreferencesHelper.resetDashboard(applicationContext)
+                WidgetHelper.updateAllWidgets(applicationContext)
+            }
         }
     }
 
