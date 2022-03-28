@@ -15,9 +15,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -26,6 +24,7 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.abs
 import kotlin.random.Random
 
 class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) :
@@ -54,6 +53,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
             checkBudgetCategoriesDuplicates(helper)
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
+            checkMainCurrencyRate(helper)
             helper.setTransactionSuccessful()
         } catch (e: Throwable) {
             helper.endTransaction()
@@ -272,6 +272,40 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             database.execSQL(
                 "UPDATE CurrencyRate SET Date=? WHERE RateID=?",
                 arrayOf(DateTypeConverter.toString(cal.time), it.first.asString())
+            )
+        }
+    }
+
+    /**
+     * Main currency must have only rate with value "1.0"
+     * Main currency must have only one value with "1.0"
+     */
+    private fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
+        val currencyId = database.query("SELECT CurrencyID Currency WHERE IsMain=1")
+            .use { cursor ->
+                if (cursor.moveToNext())
+                    cursor.getString(0)
+                else
+                    ""
+            }
+        if (!currencyId.isNullOrBlank()) {
+            val wrongRates = mutableListOf<String>()
+            val mainCurrencyRates = mutableListOf<String>()
+            database.query(
+                "SELECT RateID, Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?",
+                arrayOf(currencyId.uppercase())
+            )
+                .use { cursor ->
+                    while (cursor.moveToNext()) {
+                        if (abs(cursor.getDouble(1) - 1) > 1e-6)
+                            wrongRates.add(cursor.getString(0))
+                        else
+                            mainCurrencyRates.add(cursor.getString(0))
+                    }
+                }
+            val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates)
+            database.execSQL(
+                "DELETE FROM CurrencyRate WHERE RateID IN (${ratesToRemove.joinToString(", ")})"
             )
         }
     }
