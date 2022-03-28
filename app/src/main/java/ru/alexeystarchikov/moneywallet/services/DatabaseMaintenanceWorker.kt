@@ -303,7 +303,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                             mainCurrencyRates.add(cursor.getString(0))
                     }
                 }
-            val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates)
+            val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates).map { "'$it'" }
             database.execSQL(
                 "DELETE FROM CurrencyRate WHERE RateID IN (${ratesToRemove.joinToString(", ")})"
             )
