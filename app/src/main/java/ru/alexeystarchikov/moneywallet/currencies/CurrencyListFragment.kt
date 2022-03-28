@@ -126,7 +126,7 @@ class CurrencyListFragment : Fragment() {
             val main = mDatabase.currencyDao.mainCurrency
 //            val today = Calendar.getInstance(Locale.getDefault())
 //            today.resetTime()
-            val list = mDatabase.currencyDao.all
+            val list = mDatabase.currencyDao.all.filter { !it.isMain }
             lifecycleScope.launch {
                 val snackBar = Snackbar.make(
                     requireView(),
@@ -134,7 +134,6 @@ class CurrencyListFragment : Fragment() {
                     Snackbar.LENGTH_INDEFINITE
                 )
                 flowOf(*list.toTypedArray())
-                    .filter { !it.isMain }
 //                    .filter {
 //                        val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(it.id)
 //                        if (currencyRate!!.date != null) {

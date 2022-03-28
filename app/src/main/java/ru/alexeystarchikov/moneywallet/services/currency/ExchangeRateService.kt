@@ -73,8 +73,8 @@ class ExchangeRateService {
             return null
 
         return CurrencyRateInfo(
-            code = apiResult.code,
-            mainCode = apiResult.mainCode,
+            code = apiResult.mainCode,
+            mainCode = apiResult.code,
             rate = apiResult.rate,
             updateTime = apiResult.date.time
         )
