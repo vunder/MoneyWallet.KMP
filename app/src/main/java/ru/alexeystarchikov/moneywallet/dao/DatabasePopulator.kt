@@ -24,7 +24,10 @@ internal class DatabasePopulator {
             return@use cursor.moveToNext() && cursor.getInt(0) <= 0
         }
         if (noCurrency) {
-            when (Locale.getDefault().country.lowercase(Locale.getDefault())) {
+            var code = Locale.getDefault().country
+            if (code.isBlank())
+                code = Locale.getDefault().language
+            when (code.lowercase(Locale.getDefault())) {
                 "us" -> {
                     val mainId =
                         insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = true)
