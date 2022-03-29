@@ -56,9 +56,10 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
             checkMainCurrencyRate(helper)
             helper.setTransactionSuccessful()
         } catch (e: Throwable) {
-            helper.endTransaction()
             CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
+        } finally {
+            helper.endTransaction()
         }
         if (!hasError)
             helper.execSQL("VACUUM;")
@@ -281,7 +282,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
      * Main currency must have only one value with "1.0"
      */
     private fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
-        val currencyId = database.query("SELECT CurrencyID Currency WHERE IsMain=1")
+        val currencyId = database.query("SELECT CurrencyID FROM Currency WHERE IsMain=1")
             .use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getString(0)
