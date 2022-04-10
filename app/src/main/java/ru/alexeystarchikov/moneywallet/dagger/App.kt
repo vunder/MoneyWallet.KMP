@@ -98,6 +98,9 @@ class App : Application(),
         // Initializing notifications
         initNotifications()
 
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .registerOnSharedPreferenceChangeListener(this)
+
         if (PreferencesHelper.getAutoSyncEnabled(this)) {
             subscribeToTransactions()
             subscribeToChanges()
@@ -109,6 +112,8 @@ class App : Application(),
     }
 
     override fun onTerminate() {
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
         _appComponent = null
         sharedDataService?.destroy()
