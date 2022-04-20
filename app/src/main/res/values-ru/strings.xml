@@ -86,7 +86,7 @@
     <string name="budget_details_left">Осталось</string>
     <string name="budget_details_not_earned">Недостача</string>
     <string name="budget_details_spend_overdraft">Перерасход</string>
-    <string name="budget_details_over_earned">Счерх прибыли</string>
+    <string name="budget_details_over_earned">Сверх прибыли</string>
 
     <!-- Currency strings -->
     <string name="currency_add">Создать</string>
