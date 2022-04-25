@@ -5,6 +5,15 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
 
+if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
+    apply plugin: 'com.google.gms.google-services'
+if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
+    apply plugin: 'com.huawei.agconnect'
+    agcp {
+        enableAPMS true
+    }
+}
+
 def getFullVersion = { ->
     try {
         def process = "git describe --tags --long".execute()
@@ -291,13 +300,4 @@ dependencies {
     implementation 'com.microsoft.appcenter:appcenter-crashes:4.3.1'
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
-}
-
-if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
-    apply plugin: 'com.google.gms.google-services'
-if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
-    apply plugin: 'com.huawei.agconnect'
-    agcp {
-        enableAPMS true
-    }
 }
