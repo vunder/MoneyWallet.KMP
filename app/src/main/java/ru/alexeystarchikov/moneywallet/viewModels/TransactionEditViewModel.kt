@@ -196,11 +196,11 @@ class TransactionEditViewModel @Inject constructor(
                         split.amount = amount1
                         split.categoryId = categoryId
                         split.projectId = projectId
-                        split.memo = processTemplates(
+                        split.memo = if (editAndExecute) processTemplates(
                             getApplication(),
                             memo,
                             scheduledTransaction.nextPayDate
-                        )
+                        ) else memo
                         mSplits.add(split)
                         if (editAndExecute) {
                             mSplitsToAdd.add(split)
