@@ -181,6 +181,9 @@
     <string name="splits_sum_amount">Split sum:</string>
     <string name="splits_above_amount">excess:</string>
     <string name="splits_not_assigned_amount">not assigned:</string>
+    <string name="splits_remainder">Process the remainder</string>
+    <string name="splits_distribute_remainder">Distribute the remainder</string>
+    <string name="splits_change_transaction_amount">Change transaction amount</string>
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>

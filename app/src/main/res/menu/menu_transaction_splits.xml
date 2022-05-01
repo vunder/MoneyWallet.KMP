@@ -8,4 +8,26 @@
         android:title="@string/new_item"
         app:showAsAction="always"/>
 
+    <item
+        android:id="@+id/menu_split_extra"
+        android:icon="@drawable/ic_sum_white_24dp"
+        android:title="@string/splits_remainder"
+        android:visible="true"
+        app:showAsAction="ifRoom">
+        <menu>
+            <item
+                android:id="@+id/menu_split_extra_equal"
+                android:icon="@drawable/ic_sum_equals_black_24dp"
+                android:title="@string/splits_distribute_remainder" />
+            <item
+                android:id="@+id/menu_split_extra_change_amount"
+                android:icon="@drawable/ic_sum_change_black_24dp"
+                android:title="@string/splits_change_transaction_amount" />
+            <item
+                android:id="@+id/menu_split_extra_new_split"
+                android:icon="@drawable/ic_sum_add_black_24dp"
+                android:title="@string/new_split_title" />
+        </menu>
+    </item>
+
 </menu>

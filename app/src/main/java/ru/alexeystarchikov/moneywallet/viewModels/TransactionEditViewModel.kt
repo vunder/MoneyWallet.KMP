@@ -77,6 +77,7 @@ class TransactionEditViewModel @Inject constructor(
     private val mSplitsExtraData = MutableLiveData<String>()
     private val mSplitsExceededData = MutableLiveData<Boolean>()
     private val mSplitsHasExtraData = MutableLiveData<Boolean>()
+    private val mSplitsSplitAmount = MutableLiveData<Boolean>()
     var isEditMode = false
         private set
     private var mTransactionId: UUID = emptyGuid()
@@ -445,6 +446,8 @@ class TransactionEditViewModel @Inject constructor(
     fun splitsExtra(): LiveData<String> = mSplitsExtraData
 
     fun splitsHasExtra(): LiveData<Boolean> = mSplitsHasExtraData
+
+    fun splitsSplitAmount(): LiveData<Boolean> = mSplitsSplitAmount
 
     fun splitsExceeded(): LiveData<Boolean> = mSplitsExceededData
 
@@ -1579,7 +1582,48 @@ class TransactionEditViewModel @Inject constructor(
                     || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
             mSplitsExceededData.postValue(exceeded)
             mSplitsHasExtraData.postValue(mSplits.isNotEmpty() && extra.compareTo(BigDecimal.ZERO) != 0)
+            mSplitsSplitAmount.postValue(mSplits.size > 1 && extra.compareTo(BigDecimal.ZERO) != 0)
         }
+    }
+
+    /**
+     * If split sum does not equal to transaction amount and number of split is 2 or more,
+     * then this will split the rest over all splits
+     */
+    fun shareSplit() {
+        val sum = mSplits.sumOf { it.amount }
+        val extra = mAmount!!.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        val portion = extra.divide(mSplits.size.toBigDecimal(), mCurrency?.digits ?: 2)
+        mSplits.forEach { it.amount += portion }
+        mSplits.last().amount += mAmount!!.subtract(mSplits.sumOf { it.amount })
+        raiseSplits()
+    }
+
+    /**
+     * Change transaction amount to split sum if split sum does not equal transaction amount
+     */
+    fun changeAmountToSplitSum() {
+        val sum = mSplits.sumOf { it.amount }
+        val extra = mAmount!!.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        this.amount = sum
+    }
+
+    /**
+     * Creates new splits with the amount that equals to difference between split sum and transaction amount
+     */
+    fun newSplitWithExtra() {
+        val sum = mSplits.sumOf { it.amount }
+        val extra = mAmount!!.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        addSplit(Split(amount = extra))
     }
 
     //Scheduled transaction methods
