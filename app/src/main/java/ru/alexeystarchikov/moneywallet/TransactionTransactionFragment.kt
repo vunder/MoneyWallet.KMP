@@ -56,16 +56,16 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             viewModel.transactionLocation().observe(
-                viewLifecycleOwner,
-                { checked: Boolean? ->
-                    binding.confirmationAndLocationField.useLocation.isChecked = checked!!
-                })
+                viewLifecycleOwner
+            ) { checked: Boolean? ->
+                binding.confirmationAndLocationField.useLocation.isChecked = checked!!
+            }
             viewModel.editMode().observe(
-                viewLifecycleOwner,
-                { x: Boolean ->
-                    binding.confirmationAndLocationField.useLocation.visibility =
-                        if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE
-                })
+                viewLifecycleOwner
+            ) { x: Boolean ->
+                binding.confirmationAndLocationField.useLocation.visibility =
+                    if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE
+            }
         } else {
             binding.confirmationAndLocationField.useLocation.visibility = View.GONE
         }
@@ -186,6 +186,7 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
             binding.contactField.contact.textChangesFlow()
                 .debounce(Settings.SEARCH_DELAY)
                 .distinctUntilChanged()
+//                .drop(1)
                 .filter { _binding != null }
                 .collectLatest {
                     if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
@@ -235,49 +236,49 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(viewLifecycleOwner, { updateDateTime(it) })
+        viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
         viewModel.accountText()
-            .observe(viewLifecycleOwner, { binding.accountField.account.text = it })
-        viewModel.amountText().observe(viewLifecycleOwner, { binding.amountField.amount.text = it })
+            .observe(viewLifecycleOwner) { binding.accountField.account.text = it }
+        viewModel.amountText().observe(viewLifecycleOwner) { binding.amountField.amount.text = it }
         viewModel.accountBalanceText()
-            .observe(viewLifecycleOwner, { binding.accountField.accountHeaderBalance.text = it })
+            .observe(viewLifecycleOwner) { binding.accountField.accountHeaderBalance.text = it }
         viewModel.categoryText()
-            .observe(viewLifecycleOwner, { binding.categoryField.category.text = it })
+            .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
         viewModel.receiverText()
-            .observe(viewLifecycleOwner, { binding.receiverField.receiver.text = it })
+            .observe(viewLifecycleOwner) { binding.receiverField.receiver.text = it }
         viewModel.projectText()
-            .observe(viewLifecycleOwner, { binding.projectField.project.text = it })
+            .observe(viewLifecycleOwner) { binding.projectField.project.text = it }
 
-        viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
+        viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()
             if (text != oldText) {
                 binding.memoField.memo.setText(text)
             }
-        })
-        viewModel.number().observe(viewLifecycleOwner, { text: String? ->
+        }
+        viewModel.number().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.numberField.number.text?.toString()
             if (text != oldText) {
                 binding.numberField.number.setText(text)
             }
-        })
+        }
         viewModel.confirmed().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? ->
-                binding.confirmationAndLocationField.confirmation.isChecked = checked!!
-            })
-        viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
+            viewLifecycleOwner
+        ) { checked: Boolean? ->
+            binding.confirmationAndLocationField.confirmation.isChecked = checked!!
+        }
+        viewModel.contact().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.contactField.contact.text?.toString()
             if (text != oldText) {
                 binding.contactField.contact.setText(text)
             }
-        })
-        viewModel.tags().observe(viewLifecycleOwner, { tags: List<String?> ->
+        }
+        viewModel.tags().observe(viewLifecycleOwner) { tags: List<String?> ->
             if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
                     .contentEquals(tags.toTypedArray())
             ) {
                 binding.tagsField.tagsTextView.setText(tags)
             }
-        })
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
