@@ -74,17 +74,29 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.menu_transaction_splits, menu)
+        viewModel.splitsSplitAmount()
+            .observe(viewLifecycleOwner) { menu.findItem(R.id.menu_split_extra)?.isVisible = it }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.menu_split_add) {
-            val fragment = SplitEditDialogFragment.newInstance(
-                null, null,
-                viewModel.newSplitAmount, null, viewModel.currency!!.id
-            )
-            fragment.setDialogListener { viewModel.addSplit(it) }
-            fragment.show(childFragmentManager, "AddSplit")
-            return true
+        when (item.itemId) {
+            R.id.menu_split_add -> {
+                val fragment = SplitEditDialogFragment.newInstance(
+                    null, null,
+                    viewModel.newSplitAmount, null, viewModel.currency!!.id
+                )
+                fragment.setDialogListener { viewModel.addSplit(it) }
+                fragment.show(childFragmentManager, "AddSplit")
+            }
+            R.id.menu_split_extra_equal ->
+                // Split amount extra between all splits
+                viewModel.shareSplit()
+            R.id.menu_split_extra_change_amount ->
+                // Split amount extra between all splits
+                viewModel.changeAmountToSplitSum()
+            R.id.menu_split_extra_new_split ->
+                // Create new splits with the rest of amount
+                viewModel.newSplitWithExtra()
         }
         return super.onOptionsItemSelected(item)
     }

@@ -307,6 +307,9 @@
     <string name="splits_sum_amount">Сумма сплит:</string>
     <string name="splits_above_amount">сверх суммы:</string>
     <string name="splits_not_assigned_amount">не учтено:</string>
+    <string name="splits_remainder">Остаток</string>
+    <string name="splits_distribute_remainder">Распределить остаток</string>
+    <string name="splits_change_transaction_amount">Изменить сумму платежа</string>
     <string name="transaction_editor_has_changed">В платеже есть изменения</string>
     <string name="transaction_editor_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
     <string name="transaction_editor_confirm_cancel">Закрыть редактор</string>

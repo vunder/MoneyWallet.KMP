@@ -20,6 +20,6 @@ abstract class TransactionFragmentBase : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(TransactionEditViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[TransactionEditViewModel::class.java]
     }
 }
