@@ -69,6 +69,17 @@ class BillingHelper(
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+//                    val queryProductDetailsParams =
+//                        QueryProductDetailsParams.newBuilder()
+//                            .setProductList(
+//                                listOf(
+//                                    QueryProductDetailsParams.Product.newBuilder()
+//                                        .setProductId(PreferencesHelper.PRO_VERSION)
+//                                        .setProductType(BillingClient.ProductType.INAPP)
+//                                        .build())
+//                            )
+//                            .build()
+//                    googleBillingClient!!.queryProductDetailsAsync(queryProductDetailsParams) { purchasesResult, purchasesList ->
                     googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.INAPP) { purchasesResult, purchasesList ->
                         var purchased = false
                         if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
