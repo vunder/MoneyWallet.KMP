@@ -73,7 +73,7 @@ class BillingHelper(
 //                        QueryProductDetailsParams.newBuilder()
 //                            .setProductList(
 //                                listOf(
-//                                    QueryProductDetailsParams.Product.newBuilder()
+//                                    QueryProductDetailsParam s.Product.newBuilder()
 //                                        .setProductId(PreferencesHelper.PRO_VERSION)
 //                                        .setProductType(BillingClient.ProductType.INAPP)
 //                                        .build())
