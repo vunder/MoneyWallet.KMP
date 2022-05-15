@@ -16,7 +16,7 @@ class BillingHelper(
 ) : PurchasesUpdatedListener {
     private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
     private var googleBillingClient: BillingClient? = null
-    private val googleSkuDetailsMap: MutableMap<String, SkuDetails> = HashMap()
+    private val googleSkuDetailsMap: MutableMap<String, ProductDetails> = HashMap()
 
     fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
@@ -31,6 +31,7 @@ class BillingHelper(
         createGoogleBilling()
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun onActivityResult(requestCode: Int, data: Intent?) {
     }
 
@@ -38,13 +39,13 @@ class BillingHelper(
         var purchased = false
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (p in purchases) {
-                if (p.skus.contains(PreferencesHelper.PRO_VERSION)) {
+                if (p.products.contains(PreferencesHelper.PRO_VERSION)) {
                     purchased = true
                     break
                 } else {
                     Toast.makeText(
                         activity,
-                        "Purchased ${p.skus.joinToString(", ")} product(s)",
+                        "Purchased ${p.products.joinToString(", ")} product(s)",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -69,22 +70,14 @@ class BillingHelper(
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-//                    val queryProductDetailsParams =
-//                        QueryProductDetailsParams.newBuilder()
-//                            .setProductList(
-//                                listOf(
-//                                    QueryProductDetailsParam s.Product.newBuilder()
-//                                        .setProductId(PreferencesHelper.PRO_VERSION)
-//                                        .setProductType(BillingClient.ProductType.INAPP)
-//                                        .build())
-//                            )
-//                            .build()
-//                    googleBillingClient!!.queryProductDetailsAsync(queryProductDetailsParams) { purchasesResult, purchasesList ->
-                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.INAPP) { purchasesResult, purchasesList ->
+                    val queryParams = QueryPurchasesParams.newBuilder()
+                        .setProductType(BillingClient.ProductType.INAPP)
+                        .build()
+                    googleBillingClient!!.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
                         var purchased = false
                         if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
                             for (p in purchasesList) {
-                                if (p.skus.contains(PreferencesHelper.PRO_VERSION)) {
+                                if (p.products.contains(PreferencesHelper.PRO_VERSION)) {
                                     purchased = p.isAcknowledged
                                     break
                                 }
@@ -147,14 +140,32 @@ class BillingHelper(
     }
 
     private fun querySkuDetails() {
-        val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
-        val skuList: MutableList<String> = ArrayList()
-        skuList.add(PreferencesHelper.PRO_VERSION)
-        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.INAPP)
-        googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
+//        val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
+//        val skuList: MutableList<String> = ArrayList()
+//        skuList.add(PreferencesHelper.PRO_VERSION)
+//        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.INAPP)
+
+//        val productList = ArrayList<String>()
+//        productList.add("product_id_example")
+//        val params = QueryProductDetailsParams.newBuilder()
+//            .setProductList(productList)
+
+        val queryProductDetailsParams =
+            QueryProductDetailsParams.newBuilder()
+                .setProductList(
+                    listOf(
+                        QueryProductDetailsParams.Product.newBuilder()
+                            .setProductId(PreferencesHelper.PRO_VERSION)
+                            .setProductType(BillingClient.ProductType.SUBS)
+                            .build()
+                    )
+                )
+                .build()
+
+        googleBillingClient?.queryProductDetailsAsync(queryProductDetailsParams) { billingResult, list ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                for (skuDetails in list!!) {
-                    googleSkuDetailsMap[skuDetails.sku] = skuDetails
+                for (productDetails in list) {
+                    googleSkuDetailsMap[productDetails.productId] = productDetails
                 }
                 launchGoogleBilling()
             } else {
@@ -165,9 +176,16 @@ class BillingHelper(
 
     private fun launchGoogleBilling() {
         val billingFlowParams = BillingFlowParams.newBuilder()
-            .setSkuDetails(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
+            .setProductDetailsParamsList(
+                listOf(
+                    BillingFlowParams.ProductDetailsParams.newBuilder()
+                        .setProductDetails(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
+                        .build()
+                )
+            )
+//            .setProductDetails(listOf(googleSkuDetailsMap[PreferencesHelper.PRO_VERSION]!!)
             .build()
-        googleBillingClient!!.launchBillingFlow(activity, billingFlowParams)
+        googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
     }
 
     private fun payComplete() {
