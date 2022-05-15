@@ -48,7 +48,7 @@
     <string name="account_credit_card_credit_limit">Кредитный лимит</string>
 
     <!-- Budgets -->
-    <string name="budget_create_title">Создать бюджет</string>
+    <string name="budget_create_title">Новый бюджет</string>
     <string name="budget_edit_title">Изменить бюджет</string>
     <string name="budget_add">Новый</string>
     <string name="budget_delete">Удалить</string>
@@ -108,7 +108,7 @@
     </string-array>
     <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
-    <string name="currency_create_title">Создать валюту</string>
+    <string name="currency_create_title">Новая валюта</string>
     <string name="currency_edit_title">Изменить валюту</string>
     <string name="currency_delete_title">Удалить валюту \"%1$s, %2$s\"</string>
     <string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
@@ -140,7 +140,7 @@
     <string name="prefs_confirmations_transaction_changes_cancellation">Подтверждать отмену изменений параметров платежа</string>
     <string name="prefs_shortcuts">Ярлыки</string>
     <string name="prefs_shortcuts_description">Ярлыки быстрых платежей</string>
-    <string name="prefs_shortcuts_create">Создать ярлык</string>
+    <string name="prefs_shortcuts_create">Новый ярлык</string>
     <string name="prefs_shortcuts_edit">Изменить ярлык</string>
     <string name="prefs_shortcuts_edit_short_title">Наименование</string>
     <string name="prefs_shortcuts_edit_short_title_error">Наименование не может быть пустым</string>
@@ -253,7 +253,7 @@
     <string name="prefs_sync_min_sdk_title">Несовместимая версия Android</string>
     <string name="prefs_sync_min_sdk_message">Функция Синхронизации Базы данных требует наличия Android 7.0 или более новой.\nНа вашем устройстве установлен Android %1$s</string>
     <string name="title_schedule">План</string>
-    <string name="schedule_transaction_create_title">Создать план</string>
+    <string name="schedule_transaction_create_title">Новый план</string>
     <string name="schedule_group_expired">Просрочены</string>
     <string name="schedule_group_week">Эта неделя</string>
     <string name="schedule_group_month">Этот месяц</string>
@@ -493,7 +493,7 @@
     <string name="transaction_delete_title">Подтверждение удаления платежа</string>
     <string name="transaction_delete_message">Удалить платеж с суммой %1$s, выполненный %2$s</string>
     <string name="transaction_delete_several_message">Удалить %1$d выбранных платежей?</string>
-    <string name="transaction_create_title">Создать платеж</string>
+    <string name="transaction_create_title">Новый платеж</string>
     <string name="transaction_edit_title">Изменить платеж</string>
     <string name="transaction_cannot_create_without_accounts">Невозможно создать платеж, если не существует ни одного счета</string>
     <string name="transactions_change_receiver">Изменить получателя</string>
@@ -514,7 +514,7 @@
     <string name="account_list_show_only_open">Отображать только открытые счета</string>
     <string name="account_list_reorder">Изменить порядок</string>
 
-    <string name="account_edit_create_account">Создать счет</string>
+    <string name="account_edit_create_account">Новый счет</string>
     <string name="account_edit_type">Тип счета</string>
     <string name="account_edit_name">Наименование счета</string>
     <string name="account_edit_currency">Валюта</string>
@@ -526,7 +526,7 @@
     <string name="account_edit_description">Описание</string>
     <string name="account_edit_name_empty_error">Наименование счета не может быть пустым</string>
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
-    <string name="account_create_title">Создать счет</string>
+    <string name="account_create_title">Новый счет</string>
     <string name="account_edit_title">Изменить счет</string>
     <string name="account_edit_pick_image">Источник изображения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
@@ -538,7 +538,7 @@
     <!-- Group of accounts -->
     <string name="account_group_view_groups">Группы</string>
     <string name="account_group_view_accounts">Счета</string>
-    <string name="account_group_create_title">Создать группу</string>
+    <string name="account_group_create_title">Новая группа</string>
     <string name="account_group_edit_title">Изменить группу</string>
     <string name="account_group_edit_name">Наименование</string>
     <string name="account_group_edit_name_empty_error">Наименование группы не может быть пустым</string>
