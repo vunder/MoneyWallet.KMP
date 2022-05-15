@@ -268,7 +268,7 @@ dependencies {
     googleImplementation 'com.google.android.gms:play-services-basement:18.0.2'
     googleImplementation 'com.google.android.gms:play-services-location:19.0.1'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
-    googleImplementation 'com.android.billingclient:billing:5.0.0'
+    googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.0.2'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
