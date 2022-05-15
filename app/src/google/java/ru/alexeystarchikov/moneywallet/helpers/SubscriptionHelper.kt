@@ -19,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.io.Closeable
-import java.util.*
 
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
@@ -51,7 +50,7 @@ class SubscriptionHelper(
                 var subscriptionPurchase: Purchase? = null
                 if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
                     for (p in purchases) {
-                        if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                        if (p.products.contains(SyncInfo.SUBSCRIPTION_ID)) {
                             subscriptionPurchase = p
                             break
                         }
@@ -69,7 +68,7 @@ class SubscriptionHelper(
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
                                     subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.skus.first(),
+                                    subscriptionPurchase!!.products.first(),
                                     subscriptionPurchase!!.purchaseTime,
                                     subscriptionPurchase!!.originalJson,
                                     subscriptionPurchase!!.purchaseState,
@@ -83,7 +82,7 @@ class SubscriptionHelper(
                             subscriptionPurchase.isAutoRenewing,
                             subscriptionPurchase.purchaseToken,
                             subscriptionPurchase.signature,
-                            subscriptionPurchase.skus.first(),
+                            subscriptionPurchase.products.first(),
                             subscriptionPurchase.purchaseTime,
                             subscriptionPurchase.originalJson,
                             subscriptionPurchase.purchaseState,
@@ -99,10 +98,13 @@ class SubscriptionHelper(
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
-                    googleBillingClient!!.queryPurchasesAsync(BillingClient.SkuType.SUBS) { purchasesResult, purchasesList ->
+                    val queryParams = QueryPurchasesParams.newBuilder()
+                        .setProductType(BillingClient.ProductType.SUBS)
+                        .build()
+                    googleBillingClient!!.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
                         if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
                             for (p in purchasesList) {
-                                if (p.skus.contains(SyncInfo.SUBSCRIPTION_ID)) {
+                                if (p.products.contains(SyncInfo.SUBSCRIPTION_ID)) {
                                     subscriptionPurchase = p
                                     break
                                 }
@@ -121,7 +123,7 @@ class SubscriptionHelper(
                                             subscriptionPurchase!!.isAutoRenewing,
                                             subscriptionPurchase!!.purchaseToken,
                                             subscriptionPurchase!!.signature,
-                                            subscriptionPurchase!!.skus.first(),
+                                            subscriptionPurchase!!.products.first(),
                                             subscriptionPurchase!!.purchaseTime,
                                             subscriptionPurchase!!.originalJson,
                                             subscriptionPurchase!!.purchaseState,
@@ -135,7 +137,7 @@ class SubscriptionHelper(
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
                                     subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.skus.first(),
+                                    subscriptionPurchase!!.products.first(),
                                     subscriptionPurchase!!.purchaseTime,
                                     subscriptionPurchase!!.originalJson,
                                     subscriptionPurchase!!.purchaseState,
@@ -182,17 +184,31 @@ class SubscriptionHelper(
         })
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
 
     private fun querySkuDetails(activity: Activity) {
-        val skuDetailsParamsBuilder = SkuDetailsParams.newBuilder()
-        val skuList: MutableList<String> = ArrayList()
-        skuList.add(SyncInfo.SUBSCRIPTION_ID)
-        skuDetailsParamsBuilder.setSkusList(skuList).setType(BillingClient.SkuType.SUBS)
-        googleBillingClient!!.querySkuDetailsAsync(skuDetailsParamsBuilder.build()) { billingResult: BillingResult, list: List<SkuDetails>? ->
+        val queryProductDetailsParams =
+            QueryProductDetailsParams.newBuilder()
+                .setProductList(
+                    listOf(
+                        QueryProductDetailsParams.Product.newBuilder()
+                            .setProductId(SyncInfo.SUBSCRIPTION_ID)
+                            .setProductType(BillingClient.ProductType.SUBS)
+                            .build()
+                    )
+                )
+                .build()
+        googleBillingClient!!.queryProductDetailsAsync(queryProductDetailsParams) { billingResult, list ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 val billingFlowParams = BillingFlowParams.newBuilder()
-                    .setSkuDetails(list!!.first { it.sku == SyncInfo.SUBSCRIPTION_ID })
+                    .setProductDetailsParamsList(
+                        listOf(
+                            BillingFlowParams.ProductDetailsParams.newBuilder()
+                                .setProductDetails(list.first { it.productId == SyncInfo.SUBSCRIPTION_ID })
+                                .build()
+                        )
+                    )
                     .build()
                 googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
             } else {

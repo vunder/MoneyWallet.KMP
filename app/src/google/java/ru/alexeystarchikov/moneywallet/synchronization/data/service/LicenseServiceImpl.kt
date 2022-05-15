@@ -20,7 +20,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.AmazonPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -229,10 +228,13 @@ class LicenseServiceImpl(
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     var subscriptionPurchase: Purchase? = null
-                    googleBillingClient!!.queryPurchasesAsync(if (isSubscription) BillingClient.SkuType.SUBS else BillingClient.SkuType.INAPP) { purchasesResult, purchasesList ->
+                    val queryParams = QueryPurchasesParams.newBuilder()
+                        .setProductType(if (isSubscription)  BillingClient.ProductType.SUBS else BillingClient.ProductType.INAPP)
+                        .build()
+                    googleBillingClient?.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
                         if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
                             for (p in purchasesList) {
-                                if (p.skus.contains(productId)) {
+                                if (p.products.contains(productId)) {
                                     subscriptionPurchase = p
                                     break
                                 }
@@ -320,7 +322,7 @@ class LicenseServiceImpl(
             this.isAutoRenewing,
             this.purchaseToken,
             this.signature,
-            this.skus.first(),
+            this.products.first(),
             this.purchaseTime,
             this.originalJson,
             this.purchaseState,
