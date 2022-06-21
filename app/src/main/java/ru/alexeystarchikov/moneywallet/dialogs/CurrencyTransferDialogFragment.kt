@@ -144,9 +144,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                     }
                 }
                 .collect {
-                    if (it != null)
-                        mViewModel?.updateRate(it.rate)
-                    else
+                    if (it == null || it.code.isBlank())
                         withContext(Dispatchers.Main) {
                             Toast.makeText(
                                 context,
@@ -154,6 +152,8 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                                 Toast.LENGTH_LONG
                             ).show()
                         }
+                    else
+                        mViewModel?.updateRate(it.rate)
                 }
         }
     }

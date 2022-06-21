@@ -218,7 +218,15 @@ class CurrencyListFragment : Fragment() {
                 .onStart { snackBar.show() }
                 .onCompletion { snackBar.dismiss() }
                 .collect {
-                    if (it != null) {
+                    if (it == null || it.code.isBlank()) {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(
+                                context,
+                                "Rate for ${currency.isoCode} not found",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    } else {
                         val currentCalendar = Calendar.getInstance(Locale.getDefault())
                             .apply { timeInMillis = it.updateTime }
                         val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
@@ -229,14 +237,6 @@ class CurrencyListFragment : Fragment() {
                         )
                         withContext(Dispatchers.Main) {
                             PreferencesHelper.resetDashboard(this@CurrencyListFragment)
-                        }
-                    } else {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(
-                                context,
-                                "Rate for ${currency.isoCode} not found",
-                                Toast.LENGTH_LONG
-                            ).show()
                         }
                     }
                 }

@@ -210,14 +210,14 @@ class CurrencyFragment : Fragment() {
                         .collect {
                             val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
                             withContext(Dispatchers.Main) {
-                                if (it != null) {
-                                    binding.currencyExchangeRate.setText(((it.rate * multiplier).roundToInt() / multiplier).toString())
-                                } else {
+                                if (it == null || it.code.isBlank()) {
                                     Toast.makeText(
                                         context,
                                         "Rate for ${mCurrency!!.isoCode} not found",
                                         Toast.LENGTH_LONG
                                     ).show()
+                                } else {
+                                    binding.currencyExchangeRate.setText(((it.rate * multiplier).roundToInt() / multiplier).toString())
                                 }
                             }
                         }
