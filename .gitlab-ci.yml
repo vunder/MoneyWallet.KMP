@@ -77,4 +77,4 @@ releaseTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest --stacktrace
+    - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
