@@ -141,7 +141,7 @@ android {
     }
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_1_8.toString()
-        useIR = true
+//        useIR = true
     }
     sourceSets {
 //        main.java.srcDirs += 'src/main/kotlin'
