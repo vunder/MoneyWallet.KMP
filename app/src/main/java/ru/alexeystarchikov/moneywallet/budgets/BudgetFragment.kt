@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -30,7 +31,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-class BudgetFragment : Fragment() {
+class BudgetFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

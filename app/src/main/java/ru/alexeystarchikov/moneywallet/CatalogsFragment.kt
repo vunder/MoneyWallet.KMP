@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsBinding
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
 import javax.inject.Inject
 
-class CatalogsFragment : Fragment() {
+class CatalogsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 

@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,22 +12,23 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import java.util.*
 import javax.inject.Inject
 
-class BudgetDetailsFragment : Fragment() {
+class BudgetDetailsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -47,7 +47,7 @@ class BudgetDetailsFragment : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(BudgetDetailsViewModel::class.java)
+        )[BudgetDetailsViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -87,27 +87,26 @@ class BudgetDetailsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.period().observe(
-            viewLifecycleOwner,
-            { text: String -> binding.budgetDetailsPeriod.text = text })
+        viewModel.period()
+            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsPeriod.text = text }
         viewModel.limit()
-            .observe(viewLifecycleOwner, { text: String -> binding.budgetDetailsLimit.text = text })
+            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsLimit.text = text }
         viewModel.spendHeader().observe(
-            viewLifecycleOwner,
-            { text: String -> binding.budgetDetailsSpendHeader.text = text })
+            viewLifecycleOwner
+        ) { text: String -> binding.budgetDetailsSpendHeader.text = text }
         viewModel.spend()
-            .observe(viewLifecycleOwner, { text: String -> binding.budgetDetailsSpend.text = text })
+            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsSpend.text = text }
         viewModel.leftHeader().observe(
-            viewLifecycleOwner,
-            { text: String -> binding.budgetDetailsLeftHeader.text = text })
+            viewLifecycleOwner
+        ) { text: String -> binding.budgetDetailsLeftHeader.text = text }
         viewModel.left()
-            .observe(viewLifecycleOwner, { text: String -> binding.budgetDetailsLeft.text = text })
-        viewModel.progress().observe(viewLifecycleOwner, { x: Double ->
+            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsLeft.text = text }
+        viewModel.progress().observe(viewLifecycleOwner) { x: Double ->
             binding.budgetDetailsProgress.progress = x.toInt()
             binding.budgetDetailsPercent.text = String.format(Locale.getDefault(), "%.2f%%", x)
-        })
+        }
         viewModel.transactions()
-            .observe(viewLifecycleOwner, { factory ->
+            .observe(viewLifecycleOwner) { factory ->
                 if (::job.isInitialized)
                     job.cancel()
                 job = Job()
@@ -130,18 +129,18 @@ class BudgetDetailsFragment : Fragment() {
                         )
                     }
                 }
-            })
+            }
         val statisticsAdapter = BudgetStatisticsAdapter()
         binding.budgetDetailsStatistics.adapter = statisticsAdapter
         viewModel.statistics().observe(
-            viewLifecycleOwner,
-            { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) })
-        viewModel.leftWithPeriodsHeader().observe(viewLifecycleOwner, { text: String? ->
+            viewLifecycleOwner
+        ) { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) }
+        viewModel.leftWithPeriodsHeader().observe(viewLifecycleOwner) { text: String? ->
             binding.leftWithPeriodsTitle.visibility =
                 if (text.isNullOrBlank()) View.GONE else View.VISIBLE
             binding.leftWithPeriodsTitle.text = text
-        })
-        viewModel.leftWithPeriodsValue().observe(viewLifecycleOwner, { text: String? ->
+        }
+        viewModel.leftWithPeriodsValue().observe(viewLifecycleOwner) { text: String? ->
             binding.leftWithPeriodsValue.visibility =
                 if (text.isNullOrBlank()) View.GONE else View.VISIBLE
             if (context != null && !text.isNullOrBlank()) {
@@ -153,7 +152,7 @@ class BudgetDetailsFragment : Fragment() {
                     )
                 )
             }
-        })
+        }
     }
 
     override fun onDestroyView() {

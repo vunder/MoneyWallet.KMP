@@ -14,11 +14,11 @@ import android.widget.ArrayAdapter
 import android.widget.CompoundButton
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
@@ -41,7 +41,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ShortcutEditFragment : Fragment() {
+class ShortcutEditFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -62,7 +62,7 @@ class ShortcutEditFragment : Fragment() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(TransactionEditViewModel::class.java)
+        )[TransactionEditViewModel::class.java]
         viewModel.init(
             emptyGuid(),
             isDuplicate = false,
@@ -156,51 +156,51 @@ class ShortcutEditFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         viewModel.accountText()
             .observe(
-                viewLifecycleOwner,
-                { text: String? -> binding.accountField.account.text = text })
+                viewLifecycleOwner
+            ) { text: String? -> binding.accountField.account.text = text }
         viewModel.amountText()
             .observe(
-                viewLifecycleOwner,
-                { text: String? -> binding.amountField.amount.text = text })
+                viewLifecycleOwner
+            ) { text: String? -> binding.amountField.amount.text = text }
         viewModel.accountBalanceText().observe(
-            viewLifecycleOwner,
-            { text: String? -> binding.accountField.accountHeaderBalance.text = text })
+            viewLifecycleOwner
+        ) { text: String? -> binding.accountField.accountHeaderBalance.text = text }
         viewModel.categoryText().observe(
-            viewLifecycleOwner,
-            { text: String? -> binding.categoryField.category.text = text })
+            viewLifecycleOwner
+        ) { text: String? -> binding.categoryField.category.text = text }
         viewModel.receiverText().observe(
-            viewLifecycleOwner,
-            { text: String? -> binding.receiverField.receiver.text = text })
+            viewLifecycleOwner
+        ) { text: String? -> binding.receiverField.receiver.text = text }
         viewModel.projectText()
             .observe(
-                viewLifecycleOwner,
-                { text: String? -> binding.projectField.project.text = text })
-        viewModel.memo().observe(viewLifecycleOwner, { text: String? ->
+                viewLifecycleOwner
+            ) { text: String? -> binding.projectField.project.text = text }
+        viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText =
                 if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
             if (text != oldText) {
                 binding.memoField.memo.setText(text)
             }
-        })
+        }
         viewModel.confirmed().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? ->
-                binding.confirmationAndLocationField.confirmation.isChecked = checked!!
-            })
-        viewModel.contact().observe(viewLifecycleOwner, { text: String? ->
+            viewLifecycleOwner
+        ) { checked: Boolean? ->
+            binding.confirmationAndLocationField.confirmation.isChecked = checked!!
+        }
+        viewModel.contact().observe(viewLifecycleOwner) { text: String? ->
             val oldText =
                 if (binding.contactField.contact.text != null) binding.contactField.contact.text.toString() else null
             if (text != oldText) {
                 binding.contactField.contact.setText(text)
             }
-        })
-        viewModel.tags().observe(viewLifecycleOwner, { tags ->
+        }
+        viewModel.tags().observe(viewLifecycleOwner) { tags ->
             if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
                     .contentEquals(tags.toTypedArray())
             ) {
                 binding.tagsField.tagsTextView.setText(tags)
             }
-        })
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

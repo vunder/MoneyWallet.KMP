@@ -3,15 +3,15 @@ package ru.alexeystarchikov.moneywallet.Reports.views
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import javax.inject.Inject
 
-open class ReportViewFragmentBase : Fragment() {
+open class ReportViewFragmentBase : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 

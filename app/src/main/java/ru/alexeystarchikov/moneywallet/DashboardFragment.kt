@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
@@ -39,7 +38,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DashboardFragment : Fragment(), OnSharedPreferenceChangeListener {
+class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

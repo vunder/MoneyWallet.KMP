@@ -10,9 +10,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -24,7 +24,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ShortcutsFragment : Fragment() {
+class ShortcutsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -43,7 +43,11 @@ class ShortcutsFragment : Fragment() {
         refreshAddButton()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentShortcutsBinding.inflate(inflater, container, false)
         shortcutsAdapter = ShortcutsAdapter()
         binding.recyclerView.apply {
@@ -74,9 +78,9 @@ class ShortcutsFragment : Fragment() {
                     val intent = shortcutInfo.intent
                     if (intent == null || !ShortcutsHelper.hasData(intent.extras)) continue
                     val shortcutsInfo = ShortcutsInfo(
-                            shortcutInfo.id,
-                            shortcutInfo.shortLabel.toString(),
-                            shortcutInfo.longLabel.toString()
+                        shortcutInfo.id,
+                        shortcutInfo.shortLabel.toString(),
+                        shortcutInfo.longLabel.toString()
                     )
                     val bundle = intent.extras
                     if (bundle != null) {
@@ -105,21 +109,29 @@ class ShortcutsFragment : Fragment() {
                 for (si in shortcutManager.manifestShortcuts) {
                     if (si.isEnabled) ++staticCount
                 }
-                binding.addShortcut.visibility = if (shortcutManager.maxShortcutCountPerActivity - staticCount > shortcutManager.dynamicShortcuts.size) View.VISIBLE else View.GONE
+                binding.addShortcut.visibility =
+                    if (shortcutManager.maxShortcutCountPerActivity - staticCount > shortcutManager.dynamicShortcuts.size) View.VISIBLE else View.GONE
                 return
             }
         }
         binding.addShortcut.visibility = View.VISIBLE
     }
 
-    internal inner class ShortcutViewHolder(private val binding: ListItemShortcutBinding) : RecyclerView.ViewHolder(binding.root), View.OnClickListener {
+    internal inner class ShortcutViewHolder(private val binding: ListItemShortcutBinding) :
+        RecyclerView.ViewHolder(binding.root), View.OnClickListener {
         private var id: String = ""
         private var shortText: String = ""
         private var longText: String = ""
         private var transaction: Transaction? = null
         private var tags: List<String>? = null
 
-        fun bind(id: String, shortText: String, longText: String, transaction: Transaction, tags: List<String>?) {
+        fun bind(
+            id: String,
+            shortText: String,
+            longText: String,
+            transaction: Transaction,
+            tags: List<String>?
+        ) {
             this.id = id
             this.shortText = shortText
             this.longText = longText
@@ -138,7 +150,8 @@ class ShortcutsFragment : Fragment() {
                     binding.iconType.setImageResource(R.drawable.ic_arrow_expense_24dp)
                 }
             }
-            binding.iconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
+            binding.iconConfirm.visibility =
+                if (transaction.isConfirmed) View.VISIBLE else View.GONE
             val category = database.categoryDao[transaction.categoryId]
             if (category != null) {
                 binding.category.visibility = View.VISIBLE
@@ -190,18 +203,18 @@ class ShortcutsFragment : Fragment() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return@setOnClickListener
                 val activity = activity ?: return@setOnClickListener
                 AlertDialog.Builder(activity)
-                        .setTitle(R.string.prefs_shortcuts_remove_title)
-                        .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                            val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
-                                    ?: return@setPositiveButton
-                            shortcutManager.removeDynamicShortcuts(listOf(id))
-                            if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
-                                shortcutManager.disableShortcuts(listOf(id))
-                            refreshList()
-                        }
-                        .show()
+                    .setTitle(R.string.prefs_shortcuts_remove_title)
+                    .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                        val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
+                            ?: return@setPositiveButton
+                        shortcutManager.removeDynamicShortcuts(listOf(id))
+                        if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
+                            shortcutManager.disableShortcuts(listOf(id))
+                        refreshList()
+                    }
+                    .show()
             }
         }
     }
@@ -210,12 +223,24 @@ class ShortcutsFragment : Fragment() {
         private var items: List<ShortcutsInfo> = emptyList()
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ShortcutViewHolder {
             val layoutInflater = LayoutInflater.from(context)
-            return ShortcutViewHolder(ListItemShortcutBinding.inflate(layoutInflater, parent, false))
+            return ShortcutViewHolder(
+                ListItemShortcutBinding.inflate(
+                    layoutInflater,
+                    parent,
+                    false
+                )
+            )
         }
 
         override fun onBindViewHolder(holder: ShortcutViewHolder, position: Int) {
             val shortcutsInfo = items[position]
-            holder.bind(shortcutsInfo.id, shortcutsInfo.shortText, shortcutsInfo.longText, shortcutsInfo.transaction, shortcutsInfo.tags)
+            holder.bind(
+                shortcutsInfo.id,
+                shortcutsInfo.shortText,
+                shortcutsInfo.longText,
+                shortcutsInfo.transaction,
+                shortcutsInfo.tags
+            )
         }
 
         override fun getItemCount(): Int {
@@ -229,11 +254,9 @@ class ShortcutsFragment : Fragment() {
     }
 
     companion object {
-        fun newInstance(): ShortcutsFragment {
-            val fragment = ShortcutsFragment()
-            val args = Bundle()
-            fragment.arguments = args
-            return fragment
-        }
+        fun newInstance(): ShortcutsFragment =
+            ShortcutsFragment().apply {
+                arguments = Bundle()
+            }
     }
 }

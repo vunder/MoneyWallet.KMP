@@ -254,19 +254,18 @@ dependencies {
 
     //HMS
     huaweiImplementation 'com.huawei.hms:location:6.4.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.4.1.300'
+    huaweiImplementation 'com.huawei.hms:maps:6.5.0.301'
     huaweiImplementation 'com.huawei.hms:iap:6.4.0.301'
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301' // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-    huaweiImplementation 'com.huawei.hms:push:6.3.0.304'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.4.1.302'
-//    huaweiImplementation 'com.huawei.agconnect:agconnect-core:1.6.5.300'
-    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.6.4.300'
+    huaweiImplementation 'com.huawei.hms:push:6.5.0.300'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.5.0.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.7.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.310'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:18.0.1'
     googleImplementation 'com.google.android.gms:play-services-maps:18.0.2'
     googleImplementation 'com.google.android.gms:play-services-basement:18.0.2'
-    googleImplementation 'com.google.android.gms:play-services-location:19.0.1'
+    googleImplementation 'com.google.android.gms:play-services-location:20.0.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
     //Amazon

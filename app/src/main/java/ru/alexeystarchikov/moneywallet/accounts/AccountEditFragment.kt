@@ -33,6 +33,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
@@ -50,7 +51,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class AccountEditFragment private constructor() : Fragment() {
+class AccountEditFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -161,7 +162,7 @@ class AccountEditFragment private constructor() : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.editMode().observe(viewLifecycleOwner, { editMode: Boolean ->
+        viewModel!!.editMode().observe(viewLifecycleOwner) { editMode: Boolean ->
             binding.initialBalance.visibility = if (editMode) View.GONE else View.VISIBLE
             binding.initialBalanceTitle.visibility = if (editMode) View.GONE else View.VISIBLE
             binding.type.visibility = if (editMode) View.GONE else View.VISIBLE
@@ -171,8 +172,8 @@ class AccountEditFragment private constructor() : Fragment() {
                 binding.status.visibility = View.GONE
                 binding.statusValue.visibility = View.GONE
             }
-        })
-        viewModel!!.name().observe(viewLifecycleOwner, { text: String? ->
+        }
+        viewModel!!.name().observe(viewLifecycleOwner) { text: String? ->
             val oldText = if (binding.name.text != null) binding.name.text.toString() else null
             if (text != oldText) {
                 binding.name.setText(text)
@@ -180,39 +181,39 @@ class AccountEditFragment private constructor() : Fragment() {
                     binding.nameLayout.error = null
                 }
             }
-        })
-        viewModel!!.type().observe(viewLifecycleOwner, { type: AccountType ->
+        }
+        viewModel!!.type().observe(viewLifecycleOwner) { type: AccountType ->
             binding.type.setSelection(type.ordinal)
             updateAccountTypeView()
             updateAccountImage()
-        })
+        }
         viewModel!!.initialBalanceText()
-            .observe(viewLifecycleOwner, { text: String? -> binding.initialBalance.text = text })
-        viewModel!!.opened().observe(viewLifecycleOwner, { flag: Boolean ->
+            .observe(viewLifecycleOwner) { text: String? -> binding.initialBalance.text = text }
+        viewModel!!.opened().observe(viewLifecycleOwner) { flag: Boolean ->
             binding.status.isChecked = flag
             binding.statusValue.setText(
                 if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
             )
             binding.statusTitle.visibility = View.GONE
-        })
-        viewModel!!.considered().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? -> binding.consider.isChecked = checked!! })
-        viewModel!!.description().observe(viewLifecycleOwner, { text: String? ->
+        }
+        viewModel!!.considered().observe(viewLifecycleOwner) { checked: Boolean? ->
+            binding.consider.isChecked = checked!!
+        }
+        viewModel!!.description().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.description.text.toString()
             if (text != oldText) {
                 binding.description.setText(text)
             }
-        })
+        }
         viewModel!!.image().observe(viewLifecycleOwner) { updateAccountImage() }
-        viewModel!!.currency().observe(viewLifecycleOwner, { currency: Currency? ->
+        viewModel!!.currency().observe(viewLifecycleOwner) { currency: Currency? ->
             for (i in currencies!!.indices) {
                 if (currencies!![i] != null && currency!!.id == currencies!![i]!!.id) {
                     binding.currency.setSelection(i)
                     break
                 }
             }
-        })
+        }
     }
 
     override fun onDestroyView() {

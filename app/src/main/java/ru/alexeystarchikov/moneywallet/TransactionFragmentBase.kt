@@ -1,14 +1,13 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import javax.inject.Inject
 
-abstract class TransactionFragmentBase : Fragment() {
+abstract class TransactionFragmentBase : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 

@@ -41,7 +41,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.selectedChartItem().observe(viewLifecycleOwner, { chartItem: ChartItem ->
+        viewModel.selectedChartItem().observe(viewLifecycleOwner) { chartItem: ChartItem ->
             val query = (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
             binding.listTransactions.visibility = View.VISIBLE
             if (::job.isInitialized)
@@ -69,7 +69,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                     adapter?.submitData(pagingData)
                 }
             }
-        })
+        }
     }
 
     override fun onDestroyView() {

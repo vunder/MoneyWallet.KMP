@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ConcatAdapter
@@ -22,6 +21,7 @@ import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -38,7 +38,7 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.min
 
-class CalendarViewFragment : Fragment() {
+class CalendarViewFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 

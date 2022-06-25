@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.ViewModelProvider
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -18,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
-class ReportViewFragment : Fragment(), OnBackPressed {
+class ReportViewFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -44,7 +45,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
         if (viewModel == null) {
             requireActivity().onBackPressed()
         }
-        viewModel?.selectedChartItem()?.observe(this, {
+        viewModel?.selectedChartItem()?.observe(this) {
             if (it.Id.isEmpty())
                 return@observe
 
@@ -55,7 +56,7 @@ class ReportViewFragment : Fragment(), OnBackPressed {
             }
             binding.reportSelection.visibility = View.GONE
             setHasOptionsMenu(false)
-        })
+        }
     }
 
     override fun onCreateView(

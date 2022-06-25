@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -17,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBi
 import java.util.*
 import javax.inject.Inject
 
-class LoanCalculatorChartFragment : Fragment() {
+class LoanCalculatorChartFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 

@@ -11,12 +11,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -32,7 +32,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class AccountGroupEditFragment : Fragment(), OnBackPressed {
+class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -141,16 +141,16 @@ class AccountGroupEditFragment : Fragment(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mViewModel!!.name().observe(viewLifecycleOwner, { text: String? ->
+        mViewModel!!.name().observe(viewLifecycleOwner) { text: String? ->
             val name = binding.accountGroupName.text?.toString() ?: ""
             if (text != name)
                 binding.accountGroupName.setText(text)
-        })
+        }
         mViewModel!!.accounts()
-            .observe(viewLifecycleOwner, { list ->
+            .observe(viewLifecycleOwner) { list ->
                 mAdapter!!.setItems(list)
                 _binding?.noAccounts?.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-            })
+            }
     }
 
     private open inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :

@@ -46,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
-class TransactionListFragment : Fragment(), OnBackPressed {
+class TransactionListFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

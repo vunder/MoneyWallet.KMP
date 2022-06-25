@@ -6,10 +6,10 @@ import android.os.Bundle
 import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.*
@@ -26,7 +26,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-class ReportSettingsFragment : Fragment() {
+class ReportSettingsFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -43,7 +43,7 @@ class ReportSettingsFragment : Fragment() {
 
         (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -81,7 +81,7 @@ class ReportSettingsFragment : Fragment() {
                         ViewModelProvider(
                             requireActivity(),
                             viewModelFactory
-                        ).get(ReportsViewModel::class.java).addCustomReport(viewModel!!.presenter!!)
+                        )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
                         updateMenu()
                     }
                     .subscribe()

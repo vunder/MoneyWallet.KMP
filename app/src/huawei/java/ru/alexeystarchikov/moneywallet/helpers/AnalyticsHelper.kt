@@ -4,6 +4,7 @@ import android.content.Context
 import com.huawei.agconnect.apms.APMS
 import com.huawei.agconnect.crash.AGConnectCrash
 import com.huawei.hms.analytics.HiAnalytics
+import com.huawei.hms.analytics.HiAnalyticsTools
 
 object AnalyticsHelper {
     fun configureAnalytics(
@@ -11,6 +12,15 @@ object AnalyticsHelper {
         analyticsEnabled: Boolean,
         crashReportsEnabled: Boolean
     ) {
+        try {
+            if (analyticsEnabled)
+                HiAnalyticsTools.enableLog()
+        } catch (e: Throwable) {
+            CrashesHelper.logError(
+                e,
+                "PreferencesHelper.configureAnalytics.HiAnalyticsTools",
+                hashMapOf<String, String>().apply { fillOSProperties(context) })
+        }
         try {
             HiAnalytics.getInstance(context).setAnalyticsEnabled(analyticsEnabled)
         } catch (e: Throwable) {

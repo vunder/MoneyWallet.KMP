@@ -38,7 +38,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class ScheduledTransactionListFragment : Fragment() {
+class ScheduledTransactionListFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

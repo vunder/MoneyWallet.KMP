@@ -8,8 +8,8 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportListReportsSimpleBinding
 import javax.inject.Inject
 
-class ReportsSimpleListFragment : Fragment() {
+class ReportsSimpleListFragment : FragmentBase() {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
@@ -30,10 +30,10 @@ class ReportsSimpleListFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(requireActivity(), mViewModelFactory).get(ReportsViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity(), mViewModelFactory)[ReportsViewModel::class.java]
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportListReportsSimpleBinding.inflate(inflater, container, false)
 
         return binding.root

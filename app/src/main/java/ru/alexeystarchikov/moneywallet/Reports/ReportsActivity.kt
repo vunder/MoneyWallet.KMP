@@ -29,10 +29,10 @@ class ReportsActivity : FragmentActivityBase() {
         setContentView(R.layout.activity_reports)
         (application as App).appComponent.inject(this)
         val viewModel: ReportsViewModel =
-            ViewModelProvider(this, mViewModelFactory).get(ReportsViewModel::class.java)
-        viewModel.selectedReport.observe(this, { presenter: ReportPresenter ->
+            ViewModelProvider(this, mViewModelFactory)[ReportsViewModel::class.java]
+        viewModel.selectedReport.observe(this) { presenter: ReportPresenter ->
             val vm: CustomReportViewModel =
-                ViewModelProvider(this, mViewModelFactory).get(presenter.ReportType)
+                ViewModelProvider(this, mViewModelFactory)[presenter.ReportType]
             vm.setPresenter(presenter, this, !recreate, resetSelected = true)
             if (!recreate) {
                 if (findViewById<View?>(R.id.fragment_container) != null) {
@@ -64,7 +64,7 @@ class ReportsActivity : FragmentActivityBase() {
                 }
             }
             recreate = false
-        })
+        }
         supportFragmentManager.addOnBackStackChangedListener {
             val fragments = supportFragmentManager.fragments
             if (fragments.isNotEmpty() && fragments.last().javaClass == ReportsListFragment::class.java) {
@@ -79,9 +79,7 @@ class ReportsActivity : FragmentActivityBase() {
                     .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                     .commit()
             } else {
-                viewModel.reports.observe(
-                    this,
-                    { reports -> viewModel.selectReport(reports.first()) })
+                viewModel.reports.observe(this) { reports -> viewModel.selectReport(reports.first()) }
             }
         }
     }

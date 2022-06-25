@@ -400,19 +400,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupViewPager() {
         viewPager.adapter = object : FragmentStateAdapter(this) {
-            override fun createFragment(position: Int): Fragment {
+            override fun createFragment(position: Int): Fragment =
                 when (position) {
-                    0 -> return DashboardFragment.newInstance()
-                    1 -> return AccountListFragment.newInstance()
-                    2 -> return ScheduledTransactionListFragment.newInstance()
-                    3 -> return BudgetListFragment.newInstance()
+                    0 -> DashboardFragment.newInstance()
+                    1 -> AccountListFragment.newInstance()
+                    2 -> ScheduledTransactionListFragment.newInstance()
+                    3 -> BudgetListFragment.newInstance()
+                    else -> DashboardFragment.newInstance()
                 }
-                return DashboardFragment.newInstance()
-            }
 
-            override fun getItemCount(): Int {
-                return 4
-            }
+            override fun getItemCount(): Int = 4
         }
     }
 

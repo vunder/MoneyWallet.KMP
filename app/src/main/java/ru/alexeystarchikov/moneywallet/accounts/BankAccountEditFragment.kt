@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
@@ -16,7 +16,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class BankAccountEditFragment : Fragment() {
+class BankAccountEditFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -28,7 +28,7 @@ class BankAccountEditFragment : Fragment() {
         super.onCreate(savedInstanceState)
         if (activity != null) {
             (requireActivity().application as App).appComponent.inject(this)
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(AccountEditViewModel::class.java)
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[AccountEditViewModel::class.java]
         }
     }
 
@@ -41,10 +41,14 @@ class BankAccountEditFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
+        viewModel!!.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
             val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-            binding.accountInterestRate.text = String.format(Locale.getDefault(), "%." + viewModel!!.currency!!.digits + "f%%", interestRate)
-        })
+            binding.accountInterestRate.text = String.format(
+                Locale.getDefault(),
+                "%." + viewModel!!.currency!!.digits + "f%%",
+                interestRate
+            )
+        }
     }
 
     override fun onDestroyView() {

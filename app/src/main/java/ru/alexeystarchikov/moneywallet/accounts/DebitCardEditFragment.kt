@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
@@ -15,7 +15,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import java.math.BigDecimal
 import javax.inject.Inject
 
-class DebitCardEditFragment : Fragment() {
+class DebitCardEditFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -27,7 +27,7 @@ class DebitCardEditFragment : Fragment() {
         super.onCreate(savedInstanceState)
         if (activity != null) {
             (requireActivity().application as App).appComponent.inject(this)
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory).get(AccountEditViewModel::class.java)
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[AccountEditViewModel::class.java]
         }
     }
 
@@ -39,10 +39,10 @@ class DebitCardEditFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.additionalInfo().observe(viewLifecycleOwner, { info: String? ->
+        viewModel!!.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
             val overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
             binding.accountOverdraft.text = viewModel?.currency?.amountToText(overdraft)
-        })
+        }
     }
 
     override fun onDestroyView() {

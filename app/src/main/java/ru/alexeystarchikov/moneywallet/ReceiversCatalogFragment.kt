@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -30,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.*
 import javax.inject.Inject
 
-class ReceiversCatalogFragment : Fragment() {
+class ReceiversCatalogFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 

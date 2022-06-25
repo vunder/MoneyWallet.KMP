@@ -37,7 +37,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class TransactionFragment : Fragment(), OnBackPressed {
+class TransactionFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var database: MoneyWalletDatabase
 

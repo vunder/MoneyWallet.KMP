@@ -51,7 +51,7 @@ import java.util.*
 import javax.inject.Inject
 
 
-class TransactionImagesFragment : Fragment(), OnBackPressed {
+class TransactionImagesFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 

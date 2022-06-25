@@ -56,7 +56,7 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
 
-class AccountDetailsFragment : Fragment(), OnBackPressed {
+class AccountDetailsFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 

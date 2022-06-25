@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -27,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCal
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import javax.inject.Inject
 
-class ProjectsCatalogFragment private constructor() : Fragment() {
+class ProjectsCatalogFragment private constructor() : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
