@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet
 import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import com.huawei.hms.analytics.HiAnalytics
 
 abstract class SingleFragmentActivity : FragmentActivityBase() {
     protected abstract fun createFragment(): Fragment
