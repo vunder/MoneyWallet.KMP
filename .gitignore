@@ -17,3 +17,4 @@ app/amazon/release
 .project
 app/.classpath
 .idea
+/app/huawei/*

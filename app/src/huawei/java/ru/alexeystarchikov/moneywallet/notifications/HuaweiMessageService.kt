@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.notifications
 
-import android.os.Bundle
 import android.util.Log
 import com.huawei.hms.push.HmsMessageService
 import com.huawei.hms.push.RemoteMessage
