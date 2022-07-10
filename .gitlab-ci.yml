@@ -86,7 +86,7 @@ releaseTests:
     when: always
     expire_in: 4 days
     paths:
-      - app/build/reports/tests/
+      - app/build/test-results/
 
 #instrumentation_tests:
 #  interruptible: true
