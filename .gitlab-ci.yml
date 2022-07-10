@@ -78,3 +78,9 @@ releaseTests:
   stage: test
   script:
     - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
+  artifacts:
+    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
+    when: on_failure
+    expire_in: 4 days
+    paths:
+      - app/build/reports/tests/
