@@ -33,9 +33,16 @@ import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -49,6 +56,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
 import kotlin.random.Random
+import kotlin.reflect.typeOf
 
 class SynchronizationWorker(
     context: Context, workerParams: WorkerParameters
@@ -73,15 +81,9 @@ class SynchronizationWorker(
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override suspend fun doWork(): Result =
-        try {
-            doSync()
-        } catch (e: CancellationException) {
-            notificationManager.cancel(notificationId)
-            Result.failure(resultData)
-        }
+    override suspend fun doWork(): Result {
+        val startDate = Calendar.getInstance(Locale.getDefault()).time
 
-    private suspend fun doSync(): Result {
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
         // Do not process in case sync disabled
             return Result.success()
@@ -96,6 +98,56 @@ class SynchronizationWorker(
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
             return Result.success()
 
+        val wdb = WorkDatabase.createInstance(applicationContext)
+        val work = Work(
+            id = UUID.randomUUID(),
+            name = this.javaClass.name,
+            startDate = startDate,
+            type = when (inputData.getString(JOB_TYPE)) {
+                "periodic" -> LaunchType.Periodical
+                "auto" -> LaunchType.Auto
+                "manual" -> LaunchType.Manual
+                else -> LaunchType.Unknown
+            }
+        )
+        wdb.workDao.add(work)
+        for (kv in inputData.keyValueMap) {
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = kv.key,
+                    value = kv.value.toString(),
+                    type = "inputData"
+                )
+            )
+        }
+
+        val res = try {
+            doSync(wdb, work)
+        } catch (e: CancellationException) {
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "doWork.exception.message",
+                    value = e.message
+                )
+            )
+
+            notificationManager.cancel(notificationId)
+
+            Result.failure(resultData)
+        }
+        return res
+    }
+
+    private suspend fun doSync(wdb: WorkDatabase, work: Work): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
 
         val timestamp = utcNow()
@@ -163,6 +215,20 @@ class SynchronizationWorker(
                     notificationManager.notify(notificationId, builder.build())
                 }
 
+                work.apply {
+                    finishDate = Calendar.getInstance(Locale.getDefault()).time
+                    status = Status.Failure
+                }
+                wdb.workDao.update(work)
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "signin.exception.message",
+                        value = exception.message
+                    )
+                )
+
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
@@ -205,6 +271,20 @@ class SynchronizationWorker(
                     notificationManager.notify(notificationId, builder.build())
                 }
             }
+
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "license.exception.message",
+                    value = exception.message
+                )
+            )
 
             notifyStatus(storage, progress = false, success = false)
             return Result.failure(resultData)
@@ -260,6 +340,20 @@ class SynchronizationWorker(
                     )
                 notificationManager.notify(notificationId, builder.build())
 
+                work.apply {
+                    finishDate = Calendar.getInstance(Locale.getDefault()).time
+                    status = Status.Failure
+                }
+                wdb.workDao.update(work)
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "getSyncScope.exception.message",
+                        value = exception.message
+                    )
+                )
+
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
@@ -289,6 +383,20 @@ class SynchronizationWorker(
                         }
                     }
                 }
+
+                work.apply {
+                    finishDate = Calendar.getInstance(Locale.getDefault()).time
+                    status = Status.Failure
+                }
+                wdb.workDao.update(work)
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "getUserData.exception.message",
+                        value = exception.message
+                    )
+                )
 
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
@@ -371,6 +479,21 @@ class SynchronizationWorker(
                         .setContentText("${exception.getCauseException().message ?: exception.message}")
                     notificationManager.notify(notificationId, builder.build())
                     notifyStatus(storage, progress = false, success = false)
+
+                    work.apply {
+                        finishDate = Calendar.getInstance(Locale.getDefault()).time
+                        status = Status.Failure
+                    }
+                    wdb.workDao.update(work)
+                    wdb.worklogDao.add(
+                        Worklog(
+                            id = UUID.randomUUID(),
+                            parentId = work.id,
+                            name = "getData.exception.message",
+                            value = exception.message
+                        )
+                    )
+
                     return Result.failure(resultData)
                 }
             if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
@@ -592,9 +715,37 @@ class SynchronizationWorker(
                     }
                 }
 
+                work.apply {
+                    finishDate = Calendar.getInstance(Locale.getDefault()).time
+                    status = Status.Failure
+                }
+                wdb.workDao.update(work)
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "sync.exception.message",
+                        value = exception.message
+                    )
+                )
+
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
+
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Success
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "SyncResult",
+                    value = Json.encodeToString(s1)
+                )
+            )
 
             finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
             notifyStatus(storage, progress = false, success = true)

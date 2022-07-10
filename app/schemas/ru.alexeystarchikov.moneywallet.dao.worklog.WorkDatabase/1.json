@@ -2,17 +2,23 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "38d054053ad0dac6c78541d5cea18ef2",
+    "identityHash": "cd44ede328b5914cca8e18fd7f799b88",
     "entities": [
       {
         "tableName": "Work",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `StartDate` TEXT NOT NULL, `FinishDate` TEXT, `LaunchType` INTEGER NOT NULL, `Status` INTEGER NOT NULL, PRIMARY KEY(`Id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `Name` TEXT, `StartDate` TEXT NOT NULL, `FinishDate` TEXT, `LaunchType` INTEGER NOT NULL, `Status` INTEGER NOT NULL, PRIMARY KEY(`Id`))",
         "fields": [
           {
             "fieldPath": "id",
             "columnName": "Id",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": false
           },
           {
             "fieldPath": "startDate",
@@ -96,7 +102,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '38d054053ad0dac6c78541d5cea18ef2')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cd44ede328b5914cca8e18fd7f799b88')"
     ]
   }
 }

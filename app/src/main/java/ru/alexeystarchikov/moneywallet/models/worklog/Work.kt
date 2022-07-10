@@ -24,6 +24,9 @@ data class Work(
     @ColumnInfo(name = "Id")
     var id: UUID = emptyGuid(),
 
+    @ColumnInfo(name = "Name")
+    var name: String? = null,
+
     @ColumnInfo(name = "StartDate")
     var startDate: Date = Calendar.getInstance(Locale.getDefault()).time,
 
