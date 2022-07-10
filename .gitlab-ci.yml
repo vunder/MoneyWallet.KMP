@@ -80,13 +80,13 @@ releaseTests:
     - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
   #    - rspec --format RspecJunitFormatter --out rspec.xml
   artifacts:
-    reports:
-      junit: build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
     when: always
-#    expire_in: 4 days
-#    paths:
-#      - app/build/test-results/
+    #    expire_in: 4 days
+    #    paths:
+    #      - app/build/test-results/
+    reports:
+      junit: app/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
 
 #instrumentation_tests:
 #  interruptible: true
