@@ -83,7 +83,7 @@ releaseTests:
     reports:
       junit: build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
-#    when: always
+    when: always
 #    expire_in: 4 days
 #    paths:
 #      - app/build/test-results/
