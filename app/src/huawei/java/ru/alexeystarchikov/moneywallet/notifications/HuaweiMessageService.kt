@@ -16,7 +16,8 @@ class HuaweiMessageService : HmsMessageService() {
 
         message?.let {
             Log.d(TAG, "Message Notification Id: ${it.messageId}")
-            Log.d(TAG, "Message Notification Date: ${it.data}")
+            Log.d(TAG, "Message Notification data (json): ${it.data}")
+            Log.d(TAG, "Message Notification token: ${it.token}")
         }
     }
 
