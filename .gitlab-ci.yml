@@ -78,7 +78,7 @@ releaseTests:
   stage: test
   script:
     - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
-    - rspec --format RspecJunitFormatter --out rspec.xml
+#    - rspec --format RspecJunitFormatter --out rspec.xml
   artifacts:
 #    reports:
     #      junit: build/test-results/test/**/TEST-*.xml
