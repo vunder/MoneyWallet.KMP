@@ -78,3 +78,32 @@ releaseTests:
   stage: test
   script:
     - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
+  #    - rspec --format RspecJunitFormatter --out rspec.xml
+  artifacts:
+#    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
+    when: always
+    #    expire_in: 4 days
+    #    paths:
+    #      - app/build/test-results/
+    reports:
+      junit: app/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
+
+#instrumentation_tests:
+#  interruptible: true
+#  stage: test
+#  script:
+#    - emulator -avd testAVD -no-audio -no-window &
+#    - ./ci/android-wait-for-emulator.sh
+#    - adb devices
+#    - adb shell settings put global window_animation_scale 0 &
+#    - adb shell settings put global transition_animation_scale 0 &
+#    - adb shell settings put global animator_duration_scale 0 &
+#    - adb shell input keyevent 82 &
+#    - ./gradlew connectedAndroidTest
+#    - ./ci/stop-emulators.sh
+#  artifacts:
+#    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
+#    when: always
+#    expire_in: 4 days
+#    paths:
+#      - app/build/reports/androidTests/connected/
