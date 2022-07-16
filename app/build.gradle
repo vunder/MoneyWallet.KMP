@@ -267,9 +267,9 @@ dependencies {
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.7.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.310'
     //Google
-    googleImplementation 'com.google.android.gms:play-services-base:18.0.1'
+    googleImplementation 'com.google.android.gms:play-services-base:18.1.0'
     googleImplementation 'com.google.android.gms:play-services-maps:18.0.2'
-    googleImplementation 'com.google.android.gms:play-services-basement:18.0.2'
+    googleImplementation 'com.google.android.gms:play-services-basement:18.1.0'
     googleImplementation 'com.google.android.gms:play-services-location:20.0.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
