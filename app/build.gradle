@@ -258,12 +258,12 @@ dependencies {
 
     //HMS
     huaweiImplementation 'com.huawei.hms:location:6.4.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.5.0.301'
+    huaweiImplementation 'com.huawei.hms:maps:6.5.1.300'
     huaweiImplementation 'com.huawei.hms:iap:6.4.0.301'
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:push:6.5.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.5.0.300'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.6.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.7.0.300'
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.310'
     //Google
