@@ -222,15 +222,15 @@ dependencies {
     implementation 'androidx.work:work-runtime-ktx:2.7.1'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.viewpager2:viewpager2:1.1.0-beta01'
-    implementation 'androidx.activity:activity-ktx:1.5.0'
-    implementation 'androidx.fragment:fragment-ktx:1.5.0'
+    implementation 'androidx.activity:activity-ktx:1.5.1'
+    implementation 'androidx.fragment:fragment-ktx:1.5.1'
     implementation 'androidx.paging:paging-runtime-ktx:3.1.1'
 
     //Room
-    implementation 'androidx.room:room-runtime:2.4.2'
-    kapt 'androidx.room:room-compiler:2.4.2'
-    androidTestImplementation 'androidx.room:room-testing:2.4.2'
-    implementation 'androidx.room:room-ktx:2.4.2'
+    implementation 'androidx.room:room-runtime:2.4.3'
+    kapt 'androidx.room:room-compiler:2.4.3'
+    androidTestImplementation 'androidx.room:room-testing:2.4.3'
+    implementation 'androidx.room:room-ktx:2.4.3'
 
     //Dagger (IoC)
     implementation 'com.google.dagger:dagger:2.42'
@@ -268,13 +268,13 @@ dependencies {
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.5.2.310'
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:18.1.0'
-    googleImplementation 'com.google.android.gms:play-services-maps:18.0.2'
+    googleImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     googleImplementation 'com.google.android.gms:play-services-basement:18.1.0'
     googleImplementation 'com.google.android.gms:play-services-location:20.0.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
     //Amazon
-    amazonImplementation 'com.google.android.gms:play-services-maps:18.0.2'
+    amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
