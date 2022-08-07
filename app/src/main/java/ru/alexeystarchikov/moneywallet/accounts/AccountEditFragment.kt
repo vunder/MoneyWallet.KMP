@@ -75,7 +75,6 @@ class AccountEditFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setHasOptionsMenu(true)
         (activity?.application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(
             requireActivity(),
