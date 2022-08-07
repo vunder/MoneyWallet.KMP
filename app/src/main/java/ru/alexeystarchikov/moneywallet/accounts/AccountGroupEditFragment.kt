@@ -63,7 +63,6 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     ): View {
         _binding = FragmentAccountGroupEditBinding.inflate(inflater, container, false)
         bindView()
-        setHasOptionsMenu(true)
         return binding.root
     }
 

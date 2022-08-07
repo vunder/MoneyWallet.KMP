@@ -10,6 +10,7 @@ import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.MenuProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
@@ -36,7 +37,7 @@ import java.io.File
 import java.util.*
 import javax.inject.Inject
 
-class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
+class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -62,6 +63,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         setContentView(binding.root)
         setTitle(R.string.widget_report_title)
 
+        addMenuProvider(this)
+
         // Find the widget id from the intent.
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -80,14 +83,13 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         updateView()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_report_widget, menu)
         //        menu.findItem(R.id.save).setEnabled(false);
-        return super.onCreateOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.save) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.save) {
             val reportItem = adapter!!.currentReportItem
             if (reportItem != null) {
                 save(this, appWidgetId, reportItem.Presenter.ConfigName, reportItem.Presenter.ReportType.name, reportItem.Presenter.Name, reportItem.mode)
@@ -98,7 +100,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 finish()
             }
             return true
-        } else if (item.itemId == R.id.color) {
+        } else if (menuItem.itemId == R.id.color) {
             val color = loadBackgroundColor(this, appWidgetId)
             ColorPickerDialog.newBuilder()
                     .setShowAlphaSlider(true)
@@ -106,7 +108,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                     .show(this)
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onColorSelected(dialogId: Int, color: Int) {

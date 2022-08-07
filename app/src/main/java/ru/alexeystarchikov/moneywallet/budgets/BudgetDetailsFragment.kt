@@ -54,7 +54,6 @@ class BudgetDetailsFragment : FragmentBase() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
         if (arguments != null) {
