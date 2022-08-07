@@ -15,8 +15,8 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
 import android.view.*
 import android.widget.*
+import androidx.core.view.MenuProvider
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 
-class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener {
+class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -54,6 +54,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         binding = AccountsBalanceWidgetConfigureBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setTitle(R.string.widget_accounts_title)
+        addMenuProvider(this)
 
         // Find the widget id from the intent.
         mAppWidgetId = intent?.extras?.getInt(
@@ -70,13 +71,12 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
         updateView()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_balance_widget, menu)
-        return super.onCreateOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.save) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.save) {
             val context: Context = this@AccountsBalanceWidgetConfigureActivity
             val ids: MutableList<UUID> = ArrayList()
             for (i in 0 until myItemsListAdapter!!.count) {
@@ -97,7 +97,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
             setResult(RESULT_OK, resultValue)
             finish()
             return true
-        } else if (item.itemId == R.id.color) {
+        } else if (menuItem.itemId == R.id.color) {
             val color = loadBackgroundColor(this, mAppWidgetId)
             ColorPickerDialog.newBuilder()
                 .setShowAlphaSlider(true)
@@ -105,7 +105,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                 .show(this)
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onColorSelected(dialogId: Int, color: Int) {
