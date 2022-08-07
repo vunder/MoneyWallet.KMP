@@ -8,13 +8,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.view.KeyEvent
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
+import android.view.*
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
@@ -23,7 +21,6 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -53,7 +50,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -186,6 +183,8 @@ class MainActivity : AppCompatActivity() {
             viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
         }
 
+        addMenuProvider(this)
+
         if (PreferencesHelper.getSyncEnabled(this)) {
             msalWrapper.initialize(this, false)
             lifecycleScope.launch {
@@ -224,17 +223,16 @@ class MainActivity : AppCompatActivity() {
         outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.main_top_menu, menu)
         syncMenuItem = menu.findItem(R.id.synchronize)
         syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
-        return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         lastPress = 0
         backpressToast?.cancel()
-        return when (item.itemId) {
+        return when (menuItem.itemId) {
             R.id.synchronize -> {
                 try {
                     val info = SynchronizationWorker.getWorkInfos(this)
@@ -292,7 +290,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(appAboutActivity)
                 true
             }
-            else -> super.onOptionsItemSelected(item)
+            else -> false
         }
     }
 
