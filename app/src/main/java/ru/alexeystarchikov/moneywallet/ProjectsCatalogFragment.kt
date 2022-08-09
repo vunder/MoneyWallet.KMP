@@ -2,11 +2,12 @@ package ru.alexeystarchikov.moneywallet
 
 import android.app.Dialog
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -20,13 +21,15 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCallback
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import javax.inject.Inject
 
-class ProjectsCatalogFragment private constructor() : FragmentBase() {
+class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -41,7 +44,7 @@ class ProjectsCatalogFragment private constructor() : FragmentBase() {
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        ).get(ProjectsViewModel::class.java)
+        )[ProjectsViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -82,10 +85,28 @@ class ProjectsCatalogFragment private constructor() : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
-            viewModel!!.projectsTree().observe(viewLifecycleOwner, { adapter.setItems(it) })
+            lifecycleScope.launchWhenStarted {
+                viewModel!!.projectsTree.collect { adapter.setItems(it) }
+            }
         }
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
+        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+        requireContext().changeSearchViewTextColor(searchView)
+
+        lifecycleScope.launchWhenStarted {
+            searchView.collectLatestChange { viewModel!!.setQuery(it) }
+        }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        return false
     }
 
     override fun onDestroyView() {
