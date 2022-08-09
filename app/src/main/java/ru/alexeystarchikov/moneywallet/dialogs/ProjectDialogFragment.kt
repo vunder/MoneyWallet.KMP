@@ -135,9 +135,8 @@ class ProjectDialogFragment : DialogFragment() {
             binding.projectName.textChangesFlow()
                 .collectLatest { binding.projectName.error = null }
         }
-        mViewModel!!.projectsTree().removeObservers(this)
-        mViewModel!!.projectsTree().observe(this, { projects ->
-            if (projects != null) {
+        lifecycleScope.launchWhenStarted {
+            mViewModel!!.projectsTree.collect { projects ->
                 val p = projects.toMutableList<Project?>()
                 p.add(0, null)
                 val adapter = ProjectAdapter(
@@ -156,7 +155,7 @@ class ProjectDialogFragment : DialogFragment() {
                     }
                 }
             }
-        })
+        }
     }
 
     @Contract(pure = true)

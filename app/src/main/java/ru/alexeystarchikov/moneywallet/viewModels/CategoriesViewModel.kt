@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.map
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -16,9 +14,37 @@ class CategoriesViewModel @Inject internal constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
-    private val mCategoriesTree: LiveData<List<Category>>
-    private val mCategories: LiveData<MutableList<Category>> =
-        mDatabase.categoryDao.all.map { it.toMutableList() }
+    private val query = MutableStateFlow("")
+
+    val categories: Flow<List<Category>>
+        get() = query
+            .flatMapLatest { q ->
+                if (q.isBlank())
+                    mDatabase.categoryDao.allFlow
+                mDatabase.categoryDao.getAllFlow(q)
+            }
+
+    val categoriesTree: Flow<List<Category>>
+        get() = categories
+            .map { it.toMutableList() }
+            .map { list ->
+                val categories: MutableList<Category> = ArrayList(list.size)
+                var i = 0
+                while (i < list.size) {
+                    val category = list[i]
+                    if (category.parentId == null) {
+                        list.remove(category)
+                        fillCategories(list, categories, category, 0)
+                    } else {
+                        ++i
+                    }
+                }
+                categories
+            }
+
+    suspend fun setQuery(text: String) {
+        query.emit(text)
+    }
 
     private fun fillCategories(
         source: MutableList<Category>,
@@ -45,17 +71,6 @@ class CategoriesViewModel @Inject internal constructor(
         }
     }
 
-    fun categoriesTree(): LiveData<List<Category>> {
-        return mCategoriesTree
-    }
-
-    fun categories(): LiveData<MutableList<Category>> {
-        return mCategories
-    }
-
-    //    public void add(String name) {
-    //        mDatabase.getCategoryDao().add(new Category(name));
-    //    }
     fun update(category: Category) {
         mDatabase.runInTransaction {
             val sourceCategory = mDatabase.categoryDao[category.id]
@@ -93,23 +108,6 @@ class CategoriesViewModel @Inject internal constructor(
             subCategory.parentId = parentCategory?.id
             mDatabase.categoryDao.update(subCategory)
             updateFullNameOnDelete(subCategory, subCategory)
-        }
-    }
-
-    init {
-        mCategoriesTree = Transformations.map(mCategories) { list ->
-            val categories: MutableList<Category> = ArrayList(list.size)
-            var i = 0
-            while (i < list.size) {
-                val category = list[i]
-                if (category.parentId == null) {
-                    list.remove(category)
-                    fillCategories(list, categories, category, 0)
-                } else {
-                    ++i
-                }
-            }
-            categories
         }
     }
 }
