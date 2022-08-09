@@ -16,7 +16,7 @@ class ReceiversViewModel @Inject constructor(
     private val query = MutableStateFlow("")
 
     val receiversFlow: Flow<List<Receiver>>
-        get() = merge(flowOf(""), query)
+        get() = query
             .flatMapLatest { q ->
                 if (q.isBlank())
                     mDatabase.receiverDao.allFlow
