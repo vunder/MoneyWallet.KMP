@@ -96,13 +96,12 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
             lifecycleScope.launchWhenStarted {
                 viewModel?.receiversFlow?.collect { adapter.setItems(it) }
             }
-//            viewModel?.receivers()?.observe(viewLifecycleOwner) { adapter.setItems(it) }
         }
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
