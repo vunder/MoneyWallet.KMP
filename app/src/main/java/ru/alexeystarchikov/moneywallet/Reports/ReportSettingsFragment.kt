@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -26,7 +28,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-class ReportSettingsFragment : FragmentBase() {
+class ReportSettingsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -48,7 +50,6 @@ class ReportSettingsFragment : FragmentBase() {
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
         }
-        setHasOptionsMenu(true)
     }
 
     override fun onCreateView(
@@ -65,15 +66,20 @@ class ReportSettingsFragment : FragmentBase() {
         return binding.root
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.menu_report_settings, menu)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_report_settings, menu)
         optionsMenu = menu
         updateMenu()
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.save_new_report -> {
                 NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
                     .doOnSuccess { presenter ->
@@ -93,7 +99,7 @@ class ReportSettingsFragment : FragmentBase() {
                 return true
             }
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onDestroyView() {

@@ -3,9 +3,11 @@ package ru.alexeystarchikov.moneywallet.Reports
 import android.content.Context
 import android.os.Bundle
 import android.view.*
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -19,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
-class ReportViewFragment : FragmentBase(), OnBackPressed {
+class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -55,7 +57,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
                 addToBackStack("transactions")
             }
             binding.reportSelection.visibility = View.GONE
-            setHasOptionsMenu(false)
+            requireActivity().removeMenuProvider(this)
         }
     }
 
@@ -64,7 +66,6 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(activity?.findViewById<View?>(R.id.fragment_container) != null)
         _binding = FragmentReportViewBinding.inflate(inflater, container, false)
         if (viewModel == null) {
             return binding.root
@@ -104,6 +105,9 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        if (activity?.findViewById<View?>(R.id.fragment_container) != null)
+            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
         viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
             if (progress != null) {
                 binding.progressBar.visibility = View.VISIBLE
@@ -114,6 +118,14 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
         }
     }
 
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_report, menu)
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        return false
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -122,10 +134,6 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
     override fun onDestroy() {
         super.onDestroy()
         viewModel?.selectedChartItem()?.removeObservers(this)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_report, menu)
     }
 
     private fun refreshNavigationBar() {
@@ -220,7 +228,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed {
             }
             viewModel?.cancelReport()
         } else {
-            setHasOptionsMenu(true)
+            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
             refreshNavigationBar()
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)

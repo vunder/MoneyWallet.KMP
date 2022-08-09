@@ -7,7 +7,8 @@ import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
-import androidx.fragment.app.Fragment
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.CombinedLoadStates
@@ -46,7 +47,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
-class TransactionListFragment : FragmentBase(), OnBackPressed {
+class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -72,7 +73,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setHasOptionsMenu(true)
         (activity?.application as App).appComponent.inject(this)
         mViewModel = ViewModelProvider(
             requireActivity(),
@@ -116,6 +116,8 @@ class TransactionListFragment : FragmentBase(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
         mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             var query = ""
             if (optionsMenu != null) {
@@ -129,8 +131,73 @@ class TransactionListFragment : FragmentBase(), OnBackPressed {
         }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_list_transaction, menu)
+        optionsMenu = menu
+        val menuItem = menu.findItem(R.id.list_transaction_menu_search)
+        //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
+//            @Override
+//            public boolean onMenuItemActionExpand(MenuItem menuItem) {
+//                return true;
+//            }
+//
+//            @Override
+//            public boolean onMenuItemActionCollapse(MenuItem menuItem) {
+//                updateUI("");
+//                return true;
+//            }
+//        });
+        lifecycleScope.launchWhenStarted {
+            (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
+                val filterMode = mViewModel!!.filter().value
+                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+            }
+        }
+        menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
+        menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
+        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
+            when (filter) {
+                TransactionFilterModeEnum.None -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_none_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_none).isChecked = true
+                }
+                TransactionFilterModeEnum.NotConfirmedOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_not_confirmed_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_not_confirmed).isChecked = true
+                }
+                TransactionFilterModeEnum.ConfirmedOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_confirmed_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_confirmed).isChecked = true
+                }
+                TransactionFilterModeEnum.ExcludeTransfers -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked = true
+                }
+                TransactionFilterModeEnum.TransfersOnly -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_filter_transfers_only_white_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_transfers_only).isChecked = true
+                }
+                TransactionFilterModeEnum.Incomes -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_arrow_income_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_incomes).isChecked = true
+                }
+                TransactionFilterModeEnum.Expenses -> {
+                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
+                        .setIcon(R.drawable.ic_arrow_expense_24dp)
+                    optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
+                }
+            }
+        }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.menu_filter_none -> {
                 mViewModel!!.setFilter(TransactionFilterModeEnum.None)
                 return true
@@ -351,7 +418,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed {
                 return true
             }
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onDestroyView() {
@@ -524,71 +591,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed {
             }
         } else {
             snackbar?.dismiss()
-        }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_list_transaction, menu)
-        optionsMenu = menu
-        val menuItem = menu.findItem(R.id.list_transaction_menu_search)
-        //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
-//            @Override
-//            public boolean onMenuItemActionExpand(MenuItem menuItem) {
-//                return true;
-//            }
-//
-//            @Override
-//            public boolean onMenuItemActionCollapse(MenuItem menuItem) {
-//                updateUI("");
-//                return true;
-//            }
-//        });
-        lifecycleScope.launchWhenStarted {
-            (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
-                val filterMode = mViewModel!!.filter().value
-                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
-            }
-        }
-        menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
-        menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
-            when (filter) {
-                TransactionFilterModeEnum.None -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_none_white_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_none).isChecked = true
-                }
-                TransactionFilterModeEnum.NotConfirmedOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_not_confirmed_white_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_not_confirmed).isChecked = true
-                }
-                TransactionFilterModeEnum.ConfirmedOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_confirmed_white_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_confirmed).isChecked = true
-                }
-                TransactionFilterModeEnum.ExcludeTransfers -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked = true
-                }
-                TransactionFilterModeEnum.TransfersOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_transfers_only_white_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_transfers_only).isChecked = true
-                }
-                TransactionFilterModeEnum.Incomes -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_arrow_income_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_incomes).isChecked = true
-                }
-                TransactionFilterModeEnum.Expenses -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_arrow_expense_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
-                }
-            }
         }
     }
 

@@ -11,6 +11,8 @@ import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -19,7 +21,6 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -43,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
-class AccountListFragment : FragmentBase(), OnBackPressed {
+class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -79,7 +80,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
@@ -139,8 +139,14 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
         return binding.root
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_account_list, menu)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val showClosedAccounts =
@@ -155,9 +161,8 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
     }
 
     @SuppressLint("RestrictedApi")
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (context == null) return super.onOptionsItemSelected(item)
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.menu_account_list_add -> {
                 if (mOptionsMenu!!.findItem(R.id.menu_account_view_mode).title.toString() == getString(
                         R.string.account_group_view_groups
@@ -172,9 +177,9 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
                 return true
             }
             R.id.menu_account_view_mode -> {
-                val icon = item.icon
-                if (item !is MenuItemImpl || !item.isActionButton) {
-                    if (item.title.toString() == getString(R.string.account_group_view_groups)) {
+                val icon = menuItem.icon
+                if (menuItem !is MenuItemImpl || !menuItem.isActionButton) {
+                    if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
                         switchToGroups()
                     } else {
@@ -184,7 +189,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
                 } else if (icon is AnimatedVectorDrawableCompat) {
                     icon.clearAnimationCallbacks()
                     icon.start()
-                    if (item.title.toString() == getString(R.string.account_group_view_groups)) {
+                    if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
                         icon.registerAnimationCallback(object :
                             Animatable2Compat.AnimationCallback() {
@@ -204,7 +209,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     val drawableIcon = icon as AnimatedVectorDrawable
                     drawableIcon.start()
-                    if (item.title.toString() == getString(R.string.account_group_view_groups)) {
+                    if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
                         drawableIcon.registerAnimationCallback(object :
                             Animatable2.AnimationCallback() {
@@ -222,7 +227,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
                         })
                     }
                 } else {
-                    if (item.title.toString() == getString(R.string.account_group_view_groups)) {
+                    if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
                         //Switched to groups view
                         switchToGroups()
                     } else {
@@ -254,7 +259,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
             }
             R.id.menu_account_list_reorder -> {
                 mAdapter?.reorderMode = true
-                item.isEnabled = false
+                menuItem.isEnabled = false
                 binding.buttonAdd.visibility = View.GONE
                 binding.accountListReorderApply.visibility = View.VISIBLE
                 binding.accountListReorderApply.setOnClickListener { reorderAccount(true) }
@@ -262,7 +267,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed {
                 return true
             }
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onDestroyView() {

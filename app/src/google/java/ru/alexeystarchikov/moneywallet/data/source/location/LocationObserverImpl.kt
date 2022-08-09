@@ -5,10 +5,7 @@ import android.content.Context
 import android.location.Location
 import android.os.Looper
 import androidx.lifecycle.Lifecycle
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.*
 
 class LocationObserverImpl(
     context: Context,
@@ -27,7 +24,7 @@ class LocationObserverImpl(
     @SuppressLint("MissingPermission")
     override fun startLocationTracking() {
         val locationRequest = LocationRequest.create()
-                .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY)
+                .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
                 .setInterval(1000)
                 .setFastestInterval(1000)
         locationProvider.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())

@@ -8,7 +8,8 @@ import android.view.*
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
@@ -38,7 +39,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class ScheduledTransactionListFragment : FragmentBase() {
+class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -74,7 +75,6 @@ class ScheduledTransactionListFragment : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentScheduledTransactionsBinding.inflate(inflater, container, false)
-        setHasOptionsMenu(true)
 
         // Inflate the layout for this fragment
         binding.scheduledTransactionRecyclerView.addOnScrollListener(object :
@@ -152,6 +152,8 @@ class ScheduledTransactionListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             combine(
@@ -215,17 +217,17 @@ class ScheduledTransactionListFragment : FragmentBase() {
         _binding = null
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_scheduled_transactions, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_scheduled_transactions, menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.menu_schedule_add) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.menu_schedule_add) {
             val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
             startActivity(scheduledTransactionIntent)
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     private fun edit(transaction: ScheduledTransactionDetails) {

@@ -10,7 +10,9 @@ import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -37,7 +39,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class TransactionFragment : FragmentBase(), OnBackPressed {
+class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -116,7 +118,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         _binding = FragmentTransactionBinding.inflate(inflater, container, false)
         binding.viewpager.adapter = object : FragmentStateAdapter(requireActivity()) {
             override fun createFragment(position: Int): Fragment {
@@ -147,13 +148,16 @@ class TransactionFragment : FragmentBase(), OnBackPressed {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
         if (savedInstanceState == null && activity?.intent?.dataString == "SCAN_QR_CODE") {
             // Starting from "Scan QR Code" shortcut
             scanObserver.scan()
         }
-        viewModel!!.editMode().observe(viewLifecycleOwner, {
+        viewModel!!.editMode().observe(viewLifecycleOwner) {
             activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
-        })
+        }
         viewModel?.hasChanged()?.observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
         viewModel?.canTrackLocation()?.observe(viewLifecycleOwner) { trackLocation: Boolean ->
             if (trackLocation) {
@@ -168,6 +172,85 @@ class TransactionFragment : FragmentBase(), OnBackPressed {
             }
         }
         viewLifecycleOwner.lifecycle.addObserver(locationObserver)
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_transaction, menu)
+        optionsMenu = menu
+        viewModel?.hasLocation()?.removeObservers(viewLifecycleOwner)
+        viewModel?.hasLocation()?.observe(
+            viewLifecycleOwner
+        ) { flag: Boolean? ->
+            if (flag != null)
+                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
+        }
+        viewModel?.canChangeLocation()?.removeObservers(viewLifecycleOwner)
+        viewModel?.canChangeLocation()?.observe(viewLifecycleOwner) { flag: Boolean? ->
+            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
+                    && (
+                    ActivityCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                            || ActivityCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    )
+        }
+        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
+            !(viewModel?.isScheduledMode ?: true)
+
+        viewModel?.changeLocationExistingTransaction()?.removeObservers(viewLifecycleOwner)
+        viewModel?.changeLocationExistingTransaction()
+            ?.observe(viewLifecycleOwner) { flag: Boolean? ->
+                if (flag != null)
+                    optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
+                        flag
+                                && (
+                                ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                        || ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                )
+            }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
+            R.id.menu_transaction_images -> {
+                activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
+                return true
+            }
+            R.id.menu_transaction_location, R.id.set_location_for_existing_transaction -> {
+                val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                    viewModel?.location?.latitude,
+                    viewModel?.location?.longitude,
+                    viewModel?.hasNoFixedLocation() ?: true
+                )
+                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                    viewModel?.setManualLocation(lat, lon)
+                }
+                dialog.show(
+                    requireActivity().supportFragmentManager,
+                    "LocationSelectionDialog"
+                )
+            }
+            R.id.menu_transaction_remove_location -> if (activity != null) {
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.transaction_remove_location)
+                    .setMessage(R.string.transaction_remove_location_message)
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
+                    .show()
+            }
+            R.id.menu_transaction_scan_qr -> scanObserver.scan()
+        }
+        return false
     }
 
     override fun onDestroyView() {
@@ -231,85 +314,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed {
     private fun stopLocation() {
         locationObserver.removeObservers(viewLifecycleOwner)
         viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_transaction, menu)
-        optionsMenu = menu
-        viewModel?.hasLocation()?.removeObservers(viewLifecycleOwner)
-        viewModel?.hasLocation()?.observe(
-            viewLifecycleOwner,
-            { flag: Boolean? ->
-                if (flag != null)
-                    optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
-            })
-        viewModel?.canChangeLocation()?.removeObservers(viewLifecycleOwner)
-        viewModel?.canChangeLocation()?.observe(viewLifecycleOwner, { flag: Boolean? ->
-            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
-                    && (
-                    ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                            || ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                    )
-        })
-        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
-            !(viewModel?.isScheduledMode ?: true)
-
-        viewModel?.changeLocationExistingTransaction()?.removeObservers(viewLifecycleOwner)
-        viewModel?.changeLocationExistingTransaction()
-            ?.observe(viewLifecycleOwner, { flag: Boolean? ->
-                if (flag != null)
-                    optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
-                        flag
-                                && (
-                                ActivityCompat.checkSelfPermission(
-                                    requireContext(),
-                                    Manifest.permission.ACCESS_FINE_LOCATION
-                                ) == PackageManager.PERMISSION_GRANTED
-                                        || ActivityCompat.checkSelfPermission(
-                                    requireContext(),
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                ) == PackageManager.PERMISSION_GRANTED
-                                )
-            })
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_transaction_images -> {
-                activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
-                return true
-            }
-            R.id.menu_transaction_location, R.id.set_location_for_existing_transaction -> {
-                val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                    viewModel?.location?.latitude,
-                    viewModel?.location?.longitude,
-                    viewModel?.hasNoFixedLocation() ?: true
-                )
-                dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                    viewModel?.setManualLocation(lat, lon)
-                }
-                dialog.show(
-                    requireActivity().supportFragmentManager,
-                    "LocationSelectionDialog"
-                )
-            }
-            R.id.menu_transaction_remove_location -> if (activity != null) {
-                AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.transaction_remove_location)
-                    .setMessage(R.string.transaction_remove_location_message)
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
-                    .show()
-            }
-            R.id.menu_transaction_scan_qr -> scanObserver.scan()
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     override fun onBackPressed(): Boolean {
