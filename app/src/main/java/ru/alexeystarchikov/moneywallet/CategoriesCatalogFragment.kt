@@ -85,7 +85,7 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         lifecycleScope.launchWhenStarted {
-            viewModel.categories.collect { adapter.setItems(it) }
+            viewModel.categoriesTree.collect { adapter.setItems(it) }
         }
     }
 
