@@ -14,7 +14,6 @@ import androidx.lifecycle.LiveData
 import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
@@ -56,7 +55,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
 import kotlin.random.Random
-import kotlin.reflect.typeOf
 
 class SynchronizationWorker(
     context: Context, workerParams: WorkerParameters
