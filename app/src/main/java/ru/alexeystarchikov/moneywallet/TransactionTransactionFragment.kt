@@ -15,6 +15,8 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
@@ -32,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.math.BigDecimal
 import java.util.*
 
-class TransactionTransactionFragment : TransactionFragmentBase() {
+class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private var _binding: FragmentTransactionTransactionBinding? = null
     private val binding get() = _binding!!
     private var tagsAdapter: ArrayAdapter<String>? = null
@@ -87,7 +89,6 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentTransactionTransactionBinding.inflate(inflater, container, false)
-        setHasOptionsMenu(true)
         // Inflate the layout for this fragment
         binding.dateTimeField.date.setOnClickListener { dateClick() }
         binding.dateTimeField.time.setOnClickListener { timeClick() }
@@ -236,6 +237,9 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
         viewModel.accountText()
             .observe(viewLifecycleOwner) { binding.accountField.account.text = it }
@@ -281,17 +285,17 @@ class TransactionTransactionFragment : TransactionFragmentBase() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_transaction_transaction, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_transaction_transaction, menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.menu_reorder_fields && activity != null) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.menu_reorder_fields && activity != null) {
             val reorderDialogFragment = TransactionFieldsReorderDialogFragment()
             reorderDialogFragment.setOnApplyListener { _: DialogInterface?, _: Int -> reorderFields() }
             reorderDialogFragment.show(requireActivity().supportFragmentManager, "ReorderFields")
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onDestroyView() {

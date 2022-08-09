@@ -6,6 +6,8 @@ import android.view.*
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.View.OnCreateContextMenuListener
 import android.widget.TextView
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionSplitsBinding
@@ -13,7 +15,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.util.*
 
-class TransactionSplitsFragment : TransactionFragmentBase() {
+class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
     private var mSplitsAdapter: SplitsAdapter? = null
     private var _binding: FragmentTransactionSplitsBinding? = null
     private val binding get() = _binding!!
@@ -22,7 +24,6 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         _binding = FragmentTransactionSplitsBinding.inflate(inflater, container, false)
 
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
@@ -47,6 +48,8 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
         viewModel.splitsExceeded()
             .observe(viewLifecycleOwner) { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) }
         viewModel.splits().observe(viewLifecycleOwner) { mSplitsAdapter!!.splits = it }
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     override fun onResume() {
@@ -72,14 +75,14 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
         _binding = null
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_transaction_splits, menu)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_transaction_splits, menu)
         viewModel.splitsSplitAmount()
             .observe(viewLifecycleOwner) { menu.findItem(R.id.menu_split_extra)?.isVisible = it }
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.menu_split_add -> {
                 val fragment = SplitEditDialogFragment.newInstance(
                     null, null,
@@ -98,7 +101,7 @@ class TransactionSplitsFragment : TransactionFragmentBase() {
                 // Create new splits with the rest of amount
                 viewModel.newSplitWithExtra()
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     private fun editSplit(split: Split) {

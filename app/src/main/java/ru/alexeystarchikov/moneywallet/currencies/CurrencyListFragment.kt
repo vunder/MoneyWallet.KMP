@@ -7,6 +7,8 @@ import android.util.Log
 import android.view.*
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
@@ -30,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
-class CurrencyListFragment : FragmentBase() {
+class CurrencyListFragment : FragmentBase(), MenuProvider {
     private var _binding: FragmentCurrencyListBinding? = null
     private val binding get() = _binding!!
 
@@ -67,7 +69,6 @@ class CurrencyListFragment : FragmentBase() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         _binding = FragmentCurrencyListBinding.inflate(inflater, container, false)
 
         binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
@@ -114,15 +115,18 @@ class CurrencyListFragment : FragmentBase() {
         return binding.root
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.menu_currency_list, menu)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (context == null) return super.onOptionsItemSelected(item)
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_currency_list, menu)
+    }
 
-        if (item.itemId == R.id.menu_currencies_refresh_rates) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.menu_currencies_refresh_rates) {
             val main = mDatabase.currencyDao.mainCurrency
 //            val today = Calendar.getInstance(Locale.getDefault())
 //            today.resetTime()
@@ -180,7 +184,7 @@ class CurrencyListFragment : FragmentBase() {
             }
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     private fun refreshRate(currency: Currency) {

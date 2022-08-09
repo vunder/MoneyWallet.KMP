@@ -22,8 +22,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.MenuProvider
 import androidx.exifinterface.media.ExifInterface
-import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -51,7 +52,7 @@ import java.util.*
 import javax.inject.Inject
 
 
-class TransactionImagesFragment : FragmentBase(), OnBackPressed {
+class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
@@ -76,7 +77,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed {
         viewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory
-        ).get(TransactionEditViewModel::class.java)
+        )[TransactionEditViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -84,7 +85,6 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        setHasOptionsMenu(true)
         val binding = FragmentTransactionImagesBinding.inflate(inflater, container, false)
         val orientation = resources.configuration.orientation
         val layout = GridLayoutManager(
@@ -169,17 +169,17 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel!!.images().observe(
-            viewLifecycleOwner,
-            { images: List<TransactionImage>? -> adapter!!.setItems(images) })
+            viewLifecycleOwner
+        ) { images: List<TransactionImage>? -> adapter!!.setItems(images) }
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.menu_transaction_images, menu)
-        this.menu = menu
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_transaction_images, menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
             R.id.menu_image_add -> {
                 selectImage()
                 return true
@@ -208,7 +208,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed {
                 return true
             }
         }
-        return super.onOptionsItemSelected(item)
+        return false
     }
 
     override fun onBackPressed(): Boolean {
