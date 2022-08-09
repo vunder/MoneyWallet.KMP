@@ -112,7 +112,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
 
         lifecycleScope.launchWhenStarted {
             searchView.collectLatestChange { searchText: String ->
-                viewModel?.setQuery(searchText)
+                viewModel!!.setQuery(searchText)
             }
         }
     }

@@ -15,7 +15,7 @@ class ReceiversViewModel @Inject constructor(
     private val eventBus: EventBus
 ) : ViewModel() {
     private val mReceivers: LiveData<List<Receiver>> = mDatabase.receiverDao.all
-    private val query = MutableSharedFlow<String>()
+    private val query = MutableStateFlow<String>("")
 
     fun receivers(): LiveData<List<Receiver>> = mReceivers
 
