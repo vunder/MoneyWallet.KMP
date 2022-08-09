@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -14,9 +15,20 @@ class ReceiversViewModel @Inject constructor(
     private val eventBus: EventBus
 ) : ViewModel() {
     private val mReceivers: LiveData<List<Receiver>> = mDatabase.receiverDao.all
+    private val query = MutableSharedFlow<String>()
 
-    fun receivers(): LiveData<List<Receiver>> {
-        return mReceivers
+    fun receivers(): LiveData<List<Receiver>> = mReceivers
+
+    val receiversFlow: Flow<List<Receiver>>
+        get() = merge(flowOf(""), query)
+            .flatMapLatest { q ->
+                if (q.isBlank())
+                    mDatabase.receiverDao.allFlow
+                mDatabase.receiverDao.getAllFlow(q)
+            }
+
+    suspend fun setQuery(text: String) {
+        query.emit(text)
     }
 
     fun add(name: String?) {
