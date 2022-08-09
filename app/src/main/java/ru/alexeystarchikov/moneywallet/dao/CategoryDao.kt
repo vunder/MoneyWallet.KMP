@@ -43,6 +43,9 @@ abstract class CategoryDao {
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
     abstract fun getAll(query: String): LiveData<List<Category>>
 
+    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
+    abstract fun getAllFlow(query: String): Flow<List<Category>>
+
     @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
     abstract fun hasItems(): Boolean
 

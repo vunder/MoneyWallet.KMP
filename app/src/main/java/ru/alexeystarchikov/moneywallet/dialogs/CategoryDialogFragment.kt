@@ -68,7 +68,7 @@ class CategoryDialogFragment : DialogFragment() {
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory
-        ).get(CategoriesViewModel::class.java)
+        )[CategoriesViewModel::class.java]
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -169,9 +169,8 @@ class CategoryDialogFragment : DialogFragment() {
                 binding.categoryTypeGroupLayout.error = null
             }
         }
-        mViewModel!!.categoriesTree().removeObservers(this)
-        mViewModel!!.categoriesTree().observe(this, { categories ->
-            if (categories != null) {
+        lifecycleScope.launchWhenStarted {
+            mViewModel!!.categoriesTree.collect { categories ->
                 val adapter = CategoryAdapter(
                     requireActivity(),
                     R.layout.list_item_simple_category,
@@ -185,12 +184,16 @@ class CategoryDialogFragment : DialogFragment() {
                     if (category?.parentId != null) {
                         category = mDatabase.categoryDao[category.parentId]
                         if (category != null) {
-                            binding.categoryParentCategory.setSelection(categories.indexOf(category))
+                            binding.categoryParentCategory.setSelection(
+                                categories.indexOf(
+                                    category
+                                )
+                            )
                         }
                     }
                 }
             }
-        })
+        }
     }
 
     @Contract(pure = true)

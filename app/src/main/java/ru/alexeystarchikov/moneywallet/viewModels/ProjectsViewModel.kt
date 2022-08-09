@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.Transformations
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -15,8 +17,37 @@ class ProjectsViewModel @Inject internal constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
-    private val mProjectsTree: LiveData<List<Project>>
-    private val mProjects: LiveData<List<Project>> = mDatabase.projectDao.allLive
+    private val query = MutableStateFlow("")
+
+    val projects: Flow<List<Project>>
+        get() = query
+            .flatMapMerge { q ->
+                if (q.isBlank())
+                    mDatabase.projectDao.all
+                mDatabase.projectDao.getAllFlow(q)
+            }
+
+    val projectsTree: Flow<List<Project>>
+        get() = projects
+            .map { it.toMutableList() }
+            .map { list ->
+                val projects = ArrayList<Project>(list.size)
+                var i = 0
+                while (i < list.size) {
+                    val project = list[i]
+                    if (project.parentId == null) {
+                        list.remove(project)
+                        fillProjects(list, projects, project, 0)
+                    } else {
+                        ++i
+                    }
+                }
+                projects
+            }
+
+    suspend fun setQuery(text: String) {
+        query.emit(text)
+    }
 
     private fun fillProjects(
         source: MutableList<Project>,
@@ -40,14 +71,6 @@ class ProjectsViewModel @Inject internal constructor(
                 ++i
             }
         }
-    }
-
-    fun projectsTree(): LiveData<List<Project>> {
-        return mProjectsTree
-    }
-
-    fun projects(): LiveData<MutableList<Project>> {
-        return Transformations.map(mProjects) { it.toMutableList() }
     }
 
     fun add(name: String) {
@@ -96,24 +119,6 @@ class ProjectsViewModel @Inject internal constructor(
             subProject.parentId = parentProject?.id
             mDatabase.projectDao.update(subProject)
             updateFullNameOnDelete(subProject, subProject)
-        }
-    }
-
-    init {
-        mProjectsTree = Transformations.map(mProjects) { list: List<Project> ->
-            val lst = list.toMutableList()
-            val projects = ArrayList<Project>(list.size)
-            var i = 0
-            while (i < lst.size) {
-                val project = lst[i]
-                if (project.parentId == null) {
-                    lst.remove(project)
-                    fillProjects(lst, projects, project, 0)
-                } else {
-                    ++i
-                }
-            }
-            projects
         }
     }
 }

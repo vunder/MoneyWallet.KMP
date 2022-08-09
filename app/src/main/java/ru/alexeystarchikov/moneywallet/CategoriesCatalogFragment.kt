@@ -4,12 +4,13 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -23,12 +24,14 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import javax.inject.Inject
 
-class CategoriesCatalogFragment private constructor() : FragmentBase() {
+class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -79,7 +82,25 @@ class CategoriesCatalogFragment private constructor() : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.categoriesTree().observe(viewLifecycleOwner) { adapter.setItems(it) }
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        lifecycleScope.launchWhenStarted {
+            viewModel.categoriesTree.collect { adapter.setItems(it) }
+        }
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
+        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+        requireContext().changeSearchViewTextColor(searchView)
+
+        lifecycleScope.launchWhenStarted {
+            searchView.collectLatestChange { viewModel.setQuery(it) }
+        }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        return false
     }
 
     private fun addCategory() {

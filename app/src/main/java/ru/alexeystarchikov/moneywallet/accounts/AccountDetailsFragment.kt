@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.*
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -142,7 +141,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         menuInflater.inflate(R.menu.menu_account_details, menu)
         optionsMenu = menu
         val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        changeSearchViewTextColor(searchView)
+        requireContext().changeSearchViewTextColor(searchView)
         menu.findItem(R.id.account_details_menu_search)
             .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
@@ -848,27 +847,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && (adapter?.itemCount
                     ?: 0) < 1)
             ) View.VISIBLE else View.GONE
-    }
-
-    private fun changeSearchViewTextColor(view: View?) {
-        if (view != null) {
-            if (view is TextView && context != null) {
-                val themeArray =
-                    requireContext().theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimaryInverse))
-                try {
-                    val index = 0
-                    val defaultColourValue = 0
-                    val editTextColour = themeArray.getColor(index, defaultColourValue)
-                    view.setTextColor(editTextColour)
-                } finally {
-                    themeArray.recycle()
-                }
-            } else if (view is ViewGroup) {
-                for (i in 0 until view.childCount) {
-                    changeSearchViewTextColor(view.getChildAt(i))
-                }
-            }
-        }
     }
 
     override fun onBackPressed(): Boolean {
