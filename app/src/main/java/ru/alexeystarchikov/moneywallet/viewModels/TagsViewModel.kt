@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -15,11 +16,23 @@ class TagsViewModel @Inject internal constructor(
     private val database: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
-    val tags = database.tagDao.observeAll().map {
-        it.groupBy { x ->
-            if (Character.isLetter(x.name.first())) x.name.first().toString() else "#"
+    private val query = MutableStateFlow("")
+
+    val tags: Flow<Map<String, List<Tag>>> = query
+        .flatMapMerge { q ->
+            if (q.isBlank())
+                database.tagDao.observeAll()
+            database.tagDao.queryAll(q)
         }
-    }.asLiveData()
+        .map {
+            it.groupBy { x ->
+                if (Character.isLetter(x.name.first())) x.name.first().toString() else "#"
+            }
+        }
+
+    suspend fun setQuery(text: String) {
+        query.emit(text)
+    }
 
     fun delete(tag: Tag) {
         database.runInTransaction {

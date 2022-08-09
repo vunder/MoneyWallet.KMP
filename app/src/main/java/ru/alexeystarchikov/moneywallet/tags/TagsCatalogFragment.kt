@@ -4,10 +4,11 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SearchView
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -23,10 +24,12 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
 import ru.alexeystarchikov.moneywallet.databinding.TagItemMenuBinding
+import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Tag
 import javax.inject.Inject
 
-class TagsCatalogFragment private constructor() : FragmentBase() {
+class TagsCatalogFragment  : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -83,9 +86,24 @@ class TagsCatalogFragment private constructor() : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.tags.observe(viewLifecycleOwner) {
-            adapter?.setItems(it)
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        lifecycleScope.launchWhenStarted {
+            viewModel.tags.collect { adapter?.setItems(it) }
         }
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
+        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+        requireContext().changeSearchViewTextColor(searchView)
+
+        lifecycleScope.launchWhenStarted {
+            searchView.collectLatestChange { viewModel.setQuery(it) }
+        }
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        return false
     }
 
     override fun onDestroyView() {
