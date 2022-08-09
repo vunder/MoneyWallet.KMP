@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -14,10 +13,7 @@ class ReceiversViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
-    private val mReceivers: LiveData<List<Receiver>> = mDatabase.receiverDao.all
-    private val query = MutableStateFlow<String>("")
-
-    fun receivers(): LiveData<List<Receiver>> = mReceivers
+    private val query = MutableStateFlow("")
 
     val receiversFlow: Flow<List<Receiver>>
         get() = merge(flowOf(""), query)
