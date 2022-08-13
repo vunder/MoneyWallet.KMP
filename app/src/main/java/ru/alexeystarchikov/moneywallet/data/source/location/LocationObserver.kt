@@ -49,8 +49,8 @@ abstract class LocationObserver(
 
     protected fun checkForBetterPosition(newLocation: Location?, isActual: Boolean) {
         if (newLocation != null && isBetterLocation(newLocation, isActual, location)) {
-            if (newLocation.provider.isEmpty()) {
-                val sourceType = newLocation.extras.getInt("SourceType", 0)
+            if (newLocation.provider?.isEmpty() != false) { // null or true
+                val sourceType = newLocation.extras?.getInt("SourceType", 0) ?: 0
                 if (sourceType > 0)
                     newLocation.provider =
                         if ((sourceType shl 4) == 1) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
