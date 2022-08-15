@@ -13,18 +13,25 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.formatter.LargeValueFormatter
+import com.github.mikephil.charting.formatter.ValueFormatter
 import com.github.mikephil.charting.utils.ViewPortHandler
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.DynamicsInCategoryChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarDynamicsInCategoriesBinding
+import java.text.DateFormat
 
 class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
     private var _binding: FragmentReportViewBarDynamicsInCategoriesBinding? = null
     private val binding get() = _binding!!
     private lateinit var reportList: List<ChartItem>
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        _binding = FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding =
+            FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
         setupChart()
         return binding.root
     }
@@ -32,28 +39,51 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
             reportList = list
             binding.chart.clear()
             if (list.isNotEmpty()) {
                 val barData = BarData()
                 val colors = intArrayOf(
-                        Color.parseColor("#F44336"), Color.parseColor("#3F51B5"), Color.parseColor("#009688"),
-                        Color.parseColor("#FFEB3B"), Color.parseColor("#795548"), Color.parseColor("#E91E63"),
-                        Color.parseColor("#2196F3"), Color.parseColor("#4CAF50"), Color.parseColor("#FFC107"),
-                        Color.parseColor("#9E9E9E"), Color.parseColor("#9C27B0"), Color.parseColor("#03A9F4"),
-                        Color.parseColor("#8BC34A"), Color.parseColor("#FF9800")
+                    Color.parseColor("#F44336"),
+                    Color.parseColor("#3F51B5"),
+                    Color.parseColor("#009688"),
+                    Color.parseColor("#FFEB3B"),
+                    Color.parseColor("#795548"),
+                    Color.parseColor("#E91E63"),
+                    Color.parseColor("#2196F3"),
+                    Color.parseColor("#4CAF50"),
+                    Color.parseColor("#FFC107"),
+                    Color.parseColor("#9E9E9E"),
+                    Color.parseColor("#9C27B0"),
+                    Color.parseColor("#03A9F4"),
+                    Color.parseColor("#8BC34A"),
+                    Color.parseColor("#FF9800")
                 )
                 for (i in (list[0] as DynamicsInCategoryChartItem).months.indices) {
-                    val entries = list.map { it as DynamicsInCategoryChartItem }.map { BarEntry(i.toFloat(), it.months[i].Value.abs().toFloat() + 1, it.months[i]) }
-                    val dataSet = BarDataSet(entries, (list[0] as DynamicsInCategoryChartItem).months[i].Title)
+                    val entries = list.map { it as DynamicsInCategoryChartItem }.map {
+                        BarEntry(
+                            i.toFloat(),
+                            it.months[i].Value.abs().toFloat() + 1,
+                            it.months[i]
+                        )
+                    }
+                    val dataSet = BarDataSet(
+                        entries,
+                        (list[0] as DynamicsInCategoryChartItem).months[i].Title
+                    )
                     dataSet.color = colors[barData.dataSetCount % colors.size]
                     barData.addDataSet(dataSet)
                 }
                 val di = list[0] as DynamicsInCategoryChartItem
                 barData.barWidth = 0.8f / di.months.size
                 barData.setValueFormatter(object : LargeValueFormatter() {
-                    override fun getFormattedValue(value: Float, entry: Entry, dataSetIndex: Int, viewPortHandler: ViewPortHandler): String {
+                    override fun getFormattedValue(
+                        value: Float,
+                        entry: Entry,
+                        dataSetIndex: Int,
+                        viewPortHandler: ViewPortHandler
+                    ): String {
 //                        ChartItem ci = (ChartItem) entry.getData();
 //                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
                         // Empty string to hide values
@@ -68,7 +98,7 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
                 binding.chart.xAxis.axisMaximum = list.size.toFloat()
                 binding.chart.invalidate() // refresh
             }
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -79,10 +109,11 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
     private fun setupChart() {
         binding.chart.axisRight.isEnabled = false
         binding.chart.axisLeft.valueFormatter = LargeValueFormatter()
-        binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-            val index = value.toInt()
-            if (::reportList.isInitialized && index >= 0 && index < reportList.size) reportList[index].Title else ""
-        }
+//        binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
+//            val index = value.toInt()
+//            if (::reportList.isInitialized && index >= 0 && index < reportList.size) reportList[index].Title else ""
+//        }
+        binding.chart.xAxis.valueFormatter = XAxisFormatter(this)
         binding.chart.xAxis.position = XAxis.XAxisPosition.BOTTOM
         binding.chart.xAxis.setCenterAxisLabels(true)
         binding.chart.xAxis.granularity = 1f
@@ -94,5 +125,16 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
         binding.chart.marker = mv // Set the marker to the chart
         binding.chart.axisLeft.textColor = getTextColor()
         binding.chart.xAxis.textColor = getTextColor()
+    }
+
+    class XAxisFormatter(
+        private val f: DynamicsInCategoriesReportViewBarFragment
+    ) : ValueFormatter() {
+        override fun getFormattedValue(value: Float): String {
+            val index = value.toInt()
+            return if (f::reportList.isInitialized && index >= 0 && index < f.reportList.size)
+                f.reportList[index].Title
+            else ""
+        }
     }
 }
