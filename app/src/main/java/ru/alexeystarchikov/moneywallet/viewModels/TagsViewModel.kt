@@ -18,17 +18,19 @@ class TagsViewModel @Inject internal constructor(
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
-    val tags: Flow<Map<String, List<Tag>>> = query
-        .flatMapMerge { q ->
-            if (q.isBlank())
-                database.tagDao.observeAll()
-            database.tagDao.queryAll(q)
-        }
-        .map {
-            it.groupBy { x ->
-                if (Character.isLetter(x.name.first())) x.name.first().toString() else "#"
+    val tags: Flow<Map<String, List<Tag>>>
+        get() = query
+            .flatMapMerge {
+                if (it.isBlank())
+                    database.tagDao.observeAll()
+                else
+                    database.tagDao.queryAll(it)
             }
-        }
+            .map {
+                it.groupBy { x ->
+                    if (Character.isLetter(x.name.first())) x.name.first().toString() else "#"
+                }
+            }
 
     suspend fun setQuery(text: String) {
         query.emit(text)

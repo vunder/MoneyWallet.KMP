@@ -18,10 +18,11 @@ class CategoriesViewModel @Inject internal constructor(
 
     val categories: Flow<List<Category>>
         get() = query
-            .flatMapLatest { q ->
-                if (q.isBlank())
-                    mDatabase.categoryDao.allFlow
-                mDatabase.categoryDao.getAllFlow(q)
+            .flatMapLatest {
+                if (it.isBlank())
+                    mDatabase.categoryDao.all
+                else
+                    mDatabase.categoryDao.getAllFlow(it)
             }
 
     val categoriesTree: Flow<List<Category>>
