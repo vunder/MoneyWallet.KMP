@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 
 class CategoriesViewModelUnitTest {
@@ -15,20 +17,20 @@ class CategoriesViewModelUnitTest {
 
     @Before
     fun prepare() {
-        val dbMock = Mockito.mock(MoneyWalletDatabase::class.java)
+        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(CategoryDao::class.java)
-        Mockito.`when`(daoMock.allFlow)
-        Mockito.`when`(daoMock.getAllFlow(Mockito.anyString()))
+        Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
+        Mockito.`when`(daoMock.getAllFlow(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.categoryDao).thenReturn(daoMock)
-        sut = CategoriesViewModel(dbMock, Mockito.mock(EventBus::class.java))
+        sut = CategoriesViewModel(MoneyWalletDatabase(dbMock), Mockito.mock(EventBus::class.java))
     }
 
     @Test
     fun shouldReturnAllEntitiesOnFirstQuery() {
         runBlocking {
-            sut.categories.first()
+            sut.categories.firstOrNull()
         }
-        Mockito.verify(daoMock.allFlow, Mockito.only())
+        Mockito.verify(daoMock, Mockito.only()).all
         Mockito.verifyNoMoreInteractions(daoMock)
     }
 
@@ -36,10 +38,10 @@ class CategoriesViewModelUnitTest {
     fun shouldReturnFilteredEntities() {
         runBlocking {
             sut.setQuery("foo")
-            sut.categories.first()
+            sut.categories.firstOrNull()
         }
-        Mockito.verify(daoMock.allFlow, Mockito.never())
-        Mockito.verify(daoMock.getAllFlow("foo"), Mockito.only())
+        Mockito.verify(daoMock, Mockito.never()).all
+        Mockito.verify(daoMock, Mockito.only()).getAllFlow("foo")
         Mockito.verifyNoMoreInteractions(daoMock)
     }
 
@@ -48,9 +50,9 @@ class CategoriesViewModelUnitTest {
         runBlocking {
             sut.setQuery("foo")
             sut.setQuery("")
-            sut.categories.first()
+            sut.categories.firstOrNull()
         }
-        Mockito.verify(daoMock.allFlow, Mockito.only())
+        Mockito.verify(daoMock, Mockito.only()).all
         Mockito.verifyNoMoreInteractions(daoMock)
     }
 }

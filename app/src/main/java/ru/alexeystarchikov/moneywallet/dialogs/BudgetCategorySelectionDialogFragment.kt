@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -84,7 +83,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         binding.recyclerView.adapter = mAdapter
         lifecycleScope.launch {
             mDatabase.categoryDao
-                .allFlow
+                .all
                 .collect { categories ->
                     if (ids.isEmpty()) {
                         ids.addAll(categories.map { it.id })

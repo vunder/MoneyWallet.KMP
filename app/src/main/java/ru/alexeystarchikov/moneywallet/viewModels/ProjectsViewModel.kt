@@ -21,10 +21,11 @@ class ProjectsViewModel @Inject internal constructor(
 
     val projects: Flow<List<Project>>
         get() = query
-            .flatMapMerge { q ->
-                if (q.isBlank())
+            .flatMapMerge {
+                if (it.isBlank())
                     mDatabase.projectDao.all
-                mDatabase.projectDao.getAllFlow(q)
+                else
+                    mDatabase.projectDao.getAllFlow(it)
             }
 
     val projectsTree: Flow<List<Project>>
