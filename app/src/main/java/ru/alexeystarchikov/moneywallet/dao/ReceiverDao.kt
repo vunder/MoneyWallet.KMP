@@ -37,10 +37,7 @@ abstract class ReceiverDao {
     abstract fun hasItems(): LiveData<Boolean>
 
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
-    abstract val all: LiveData<List<Receiver>>
-
-    @get:Query("SELECT * FROM Receiver ORDER BY Name")
-    abstract val allFlow: Flow<List<Receiver>>
+    abstract val all: Flow<List<Receiver>>
 
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun getAll(query: String): LiveData<List<Receiver>>

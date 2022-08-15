@@ -19,7 +19,11 @@ class ReportViewListFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewListBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportViewListBinding.inflate(inflater, container, false)
 
         binding.listView.layoutManager = LinearLayoutManager(context)
@@ -32,13 +36,13 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         super.onViewCreated(view, savedInstanceState)
         val adapter = binding.listView.adapter as ReportListAdapter?
         if (adapter != null) {
-            viewModel.chartItems().observe(viewLifecycleOwner, { items: List<ChartItem> -> adapter.setItems(items) })
+            viewModel.chartItems().observe(viewLifecycleOwner, adapter::setItems)
         }
-        viewModel.totalValueText().observe(viewLifecycleOwner, { value: String? ->
+        viewModel.totalValueText().observe(viewLifecycleOwner) { value: String? ->
             binding.totalValueTitle.visibility = View.VISIBLE
             binding.totalValue.visibility = View.VISIBLE
             binding.totalValue.text = value
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -46,7 +50,9 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         _binding = null
     }
 
-    private inner class ReportLineHolder(inflater: LayoutInflater, parent: ViewGroup?) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)), View.OnClickListener {
+    private inner class ReportLineHolder(inflater: LayoutInflater, parent: ViewGroup?) :
+        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)),
+        View.OnClickListener {
         private val mTitle: TextView = itemView.findViewById(R.id.report_line_title)
         private val mValue: TextView = itemView.findViewById(R.id.report_line_value)
         private val mSecondaryValue: TextView = itemView.findViewById(R.id.report_line_value_second)
@@ -108,10 +114,10 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         private inner class ChartItemDiffCallback(
             private val oldItems: List<ChartItem>,
             private val newItems: List<ChartItem>
-            ) : DiffUtil.Callback() {
+        ) : DiffUtil.Callback() {
             override fun getOldListSize(): Int = oldItems.size
 
-            override fun getNewListSize(): Int =newItems.size
+            override fun getNewListSize(): Int = newItems.size
 
             override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
                 return oldItems[oldItemPosition].Id == newItems[newItemPosition].Id

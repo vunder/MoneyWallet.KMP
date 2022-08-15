@@ -29,9 +29,6 @@ abstract class ProjectDao {
     abstract fun all(): List<Project>
 
     @get:Query("SELECT * FROM Project ORDER BY FullName")
-    abstract val allLive: LiveData<List<Project>>
-
-    @get:Query("SELECT * FROM Project ORDER BY FullName")
     abstract val all: Flow<List<Project>>
 
     @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")

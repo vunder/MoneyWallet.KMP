@@ -6,14 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.components.Legend
-import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
-import com.github.mikephil.charting.formatter.IValueFormatter
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
-import com.github.mikephil.charting.utils.ViewPortHandler
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewPieBinding
@@ -27,7 +24,11 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewPieBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportViewPieBinding.inflate(inflater, container, false)
         setupPieChart()
         binding.showPercent.setOnCheckedChangeListener { _, x -> showPercentChecked(x) }
@@ -36,7 +37,7 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
             binding.pieChart.clear()
             if (list.isNotEmpty()) {
                 var total = BigDecimal.ZERO
@@ -46,13 +47,20 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                 var leftValue = BigDecimal.ZERO
                 val entries: MutableList<PieEntry> = ArrayList()
                 for (item in list) {
-                    if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs().divide(total, MathContext.DECIMAL128).toFloat() > 0.01f)
+                    if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
+                            .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
+                    )
                         entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
                     else
                         leftValue = leftValue.add(item.Value.abs())
                 }
                 if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
-                    entries.add(PieEntry(leftValue.toFloat(), getString(R.string.report_view_pie_other)))
+                    entries.add(
+                        PieEntry(
+                            leftValue.toFloat(),
+                            getString(R.string.report_view_pie_other)
+                        )
+                    )
                 }
                 val dataSet = PieDataSet(entries, "")
                 val colors = ColorTemplate.VORDIPLOM_COLORS +
@@ -73,7 +81,7 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
                 binding.pieChart.highlightValues(null)
                 binding.pieChart.invalidate()
             }
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -83,7 +91,12 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
 
     private fun showPercentChecked(flag: Boolean) {
         showPercent = flag
-        triggerPercents(showPercent, binding.pieChart, binding.pieChart.data, viewModel.reportCurrency())
+        triggerPercents(
+            showPercent,
+            binding.pieChart,
+            binding.pieChart.data,
+            viewModel.reportCurrency()
+        )
         binding.pieChart.invalidate()
     }
 
@@ -103,10 +116,19 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
         legend.textColor = getTextColor()
     }
 
-    private fun triggerPercents(flag: Boolean, chart: PieChart, data: PieData?, currency: Currency) {
+    private fun triggerPercents(
+        flag: Boolean,
+        chart: PieChart,
+        data: PieData?,
+        currency: Currency
+    ) {
         chart.setUsePercentValues(flag)
         data?.setValueFormatter(
-                if (flag) PercentFormatter() else IValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
+            if (flag)
+                PercentFormatter()
+            else
+//                    IValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
+                CurrencyValueFormatter(currency)
         )
     }
 }
