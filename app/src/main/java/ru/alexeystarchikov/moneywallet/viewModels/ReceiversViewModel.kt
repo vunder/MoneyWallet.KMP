@@ -15,12 +15,13 @@ class ReceiversViewModel @Inject constructor(
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
-    val receiversFlow: Flow<List<Receiver>>
+    val receivers: Flow<List<Receiver>>
         get() = query
-            .flatMapLatest { q ->
-                if (q.isBlank())
-                    mDatabase.receiverDao.allFlow
-                mDatabase.receiverDao.getAllFlow(q)
+            .flatMapLatest {
+                if (it.isBlank())
+                    mDatabase.receiverDao.all
+                else
+                    mDatabase.receiverDao.getAllFlow(it)
             }
 
     suspend fun setQuery(text: String) {

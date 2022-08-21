@@ -5,17 +5,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.github.mikephil.charting.components.AxisBase
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
-import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.formatter.LargeValueFormatter
-import com.github.mikephil.charting.utils.ViewPortHandler
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewLineBinding
-import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
@@ -24,7 +20,7 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
     private var _binding: FragmentReportViewLineBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentReportViewLineBinding.inflate(inflater, container, false)
         setupLineChart()
         return binding.root
@@ -33,7 +29,7 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
             binding.lineChart.clear()
             val currency = viewModel.reportCurrency()
             if (list.isNotEmpty()) {
@@ -41,12 +37,17 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
                 val lineDataSet = LineDataSet(entries, viewModel.reportTitle().value)
                 lineDataSet.color = Color.rgb(107, 212, 224)
                 val lineData = LineData(lineDataSet)
-                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
+//                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
+//                    currency.amountToText(
+//                        BigDecimal.valueOf(value.toDouble())
+//                    )
+//                }
+                lineData.setValueFormatter(CurrencyValueFormatter(currency))
                 lineData.setValueTextColor(getTextColor())
                 binding.lineChart.data = lineData
                 binding.lineChart.invalidate()
             }
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -62,7 +63,8 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
             ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
         }
-        binding.lineChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }
+//        binding.lineChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }
+        binding.lineChart.xAxis.valueFormatter = DateTimeValueFormatter(dateFormat)
         binding.lineChart.legend.isEnabled = false
         binding.lineChart.description.isEnabled = false
         binding.lineChart.animateX(500)

@@ -99,7 +99,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
             lifecycleScope.launchWhenStarted {
-                viewModel?.receiversFlow?.collect { adapter.setItems(it) }
+                viewModel?.receivers?.collect { adapter.setItems(it) }
             }
         }
     }
