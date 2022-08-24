@@ -83,17 +83,18 @@ class SynchronizationWorker(
         val startDate = Calendar.getInstance(Locale.getDefault()).time
 
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
-        // Do not process in case sync disabled
+            // Do not process in case sync disabled
             return Result.success()
         if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(
                 applicationContext
             )
         )
-        // Do not process in case auto-sync disabled and this is periodic task
+            // Do not process in case auto-sync disabled and this is periodic task
             return Result.success()
 
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
+            // There is already running job
             return Result.success()
 
         val wdb = WorkDatabase.createInstance(applicationContext)
@@ -123,12 +124,7 @@ class SynchronizationWorker(
 
         val res = try {
             doSync(wdb, work)
-        } catch (e: CancellationException) {
-            work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
-                status = Status.Failure
-            }
-            wdb.workDao.update(work)
+        } catch (e: Throwable) {
             wdb.worklogDao.add(
                 Worklog(
                     id = UUID.randomUUID(),
@@ -137,6 +133,19 @@ class SynchronizationWorker(
                     value = e.message
                 )
             )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "doWork.exception.stacktrace",
+                    value = e.stackTraceToString()
+                )
+            )
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
 
             notificationManager.cancel(notificationId)
 
@@ -226,6 +235,14 @@ class SynchronizationWorker(
                         value = exception.message
                     )
                 )
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "signin.exception.stackTrace",
+                        value = exception.stackTraceToString()
+                    )
+                )
 
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
@@ -281,6 +298,14 @@ class SynchronizationWorker(
                     parentId = work.id,
                     name = "license.exception.message",
                     value = exception.message
+                )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "license.exception.stackTrace",
+                    value = exception.stackTraceToString()
                 )
             )
 
@@ -351,6 +376,14 @@ class SynchronizationWorker(
                         value = exception.message
                     )
                 )
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "getSyncScope.exception.stackTrace",
+                        value = exception.stackTraceToString()
+                    )
+                )
 
                 notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
@@ -393,6 +426,14 @@ class SynchronizationWorker(
                         parentId = work.id,
                         name = "getUserData.exception.message",
                         value = exception.message
+                    )
+                )
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "getUserData.exception.stackTrace",
+                        value = exception.stackTraceToString()
                     )
                 )
 
@@ -489,6 +530,14 @@ class SynchronizationWorker(
                             parentId = work.id,
                             name = "getData.exception.message",
                             value = exception.message
+                        )
+                    )
+                    wdb.worklogDao.add(
+                        Worklog(
+                            id = UUID.randomUUID(),
+                            parentId = work.id,
+                            name = "getData.exception.strackTrace",
+                            value = exception.stackTraceToString()
                         )
                     )
 
@@ -724,6 +773,14 @@ class SynchronizationWorker(
                         parentId = work.id,
                         name = "sync.exception.message",
                         value = exception.message
+                    )
+                )
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "sync.exception.stackTrace",
+                        value = exception.stackTraceToString()
                     )
                 )
 
