@@ -32,11 +32,12 @@ import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -45,10 +46,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import javax.inject.Named
-import kotlin.math.max
 
 class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Inject
@@ -59,7 +58,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     lateinit var authenticator: MSALWrapper
 
     @Inject
-    lateinit var storage: WorkerStorageRepository
+    lateinit var wdb: WorkDatabase
 
     private var contentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
@@ -526,7 +525,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     private suspend fun refreshLastAutoBackup() {
-        if (context == null) return
         val preference =
             findPreference<SwitchPreference>(PreferencesHelper.DATABASE_AUTO_BACKUP)
                 ?: return
@@ -534,40 +532,19 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             preference.summary = null
             return
         }
-        try {
-            val info = BackupWorker.getAllWorkInfos(requireContext())
-                .maxByOrNull { workInfo ->
-                    max(
-                        workInfo.progress.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0),
-                        workInfo.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
-                    )
-                }
 
-            if (info != null) {
-                var timeStamp =
-                    info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, -1)
-                if (timeStamp <= 0) {
-                    val workerResults =
-                        storage.getResults(requireContext(), BackupWorker::class.java.simpleName)
-                    if (!workerResults.second && workerResults.third) {
-                        timeStamp = workerResults.first
-                    }
-                }
-                if (timeStamp <= 0) {
-                    preference.summary = null
-                } else {
-                    val calendar = Calendar.getInstance(Locale.getDefault())
-                    calendar.timeInMillis = timeStamp
-                    preference.summary =
-                        SimpleDateFormat.getDateTimeInstance().format(calendar.time)
-                }
+        wdb.workDao.all.collect { works ->
+            val template = BackupWorker.javaClass.name.replace("\$Companion", "")
+            val lastFinishedWork = works
+                .filter { x -> x.name == template && x.status != Status.Unknown }
+                .maxByOrNull { x -> x.startDate }
+
+            if (lastFinishedWork != null) {
+                preference.summary =
+                    SimpleDateFormat.getDateTimeInstance().format(lastFinishedWork.startDate)
             } else {
                 preference.summary = null
             }
-        } catch (ignored: ExecutionException) {
-            preference.summary = null
-        } catch (ignored: InterruptedException) {
-            preference.summary = null
         }
     }
 

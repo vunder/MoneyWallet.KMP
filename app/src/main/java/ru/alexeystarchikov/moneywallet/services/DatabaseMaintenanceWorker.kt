@@ -14,16 +14,16 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -31,13 +31,11 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
     BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
-    @Inject
-    lateinit var storage: WorkerStorageRepository
-
-    override suspend fun doWork(): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
-        notifyStatus(storage, progress = true, success = true)
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)
@@ -64,7 +62,7 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
         if (!hasError)
             helper.execSQL("VACUUM;")
         database.close()
-        notifyStatus(storage, progress = false, success = true)
+        finishWithSuccess(wdb, work, "db-maintenance", hasError.toString())
         if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
             notifySuccessCheck()
         }

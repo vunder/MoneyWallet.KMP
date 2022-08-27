@@ -22,8 +22,9 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.File
@@ -52,13 +53,11 @@ class BackupWorker(
     @Named("OneDrive")
     lateinit var authenticator: MSALWrapper
 
-    @Inject
-    lateinit var storage: WorkerStorageRepository
-
-    override suspend fun doWork(): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
-        notifyStatus(storage, progress = true, success = true)
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
@@ -74,7 +73,7 @@ class BackupWorker(
             if (authHeader.isNullOrBlank()) {
                 if (!initOneDrive()) {
                     signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                    notifyStatus(storage, progress = false, success = false)
+                    finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
                     return Result.failure(resultData)
                 } else {
                     authHeader = authenticator.authHeader
@@ -110,7 +109,7 @@ class BackupWorker(
             val quotaInfo = wrapper.getQuota()
             if (quotaInfo.remaining < bytes.size) {
                 quotaReachedErrorNotification(bytes.size, quotaInfo.remaining)
-                notifyStatus(storage, progress = false, success = false)
+                finishWithError(wdb, work, "quotaInfo", "Quota limit reached")
                 return Result.failure(resultData)
             }
 
@@ -122,7 +121,7 @@ class BackupWorker(
                 if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException) {
                     CrashesHelper.logError(e, "Create session exception")
                 }
-                notifyStatus(storage, progress = false, success = false)
+                finishWithError(wdb, work, "createUploadSession", e)
                 return Result.retry()
             }
             //Uploading data by SESSION_PART_SIZE
@@ -146,7 +145,7 @@ class BackupWorker(
                             "bytesTransferred" to e.bytesTransferred.toString()
                         )
                         CrashesHelper.logError(e, properties, null)
-                        notifyStatus(storage, progress = false, success = false)
+                        finishWithError(wdb, work, "file-request.socket", e)
                         wrapper.cancelUploadSession(uploadSession.uploadUrl)
                         Result.retry()
                     } else {
@@ -161,7 +160,7 @@ class BackupWorker(
                             val properties = hashMapOf("Source" to "Send part io exception")
                             CrashesHelper.logError(e, properties)
                         }
-                        notifyStatus(storage, progress = false, success = false)
+                        finishWithError(wdb, work, "file-request", e)
                         Result.retry()
                     } else {
                         continue
@@ -184,13 +183,13 @@ class BackupWorker(
             }
             finishNotification(filename, bytes.size)
             setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
-            notifyStatus(storage, progress = false, success = true)
+            finishWithSuccess(wdb, work, "backup", bytes.size.toString())
             return Result.success(resultData)
         } catch (exception: Throwable) {
             when (exception) {
                 is UnauthorizedException -> {
                     signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
-                    notifyStatus(storage, progress = false, success = false)
+                    finishWithError(wdb, work, "unauthorized", "Need to signin")
                     return Result.failure(resultData)
                 }
                 !is CancellationException -> {
@@ -213,7 +212,7 @@ class BackupWorker(
                     notificationManager!!.notify(notificationId, builder!!.build())
                 }
             }
-            notifyStatus(storage, progress = false, success = true)
+            finishWithError(wdb, work, "backup", exception)
             return Result.failure(resultData)
         }
     }
