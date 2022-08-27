@@ -5,29 +5,19 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
-import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.serializer
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
-import java.text.SimpleDateFormat
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.*
-import kotlin.reflect.typeOf
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
-
-    private val prefsName: String
-        get() = this::class.java.simpleName
-    private val debugLog = mutableListOf<String>()
-    private val sdf = SimpleDateFormat("dd.MM.yyyy HH:mm:ss:SSS", Locale.getDefault())
-    private var startTime: Long? = null
-    private var endTime: Long? = null
-    private var success: Boolean? = null
-    protected val serializedData = mutableMapOf<String, String>()
 
     protected val resultData: Data
         get() = resultDataBuilder
@@ -36,41 +26,18 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     protected open val resultDataBuilder: Data.Builder
         get() = Data.Builder()
             .putLong(
-                WorkerStorageRepository.LAST_EXECUTED_TIME,
+                "LAST_EXECUTED_TIME",
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
             )
-            .putStringArray(WorkerStorageRepository.DEBUG_LOG, debugLog.toTypedArray())
-            .putString(WorkerStorageRepository.DEBUG_LOG + ".string", debugLog.joinToString("\n"))
-            .apply {
-                serializedData.forEach { putString(it.key, it.value) }
-                startTime?.let { putLong(START_TIME, it) }
-                endTime?.let { putLong(END_TIME, it) }
-                success?.let { putBoolean(WorkerStorageRepository.IS_SUCCESS, it) }
-            }
-
-    protected suspend fun notifyStatus(
-        storage: WorkerStorageRepository,
-        progress: Boolean,
-        success: Boolean
-    ) {
-        if (progress && startTime == null)
-            startTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
-        if (!progress && endTime == null)
-            endTime = Calendar.getInstance(Locale.getDefault()).timeInMillis
-        this.success = success
-        storage.setStatus(
-            applicationContext,
-            prefsName,
-            progress,
-            success,
-            debugLog
-        )
-    }
+            .putBoolean("IS_SUCCESS", true)
 
     protected fun getString(stringId: Int, vararg formatArgs: Any): String =
         applicationContext.getString(stringId, *formatArgs)
 
-    protected fun createNotificationBuilder(channelId: String, groupId: String = ""): Notification.Builder {
+    protected fun createNotificationBuilder(
+        channelId: String,
+        groupId: String = ""
+    ): Notification.Builder {
         val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(applicationContext, channelId)
         else
@@ -105,17 +72,128 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         }
     }
 
-    protected fun log(message: String) {
-        if (message.isBlank())
-            return
+    protected open fun canDoWork(): Boolean = true
 
-        debugLog.add("[${sdf.format(Date())}] $message")
-        Log.d(this.javaClass.simpleName, message)
+    protected open suspend fun processWork(wdb: WorkDatabase, work: Work): Result = Result.success()
+
+    protected fun finishWithError(
+        wdb: WorkDatabase,
+        work: Work,
+        source: String,
+        exception: Throwable
+    ) {
+        work.apply {
+            finishDate = Calendar.getInstance(Locale.getDefault()).time
+            status = Status.Failure
+        }
+        wdb.workDao.update(work)
+        wdb.worklogDao.add(
+            Worklog(
+                id = UUID.randomUUID(),
+                parentId = work.id,
+                name = "${source}.exception.message",
+                value = exception.message
+            )
+        )
     }
 
-    @Suppress("EXPERIMENTAL_API_USAGE_ERROR", "UNCHECKED_CAST")
-    protected inline fun <reified T : Any> saveData(key: String, data: T) {
-        serializedData[key] = Json.encodeToString(serializer(typeOf<T>()) as KSerializer<T>, data)
+    protected fun finishWithError(
+        wdb: WorkDatabase,
+        work: Work,
+        source: String,
+        explanation: String
+    ) {
+        work.apply {
+            finishDate = Calendar.getInstance(Locale.getDefault()).time
+            status = Status.Failure
+        }
+        wdb.workDao.update(work)
+        wdb.worklogDao.add(
+            Worklog(
+                id = UUID.randomUUID(),
+                parentId = work.id,
+                name = "$source.reason",
+                value = explanation
+            )
+        )
+    }
+
+    protected fun finishWithSuccess(
+        wdb: WorkDatabase,
+        work: Work,
+        source: String,
+        explanation: String
+    ) {
+        work.apply {
+            finishDate = Calendar.getInstance(Locale.getDefault()).time
+            status = Status.Success
+        }
+        wdb.workDao.update(work)
+        wdb.worklogDao.add(
+            Worklog(
+                id = UUID.randomUUID(),
+                parentId = work.id,
+                name = "$source.finish",
+                value = explanation
+            )
+        )
+    }
+
+    protected open fun onException(e: Throwable) {}
+
+    override suspend fun doWork(): Result {
+        val startDate = Calendar.getInstance(Locale.getDefault()).time
+
+        if (!canDoWork())
+            return Result.success()
+
+        val wdb = WorkDatabase.createInstance(applicationContext)
+        val work = Work(
+            id = UUID.randomUUID(),
+            name = this.javaClass.name,
+            startDate = startDate,
+            type = when (inputData.getString(SynchronizationWorker.JOB_TYPE)) {
+                "periodic" -> LaunchType.Periodical
+                "auto" -> LaunchType.Auto
+                "manual" -> LaunchType.Manual
+                else -> LaunchType.Unknown
+            }
+        )
+        wdb.workDao.add(work)
+        for (kv in inputData.keyValueMap) {
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = kv.key,
+                    value = kv.value.toString(),
+                    type = "inputData"
+                )
+            )
+        }
+
+        val result = try {
+            processWork(wdb, work)
+        } catch (e: Throwable) {
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "doWork.exception.message",
+                    value = e.message
+                )
+            )
+
+            onException(e)
+
+            Result.failure(resultData)
+        }
+        return result
     }
 
     companion object {
