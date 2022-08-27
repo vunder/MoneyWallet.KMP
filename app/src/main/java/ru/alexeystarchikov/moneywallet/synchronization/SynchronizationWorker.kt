@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
 import com.mimetis.dotmim.sync.*
 import com.mimetis.dotmim.sync.args.ProgressArgs
 import com.mimetis.dotmim.sync.args.onTableChangesApplied
@@ -38,8 +37,6 @@ import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
-import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -72,85 +69,33 @@ class SynchronizationWorker(
     @Inject
     lateinit var purchaseService: PurchaseService
 
-    @Inject
-    lateinit var storage: WorkerStorageRepository
-
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override suspend fun doWork(): Result {
-        val startDate = Calendar.getInstance(Locale.getDefault()).time
-
+    override fun canDoWork(): Boolean {
         if (!PreferencesHelper.getSyncEnabled(applicationContext))
         // Do not process in case sync disabled
-            return Result.success()
+            return false
         if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(
                 applicationContext
             )
         )
         // Do not process in case auto-sync disabled and this is periodic task
-            return Result.success()
+            return false
 
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
-            return Result.success()
+            return false
 
-        val wdb = WorkDatabase.createInstance(applicationContext)
-        val work = Work(
-            id = UUID.randomUUID(),
-            name = this.javaClass.name,
-            startDate = startDate,
-            type = when (inputData.getString(JOB_TYPE)) {
-                "periodic" -> LaunchType.Periodical
-                "auto" -> LaunchType.Auto
-                "manual" -> LaunchType.Manual
-                else -> LaunchType.Unknown
-            }
-        )
-        wdb.workDao.add(work)
-        for (kv in inputData.keyValueMap) {
-            wdb.worklogDao.add(
-                Worklog(
-                    id = UUID.randomUUID(),
-                    parentId = work.id,
-                    name = kv.key,
-                    value = kv.value.toString(),
-                    type = "inputData"
-                )
-            )
-        }
-
-        val res = try {
-            doSync(wdb, work)
-        } catch (e: CancellationException) {
-            work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
-                status = Status.Failure
-            }
-            wdb.workDao.update(work)
-            wdb.worklogDao.add(
-                Worklog(
-                    id = UUID.randomUUID(),
-                    parentId = work.id,
-                    name = "doWork.exception.message",
-                    value = e.message
-                )
-            )
-
-            notificationManager.cancel(notificationId)
-
-            Result.failure(resultData)
-        }
-        return res
+        return true
     }
 
-    private suspend fun doSync(wdb: WorkDatabase, work: Work): Result {
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
 
         val timestamp = utcNow()
 
-        notifyStatus(storage, progress = true, success = true)
         setProgress(resultData)
         notificationManager = NotificationManagerCompat.from(applicationContext)
         //Creating notification
@@ -190,7 +135,7 @@ class SynchronizationWorker(
                     s.cancelAndJoin()
                     if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || msalWrapper.authHeader.isBlank()) {
                         authErrorNotification()
-                        notifyStatus(storage, progress = false, success = false)
+                        finishWithError(wdb, work, "auth", "bad auth status")
                         return Result.failure(resultData)
                     }
                 }
@@ -213,21 +158,8 @@ class SynchronizationWorker(
                     notificationManager.notify(notificationId, builder.build())
                 }
 
-                work.apply {
-                    finishDate = Calendar.getInstance(Locale.getDefault()).time
-                    status = Status.Failure
-                }
-                wdb.workDao.update(work)
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = UUID.randomUUID(),
-                        parentId = work.id,
-                        name = "signin.exception.message",
-                        value = exception.message
-                    )
-                )
+                finishWithError(wdb, work, "signin", exception)
 
-                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
         }
@@ -242,15 +174,16 @@ class SynchronizationWorker(
                         licenseData.error ?: "",
                         licenseData.data.validity
                     )
+                    finishWithError(wdb, work, "license", "license invalid")
                 } else {
                     noLicenseErrorNotification(
                         userId,
                         licenseData.error ?: "",
                         licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
                     )
+                    finishWithError(wdb, work, "license", "license not found")
                 }
 
-                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
@@ -270,21 +203,8 @@ class SynchronizationWorker(
                 }
             }
 
-            work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
-                status = Status.Failure
-            }
-            wdb.workDao.update(work)
-            wdb.worklogDao.add(
-                Worklog(
-                    id = UUID.randomUUID(),
-                    parentId = work.id,
-                    name = "license.exception.message",
-                    value = exception.message
-                )
-            )
+            finishWithError(wdb, work, "license", exception)
 
-            notifyStatus(storage, progress = false, success = false)
             return Result.failure(resultData)
         }
 
@@ -325,8 +245,6 @@ class SynchronizationWorker(
                 }
             } catch (exception: Throwable) {
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
-                log(exception.message ?: "")
-                log(exception.cause?.message ?: "")
 
                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
@@ -338,21 +256,8 @@ class SynchronizationWorker(
                     )
                 notificationManager.notify(notificationId, builder.build())
 
-                work.apply {
-                    finishDate = Calendar.getInstance(Locale.getDefault()).time
-                    status = Status.Failure
-                }
-                wdb.workDao.update(work)
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = UUID.randomUUID(),
-                        parentId = work.id,
-                        name = "getSyncScope.exception.message",
-                        value = exception.message
-                    )
-                )
+                finishWithError(wdb, work, "getSyncScope", exception)
 
-                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
             val userData = try {
@@ -382,21 +287,8 @@ class SynchronizationWorker(
                     }
                 }
 
-                work.apply {
-                    finishDate = Calendar.getInstance(Locale.getDefault()).time
-                    status = Status.Failure
-                }
-                wdb.workDao.update(work)
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = UUID.randomUUID(),
-                        parentId = work.id,
-                        name = "getUserData.exception.message",
-                        value = exception.message
-                    )
-                )
+                finishWithError(wdb, work, "getUserData", exception)
 
-                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
 
@@ -476,21 +368,8 @@ class SynchronizationWorker(
                         .setSubText(getString(R.string.notifications_sync_failed))
                         .setContentText("${exception.getCauseException().message ?: exception.message}")
                     notificationManager.notify(notificationId, builder.build())
-                    notifyStatus(storage, progress = false, success = false)
 
-                    work.apply {
-                        finishDate = Calendar.getInstance(Locale.getDefault()).time
-                        status = Status.Failure
-                    }
-                    wdb.workDao.update(work)
-                    wdb.worklogDao.add(
-                        Worklog(
-                            id = UUID.randomUUID(),
-                            parentId = work.id,
-                            name = "getData.exception.message",
-                            value = exception.message
-                        )
-                    )
+                    finishWithError(wdb, work, "getData", exception)
 
                     return Result.failure(resultData)
                 }
@@ -574,7 +453,7 @@ class SynchronizationWorker(
                     )
                     .setAutoCancel(false)
                 notificationManager.notify(notificationId, builder.build())
-                notifyStatus(storage, progress = false, success = false)
+                finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
                 helper.close()
                 return Result.success()
             } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
@@ -681,14 +560,20 @@ class SynchronizationWorker(
                 val scope = agent.localOrchestrator.getClientScope(progress = progress)
                 s1 = agent.synchronize(progress = progress)
                 if (scope.isNewScope && !clearCurrentData) {
-                    saveData(INITIAL_SYNC_RESULT, s1)
+                    wdb.worklogDao.add(
+                        Worklog(
+                            id = UUID.randomUUID(),
+                            parentId = work.id,
+                            name = "initial_sync_result",
+                            value = Json.encodeToString(s1)
+                        )
+                    )
                     // Get local schema
                     val schema = agent.localOrchestrator.getSchema(progress = progress)
                     // Update all rows on the client side that does not have any tracking rows
                     agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
                     s1 = agent.synchronize(progress = progress)
                 }
-                saveData(SYNC_RESULT, s1)
             } catch (exception: Throwable) {
                 hasError = true
 
@@ -713,40 +598,14 @@ class SynchronizationWorker(
                     }
                 }
 
-                work.apply {
-                    finishDate = Calendar.getInstance(Locale.getDefault()).time
-                    status = Status.Failure
-                }
-                wdb.workDao.update(work)
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = UUID.randomUUID(),
-                        parentId = work.id,
-                        name = "sync.exception.message",
-                        value = exception.message
-                    )
-                )
+                finishWithError(wdb, work, "sync", exception)
 
-                notifyStatus(storage, progress = false, success = false)
                 return Result.failure(resultData)
             }
 
-            work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
-                status = Status.Success
-            }
-            wdb.workDao.update(work)
-            wdb.worklogDao.add(
-                Worklog(
-                    id = UUID.randomUUID(),
-                    parentId = work.id,
-                    name = "SyncResult",
-                    value = Json.encodeToString(s1)
-                )
-            )
+            finishWithSuccess(wdb, work, "SyncResult", Json.encodeToString(s1))
 
             finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
-            notifyStatus(storage, progress = false, success = true)
 
             // Resetting dashboard data
             if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
@@ -756,6 +615,10 @@ class SynchronizationWorker(
         }
 
         return Result.success(resultData)
+    }
+
+    override fun onException(e: Throwable) {
+        notificationManager.cancel(notificationId)
     }
 
     private fun createNotificationChannel() {
@@ -1007,7 +870,6 @@ class SynchronizationWorker(
         private const val AUTH_HEADER = "AuthHeader"
         const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
         const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
-        private const val INITIAL_SYNC_RESULT = "initial_sync_result"
         const val SYNC_RESULT = "sync_result"
 //        private val TAG = SynchronizationWorker::class.java.simpleName
 
