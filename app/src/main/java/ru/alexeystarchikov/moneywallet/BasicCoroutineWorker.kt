@@ -195,9 +195,4 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         }
         return result
     }
-
-    companion object {
-        const val START_TIME = "start_time"
-        const val END_TIME = "end_time"
-    }
 }
