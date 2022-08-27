@@ -17,8 +17,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -28,20 +29,16 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
-    @Inject
-    lateinit var storage: WorkerStorageRepository
-
-    override suspend fun doWork(): Result {
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         (applicationContext as? App)?.appComponent?.inject(this)
 
-        notifyStatus(storage, progress = true, success = true)
         setProgress(resultData)
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         processAutoExecution(database)
         processScheduleNotifications(database)
         database.close()
-        notifyStatus(storage, progress = false, success = true)
+        finishWithSuccess(wdb, work, "schedule", "")
         return Result.success(resultData)
     }
 
