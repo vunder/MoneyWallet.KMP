@@ -16,24 +16,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.lang.StringBuilder
-import java.text.SimpleDateFormat
 import java.util.*
 
 class SettingsFragment : PreferenceFragmentCompat() {
     private var billingHelper: BillingHelper? = null
-    private val simpleDateFormat = SimpleDateFormat.getDateTimeInstance(
-        SimpleDateFormat.SHORT,
-        SimpleDateFormat.SHORT,
-        Locale.getDefault()
-    )
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         (requireActivity().application as App).appComponent.inject(this)
@@ -48,6 +42,56 @@ class SettingsFragment : PreferenceFragmentCompat() {
             addPreferencesFromResource(R.xml.app_purchase)
             if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
                 createBillingClient(false)
+            }
+        }
+
+        lifecycleScope.launchWhenStarted {
+            val wdb = WorkDatabase.createInstance(requireContext())
+            wdb.workDao.all.collect {
+                val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
+                val work = it
+                    .filter { x -> x.name == template && x.status != Status.Unknown }
+                    .maxByOrNull { x -> x.startDate } ?: return@collect
+
+                wdb.worklogDao.get(work.id)
+                    .collect { log ->
+                        val syncResultLog = log.firstOrNull { x -> x.name == "SyncResult.finish" }
+                        val syncResultString = syncResultLog?.value
+
+                        val totalChanges = if (!syncResultString.isNullOrBlank()) {
+                            val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
+                            (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
+                                    (syncResult.changesAppliedOnServer?.totalAppliedChanges ?: 0)
+                        } else {
+                            0
+                        }
+
+                        findPreference<Preference>("sync_preferences")?.let { preference ->
+                            val summaryBuilder = StringBuilder(500)
+                                .appendLine(
+                                    getString(
+                                        R.string.prefs_sync_summary_time,
+                                        DateUtils.getRelativeTimeSpanString(
+                                            work.startDate.time,
+                                            Calendar.getInstance(Locale.getDefault()).time.time,
+                                            DateUtils.MINUTE_IN_MILLIS,
+                                            DateUtils.FORMAT_ABBREV_ALL
+                                        )
+                                    )
+                                )
+                            if (totalChanges > 0) {
+                                summaryBuilder.appendLine(
+                                    getString(
+                                        R.string.prefs_sync_summary_changes,
+                                        totalChanges
+                                    )
+                                )
+                            } else if (work.status == Status.Failure) {
+                                summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
+                            }
+                            preference.summary = summaryBuilder.toString()
+                        }
+                    }
             }
         }
     }
@@ -67,68 +111,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 findPreference<Preference>(destination)?.performClick()
             }
         }
-
-        SynchronizationWorker.getWorkInfosLiveData(requireContext())
-            .observe(viewLifecycleOwner) { infoList ->
-                val info = infoList.maxByOrNull { workInfo ->
-                    workInfo.outputData.getLong(
-                        WorkerStorageRepository.LAST_EXECUTED_TIME,
-                        0
-                    )
-                } ?: return@observe
-
-                var timeStamp = info.outputData.getLong(BasicCoroutineWorker.END_TIME, 0)
-                if (timeStamp == 0L)
-                    timeStamp =
-                        info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
-
-                if (timeStamp == 0L) {
-                    return@observe
-                }
-
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    timeInMillis = timeStamp
-                }
-                val syncResultString = info.outputData.getString(SynchronizationWorker.SYNC_RESULT)
-                val totalChanges = if (!syncResultString.isNullOrBlank()) {
-                    val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
-                    (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
-                            (syncResult.changesAppliedOnServer?.totalAppliedChanges ?: 0)
-                } else {
-                    0
-                }
-
-                findPreference<Preference>("sync_preferences")?.let { preference ->
-                    val summaryBuilder = StringBuilder(500)
-                        .appendLine(
-                            getString(
-                                R.string.prefs_sync_summary_time,
-                                DateUtils.getRelativeTimeSpanString(
-                                    calendar.time.time,
-                                    Calendar.getInstance(Locale.getDefault()).time.time,
-                                    DateUtils.MINUTE_IN_MILLIS,
-                                    DateUtils.FORMAT_ABBREV_ALL
-                                )
-//                                simpleDateFormat.format(calendar.time)
-                            )
-                        )
-                    if (totalChanges > 0) {
-                        summaryBuilder.appendLine(
-                            getString(
-                                R.string.prefs_sync_summary_changes,
-                                totalChanges
-                            )
-                        )
-                    } else if (!info.outputData.getBoolean(
-                            WorkerStorageRepository.IS_SUCCESS,
-                            false
-                        )
-                    ) {
-                        summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
-                    }
-                    preference.summary = summaryBuilder.toString()
-                }
-            }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
