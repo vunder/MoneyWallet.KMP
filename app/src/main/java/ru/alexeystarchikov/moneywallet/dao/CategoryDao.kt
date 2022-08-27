@@ -35,10 +35,7 @@ abstract class CategoryDao {
     abstract fun allExpense(): List<Category>
 
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
-    abstract val all: LiveData<List<Category>>
-
-    @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
-    abstract val allFlow: Flow<List<Category>>
+    abstract val all: Flow<List<Category>>
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
     abstract fun getAll(query: String): LiveData<List<Category>>

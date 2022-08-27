@@ -141,7 +141,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         lifecycleScope.launch {
             database
                 .receiverDao
-                .allFlow
+                .all
                 .collectLatest { list ->
                     items = list
                     adapter.setItems(list)

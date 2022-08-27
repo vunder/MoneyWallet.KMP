@@ -4,22 +4,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.github.mikephil.charting.components.AxisBase
+import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import com.github.mikephil.charting.formatter.IAxisValueFormatter
 import com.github.mikephil.charting.formatter.LargeValueFormatter
+import com.github.mikephil.charting.formatter.ValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarBinding
-import java.util.*
 
 class ReportViewBarFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewBarBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportViewBarBinding.inflate(inflater, container, false)
         setupBarChart()
         return binding.root
@@ -28,10 +31,16 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.chartItems().observe(viewLifecycleOwner, { list: List<ChartItem> ->
+        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
             binding.barChart.clear()
             if (list.isNotEmpty()) {
-                val entries = list.mapIndexed { index, item -> BarEntry(index.toFloat(), item.Value.toFloat(), item.Title) }
+                val entries = list.mapIndexed { index, item ->
+                    BarEntry(
+                        index.toFloat(),
+                        item.Value.toFloat(),
+                        item.Title
+                    )
+                }
                 val set = BarDataSet(entries, "Tags")
                 set.setColors(*ColorTemplate.COLORFUL_COLORS)
                 val data = BarData(set)
@@ -41,7 +50,7 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
                 binding.barChart.setFitBars(true)
                 binding.barChart.invalidate()
             }
-        })
+        }
     }
 
     override fun onDestroyView() {
@@ -52,17 +61,29 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
     private fun setupBarChart() {
         binding.barChart.axisRight.isEnabled = false
         binding.barChart.axisLeft.valueFormatter = LargeValueFormatter()
-        binding.barChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-            if (binding.barChart.barData.entryCount > 0) {
-                val index = value.toInt()
-                binding.barChart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
-            } else
-                ""
-        }
+//        binding.barChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
+//            if (binding.barChart.barData.entryCount > 0) {
+//                val index = value.toInt()
+//                binding.barChart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
+//            } else
+//                ""
+//        }
+        binding.barChart.xAxis.valueFormatter = BarDataValueFormatter(binding.barChart)
         binding.barChart.legend.isEnabled = false
         binding.barChart.description.isEnabled = false
         binding.barChart.animateX(500)
         binding.barChart.axisLeft.textColor = getTextColor()
         binding.barChart.xAxis.textColor = getTextColor()
+    }
+
+    class BarDataValueFormatter(
+        private val chart: BarChart
+    ) : ValueFormatter() {
+        override fun getFormattedValue(value: Float): String =
+            if (chart.barData.entryCount > 0) {
+                val index = value.toInt()
+                chart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
+            } else
+                ""
     }
 }

@@ -1,0 +1,58 @@
+package ru.alexeystarchikov.moneywallet.viewModels
+
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Test
+import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.TagDao
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+
+class TagsViewModelUnitTest {
+    private lateinit var daoMock: TagDao
+    private lateinit var sut: TagsViewModel
+
+    @Before
+    fun prepare() {
+        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
+        daoMock = Mockito.mock(TagDao::class.java)
+        Mockito.`when`(daoMock.observeAll()).thenReturn(flowOf(emptyList()))
+        Mockito.`when`(daoMock.queryAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
+        Mockito.`when`(dbMock.tagDao).thenReturn(daoMock)
+        sut = TagsViewModel(MoneyWalletDatabase(dbMock), Mockito.mock(EventBus::class.java))
+    }
+
+    @Test
+    fun shouldReturnAllEntitiesOnFirstQuery() {
+        runBlocking {
+            sut.tags.firstOrNull()
+        }
+        Mockito.verify(daoMock, Mockito.only()).observeAll()
+        Mockito.verifyNoMoreInteractions(daoMock)
+    }
+
+    @Test
+    fun shouldReturnFilteredEntities() {
+        runBlocking {
+            sut.setQuery("foo")
+            sut.tags.firstOrNull()
+        }
+        Mockito.verify(daoMock, Mockito.never()).observeAll()
+        Mockito.verify(daoMock, Mockito.only()).queryAll("foo")
+        Mockito.verifyNoMoreInteractions(daoMock)
+    }
+
+    @Test
+    fun shouldReturnAllEntitiesAfterSettingEmptyFilter() {
+        runBlocking {
+            sut.setQuery("foo")
+            sut.setQuery("")
+            sut.tags.firstOrNull()
+        }
+        Mockito.verify(daoMock, Mockito.only()).observeAll()
+        Mockito.verifyNoMoreInteractions(daoMock)
+    }
+}
