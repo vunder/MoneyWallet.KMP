@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 
@@ -11,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
     entities = [Work::class, Worklog::class],
     version = 1
 )
+@TypeConverters(UUIDTypeConverter::class)
 abstract class WorkDatabase : RoomDatabase() {
     abstract val workDao: WorkDao
     abstract val worklogDao: WorklogDao
