@@ -24,7 +24,6 @@ import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -32,9 +31,11 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
     BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)

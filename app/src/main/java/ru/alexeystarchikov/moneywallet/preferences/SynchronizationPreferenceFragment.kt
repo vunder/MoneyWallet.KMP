@@ -59,6 +59,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var licenseService: LicenseService
 
+    @Inject
+    lateinit var wdb: WorkDatabase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -183,7 +186,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 updateSyncButtonStatus(it)
             }
 
-        val wdb = WorkDatabase.createInstance(requireContext())
         lifecycleScope.launchWhenStarted {
             wdb.workDao.all.collect { works ->
                 val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")

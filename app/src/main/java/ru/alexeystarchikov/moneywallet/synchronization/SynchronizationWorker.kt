@@ -91,9 +91,11 @@ class SynchronizationWorker(
         return true
     }
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         val timestamp = utcNow()
 
         setProgress(resultData)

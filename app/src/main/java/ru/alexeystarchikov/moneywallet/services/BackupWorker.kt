@@ -53,9 +53,11 @@ class BackupWorker(
     @Named("OneDrive")
     lateinit var authenticator: MSALWrapper
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()

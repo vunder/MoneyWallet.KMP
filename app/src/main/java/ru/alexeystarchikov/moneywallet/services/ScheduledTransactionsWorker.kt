@@ -29,9 +29,11 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
 
+    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)

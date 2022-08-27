@@ -25,8 +25,12 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.lang.StringBuilder
 import java.util.*
+import javax.inject.Inject
 
 class SettingsFragment : PreferenceFragmentCompat() {
+    @Inject
+    lateinit var wdb: WorkDatabase
+
     private var billingHelper: BillingHelper? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -46,7 +50,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         lifecycleScope.launchWhenStarted {
-            val wdb = WorkDatabase.createInstance(requireContext())
             wdb.workDao.all.collect { works ->
                 val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
                 val work = works

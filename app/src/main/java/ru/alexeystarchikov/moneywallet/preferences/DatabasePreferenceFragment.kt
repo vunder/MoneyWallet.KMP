@@ -57,6 +57,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Named("OneDrive")
     lateinit var authenticator: MSALWrapper
 
+    @Inject
+    lateinit var wdb: WorkDatabase
+
     private var contentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
 
@@ -530,7 +533,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             return
         }
 
-        val wdb = WorkDatabase.createInstance(requireContext())
         wdb.workDao.all.collect { works ->
             val template = BackupWorker.javaClass.name.replace("\$Companion", "")
             val lastFinishedWork = works

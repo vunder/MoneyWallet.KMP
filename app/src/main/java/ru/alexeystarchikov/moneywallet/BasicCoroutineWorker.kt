@@ -15,9 +15,13 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.*
+import javax.inject.Inject
 
 abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
+
+    @Inject
+    lateinit var wdb: WorkDatabase
 
     protected val resultData: Data
         get() = resultDataBuilder
@@ -72,9 +76,11 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         }
     }
 
+    protected abstract fun prepare()
+
     protected open fun canDoWork(): Boolean = true
 
-    protected open suspend fun processWork(wdb: WorkDatabase, work: Work): Result = Result.success()
+    protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
 
     protected fun finishWithError(
         wdb: WorkDatabase,
@@ -144,10 +150,11 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
     override suspend fun doWork(): Result {
         val startDate = Calendar.getInstance(Locale.getDefault()).time
 
+        prepare()
+
         if (!canDoWork())
             return Result.success()
 
-        val wdb = WorkDatabase.createInstance(applicationContext)
         val work = Work(
             id = UUID.randomUUID(),
             name = this.javaClass.name,
