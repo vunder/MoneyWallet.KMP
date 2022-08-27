@@ -47,9 +47,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         lifecycleScope.launchWhenStarted {
             val wdb = WorkDatabase.createInstance(requireContext())
-            wdb.workDao.all.collect {
+            wdb.workDao.all.collect { works ->
                 val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
-                val work = it
+                val work = works
                     .filter { x -> x.name == template && x.status != Status.Unknown }
                     .maxByOrNull { x -> x.startDate } ?: return@collect
 
