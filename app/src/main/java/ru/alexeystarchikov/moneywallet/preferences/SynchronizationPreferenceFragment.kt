@@ -24,13 +24,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.domain.WorkerStorageRepository
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
+import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
@@ -66,7 +68,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 .setTitle(R.string.prefs_sync_min_sdk_title)
                 .setMessage(getString(R.string.prefs_sync_min_sdk_message, Build.VERSION.RELEASE))
                 .setPositiveButton(R.string.dialog_ok, null)
-                .setOnDismissListener { this.requireActivity().onBackPressed() }
+                .setOnDismissListener { this.requireActivity().onBackPressedDispatcher.onBackPressed() }
                 .setCancelable(false)
                 .show()
             return
@@ -179,8 +181,28 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         SynchronizationWorker.getWorkInfosLiveData(requireContext())
             .observe(viewLifecycleOwner) {
                 updateSyncButtonStatus(it)
-                updateLastSyncStatus(it)
             }
+
+        val wdb = WorkDatabase.createInstance(requireContext())
+        lifecycleScope.launchWhenStarted {
+            wdb.workDao.all.collect { works ->
+                val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
+                val lastFinishedWork = works
+                    .filter { x -> x.name == template && x.status != Status.Unknown }
+                    .maxByOrNull { x -> x.startDate }
+
+                if (lastFinishedWork == null) {
+                    updateLastSyncStatus(null, null)
+                    return@collect
+                }
+
+                wdb.worklogDao.get(lastFinishedWork.id)
+                    .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
+                    .collect { log ->
+                        updateLastSyncStatus(lastFinishedWork, log)
+                    }
+            }
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) =
@@ -272,7 +294,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                     // Additional flag to disable "sync enabled check" dialog
                                     putExtra("fromSync", true)
                                 }
-                                requireActivity().onBackPressed()
+                                requireActivity().onBackPressedDispatcher.onBackPressed()
                             }
                             .setCancelable(false)
                             .show()
@@ -523,11 +545,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         val info = infoList.maxByOrNull { workInfo ->
             max(
                 workInfo.progress.getLong(
-                    WorkerStorageRepository.LAST_EXECUTED_TIME,
+                    "LAST_EXECUTED_TIME",
                     0
                 ),
                 workInfo.outputData.getLong(
-                    WorkerStorageRepository.LAST_EXECUTED_TIME,
+                    "LAST_EXECUTED_TIME",
                     0
                 )
             )
@@ -556,31 +578,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         preference?.isEnabled = !hasRunning
     }
 
-    private fun updateLastSyncStatus(infoList: List<WorkInfo>) {
-        val info = infoList.maxByOrNull { workInfo ->
-            workInfo.outputData.getLong(
-                WorkerStorageRepository.LAST_EXECUTED_TIME,
-                0
-            )
-        } ?: run {
+    private fun updateLastSyncStatus(work: Work?, worklog: Worklog?) {
+        if (work == null) {
             findPreference<Preference>("last_sync_status")?.isVisible = false
             return
         }
 
-        var timeStamp = info.outputData.getLong(BasicCoroutineWorker.END_TIME, 0)
-        if (timeStamp == 0L)
-            timeStamp =
-                info.outputData.getLong(WorkerStorageRepository.LAST_EXECUTED_TIME, 0)
-
-        if (timeStamp == 0L) {
-            findPreference<Preference>("last_sync_status")?.isVisible = false
-            return
-        }
-
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-            timeInMillis = timeStamp
-        }
-        val syncResultString = info.outputData.getString(SynchronizationWorker.SYNC_RESULT)
+        val syncResultString = worklog?.value
         val totalChanges = if (!syncResultString.isNullOrBlank()) {
             val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
             (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
@@ -593,12 +597,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             val summaryBuilder = StringBuilder(500)
                 .appendLine(
                     DateUtils.getRelativeTimeSpanString(
-                        calendar.time.time,
+                        work.startDate.time,
                         Calendar.getInstance(Locale.getDefault()).time.time,
                         DateUtils.MINUTE_IN_MILLIS,
                         DateUtils.FORMAT_ABBREV_ALL
                     )
-//                                simpleDateFormat.format(calendar.time)
                 )
             if (totalChanges > 0) {
                 summaryBuilder.appendLine(
@@ -607,11 +610,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         totalChanges
                     )
                 )
-            } else if (!info.outputData.getBoolean(
-                    WorkerStorageRepository.IS_SUCCESS,
-                    false
-                )
-            ) {
+            } else if (work.status == Status.Failure) {
                 summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
             }
             preference.summary = summaryBuilder.toString()
