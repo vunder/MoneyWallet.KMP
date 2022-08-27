@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.snackbar.Snackbar
@@ -50,51 +52,55 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         lifecycleScope.launchWhenStarted {
-            wdb.workDao.all.collect { works ->
-                val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
-                val work = works
-                    .filter { x -> x.name == template && x.status != Status.Unknown }
-                    .maxByOrNull { x -> x.startDate } ?: return@collect
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                wdb.workDao.all.collect { works ->
+                    val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
+                    val work = works
+                        .filter { x -> x.name == template && x.status != Status.Unknown }
+                        .maxByOrNull { x -> x.startDate } ?: return@collect
 
-                wdb.worklogDao.get(work.id)
-                    .collect { log ->
-                        val syncResultLog = log.firstOrNull { x -> x.name == "SyncResult.finish" }
-                        val syncResultString = syncResultLog?.value
+                    wdb.worklogDao.get(work.id)
+                        .collect { log ->
+                            val syncResultLog =
+                                log.firstOrNull { x -> x.name == "SyncResult.finish" }
+                            val syncResultString = syncResultLog?.value
 
-                        val totalChanges = if (!syncResultString.isNullOrBlank()) {
-                            val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
-                            (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
-                                    (syncResult.changesAppliedOnServer?.totalAppliedChanges ?: 0)
-                        } else {
-                            0
-                        }
+                            val totalChanges = if (!syncResultString.isNullOrBlank()) {
+                                val syncResult = Json.decodeFromString<SyncResult>(syncResultString)
+                                (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
+                                        (syncResult.changesAppliedOnServer?.totalAppliedChanges
+                                            ?: 0)
+                            } else {
+                                0
+                            }
 
-                        findPreference<Preference>("sync_preferences")?.let { preference ->
-                            val summaryBuilder = StringBuilder(500)
-                                .appendLine(
-                                    getString(
-                                        R.string.prefs_sync_summary_time,
-                                        DateUtils.getRelativeTimeSpanString(
-                                            work.startDate.time,
-                                            Calendar.getInstance(Locale.getDefault()).time.time,
-                                            DateUtils.MINUTE_IN_MILLIS,
-                                            DateUtils.FORMAT_ABBREV_ALL
+                            findPreference<Preference>("sync_preferences")?.let { preference ->
+                                val summaryBuilder = StringBuilder(500)
+                                    .appendLine(
+                                        getString(
+                                            R.string.prefs_sync_summary_time,
+                                            DateUtils.getRelativeTimeSpanString(
+                                                work.startDate.time,
+                                                Calendar.getInstance(Locale.getDefault()).time.time,
+                                                DateUtils.MINUTE_IN_MILLIS,
+                                                DateUtils.FORMAT_ABBREV_ALL
+                                            )
                                         )
                                     )
-                                )
-                            if (totalChanges > 0) {
-                                summaryBuilder.appendLine(
-                                    getString(
-                                        R.string.prefs_sync_summary_changes,
-                                        totalChanges
+                                if (totalChanges > 0) {
+                                    summaryBuilder.appendLine(
+                                        getString(
+                                            R.string.prefs_sync_summary_changes,
+                                            totalChanges
+                                        )
                                     )
-                                )
-                            } else if (work.status == Status.Failure) {
-                                summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
+                                } else if (work.status == Status.Failure) {
+                                    summaryBuilder.appendLine(getString(R.string.prefs_sync_summary_error))
+                                }
+                                preference.summary = summaryBuilder.toString()
                             }
-                            preference.summary = summaryBuilder.toString()
                         }
-                    }
+                }
             }
         }
     }
