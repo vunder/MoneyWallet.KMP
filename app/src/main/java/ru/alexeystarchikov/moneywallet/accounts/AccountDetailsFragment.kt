@@ -16,6 +16,7 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -85,19 +86,20 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (activity != null) {
-            (requireActivity().application as App).appComponent.inject(this)
-            mViewModel = ViewModelProvider(
-                requireActivity(),
-                mViewModelFactory
-            )[AccountDetailsViewModel::class.java]
-            if (arguments != null) {
-                val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
-                mViewModel.setAccountId(accountId)
-            } else {
-                activity?.onBackPressed()
-            }
+
+        (requireActivity().application as App).appComponent.inject(this)
+        mViewModel = ViewModelProvider(
+            requireActivity(),
+            mViewModelFactory
+        )[AccountDetailsViewModel::class.java]
+
+        if (arguments != null) {
+            val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
+            mViewModel.setAccountId(accountId)
+        } else {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
         }
+
         requireActivity().title = null
         if (arguments != null) {
             val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
@@ -157,9 +159,11 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
             })
         lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { searchText: String ->
-                val filterMode = mViewModel.filter().value
-                updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                searchView.collectLatestChange { searchText: String ->
+                    val filterMode = mViewModel.filter().value
+                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                }
             }
         }
         mViewModel.filter().removeObservers(this)
@@ -328,8 +332,10 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             DataChangeNotification("Account", null)
                         )
                         //Clearing "Review" data
-                        PreferencesHelper.resetDashboard(requireActivity())
-                        activity?.onBackPressed()
+                        requireActivity().apply {
+                            PreferencesHelper.resetDashboard(this)
+                            this.onBackPressedDispatcher.onBackPressed()
+                        }
                     }
                     .setNegativeButton(R.string.dialog_cancel, null)
                     .setCancelable(true)
