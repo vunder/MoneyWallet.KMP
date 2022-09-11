@@ -95,7 +95,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
                 mViewModel.setAccountId(accountId)
             } else {
-                activity?.onBackPressed()
+                activity?.onBackPressedDispatcher?.onBackPressed()
             }
         }
         requireActivity().title = null

@@ -296,8 +296,8 @@
     <string name="IsConfirmedText">Согласован</string>
     <string name="UseLocationText">Местоположение</string>
     <string name="transaction_editor_field_tags">Тэги</string>
-    <string name="transfer_from_debt_to_account_positive">Заняли в долг</string>
-    <string name="transfer_from_debt_to_account_negative">Возврат долга</string>
+    <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
+    <string name="transfer_from_debt_to_account_negative">Заняли в долг</string>
     <string name="transfer_from_account_to_debt_positive">Возврат долга</string>
     <string name="transfer_from_account_to_debt_negative">Дали в долг</string>
     <string name="splits_reset_ask">В платеже есть сплиты. Сбросить их?</string>
@@ -525,7 +525,7 @@
     <string name="account_edit_consider">Учитывать в бюджетах и балансе</string>
     <string name="account_edit_description">Описание</string>
     <string name="account_edit_name_empty_error">Наименование счета не может быть пустым</string>
-    <string name="account_edit_initial_balance_transaction_memo">Начальный баланса</string>
+    <string name="account_edit_initial_balance_transaction_memo">Начальный баланс</string>
     <string name="account_create_title">Новый счет</string>
     <string name="account_edit_title">Изменить счет</string>
     <string name="account_edit_pick_image">Источник изображения</string>

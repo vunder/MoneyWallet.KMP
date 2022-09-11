@@ -168,10 +168,10 @@
     <string name="IsConfirmedText">Is confirmed</string>
     <string name="UseLocationText">Use location</string>
     <string name="transaction_editor_field_tags">Tags</string>
-    <string name="transfer_from_debt_to_account_positive">Debt borrow</string>
-    <string name="transfer_from_debt_to_account_negative">Debt repayment</string>
-    <string name="transfer_from_account_to_debt_positive">Debt repayment</string>
-    <string name="transfer_from_account_to_debt_negative">Debt lend</string>
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
     <string name="splits_reset_ask">There are several splits in transaction. Sure to reset them?</string>
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>
