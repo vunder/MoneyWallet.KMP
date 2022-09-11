@@ -81,9 +81,9 @@ class TransferHolder(
                     == AccountType.Loan) {
                 binding.transferSource.text =
                         if (transaction.amount > BigDecimal.ZERO)
-                            itemView.context.getString(R.string.transfer_from_account_to_debt_positive)
+                            itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
                         else
-                            itemView.context.getString(R.string.transfer_from_account_to_debt_negative)
+                            itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
                 binding.transferDest.text = String.format(
                         "[%s]",
                         accounts[otherTransaction.accountId].name
