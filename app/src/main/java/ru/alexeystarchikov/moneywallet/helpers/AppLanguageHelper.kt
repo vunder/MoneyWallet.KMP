@@ -54,13 +54,14 @@ object AppLanguageHelper {
     private fun setLocale(context: Context, language: String): Context {
         Log.d("AppLanguageHelper", "trying to set locale to $language")
 
-        val locale = Locale(language)
+        val locale = Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
+            ?: Locale(language)
         Locale.setDefault(locale)
 
         // updating the language for devices above android nougat
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.N) {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.N)
             return updateResources(context, locale)
-        }
+
         // for devices having lower version of android os
         return updateResourcesLegacy(context, locale)
     }

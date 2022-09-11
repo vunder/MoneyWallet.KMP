@@ -112,13 +112,7 @@ class SettingsActivity : SingleFragmentActivity(),
                     .addNextIntent(this.intent)
                     .startActivities()
             "app_language" -> {
-                val res = resources
-                val dm = res.displayMetrics
-                val conf = res.configuration
-                val lang = sharedPreferences.getString(key, "System")
-                conf.locale =
-                    if (!lang.isNullOrBlank() && lang != "System") Locale(lang) else Resources.getSystem().configuration.locale
-                res.updateConfiguration(conf, dm)
+                // Just restarting activity when changing language
                 TaskStackBuilder.create(this)
                     .addNextIntent(Intent(this, MainActivity::class.java))
                     .addNextIntent(this.intent)
