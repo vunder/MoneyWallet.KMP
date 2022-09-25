@@ -16,9 +16,9 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
 
+        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
-        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         if (taskName.contains("google") || taskName.contains("rustore"))
             classpath 'com.google.gms:google-services:4.3.10'
 
@@ -37,6 +37,7 @@ allprojects {
         maven { url 'https://developer.huawei.com/repo/' }
         maven { url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
 //        maven { url 'https://dl.bintray.com/microsoftazuremobile/SDK' }
+        maven { url "https://artifactory-external.vkpartner.ru/artifactory/maven" }
     }
 }
 

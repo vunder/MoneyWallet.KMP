@@ -64,7 +64,7 @@ android {
     defaultConfig {
         testInstrumentationRunnerArguments runnerBuilder: 'de.mannodermaus.junit5.AndroidJUnit5Builder'
         applicationId 'ru.alexeystarchikov.moneywallet'
-        minSdkVersion 21
+        minSdkVersion 23
         targetSdkVersion 33
         multiDexEnabled true
         versionCode getVersionCode()
@@ -283,7 +283,7 @@ dependencies {
     rustoreImplementation 'com.google.android.gms:play-services-basement:18.1.0'
     rustoreImplementation 'com.google.android.gms:play-services-location:20.0.0'
     rustoreImplementation 'com.google.android.play:core-ktx:1.8.1'
-//    rustoreImplementation 'ru.rustore.sdk:billingclient:0.0.7'
+    rustoreImplementation 'ru.rustore.sdk:billingclient:0.0.7'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
