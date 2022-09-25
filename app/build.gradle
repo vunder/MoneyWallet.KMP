@@ -152,6 +152,7 @@ android {
         google.java.srcDirs += 'src/google/java'
         huawei.java.srcDirs += 'src/huawei/java'
         amazon.java.srcDirs += 'src/amazon/java'
+        rustore.java.srcDirs += 'src/rustore/java'
         if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("amazon")) {
             main.jniLibs.srcDirs += 'libs-amazon'
         }
@@ -275,6 +276,8 @@ dependencies {
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
+    //RuStore
+//    rustoreimplementation 'ru.rustore.sdk:billingclient:0.0.7'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
