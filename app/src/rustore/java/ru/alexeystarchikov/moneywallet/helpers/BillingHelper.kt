@@ -12,6 +12,7 @@ import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
+import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import java.util.*
 
 class BillingHelper(
@@ -45,13 +46,17 @@ class BillingHelper(
                 language = Locale.getDefault().toLanguageTag()
             )
         } catch (e: Throwable) {
-            CrashesHelper.logError(
-                e,
-                "BillingHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-            )
-            error("Exception while getting RuStore purchases")
-            if (e is RuStoreException)
-                e.resolveForBilling(activity)
+            if (e is RuStoreNotInstalledException) {
+                error("RuStore is not installed")
+            } else {
+                CrashesHelper.logError(
+                    e,
+                    "BillingHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                )
+                error("Exception while getting RuStore purchases")
+                if (e is RuStoreException)
+                    e.resolveForBilling(activity)
+            }
             return
         }
         if (purchasesResponse.errors?.isEmpty() != true) {
