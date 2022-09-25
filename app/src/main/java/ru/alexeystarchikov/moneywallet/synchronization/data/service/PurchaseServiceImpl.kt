@@ -43,6 +43,13 @@ class PurchaseServiceImpl : PurchaseService {
             @Body model: AmazonPurchaseModel
         ): DataResponse<AmazonPurchaseResponse>
 
+        @POST("purchase/rustore")
+        suspend fun rustorePurchase(
+            @Header("Store") store: String,
+            @Header("AuthHeader") authHeader: String,
+            @Body model: RuStorePurchaseModel
+        ): DataResponse<RuStorePurchaseResponse>
+
         @GET("purchase/license-status")
         suspend fun licenseStatus(@Header("AuthHeader") authHeader: String): DataResponse<LicenseStatusResponse>
     }
@@ -71,6 +78,14 @@ class PurchaseServiceImpl : PurchaseService {
     ): DataResponse<AmazonPurchaseResponse> {
         Log.d(TAG, model.toString())
         return service.amazonPurchase("amazon", authHeader, model)
+    }
+
+    override suspend fun rustorePurchase(
+        authHeader: String,
+        model: RuStorePurchaseModel
+    ): DataResponse<RuStorePurchaseResponse> {
+        Log.d(TAG, model.toString())
+        return service.rustorePurchase("rustore", authHeader, model)
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
@@ -107,6 +122,10 @@ class PurchaseServiceImpl : PurchaseService {
                         )
                         "amazon" -> json.decodeFromString(
                             serializer<DataResponse<AmazonPurchaseResponse>>(),
+                            responseJson
+                        )
+                        "rustore" -> json.decodeFromString(
+                            serializer<DataResponse<RuStorePurchaseResponse>>(),
                             responseJson
                         )
                         else -> {}
