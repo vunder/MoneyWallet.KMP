@@ -118,6 +118,7 @@
                 android:layout_height="wrap_content"
                 tools:text="$152.43"
                 android:textAlignment="textStart"
+                android:gravity="start|center_vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/initial_balance_title"/>
