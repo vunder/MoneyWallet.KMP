@@ -46,6 +46,7 @@ class BillingHelper(
                 language = Locale.getDefault().toLanguageTag()
             )
         } catch (e: Throwable) {
+            raiseListener(false)
             if (e is RuStoreNotInstalledException) {
                 error("RuStore is not installed")
             } else {
@@ -61,7 +62,7 @@ class BillingHelper(
         }
         if (purchasesResponse.errors?.isEmpty() != true) {
             // No error
-            if (purchasesResponse.purchases?.isEmpty() == true) {
+            if (purchasesResponse.purchases?.isNotEmpty() == true) {
                 val purchase =
                     purchasesResponse.purchases?.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
                 if (purchase?.purchaseState == PurchaseState.PAID) {
@@ -71,6 +72,7 @@ class BillingHelper(
                 }
             } else {
                 error("No purchases found in RuStore")
+                raiseListener(false)
             }
         } else {
             error(
@@ -89,6 +91,7 @@ class BillingHelper(
                 "BillingHelper.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
                 properties
             )
+            raiseListener(false)
         }
     }
 
@@ -147,6 +150,7 @@ class BillingHelper(
                 "BillingHelper.createRuStoreBilling launchRuStoreBilling RuStoreBillingClient.purchases.resultObserver"
             )
             error("Exception observing purchase state")
+            raiseListener(false)
             if (e is RuStoreException)
                 e.resolveForBilling(activity)
         }
@@ -165,6 +169,7 @@ class BillingHelper(
                 "BillingHelper.createRuStoreBilling launchRuStoreBilling RuStoreBillingClient.purchases.purchaseProduct"
             )
             error("Exception purchasing product")
+            raiseListener(false)
             if (e is RuStoreException)
                 e.resolveForBilling(activity)
         }
