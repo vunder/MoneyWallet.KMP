@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import java.util.*
 
 @Serializable
-data class RuStorePurchaseResponse(
+class RuStorePurchaseResponse(
     @Serializable(with = UUIDSerializer::class)
     val id: UUID,
     val userId: String,
