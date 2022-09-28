@@ -81,6 +81,10 @@ class BillingHelper(
             )
             val properties =
                 hashMapOf<String, String>().apply { fillOSProperties(activity) }
+            properties["Error.code"] = purchasesResponse.code.toString()
+            properties["Error.errorMessage"] = purchasesResponse.errorMessage ?: ""
+            properties["Error.errorDescription"] = purchasesResponse.errorDescription ?: ""
+            properties["Error.traceId"] = purchasesResponse.traceId ?: ""
             purchasesResponse.errors?.forEachIndexed { index, error ->
                 properties["Err${index}.name"] = error.name ?: ""
                 properties["Err${index}.code"] = error.code?.toString() ?: ""
