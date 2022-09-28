@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.*
 import javax.inject.Inject
 import kotlin.collections.ArrayList
@@ -260,7 +261,7 @@ class TransactionEditViewModel @Inject constructor(
                     AlertDialog.Builder(getApplication())
                         .setTitle(R.string.transaction_editor_no_accounts_title)
                         .setMessage(R.string.transaction_editor_no_accounts_message)
-                        .setNeutralButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> (getApplication<Application>() as App).activity!!.onBackPressed() }
+                        .setNeutralButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> (getApplication<Application>() as App).activity!!.onBackPressedDispatcher.onBackPressed() }
                         .show()
                 }
             }
@@ -1596,7 +1597,11 @@ class TransactionEditViewModel @Inject constructor(
         if (extra.compareTo(BigDecimal.ZERO) == 0)
             return
 
-        val portion = extra.divide(mSplits.size.toBigDecimal(), mCurrency?.digits ?: 2)
+        val portion = extra.divide(
+            mSplits.size.toBigDecimal(),
+            mCurrency?.digits ?: 2,
+            RoundingMode.HALF_EVEN
+        )
         mSplits.forEach { it.amount += portion }
         mSplits.last().amount += mAmount!!.subtract(mSplits.sumOf { it.amount })
         raiseSplits()
