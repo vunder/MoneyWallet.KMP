@@ -5,9 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
@@ -35,6 +33,7 @@ class SubscriptionHelper(
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
+    private var job: Job? = null
 
     fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
@@ -49,13 +48,19 @@ class SubscriptionHelper(
     }
 
     fun launchBilling(activity: Activity, view: View) {
-//        TODO("not implemented")
+        job?.cancel()
+        job = Job()
+        CoroutineScope(Dispatchers.Default + job!!).launch(CoroutineName("RuStore.SubscriptionHelper.launchBilling")) {
+            createRuStoreBilling(activity, view)
+        }
     }
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
     }
 
     override fun close() {
+        job?.cancel()
+        job = null
     }
 
     private suspend fun createRuStoreBilling(activity: Activity, view: View) {
@@ -84,9 +89,9 @@ class SubscriptionHelper(
                 val purchase =
                     purchasesResponse.purchases?.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
                 if (purchase?.purchaseState == PurchaseState.PAID) {
-                    payComplete(activity)
+                    payComplete(activity, purchase.purchaseId ?: "", purchase.orderId ?: "")
                 } else {
-                    launchRuStoreBilling(activity)
+                    launchRuStoreBilling(activity, view)
                 }
             } else {
                 error(view, "No purchases found in RuStore")
@@ -120,19 +125,20 @@ class SubscriptionHelper(
                 when (result) {
                     is PaymentResult.InvoiceResult -> {
                         // оплата завершилась с результатом
-                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                            payComplete(activity)
-                        } else {
-                            val properties =
-                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                            properties["invoiceId"] = result.invoiceId
-                            properties["finishCode"] = result.finishCode.toString()
-                            CrashesHelper.logError(
-                                Throwable(),
-                                "RuStore InvoiceResult purchase error",
-                                properties
-                            )
-                        }
+                        error(view, "Payment complete")
+//                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
+//                            payComplete(activity)
+//                        } else {
+//                            val properties =
+//                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
+//                            properties["invoiceId"] = result.invoiceId
+//                            properties["finishCode"] = result.finishCode.toString()
+//                            CrashesHelper.logError(
+//                                Throwable(),
+//                                "RuStore InvoiceResult purchase error",
+//                                properties
+//                            )
+//                        }
                     }
                     is PaymentResult.InvalidInvoice ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
@@ -140,7 +146,7 @@ class SubscriptionHelper(
                     is PaymentResult.PurchaseResult -> {
                         //результат успешного завершения покупки цифрового товара
                         if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                            payComplete()
+                            payComplete(activity, result.purchaseId, result.orderId ?: "")
                         } else {
                             val properties =
                                 hashMapOf<String, String>().apply { fillOSProperties(activity) }
@@ -196,15 +202,15 @@ class SubscriptionHelper(
 
     private fun payComplete(
         context: Context,
-        purchaseData: String,
-        isFree: Boolean
+        purchaseId: String,
+        orderId: String
     ) {
         showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_rustore_purchase))
 
         scope.launch {
             val response = purchaseService.rustorePurchase(
                 msalWrapper.authHeader,
-                RuStorePurchaseModel(purchaseData, isFree)
+                RuStorePurchaseModel(purchaseId, orderId, false)
             )
             delay(1000)
             hideProgressHandler?.invoke()
@@ -213,13 +219,6 @@ class SubscriptionHelper(
             licenseService.refreshLicenceStatus(context)
         }
     }
-
-    private fun error(activity: Activity, message: String) =
-        Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
 
     private fun error(view: View, message: String) =
         Snackbar.make(

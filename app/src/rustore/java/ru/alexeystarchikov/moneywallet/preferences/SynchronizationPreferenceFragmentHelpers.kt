@@ -21,6 +21,7 @@ suspend fun purchaseProVersion(
         purchaseService.rustorePurchase(
             msalWrapper.authHeader,
             RuStorePurchaseModel(
+                purchaseId = purchase.purchaseId,
                 orderId = purchase.orderId,
                 isFree = true
             )
