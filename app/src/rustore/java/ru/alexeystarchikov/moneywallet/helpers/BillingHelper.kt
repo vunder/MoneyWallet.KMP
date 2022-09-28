@@ -105,39 +105,42 @@ class BillingHelper(
                 when (result) {
                     is PaymentResult.InvoiceResult -> {
                         // оплата завершилась с результатом
-                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                            payComplete()
-                        } else {
-                            val properties =
-                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                            properties["invoiceId"] = result.invoiceId
-                            properties["finishCode"] = result.finishCode.toString()
-                            CrashesHelper.logError(
-                                Throwable(),
-                                "RuStore InvoiceResult purchase error",
-                                properties
-                            )
-                        }
+//                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
+//                            payComplete()
+//                        } else {
+//                            val properties =
+//                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
+//                            properties["invoiceId"] = result.invoiceId
+//                            properties["finishCode"] = result.finishCode.toString()
+//                            CrashesHelper.logError(
+//                                Throwable(),
+//                                "RuStore InvoiceResult purchase error",
+//                                properties
+//                            )
+//                        }
+                        error("Payment complete")
                     }
                     is PaymentResult.InvalidInvoice ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
                         error("Invalid invoice with id=${result.invoiceId}")
                     is PaymentResult.PurchaseResult -> {
-                        //результат успешного завершения покупки цифрового товара
-                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                            payComplete()
-                        } else {
-                            val properties =
-                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                            properties["productId"] = result.productId
-                            properties["orderId"] = result.orderId ?: ""
-                            properties["purchaseId"] = result.purchaseId
-                            properties["finishCode"] = result.finishCode.toString()
-                            CrashesHelper.logError(
-                                Throwable(),
-                                "RuStore PurchaseResult purchase error",
-                                properties
-                            )
+                        if (result.productId == PreferencesHelper.PRO_VERSION) {
+                            //результат успешного завершения покупки цифрового товара
+                            if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
+                                payComplete()
+                            } else {
+                                val properties =
+                                    hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                                properties["productId"] = result.productId
+                                properties["orderId"] = result.orderId ?: ""
+                                properties["purchaseId"] = result.purchaseId
+                                properties["finishCode"] = result.finishCode.toString()
+                                CrashesHelper.logError(
+                                    Throwable(),
+                                    "RuStore PurchaseResult purchase error",
+                                    properties
+                                )
+                            }
                         }
                     }
                     is PaymentResult.InvalidPurchase ->
