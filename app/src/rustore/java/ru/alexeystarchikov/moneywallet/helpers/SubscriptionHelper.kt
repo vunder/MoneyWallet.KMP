@@ -89,7 +89,17 @@ class SubscriptionHelper(
                 val purchase =
                     purchasesResponse.purchases?.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
                 if (purchase?.purchaseState == PurchaseState.PAID) {
-                    payComplete(activity, purchase.purchaseId ?: "", purchase.orderId ?: "")
+                    payComplete(
+                        activity,
+                        purchase.purchaseId ?: "",
+                        purchase.purchaseTime?.time
+                            ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
+                        purchase.orderId ?: "",
+                        purchase.amount ?: 0,
+                        purchase.currency ?: "",
+                        purchase.quantity ?: 0,
+                        purchase.developerPayload
+                    )
                 } else {
                     launchRuStoreBilling(activity, view)
                 }
@@ -145,20 +155,100 @@ class SubscriptionHelper(
                         error(view, "Invalid invoice with id=${result.invoiceId}")
                     is PaymentResult.PurchaseResult -> {
                         //результат успешного завершения покупки цифрового товара
-                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                            payComplete(activity, result.purchaseId, result.orderId ?: "")
-                        } else {
-                            val properties =
-                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                            properties["productId"] = result.productId
-                            properties["orderId"] = result.orderId ?: ""
-                            properties["purchaseId"] = result.purchaseId
-                            properties["finishCode"] = result.finishCode.toString()
-                            CrashesHelper.logError(
-                                Throwable(),
-                                "RuStore PurchaseResult purchase error",
-                                properties
-                            )
+                        if (result.productId == SyncInfo.SUBSCRIPTION_ID) {
+                            if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
+
+                                val purchasesResponse: PurchasesResponse = try {
+                                    RuStoreBillingClient.purchases.getPurchases(
+                                        language = Locale.getDefault().toLanguageTag()
+                                    )
+                                } catch (e: Throwable) {
+                                    errorHandler?.invoke()
+                                    if (e is RuStoreNotInstalledException) {
+                                        error("RuStore is not installed")
+                                    } else {
+                                        CrashesHelper.logError(
+                                            e,
+                                            "SubscriptionHelper.launchRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                                        )
+                                        error(view, "Exception while getting RuStore purchases")
+                                        if (e is RuStoreException)
+                                            e.resolveForBilling(activity)
+                                    }
+                                    return@collect
+                                }
+
+                                if (purchasesResponse.errors?.isEmpty() != true) {
+                                    // No error
+                                    if (purchasesResponse.purchases?.isNotEmpty() == true) {
+                                        val purchase =
+                                            purchasesResponse.purchases?.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
+                                        if (purchase?.purchaseState == PurchaseState.PAID) {
+                                            payComplete(
+                                                activity,
+                                                purchase.purchaseId ?: "",
+                                                purchase.purchaseTime?.time
+                                                    ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
+                                                purchase.orderId ?: "",
+                                                purchase.amount ?: 0,
+                                                purchase.currency ?: "",
+                                                purchase.quantity ?: 0,
+                                                purchase.developerPayload
+                                            )
+                                        } else {
+                                            error(view, "Cannot find subscription purchase")
+                                            errorHandler?.invoke()
+                                        }
+                                    } else {
+                                        error(view, "No purchases found in RuStore")
+                                        errorHandler?.invoke()
+                                    }
+                                } else {
+                                    error(
+                                        view,
+                                        purchasesResponse.errorMessage
+                                            ?: purchasesResponse.errors?.first()?.description
+                                            ?: ""
+                                    )
+                                    val properties =
+                                        hashMapOf<String, String>().apply {
+                                            fillOSProperties(
+                                                activity
+                                            )
+                                        }
+                                    properties["Error.code"] = purchasesResponse.code.toString()
+                                    properties["Error.errorMessage"] =
+                                        purchasesResponse.errorMessage ?: ""
+                                    properties["Error.errorDescription"] =
+                                        purchasesResponse.errorDescription ?: ""
+                                    properties["Error.traceId"] = purchasesResponse.traceId ?: ""
+                                    purchasesResponse.errors?.forEachIndexed { index, error ->
+                                        properties["Err${index}.name"] = error.name ?: ""
+                                        properties["Err${index}.code"] =
+                                            error.code?.toString() ?: ""
+                                        properties["Err${index}.description"] =
+                                            error.description ?: ""
+                                    }
+                                    CrashesHelper.logError(
+                                        Throwable(),
+                                        "SubscriptionHelper.launchRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
+                                        properties
+                                    )
+                                    errorHandler?.invoke()
+                                }
+                            } else {
+                                val properties =
+                                    hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                                properties["productId"] = result.productId
+                                properties["orderId"] = result.orderId ?: ""
+                                properties["purchaseId"] = result.purchaseId
+                                properties["finishCode"] = result.finishCode.toString()
+                                CrashesHelper.logError(
+                                    Throwable(),
+                                    "SubscriptionHelper.launchRuStoreBilling PurchaseResult purchase error",
+                                    properties
+                                )
+                            }
                         }
                     }
                     is PaymentResult.InvalidPurchase ->
@@ -203,14 +293,28 @@ class SubscriptionHelper(
     private fun payComplete(
         context: Context,
         purchaseId: String,
-        orderId: String
+        purchaseTime: Long,
+        orderId: String,
+        amount: Int,
+        currency: String,
+        quantity: Int,
+        developerPayload: String?
     ) {
         showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_rustore_purchase))
 
         scope.launch {
             val response = purchaseService.rustorePurchase(
                 msalWrapper.authHeader,
-                RuStorePurchaseModel(purchaseId, orderId, false)
+                RuStorePurchaseModel(
+                    purchaseId,
+                    purchaseTime,
+                    orderId,
+                    amount,
+                    currency,
+                    quantity,
+                    developerPayload,
+                    false
+                )
             )
             delay(1000)
             hideProgressHandler?.invoke()

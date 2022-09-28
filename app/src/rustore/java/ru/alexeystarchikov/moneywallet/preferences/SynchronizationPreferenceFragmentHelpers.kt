@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurc
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.util.*
 
 suspend fun purchaseProVersion(
     context: Context,
@@ -22,7 +23,12 @@ suspend fun purchaseProVersion(
             msalWrapper.authHeader,
             RuStorePurchaseModel(
                 purchaseId = purchase.purchaseId,
+                purchaseTime = purchase.purchaseTime,
                 orderId = purchase.orderId,
+                amount = purchase.amount,
+                currency = purchase.currency,
+                quantity = purchase.quantity,
+                developerPayload = purchase.developerPayload,
                 isFree = true
             )
         )
