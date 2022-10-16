@@ -23,10 +23,7 @@ class LocationObserverImpl(
 
     @SuppressLint("MissingPermission")
     override fun startLocationTracking() {
-        val locationRequest = LocationRequest.create()
-                .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
-                .setInterval(1000)
-                .setFastestInterval(1000)
+        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
         locationProvider.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
     }
 

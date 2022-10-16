@@ -4,10 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
-import android.os.Bundle
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -78,43 +76,19 @@ class LocationObserverImpl(
             try {
                 locationManager.removeUpdates(gpsLocationListener)
             } catch (e: Exception) {
-
+                CrashesHelper.logError(e, "Amazon.LocationObserver.stopLocationTracking.gps")
             }
         if (hasNetwork)
             try {
                 locationManager.removeUpdates(networkLocationListener)
             } catch (e: Exception) {
-
+                CrashesHelper.logError(e, "Amazon.LocationObserver.stopLocationTracking.network")
             }
     }
 
-    private val networkLocationListener: LocationListener = object : LocationListener {
-        override fun onLocationChanged(location: Location) {
-            checkForBetterPosition(location, true)
-        }
+    private val networkLocationListener: LocationListener =
+        LocationListener { location -> checkForBetterPosition(location, true) }
 
-        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
-        }
-
-        override fun onProviderEnabled(provider: String) {
-        }
-
-        override fun onProviderDisabled(provider: String) {
-        }
-    }
-
-    private val gpsLocationListener: LocationListener = object : LocationListener {
-        override fun onLocationChanged(location: Location) {
-            checkForBetterPosition(location, true)
-        }
-
-        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
-        }
-
-        override fun onProviderEnabled(provider: String) {
-        }
-
-        override fun onProviderDisabled(provider: String) {
-        }
-    }
+    private val gpsLocationListener: LocationListener =
+        LocationListener { location -> checkForBetterPosition(location, true) }
 }
