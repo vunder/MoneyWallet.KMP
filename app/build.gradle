@@ -5,9 +5,10 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
 
-if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("google"))
+var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
+if (taskName.contains("google") || taskName.contains("rustore"))
     apply plugin: 'com.google.gms.google-services'
-if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("huawei")) {
+if (taskName.contains("huawei")) {
     apply plugin: 'com.huawei.agconnect'
     agcp {
         enableAPMS true
@@ -63,7 +64,7 @@ android {
     defaultConfig {
         testInstrumentationRunnerArguments runnerBuilder: 'de.mannodermaus.junit5.AndroidJUnit5Builder'
         applicationId 'ru.alexeystarchikov.moneywallet'
-        minSdkVersion 21
+        minSdkVersion 23
         targetSdkVersion 33
         multiDexEnabled true
         versionCode getVersionCode()
@@ -101,6 +102,11 @@ android {
             dimension 'store'
         }
         amazon {
+            dimension 'store'
+            buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
+            resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
+        }
+        rustore {
             dimension 'store'
             buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
             resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
@@ -147,7 +153,8 @@ android {
         google.java.srcDirs += 'src/google/java'
         huawei.java.srcDirs += 'src/huawei/java'
         amazon.java.srcDirs += 'src/amazon/java'
-        if (getGradle().getStartParameter().getTaskNames().toString().toLowerCase().contains("amazon")) {
+        rustore.java.srcDirs += 'src/rustore/java'
+        if (taskName.contains("amazon")) {
             main.jniLibs.srcDirs += 'libs-amazon'
         }
     }
@@ -207,7 +214,7 @@ dependencies {
 
     implementation 'androidx.recyclerview:recyclerview:1.2.1'
     implementation 'androidx.recyclerview:recyclerview-selection:1.1.0'
-    implementation 'androidx.appcompat:appcompat:1.5.0'
+    implementation 'androidx.appcompat:appcompat:1.5.1'
     implementation 'androidx.preference:preference-ktx:1.2.0'
     implementation 'androidx.exifinterface:exifinterface:1.3.3'
     implementation 'androidx.work:work-runtime-ktx:2.7.1'
@@ -270,6 +277,14 @@ dependencies {
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
+    //RuStore
+    rustoreImplementation 'com.google.android.gms:play-services-base:18.1.0'
+    rustoreImplementation 'com.google.android.gms:play-services-maps:18.1.0'
+    rustoreImplementation 'com.google.android.gms:play-services-basement:18.1.0'
+    rustoreImplementation 'com.google.android.gms:play-services-location:20.0.0'
+    rustoreImplementation 'com.google.android.play:core-ktx:1.8.1'
+    rustoreImplementation 'ru.rustore.sdk:billingclient:0.0.7'
+    rustoreImplementation 'ru.rustore.sdk:pushclient:0.0.7'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'

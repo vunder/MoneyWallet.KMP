@@ -6,8 +6,8 @@ import java.util.*
 
 @Serializable
 class HuaweiPurchaseResponse(
-        @Serializable(with = UUIDSerializer::class)
-        val id: UUID,
-        val userId: String,
-        val store: PurchaseStore
+    @Serializable(with = UUIDSerializer::class)
+    val id: UUID,
+    val userId: String,
+    val store: PurchaseStore
 )

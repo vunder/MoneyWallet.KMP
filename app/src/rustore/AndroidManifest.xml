@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application tools:ignore="AllowBackup">
+
+        <activity android:name=".MainActivity">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="mwapp" />
+            </intent-filter>
+        </activity>
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="@string/maps_api_key" />
+
+        <service
+            android:name=".notifications.MessagingService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="ru.rustore.sdk.pushclient.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!--    Вы можете добавить следующие метаданные для переопределения канала уведомлений:-->
+        <!--    <meta-data-->
+        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_channel_id"-->
+        <!--        android:resource="@string/pushes_notification_channel_id" />-->
+        <!--    Вы можете добавить следующие метаданные, если вы хотите изменить иконку или цвет стандартной нотификации:-->
+        <!--    <meta-data-->
+        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_icon"-->
+        <!--        android:resource="@drawable/ic_baseline_android_24" />-->
+        <!--    <meta-data-->
+        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_color"-->
+        <!--        android:resource="@color/your_favorite_color" />-->
+    </application>
+</manifest>

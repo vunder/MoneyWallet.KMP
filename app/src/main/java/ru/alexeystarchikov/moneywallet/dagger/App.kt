@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
@@ -78,6 +79,9 @@ class App : Application(),
         )
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
+
+        StoreHelper.configure(this)
+
         val msm = MobileServicesModule()
         val sm = SynchronizationModule()
         _appComponent = DaggerAppComponent.builder()
