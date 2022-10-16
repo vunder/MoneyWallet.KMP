@@ -17,11 +17,21 @@ import kotlinx.coroutines.flow.*
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
+import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
+import ru.rustore.sdk.billingclient.RuStoreBillingClient
+import ru.rustore.sdk.billingclient.model.purchase.Purchase
+import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
+import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
+import ru.rustore.sdk.billingclient.utils.resolveForBilling
+import ru.rustore.sdk.core.exception.RuStoreException
+import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import java.util.*
 
 class LicenseServiceImpl(
@@ -36,7 +46,6 @@ class LicenseServiceImpl(
     private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>()
 
-    //    private var googleBillingClient: BillingClient? = null
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -68,7 +77,61 @@ class LicenseServiceImpl(
         context: Context,
         productId: String
     ): RuStorePurchaseModel? {
-        TODO("not implemented")
+        val purchasesResponse: PurchasesResponse = try {
+            RuStoreBillingClient.purchases.getPurchases(
+                language = Locale.getDefault().toLanguageTag()
+            )
+        } catch (e: Throwable) {
+            if (e is RuStoreNotInstalledException) {
+                error("RuStore is not installed")
+            } else {
+                CrashesHelper.logError(
+                    e,
+                    "BillingHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                )
+                error("Exception while getting RuStore purchases")
+                if (e is RuStoreException)
+                    e.resolveForBilling(context)
+            }
+            return null
+        }
+
+        if (purchasesResponse.errors?.isEmpty() != true) {
+            // No error
+            return if (purchasesResponse.purchases?.isNotEmpty() == true) {
+                val purchase =
+                    purchasesResponse.purchases?.firstOrNull { p -> p.productId == productId }
+                if (purchase?.purchaseState == PurchaseState.PAID)
+                    purchase.toRuStorePurchaseModel()
+                else
+                    null
+            } else {
+                error("No purchases found in RuStore")
+                null
+            }
+        } else {
+            error(
+                purchasesResponse.errorMessage ?: purchasesResponse.errors?.first()?.description
+                ?: ""
+            )
+            val properties =
+                hashMapOf<String, String>().apply { fillOSProperties(context) }
+            properties["Error.code"] = purchasesResponse.code.toString()
+            properties["Error.errorMessage"] = purchasesResponse.errorMessage ?: ""
+            properties["Error.errorDescription"] = purchasesResponse.errorDescription ?: ""
+            properties["Error.traceId"] = purchasesResponse.traceId ?: ""
+            purchasesResponse.errors?.forEachIndexed { index, error ->
+                properties["Err${index}.name"] = error.name ?: ""
+                properties["Err${index}.code"] = error.code?.toString() ?: ""
+                properties["Err${index}.description"] = error.description ?: ""
+            }
+            CrashesHelper.logError(
+                Throwable(),
+                "BillingHelper.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
+                properties
+            )
+            return null
+        }
     }
 
     override suspend fun resetSavedLicense(context: Context) =
@@ -130,21 +193,17 @@ class LicenseServiceImpl(
                 checkServerLicense(context)
                 license = loadLicense(context)
                 if (license == null) {
-//                    //Checking local purchases
-//                    setCurrentStatus(LicenseCheckState.GettingLocalLicense)
-//                    val googlePurchaseChannel =
-//                        createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
-//                    val purchase = googlePurchaseChannel.receive()
-//                    googlePurchaseChannel.close()
-//                    destroyGoogleBillingClient()
-//                    //Notifying about purchase
-//                    if (purchase != null)
-//                        purchaseService.rustorePurchase(
-//                            msalWrapper.authHeader,
-//                            purchase
-//                        )
-//                    setCurrentStatus(LicenseCheckState.RegettingServerLicense)
-//                    checkServerLicense(context)
+                    //Checking local purchases
+                    setCurrentStatus(LicenseCheckState.GettingLocalLicense)
+                    val purchase = getRuStorePurchase(context, SyncInfo.SUBSCRIPTION_ID)
+                    //Notifying about purchase
+                    if (purchase != null)
+                        purchaseService.rustorePurchase(
+                            msalWrapper.authHeader,
+                            purchase
+                        )
+                    setCurrentStatus(LicenseCheckState.RegettingServerLicense)
+                    checkServerLicense(context)
                 }
                 setCurrentStatus(LicenseCheckState.Done)
             } else {
@@ -230,6 +289,18 @@ class LicenseServiceImpl(
         }
         return false
     }
+
+    private fun Purchase.toRuStorePurchaseModel() =
+        RuStorePurchaseModel(
+            this.purchaseId ?: "",
+            this.purchaseTime?.time ?: 0,
+            this.orderId ?: "",
+            this.amount ?: 0,
+            this.currency ?: "",
+            this.quantity ?: 0,
+            this.developerPayload,
+            isFree = false
+        )
 
     companion object {
         private val TAG = LicenseService::class.java.simpleName
