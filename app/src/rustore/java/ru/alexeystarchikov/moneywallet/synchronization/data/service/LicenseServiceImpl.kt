@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -269,23 +268,16 @@ class LicenseServiceImpl(
         //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
     }
 
-    @Suppress("DEPRECATION")
     private fun isNetworkEnabled(context: Context): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivityManager != null) {
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val currentNetwork = connectivityManager.activeNetwork
-                val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                    ?: return false
-                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
-                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
-                )
-            }
-
-            val activeNetwork = connectivityManager.activeNetworkInfo
-            return activeNetwork != null && activeNetwork.isConnected
+            val currentNetwork = connectivityManager.activeNetwork
+            val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
+                ?: return false
+            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
+                NetworkCapabilities.NET_CAPABILITY_VALIDATED
+            )
         }
         return false
     }
