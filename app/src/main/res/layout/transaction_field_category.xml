@@ -25,6 +25,7 @@
         android:layout_height="wrap_content"
         android:text="@string/EmptyText"
         android:textAlignment="textStart"
+        android:gravity="start|center_vertical"
         app:layout_constraintEnd_toStartOf="@id/category_clear"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/category_header" />

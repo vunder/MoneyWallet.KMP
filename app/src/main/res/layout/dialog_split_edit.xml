@@ -32,6 +32,7 @@
             android:layout_height="wrap_content"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
+            android:gravity="start|center_vertical"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"/>
@@ -65,6 +66,7 @@
             android:layout_height="wrap_content"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
+            android:gravity="start|center_vertical"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"/>
@@ -99,7 +101,8 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
-            android:textAlignment="textStart"/>
+            android:textAlignment="textStart"
+            android:gravity="start|center_vertical" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/split_edit_layout_memo"

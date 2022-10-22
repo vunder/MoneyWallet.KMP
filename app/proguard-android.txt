@@ -71,3 +71,6 @@
 -dontwarn com.amazon.**
 -keep class com.amazon.** {*;}
 -keepattributes *Annotation*
+
+#RuStore
+-keep public class com.vk.push.** extends android.os.Parcelable

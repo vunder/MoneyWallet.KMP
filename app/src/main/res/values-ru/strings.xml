@@ -231,6 +231,7 @@
     <string name="prefs_sync_license_getting_data">Получение информации о лицензии…</string>
     <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
     <string name="prefs_sync_license_finishing_huawei_purchase">Завершение покупки Huawei…</string>
+    <string name="prefs_sync_license_finishing_rustore_purchase">Завершение покупки RuStore…</string>
     <string name="prefs_sync_enabled">Включить синхронизацию</string>
     <string name="prefs_sync_auto">Автоматическая синхронизация</string>
     <string name="prefs_sync_auto_period">Период синхронизации</string>

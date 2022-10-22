@@ -104,6 +104,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         )
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        ActivityNewIntentHelper.onNewIntent(intent)
+    }
+
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

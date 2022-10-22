@@ -25,6 +25,7 @@
         android:layout_height="48dp"
         android:text="@string/EmptyText"
         android:textAlignment="textStart"
+        android:gravity="start|center_vertical"
         app:layout_constraintEnd_toStartOf="@id/receiver_clear"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/receiver_header" />

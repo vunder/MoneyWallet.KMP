@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
+import ru.alexeystarchikov.moneywallet.helpers.ActivityNewIntentHelper
 
 abstract class SingleFragmentActivity : FragmentActivityBase() {
     protected abstract fun createFragment(): Fragment
@@ -29,6 +30,11 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
         } else {
             super.onBackPressed()
         }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        ActivityNewIntentHelper.onNewIntent(intent)
     }
 
     @Deprecated("Deprecated in Java")
