@@ -16,6 +16,7 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -85,19 +86,20 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (activity != null) {
-            (requireActivity().application as App).appComponent.inject(this)
-            mViewModel = ViewModelProvider(
-                requireActivity(),
-                mViewModelFactory
-            )[AccountDetailsViewModel::class.java]
-            if (arguments != null) {
-                val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
-                mViewModel.setAccountId(accountId)
-            } else {
-                activity?.onBackPressedDispatcher?.onBackPressed()
-            }
+
+        (requireActivity().application as App).appComponent.inject(this)
+        mViewModel = ViewModelProvider(
+            requireActivity(),
+            mViewModelFactory
+        )[AccountDetailsViewModel::class.java]
+
+        if (arguments != null) {
+            val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
+            mViewModel.setAccountId(accountId)
+        } else {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
         }
+
         requireActivity().title = null
         if (arguments != null) {
             val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
@@ -105,11 +107,13 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
             mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
+        mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
-        mLastFilterState = ""
+//        mLastFilterState = ""
     }
 
     override fun onCreateView(
@@ -140,7 +144,8 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_details, menu)
         optionsMenu = menu
-        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+        val menuItem = menu.findItem(R.id.account_details_menu_search)
+        val searchView = menuItem.actionView as SearchView
         requireContext().changeSearchViewTextColor(searchView)
         menu.findItem(R.id.account_details_menu_search)
             .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
@@ -156,10 +161,20 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     return true
                 }
             })
+        val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
+        if (mLastFilterState != null && query.isNotBlank()) {
+            searchView.isIconified = true
+            searchView.onActionViewExpanded()
+            searchView.setQuery(query, false)
+            searchView.isFocusable = true
+            menuItem.expandActionView()
+        }
         lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { searchText: String ->
-                val filterMode = mViewModel.filter().value
-                updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                searchView.collectLatestChange { searchText: String ->
+                    val filterMode = mViewModel.filter().value
+                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                }
             }
         }
         mViewModel.filter().removeObservers(this)
@@ -328,8 +343,10 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             DataChangeNotification("Account", null)
                         )
                         //Clearing "Review" data
-                        PreferencesHelper.resetDashboard(requireActivity())
-                        activity?.onBackPressed()
+                        requireActivity().apply {
+                            PreferencesHelper.resetDashboard(this)
+                            this.onBackPressedDispatcher.onBackPressed()
+                        }
                     }
                     .setNegativeButton(R.string.dialog_cancel, null)
                     .setCancelable(true)
