@@ -107,11 +107,13 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
             mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
+        mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
-        mLastFilterState = ""
+//        mLastFilterState = ""
     }
 
     override fun onCreateView(
@@ -142,7 +144,8 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_details, menu)
         optionsMenu = menu
-        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+        val menuItem = menu.findItem(R.id.account_details_menu_search)
+        val searchView = menuItem.actionView as SearchView
         requireContext().changeSearchViewTextColor(searchView)
         menu.findItem(R.id.account_details_menu_search)
             .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
@@ -158,6 +161,14 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     return true
                 }
             })
+        val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
+        if (mLastFilterState != null && query.isNotBlank()) {
+            searchView.isIconified = true
+            searchView.onActionViewExpanded()
+            searchView.setQuery(query, false)
+            searchView.isFocusable = true
+            menuItem.expandActionView()
+        }
         lifecycleScope.launchWhenStarted {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 searchView.collectLatestChange { searchText: String ->

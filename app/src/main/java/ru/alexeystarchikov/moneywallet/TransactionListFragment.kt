@@ -11,6 +11,7 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -23,29 +24,29 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.accounts.IdHolder
-import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
-import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
-import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import java.util.*
 import javax.inject.Inject
+
 
 class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
@@ -81,11 +82,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
+        mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
-        mLastFilterState = ""
+//        mLastFilterState = ""
     }
 
     override fun onCreateView(
@@ -135,22 +138,22 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         menuInflater.inflate(R.menu.menu_list_transaction, menu)
         optionsMenu = menu
         val menuItem = menu.findItem(R.id.list_transaction_menu_search)
-        //        menuItem.setOnActionExpandListener(new MenuItem.OnActionExpandListener() {
-//            @Override
-//            public boolean onMenuItemActionExpand(MenuItem menuItem) {
-//                return true;
-//            }
-//
-//            @Override
-//            public boolean onMenuItemActionCollapse(MenuItem menuItem) {
-//                updateUI("");
-//                return true;
-//            }
-//        });
-        lifecycleScope.launchWhenStarted {
-            (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
-                val filterMode = mViewModel!!.filter().value
-                updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+        val searchView = menuItem.actionView as SearchView
+        val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
+        if (mLastFilterState != null && query.isNotBlank()) {
+            searchView.isIconified = true
+            searchView.onActionViewExpanded()
+            searchView.setQuery(query, false)
+            searchView.isFocusable = true
+            menuItem.expandActionView()
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
+                    val filterMode = mViewModel!!.filter().value
+                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+                }
             }
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
