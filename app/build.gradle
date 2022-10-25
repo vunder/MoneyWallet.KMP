@@ -252,7 +252,7 @@ dependencies {
     androidTestRuntimeOnly 'de.mannodermaus.junit5:android-test-runner:1.3.0'
 
     //Material
-    implementation 'com.google.android.material:material:1.6.1'
+    implementation 'com.google.android.material:material:1.7.0'
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
