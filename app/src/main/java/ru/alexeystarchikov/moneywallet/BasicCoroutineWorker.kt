@@ -168,6 +168,16 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                     type = "inputData"
                 )
             )
+            if (tags.isNotEmpty())
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "tags",
+                        value = tags.joinToString(","),
+                        type = "tags"
+                    )
+                )
         }
 
         val result = try {
