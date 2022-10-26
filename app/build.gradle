@@ -263,6 +263,7 @@ dependencies {
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.5.0.300'
     huaweiImplementation 'com.huawei.hms:hianalytics:6.7.0.300'
+    huaweiImplementation 'com.huawei.hms:scanplus:2.7.0.302'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.7.2.300'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
@@ -274,6 +275,7 @@ dependencies {
     googleImplementation 'com.google.android.gms:play-services-location:21.0.0'
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
+    googleImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0-beta3'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
