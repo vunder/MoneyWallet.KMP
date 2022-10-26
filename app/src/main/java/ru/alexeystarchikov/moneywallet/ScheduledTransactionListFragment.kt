@@ -13,7 +13,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.work.*
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.*
@@ -35,8 +34,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
@@ -397,46 +394,9 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun launchBackgroundTasks(context: Context, enabled: Boolean) {
         if (enabled) {
-            var policy = ExistingPeriodicWorkPolicy.KEEP
-            try {
-                val info = WorkManager.getInstance(requireContext())
-                    .getWorkInfosForUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME).get()
-                if (info.isEmpty() || info.last().state.isFinished) {
-                    policy = ExistingPeriodicWorkPolicy.KEEP
-                } else if (info[0].state == WorkInfo.State.ENQUEUED) {
-                    return
-                }
-            } catch (ignored: ExecutionException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
-            } catch (ignored: InterruptedException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
-            }
-            val now = Calendar.getInstance(Locale.getDefault())
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                resetTime()
-                this[Calendar.HOUR_OF_DAY] = 12
-            }
-            if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
-            val scheduleRequest = PeriodicWorkRequest.Builder(
-                ScheduledTransactionsWorker::class.java,
-                1,
-                TimeUnit.DAYS
-            )
-                .setInitialDelay(calendar.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
-                .setBackoffCriteria(
-                    BackoffPolicy.EXPONENTIAL,
-                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                    TimeUnit.MILLISECONDS
-                )
-                .build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                ScheduledTransactionsWorker.JOB_UNIQUE_NAME,
-                policy,
-                scheduleRequest
-            )
+            ScheduledTransactionsWorker.launchPeriodically(context)
         } else {
-            WorkManager.getInstance(context)
-                .cancelUniqueWork(ScheduledTransactionsWorker.JOB_UNIQUE_NAME)
+            ScheduledTransactionsWorker.cancelPeriodically(context)
         }
     }
 
