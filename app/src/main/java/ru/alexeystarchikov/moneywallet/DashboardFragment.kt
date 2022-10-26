@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet
 
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +16,9 @@ import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import com.huawei.hms.hmsscankit.ScanUtil
+import com.huawei.hms.ml.scan.HmsScan
+import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -361,6 +366,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         totalBalanceValueAnimator.start()
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        Log.d("QR", requestCode.toString())
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -414,7 +424,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                         TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
-                R.id.scan_qrcode -> observer!!.scan()
+                R.id.scan_qrcode -> {
+//                    observer!!.scan()
+                    val options = HmsScanAnalyzerOptions.Creator().setHmsScanTypes(HmsScan.QRCODE_SCAN_TYPE, HmsScan.DATAMATRIX_SCAN_TYPE).create()
+                    ScanUtil.startScan(requireActivity(), 1234, options)
+                }
             }
             false
         }

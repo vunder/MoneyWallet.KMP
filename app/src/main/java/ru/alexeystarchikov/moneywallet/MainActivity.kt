@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.*
@@ -206,13 +205,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             .observe(this) {
                 val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                        if (hasRunning && !iconDrawable.isRunning)
-                            iconDrawable.start()
-                        else if (!hasRunning && iconDrawable.isRunning)
-                            iconDrawable.stop()
-                    }
+                (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                    if (hasRunning && !iconDrawable.isRunning)
+                        iconDrawable.start()
+                    else if (!hasRunning && iconDrawable.isRunning)
+                        iconDrawable.stop()
                 }
                 syncMenuItem?.isEnabled = !hasRunning
             }
