@@ -27,7 +27,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="ru.alexeystarchikov.moneywallet"
-            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity"
+            android:targetClass="ru.alexeystarchikov.moneywallet.MainActivity"
             android:data="SCAN_QR_CODE">
             <extra android:name="shortcut_ID" android:value="qrcode_scan" />
         </intent>

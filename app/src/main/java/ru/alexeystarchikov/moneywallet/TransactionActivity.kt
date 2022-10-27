@@ -4,11 +4,14 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutManager
+import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
 import androidx.fragment.app.Fragment
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import com.google.android.material.snackbar.Snackbar
+import com.huawei.hms.hmsscankit.ScanUtil
+import com.huawei.hms.ml.scan.HmsScan
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
@@ -65,6 +68,46 @@ class TransactionActivity : SingleFragmentActivity() {
             isExecute,
             date
         )
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        // HMS Scan Kit result for QR-code scan
+        if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.HMS_REQUEST_CODE_SCAN) {
+            val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
+            if (obj != null) {
+                if (!TextUtils.isEmpty(obj.getOriginalValue())) {
+                    ScannerHelper.processScanResult(this, obj.getOriginalValue())
+                } else {
+                    Snackbar.make(
+                        findViewById(android.R.id.content),
+                        "Error while scanning QR-code. Please contact support",
+                        Snackbar.LENGTH_LONG
+                    )
+                        .setAction(R.string.dialog_contact_support) {
+                            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                                type = "plain/text"
+                                putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+                                putExtra(
+                                    Intent.EXTRA_SUBJECT,
+                                    String.format(
+                                        "#MoneyWallet %s support request",
+                                        BuildConfig.VERSION_NAME
+                                    )
+                                )
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
+                                            if (PreferencesHelper.isProVersion(this@TransactionActivity)) "Pro" else "(NoPro)"
+                                )
+                            }
+                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                        }
+                        .show()
+                }
+            }
+        }
     }
 
     companion object {

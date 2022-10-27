@@ -18,17 +18,17 @@
         android:id="@+id/set_location_for_existing_transaction"
         android:title="@string/transaction_set_location_for_existing_transaction"
         app:showAsAction="collapseActionView"
-        android:visible="false"/>
+        android:visible="false" />
 
     <item
         android:id="@+id/menu_transaction_remove_location"
         android:title="@string/transaction_remove_location"
         app:showAsAction="collapseActionView" />
 
-    <item
-        android:id="@+id/menu_transaction_scan_qr"
-        android:icon="@drawable/qrcode_scan_white_24dp"
-        android:title="@string/qrcode_scan"
-        app:showAsAction="collapseActionView" />
+    <!--    <item-->
+    <!--        android:id="@+id/menu_transaction_scan_qr"-->
+    <!--        android:icon="@drawable/qrcode_scan_white_24dp"-->
+    <!--        android:title="@string/qrcode_scan"-->
+    <!--        app:showAsAction="collapseActionView" />-->
 
 </menu>

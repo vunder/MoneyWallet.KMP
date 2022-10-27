@@ -262,6 +262,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 //            putExtra("navigateTo", "database_preferences")
 //            putExtra("scrollTo", "saved_backups")
 //        })
+        if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
+            startScanQrCode(this)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

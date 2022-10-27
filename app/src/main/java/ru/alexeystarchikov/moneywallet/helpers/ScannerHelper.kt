@@ -1,16 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.ActivityResultRegistry
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AlertDialog
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import java.math.BigDecimal
@@ -101,33 +92,6 @@ object ScannerHelper {
                 content
             )
             context.startActivity(transactionIntent)
-        }
-    }
-
-    class ScanQRCodeLifecycleObserver(
-        private val registry: ActivityResultRegistry,
-        private val scanCodeCallback: ActivityResultCallback<ActivityResult>
-    ) : DefaultLifecycleObserver {
-        private lateinit var scanLauncher: ActivityResultLauncher<Intent>
-
-        override fun onCreate(owner: LifecycleOwner) {
-            scanLauncher = registry.register(
-                this.javaClass.simpleName + ".ScanQRCode",
-                owner,
-                StartActivityForResult(),
-                scanCodeCallback
-            )
-        }
-
-        fun scan() {
-            val intent = Intent("com.google.zxing.client.android.SCAN").apply {
-                putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
-            }
-            try {
-                scanLauncher.launch(intent)
-            } catch (e: Exception) {
-                tryToDownloadApp(scanLauncher)
-            }
         }
     }
 }

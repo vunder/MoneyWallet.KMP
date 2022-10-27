@@ -53,7 +53,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var hasChanged = false
     private var forceClosure = false
     private var viewModel: TransactionEditViewModel? = null
-    private lateinit var scanObserver: ScannerHelper.ScanQRCodeLifecycleObserver
     private val locationPermissionObserver =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
         { allow ->
@@ -107,10 +106,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
             }
         }
-        scanObserver = ScannerHelper.ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry
-        ) { result -> processQRCodeScanResult(result.resultCode, result.data) }
-        lifecycle.addObserver(scanObserver)
     }
 
     override fun onCreateView(
@@ -151,14 +146,10 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        if (savedInstanceState == null && activity?.intent?.dataString == "SCAN_QR_CODE") {
-            // Starting from "Scan QR Code" shortcut
-            scanObserver.scan()
-        }
         viewModel!!.editMode().observe(viewLifecycleOwner) {
             activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
         }
-        viewModel?.hasChanged()?.observe(viewLifecycleOwner, { flag: Boolean -> hasChanged = flag })
+        viewModel?.hasChanged()?.observe(viewLifecycleOwner) { flag: Boolean -> hasChanged = flag }
         viewModel?.canTrackLocation()?.observe(viewLifecycleOwner) { trackLocation: Boolean ->
             if (trackLocation) {
                 lookupForLocation()
@@ -248,7 +239,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
                     .show()
             }
-            R.id.menu_transaction_scan_qr -> scanObserver.scan()
+//            R.id.menu_transaction_scan_qr -> startScanQrCode(requireActivity())
         }
         return false
     }
@@ -353,37 +344,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
             activity?.finish()
             hasChanged = false
         }?.subscribe()
-    }
-
-    private fun processQRCodeScanResult(resultCode: Int, data: Intent?) {
-        if (resultCode == Activity.RESULT_OK && data != null) {
-            val format = data.getStringExtra("SCAN_RESULT_FORMAT")
-            if (!format.isNullOrBlank() && format.uppercase(Locale.getDefault())
-                    .compareTo("QR_CODE") == 0
-            ) {
-                val scanResult = data.getStringExtra("SCAN_RESULT")
-                if (scanResult != null) {
-                    val content = scanResult.trim { it <= ' ' }.replace("\u0000", "")
-                    val receiptInfo = content.parseReceipt()
-                    if (receiptInfo !is ReceiptInfo.Error) {
-                        //Transaction
-                        val sign = if (receiptInfo.type == 1) -1 else 1
-                        val amount = BigDecimal.valueOf(receiptInfo.amount * sign)
-                        viewModel!!.date = receiptInfo.date
-                        viewModel!!.amount = amount
-                        //Splits
-                        scanSplits(receiptInfo)
-                    } else {
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.qrcode_error)
-                            .setMessage(receiptInfo.getError(requireContext()))
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .setCancelable(false)
-                            .show()
-                    }
-                }
-            }
-        }
     }
 
     private fun scanSplits(content: String?) {
