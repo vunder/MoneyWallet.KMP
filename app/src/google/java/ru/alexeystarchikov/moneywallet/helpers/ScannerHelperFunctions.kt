@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import android.content.Intent
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.snackbar.Snackbar
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -27,4 +28,7 @@ fun startScanQrCode(activity: FragmentActivity) {
                 Snackbar.LENGTH_LONG
             ).show()
         }
+}
+
+fun onScanActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
 }

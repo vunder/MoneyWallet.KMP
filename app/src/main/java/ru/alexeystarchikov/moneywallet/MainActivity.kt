@@ -5,10 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.text.TextUtils
 import android.view.*
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -22,8 +20,6 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
-import com.huawei.hms.hmsscankit.ScanUtil
-import com.huawei.hms.ml.scan.HmsScan
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -81,40 +77,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         super.onActivityResult(requestCode, resultCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.HMS_REQUEST_CODE_SCAN) {
-            val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
-            if (obj != null) {
-                if (!TextUtils.isEmpty(obj.getOriginalValue())) {
-                    ScannerHelper.processScanResult(this, obj.getOriginalValue())
-                } else {
-                    Snackbar.make(
-                        findViewById(android.R.id.content),
-                        "Error while scanning QR-code. Please contact support",
-                        Snackbar.LENGTH_LONG
-                    )
-                        .setAction(R.string.dialog_contact_support) {
-                            val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                                type = "plain/text"
-                                putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-                                putExtra(
-                                    Intent.EXTRA_SUBJECT,
-                                    String.format(
-                                        "#MoneyWallet %s support request",
-                                        BuildConfig.VERSION_NAME
-                                    )
-                                )
-                                putExtra(
-                                    Intent.EXTRA_TEXT,
-                                    "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
-                                            if (PreferencesHelper.isProVersion(this@MainActivity)) "Pro" else "(NoPro)"
-                                )
-                            }
-                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
-                        }
-                        .show()
-                }
-            }
-        }
+        onScanActivityResult(this, requestCode, resultCode, data)
     }
 
     private fun changeCurrentTab(id: Int): Boolean {
