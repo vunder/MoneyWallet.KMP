@@ -5,10 +5,8 @@ import android.content.DialogInterface
 import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.os.Bundle
 import android.view.*
-import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.core.view.MenuProvider
@@ -35,8 +33,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -55,7 +51,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
     private var mOptionsMenu: Menu? = null
     private var mViewGroups = false
-    private lateinit var observer: ScanQRCodeLifecycleObserver
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
 
@@ -64,16 +59,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         (activity?.application as App).appComponent.inject(this)
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
         mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
-        observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry
-        ) { result: ActivityResult ->
-            processScanResult(
-                requireActivity(),
-                result.resultCode,
-                result.data
-            )
-        }
-        lifecycle.addObserver(observer)
     }
 
     override fun onCreateView(
@@ -129,7 +114,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
-                R.id.scan_qrcode -> observer.scan()
+                R.id.scan_qrcode -> startScanQrCode(requireActivity())
             }
             false
         }
@@ -206,7 +191,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             }
                         })
                     }
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                } else {
                     val drawableIcon = icon as AnimatedVectorDrawable
                     drawableIcon.start()
                     if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
@@ -225,14 +210,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 switchToAccounts()
                             }
                         })
-                    }
-                } else {
-                    if (menuItem.title.toString() == getString(R.string.account_group_view_groups)) {
-                        //Switched to groups view
-                        switchToGroups()
-                    } else {
-                        //Switched to accounts view
-                        switchToAccounts()
                     }
                 }
                 return true

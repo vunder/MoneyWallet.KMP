@@ -79,19 +79,7 @@ fun String.parseReceipt(): ReceiptInfo {
 }
 
 object ScannerHelper {
-    const val REQUEST_CODE_SCAN = 54321
-
-    @JvmStatic
-    fun processScanResult(context: Context, resultCode: Int, data: Intent?) {
-        if (resultCode == Activity.RESULT_OK) {
-            val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
-            if (format?.uppercase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
-                val content =
-                    data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
-                processScanResult(context, content)
-            }
-        }
-    }
+    const val HMS_REQUEST_CODE_SCAN = 54321
 
     fun processScanResult(context: Context, content: String?) {
         if (content.isNullOrBlank())

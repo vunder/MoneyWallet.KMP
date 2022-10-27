@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         super.onActivityResult(requestCode, resultCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.REQUEST_CODE_SCAN) {
+        if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.HMS_REQUEST_CODE_SCAN) {
             val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
             if (obj != null) {
                 if (!TextUtils.isEmpty(obj.getOriginalValue())) {

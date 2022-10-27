@@ -5,7 +5,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuProvider
@@ -25,8 +24,6 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactions
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
@@ -49,7 +46,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     private var _binding: FragmentScheduledTransactionsBinding? = null
     private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
-    private var observer: ScanQRCodeLifecycleObserver? = null
     private val contract =
         registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
@@ -58,16 +54,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry
-        ) { result: ActivityResult ->
-            processScanResult(
-                requireActivity(),
-                result.resultCode,
-                result.data
-            )
-        }
-        lifecycle.addObserver(observer!!)
     }
 
     override fun onCreateView(
@@ -108,7 +94,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                     val transactionIntent = TransactionActivity.newIntent(requireContext())
                     startActivity(transactionIntent)
                 }
-                R.id.scan_qrcode -> observer!!.scan()
+                R.id.scan_qrcode -> startScanQrCode(requireActivity())
             }
             false
         }
