@@ -2,23 +2,17 @@ package ru.alexeystarchikov.moneywallet
 
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import com.huawei.hms.hmsscankit.ScanUtil
-import com.huawei.hms.ml.scan.HmsScan
-import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -27,14 +21,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper
-import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -63,7 +52,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     private var mTotalBalance = BigDecimal.ZERO
     private var mTotalBalanceOld = BigDecimal.ZERO
     private val mPreferencesChannel = Channel<String>()
-    private var observer: ScanQRCodeLifecycleObserver? = null
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
 
@@ -71,27 +59,16 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry
-        ) { result: ActivityResult ->
-            processScanResult(
-                requireActivity(),
-                result.resultCode,
-                result.data
-            )
-        }
-        lifecycle.addObserver(observer!!)
-        if (context != null) {
-            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .registerOnSharedPreferenceChangeListener(this)
-        }
+        PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .registerOnSharedPreferenceChangeListener(this)
         lifecycleScope.launchWhenStarted {
             mPreferencesChannel.receiveAsFlow()
                 .debounce(800)
                 .flowOn(Dispatchers.Main)
                 .filter { context != null }
                 .collect {
-                    val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    val preferences =
+                        PreferenceManager.getDefaultSharedPreferences(requireContext())
                     if (preferences.contains("review_total_balance")) {
                         readValues(preferences)
                     } else {
@@ -366,11 +343,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         totalBalanceValueAnimator.start()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        Log.d("QR", requestCode.toString())
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -424,11 +396,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                         TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                     startActivity(scheduledTransactionIntent)
                 }
-                R.id.scan_qrcode -> {
-//                    observer!!.scan()
-                    val options = HmsScanAnalyzerOptions.Creator().setHmsScanTypes(HmsScan.QRCODE_SCAN_TYPE, HmsScan.DATAMATRIX_SCAN_TYPE).create()
-                    ScanUtil.startScan(requireActivity(), 1234, options)
-                }
+                R.id.scan_qrcode -> startScanQrCode(requireActivity())
             }
             false
         }
