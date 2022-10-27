@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.*
@@ -34,11 +33,11 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -73,6 +72,13 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
     private var syncMenuItem: MenuItem? = null
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        // HMS Scan Kit result for QR-code scan
+        onScanActivityResult(this, requestCode, resultCode, data)
+    }
 
     private fun changeCurrentTab(id: Int): Boolean {
         when (id) {
@@ -206,13 +212,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             .observe(this) {
                 val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                        if (hasRunning && !iconDrawable.isRunning)
-                            iconDrawable.start()
-                        else if (!hasRunning && iconDrawable.isRunning)
-                            iconDrawable.stop()
-                    }
+                (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                    if (hasRunning && !iconDrawable.isRunning)
+                        iconDrawable.start()
+                    else if (!hasRunning && iconDrawable.isRunning)
+                        iconDrawable.stop()
                 }
                 syncMenuItem?.isEnabled = !hasRunning
             }
@@ -221,6 +225,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 //            putExtra("navigateTo", "database_preferences")
 //            putExtra("scrollTo", "saved_backups")
 //        })
+        if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
+            startScanQrCode(this)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

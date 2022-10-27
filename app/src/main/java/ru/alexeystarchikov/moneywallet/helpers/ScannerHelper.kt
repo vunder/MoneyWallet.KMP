@@ -1,16 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.ActivityResultCallback
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.ActivityResultRegistry
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AlertDialog
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import java.math.BigDecimal
@@ -23,7 +14,8 @@ fun String.parseReceipt(): ReceiptInfo {
         return ReceiptInfo.Error(R.string.qrcode_error_wrong_data)
 
     val tokens = StringTokenizer(this, "&")
-    val result = ReceiptInfo.Success(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
+    val result =
+        ReceiptInfo.Success(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
     val locale = Locale.getDefault()
     while (tokens.hasMoreTokens()) {
         val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
@@ -42,9 +34,10 @@ fun String.parseReceipt(): ReceiptInfo {
                         value = value.substring(0, 13)
                     }
                     val pattern = "yyyyMMdd'T'HHmm"
-                    SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))?.let {
-                        result.date = it
-                    } ?: run {
+                    SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
+                        ?.let {
+                            result.date = it
+                        } ?: run {
                         return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }
                 }
@@ -77,49 +70,28 @@ fun String.parseReceipt(): ReceiptInfo {
 }
 
 object ScannerHelper {
-    @JvmStatic
-    fun processScanResult(context: Context, resultCode: Int, data: Intent?) {
-        if (resultCode == Activity.RESULT_OK) {
-            val format = data?.getStringExtra("SCAN_RESULT_FORMAT")
-            if (format?.uppercase(Locale.getDefault())?.compareTo("QR_CODE") == 0) {
-                val content = data.getStringExtra("SCAN_RESULT")?.trim { it <= ' ' }?.replace("\u0000", "")
-                if (!content.isNullOrBlank()) {
-                    val receipt = content.parseReceipt()
-                    if (receipt is ReceiptInfo.Error) {
-                        AlertDialog.Builder(context)
-                                .setTitle(R.string.qrcode_error)
-                                .setMessage(receipt.getError(context))
-                                .setPositiveButton(R.string.dialog_ok, null)
-                                .show()
-                    } else {
-                        val sign = if (receipt.type == 1) -1 else 1
-                        val transactionIntent = TransactionActivity.newIntent(context, receipt.date, BigDecimal.valueOf(receipt.amount * sign), content)
-                        context.startActivity(transactionIntent)
-                    }
-                }
-            }
-        }
-    }
+    const val HMS_REQUEST_CODE_SCAN = 54321
 
-    class ScanQRCodeLifecycleObserver(
-            private val registry: ActivityResultRegistry,
-            private val scanCodeCallback: ActivityResultCallback<ActivityResult>
-    ) : DefaultLifecycleObserver {
-        private lateinit var scanLauncher: ActivityResultLauncher<Intent>
+    fun processScanResult(context: Context, content: String?) {
+        if (content.isNullOrBlank())
+            return
 
-        override fun onCreate(owner: LifecycleOwner) {
-            scanLauncher = registry.register(this.javaClass.simpleName + ".ScanQRCode", owner, StartActivityForResult(), scanCodeCallback)
-        }
-
-        fun scan() {
-            val intent = Intent("com.google.zxing.client.android.SCAN").apply {
-                putExtra("SCAN_MODE", "QR_CODE_MODE") // "PRODUCT_MODE for bar codes
-            }
-            try {
-                scanLauncher.launch(intent)
-            } catch (e: Exception) {
-                tryToDownloadApp(scanLauncher)
-            }
+        val receipt = content.parseReceipt()
+        if (receipt is ReceiptInfo.Error) {
+            AlertDialog.Builder(context)
+                .setTitle(R.string.qrcode_error)
+                .setMessage(receipt.getError(context))
+                .setPositiveButton(R.string.dialog_ok, null)
+                .show()
+        } else {
+            val sign = if (receipt.type == 1) -1 else 1
+            val transactionIntent = TransactionActivity.newIntent(
+                context,
+                receipt.date,
+                BigDecimal.valueOf(receipt.amount * sign),
+                content
+            )
+            context.startActivity(transactionIntent)
         }
     }
 }

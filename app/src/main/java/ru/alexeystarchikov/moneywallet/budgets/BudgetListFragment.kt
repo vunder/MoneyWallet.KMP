@@ -2,13 +2,11 @@ package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
 import android.view.*
-import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -18,12 +16,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.ScanQRCodeLifecycleObserver
-import ru.alexeystarchikov.moneywallet.helpers.ScannerHelper.processScanResult
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -38,7 +31,6 @@ class BudgetListFragment : FragmentBase() {
     lateinit var eventBus: EventBus
 
     private var mAdapter: BudgetAdapter? = null
-    private var observer: ScanQRCodeLifecycleObserver? = null
 
     private var _binding: FragmentBudgetListBinding? = null
     private val binding get() = _binding!!
@@ -47,16 +39,6 @@ class BudgetListFragment : FragmentBase() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
-        observer = ScanQRCodeLifecycleObserver(
-            requireActivity().activityResultRegistry
-        ) { result: ActivityResult ->
-            processScanResult(
-                requireActivity(),
-                result.resultCode,
-                result.data
-            )
-        }
-        lifecycle.addObserver(observer!!)
     }
 
     override fun onCreateView(
@@ -115,10 +97,11 @@ class BudgetListFragment : FragmentBase() {
                         startActivity(transactionIntent)
                     }
                     R.id.add_scheduled_transaction -> {
-                        val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
+                        val scheduledTransactionIntent =
+                            TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
                         startActivity(scheduledTransactionIntent)
                     }
-                    R.id.scan_qrcode -> observer!!.scan()
+                    R.id.scan_qrcode -> startScanQrCode(requireActivity())
                 }
             }
             false

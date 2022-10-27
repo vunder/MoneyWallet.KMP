@@ -6,9 +6,7 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
@@ -65,6 +63,13 @@ class TransactionActivity : SingleFragmentActivity() {
             isExecute,
             date
         )
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        // HMS Scan Kit result for QR-code scan
+        onScanActivityResult(this, requestCode, resultCode, data)
     }
 
     companion object {
