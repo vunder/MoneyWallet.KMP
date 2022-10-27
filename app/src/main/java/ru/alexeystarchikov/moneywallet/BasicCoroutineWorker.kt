@@ -60,21 +60,12 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         iconId: Int,
         buttonText: Int,
         intent: PendingIntent
-    ): Notification.Action {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Notification.Action.Builder(
-                Icon.createWithResource(applicationContext, iconId),
-                getString(buttonText),
-                intent
-            ).build()
-        } else {
-            Notification.Action(
-                iconId,
-                getString(buttonText),
-                intent
-            )
-        }
-    }
+    ): Notification.Action =
+        Notification.Action.Builder(
+            Icon.createWithResource(applicationContext, iconId),
+            getString(buttonText),
+            intent
+        ).build()
 
     protected abstract fun prepare()
 
@@ -177,6 +168,16 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
                     type = "inputData"
                 )
             )
+            if (tags.isNotEmpty())
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "tags",
+                        value = tags.joinToString(","),
+                        type = "tags"
+                    )
+                )
         }
 
         val result = try {

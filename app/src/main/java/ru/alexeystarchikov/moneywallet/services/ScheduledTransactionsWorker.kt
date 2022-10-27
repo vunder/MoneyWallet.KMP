@@ -7,22 +7,24 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.work.WorkerParameters
+import androidx.work.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.random.Random
 
 class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) :
@@ -33,12 +35,18 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         (applicationContext as? App)?.appComponent?.inject(this)
     }
 
+    override fun canDoWork(): Boolean {
+        val hour = Calendar.getInstance(Locale.getDefault()).get(Calendar.HOUR_OF_DAY)
+        return hour in 9..21
+    }
+
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)
         createNotificationChannel()
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         processAutoExecution(database)
-        processScheduleNotifications(database)
+        val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
+        processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
         database.close()
         finishWithSuccess(wdb, work, "schedule", "")
         return Result.success(resultData)
@@ -81,7 +89,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             applicationContext,
             id.hashCode(),
             activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
@@ -98,39 +106,52 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), builder.build())
     }
 
-    private fun processScheduleNotifications(database: MoneyWalletDatabase) {
+    private fun processScheduleNotifications(database: MoneyWalletDatabase, lastRun: Date) {
         val calendar = Calendar.getInstance(Locale.getDefault())
+
+        val now = calendar.time
         calendar.resetTime()
         val today = calendar.time
+
         calendar.add(
             Calendar.DATE,
-            1
+            2
         ) // Shifting to one day ahead to get rid of time o day comparison
-        val tomorrow = calendar.time
+        val futureDate = calendar.time
+
         calendar.add(Calendar.DATE, -2) // Shifting two days to get "yesterday"
         val yesterday = calendar.time
+
         val schedules = database.scheduledTransactionDao.schedule
         var expiredCount = 0
         var executeCount = 0
         val messages = ArrayList<String>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
-        for ((_, _, _, accountId, amount, _, _, _, _, _, _, _, _, _, _, nextPayDate) in schedules) {
-            if (tomorrow.before(nextPayDate)) continue
-            if (today.before(nextPayDate)) {
-                // Today's transaction
-                ++executeCount
-            } else {
+        for (schedule in schedules) {
+            if (futureDate.before(schedule.nextPayDate))
+                continue
+
+            val isExpired = schedule.nextPayDate.before(today)
+            if (!isTimeForScheduledNotification(isExpired, now, lastRun))
+                continue
+
+            if (isExpired) {
                 // Expired transaction
                 ++expiredCount
+            } else {
+                // Today's transaction
+                ++executeCount
             }
-            val currency = database.currencyDao.getForAccount(accountId)
+            val currency = database.currencyDao.getForAccount(schedule.accountId)
             messages.add(
                 String.format(
                     "%s %s",
-                    if (yesterday.before(nextPayDate) && today.after(nextPayDate)) getString(R.string.notifications_schedule_reminder_yesterday) else sdf.format(
-                        nextPayDate
+                    if (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) getString(
+                        R.string.notifications_schedule_reminder_yesterday
+                    ) else sdf.format(
+                        schedule.nextPayDate
                     ),
-                    currency.amountToText(amount)
+                    currency.amountToText(schedule.amount)
                 )
             )
         }
@@ -189,8 +210,119 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         }
     }
 
+    private fun isTimeForScheduledNotification(
+        expired: Boolean,
+        currentDateTime: Date,
+        lastRunDateTime: Date
+    ): Boolean {
+        if (isTheBestForScheduledNotification(
+                expired,
+                lastRunDateTime
+            )
+        ) //Last time there was notification
+        {
+            return false
+        } else if (isTheBestForScheduledNotification(
+                expired,
+                currentDateTime
+            )
+        ) //Now fits is half-hour around necessary hour values
+        {
+            return true
+        } else if (isNecessaryForScheduledNotification(
+                expired,
+                currentDateTime
+            ) && isNecessaryForScheduledNotification(expired, lastRunDateTime)
+        ) //No execution last time, no execution right now, but both times are around necessary hour value
+        {
+            return true
+        }
+        return false
+    }
+
+    private fun isTheBestForScheduledNotification(expired: Boolean, date: Date): Boolean {
+        val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
+            .get(Calendar.HOUR_OF_DAY)
+        val limit = 1 //1 hour limit since period is 2 hours
+
+        return if (expired) {
+            //12:00, 18:00
+            abs(hours - 12) < limit || abs(hours - 18) < limit
+        } else {
+            //12:00
+            abs(hours - 12) < limit
+        }
+    }
+
+    private fun isNecessaryForScheduledNotification(expired: Boolean, date: Date): Boolean {
+        val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
+            .get(Calendar.HOUR_OF_DAY)
+
+        return if (expired) {
+            //12:00, 18:00
+            hours == 12 || hours == 18
+        } else {
+            //12:00
+            hours == 12
+        }
+    }
+
     companion object {
-        const val JOB_UNIQUE_NAME = "ScheduledTransactions"
+        private const val JOB_UNIQUE_NAME = "ScheduledTransactions"
+        private const val JOB_TAG = "ScheduledTransactionsNotificationsTag"
         private const val CHANNEL_ID = "schedule_execution_channel"
+
+        fun launchPeriodically(context: Context) {
+            var policy = ExistingPeriodicWorkPolicy.KEEP
+            try {
+                val info = WorkManager.getInstance(context)
+                    .getWorkInfosForUniqueWork(JOB_UNIQUE_NAME).get()
+                if (info.any { it.tags.contains(JOB_TAG) }) {
+                    //Works with tag will use KEEP strategy
+                    if (info.isEmpty() || info.last().state.isFinished) {
+                        policy = ExistingPeriodicWorkPolicy.KEEP
+                    } else if (info[0].state == WorkInfo.State.ENQUEUED) {
+                        return
+                    }
+                } else {
+                    policy = ExistingPeriodicWorkPolicy.REPLACE
+                }
+            } catch (ignored: ExecutionException) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE
+            } catch (ignored: InterruptedException) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE
+            }
+            val now = Calendar.getInstance(Locale.getDefault())
+            val dueDate = Calendar.getInstance(Locale.getDefault()).apply {
+                this[Calendar.HOUR_OF_DAY] = 8
+                this[Calendar.MINUTE] = 0
+                this[Calendar.SECOND] = 0
+                this[Calendar.MILLISECOND] = 0
+            }
+            while (now.after(dueDate)) {
+                dueDate.add(Calendar.HOUR_OF_DAY, 2)
+            }
+            val scheduleRequest = PeriodicWorkRequest.Builder(
+                ScheduledTransactionsWorker::class.java,
+                2,
+                TimeUnit.HOURS
+            )
+                .setInitialDelay(dueDate.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                    TimeUnit.MILLISECONDS
+                )
+                .addTag(JOB_TAG)
+                .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                JOB_UNIQUE_NAME,
+                policy,
+                scheduleRequest
+            )
+        }
+
+        fun cancelPeriodically(context: Context) =
+            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
     }
 }
