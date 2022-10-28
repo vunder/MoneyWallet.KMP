@@ -19,6 +19,9 @@ object AccountHelper {
             is Double -> {
                 valueToken.toDouble() as T
             }
+            is Int -> {
+                valueToken.toInt() as T
+            }
             is String -> {
                 valueToken as T
             }
