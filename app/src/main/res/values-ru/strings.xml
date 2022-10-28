@@ -46,6 +46,11 @@
     <string name="account_debit_card_overdraft">Овердрафт</string>
     <string name="account_bank_account_interest_rate">Процентная ставка</string>
     <string name="account_credit_card_credit_limit">Кредитный лимит</string>
+    <string name="account_credit_card_grace_period">Льготный период (в днях)</string>
+    <string name="account_credit_card_grace_period_wrong_value">Льготный период не может быть меньше 0</string>
+    <string name="account_credit_card_grace_period_day">День начала льготного периода</string>
+    <string name="account_credit_card_grace_period_day_wrong_value">День не может быть меньше 0 и больше 31</string>
+    <string name="account_credit_card_wrong_numeric_value">Некорректное числовое значение</string>
 
     <!-- Budgets -->
     <string name="budget_create_title">Новый бюджет</string>

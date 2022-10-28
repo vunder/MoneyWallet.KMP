@@ -64,6 +64,11 @@
     <string name="account_debit_card_overdraft">Overdraft</string>
     <string name="account_bank_account_interest_rate">Zajímavé sazby</string>
     <string name="account_credit_card_credit_limit">Kreditní limit</string>
+    <string name="account_credit_card_grace_period">Вoba odkladu (ve dnech)</string>
+    <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
+    <string name="account_credit_card_grace_period_day">Datum začátku dodatečné lhůty</string>
+    <string name="account_credit_card_grace_period_day_wrong_value">Day cannot be less than 0 and greater than 31</string>
+    <string name="account_credit_card_wrong_numeric_value">Wrong numeric value</string>
 
     <!-- Budgets -->
     <string name="budget_create_title">Create budget</string>
