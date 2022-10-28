@@ -383,7 +383,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun editAccount(account: Account) {
-        val accountEditIntent = AccountEditActivity.newIntent(context, account.id)
+        val accountEditIntent = AccountEditActivity.newIntent(context, account.id, account.type)
         startActivity(accountEditIntent)
     }
 

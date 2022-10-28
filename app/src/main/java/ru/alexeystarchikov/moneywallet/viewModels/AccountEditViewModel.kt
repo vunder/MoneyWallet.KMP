@@ -24,7 +24,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class AccountEditViewModel @Inject internal constructor(
+open class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
@@ -54,7 +54,7 @@ class AccountEditViewModel @Inject internal constructor(
     private val additionalInfoData = MutableLiveData<String?>()
     private val imageData = MutableLiveData<ByteArray?>()
 
-    fun init(context: Context, accountId: UUID) {
+    fun init(context: Context, accountId: UUID, accountType: AccountType) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO
         if (accountId.isNotEmpty()) {
@@ -90,7 +90,7 @@ class AccountEditViewModel @Inject internal constructor(
                 currency = database.currencyDao.mainCurrency
             }
             name = ""
-            type = AccountType.Cash
+            type = accountType
             opened = true
             considered = true
             description = null

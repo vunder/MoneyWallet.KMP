@@ -318,7 +318,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 return true
             }
             R.id.account_details_menu_edit -> {
-                val accountEditIntent = AccountEditActivity.newIntent(context, mAccount!!.id)
+                val accountEditIntent = AccountEditActivity.newIntent(context, mAccount!!.id, mAccount!!.type)
                 startActivity(accountEditIntent)
                 return true
             }

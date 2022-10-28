@@ -29,6 +29,7 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.*
@@ -76,12 +77,22 @@ class AccountEditFragment : FragmentBase() {
         super.onCreate(savedInstanceState)
 
         (activity?.application as App).appComponent.inject(this)
+
+        val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
+        val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
+        var klass: Class<*>? = null
+        try {
+            klass =
+                Class.forName(BuildConfig.APPLICATION_ID + ".viewModels." + accountType.name + "AccountEditViewModel")
+        } catch (ignored: ClassNotFoundException) {
+        }
+        if (klass == null)
+            klass = AccountEditViewModel::class.java
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        )[AccountEditViewModel::class.java]
-        val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
-        viewModel!!.init(requireContext(), accountId)
+        )[klass as Class<ViewModel>] as AccountEditViewModel
+        viewModel?.init(requireContext(), accountId, accountType)
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
 
@@ -495,10 +506,12 @@ class AccountEditFragment : FragmentBase() {
 
     companion object {
         private const val ARG_ACCOUNT_ID = "ACCOUNT_ID"
+        private const val ARG_ACCOUNT_TYPE = "ACCOUNT_TYPE"
 
-        fun newInstance(accountId: UUID): AccountEditFragment =
+        fun newInstance(accountId: UUID, type: AccountType): AccountEditFragment =
             AccountEditFragment().apply {
-                arguments = bundleOf(ARG_ACCOUNT_ID to accountId.asString())
+                arguments =
+                    bundleOf(ARG_ACCOUNT_ID to accountId.asString(), ARG_ACCOUNT_TYPE to type.value)
             }
 
         private const val IMAGE_MAX_SIZE = 400
