@@ -122,7 +122,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         ) // Shifting to one day ahead to get rid of time o day comparison
         val futureDate = calendar.time
 
-        calendar.add(Calendar.DATE, -2) // Shifting two days to get "yesterday"
+        calendar.add(Calendar.DATE, -3) // Shifting two days to get "yesterday"
         val yesterday = calendar.time
 
         val schedules = database.scheduledTransactionDao.schedule
