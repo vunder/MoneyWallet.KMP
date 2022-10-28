@@ -68,6 +68,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
         ).build()
 
     protected abstract fun prepare()
+    protected abstract fun getLaunchType(): LaunchType
 
     protected open fun canDoWork(): Boolean = true
 
@@ -150,12 +151,7 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             id = UUID.randomUUID(),
             name = this.javaClass.name,
             startDate = startDate,
-            type = when (inputData.getString(SynchronizationWorker.JOB_TYPE)) {
-                "periodic" -> LaunchType.Periodical
-                "auto" -> LaunchType.Auto
-                "manual" -> LaunchType.Manual
-                else -> LaunchType.Unknown
-            }
+            type = getLaunchType()
         )
         wdb.workDao.add(work)
         for (kv in inputData.keyValueMap) {

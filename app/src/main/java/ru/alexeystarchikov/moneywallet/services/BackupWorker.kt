@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -55,6 +56,15 @@ class BackupWorker(
 
     override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
+
+    override fun getLaunchType(): LaunchType {
+        return if (tags.contains(JOB_UNIQUE_NAME))
+            LaunchType.Manual
+        else if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
+            LaunchType.Periodical
+        else
+            LaunchType.Unknown
     }
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
@@ -320,7 +330,7 @@ class BackupWorker(
                 putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.BACKUP)
                 putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
             },
-            PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
@@ -351,7 +361,7 @@ class BackupWorker(
                 Intent.ACTION_VIEW,
                 Uri.parse("https://onedrive.live.com/?ocid=PROD%5FOneDrive%2DWeb%5FSuiteNav%5FNormal%5FHeaderDiamond&v=managestorage")
             ),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_IMMUTABLE
         )
 
         val megabytesDivider = 1024.0 * 1024.0
@@ -482,9 +492,6 @@ class BackupWorker(
                     backupWorkRequest
                 )
         }
-
-        fun getAllWorkInfos(context: Context): List<WorkInfo> =
-            WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun cancelPeriodically(context: Context) =
             WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)

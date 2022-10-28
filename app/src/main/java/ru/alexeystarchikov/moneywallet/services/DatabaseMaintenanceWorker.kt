@@ -19,11 +19,14 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -33,6 +36,14 @@ class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters
 
     override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
+    }
+
+    override fun getLaunchType(): LaunchType {
+        return if (inputData.getBoolean(
+                IS_MANUAL_LAUNCH,
+                false
+            )
+        ) LaunchType.Manual else LaunchType.Periodical
     }
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
@@ -138,7 +149,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         applicationContext,
                         id.hashCode(),
                         activityIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
 
                     val builder = createNotificationBuilder(CHANNEL_ID)
@@ -322,7 +333,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             applicationContext,
             transaction.id.hashCode(),
             activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
@@ -357,7 +368,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             applicationContext,
             transaction.id.hashCode(),
             activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
@@ -412,9 +423,52 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     companion object {
-        const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
-        const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
+        private const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
+        private const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
         private const val CHANNEL_ID = "splits_sum_check_channel"
+
+        fun runPeriodically(context: Context) {
+            var policy = ExistingPeriodicWorkPolicy.KEEP
+            try {
+                val info = WorkManager.getInstance(context)
+                    .getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
+                if (info.isEmpty() || info.last().state.isFinished) {
+                    policy = ExistingPeriodicWorkPolicy.KEEP
+                } else if (info[0].state == WorkInfo.State.ENQUEUED) {
+                    return
+                }
+            } catch (ignored: ExecutionException) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE
+            } catch (ignored: InterruptedException) {
+                policy = ExistingPeriodicWorkPolicy.REPLACE
+            }
+            val now = Calendar.getInstance(Locale.getDefault())
+            val calendar = Calendar.getInstance(Locale.getDefault())
+            calendar.resetTime()
+            calendar[Calendar.HOUR_OF_DAY] = 12
+            if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
+            val scheduleRequest =
+                PeriodicWorkRequest.Builder(
+                    DatabaseMaintenanceWorker::class.java,
+                    2,
+                    TimeUnit.DAYS
+                )
+                    .setInitialDelay(
+                        calendar.timeInMillis - now.timeInMillis,
+                        TimeUnit.MILLISECONDS
+                    )
+                    .setBackoffCriteria(
+                        BackoffPolicy.EXPONENTIAL,
+                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                        TimeUnit.MILLISECONDS
+                    )
+                    .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                JOB_UNIQUE_NAME,
+                policy,
+                scheduleRequest
+            )
+        }
 
         fun runManually(context: Context) {
             val inputData = Data.Builder()

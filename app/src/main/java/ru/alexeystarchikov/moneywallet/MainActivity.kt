@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -205,7 +204,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             }
         }
 
-        createDatabaseCheckWorker(this)
+        DatabaseMaintenanceWorker.runPeriodically(this)
         checkForUpdate(this)
 
         SynchronizationWorker.getWorkInfosLiveData(this)
@@ -421,49 +420,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
             override fun getItemCount(): Int = 4
         }
-    }
-
-    private fun createDatabaseCheckWorker(context: Context) {
-        var policy = ExistingPeriodicWorkPolicy.KEEP
-        try {
-            val info = WorkManager.getInstance(context)
-                .getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
-            if (info.isEmpty() || info.last().state.isFinished) {
-                policy = ExistingPeriodicWorkPolicy.KEEP
-            } else if (info[0].state == WorkInfo.State.ENQUEUED) {
-                return
-            }
-        } catch (ignored: ExecutionException) {
-            policy = ExistingPeriodicWorkPolicy.REPLACE
-        } catch (ignored: InterruptedException) {
-            policy = ExistingPeriodicWorkPolicy.REPLACE
-        }
-        val now = Calendar.getInstance(Locale.getDefault())
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.resetTime()
-        calendar[Calendar.HOUR_OF_DAY] = 12
-        if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
-        val scheduleRequest =
-            PeriodicWorkRequest.Builder(
-                DatabaseMaintenanceWorker::class.java,
-                2,
-                TimeUnit.DAYS
-            )
-                .setInitialDelay(
-                    calendar.timeInMillis - now.timeInMillis,
-                    TimeUnit.MILLISECONDS
-                )
-                .setBackoffCriteria(
-                    BackoffPolicy.EXPONENTIAL,
-                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                    TimeUnit.MILLISECONDS
-                )
-                .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            DatabaseMaintenanceWorker.JOB_UNIQUE_NAME,
-            policy,
-            scheduleRequest
-        )
     }
 
     private fun checkForUpdate(activity: Activity) {

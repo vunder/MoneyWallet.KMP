@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
@@ -39,6 +40,8 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         val hour = Calendar.getInstance(Locale.getDefault()).get(Calendar.HOUR_OF_DAY)
         return hour in 9..21
     }
+
+    override fun getLaunchType(): LaunchType = LaunchType.Periodical
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)

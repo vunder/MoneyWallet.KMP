@@ -37,6 +37,7 @@ import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -94,6 +95,14 @@ class SynchronizationWorker(
     override fun prepare() {
         (applicationContext as? App)?.appComponent?.inject(this)
     }
+
+    override fun getLaunchType(): LaunchType =
+        when (inputData.getString(JOB_TYPE)) {
+            "periodic" -> LaunchType.Periodical
+            "auto" -> LaunchType.Auto
+            "manual" -> LaunchType.Manual
+            else -> LaunchType.Unknown
+        }
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         val timestamp = utcNow()
