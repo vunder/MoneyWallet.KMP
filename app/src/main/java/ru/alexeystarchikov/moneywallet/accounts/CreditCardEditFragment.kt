@@ -12,11 +12,11 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditCreditCardBinding
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.viewModels.CreditCardAccountEditViewModel
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -24,7 +24,7 @@ class CreditCardEditFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    private var viewModel: AccountEditViewModel? = null
+    private var viewModel: CreditCardAccountEditViewModel? = null
     private var _binding: FragmentAccountEditCreditCardBinding? = null
     private val binding get() = _binding!!
 
@@ -32,7 +32,10 @@ class CreditCardEditFragment : FragmentBase() {
         super.onCreate(savedInstanceState)
         (requireActivity().application as App).appComponent.inject(this)
         viewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[AccountEditViewModel::class.java]
+            ViewModelProvider(
+                requireActivity(),
+                viewModelFactory
+            )[CreditCardAccountEditViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -54,38 +57,40 @@ class CreditCardEditFragment : FragmentBase() {
             binding.accountCreditLimit.text = viewModel?.currency?.amountToText(creditLimit)
             val gracePeriod =
                 AccountHelper.getValue(info, Account.GRACE_PERIOD, 0)
-            binding.gracePeriod.setText(gracePeriod.toString())
+            if (gracePeriod.toString() != binding.gracePeriod.text.toString())
+                binding.gracePeriod.setText(gracePeriod.toString())
             val gracePeriodDay =
                 AccountHelper.getValue(info, Account.GRACE_PERIOD_DAY, 1)
-            binding.gracePeriodDay.setText(gracePeriodDay.toString())
+            if (gracePeriodDay.toString() != binding.gracePeriodDay.text.toString())
+                binding.gracePeriodDay.setText(gracePeriodDay.toString())
         }
 
         lifecycleScope.launchWhenResumed {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.gracePeriod.collectLatestChange {
-                    it.toIntOrNull()?.let { value ->
-                        if (value < 0)
-                            binding.gracePeriod.error = getString(R.string.account_credit_card_grace_period_wrong_value)
-                        else
-                            binding.gracePeriod.error = null
-                        viewModel?.setAdditionalValue(Account.GRACE_PERIOD, value)
-                    } ?: run {
-                        binding.gracePeriod.error = getString(R.string.account_credit_card_wrong_numeric_value)
+                binding.gracePeriod.collectLatestChange { viewModel?.setGracePeriodText(it) }
+                viewModel?.gracePeriodError?.collect {
+                    binding.gracePeriod.error = when (it) {
+                        CreditCardAccountEditViewModel.GracePeriodErrorType.NoError ->
+                            null
+                        CreditCardAccountEditViewModel.GracePeriodErrorType.WrongNumber ->
+                            getString(R.string.account_credit_card_wrong_numeric_value)
+                        CreditCardAccountEditViewModel.GracePeriodErrorType.WrongPeriodValue ->
+                            getString(R.string.account_credit_card_grace_period_wrong_value)
                     }
                 }
             }
         }
         lifecycleScope.launchWhenResumed {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.gracePeriodDay.collectLatestChange {
-                    it.toIntOrNull()?.let { value ->
-                        if (value < 1 || value > 31)
-                            binding.gracePeriod.error = getString(R.string.account_credit_card_grace_period_day_wrong_value)
-                        else
-                            binding.gracePeriod.error = null
-                        viewModel?.setAdditionalValue(Account.GRACE_PERIOD_DAY, value)
-                    } ?: run {
-                        binding.gracePeriodDay.error = getString(R.string.account_credit_card_wrong_numeric_value)
+                binding.gracePeriodDay.collectLatestChange { viewModel?.setGracePeriodDayText(it) }
+                viewModel?.gracePeriodDayError?.collect {
+                    binding.gracePeriodDay.error = when (it) {
+                        CreditCardAccountEditViewModel.GracePeriodDayErrorType.NoError ->
+                            null
+                        CreditCardAccountEditViewModel.GracePeriodDayErrorType.WrongNumber ->
+                            getString(R.string.account_credit_card_wrong_numeric_value)
+                        CreditCardAccountEditViewModel.GracePeriodDayErrorType.WrongDayValue ->
+                            getString(R.string.account_credit_card_grace_period_day_wrong_value)
                     }
                 }
             }
