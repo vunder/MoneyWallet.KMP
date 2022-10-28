@@ -319,6 +319,10 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                     scheduledSplits,
                     ScheduleEditHistory.Postpone
                 )
+                eventBus.publish(
+                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
+                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                )
             }
         }
         dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
