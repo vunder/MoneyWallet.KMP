@@ -72,6 +72,13 @@ class TransactionActivity : SingleFragmentActivity() {
         onScanActivityResult(this, requestCode, resultCode, data)
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+
+        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? TransactionFragment)
+            ?.processQRCodeScanResult(intent?.extras?.getString(EXTRA_RECEIPT_INFO) ?: "")
+    }
+
     companion object {
         private val EXTRA_TRANSACTION_ID = TransactionActivity::class.java.name + ".TRANSACTION_ID"
         private val EXTRA_SCHEDULED_TRANSACTION_ID =
