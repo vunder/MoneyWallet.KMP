@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.util.*
 import javax.inject.Inject
 
-class AccountDetailsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+open class AccountDetailsViewModel @Inject constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
     private val mFilterLiveData = MutableLiveData<TransactionFilterModeEnum>()
     private val mLifecycleOwner: LifecycleOwner? = null
     private val mAccount: Account? = null
