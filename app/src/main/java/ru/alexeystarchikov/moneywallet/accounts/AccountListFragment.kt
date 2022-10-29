@@ -368,7 +368,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
             .apply()
         //launching account details
-        val intent = AccountDetailsActivity.newIntent(requireContext(), account.account.id)
+        val intent = AccountDetailsActivity.newIntent(requireContext(), account.account.id, account.account.type)
         requireContext().startActivity(intent)
     }
 

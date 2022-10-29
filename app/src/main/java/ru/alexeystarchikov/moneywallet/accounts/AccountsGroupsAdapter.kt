@@ -291,7 +291,7 @@ class AccountsGroupsAdapter internal constructor(
                 preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.id)
                     .apply()
                 //launching account details
-                val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id)
+                val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id, mAccount.type)
                 it.context.startActivity(intent)
             }
             itemView.setOnCreateContextMenuListener { _, _, _ ->

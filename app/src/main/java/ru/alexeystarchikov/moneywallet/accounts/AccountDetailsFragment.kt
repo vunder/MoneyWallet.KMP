@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.ViewModel
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -87,33 +88,41 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (arguments == null)
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+
+        val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
+        val accountType = AccountType.fromInt(requireArguments().getInt(ARG_ACCOUNT_TYPE, 0))
+
         (requireActivity().application as App).appComponent.inject(this)
+
+        var klass: Class<*>? = null
+        try {
+            klass =
+                Class.forName(BuildConfig.APPLICATION_ID + ".viewModels." + accountType.name + "AccountDetailsViewModel")
+        } catch (ignored: ClassNotFoundException) {
+        }
+        if (klass == null)
+            klass = AccountDetailsViewModel::class.java
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory
-        )[AccountDetailsViewModel::class.java]
+        )[klass as Class<ViewModel>] as AccountDetailsViewModel
 
-        if (arguments != null) {
-            val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
-            mViewModel.setAccountId(accountId)
-        } else {
-            requireActivity().onBackPressedDispatcher.onBackPressed()
-        }
+        mViewModel.setAccountId(accountId)
 
         requireActivity().title = null
-        if (arguments != null) {
-            val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
-            mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
-            mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
-            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-        }
+
+        mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
+        mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
+        mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+
         mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
-//        mLastFilterState = ""
     }
 
     override fun onCreateView(
@@ -318,7 +327,8 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 return true
             }
             R.id.account_details_menu_edit -> {
-                val accountEditIntent = AccountEditActivity.newIntent(context, mAccount!!.id, mAccount!!.type)
+                val accountEditIntent =
+                    AccountEditActivity.newIntent(context, mAccount!!.id, mAccount!!.type)
                 startActivity(accountEditIntent)
                 return true
             }
@@ -1090,10 +1100,14 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     companion object {
         private const val ARG_ACCOUNT_ID = "ACCOUNT_ID"
+        private const val ARG_ACCOUNT_TYPE = "ACCOUNT_TYPE"
 
-        fun newInstance(accountId: UUID): AccountDetailsFragment =
+        fun newInstance(accountId: UUID, accountType: AccountType): AccountDetailsFragment =
             AccountDetailsFragment().apply {
-                arguments = bundleOf(ARG_ACCOUNT_ID to accountId.asString())
+                arguments = bundleOf(
+                    ARG_ACCOUNT_ID to accountId.asString(),
+                    ARG_ACCOUNT_TYPE to accountType.value
+                )
             }
     }
 }
