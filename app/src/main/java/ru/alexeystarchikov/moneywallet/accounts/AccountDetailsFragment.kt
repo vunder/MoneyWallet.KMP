@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
+import android.util.Log
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
@@ -147,6 +148,14 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 query = searchView?.query?.toString() ?: ""
             }
             updateUI(query, filter)
+        }
+
+        lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.additionalDetails.collect {
+                    it.forEach { i -> Log.d("ACCOUNT", "${i.key}=${i.value}") }
+                }
+            }
         }
     }
 
