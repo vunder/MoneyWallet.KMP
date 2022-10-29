@@ -239,7 +239,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
                     .show()
             }
-//            R.id.menu_transaction_scan_qr -> startScanQrCode(requireActivity())
+            R.id.menu_transaction_scan_qr -> startScanQrCode(requireActivity())
         }
         return false
     }
@@ -254,6 +254,26 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onDestroy() {
         locationPermissionObserver.unregister()
         super.onDestroy()
+    }
+
+    fun processQRCodeScanResult(content: String) {
+        val receiptInfo = content.parseReceipt()
+        if (receiptInfo !is ReceiptInfo.Error) {
+            //Transaction
+            val sign = if (receiptInfo.type == 1) -1 else 1
+            val amount = BigDecimal.valueOf(receiptInfo.amount * sign)
+            viewModel!!.date = receiptInfo.date
+            viewModel!!.amount = amount
+            //Splits
+            scanSplits(receiptInfo)
+        } else {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.qrcode_error)
+                .setMessage(receiptInfo.getError(requireContext()))
+                .setPositiveButton(R.string.dialog_ok, null)
+                .setCancelable(false)
+                .show()
+        }
     }
 
     private fun lookupForLocation() {

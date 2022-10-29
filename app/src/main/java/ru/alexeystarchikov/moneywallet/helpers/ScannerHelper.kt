@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -91,6 +92,7 @@ object ScannerHelper {
                 BigDecimal.valueOf(receipt.amount * sign),
                 content
             )
+            transactionIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
             context.startActivity(transactionIntent)
         }
     }
