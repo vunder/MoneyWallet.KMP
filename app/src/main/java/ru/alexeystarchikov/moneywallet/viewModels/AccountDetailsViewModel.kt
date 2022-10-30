@@ -19,7 +19,7 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
     private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
     protected val mAccountDataFlow = mAccountIdFlow
         .filterNotNull()
-        .flatMapLatest(mDatabase.accountDao::getWithCurrency)
+        .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
 
     val additionalDetails = mAccountDataFlow
         .mapLatest { mapAdditionalDetails(it.account, it.currency) }

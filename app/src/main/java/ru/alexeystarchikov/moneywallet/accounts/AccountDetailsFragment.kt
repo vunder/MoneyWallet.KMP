@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
@@ -74,7 +75,9 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var snackbar: Snackbar? = null
     private var adapter: TransactionAdapter? = null
     private var mAccount: Account? = null
+    private var mAccountWithCurrency: AccountWithCurrency? = null
     private var mCurrency: Currency? = null
+    private var mDetails: Map<String, String>? = null
     private var optionsMenu: Menu? = null
     private lateinit var mViewModel: AccountDetailsViewModel
     private var tracker: SelectionTracker<String>? = null
@@ -114,6 +117,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         requireActivity().title = null
 
+        mAccountWithCurrency = mDatabase.accountDao.getWithCurrency(accountId)
         mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
         mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
         mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
@@ -154,6 +158,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.additionalDetails.collect {
                     it.forEach { i -> Log.d("ACCOUNT", "${i.key}=${i.value}") }
+                    mDetails = it
                 }
             }
         }
@@ -601,6 +606,19 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .show()
                 return true
             }
+            R.id.show_details ->
+                if (mDetails != null) {
+                    requireActivity().supportFragmentManager.let {
+                        AccountDetailsBottomSheetFragment.newInstance(
+                            mAccountWithCurrency!!,
+                            mDetails!!
+                        ).apply {
+//                        onEditAccount = { editAccount(it) }
+//                        onDeleteAccount = { deleteAccount(it) }
+                            show(it, tag)
+                        }
+                    }
+                }
         }
         return false
     }
