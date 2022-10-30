@@ -7,6 +7,7 @@ buildscript {
         maven { url 'https://jcenter.bintray.com' }
         maven { url 'https://kotlin.bintray.com/kotlinx' }
         maven { url 'https://developer.huawei.com/repo/' }
+        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.3.1'
@@ -35,6 +36,7 @@ allprojects {
         maven { url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
 //        maven { url 'https://dl.bintray.com/microsoftazuremobile/SDK' }
         maven { url "https://artifactory-external.vkpartner.ru/artifactory/maven" }
+        mavenCentral()
     }
 }
 
