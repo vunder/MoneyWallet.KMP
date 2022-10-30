@@ -29,7 +29,6 @@
     <string name="db_category4_sub2_phone">Телефон</string>
     <string name="db_category4_sub3_electricity">Электричество</string>
     <string name="db_category4_sub4_rent">Квартплата</string>
-    <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_type_loan">Заем/Одалживание</string>
     <string name="account_type_other">Другое</string>
     <string name="account_type_investments">Инвестиции</string>
@@ -565,6 +564,8 @@
     <string name="account_details_matching_balance_create_transaction">Вы хотите создать платеж с суммой %1$s, чтобы привести значение баланса счета "%2$s" к значению %3$s?</string>
     <string name="account_details_matching_balance_nothing_to_match">Нечего сверять!\n
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
+    <string name="account_details_no_transactions">нет платежей</string>
+    <string name="account_details_show_details">Детали</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

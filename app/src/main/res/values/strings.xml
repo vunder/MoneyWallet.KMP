@@ -46,7 +46,6 @@
     <string name="currency_refreshing_rates">Refreshing currencies rates…</string>
 
     <string name="title_activity_currencies">Currencies</string>
-    <string name="account_details_no_transactions">no transactions</string>
     <string name="account_type_bankaccount">Bank account</string>
     <string name="account_type_cash">Cash</string>
     <string name="account_type_credit">Bank loan</string>
@@ -581,6 +580,8 @@ Are you sure to restore this backup?</string>
     <string name="account_details_matching_balance_create_transaction">Would you like to create transaction with amount %1$s to match "%2$s" account balance to value %3$s?</string>
     <string name="account_details_matching_balance_nothing_to_match">Nothing to match!\n
 Input value %1$s is equals to "%2$s" account balance %3$s</string>
+    <string name="account_details_no_transactions">no transactions</string>
+    <string name="account_details_show_details">Details</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
