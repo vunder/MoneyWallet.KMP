@@ -219,14 +219,6 @@ abstract class TransactionDao {
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     abstract fun getOther(id: UUID): Transaction?
 
-    fun getTransactionAccountType(accountId: UUID): AccountType {
-        val value = getTransactionAccountTypeValue(accountId)
-        return AccountType.fromInt(value)
-    }
-
-    @Query("SELECT Type FROM Account WHERE AccountID=:accountId LIMIT 1")
-    abstract fun getTransactionAccountTypeValue(accountId: UUID): Int
-
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun getLocation(transactionId: UUID): TransactionLocation?
 
