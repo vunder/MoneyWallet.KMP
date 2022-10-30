@@ -42,30 +42,26 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
             val statementBalance = mDatabase.transactionDao.sumTransactionsBeforeDate(statementDate)
             if (statementBalance < BigDecimal.ZERO) {
                 result["StatementDateBalance"] = currency.amountToText(statementBalance)
+                // Grace period expiration date
+                when (gracePeriod) {
+                    30 -> calendar.add(Calendar.MONTH, 1)
+                    60 -> calendar.add(Calendar.MONTH, 2)
+                    90 -> calendar.add(Calendar.MONTH, 3)
+                    120 -> calendar.add(Calendar.MONTH, 4)
+                    else -> calendar.add(Calendar.DATE, gracePeriod)
+                }
+                val graceExpirationDate = calendar.time
+
                 result["DaysToPayback"] = DateUtils.getRelativeTimeSpanString(
-                    statementDate.time,
+                    graceExpirationDate.time,
                     Calendar.getInstance(Locale.getDefault()).timeInMillis,
                     DateUtils.DAY_IN_MILLIS,
                     DateUtils.FORMAT_ABBREV_ALL
                 ).toString()
-            }
 
-            when (gracePeriod) {
-                30 -> calendar.add(Calendar.MONTH, 1)
-                60 -> calendar.add(Calendar.MONTH, 2)
-                90 -> calendar.add(Calendar.MONTH, 3)
-                120 -> calendar.add(Calendar.MONTH, 4)
-                else -> calendar.add(Calendar.DATE, gracePeriod)
+                result["GracePeriodExpirationDate"] =
+                    DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
             }
-            val lastStatementDate = calendar.time
-            result["LastGracePeriodDate"] =
-                DateFormat.getDateInstance(DateFormat.SHORT).format(lastStatementDate)
-            result["LastGracePeriodDateRelative"] = DateUtils.getRelativeTimeSpanString(
-                lastStatementDate.time,
-                Calendar.getInstance(Locale.getDefault()).timeInMillis,
-                DateUtils.DAY_IN_MILLIS,
-                DateUtils.FORMAT_ABBREV_ALL
-            ).toString()
         }
         return result
     }
