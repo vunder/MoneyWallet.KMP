@@ -39,15 +39,16 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
             val statementDate = calendar.time
             result["StatementDate"] =
                 DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
-            result["StatementDateRelative"] = DateUtils.getRelativeTimeSpanString(
-                statementDate.time,
-                Calendar.getInstance(Locale.getDefault()).timeInMillis,
-                DateUtils.DAY_IN_MILLIS,
-                DateUtils.FORMAT_ABBREV_ALL
-            ).toString()
-            result["StatementDateBalance"] = currency.amountToText(
-                mDatabase.transactionDao.sumTransactionsBeforeDate(statementDate)
-            )
+            val statementBalance = mDatabase.transactionDao.sumTransactionsBeforeDate(statementDate)
+            if (statementBalance < BigDecimal.ZERO) {
+                result["StatementDateBalance"] = currency.amountToText(statementBalance)
+                result["DaysToPayback"] = DateUtils.getRelativeTimeSpanString(
+                    statementDate.time,
+                    Calendar.getInstance(Locale.getDefault()).timeInMillis,
+                    DateUtils.DAY_IN_MILLIS,
+                    DateUtils.FORMAT_ABBREV_ALL
+                ).toString()
+            }
 
             when (gracePeriod) {
                 30 -> calendar.add(Calendar.MONTH, 1)

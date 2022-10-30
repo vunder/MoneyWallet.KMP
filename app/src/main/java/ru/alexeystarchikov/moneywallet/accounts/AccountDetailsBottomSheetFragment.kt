@@ -20,7 +20,6 @@ class AccountDetailsBottomSheetFragment private constructor(
     private val mDetails: Map<String, String>
 ) : BottomSheetDialogFragment() {
     var onEditAccount: ((Account) -> Unit)? = null
-    var onDeleteAccount: ((Account) -> Unit)? = null
 
     override fun getTheme(): Int = R.style.BottomSheetDialogTheme
 
@@ -56,6 +55,7 @@ class AccountDetailsBottomSheetFragment private constructor(
         binding.creditLimit.text = mDetails[Account.CREDIT_LIMIT_INFO]
         binding.statementDate.text = mDetails["StatementDate"]
         binding.statementDateBalance.text = mDetails["StatementDateBalance"]
+        binding.daysToPayback.text = mDetails["DaysToPayback"]
 
         return binding.root
     }
