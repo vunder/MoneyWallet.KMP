@@ -20,7 +20,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
             Account.CREDIT_LIMIT_INFO,
             BigDecimal.ZERO
         )
-        if (creditLimit > BigDecimal.ZERO)
+        if (creditLimit != BigDecimal.ZERO)
             result[Account.CREDIT_LIMIT_INFO] = currency.amountToText(creditLimit)
 
         val gracePeriod = AccountHelper.getValue(account.additionalInfo, Account.GRACE_PERIOD, 0)
