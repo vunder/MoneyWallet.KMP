@@ -61,6 +61,7 @@ class AccountDetailsBottomSheetFragment private constructor(
     }
 
     companion object {
-        fun newInstance(account: AccountWithCurrency, details: Map<String, String>) = AccountDetailsBottomSheetFragment(account, details)
+        fun newInstance(account: AccountWithCurrency, details: Map<String, String>) =
+            AccountDetailsBottomSheetFragment(account, details)
     }
 }
