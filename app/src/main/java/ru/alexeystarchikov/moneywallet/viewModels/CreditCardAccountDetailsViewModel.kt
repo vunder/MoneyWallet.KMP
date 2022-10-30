@@ -45,6 +45,9 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
                 DateUtils.DAY_IN_MILLIS,
                 DateUtils.FORMAT_ABBREV_ALL
             ).toString()
+            result["StatementDateBalance"] = currency.amountToText(
+                mDatabase.transactionDao.sumTransactionsBeforeDate(statementDate)
+            )
 
             when (gracePeriod) {
                 30 -> calendar.add(Calendar.MONTH, 1)

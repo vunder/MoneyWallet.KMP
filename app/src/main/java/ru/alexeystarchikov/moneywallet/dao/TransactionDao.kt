@@ -433,6 +433,14 @@ abstract class TransactionDao {
         return sumTransactions(SimpleSQLiteQuery(query))
     }
 
+    fun sumTransactionsBeforeDate(date: Date): BigDecimal {
+        val query = String.format(
+            "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE date(`Transaction`.Date) < date(?)",
+            currencyRateStatement
+        )
+        return sumTransactions(SimpleSQLiteQuery(query, arrayOf(DateTypeConverter.toString(date))))
+    }
+
     @RawQuery
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun sumTransactions(query: SupportSQLiteQuery): BigDecimal
