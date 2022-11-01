@@ -7,12 +7,11 @@ buildscript {
         maven { url 'https://jcenter.bintray.com' }
         maven { url 'https://kotlin.bintray.com/kotlinx' }
         maven { url 'https://developer.huawei.com/repo/' }
-        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.3.1'
 
-        classpath 'de.mannodermaus.gradle.plugins:android-junit5:1.8.0.0'
+        classpath 'de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
 
@@ -36,7 +35,6 @@ allprojects {
         maven { url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
 //        maven { url 'https://dl.bintray.com/microsoftazuremobile/SDK' }
         maven { url "https://artifactory-external.vkpartner.ru/artifactory/maven" }
-        mavenCentral()
     }
 }
 
