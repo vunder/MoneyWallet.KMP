@@ -277,6 +277,7 @@ dependencies {
     googleImplementation 'com.google.android.play:core-ktx:1.8.1'
     googleImplementation 'com.android.billingclient:billing-ktx:5.0.0'
     googleImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0-beta3'
+    googleImplementation 'com.google.firebase:firebase-ml-vision-barcode-model:16.1.2'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
