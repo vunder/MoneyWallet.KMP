@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
@@ -205,6 +206,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         }
 
         DatabaseMaintenanceWorker.runPeriodically(this)
+        ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 
         SynchronizationWorker.getWorkInfosLiveData(this)
