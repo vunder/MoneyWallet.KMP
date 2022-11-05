@@ -2,12 +2,16 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
 import android.widget.TextView
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.ItemDecoration
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import ru.alexeystarchikov.moneywallet.R
@@ -16,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.databinding.AccountDetailsMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
+
 
 class AccountDetailsBottomSheetFragment private constructor(
     private val mAccount: AccountWithCurrency,
@@ -54,49 +59,60 @@ class AccountDetailsBottomSheetFragment private constructor(
 //                dismissAllowingStateLoss()
 //            }
 //        }
-        binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList(), inflater)
-//        binding.creditLimit.text = mDetails[Account.CREDIT_LIMIT_INFO]
-//        binding.statementDate.text = mDetails["StatementDate"]
-//        binding.statementDateBalance.text = mDetails["StatementDateBalance"]
-//        binding.daysToPayback.text = mDetails["DaysToPayback"]
-
+        binding.propertyList.layoutManager = LinearLayoutManager(context)
+        binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList())
+        binding.propertyList.addItemDecoration(VerticalSpaceItemDecoration(8))
         return binding.root
     }
 
-    class DetailsAdapter(
-        private val mItems: List<Map.Entry<String, String>>,
-        private val inflater: LayoutInflater
-    ) : BaseAdapter() {
+    class DetailsHolder(
+        itemView: View
+    ) : RecyclerView.ViewHolder(itemView) {
+        private val mTitleView: TextView = itemView.findViewById(R.id.title)
+        private val mValueView: TextView = itemView.findViewById(R.id.text)
 
-        internal class ViewHolder {
-            var title: TextView? = null
-            var text: TextView? = null
+        fun setData(key: String, value: String) {
+            mTitleView.text = key
+            mValueView.text = value
+        }
+    }
+
+    class DetailsAdapter(
+        private val mItems: List<Map.Entry<String, String>>
+    ) : RecyclerView.Adapter<DetailsHolder>() {
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DetailsHolder {
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return DetailsHolder(
+                layoutInflater.inflate(
+                    R.layout.list_item_account_details_info,
+                    parent,
+                    false
+                )
+            )
         }
 
-        override fun getCount(): Int = mItems.size
+        override fun onBindViewHolder(holder: DetailsHolder, position: Int) {
+            val item = mItems[position]
+            holder.setData(item.key, item.value)
+        }
 
-        override fun getItem(position: Int): Any = mItems[position]
+        override fun getItemCount(): Int = mItems.size
 
-        override fun getItemId(position: Int): Long = position.toLong()
+        init {
+            notifyDataSetChanged()
+        }
+    }
 
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            var rowView = convertView
-
-            // reuse views
-            var viewHolder = ViewHolder()
-            if (rowView == null) {
-                rowView = inflater.inflate(R.layout.list_item_account_details_info, parent, false)
-                viewHolder.title = rowView.findViewById(R.id.title)
-                viewHolder.text = rowView.findViewById(R.id.text)
-                rowView.tag = viewHolder
-            } else {
-                viewHolder = rowView.tag as ViewHolder
-            }
-
-            viewHolder.title?.text = mItems[position].key
-            viewHolder.text?.text = mItems[position].value
-
-            return rowView!!
+    class VerticalSpaceItemDecoration(private val verticalSpaceHeight: Int) :
+        ItemDecoration() {
+        override fun getItemOffsets(
+            outRect: Rect,
+            view: View,
+            parent: RecyclerView,
+            state: RecyclerView.State
+        ) {
+            outRect.bottom = verticalSpaceHeight
         }
     }
 

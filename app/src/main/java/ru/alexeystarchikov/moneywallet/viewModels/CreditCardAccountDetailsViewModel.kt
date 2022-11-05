@@ -28,7 +28,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
             AccountHelper.getValue(account.additionalInfo, Account.GRACE_PERIOD_DAY, 1)
         if (gracePeriod > 0 && gracePeriodDay > 0) {
             result[Account.GRACE_PERIOD] = gracePeriod.toString()
-            result[Account.GRACE_PERIOD_DAY] = gracePeriodDay.toString()
+//            result[Account.GRACE_PERIOD_DAY] = gracePeriodDay.toString()
 
             // Statement date
             val calendar = Calendar.getInstance(Locale.getDefault())
