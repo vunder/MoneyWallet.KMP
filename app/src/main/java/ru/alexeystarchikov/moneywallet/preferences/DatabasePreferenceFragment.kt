@@ -465,9 +465,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     private fun doDatabaseRestore() {
-        //Stopping scheduled worker
-        ScheduledTransactionsWorker.cancelPeriodically(requireContext())
-
         PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
         PreferencesHelper.setSyncEnabled(requireContext(), false)
         mDatabase.close()

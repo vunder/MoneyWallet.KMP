@@ -275,7 +275,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         private const val JOB_TAG = "ScheduledTransactionsNotificationsTag"
         private const val CHANNEL_ID = "schedule_execution_channel"
 
-        fun launchPeriodically(context: Context) {
+        fun runPeriodically(context: Context) {
             var policy = ExistingPeriodicWorkPolicy.KEEP
             try {
                 val info = WorkManager.getInstance(context)
@@ -325,7 +325,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             )
         }
 
-        fun cancelPeriodically(context: Context) =
-            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
+//        fun cancelPeriodically(context: Context) =
+//            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
     }
 }

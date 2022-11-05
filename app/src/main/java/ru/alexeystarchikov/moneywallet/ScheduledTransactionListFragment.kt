@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
@@ -180,7 +179,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 }
             }.collect {
                 mAdapter?.setItems(it, requireContext())
-                launchBackgroundTasks(requireContext(), it.isNotEmpty())
                 binding.noScheduledTransactions.visibility =
                     if (it.isNotEmpty()) View.GONE else View.VISIBLE
             }
@@ -379,14 +377,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         if (otherModel != null) {
             otherModel.nextPayDate = nextPayDate
             dao.update(otherModel)
-        }
-    }
-
-    private fun launchBackgroundTasks(context: Context, enabled: Boolean) {
-        if (enabled) {
-            ScheduledTransactionsWorker.launchPeriodically(context)
-        } else {
-            ScheduledTransactionsWorker.cancelPeriodically(context)
         }
     }
 
