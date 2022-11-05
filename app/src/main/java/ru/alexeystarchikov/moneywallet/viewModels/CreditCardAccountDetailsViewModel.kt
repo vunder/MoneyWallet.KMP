@@ -39,7 +39,8 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
             val statementDate = calendar.time
             result["StatementDate"] =
                 DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
-            val statementBalance = mDatabase.transactionDao.sumTransactionsBeforeDate(statementDate)
+            val statementBalance = mDatabase.accountDao.getBalanceBeforeDate(account.id, statementDate)
+            // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
                 result["StatementDateBalance"] = currency.amountToText(statementBalance)
                 // Grace period expiration date
@@ -61,6 +62,10 @@ class CreditCardAccountDetailsViewModel @Inject constructor(database: MoneyWalle
 
                 result["GracePeriodExpirationDate"] =
                     DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
+
+                val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
+                val debt = balance - statementBalance
+                result["StatementDebt"] = currency.amountToText(debt)
             }
         }
         return result
