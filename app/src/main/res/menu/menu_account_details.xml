@@ -101,13 +101,13 @@
         app:showAsAction="never"
         android:visible="false" />
     <item
+        android:id="@+id/show_details"
+        android:title="@string/account_details_show_details"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/remove_location"
         android:title="@string/transaction_remove_location"
         app:showAsAction="never"
         android:visible="false" />
-    <item
-        android:id="@+id/show_details"
-        android:title="@string/account_details_show_details"
-        app:showAsAction="never" />
 
 </menu>
