@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountDetailsMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.Account
 
 
@@ -60,8 +61,12 @@ class AccountDetailsBottomSheetFragment private constructor(
 //        }
         binding.propertyList.layoutManager = LinearLayoutManager(context)
         binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList())
-        binding.propertyList.addItemDecoration(VerticalSpaceItemDecoration(10))
-
+        binding.propertyList.addItemDecoration(VerticalSpaceItemDecoration(requireContext().getPixels(16)))
+//        val dividerItemDecoration = DividerItemDecoration(
+//            requireContext(),
+//            DividerItemDecoration.VERTICAL
+//        )
+//        binding.propertyList.addItemDecoration(dividerItemDecoration)
         return binding.root
     }
 
@@ -98,10 +103,6 @@ class AccountDetailsBottomSheetFragment private constructor(
         }
 
         override fun getItemCount(): Int = mItems.size
-
-//        init {
-//            notifyDataSetChanged()
-//        }
     }
 
     class VerticalSpaceItemDecoration(private val verticalSpaceHeight: Int) :

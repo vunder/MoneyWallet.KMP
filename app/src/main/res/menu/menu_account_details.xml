@@ -57,6 +57,10 @@
         android:title="@string/budget_edit"
         app:showAsAction="never"/>
     <item
+        android:id="@+id/show_details"
+        android:title="@string/account_details_show_details"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/account_details_menu_delete"
         android:title="@string/budget_delete"
         app:showAsAction="never"/>
@@ -100,10 +104,6 @@
         android:title="@string/transactions_change_project"
         app:showAsAction="never"
         android:visible="false" />
-    <item
-        android:id="@+id/show_details"
-        android:title="@string/account_details_show_details"
-        app:showAsAction="never" />
     <item
         android:id="@+id/remove_location"
         android:title="@string/transaction_remove_location"
