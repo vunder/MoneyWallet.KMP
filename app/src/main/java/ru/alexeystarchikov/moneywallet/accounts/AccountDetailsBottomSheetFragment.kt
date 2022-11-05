@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import ru.alexeystarchikov.moneywallet.R
@@ -52,12 +54,50 @@ class AccountDetailsBottomSheetFragment private constructor(
 //                dismissAllowingStateLoss()
 //            }
 //        }
-        binding.creditLimit.text = mDetails[Account.CREDIT_LIMIT_INFO]
-        binding.statementDate.text = mDetails["StatementDate"]
-        binding.statementDateBalance.text = mDetails["StatementDateBalance"]
-        binding.daysToPayback.text = mDetails["DaysToPayback"]
+        binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList(), inflater)
+//        binding.creditLimit.text = mDetails[Account.CREDIT_LIMIT_INFO]
+//        binding.statementDate.text = mDetails["StatementDate"]
+//        binding.statementDateBalance.text = mDetails["StatementDateBalance"]
+//        binding.daysToPayback.text = mDetails["DaysToPayback"]
 
         return binding.root
+    }
+
+    class DetailsAdapter(
+        private val mItems: List<Map.Entry<String, String>>,
+        private val inflater: LayoutInflater
+    ) : BaseAdapter() {
+
+        internal class ViewHolder {
+            var title: TextView? = null
+            var text: TextView? = null
+        }
+
+        override fun getCount(): Int = mItems.size
+
+        override fun getItem(position: Int): Any = mItems[position]
+
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            var rowView = convertView
+
+            // reuse views
+            var viewHolder = ViewHolder()
+            if (rowView == null) {
+                rowView = inflater.inflate(R.layout.list_item_account_details_info, parent, false)
+                viewHolder.title = rowView.findViewById(R.id.title)
+                viewHolder.text = rowView.findViewById(R.id.text)
+                rowView.tag = viewHolder
+            } else {
+                viewHolder = rowView.tag as ViewHolder
+            }
+
+            viewHolder.title?.text = mItems[position].key
+            viewHolder.text?.text = mItems[position].value
+
+            return rowView!!
+        }
     }
 
     companion object {
