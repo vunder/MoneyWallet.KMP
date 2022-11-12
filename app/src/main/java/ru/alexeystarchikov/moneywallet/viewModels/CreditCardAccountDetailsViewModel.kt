@@ -14,8 +14,7 @@ import javax.inject.Inject
 class CreditCardAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
-) :
-    AccountDetailsViewModel(database) {
+) : AccountDetailsViewModel(database) {
     override fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
         val result = mutableMapOf<String, String>()
 
