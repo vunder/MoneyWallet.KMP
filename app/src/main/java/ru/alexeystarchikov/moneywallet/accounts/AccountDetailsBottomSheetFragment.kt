@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.recyclerView.VerticalSpaceItemDecoration
 
 
 class AccountDetailsBottomSheetFragment private constructor(
@@ -103,18 +104,6 @@ class AccountDetailsBottomSheetFragment private constructor(
         }
 
         override fun getItemCount(): Int = mItems.size
-    }
-
-    class VerticalSpaceItemDecoration(private val verticalSpaceHeight: Int) :
-        ItemDecoration() {
-        override fun getItemOffsets(
-            outRect: Rect,
-            view: View,
-            parent: RecyclerView,
-            state: RecyclerView.State
-        ) {
-            outRect.bottom = verticalSpaceHeight
-        }
     }
 
     companion object {
