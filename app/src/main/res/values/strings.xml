@@ -585,6 +585,11 @@ Are you sure to restore this backup?</string>
 Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
+    <string name="account_details_PossibleInterest">Possible interest</string>
+    <string name="account_details_StatementDate">Statement date</string>
+    <string name="account_details_StatementDateBalance">Statement balance</string>
+    <string name="account_details_DaysToPayback">Days to payment</string>
+    <string name="account_details_StatementDebt">Statement debt</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>

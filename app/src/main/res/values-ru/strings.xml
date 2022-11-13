@@ -569,6 +569,11 @@
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
     <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_details_show_details">Детали</string>
+    <string name="account_details_PossibleInterest">Потенциальный доход</string>
+    <string name="account_details_StatementDate">Дата выписки</string>
+    <string name="account_details_StatementDateBalance">Баланс выписки</string>
+    <string name="account_details_DaysToPayback">Дней до выплаты</string>
+    <string name="account_details_StatementDebt">Долг по выписке</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

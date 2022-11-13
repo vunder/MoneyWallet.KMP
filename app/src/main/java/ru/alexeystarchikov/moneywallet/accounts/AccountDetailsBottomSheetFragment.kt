@@ -94,10 +94,24 @@ class AccountDetailsBottomSheetFragment private constructor(
 
         override fun onBindViewHolder(holder: DetailsHolder, position: Int) {
             val item = mItems[position]
-            holder.setData(item.key, item.value)
+            val id = holder.itemView.context.resources.getIdentifier(
+                "account_details_${item.key}",
+                "string",
+                holder.itemView.context.packageName
+            )
+            val title = if (id > 0)
+                holder.itemView.context.getString(id)
+            else
+                item.key
+            holder.setData(title, item.value)
         }
 
         override fun getItemCount(): Int = mItems.size
+
+        init {
+//            val packageName: String = getPackageName()
+//            val resId: Int = getResources().getIdentifier(aString, "string", packageName)
+        }
     }
 
     companion object {
