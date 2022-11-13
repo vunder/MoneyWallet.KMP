@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
+import java.text.NumberFormat
 import java.util.*
 
 @ExperimentalCoroutinesApi
@@ -98,7 +99,10 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
-        Assertions.assertEquals("$-4\u00A0300", details["StatementDebt"])
+        Assertions.assertEquals(
+            "$${NumberFormat.getInstance().format(-4300)}",
+            details["StatementDebt"]
+        )
     }
 
     private fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
