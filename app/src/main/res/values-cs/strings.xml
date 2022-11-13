@@ -63,8 +63,8 @@
     <string name="account_debit_card_available">Dostupný:</string>
     <string name="account_debit_card_overdraft">Overdraft</string>
     <string name="account_bank_account_interest_rate">Zajímavé sazby</string>
-    <string name="account_bank_account_start_date">Savings start date</string>
-    <string name="account_bank_account_end_date">Savings end date</string>
+    <string name="account_deposit_start_date">Datum založení</string>
+    <string name="account_deposit_end_date">Datum splatnosti vkladu</string>
     <string name="account_credit_card_credit_limit">Kreditní limit</string>
     <string name="account_credit_card_grace_period">Вoba odkladu (ve dnech)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>

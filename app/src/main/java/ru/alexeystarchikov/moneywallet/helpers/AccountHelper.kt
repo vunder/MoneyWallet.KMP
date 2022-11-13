@@ -79,7 +79,9 @@ object AccountHelper {
 
     private fun <T> getStringValue(value: T?): String {
         if (value is BigDecimal) {
-            return (value as BigDecimal).toDouble().toString()
+            return value.toDouble().toString()
+        } else if (value is Date) {
+            return DateTypeConverter.toString(value)
         } else if (value is String) {
             return value
         }

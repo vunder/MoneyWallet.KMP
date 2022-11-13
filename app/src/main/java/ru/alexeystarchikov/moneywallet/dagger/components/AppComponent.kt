@@ -109,4 +109,5 @@ interface AppComponent {
     fun inject(activity: SignInHandlerActivity?)
     fun inject(fragment: SavedBackupBottomSheetFragment?)
     fun inject(fragment: LocationSelectionDialogFragmentBase?)
+    fun inject(fragment: DepositEditFragment?)
 }

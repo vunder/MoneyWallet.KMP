@@ -72,7 +72,7 @@ data class Account(
         const val INTEREST_RATE_INFO = "InterestRate"
         const val GRACE_PERIOD = "GracePeriod"
         const val GRACE_PERIOD_DAY = "StatementDay"
-        const val SAVING_ACCOUNT_START_DATE = "SavingEndDate"
-        const val SAVING_ACCOUNT_END_DATE = "SavingStartDate"
+        const val SAVING_ACCOUNT_START_DATE = "SavingStartDate"
+        const val SAVING_ACCOUNT_END_DATE = "SavingEndDate"
     }
 }

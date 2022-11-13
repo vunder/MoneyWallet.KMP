@@ -62,8 +62,8 @@
     <string name="account_debit_card_available">Available:</string>
     <string name="account_debit_card_overdraft">Overdraft</string>
     <string name="account_bank_account_interest_rate">Interest rate</string>
-    <string name="account_bank_account_start_date">Savings start date</string>
-    <string name="account_bank_account_end_date">Savings end date</string>
+    <string name="account_deposit_start_date">Date of establishment</string>
+    <string name="account_deposit_end_date">Due date of the deposit</string>
     <string name="account_credit_card_credit_limit">Credit limit</string>
     <string name="account_credit_card_grace_period">Grace period (in days)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>

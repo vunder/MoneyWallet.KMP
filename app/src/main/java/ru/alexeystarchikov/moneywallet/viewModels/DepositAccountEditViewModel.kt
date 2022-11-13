@@ -6,7 +6,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 import javax.inject.Inject
 
-class BankAccountAccountEditViewModel @Inject constructor(
+class DepositAccountEditViewModel @Inject constructor(
     database: MoneyWalletDatabase, eventBus: EventBus
 ) : AccountEditViewModel(database, eventBus) {
     var startDate: Date
@@ -16,8 +16,8 @@ class BankAccountAccountEditViewModel @Inject constructor(
         }
 
     var endDate: Date
-        get() = this.getAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, Date())
+        get() = this.getAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, Date())
         set(date) {
-            this.setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, date)
+            this.setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, date)
         }
 }
