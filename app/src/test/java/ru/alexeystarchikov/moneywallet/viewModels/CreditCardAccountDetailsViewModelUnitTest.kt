@@ -28,6 +28,12 @@ class CreditCardAccountDetailsViewModelUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
     private lateinit var sut: CreditCardAccountDetailsViewModel
+    private val account = Account()
+    private val currency = Currency()
+    private val accountWithCurrency = AccountWithCurrency().apply {
+        account = this@CreditCardAccountDetailsViewModelUnitTest.account
+        currency = this@CreditCardAccountDetailsViewModelUnitTest.currency
+    }
 
     @get:Rule
     var rule: TestRule = InstantTaskExecutorRule()
@@ -38,6 +44,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(AccountDao::class.java)
+        Mockito.`when`(daoMock.getWithCurrencyFlow(emptyGuid()))
+            .thenReturn(flowOf(accountWithCurrency))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
@@ -47,13 +55,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
     @Test
     fun mapAdditionalDetails_shouldHaveNoGraceInformation_whenGracePeriodIsZero() = runTest {
-        val account = AccountWithCurrency().apply {
-            this.account =
-                Account(additionalInfo = Account.GRACE_PERIOD + "=0&" + Account.GRACE_PERIOD_DAY + "=10")
-            this.currency = Currency()
-        }
-        Mockito.`when`(daoMock.getWithCurrencyFlow(emptyGuid()))
-            .thenReturn(flowOf(account))
+        account.additionalInfo = Account.GRACE_PERIOD + "=0&" + Account.GRACE_PERIOD_DAY + "=10"
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
@@ -62,13 +64,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
     @Test
     fun mapAdditionalDetails_shouldHaveNoGraceInformation_whenGraceDayIsZero() = runTest {
-        val account = AccountWithCurrency().apply {
-            this.account =
-                Account(additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=0")
-            this.currency = Currency()
-        }
-        Mockito.`when`(daoMock.getWithCurrencyFlow(emptyGuid()))
-            .thenReturn(flowOf(account))
+        account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=0"
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
