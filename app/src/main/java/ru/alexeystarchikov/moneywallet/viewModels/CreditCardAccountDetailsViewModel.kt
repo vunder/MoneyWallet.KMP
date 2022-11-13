@@ -62,13 +62,17 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                     timeService.getCurrent().timeInMillis,
                     DateUtils.DAY_IN_MILLIS,
                     DateUtils.FORMAT_ABBREV_ALL
-                ).toString()
+                )?.toString() ?: ""
 
                 result["GracePeriodExpirationDate"] =
                     DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
 
-                val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
-                val debt = balance - statementBalance
+                val incomeAfterStatement = mDatabase.accountDao.getIncomesBetween(
+                    account.id,
+                    statementDate,
+                    timeService.getCurrent().time
+                )
+                val debt = statementBalance + incomeAfterStatement
                 result["StatementDebt"] = currency.amountToText(debt)
             }
         }

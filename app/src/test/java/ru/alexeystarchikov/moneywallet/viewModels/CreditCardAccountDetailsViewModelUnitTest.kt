@@ -22,6 +22,8 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import java.math.BigDecimal
+import java.util.*
 
 @ExperimentalCoroutinesApi
 class CreditCardAccountDetailsViewModelUnitTest {
@@ -29,7 +31,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
     private lateinit var timeServiceMock: TimeService
     private lateinit var sut: CreditCardAccountDetailsViewModel
     private val account = Account()
-    private val currency = Currency()
+    private val currency =
+        Currency(suffix = "$", isPrefix = true).apply { setPreserveDecimals(false) }
     private val accountWithCurrency = AccountWithCurrency().apply {
         account = this@CreditCardAccountDetailsViewModelUnitTest.account
         currency = this@CreditCardAccountDetailsViewModelUnitTest.currency
@@ -44,7 +47,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(AccountDao::class.java)
-        Mockito.`when`(daoMock.getWithCurrencyFlow(emptyGuid()))
+        Mockito.`when`(daoMock.getWithCurrencyFlow(any(UUID::class.java)))
             .thenReturn(flowOf(accountWithCurrency))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
@@ -70,4 +73,33 @@ class CreditCardAccountDetailsViewModelUnitTest {
         val details = sut.additionalDetails.first()
         Assertions.assertFalse(details.containsKey(Account.GRACE_PERIOD))
     }
+
+    @Test
+    fun mapAdditionalDetails_shouldCalculateStatementDebt() = runTest {
+        // Today: 15.11
+        // StatementDay: 3
+        // GracePeriod: 30
+        // StatementBalance: -10.000
+        // Incomes after statement: +5.700
+        val calendar = Calendar.getInstance().apply {
+            set(2022, 10, 15)
+        }
+        Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(calendar)
+        Mockito.`when`(daoMock.getBalanceBeforeDate(any(UUID::class.java), any(Date::class.java)))
+            .thenReturn(BigDecimal.valueOf(-10_000))
+        Mockito.`when`(
+            daoMock.getIncomesBetween(
+                any(UUID::class.java),
+                any(Date::class.java),
+                any(Date::class.java)
+            )
+        ).thenReturn(BigDecimal.valueOf(+5_700))
+        account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
+
+        sut.setAccountId(emptyGuid())
+        val details = sut.additionalDetails.first()
+        Assertions.assertEquals("$-4\u00A0300", details["StatementDebt"])
+    }
+
+    private fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
 }

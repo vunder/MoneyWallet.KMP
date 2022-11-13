@@ -88,6 +88,10 @@ abstract class AccountDao {
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     abstract fun getBalanceBeforeDate(accountId: UUID, date: Date): BigDecimal
 
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    abstract fun getIncomesBetween(accountId: UUID, startDate: Date, endDate: Date): BigDecimal
+
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun getConfirmedBalance(accountId: UUID): Flow<BigDecimal>
