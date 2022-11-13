@@ -117,6 +117,11 @@ abstract class ViewModelModule {
 
     @Binds
     @IntoMap
+    @ViewModelKey(DepositAccountDetailsViewModel::class)
+    abstract fun bindDepositAccountDetailsViewModel(viewModel: DepositAccountDetailsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
     @ViewModelKey(ReceiversViewModel::class)
     abstract fun bindReceiversViewModel(viewModel: ReceiversViewModel): ViewModel
 
