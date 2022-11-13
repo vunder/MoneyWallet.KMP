@@ -92,6 +92,16 @@ abstract class ViewModelModule {
 
     @Binds
     @IntoMap
+    @ViewModelKey(DepositAccountEditViewModel::class)
+    abstract fun bindDepositAccountEditViewModel(viewModel: DepositAccountEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CreditCardAccountEditViewModel::class)
+    abstract fun bindCreditCardAccountEditViewModel(viewModel: CreditCardAccountEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
     @ViewModelKey(TransactionsListViewModel::class)
     abstract fun bindTransactionsListViewModel(viewModel: TransactionsListViewModel): ViewModel
 
@@ -99,6 +109,16 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(AccountDetailsViewModel::class)
     abstract fun bindAccountDetailsViewModel(viewModel: AccountDetailsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CreditCardAccountDetailsViewModel::class)
+    abstract fun bindCreditCardAccountDetailsViewModel(viewModel: CreditCardAccountDetailsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(DepositAccountDetailsViewModel::class)
+    abstract fun bindDepositAccountDetailsViewModel(viewModel: DepositAccountDetailsViewModel): ViewModel
 
     @Binds
     @IntoMap

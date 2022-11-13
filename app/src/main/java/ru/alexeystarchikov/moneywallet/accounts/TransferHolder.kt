@@ -15,31 +15,34 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class TransferHolder(
-        private val binding: ListItemTransactionTransferBinding,
-        dateFormat: String,
-        showTime: Boolean,
-        private val clickListener: ((UUID) -> Unit)?,
-        private val longClickListener: ((UUID, Int) -> Unit)?
+    private val binding: ListItemTransactionTransferBinding,
+    dateFormat: String,
+    showTime: Boolean,
+    private val clickListener: ((UUID) -> Unit)?,
+    private val longClickListener: ((UUID, Int) -> Unit)?
 ) : RecyclerView.ViewHolder(binding.root), IdHolder {
     private var transaction: Transaction? = null
     private val mDateFormat: SimpleDateFormat
     private val mTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val mShowTime: Boolean
 
-    fun bind(transaction: Transaction,
-             otherTransaction: Transaction?,
-             balance: BigDecimal?,
-             db: MoneyWalletDatabase,
-             currencies: Dictionary<UUID?, Currency>,
-             accounts: Dictionary<UUID?, Account>,
-             projects: Dictionary<UUID?, String?>,
-             hasLocation: Boolean,
-             hasImages: Boolean,
-             isActive: Boolean) {
+    fun bind(
+        transaction: Transaction,
+        otherTransaction: Transaction?,
+        balance: BigDecimal?,
+        db: MoneyWalletDatabase,
+        currencies: Dictionary<UUID?, Currency>,
+        accounts: Dictionary<UUID?, Account>,
+        projects: Dictionary<UUID?, String?>,
+        hasLocation: Boolean,
+        hasImages: Boolean,
+        isActive: Boolean
+    ) {
         this.transaction = transaction
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
-        binding.transferIconConfirm.visibility = if (transaction.isConfirmed) View.VISIBLE else View.GONE
+        binding.transferIconConfirm.visibility =
+            if (transaction.isConfirmed) View.VISIBLE else View.GONE
         val year = transaction.date.getDateYear()
         if (year != DateTimeHelper.year) {
             binding.transferDateYear.text = year.toString() //Integer.toString(year));
@@ -57,45 +60,46 @@ class TransferHolder(
         } else {
             binding.transferNumber.visibility = View.GONE
         }
-        binding.transferAmount.text = currencies[transaction.accountId].amountToText(transaction.amount)
+        binding.transferAmount.text =
+            currencies[transaction.accountId].amountToText(transaction.amount)
         if (balance != null) {
-            binding.transferAccountNameOrBalance.text = currencies[transaction.accountId].amountToText(balance)
+            binding.transferAccountNameOrBalance.text =
+                currencies[transaction.accountId].amountToText(balance)
             binding.transferAccountNameOrBalance.visibility = View.VISIBLE
         } else {
             binding.transferAccountNameOrBalance.visibility = View.GONE
         }
         if (accounts[transaction.accountId].type == AccountType.Loan) {
             binding.transferSource.text =
-                    if (transaction.amount > BigDecimal.ZERO)
-                        itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
-                    else
-                        itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
+                if (transaction.amount > BigDecimal.ZERO)
+                    itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
+                else
+                    itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
             if (otherTransaction != null) {
                 binding.transferDest.text = String.format(
-                        "[%s]",
-                        accounts[otherTransaction.accountId].name
+                    "[%s]",
+                    accounts[otherTransaction.accountId].name
                 )
             }
         } else if (otherTransaction != null) {
-            if (db.transactionDao.getTransactionAccountType(otherTransaction.accountId)
-                    == AccountType.Loan) {
+            if (db.accountDao[otherTransaction.accountId]?.type == AccountType.Loan) {
                 binding.transferSource.text =
-                        if (transaction.amount > BigDecimal.ZERO)
-                            itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
-                        else
-                            itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
+                    if (transaction.amount > BigDecimal.ZERO)
+                        itemView.context.getString(R.string.transfer_from_debt_to_account_negative)
+                    else
+                        itemView.context.getString(R.string.transfer_from_debt_to_account_positive)
                 binding.transferDest.text = String.format(
-                        "[%s]",
-                        accounts[otherTransaction.accountId].name
+                    "[%s]",
+                    accounts[otherTransaction.accountId].name
                 )
             } else {
                 binding.transferDest.text = String.format(
-                        itemView.context.getString(R.string.transfer_dest),
-                        accounts[if (transaction.amount < BigDecimal.ZERO) otherTransaction.accountId else transaction.accountId].name
+                    itemView.context.getString(R.string.transfer_dest),
+                    accounts[if (transaction.amount < BigDecimal.ZERO) otherTransaction.accountId else transaction.accountId].name
                 )
                 binding.transferSource.text = String.format(
-                        itemView.context.getString(R.string.transfer_source),
-                        accounts[if (transaction.amount < BigDecimal.ZERO) transaction.accountId else otherTransaction.accountId].name
+                    itemView.context.getString(R.string.transfer_source),
+                    accounts[if (transaction.amount < BigDecimal.ZERO) transaction.accountId else otherTransaction.accountId].name
                 )
             }
         }
@@ -107,8 +111,10 @@ class TransferHolder(
         }
         var memo = transaction.memo?.trim { it <= ' ' }?.removeLineBreaks()
         if (!memo.isNullOrBlank()) {
-            memo = MemoTemplatesHelper.processTemplates(itemView.context, memo,
-                    transaction.date)
+            memo = MemoTemplatesHelper.processTemplates(
+                itemView.context, memo,
+                transaction.date
+            )
             binding.transferMemo.text = memo
             binding.transferMemo.visibility = View.VISIBLE
         } else {

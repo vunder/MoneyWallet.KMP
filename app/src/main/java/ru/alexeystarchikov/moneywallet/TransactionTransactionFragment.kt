@@ -311,21 +311,19 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private fun dateClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
-        if (context != null) {
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar2.time = viewModel.date
-                    calendar2[Calendar.YEAR] = year
-                    calendar2[Calendar.MONTH] = month
-                    calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                    viewModel.date = calendar2.time
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-            )
-            datePickerDialog.show()
-        }
+        val datePickerDialog = DatePickerDialog(
+            requireContext(),
+            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
+                val calendar2 = Calendar.getInstance(Locale.getDefault())
+                calendar2.time = viewModel.date
+                calendar2[Calendar.YEAR] = year
+                calendar2[Calendar.MONTH] = month
+                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
+                viewModel.date = calendar2.time
+            },
+            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
+        )
+        datePickerDialog.show()
     }
 
     private fun timeClick() {

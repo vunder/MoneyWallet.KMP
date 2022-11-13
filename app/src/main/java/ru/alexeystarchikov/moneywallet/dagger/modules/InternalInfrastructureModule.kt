@@ -8,9 +8,11 @@ import ru.alexeystarchikov.moneywallet.StoreCheck
 import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.eventbus.DefaultEventBus
 import ru.alexeystarchikov.moneywallet.eventbus.EventBus
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
@@ -46,4 +48,8 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     fun provideAppStoreCheck(): AppStoreCheck = StoreCheck()
+
+    @Provides
+    @Singleton
+    fun provideTimeService(): TimeService = TimeServiceImpl()
 }

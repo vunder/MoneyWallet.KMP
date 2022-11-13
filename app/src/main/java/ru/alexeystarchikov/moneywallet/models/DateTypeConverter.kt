@@ -20,17 +20,17 @@ object DateTypeConverter {
         val sdf = df.get()!!
         return try {
             if (value == null) Date() else sdf.parse(value)//.replace("T", ""))
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             val hexValue = (value ?: "")
-                    .toByteArray()
-                    .joinToString("") {
-                        val x = it.toString(16)
-                        if (x.length < 2)
-                            "0$x"
-                        else
-                            x
-                    }
-                    .uppercase(Locale.getDefault())
+                .toByteArray()
+                .joinToString("") {
+                    val x = it.toString(16)
+                    if (x.length < 2)
+                        "0$x"
+                    else
+                        x
+                }
+                .uppercase(Locale.getDefault())
             val properties = mutableMapOf<String, String>(
                     "Source" to "DateTypeConverter.toDate",
                     "value" to (value ?: ""),

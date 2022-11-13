@@ -11,6 +11,7 @@ fun AccountType?.getImageResource(): Int {
         AccountType.CreditCard, AccountType.DebitCard -> R.drawable.account_type_card
         AccountType.Investments -> R.drawable.account_type_investments
         AccountType.Loan -> R.drawable.account_type_loan
+        AccountType.Deposit -> R.drawable.account_type_bankaccount
         AccountType.Other -> R.drawable.account_type_other
         else -> android.R.color.transparent
     }

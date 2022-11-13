@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
-import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
 
@@ -71,12 +69,28 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     abstract fun getLive(id: UUID): Flow<Account?>
 
+    @Transaction
+    @Query("SELECT * FROM Account WHERE AccountID=:id")
+    abstract fun getWithCurrency(id: UUID): AccountWithCurrency
+
+    @Transaction
+    @Query("SELECT * FROM Account WHERE AccountID=:id")
+    abstract fun getWithCurrencyFlow(id: UUID): Flow<AccountWithCurrency>
+
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     abstract fun hasItems(): Boolean
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun getBalance(accountId: UUID): BigDecimal
+
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    abstract fun getBalanceBeforeDate(accountId: UUID, date: Date): BigDecimal
+
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    abstract fun getIncomesBetween(accountId: UUID, startDate: Date, endDate: Date): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)

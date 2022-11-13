@@ -41,7 +41,11 @@ class TransferHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
-        binding.root.background = if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(itemView.context, R.drawable.disabled_transaction_background) else null
+        binding.root.background =
+            if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(
+                itemView.context,
+                R.drawable.disabled_transaction_background
+            ) else null
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility =
@@ -81,9 +85,7 @@ class TransferHolder(
                 if (otherTransaction != null) accounts[otherTransaction.accountId] else "<unknown>"
             )
         } else if (otherTransaction != null) {
-            if (db.transactionDao.getTransactionAccountType(otherTransaction.accountId)
-                == AccountType.Loan
-            ) {
+            if (db.accountDao[otherTransaction.accountId]?.type == AccountType.Loan) {
                 binding.transferSource.text = binding.root.context.getString(
                     if (this.transaction!!.amount > BigDecimal.ZERO)
                         R.string.transfer_from_account_to_debt_positive

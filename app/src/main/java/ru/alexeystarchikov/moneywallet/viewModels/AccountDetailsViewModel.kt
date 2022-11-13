@@ -1,23 +1,31 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.util.*
 import javax.inject.Inject
 
-class AccountDetailsViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: MoneyWalletDatabase) :
+    ViewModel() {
     private val mFilterLiveData = MutableLiveData<TransactionFilterModeEnum>()
-    private val mLifecycleOwner: LifecycleOwner? = null
     private val mAccount: Account? = null
     private val mTitleData = MutableLiveData<String>()
     private val mBalanceTextData = MutableLiveData<String>()
+    private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
+    protected val mAccountDataFlow = mAccountIdFlow
+        .filterNotNull()
+        .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
+
+    val additionalDetails = mAccountDataFlow
+        .mapLatest { mapAdditionalDetails(it.account, it.currency) }
 
     fun setAccountId(accountId: UUID) {
+        viewModelScope.launch { mAccountIdFlow.emit(accountId) }
 //        val accountLive = mDatabase.accountDao.getLive(accountId)
         //        Transformations.switchMap(accountLive, account -> {
 //            mAccount = account;
@@ -41,6 +49,11 @@ class AccountDetailsViewModel @Inject internal constructor(private val mDatabase
     fun filter(): LiveData<TransactionFilterModeEnum> {
         return mFilterLiveData
     }
+
+    protected open fun mapAdditionalDetails(
+        account: Account,
+        currency: Currency
+    ): Map<String, String> = emptyMap()
 
     init {
         mFilterLiveData.value = TransactionFilterModeEnum.None

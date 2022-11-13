@@ -58,6 +58,7 @@ internal open class AccountHolder(
             AccountType.DebitCard -> mTypeTextView.setText(R.string.account_type_debitcard)
             AccountType.Investments -> mTypeTextView.setText(R.string.account_type_investments)
             AccountType.Loan -> mTypeTextView.setText(R.string.account_type_loan)
+            AccountType.Deposit -> mTypeTextView.setText(R.string.account_type_deposit)
             AccountType.Other -> mTypeTextView.setText(R.string.account_type_other)
         }
         mBalanceTextView.text = account.currency.amountToText(account.account.balance)

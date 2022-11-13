@@ -265,6 +265,7 @@ class AccountsGroupsAdapter internal constructor(
                     AccountType.DebitCard -> R.string.account_type_debitcard
                     AccountType.Investments -> R.string.account_type_investments
                     AccountType.Loan -> R.string.account_type_loan
+                    AccountType.Deposit -> R.string.account_type_deposit
                     AccountType.Other -> R.string.account_type_other
                 }
             )
@@ -291,7 +292,7 @@ class AccountsGroupsAdapter internal constructor(
                 preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, mAccount.id)
                     .apply()
                 //launching account details
-                val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id)
+                val intent = AccountDetailsActivity.newIntent(itemView.context, mAccount.id, mAccount.type)
                 it.context.startActivity(intent)
             }
             itemView.setOnCreateContextMenuListener { _, _, _ ->
