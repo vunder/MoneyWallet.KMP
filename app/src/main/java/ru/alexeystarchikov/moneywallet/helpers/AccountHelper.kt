@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 
@@ -24,6 +25,10 @@ object AccountHelper {
             }
             is String -> {
                 valueToken as T
+            }
+            is Date? -> {
+                val stringText = valueToken.toString()
+                DateTypeConverter.toDate(stringText) as T
             }
             else -> defaultValue
         }

@@ -92,6 +92,11 @@ abstract class ViewModelModule {
 
     @Binds
     @IntoMap
+    @ViewModelKey(BankAccountAccountEditViewModel::class)
+    abstract fun bindBankAccountEditViewModel(viewModel: BankAccountAccountEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
     @ViewModelKey(CreditCardAccountEditViewModel::class)
     abstract fun bindCreditCardAccountEditViewModel(viewModel: CreditCardAccountEditViewModel): ViewModel
 

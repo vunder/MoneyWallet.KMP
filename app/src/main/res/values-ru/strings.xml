@@ -44,6 +44,8 @@
     <string name="account_debit_card_available">Доступно:</string>
     <string name="account_debit_card_overdraft">Овердрафт</string>
     <string name="account_bank_account_interest_rate">Процентная ставка</string>
+    <string name="account_bank_account_start_date">Дата начала вклада</string>
+    <string name="account_bank_account_end_date">Дата завершения вклада</string>
     <string name="account_credit_card_credit_limit">Кредитный лимит</string>
     <string name="account_credit_card_grace_period">Льготный период (в днях)</string>
     <string name="account_credit_card_grace_period_wrong_value">Льготный период не может быть меньше 0</string>
