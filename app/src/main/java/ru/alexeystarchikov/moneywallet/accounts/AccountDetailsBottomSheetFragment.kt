@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
 import android.app.Dialog
-import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.RecyclerView.ItemDecoration
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import ru.alexeystarchikov.moneywallet.R
@@ -63,11 +61,7 @@ class AccountDetailsBottomSheetFragment private constructor(
         binding.propertyList.layoutManager = LinearLayoutManager(context)
         binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList())
         binding.propertyList.addItemDecoration(VerticalSpaceItemDecoration(requireContext().getPixels(16)))
-//        val dividerItemDecoration = DividerItemDecoration(
-//            requireContext(),
-//            DividerItemDecoration.VERTICAL
-//        )
-//        binding.propertyList.addItemDecoration(dividerItemDecoration)
+
         return binding.root
     }
 
