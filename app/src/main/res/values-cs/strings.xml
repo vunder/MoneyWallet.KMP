@@ -54,6 +54,7 @@
     <string name="account_type_debitcard">Debetní karta</string>
     <string name="account_type_investments">Investments</string>
     <string name="account_type_loan">Půjčka</string>
+    <string name="account_type_deposit">Termínovaný vklad</string>
     <string name="account_type_other">Další</string>
     <string name="account_balance_caption">Zůstatek:</string>
     <string name="account_confirmed_balance_caption">Potvrzený zůstatek:</string>

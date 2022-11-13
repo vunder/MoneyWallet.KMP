@@ -265,6 +265,7 @@ class AccountsGroupsAdapter internal constructor(
                     AccountType.DebitCard -> R.string.account_type_debitcard
                     AccountType.Investments -> R.string.account_type_investments
                     AccountType.Loan -> R.string.account_type_loan
+                    AccountType.Deposit -> R.string.account_type_deposit
                     AccountType.Other -> R.string.account_type_other
                 }
             )

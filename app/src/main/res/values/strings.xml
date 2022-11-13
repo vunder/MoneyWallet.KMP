@@ -53,6 +53,7 @@
     <string name="account_type_debitcard">Debit card</string>
     <string name="account_type_investments">Investments</string>
     <string name="account_type_loan">Loan</string>
+    <string name="account_type_deposit">Deposit</string>
     <string name="account_type_other">Other</string>
     <string name="account_balance_caption">Balance:</string>
     <string name="account_confirmed_balance_caption">Confirmed balance:</string>

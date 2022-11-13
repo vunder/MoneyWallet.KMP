@@ -30,6 +30,7 @@
     <string name="db_category4_sub3_electricity">Электричество</string>
     <string name="db_category4_sub4_rent">Квартплата</string>
     <string name="account_type_loan">Заем/Одалживание</string>
+    <string name="account_type_deposit">Депозит</string>
     <string name="account_type_other">Другое</string>
     <string name="account_type_investments">Инвестиции</string>
     <string name="account_type_debitcard">Дебетовая карта</string>

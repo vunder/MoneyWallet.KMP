@@ -196,6 +196,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
                 AccountType.DebitCard -> mTypeTextView.setText(R.string.account_type_debitcard)
                 AccountType.Investments -> mTypeTextView.setText(R.string.account_type_investments)
                 AccountType.Loan -> mTypeTextView.setText(R.string.account_type_loan)
+                AccountType.Deposit -> mTypeTextView.setText(R.string.account_type_deposit)
                 AccountType.Other -> mTypeTextView.setText(R.string.account_type_other)
             }
             mBalanceTextView.text = currency!!.amountToText(account.balance)
