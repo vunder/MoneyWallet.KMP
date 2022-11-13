@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import android.text.format.DateUtils
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -33,8 +34,17 @@ class DepositAccountDetailsViewModel @Inject constructor(
             val periodRate = BigDecimal.valueOf(daysBetween * rate / 365.0 / 100.0)
             val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
             val interest = balance.multiply(periodRate)
-            if (interest != BigDecimal.ZERO)
+            if (interest != BigDecimal.ZERO) {
                 result["PossibleInterest"] = currency.amountToText(interest)
+                val foo =
+                    endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
+                result["InterestAfter"] = DateUtils.getRelativeTimeSpanString(
+                    endDate.time,
+                    timeService.getCurrent().timeInMillis,
+                    if (foo > 30) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
+                    DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_ABBREV_RELATIVE
+                )?.toString() ?: ""
+            }
         }
         return result
     }

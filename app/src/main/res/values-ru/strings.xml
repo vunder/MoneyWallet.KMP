@@ -570,6 +570,7 @@
     <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_details_show_details">Детали</string>
     <string name="account_details_PossibleInterest">Потенциальный доход</string>
+    <string name="account_details_InterestAfter">Доход через</string>
     <string name="account_details_StatementDate">Дата выписки</string>
     <string name="account_details_StatementDateBalance">Баланс выписки</string>
     <string name="account_details_DaysToPayback">Дней до выплаты</string>
