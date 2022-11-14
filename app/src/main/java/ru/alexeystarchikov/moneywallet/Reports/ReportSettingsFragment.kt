@@ -130,7 +130,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
                 requireActivity().supportFragmentManager,
                 reportSettings,
-                if (reportSettings == ReportSettings.SeveralCategories) 5 else null
+                /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
             )
                 .doOnSuccess { refresh(reportSettings) }
                 .subscribe()
