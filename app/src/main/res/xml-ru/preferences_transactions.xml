@@ -97,6 +97,13 @@
             app:key="use_contacts"
             app:summary="@string/prefs_trn_use_contacts" />
 
+        <SwitchPreference
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="auto_generate_transaction_number"
+            app:title="@string/prefs_trn_autogenerate_number"
+            app:summary="@string/prefs_trn_autogenerate_number_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
