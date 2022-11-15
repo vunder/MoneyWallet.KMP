@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCallback
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import java.util.*
 import javax.inject.Inject
 
 class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
@@ -36,6 +37,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     private var viewModel: ProjectsViewModel? = null
     private var _binding: FragmentCatalogsProjectsBinding? = null
     private val binding get() = _binding!!
+    private var _currentId: UUID? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,7 +92,13 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
             lifecycleScope.launchWhenStarted {
-                viewModel!!.projectsTree.collect { adapter.setItems(it) }
+                viewModel!!.projectsTree.collect {
+                    adapter.setItems(it)
+                    if (_currentId != null) {
+                        binding.projectRecyclerView.scrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
+                        _currentId = null
+                    }
+                }
             }
         }
     }
@@ -115,7 +123,10 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private fun edit(project: Project) {
-        ProjectDialogFragment.edit(parentFragmentManager, project.id).subscribe()
+        ProjectDialogFragment.edit(parentFragmentManager, project.id)
+            .doOnSuccess { _currentId = it.id }
+            .doOnComplete { _currentId = null }
+            .subscribe()
     }
 
     private fun delete(project: Project) {
@@ -141,7 +152,6 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         fun bind(project: Project) {
             this.project = project
             mNameTextView.text = project.name
-
         }
 
         init {

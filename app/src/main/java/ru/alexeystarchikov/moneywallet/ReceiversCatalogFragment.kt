@@ -39,6 +39,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     private var viewModel: ReceiversViewModel? = null
     private var _binding: FragmentCatalogsReceiversBinding? = null
     private val binding get() = _binding!!
+    private var _currentId: UUID? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,7 +100,13 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
             lifecycleScope.launchWhenStarted {
-                viewModel?.receivers?.collect { adapter.setItems(it) }
+                viewModel?.receivers?.collect {
+                    adapter.setItems(it)
+                    if (_currentId != null) {
+                        binding.receiverRecyclerView.scrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
+                        _currentId = null
+                    }
+                }
             }
         }
     }
@@ -124,7 +131,10 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         ReceiverDialogFragment.edit(
             parentFragmentManager,
             receiver.id
-        ).subscribe()
+        )
+            .doOnSuccess { _currentId = it.id }
+            .doOnComplete { _currentId = null }
+            .subscribe()
     }
 
     private fun delete(receiver: Receiver) {
