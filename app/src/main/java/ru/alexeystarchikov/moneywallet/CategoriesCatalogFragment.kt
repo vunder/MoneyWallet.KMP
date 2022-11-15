@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
+import java.util.*
 import javax.inject.Inject
 
 class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
@@ -36,7 +37,9 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private lateinit var viewModel: CategoriesViewModel
-    private lateinit var adapter: CategoriesAdapter
+    private var _binding: FragmentCatalogsCategoriesBinding? = null
+    private val binding get() = _binding!!
+    private var _currentId: UUID? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,10 +55,10 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false)
+        _binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false)
 
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        adapter = CategoriesAdapter { category ->
+        binding.recyclerView.adapter = CategoriesAdapter { category ->
             requireActivity().supportFragmentManager.let {
                 CategoryMenuBottomSheetFragment.newInstance(category).apply {
                     onEdit = ::edit
@@ -64,7 +67,6 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
                 }
             }
         }
-        binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addCategory.show()
@@ -85,7 +87,13 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         lifecycleScope.launchWhenStarted {
-            viewModel.categoriesTree.collect { adapter.setItems(it) }
+            viewModel.categoriesTree.collect {
+                (binding.recyclerView.adapter as? CategoriesAdapter)?.setItems(it)
+                if (_currentId != null) {
+                    binding.recyclerView.scrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
+                    _currentId = null
+                }
+            }
         }
     }
 
@@ -108,7 +116,10 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private fun edit(category: Category) {
-        CategoryDialogFragment.edit(parentFragmentManager, category.id).subscribe()
+        CategoryDialogFragment.edit(parentFragmentManager, category.id)
+            .doOnSuccess { _currentId = it.id }
+            .doOnComplete { _currentId = null }
+            .subscribe()
     }
 
     private fun delete(category: Category) {
