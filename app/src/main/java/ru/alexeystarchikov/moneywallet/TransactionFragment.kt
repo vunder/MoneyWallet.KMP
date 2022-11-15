@@ -90,7 +90,8 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 schedule,
                 scheduleMode,
                 editAndExecute,
-                requireArguments()
+                requireArguments(),
+                PreferencesHelper.getAutogenerateTransactionNumber(requireContext())
             )
             val extras = activity?.intent?.extras
             if (extras != null) {

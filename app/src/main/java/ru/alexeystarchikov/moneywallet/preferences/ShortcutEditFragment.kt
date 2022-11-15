@@ -69,7 +69,8 @@ class ShortcutEditFragment : FragmentBase() {
             isScheduledTransaction = false,
             schedule = false,
             editAndExecute = false,
-            arguments = Bundle.EMPTY
+            arguments = Bundle.EMPTY,
+            autoGenerateNumber = false
         )
         requireActivity().intent?.extras?.let {
             val transaction = ShortcutsHelper.bundleToTransaction(it, database)

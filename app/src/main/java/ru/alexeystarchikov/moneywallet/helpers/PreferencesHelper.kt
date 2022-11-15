@@ -1064,10 +1064,6 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
 
-    fun setAutogenerateTransactionNumber(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, value) }
-
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()

@@ -110,6 +110,7 @@ class TransactionEditViewModel @Inject constructor(
     private val images2Add: MutableList<TransactionImage> = ArrayList()
     private val images2Delete: MutableList<TransactionImage> = ArrayList()
     private var tagsList: MutableList<String> = ArrayList()
+    private var mAutoGenerateNumber = false
 
     fun init(
         transactionId: UUID,
@@ -117,7 +118,8 @@ class TransactionEditViewModel @Inject constructor(
         schedule: Boolean,
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
-        arguments: Bundle
+        arguments: Bundle,
+        autoGenerateNumber: Boolean
     ) {
         mLocation = null
         shouldRemoveLocation = false
@@ -137,6 +139,8 @@ class TransactionEditViewModel @Inject constructor(
         images.clear()
         tagsList.clear()
         mSplits.clear()
+
+        mAutoGenerateNumber = autoGenerateNumber
 
         val transaction: Transaction?
         val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
@@ -310,6 +314,9 @@ class TransactionEditViewModel @Inject constructor(
         } else {
             mAmount!!.negate()
         }
+        if (mAutoGenerateNumber && (mTransactionId.isEmpty() || mEditAndExecute)) {
+            mNumber = getNextNumber(mAccount?.id ?: emptyGuid())
+        }
         raiseDate()
         raiseAccount()
         raiseReceiver()
@@ -385,7 +392,12 @@ class TransactionEditViewModel @Inject constructor(
             if (mAccount!!.id != account!!.id) {
                 mAccountChanged = true
                 mAccount = account
-                setNumber("")
+                if (mAutoGenerateNumber && (mTransactionId.isEmpty() || mEditAndExecute)) {
+                    mNumber = getNextNumber(mAccount?.id ?: emptyGuid())
+                    raiseNumber()
+                } else {
+                    setNumber("")
+                }
                 raiseAccount()
                 raiseSplitsSum()
                 raiseChanged()
@@ -561,6 +573,7 @@ class TransactionEditViewModel @Inject constructor(
 
     fun setNumber(numberText: String?) {
         if ((mNumber ?: "") != (numberText ?: "")) {
+            mAutoGenerateNumber = false
             mNumber = numberText
             raiseNumber()
             raiseChanged()
@@ -1467,12 +1480,12 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun generateNextNumber() {
-        setNumber(getNextNumber(if (mAccount != null) mAccount!!.id else emptyGuid()))
+        setNumber(getNextNumber(mAccount?.id ?: emptyGuid()))
     }
 
     private fun getNextNumber(accountId: UUID): String? {
         val numberText = mDatabase.transactionDao.getLatestNumber(accountId)
-        if (numberText != null && !numberText.isNullOrBlank()) {
+        if (!numberText.isNullOrBlank()) {
             try {
                 val number = numberText.toInt() + 1
                 return number.toString()
