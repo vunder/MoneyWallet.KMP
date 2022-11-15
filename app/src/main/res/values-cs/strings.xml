@@ -397,6 +397,8 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_trn_use_contacts">Use phone contacts</string>
     <string name="prefs_trn_preserve_decimals">Preserve decimals</string>
     <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
+    <string name="prefs_trn_autogenerate_number">Automatically generate number</string>
+    <string name="prefs_trn_autogenerate_number_summary">When turned on generates transaction number automatically once you are creating new transaction or changing account within new transaction</string>
     <string name="prefs_database_section_backup">Zálohovat data</string>
     <string name="prefs_backup">Zálohovat data</string>
     <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>

@@ -80,6 +80,7 @@ object PreferencesHelper {
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
     const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
+    private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -500,6 +501,10 @@ object PreferencesHelper {
                 )
                 APPLICATION_PREFIX + "fieldsorder" -> editor.putString(EXPORT_FIELDS_ORDER, value)
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
+                APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
+                    AUTO_GENERATE_TRANSACTION_NUMBER,
+                    java.lang.Boolean.parseBoolean(value)
+                )
             }
         }
         //Removing review data
@@ -1055,6 +1060,10 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
 
+    fun getAutogenerateTransactionNumber(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
+
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()
@@ -1340,6 +1349,13 @@ object PreferencesHelper {
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
         }
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "autogeneratetransactionnumber",
+            AUTO_GENERATE_TRANSACTION_NUMBER,
+            false,
+            preferences,
+            dao
+        )
         //Reports
         backupStandardReportSettings(context, dao)
         backupCustomReportSettings(context, dao)
