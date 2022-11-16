@@ -103,7 +103,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
                 viewModel?.receivers?.collect {
                     adapter.setItems(it)
                     if (_currentId != null) {
-                        binding.receiverRecyclerView.scrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
+                        binding.receiverRecyclerView.smoothScrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
                         _currentId = null
                     }
                 }

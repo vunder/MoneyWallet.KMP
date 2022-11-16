@@ -90,7 +90,7 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
             viewModel.categoriesTree.collect {
                 (binding.recyclerView.adapter as? CategoriesAdapter)?.setItems(it)
                 if (_currentId != null) {
-                    binding.recyclerView.scrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
+                    binding.recyclerView.smoothScrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
                     _currentId = null
                 }
             }

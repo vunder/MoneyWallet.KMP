@@ -95,7 +95,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
                 viewModel!!.projectsTree.collect {
                     adapter.setItems(it)
                     if (_currentId != null) {
-                        binding.projectRecyclerView.scrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
+                        binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
                         _currentId = null
                     }
                 }
