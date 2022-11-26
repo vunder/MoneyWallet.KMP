@@ -887,7 +887,9 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%1$d prošlé</string>
     <string name="notifications_schedule_reminder_today_count">%1$d dnes</string>
+    <string name="notifications_schedule_reminder_execute_count">%1$d později</string>
     <string name="notifications_schedule_reminder_yesterday">Včera</string>
+    <string name="notifications_schedule_reminder_today">Dnes</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Database check</string>

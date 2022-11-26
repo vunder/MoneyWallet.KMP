@@ -30,6 +30,13 @@ import kotlin.random.Random
 
 class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) :
     BasicCoroutineWorker(context, workerParams) {
+
+    enum class State {
+        Execute,
+        Today,
+        Expired
+    }
+
     private val notificationId = Random.nextInt()
 
     override fun prepare() {
@@ -118,42 +125,59 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
         calendar.add(
             Calendar.DATE,
-            2
+            1
         ) // Shifting to one day ahead to get rid of time o day comparison
+        val tomorrow = calendar.time
+
+        calendar.add(
+            Calendar.DATE,
+            2
+        ) // Shifting to two days ahead to get rid of time o day comparison
         val futureDate = calendar.time
 
-        calendar.add(Calendar.DATE, -3) // Shifting two days to get "yesterday"
+        calendar.add(Calendar.DATE, -4) // Shifting four days to get "yesterday"
         val yesterday = calendar.time
 
         val schedules = database.scheduledTransactionDao.schedule
         var expiredCount = 0
         var executeCount = 0
+        var todayCount = 0
         val messages = ArrayList<String>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
             if (futureDate.before(schedule.nextPayDate))
                 continue
 
-            val isExpired = schedule.nextPayDate.before(today)
-            if (!isTimeForScheduledNotification(isExpired, now, lastRun))
+            val state = when {
+                schedule.nextPayDate.after(tomorrow) -> State.Expired
+                schedule.nextPayDate.after(today) -> State.Today
+                else -> State.Execute
+            }
+            if (!isTimeForScheduledNotification(state, now, lastRun))
                 continue
 
-            if (isExpired) {
-                // Expired transaction
-                ++expiredCount
-            } else {
-                // Today's transaction
-                ++executeCount
+            when (state) {
+                State.Expired ->
+                    // Expired transaction
+                    ++expiredCount
+                State.Today ->
+                    // Today's transaction
+                    ++todayCount
+                State.Execute ->
+                    ++executeCount
             }
+
             val currency = database.currencyDao.getForAccount(schedule.accountId)
             messages.add(
                 String.format(
                     "%s %s",
-                    if (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) getString(
-                        R.string.notifications_schedule_reminder_yesterday
-                    ) else sdf.format(
-                        schedule.nextPayDate
-                    ),
+                    when {
+                        (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) ->
+                            getString(R.string.notifications_schedule_reminder_yesterday)
+                        (today.before(schedule.nextPayDate) && tomorrow.after(schedule.nextPayDate)) ->
+                            getString(R.string.notifications_schedule_reminder_today)
+                        else -> sdf.format(schedule.nextPayDate)
+                    },
                     currency.amountToText(schedule.amount)
                 )
             )
@@ -168,10 +192,18 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
                     )
                 )
             }
-            if (executeCount > 0) {
+            if (todayCount > 0) {
                 info.add(
                     applicationContext.getString(
                         R.string.notifications_schedule_reminder_today_count,
+                        todayCount
+                    )
+                )
+            }
+            if (executeCount > 0) {
+                info.add(
+                    applicationContext.getString(
+                        R.string.notifications_schedule_reminder_execute_count,
                         executeCount
                     )
                 )
@@ -214,7 +246,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     }
 
     private fun isTimeForScheduledNotification(
-        expired: Boolean,
+        expired: State,
         currentDateTime: Date,
         lastRunDateTime: Date
     ): Boolean {
@@ -243,30 +275,42 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         return false
     }
 
-    private fun isTheBestForScheduledNotification(expired: Boolean, date: Date): Boolean {
+    private fun isTheBestForScheduledNotification(expired: State, date: Date): Boolean {
         val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
             .get(Calendar.HOUR_OF_DAY)
         val limit = 1 //1 hour limit since period is 2 hours
 
-        return if (expired) {
-            //12:00, 18:00
-            abs(hours - 12) < limit || abs(hours - 18) < limit
-        } else {
-            //12:00
-            abs(hours - 12) < limit
+        return when (expired) {
+            State.Expired ->
+                //9:00, 12:00, 15:00, 18:00, 21:00
+                abs(hours - 9) < limit
+                        || abs(hours - 12) < limit
+                        || abs(hours - 15) < limit
+                        || abs(hours - 18) < limit
+                        || abs(hours - 21) < limit
+            State.Today ->
+                //12:00, 18:00
+                abs(hours - 12) < limit || abs(hours - 18) < limit
+            State.Execute ->
+                //12:00
+                abs(hours - 12) < limit
         }
     }
 
-    private fun isNecessaryForScheduledNotification(expired: Boolean, date: Date): Boolean {
+    private fun isNecessaryForScheduledNotification(expired: State, date: Date): Boolean {
         val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
             .get(Calendar.HOUR_OF_DAY)
 
-        return if (expired) {
-            //12:00, 18:00
-            hours == 12 || hours == 18
-        } else {
-            //12:00
-            hours == 12
+        return when (expired) {
+            State.Expired ->
+                //12:00, 18:00
+                hours == 9 || hours == 12 || hours == 15 || hours == 18 || hours == 21
+            State.Today ->
+                //12:00, 18:00
+                hours == 12 || hours == 18
+            State.Execute ->
+                //12:00
+                hours == 12
         }
     }
 

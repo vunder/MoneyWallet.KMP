@@ -904,7 +904,9 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%1$d expired</string>
     <string name="notifications_schedule_reminder_today_count">%1$d today</string>
+    <string name="notifications_schedule_reminder_execute_count">%1$d later</string>
     <string name="notifications_schedule_reminder_yesterday">Yesterday</string>
+    <string name="notifications_schedule_reminder_today">Today</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Database check</string>
