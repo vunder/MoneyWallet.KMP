@@ -145,13 +145,13 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         val messages = ArrayList<String>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
-            if (futureDate.before(schedule.nextPayDate))
+            if (schedule.nextPayDate.after(futureDate))
                 continue
 
             val state = when {
-                schedule.nextPayDate.after(tomorrow) -> State.Expired
+                schedule.nextPayDate.after(tomorrow) -> State.Execute
                 schedule.nextPayDate.after(today) -> State.Today
-                else -> State.Execute
+                else -> State.Expired
             }
             if (!isTimeForScheduledNotification(state, now, lastRun))
                 continue
