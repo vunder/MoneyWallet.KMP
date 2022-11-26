@@ -303,10 +303,10 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
         return when (expired) {
             State.Expired ->
-                //12:00, 18:00
+                //9:00, 12:00, 15:00, 18:00, 21:00
                 hours == 9 || hours == 12 || hours == 15 || hours == 18 || hours == 21
             State.Today ->
-                //12:00, 18:00
+                //12:00, 15:00, 18:00
                 hours == 12 || hours == 18
             State.Execute ->
                 //12:00
