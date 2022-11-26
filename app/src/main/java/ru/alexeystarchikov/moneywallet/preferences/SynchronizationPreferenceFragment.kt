@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -346,6 +347,29 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     msalWrapper.authHeader,
                     wifiOnly = false
                 )
+            }
+            "last_sync_status" -> {
+                lifecycleScope.launch {
+                    wdb.workDao.all.collect { works ->
+                        val template =
+                            SynchronizationWorker.javaClass.name.replace("\$Companion", "")
+                        val lastFinishedWork = works
+                            .filter { x -> x.name == template && x.status != Status.Unknown }
+                            .maxByOrNull { x -> x.startDate } ?: return@collect
+
+                        val log = wdb.worklogDao.get(lastFinishedWork.id)
+                            .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
+                            .firstOrNull() ?: return@collect
+
+                        val syncResult =
+                            Json.decodeFromString<SyncResult>(log.value ?: return@collect)
+                        Toast.makeText(requireContext(), syncResult.toString(), Toast.LENGTH_LONG)
+                            .show()
+
+                        return@collect
+                    }
+                }
+                return true
             }
         }
         return super.onPreferenceTreeClick(preference)
