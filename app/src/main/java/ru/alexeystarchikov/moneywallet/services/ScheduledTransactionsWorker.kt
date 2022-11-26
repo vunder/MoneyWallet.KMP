@@ -316,7 +316,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
     companion object {
         private const val JOB_UNIQUE_NAME = "ScheduledTransactions"
-        private const val JOB_TAG = "ScheduledTransactionsNotificationsTag"
+        private const val JOB_TAG = "ScheduledTransactions_NotificationsTag"
         private const val CHANNEL_ID = "schedule_execution_channel"
 
         fun runPeriodically(context: Context) {
@@ -341,17 +341,14 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             }
             val now = Calendar.getInstance(Locale.getDefault())
             val dueDate = Calendar.getInstance(Locale.getDefault()).apply {
-                this[Calendar.HOUR_OF_DAY] = 8
                 this[Calendar.MINUTE] = 0
                 this[Calendar.SECOND] = 0
                 this[Calendar.MILLISECOND] = 0
-            }
-            while (now.after(dueDate)) {
-                dueDate.add(Calendar.HOUR_OF_DAY, 2)
+                this.add(Calendar.HOUR, 1)
             }
             val scheduleRequest = PeriodicWorkRequest.Builder(
                 ScheduledTransactionsWorker::class.java,
-                2,
+                1,
                 TimeUnit.HOURS
             )
                 .setInitialDelay(dueDate.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
