@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
+import com.huawei.hms.maps.MapsInitializer
 import com.huawei.hms.maps.OnMapReadyCallback
 import com.huawei.hms.maps.model.LatLng
 import com.huawei.hms.maps.model.Marker
@@ -26,6 +27,7 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
     override fun bindingView(): View = binding.root
 
     override fun setupDialog(bundle: Bundle?) {
+        MapsInitializer.initialize(requireContext())
         super.setupDialog(bundle)
 
         binding.hMap.onCreate(bundle?.getBundle("MapViewBundleKey"))
@@ -106,16 +108,11 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase(), O
         _binding?.hMap?.onStop()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-
-        hMap = null
-        _binding = null
-    }
-
     override fun onDestroy() {
         super.onDestroy()
 
         _binding?.hMap?.onDestroy()
+        hMap = null
+        _binding = null
     }
 }
