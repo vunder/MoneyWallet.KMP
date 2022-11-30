@@ -142,7 +142,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         var expiredCount = 0
         var executeCount = 0
         var todayCount = 0
-        val messages = ArrayList<String>()
+        val messages = HashMap<String, MutableList<String>>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
             if (schedule.nextPayDate.after(futureDate))
@@ -168,19 +168,20 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             }
 
             val currency = database.currencyDao.getForAccount(schedule.accountId)
-            messages.add(
-                String.format(
-                    "%s %s",
-                    when {
-                        (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) ->
-                            getString(R.string.notifications_schedule_reminder_yesterday)
-                        (today.before(schedule.nextPayDate) && tomorrow.after(schedule.nextPayDate)) ->
-                            getString(R.string.notifications_schedule_reminder_today)
-                        else -> sdf.format(schedule.nextPayDate)
-                    },
-                    currency.amountToText(schedule.amount)
-                )
-            )
+            val title = when {
+                (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) ->
+                    getString(R.string.notifications_schedule_reminder_yesterday)
+                (today.before(schedule.nextPayDate) && tomorrow.after(schedule.nextPayDate)) ->
+                    getString(R.string.notifications_schedule_reminder_today)
+                else -> sdf.format(schedule.nextPayDate)
+            }
+            val amount = currency.amountToText(schedule.amount)
+            var list = messages.get(title)
+            if (list == null) {
+                list = mutableListOf()
+                messages[title] = list
+            }
+            list.add(amount)
         }
         if (messages.isNotEmpty()) {
             val info = ArrayList<String>()
@@ -217,11 +218,14 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             val resultPendingIntent =
                 stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
+            val summary = messages
+                .map { "${it.key} ${it.value.joinToString(", ")}" }
+                .joinToString("; ")
             val builder = createNotificationBuilder(CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
                 .setAutoCancel(true)
-                .setContentText(messages.joinToString(", "))
+                .setContentText(summary)
                 .setSubText(info.joinToString(", "))
                 .setContentIntent(resultPendingIntent)
             NotificationManagerCompat.from(applicationContext)
