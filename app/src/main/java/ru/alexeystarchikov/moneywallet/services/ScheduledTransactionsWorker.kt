@@ -26,6 +26,7 @@ import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) :
@@ -118,6 +119,9 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
 
     private fun processScheduleNotifications(database: MoneyWalletDatabase, lastRun: Date) {
         val calendar = Calendar.getInstance(Locale.getDefault())
+        // Do not process when time is not good
+        if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
+            return
 
         val now = calendar.time
         calendar.resetTime()
@@ -138,23 +142,19 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         calendar.add(Calendar.DATE, -4) // Shifting four days to get "yesterday"
         val yesterday = calendar.time
 
-        val schedules = database.scheduledTransactionDao.schedule
+        val schedules =
+            database.scheduledTransactionDao.schedule.filter { it.nextPayDate.before(futureDate) }
         var expiredCount = 0
         var executeCount = 0
         var todayCount = 0
         val messages = HashMap<String, MutableList<String>>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
-            if (schedule.nextPayDate.after(futureDate))
-                continue
-
             val state = when {
                 schedule.nextPayDate.after(tomorrow) -> State.Execute
                 schedule.nextPayDate.after(today) -> State.Today
                 else -> State.Expired
             }
-            if (!isTimeForScheduledNotification(state, now, lastRun))
-                continue
 
             when (state) {
                 State.Expired ->
@@ -183,7 +183,14 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             }
             list.add(amount)
         }
-        if (messages.isNotEmpty()) {
+        if (isTimeForScheduledNotification(
+                expiredCount,
+                executeCount,
+                todayCount,
+                now,
+                lastRun
+            ) && messages.isNotEmpty()
+        ) {
             val info = ArrayList<String>()
             if (expiredCount > 0) {
                 info.add(
@@ -250,28 +257,29 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     }
 
     private fun isTimeForScheduledNotification(
-        expired: State,
+        expired: Int,
+        execute: Int,
+        today: Int,
         currentDateTime: Date,
         lastRunDateTime: Date
     ): Boolean {
-        if (isTheBestForScheduledNotification(
-                expired,
-                lastRunDateTime
-            )
+        val currentHour = Calendar.getInstance(Locale.getDefault()).apply { time = currentDateTime }
+            .get(Calendar.HOUR_OF_DAY)
+        if (expired + execute + today < 0 || currentHour < 8 || currentHour > 21)
+            return false
+
+        if ((currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
+            && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
         ) //Last time there was notification
         {
             return false
-        } else if (isTheBestForScheduledNotification(
-                expired,
-                currentDateTime
-            )
+        } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)
         ) //Now fits is half-hour around necessary hour values
         {
             return true
-        } else if (isNecessaryForScheduledNotification(
-                expired,
-                currentDateTime
-            ) && isNecessaryForScheduledNotification(expired, lastRunDateTime)
+        } else if (isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
+            && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
+            && (currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
         ) //No execution last time, no execution right now, but both times are around necessary hour value
         {
             return true
@@ -279,42 +287,58 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         return false
     }
 
-    private fun isTheBestForScheduledNotification(expired: State, date: Date): Boolean {
-        val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
-            .get(Calendar.HOUR_OF_DAY)
-        val limit = 1 //1 hour limit since period is 2 hours
+    private fun isTheBestForScheduledNotification(
+        expired: Int,
+        execute: Int,
+        today: Int,
+        date: Date
+    ): Boolean {
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
+        val hours = calendar.get(Calendar.HOUR_OF_DAY) + calendar.get(Calendar.MINUTE) / 60.0
+        val limit = 0.5 //30 minutes interval
 
-        return when (expired) {
-            State.Expired ->
+        return when {
+            expired > 0 ->
                 //9:00, 12:00, 15:00, 18:00, 21:00
                 abs(hours - 9) < limit
                         || abs(hours - 12) < limit
                         || abs(hours - 15) < limit
                         || abs(hours - 18) < limit
                         || abs(hours - 21) < limit
-            State.Today ->
+            today > 0 ->
                 //12:00, 18:00
                 abs(hours - 12) < limit || abs(hours - 18) < limit
-            State.Execute ->
+            execute > 0 ->
                 //12:00
                 abs(hours - 12) < limit
+            else -> false
         }
     }
 
-    private fun isNecessaryForScheduledNotification(expired: State, date: Date): Boolean {
-        val hours = Calendar.getInstance(Locale.getDefault()).apply { time = date }
-            .get(Calendar.HOUR_OF_DAY)
+    private fun isNecessaryForScheduledNotification(
+        expired: Int,
+        execute: Int,
+        today: Int,
+        date: Date
+    ): Boolean {
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
+        // Getting hours rounding by 30 minutes
+        //   18:30 -> 19:00
+        //   19:29 -> 19:00
+        val hours =
+            (calendar.get(Calendar.HOUR_OF_DAY) + calendar.get(Calendar.MINUTE) / 60.0).roundToInt()
 
-        return when (expired) {
-            State.Expired ->
+        return when {
+            expired > 0 ->
                 //9:00, 12:00, 15:00, 18:00, 21:00
                 hours == 9 || hours == 12 || hours == 15 || hours == 18 || hours == 21
-            State.Today ->
+            today > 0 ->
                 //12:00, 15:00, 18:00
                 hours == 12 || hours == 18
-            State.Execute ->
+            execute > 0 ->
                 //12:00
                 hours == 12
+            else -> false
         }
     }
 
