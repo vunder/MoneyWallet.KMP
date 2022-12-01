@@ -148,6 +148,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
         var executeCount = 0
         var todayCount = 0
         val messages = HashMap<String, MutableList<String>>()
+        val titles = mutableListOf<String>()
         val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
             val state = when {
@@ -179,6 +180,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             var list = messages.get(title)
             if (list == null) {
                 list = mutableListOf()
+                titles.add(title)
                 messages[title] = list
             }
             list.add(amount)
@@ -225,9 +227,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
             val resultPendingIntent =
                 stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
 
-            val summary = messages
-                .map { "${it.key} ${it.value.joinToString(", ")}" }
-                .joinToString("; ")
+            val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
             val builder = createNotificationBuilder(CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_schedule_reminder_title))
