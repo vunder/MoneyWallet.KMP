@@ -12,8 +12,6 @@ abstract class AppRateBase(
     private var installDate = 10
     private var launchTimes = 10
     private var remindInterval = 1
-    var isDebug = false
-        private set
 
     fun setLaunchTimes(launchTimes: Int): AppRateBase {
         this.launchTimes = launchTimes
@@ -87,13 +85,8 @@ abstract class AppRateBase(
     private val isOverRemindDate: Boolean
         get() = isOverDate(AppRatePreferenceHelper.getRemindInterval(context), remindInterval)
 
-    fun setDebug(isDebug: Boolean): AppRateBase {
-        this.isDebug = isDebug
-        return this
-    }
-
     fun showRateDialogIfMeetsConditions(activity: Activity): Boolean {
-        val isMeetsConditions = isDebug || shouldShowRateDialog()
+        val isMeetsConditions = shouldShowRateDialog()
         if (isMeetsConditions) {
             showRateDialog(activity)
         }

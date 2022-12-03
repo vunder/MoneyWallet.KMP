@@ -321,7 +321,7 @@ class App : Application(),
             .setInstallDays(3) // default 10, 0 means install day.
             .setLaunchTimes(10) // default 10
             .setRemindInterval(2) // default 1
-            .setDebug(false).apply {  // default false
+            .apply {  // default false
                 monitor()
 
                 // Show a dialog if meets conditions
