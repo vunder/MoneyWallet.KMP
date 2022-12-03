@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
@@ -95,7 +96,15 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
             false
         }
 
-        lifecycleScope.launch {
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+        lifecycleScope.launchWhenResumed {
             mDatabase.currencyDao.mainCurrency()
                 .collect { mainCurrency ->
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
@@ -128,15 +137,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 }
         }
 
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-
-        lifecycleScope.launch {
+        lifecycle.coroutineScope.launchWhenResumed {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             combine(
                 mDatabase.scheduledTransactionDao.liveScheduleDetails,
