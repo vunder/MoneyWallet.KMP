@@ -4,6 +4,7 @@ import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,7 +14,9 @@ import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.GridLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import com.leinardi.android.speeddial.SpeedDialView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -25,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
+import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
@@ -256,91 +261,120 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         if (mCurrency == null)
             return
 
-        val interpolator: TimeInterpolator = DecelerateInterpolator()
-        val dayIncomeValueAnimator =
-            ValueAnimator.ofFloat(mDayIncomeOld.toFloat(), mDayIncome.toFloat())
-        dayIncomeValueAnimator.duration = 500
-        dayIncomeValueAnimator.interpolator = interpolator
-        dayIncomeValueAnimator.addUpdateListener { valueAnimator: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesDay.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        dayIncomeValueAnimator.start()
-        val dayExpenseValueAnimator =
-            ValueAnimator.ofFloat(mDayExpenseOld.toFloat(), mDayExpense.toFloat())
-        dayExpenseValueAnimator.duration = 500
-        dayExpenseValueAnimator.interpolator = interpolator
-        dayExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesDay.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        dayExpenseValueAnimator.start()
-        val weekIncomeValueAnimator =
-            ValueAnimator.ofFloat(mWeekIncomeOld.toFloat(), mWeekIncome.toFloat())
-        weekIncomeValueAnimator.duration = 500
-        weekIncomeValueAnimator.interpolator = interpolator
-        weekIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesWeek.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        weekIncomeValueAnimator.start()
-        val weekExpenseValueAnimator =
-            ValueAnimator.ofFloat(mWeekExpenseOld.toFloat(), mWeekExpense.toFloat())
-        weekExpenseValueAnimator.duration = 500
-        weekExpenseValueAnimator.interpolator = interpolator
-        weekExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesWeek.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        weekExpenseValueAnimator.start()
-        val monthIncomeValueAnimator =
-            ValueAnimator.ofFloat(mMonthIncomeOld.toFloat(), mMonthIncome.toFloat())
-        monthIncomeValueAnimator.duration = 500
-        monthIncomeValueAnimator.interpolator = interpolator
-        monthIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesMonth.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        monthIncomeValueAnimator.start()
-        val monthExpenseValueAnimator =
-            ValueAnimator.ofFloat(mMonthExpenseOld.toFloat(), mMonthExpense.toFloat())
-        monthExpenseValueAnimator.duration = 500
-        monthExpenseValueAnimator.interpolator = interpolator
-        monthExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesMonth.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        monthExpenseValueAnimator.start()
-        val totalBalanceValueAnimator =
-            ValueAnimator.ofFloat(mTotalBalanceOld.toFloat(), mTotalBalance.toFloat())
-        totalBalanceValueAnimator.duration = 500
-        totalBalanceValueAnimator.interpolator = interpolator
-        totalBalanceValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
-            if (mCurrency != null) {
-                val f = valueAnimator1.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewTotalBalance.text =
-                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-        }
-        totalBalanceValueAnimator.start()
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        val daily = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
+        val weekly = String.format(
+            Locale.getDefault(),
+            getString(R.string.review_week_text),
+            calendar[Calendar.WEEK_OF_YEAR]
+        )
+        val monthly = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+
+        (binding.tilesView.adapter as? TilesAdapter)?.setData(
+            mapOf(
+                TileType.DailyIncome to daily,
+                TileType.DailyExpense to daily,
+                TileType.WeeklyIncome to weekly,
+                TileType.WeeklyExpense to weekly,
+                TileType.MonthlyIncome to monthly,
+                TileType.MonthlyExpense to monthly,
+            ),
+            mapOf(
+                TileType.DailyIncome to mCurrency!!.amountToText(mDayIncome),
+                TileType.DailyExpense to mCurrency!!.amountToText(mDayExpense),
+                TileType.WeeklyIncome to mCurrency!!.amountToText(mWeekIncome),
+                TileType.WeeklyExpense to mCurrency!!.amountToText(mWeekExpense),
+                TileType.MonthlyIncome to mCurrency!!.amountToText(mMonthIncome),
+                TileType.MonthlyExpense to mCurrency!!.amountToText(mMonthExpense),
+                TileType.TotalBalance to mCurrency!!.amountToText(mTotalBalance),
+            )
+        )
+
+//        val interpolator: TimeInterpolator = DecelerateInterpolator()
+//        val dayIncomeValueAnimator =
+//            ValueAnimator.ofFloat(mDayIncomeOld.toFloat(), mDayIncome.toFloat())
+//        dayIncomeValueAnimator.duration = 500
+//        dayIncomeValueAnimator.interpolator = interpolator
+//        dayIncomeValueAnimator.addUpdateListener { valueAnimator: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesDay.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        dayIncomeValueAnimator.start()
+//        val dayExpenseValueAnimator =
+//            ValueAnimator.ofFloat(mDayExpenseOld.toFloat(), mDayExpense.toFloat())
+//        dayExpenseValueAnimator.duration = 500
+//        dayExpenseValueAnimator.interpolator = interpolator
+//        dayExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesDay.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        dayExpenseValueAnimator.start()
+//        val weekIncomeValueAnimator =
+//            ValueAnimator.ofFloat(mWeekIncomeOld.toFloat(), mWeekIncome.toFloat())
+//        weekIncomeValueAnimator.duration = 500
+//        weekIncomeValueAnimator.interpolator = interpolator
+//        weekIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesWeek.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        weekIncomeValueAnimator.start()
+//        val weekExpenseValueAnimator =
+//            ValueAnimator.ofFloat(mWeekExpenseOld.toFloat(), mWeekExpense.toFloat())
+//        weekExpenseValueAnimator.duration = 500
+//        weekExpenseValueAnimator.interpolator = interpolator
+//        weekExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesWeek.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        weekExpenseValueAnimator.start()
+//        val monthIncomeValueAnimator =
+//            ValueAnimator.ofFloat(mMonthIncomeOld.toFloat(), mMonthIncome.toFloat())
+//        monthIncomeValueAnimator.duration = 500
+//        monthIncomeValueAnimator.interpolator = interpolator
+//        monthIncomeValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewIncomesMonth.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        monthIncomeValueAnimator.start()
+//        val monthExpenseValueAnimator =
+//            ValueAnimator.ofFloat(mMonthExpenseOld.toFloat(), mMonthExpense.toFloat())
+//        monthExpenseValueAnimator.duration = 500
+//        monthExpenseValueAnimator.interpolator = interpolator
+//        monthExpenseValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewExpensesMonth.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        monthExpenseValueAnimator.start()
+//        val totalBalanceValueAnimator =
+//            ValueAnimator.ofFloat(mTotalBalanceOld.toFloat(), mTotalBalance.toFloat())
+//        totalBalanceValueAnimator.duration = 500
+//        totalBalanceValueAnimator.interpolator = interpolator
+//        totalBalanceValueAnimator.addUpdateListener { valueAnimator1: ValueAnimator ->
+//            if (mCurrency != null) {
+//                val f = valueAnimator1.animatedValue as Float
+//                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f)) binding.reviewTotalBalance.text =
+//                    mCurrency!!.amountToText(BigDecimal.valueOf(f.toDouble()))
+//            }
+//        }
+//        totalBalanceValueAnimator.start()
     }
 
     override fun onCreateView(
@@ -350,31 +384,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        binding.reviewDayTitle.text =
-            SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
-        binding.reviewWeekTitle.text = String.format(
-            Locale.getDefault(),
-            getString(R.string.review_week_text),
-            calendar[Calendar.WEEK_OF_YEAR]
-        )
-        binding.reviewMonthTitle.text =
-            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+//        val calendar = Calendar.getInstance(Locale.getDefault())
+//        binding.reviewDayTitle.text =
+//            SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
+//        binding.reviewWeekTitle.text = String.format(
+//            Locale.getDefault(),
+//            getString(R.string.review_week_text),
+//            calendar[Calendar.WEEK_OF_YEAR]
+//        )
+//        binding.reviewMonthTitle.text =
+//            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+
         binding.buttonReviewAddTransaction.inflate(R.menu.menu_review_add_action)
-        //        speedDialView.setOnChangeListener(new SpeedDialView.OnChangeListener() {
-//            @Override
-//            public boolean onMainActionSelected() {
-//                //Creating regular transaction on click
-//                Intent transactionIntent = TransactionActivity.newIntent(getContext());
-//                startActivity(transactionIntent);
-//                return false;
-//            }
-//
-//            @Override
-//            public void onToggleChanged(boolean isOpen) {
-//
-//            }
-//        });
         binding.buttonReviewAddTransaction.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
             if (!mDatabase.accountDao.hasItems()) {
                 if (context != null) {
@@ -400,40 +421,50 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
             }
             false
         }
-        binding.reviewIncomesDay.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.DayIncome)
-            startActivity(intent)
-        }
-        binding.reviewExpensesDay.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.DayExpense)
-            startActivity(intent)
-        }
-        binding.reviewIncomesWeek.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.WeekIncome)
-            startActivity(intent)
-        }
-        binding.reviewExpensesWeek.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.WeekExpense)
-            startActivity(intent)
-        }
-        binding.reviewIncomesMonth.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.MonthIncome)
-            startActivity(intent)
-        }
-        binding.reviewExpensesMonth.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.MonthExpense)
-            startActivity(intent)
-        }
-        binding.reviewTotalBalance.setOnClickListener {
-            val intent = TransactionListActivity.newIntent(context, ReviewType.Total)
-            startActivity(intent)
-        }
+//        binding.reviewIncomesDay.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.DayIncome)
+//            startActivity(intent)
+//        }
+//        binding.reviewExpensesDay.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.DayExpense)
+//            startActivity(intent)
+//        }
+//        binding.reviewIncomesWeek.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.WeekIncome)
+//            startActivity(intent)
+//        }
+//        binding.reviewExpensesWeek.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.WeekExpense)
+//            startActivity(intent)
+//        }
+//        binding.reviewIncomesMonth.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.MonthIncome)
+//            startActivity(intent)
+//        }
+//        binding.reviewExpensesMonth.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.MonthExpense)
+//            startActivity(intent)
+//        }
+//        binding.reviewTotalBalance.setOnClickListener {
+//            val intent = TransactionListActivity.newIntent(context, ReviewType.Total)
+//            startActivity(intent)
+//        }
 
         return binding.root
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+
+        updateTilesLayout(newConfig.orientation)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        updateTilesLayout(this.resources.configuration.orientation)
+
+        binding.tilesView.adapter = TilesAdapter()
 
         lifecycleScope.launch {
             mDatabase.currencyDao.mainCurrency()
@@ -463,6 +494,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         ) {
             mPreferencesChannel.trySend(key)
         }
+    }
+
+    private fun updateTilesLayout(orientation: Int) {
+        binding.tilesView.layoutManager = GridLayoutManager(
+            requireContext(),
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
     }
 
     companion object {
