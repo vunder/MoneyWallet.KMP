@@ -355,7 +355,7 @@ class ShortcutEditFragment : FragmentBase() {
                 context,
                 11111,
                 pinnedShortcutCallbackIntent,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+                PendingIntent.FLAG_IMMUTABLE
             )
         shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }

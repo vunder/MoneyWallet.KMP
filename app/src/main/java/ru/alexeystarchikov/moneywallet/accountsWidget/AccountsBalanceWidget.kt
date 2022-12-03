@@ -103,7 +103,7 @@ class AccountsBalanceWidget : AppWidgetProvider() {
             context,
             appWidgetId,
             configureIntent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_IMMUTABLE
         )
         rv.setOnClickPendingIntent(R.id.accounts_widget_configure, configurePendingIntent)
 

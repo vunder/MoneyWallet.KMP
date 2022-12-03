@@ -74,7 +74,7 @@ class ReportWidget : AppWidgetProvider() {
             context,
             appWidgetId,
             configureIntent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_IMMUTABLE
         )
         remoteViews.setViewVisibility(R.id.report_widget_configure, View.VISIBLE)
         remoteViews.setOnClickPendingIntent(R.id.report_widget_configure, pendingIntent)
@@ -86,7 +86,7 @@ class ReportWidget : AppWidgetProvider() {
             context,
             appWidgetId,
             intent,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            PendingIntent.FLAG_IMMUTABLE
         )
         remoteViews.setOnClickPendingIntent(R.id.layout, openReportIntent)
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews)

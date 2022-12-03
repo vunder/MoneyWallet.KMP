@@ -35,7 +35,8 @@ class LicenseServiceImpl(
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
     private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>()
-//    private var googleBillingClient: BillingClient? = null
+
+    //    private var googleBillingClient: BillingClient? = null
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -214,15 +215,12 @@ class LicenseServiceImpl(
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivityManager != null) {
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val currentNetwork = connectivityManager.activeNetwork
-                val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                    ?: return false
-                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
-                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
-                )
-            }
+            val currentNetwork = connectivityManager.activeNetwork
+            val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
+                ?: return false
+            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
+                NetworkCapabilities.NET_CAPABILITY_VALIDATED
+            )
 
             val activeNetwork = connectivityManager.activeNetworkInfo
             return activeNetwork != null && activeNetwork.isConnected

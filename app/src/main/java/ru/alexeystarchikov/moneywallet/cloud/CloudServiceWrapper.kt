@@ -200,15 +200,13 @@ class CloudServiceWrapper(
                 val useWiFi = PreferenceManager.getDefaultSharedPreferences(mApp.get()!!.activity!!)
                     ?.getBoolean("sync_use_wifi_only", false) ?: false
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    val currentNetwork = connectivityManager.activeNetwork
-                    val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                        ?: return false
-                    return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
-                        NetworkCapabilities.NET_CAPABILITY_VALIDATED
-                    ) &&
-                            (!useWiFi || caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
-                }
+                val currentNetwork = connectivityManager.activeNetwork
+                val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
+                    ?: return false
+                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                ) &&
+                        (!useWiFi || caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
 
                 val activeNetwork = connectivityManager.activeNetworkInfo
                 return activeNetwork != null && activeNetwork.isConnected && (!useWiFi || activeNetwork.type == ConnectivityManager.TYPE_WIFI)

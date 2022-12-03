@@ -13,7 +13,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.*
 import javax.inject.Inject
 
