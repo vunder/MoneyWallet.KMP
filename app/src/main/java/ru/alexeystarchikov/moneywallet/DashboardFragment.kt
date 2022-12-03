@@ -22,8 +22,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -72,7 +70,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                     if (preferences.contains("review_total_balance")) {
                         readValues(preferences)
                     } else {
-                        updateValues()
+                        updateValues(preferences)
                     }
                     updateView()
                 }
@@ -81,10 +79,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
 
     override fun onDestroy() {
         mPreferencesChannel.close()
+        PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .unregisterOnSharedPreferenceChangeListener(this)
         super.onDestroy()
     }
 
-    private fun updateValues() {
+    private fun updateValues(preferences: SharedPreferences) {
         if (mCurrency == null) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.review_main_currency_null_title)
@@ -100,7 +100,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 .show()
             return
         }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         mCurrency!!.setPreserveDecimals(preserveDecimals)
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -120,11 +120,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         ) {
             val incomesQuery = StringBuilder()
                 .append("SELECT total(\"Transaction\".Amount * (")
-                .append(currencyRateStatement)
+                .append(SQLQueryHelper.currencyRateStatement)
                 .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount > 0)")
             val expensesQuery = StringBuilder()
                 .append("SELECT total(\"Transaction\".Amount * (")
-                .append(currencyRateStatement)
+                .append(SQLQueryHelper.currencyRateStatement)
                 .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
             val editor = preferences.edit()
             if (calendar.time.before(reviewHelper.dayStart) || calendar.time.after(reviewHelper.dayEnd)) {
@@ -213,7 +213,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
             }
             //Total amount
             val totalBalanceQuery = "SELECT total(Amount * (" +
-                    getCurrencyRateStatementForCurrency("CurrencyCurrencyID", "'now'") +
+                    SQLQueryHelper.getCurrencyRateStatementForCurrency("CurrencyCurrencyID", "'now'") +
                     ")) FROM " +
                     "(SELECT AccountAccountID, total(Amount) AS \"Amount\", Account.CurrencyCurrencyID AS CurrencyCurrencyID FROM \"Transaction\" " +
                     "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
@@ -429,15 +429,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
             startActivity(intent)
         }
 
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         lifecycleScope.launch {
             mDatabase.currencyDao.mainCurrency()
                 .collect {
                     mCurrency = it
-                    mCurrency?.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
 
-                    updateValues()
+                    updateValues(PreferenceManager.getDefaultSharedPreferences(requireContext()))
 
                     //Reassigning values to avoid animation at startup
                     mDayIncomeOld = mDayIncome
@@ -451,8 +454,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                     updateView()
                 }
         }
-
-        return binding.root
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
