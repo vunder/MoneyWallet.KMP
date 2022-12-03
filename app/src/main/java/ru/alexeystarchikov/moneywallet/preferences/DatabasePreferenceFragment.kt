@@ -21,7 +21,6 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
-import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,10 +36,8 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
-import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.*
@@ -527,12 +524,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             return
         }
 
-        wdb.workDao.all.collect { works ->
-            val template = BackupWorker.javaClass.name.replace("\$Companion", "")
-            val lastFinishedWork = works
-                .filter { x -> x.name == template && x.status != Status.Unknown }
-                .maxByOrNull { x -> x.startDate }
-
+        wdb.workDao.lastTaskWork(BackupWorker::class.java.name).collect { lastFinishedWork ->
             if (lastFinishedWork != null) {
                 preference.summary =
                     SimpleDateFormat.getDateTimeInstance().format(lastFinishedWork.startDate)

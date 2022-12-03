@@ -11,6 +11,8 @@ import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
@@ -187,24 +189,22 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 updateSyncButtonStatus(it)
             }
 
-        lifecycleScope.launchWhenStarted {
-            wdb.workDao.all.collect { works ->
-                val template = SynchronizationWorker.javaClass.name.replace("\$Companion", "")
-                val lastFinishedWork = works
-                    .filter { x -> x.name == template && x.status != Status.Unknown }
-                    .maxByOrNull { x -> x.startDate }
+        lifecycleScope.launchWhenResumed {
+            wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
+                .filterNotNull()
+                .collect(::refreshSyncStatusWithWork)
+        }
+    }
 
-                if (lastFinishedWork == null) {
-                    updateLastSyncStatus(null, null)
-                    return@collect
+    private suspend fun refreshSyncStatusWithWork(work: Work?) {
+        if (work == null) {
+            updateLastSyncStatus(null, null)
+        } else {
+            wdb.worklogDao.get(work.id)
+                .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
+                .collect { log ->
+                    updateLastSyncStatus(work, log)
                 }
-
-                wdb.worklogDao.get(lastFinishedWork.id)
-                    .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
-                    .collect { log ->
-                        updateLastSyncStatus(lastFinishedWork, log)
-                    }
-            }
         }
     }
 
@@ -350,24 +350,24 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
             "last_sync_status" -> {
                 lifecycleScope.launch {
-                    wdb.workDao.all.collect { works ->
-                        val template =
-                            SynchronizationWorker.javaClass.name.replace("\$Companion", "")
-                        val lastFinishedWork = works
-                            .filter { x -> x.name == template && x.status != Status.Unknown }
-                            .maxByOrNull { x -> x.startDate } ?: return@collect
+                    wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
+                        .filterNotNull()
+                        .collect { lastFinishedWork ->
+                            val log = wdb.worklogDao.get(lastFinishedWork.id)
+                                .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
+                                .firstOrNull() ?: return@collect
 
-                        val log = wdb.worklogDao.get(lastFinishedWork.id)
-                            .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
-                            .firstOrNull() ?: return@collect
+                            val syncResult =
+                                Json.decodeFromString<SyncResult>(log.value ?: return@collect)
+                            Toast.makeText(
+                                requireContext(),
+                                syncResult.toString(),
+                                Toast.LENGTH_SHORT
+                            )
+                                .show()
 
-                        val syncResult =
-                            Json.decodeFromString<SyncResult>(log.value ?: return@collect)
-                        Toast.makeText(requireContext(), syncResult.toString(), Toast.LENGTH_LONG)
-                            .show()
-
-                        return@collect
-                    }
+                            return@collect
+                        }
                 }
                 return true
             }
@@ -593,15 +593,19 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             else -> getString(R.string.prefs_sync_button_progress)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            (preference?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                if (hasRunning && !iconDrawable.isRunning)
-                    iconDrawable.start()
-                else if (!hasRunning && iconDrawable.isRunning)
-                    iconDrawable.stop()
-            }
+        (preference?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+            if (hasRunning && !iconDrawable.isRunning)
+                iconDrawable.start()
+            else if (!hasRunning && iconDrawable.isRunning)
+                iconDrawable.stop()
         }
         preference?.isEnabled = !hasRunning
+
+        lifecycleScope.launch {
+            wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
+                .filterNotNull()
+                .collect(::refreshSyncStatusWithWork)
+        }
     }
 
     private fun updateLastSyncStatus(work: Work?, worklog: Worklog?) {
