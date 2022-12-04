@@ -10,6 +10,8 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
@@ -1508,6 +1510,7 @@ object PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
                 .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
         }
+        Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
 
         AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }

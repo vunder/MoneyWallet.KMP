@@ -17,6 +17,8 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.work.*
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.launch
@@ -133,6 +135,7 @@ class SettingsActivity : SingleFragmentActivity(),
                     sharedPreferences.getBoolean("crash_reports_enabled", true)
                 Analytics.setEnabled(analyticsEnabled)
                 Crashes.setEnabled(crashReportsEnabled)
+                Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
                 AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
             }
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {

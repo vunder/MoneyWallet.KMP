@@ -319,6 +319,9 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:5.0.0'
     implementation 'com.microsoft.appcenter:appcenter-crashes:5.0.0'
+    //GoogleAnalytics
+    implementation 'com.google.firebase:firebase-analytics-ktx:21.2.0'
+    //Firebase.analytics
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
