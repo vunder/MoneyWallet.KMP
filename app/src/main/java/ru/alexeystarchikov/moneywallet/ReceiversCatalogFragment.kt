@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
@@ -163,7 +164,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         open fun bind(item: CustomItem) {}
     }
 
-    private inner class ReceiverHolder(
+    private class ReceiverHolder(
         inflater: LayoutInflater,
         parent: ViewGroup?,
         onContextMenuHandler: (Receiver) -> Unit
@@ -203,20 +204,26 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         title: String
     ) : CustomItem(title, true), StickyHeader
 
-    private inner class ReceiversAdapter(
+    private class ReceiversAdapter(
         private val onContextMenuHandler: (Receiver) -> Unit
-    ) : RecyclerView.Adapter<Holder>(), StickyHeaderHandler {
-        private var items = emptyList<CustomItem>()
+    ) : ListAdapter<CustomItem, Holder>(callback), StickyHeaderHandler {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<CustomItem>() {
+                override fun areItemsTheSame(oldItem: CustomItem, newItem: CustomItem) =
+                    oldItem == newItem
 
-        override fun getItemCount(): Int = items.size
+                override fun areContentsTheSame(oldItem: CustomItem, newItem: CustomItem) =
+                    oldItem.isHeader == newItem.isHeader && oldItem.title == newItem.title
+            }
+        }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val item = items[position]
+            val item = currentList[position]
             holder.bind(item)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             return if (viewType == 0) ReceiverHolder(
                 layoutInflater,
                 parent,
@@ -225,7 +232,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         }
 
         override fun getItemViewType(position: Int): Int {
-            val item = items[position]
+            val item = currentList[position]
             return if (item.isHeader) 1 else 0
         }
 
@@ -240,37 +247,14 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
                 }
                 newItems.add(ReceiverItem(receiver))
             }
-            val diffResult = DiffUtil.calculateDiff(CustomItemDiffCallback(items, newItems))
-            items = newItems.toList()
-            diffResult.dispatchUpdatesTo(this)
+            submitList(newItems)
         }
 
-        override fun getAdapterData(): List<*> = items
+        override fun getAdapterData(): List<*> = currentList
 
         private fun getTitle(name: String): String {
             val letter = name.trim { it <= ' ' }.substring(0, 1).uppercase(Locale.ROOT)[0]
             return if (Character.isLetter(letter)) letter.toString() else "#"
-        }
-
-        private inner class CustomItemDiffCallback(
-            private val oldItems: List<CustomItem>,
-            private val newItems: List<CustomItem>
-        ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int = oldItems.size
-
-            override fun getNewListSize(): Int = newItems.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldItem = oldItems[oldItemPosition]
-                val newItem = newItems[newItemPosition]
-                return oldItem === newItem
-            }
-
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldItem = oldItems[oldItemPosition]
-                val newItem = newItems[newItemPosition]
-                return oldItem.isHeader == newItem.isHeader && oldItem.title == newItem.title
-            }
         }
     }
 
