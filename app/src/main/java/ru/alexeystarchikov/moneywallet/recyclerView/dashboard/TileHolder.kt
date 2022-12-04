@@ -10,20 +10,22 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 
 open class TileHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    private val mTitleView = itemView.findViewById<TextView>(R.id.title)
+    private val mValueView = itemView.findViewById<TextView>(R.id.value)
+
     fun bind(title: String, oldValue: BigDecimal, newValue: BigDecimal, currency: Currency) {
         if (title.isNotBlank()) {
-            itemView.findViewById<TextView>(R.id.title).text = title
+            mTitleView.text = title
         }
 
         val interpolator = DecelerateInterpolator()
         val animator = ValueAnimator.ofFloat(oldValue.toFloat(), newValue.toFloat())
         animator.duration = 500
         animator.interpolator = interpolator
-        val textView = itemView.findViewById<TextView>(R.id.value)
         animator.addUpdateListener { valueAnimator: ValueAnimator ->
             val f = valueAnimator.animatedValue as Float
             if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f))
-                textView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
+                mValueView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
         }
         animator.start()
 

@@ -374,7 +374,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         binding.tilesView.layoutManager = GridLayoutManager(
             requireContext(),
             if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4
-        )
+        ).apply {
+            spanSizeLookup
+        }
     }
 
     companion object {
