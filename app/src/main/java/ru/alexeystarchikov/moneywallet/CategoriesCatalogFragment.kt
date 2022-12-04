@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -86,9 +87,9 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launchWhenResumed {
             viewModel.categoriesTree.collect {
-                (binding.recyclerView.adapter as? CategoriesAdapter)?.setItems(it)
+                (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
                 if (_currentId != null) {
                     binding.recyclerView.smoothScrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
                     _currentId = null
@@ -134,7 +135,7 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
             .show()
     }
 
-    private inner class CategoryHolder(
+    private class CategoryHolder(
         inflater: LayoutInflater,
         parent: ViewGroup?,
         private val onContextMenuHandler: (Category) -> Unit
@@ -160,50 +161,30 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    private inner class CategoriesAdapter(
+    private class CategoriesAdapter(
         private val onContextMenuHandler: (Category) -> Unit
-    ) : RecyclerView.Adapter<CategoryHolder>() {
-        private var mCategories: List<Category> = emptyList()
+    ) : ListAdapter<Category, CategoryHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Category>() {
+                override fun areItemsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem.id == newItem.id
 
-        override fun getItemCount(): Int = mCategories.size
+                override fun areContentsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem.name == newItem.name
+                            && oldItem.isIncome == newItem.isIncome
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+            }
+        }
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val category = mCategories[position]
+            val category = currentList[position]
             holder.bind(category)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return CategoryHolder(layoutInflater, parent, onContextMenuHandler)
-        }
-
-        fun setItems(categories: List<Category>) {
-            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(mCategories, categories))
-            mCategories = categories.toList()
-            diffResult.dispatchUpdatesTo(this)
-        }
-    }
-
-    private class CategoryDiffCallback(
-        private val oldItems: List<Category>,
-        private var newItems: List<Category>
-    ) : DiffUtil.Callback() {
-        override fun getOldListSize(): Int =
-            oldItems.size
-
-        override fun getNewListSize(): Int =
-            newItems.size
-
-        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-            oldItems[oldItemPosition].id == newItems[newItemPosition].id
-
-        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-            val oldItem = oldItems[oldItemPosition]
-            val newItem = newItems[newItemPosition]
-            return oldItem.name == newItem.name
-                    && oldItem.isIncome == newItem.isIncome
-                    && oldItem.description == newItem.description
-                    && oldItem.fullName == newItem.fullName
         }
     }
 

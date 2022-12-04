@@ -8,7 +8,9 @@
     <color name="colorError">#B00020</color>
 
     <color name="amountPositive">#FF339900</color>
+    <color name="amountPositive1">#4F339900</color>
     <color name="amountNegative">#FFFF0000</color>
+    <color name="amountNegative1">#4FFF0000</color>
     <color name="amountTransfer">#0000FF</color>
     <color name="today">#FFA500</color>
 

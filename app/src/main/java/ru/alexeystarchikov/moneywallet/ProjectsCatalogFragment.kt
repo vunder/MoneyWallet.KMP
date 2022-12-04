@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -25,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ProjectDiffCallback
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import java.util.*
 import javax.inject.Inject
@@ -93,7 +93,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         if (adapter != null) {
             lifecycleScope.launchWhenStarted {
                 viewModel!!.projectsTree.collect {
-                    adapter.setItems(it)
+                    adapter.submitList(it)
                     if (_currentId != null) {
                         binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
                         _currentId = null
@@ -141,7 +141,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
             .show()
     }
 
-    private inner class ProjectHolder(
+    private class ProjectHolder(
         inflater: LayoutInflater,
         parent: ViewGroup?,
         onContextMenuHandler: (Project) -> Unit
@@ -159,27 +159,30 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    private inner class ProjectsAdapter(
+    private class ProjectsAdapter(
         private val onContextMenuHandler: (Project) -> Unit
-    ) : RecyclerView.Adapter<ProjectHolder>() {
-        private var mProjects: List<Project> = emptyList()
+    ) : ListAdapter<Project, ProjectHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Project>() {
+                override fun areItemsTheSame(oldItem: Project, newItem: Project) =
+                    oldItem.id == newItem.id
 
-        override fun getItemCount(): Int = mProjects.size
+                override fun areContentsTheSame(oldItem: Project, newItem: Project) =
+                    oldItem.name == newItem.name
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+                            && oldItem.parentId == newItem.parentId
+            }
+        }
 
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
-            val project = mProjects[position]
+            val project = currentList[position]
             holder.bind(project)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return ProjectHolder(layoutInflater, parent, onContextMenuHandler)
-        }
-
-        fun setItems(projects: List<Project>) {
-            val diffResult = DiffUtil.calculateDiff(ProjectDiffCallback(mProjects, projects))
-            mProjects = projects.toList()
-            diffResult.dispatchUpdatesTo(this)
         }
     }
 
