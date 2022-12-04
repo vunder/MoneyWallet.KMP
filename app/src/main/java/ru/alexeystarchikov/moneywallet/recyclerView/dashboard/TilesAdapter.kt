@@ -5,13 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import java.math.BigDecimal
 import java.util.*
 
 class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
-    private val mTiles: Array<TileType> = TileType.values()
+    private val mTiles: MutableList<TileType> = mutableListOf()
     private val mTitles: MutableMap<TileType, String> = EnumMap(TileType::class.java)
-    private val mValues: MutableMap<TileType, String> = EnumMap(TileType::class.java)
+    private val mValues: MutableMap<TileType, Pair<BigDecimal, BigDecimal>> = EnumMap(TileType::class.java)
+    private lateinit var mCurrency: Currency
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TileHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -47,14 +50,17 @@ class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
 
     override fun onBindViewHolder(holder: TileHolder, position: Int) {
         val tileType = TileType.values()[position]
-        holder.bind(mTitles[tileType] ?: "", mValues[tileType] ?: "")
+        holder.bind(mTitles[tileType] ?: "", mValues[tileType]!!.first, mValues[tileType]!!.second, mCurrency)
     }
 
     override fun getItemViewType(position: Int): Int = mTiles[position].ordinal
 
     override fun getItemCount(): Int = mTiles.size
 
-    fun setData(titles: Map<TileType, String>, values: Map<TileType, String>) {
+    fun setData(titles: Map<TileType, String>, values: Map<TileType, Pair<BigDecimal, BigDecimal>>, currency: Currency) {
+        mTiles.clear()
+        mTiles.addAll(TileType.values())
+        mCurrency = currency
         mTitles.clear()
         mTitles.putAll(titles)
         mValues.clear()
