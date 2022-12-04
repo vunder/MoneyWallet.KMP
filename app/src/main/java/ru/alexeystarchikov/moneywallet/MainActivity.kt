@@ -376,17 +376,17 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
     private fun onSharedDataSendingNotification(syncNotification: SharedDataSendingNotification) {
         sending = syncNotification.active
-        refreshsharedDataNotification()
+        refreshSharedDataNotification()
     }
 
     private fun onSharedDataReceivingNotification(syncNotification: SharedDataReceivingNotification) {
         receiving = syncNotification.active
-        refreshsharedDataNotification()
+        refreshSharedDataNotification()
     }
 
     private var sharedDataToast: Toast? = null
 
-    private fun refreshsharedDataNotification() {
+    private fun refreshSharedDataNotification() {
         var message = ""
         if (receiving && sending) {
             message = sharedDataSendingAndReceiving
