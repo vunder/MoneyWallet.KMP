@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.PackageManager
@@ -19,6 +17,9 @@ import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dialogs.*
@@ -311,37 +312,33 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private fun dateClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
-        val datePickerDialog = DatePickerDialog(
-            requireContext(),
-            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                val calendar2 = Calendar.getInstance(Locale.getDefault())
-                calendar2.time = viewModel.date
-                calendar2[Calendar.YEAR] = year
-                calendar2[Calendar.MONTH] = month
-                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                viewModel.date = calendar2.time
-            },
-            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-        )
-        datePickerDialog.show()
+
+        MaterialDatePicker.Builder.datePicker().setSelection(viewModel.date.time).build().apply {
+            addOnPositiveButtonClickListener { dateInMillis ->
+                calendar.timeInMillis = dateInMillis
+                viewModel.date = calendar.time
+            }
+        }.show(requireActivity().supportFragmentManager, "TransactionDatePicker")
     }
 
     private fun timeClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
-        val timePickerDialog = TimePickerDialog(
-            context,
-            { _: TimePicker?, hourOfDay: Int, minute: Int ->
-                val calendar2 = Calendar.getInstance(Locale.getDefault())
-                calendar2.time = viewModel.date
-                calendar2[Calendar.HOUR_OF_DAY] = hourOfDay
-                calendar2[Calendar.MINUTE] = minute
-                viewModel.date = calendar2.time
-            },
-            calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE],
-            DateFormat.is24HourFormat(context)
-        )
-        timePickerDialog.show()
+        val usesSystem24HFormat = DateFormat.is24HourFormat(requireContext())
+        val timeFormat = if (usesSystem24HFormat) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H
+
+        MaterialTimePicker.Builder()
+            .setTimeFormat(timeFormat)
+            .setHour(calendar[Calendar.HOUR_OF_DAY])
+            .setMinute(calendar[Calendar.MINUTE])
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener {
+                    calendar[Calendar.HOUR_OF_DAY] = this.hour
+                    calendar[Calendar.MINUTE] = this.minute
+                    viewModel.date = calendar.time
+                }
+            }.show(requireActivity().supportFragmentManager, "TransactionTimePicker")
     }
 
     private fun dateTimeTouch(v: TextView, event: MotionEvent): Boolean {
