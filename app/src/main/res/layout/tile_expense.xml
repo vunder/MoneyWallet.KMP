@@ -14,19 +14,19 @@
         android:layout_height="match_parent"
         android:foreground="?android:attr/selectableItemBackground">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:background="@color/amountNegative1"
             android:gravity="center"
-            style="@style/ReviewPeriodTitle"
+            style="@style/ReviewTitle"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Dec 1" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/value"
             style="@style/ReviewValue"
             android:layout_width="0dp"
