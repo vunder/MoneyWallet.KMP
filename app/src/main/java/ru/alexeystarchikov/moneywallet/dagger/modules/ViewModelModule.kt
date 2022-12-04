@@ -164,4 +164,9 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(CalendarViewModel::class)
     abstract fun bindCalendarViewModel(viewModel: CalendarViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(DashboardViewModel::class)
+    abstract fun bindDashboardViewModel(viewModel: DashboardViewModel): ViewModel
 }
