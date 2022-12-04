@@ -373,9 +373,17 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     private fun updateTilesLayout(orientation: Int) {
         binding.tilesView.layoutManager = GridLayoutManager(
             requireContext(),
-            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 2,
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) GridLayoutManager.VERTICAL else GridLayoutManager.HORIZONTAL,
+            false
         ).apply {
-            spanSizeLookup
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int {
+                    if (position == 6)
+                        return 2
+                    return 1
+                }
+            }
         }
     }
 
