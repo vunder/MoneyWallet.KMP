@@ -16,7 +16,7 @@
                                                  android:focusable="true"
                                                  android:focusableInTouchMode="true">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_category_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -24,9 +24,9 @@
             android:text="@string/CategoryText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/split_edit_category"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -35,7 +35,7 @@
             android:gravity="start|center_vertical"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header" />
 
         <ImageButton
             android:id="@+id/split_edit_category_clear"
@@ -60,7 +60,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category"/>
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/split_edit_project"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -69,7 +69,7 @@
             android:gravity="start|center_vertical"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header" />
 
         <ImageButton
             android:id="@+id/split_edit_project_clear"
@@ -92,7 +92,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project"/>
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/split_edit_amount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

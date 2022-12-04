@@ -148,7 +148,7 @@
                 android:inputType="number"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/business_days_only"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -156,9 +156,9 @@
             android:text="@string/recurring_business_days_only"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/repeat_count_layout"/>
+            app:layout_constraintTop_toBottomOf="@+id/repeat_count_layout" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/execute_automatically"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -166,9 +166,9 @@
             android:text="@string/recurring_execute_automatically"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/business_days_only"/>
+            app:layout_constraintTop_toBottomOf="@+id/business_days_only" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/generate_number"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -176,7 +176,7 @@
             android:text="@string/recurring_generate_number"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/execute_automatically"/>
+            app:layout_constraintTop_toBottomOf="@+id/execute_automatically" />
 
         <android.widget.Space
             android:layout_width="1dp"

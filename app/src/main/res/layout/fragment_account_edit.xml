@@ -112,7 +112,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/currency"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/initial_balance"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -121,7 +121,7 @@
                 android:gravity="start|center_vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/initial_balance_title"/>
+                app:layout_constraintTop_toBottomOf="@id/initial_balance_title" />
 
             <TextView
                 android:id="@+id/status_title"
@@ -132,13 +132,13 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/initial_balance"/>
 
-            <androidx.appcompat.widget.SwitchCompat
+            <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/status_title"/>
+                app:layout_constraintTop_toBottomOf="@id/status_title" />
 
             <TextView
                 android:id="@+id/status_value"
@@ -151,13 +151,13 @@
                 app:layout_constraintStart_toEndOf="@id/status"
                 app:layout_constraintTop_toTopOf="@id/status"/>
 
-            <androidx.appcompat.widget.SwitchCompat
+            <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/consider"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/status"/>
+                app:layout_constraintTop_toBottomOf="@id/status" />
 
             <TextView
                 android:id="@+id/consider_value"

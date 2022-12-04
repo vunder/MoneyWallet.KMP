@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="CategorySelect">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/category_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -19,7 +19,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/category"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

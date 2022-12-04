@@ -17,28 +17,28 @@
         <!--android:layout_height="wrap_content"-->
         <!--/>-->
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/checkAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/report_settings_check_all"
-            android:drawableStart="@drawable/ic_check_box_black_24dp"/>
+            android:drawableStart="@drawable/ic_check_box_black_24dp" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/uncheckAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/report_settings_uncheck_all"
-            android:drawableStart="@drawable/ic_check_box_outline_blank_black_24dp"/>
+            android:drawableStart="@drawable/ic_check_box_outline_blank_black_24dp" />
 
     </androidx.appcompat.widget.Toolbar>
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/includeEmptyCategory"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/report_settings_categories_include_empty_category"
-        android:layout_marginStart="8dp"/>
+        android:layout_marginStart="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"

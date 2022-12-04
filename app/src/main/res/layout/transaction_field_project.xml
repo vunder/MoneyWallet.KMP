@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="ProjectSelect">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/project_header"
         style="@style/HeaderTextStyle"
         android:layout_width="0dp"
@@ -20,7 +20,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/project"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

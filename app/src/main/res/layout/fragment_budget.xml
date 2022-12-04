@@ -66,14 +66,14 @@
                 app:layout_constraintTop_toBottomOf="@id/budget_type"
                 android:text="@string/budget_limit"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_limit"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_limit_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_limit_title" />
 
             <TextView
                 android:id="@+id/budget_categories_title"
@@ -85,7 +85,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_limit"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_categories"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_categories_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_categories_title" />
 
             <TextView
                 android:id="@+id/budget_date_range_title"
@@ -106,7 +106,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_categories"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_date_range"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -115,7 +115,7 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_date_range_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_date_range_title" />
 
             <TextView
                 android:id="@+id/budget_projects_title"
@@ -127,7 +127,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_date_range"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_projects"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -136,7 +136,7 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_projects_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_projects_title" />
 
             <TextView
                 android:id="@+id/budget_accounts_title"
@@ -148,7 +148,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_projects"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_accounts"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -157,7 +157,7 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_accounts_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_accounts_title" />
 
             <TextView
                 android:id="@+id/budget_receivers_title"
@@ -169,7 +169,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_accounts"/>
 
-            <Button
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/budget_receivers"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -178,7 +178,7 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_receivers_title"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_receivers_title" />
 
             <Space
                 android:layout_width="1dp"

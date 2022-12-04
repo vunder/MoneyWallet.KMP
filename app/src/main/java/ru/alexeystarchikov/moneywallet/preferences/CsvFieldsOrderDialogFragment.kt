@@ -16,6 +16,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.checkbox.MaterialCheckBox
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvFieldsReoderBinding
@@ -81,7 +82,7 @@ class CsvFieldsOrderDialogFragment : DialogFragment() {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val checkBox = holder.itemView.findViewById<CheckBox>(R.id.checkBox)
+            val checkBox = holder.itemView.findViewById<MaterialCheckBox>(R.id.checkBox)
             checkBox.setOnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
                 val p = holder.bindingAdapterPosition
                 map[items[p]] = isChecked

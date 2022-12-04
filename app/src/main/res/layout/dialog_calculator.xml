@@ -33,33 +33,33 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_clear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="C"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_backspace"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&lt;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_change_sign"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&#177;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_divide"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&#247;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
     </LinearLayout>
 
@@ -68,36 +68,36 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit7"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="7"
             android:tag="7"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit8"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="8"
             android:tag="8"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit9"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="9"
             android:tag="9"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_multiply"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&#215;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
     </LinearLayout>
 
@@ -106,36 +106,36 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit4"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="4"
             android:tag="4"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit5"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="5"
             android:tag="5"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit6"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="6"
             android:tag="6"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_substract"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&#45;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
     </LinearLayout>
 
@@ -144,36 +144,36 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="1"
             android:tag="1"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="2"
             android:tag="2"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="3"
             android:tag="3"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_add"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="&#43;"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
     </LinearLayout>
 
@@ -182,7 +182,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_digit0"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -190,21 +190,21 @@
             android:layout_gravity="fill_horizontal"
             android:layout_weight="2"
             android:text="0"
-            android:tag="0"/>
+            android:tag="0" />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_separator"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="."/>
+            android:text="." />
 
-        <Button
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/dialog_calculator_equals"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="&#61;"/>
+            android:text="&#61;" />
 
     </LinearLayout>
 

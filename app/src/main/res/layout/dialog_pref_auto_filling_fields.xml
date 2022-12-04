@@ -5,56 +5,56 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/all"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/prefs_trn_auto_fill_all_fields"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/account"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/AccountText"
         app:layout_constraintTop_toBottomOf="@id/all" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/amount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/AmountText"
         app:layout_constraintTop_toBottomOf="@id/account" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/category"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/CategoryText"
         app:layout_constraintTop_toBottomOf="@id/amount" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/project"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/ProjectText"
         app:layout_constraintTop_toBottomOf="@id/category" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/contact"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/ContactText"
         app:layout_constraintTop_toBottomOf="@id/project" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/memo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/MemoText"
         app:layout_constraintTop_toBottomOf="@id/contact" />
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/splits"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

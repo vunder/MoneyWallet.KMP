@@ -54,19 +54,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <RadioButton
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/category_type_income"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/category_type_income" />
 
-            <RadioButton
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/category_type_expense"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/category_type_expense" />
 
-            <RadioButton
+            <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/category_type_subcategory_of"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

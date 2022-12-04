@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <CheckBox
+    <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/all_accounts"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -28,7 +28,7 @@
             layout="@layout/transaction_field_account" />
     </LinearLayout>
 
-    <Button
+    <com.google.android.material.radiobutton.MaterialRadioButton
         android:id="@+id/fields_order"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -37,7 +37,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout2" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/start_date_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
