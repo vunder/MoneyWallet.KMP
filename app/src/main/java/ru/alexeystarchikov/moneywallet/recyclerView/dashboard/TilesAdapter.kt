@@ -2,7 +2,8 @@ package ru.alexeystarchikov.moneywallet.recyclerView.dashboard
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -10,8 +11,17 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
 import java.util.*
 
-class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
-    private val mTiles: MutableList<TileType> = mutableListOf()
+class TilesAdapter : ListAdapter<TileType, TileHolder>(callback) {
+    companion object {
+        val callback = object : DiffUtil.ItemCallback<TileType>() {
+            override fun areItemsTheSame(oldItem: TileType, newItem: TileType) =
+                oldItem == newItem
+
+            override fun areContentsTheSame(oldItem: TileType, newItem: TileType) =
+                oldItem == newItem
+        }
+    }
+
     private val mTitles: MutableMap<TileType, String> = EnumMap(TileType::class.java)
     private val mValues: MutableMap<TileType, Pair<BigDecimal, BigDecimal>> = EnumMap(TileType::class.java)
     private lateinit var mCurrency: Currency
@@ -53,19 +63,19 @@ class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
         holder.bind(mTitles[tileType] ?: "", mValues[tileType]!!.first, mValues[tileType]!!.second, mCurrency)
     }
 
-    override fun getItemViewType(position: Int): Int = mTiles[position].ordinal
-
-    override fun getItemCount(): Int = mTiles.size
+    override fun getItemViewType(position: Int): Int = currentList[position].ordinal
 
     fun setData(titles: Map<TileType, String>, values: Map<TileType, Pair<BigDecimal, BigDecimal>>, currency: Currency) {
-        mTiles.clear()
-        mTiles.addAll(TileType.values())
         mCurrency = currency
         mTitles.clear()
         mTitles.putAll(titles)
         mValues.clear()
         mValues.putAll(values)
 
-        notifyDataSetChanged()
+        submitList(TileType.values().toList())
+    }
+
+    init {
+        this.submitList(emptyList())
     }
 }
