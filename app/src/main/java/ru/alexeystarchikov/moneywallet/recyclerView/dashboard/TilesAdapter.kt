@@ -15,93 +15,32 @@ class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TileHolder {
         val inflater = LayoutInflater.from(parent.context)
+        val reviewType = when (TileType.values()[viewType]) {
+            TileType.DailyIncome -> ReviewType.DayIncome
+            TileType.DailyExpense -> ReviewType.DayExpense
+            TileType.WeeklyIncome -> ReviewType.WeekIncome
+            TileType.WeeklyExpense -> ReviewType.WeekExpense
+            TileType.MonthlyIncome -> ReviewType.MonthIncome
+            TileType.MonthlyExpense -> ReviewType.MonthExpense
+            TileType.TotalBalance -> ReviewType.Total
+        }
         val holder = when (TileType.values()[viewType]) {
-            TileType.DailyIncome -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_daily_income,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.DayIncome)
-                    it.context.startActivity(intent)
-                }
-            }
-            TileType.DailyExpense -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_daily_expense,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.DayExpense)
-                    it.context.startActivity(intent)
-                }
-            }
-            TileType.WeeklyIncome -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_weekly_income,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.WeekIncome)
-                    it.context.startActivity(intent)
-                }
-            }
-            TileType.WeeklyExpense -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_weekly_expense,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.WeekExpense)
-                    it.context.startActivity(intent)
-                }
-            }
-            TileType.MonthlyIncome -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_monthly_income,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.MonthIncome)
-                    it.context.startActivity(intent)
-                }
-            }
-            TileType.MonthlyExpense -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_monthly_expense,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.MonthExpense)
-                    it.context.startActivity(intent)
-                }
-            }
+            TileType.DailyIncome, TileType.WeeklyIncome, TileType.MonthlyIncome -> TileHolder(
+                inflater.inflate(R.layout.tile_income, parent, false)
+            )
+            TileType.DailyExpense, TileType.WeeklyExpense, TileType.MonthlyExpense -> TileHolder(
+                inflater.inflate(R.layout.tile_expense, parent, false)
+            )
             TileType.TotalBalance -> TileHolder(
-                inflater.inflate(
-                    R.layout.tile_total_balance,
-                    parent,
-                    false
-                )
-            ).apply {
-                itemView.setOnClickListener {
-                    val intent = TransactionListActivity.newIntent(it.context, ReviewType.Total)
-                    it.context.startActivity(intent)
-                }
-            }
+                inflater.inflate(R.layout.tile_total_balance, parent, false)
+            )
             else -> throw NotImplementedError("unknown tile type $viewType")
         }
+        holder.itemView.setOnClickListener {
+            val intent = TransactionListActivity.newIntent(it.context, reviewType)
+            it.context.startActivity(intent)
+        }
+
 
         return holder
     }
@@ -120,6 +59,7 @@ class TilesAdapter : RecyclerView.Adapter<TileHolder>() {
         mTitles.putAll(titles)
         mValues.clear()
         mValues.putAll(values)
+
         notifyDataSetChanged()
     }
 }
