@@ -7,10 +7,10 @@
 
     <color name="colorError">#CF6679</color>
 
-    <color name="amountPositive">#FF1EB980</color>
-    <color name="amountPositive1">#4F1EB980</color>
-    <color name="amountNegative">#FFFF6859</color>
-    <color name="amountNegative1">#4FFF6859</color>
+    <color name="amountPositive">#FF33CC00</color>
+    <color name="amountPositive1">#4F33CC00</color>
+    <color name="amountNegative">#FFFF4200</color>
+    <color name="amountNegative1">#4FFF4200</color>
     <color name="amountTransfer">#72DEFF</color>
     <color name="today">#FFCA7F</color>
 
