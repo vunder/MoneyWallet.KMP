@@ -78,13 +78,14 @@ object Encryption {
                 cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
                 val cipherStream = CipherOutputStream(outputStream, cipher)
                 val fileData = ByteArray(4096)
-                var read = 0
+                var read: Int
                 do {
                     read = inputStream.read(fileData, 0, fileData.size)
                     if (read > 0)
                         cipherStream.write(fileData, 0, read)
                 } while (read > 0)
                 cipherStream.flush()
+                cipherStream.close()
                 true
             } catch (e: OutOfMemoryError) {
                 val properties = hashMapOf(
