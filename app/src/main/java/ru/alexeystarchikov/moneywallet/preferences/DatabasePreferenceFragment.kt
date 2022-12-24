@@ -223,7 +223,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         refreshSavedBackups()
     }
 
-    private fun prepareDatabaseBackup(): ByteArray? {
+    private fun prepareDatabaseBackup(path: String): Boolean {
+        // Preparing database file
         PreferencesHelper.check(requireContext(), mDatabase)
         PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
         mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
@@ -241,20 +242,25 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             )
             outfile.delete()
             File(outfile.path + "-journal").delete()
-            return null
+            return false
         }
 
-        val `is`: InputStream
-        var data: ByteArray? = null
-        try {
-            `is` =
+        // Encrypting data
+        val inputStream: InputStream
+        val outputStream: OutputStream
+        return try {
+            inputStream =
                 FileInputStream(outfile)//requireActivity().getDatabasePath("moneywallet.sqlite"))
-            data = Encryption.encrypt(`is`)
-            `is`.close()
+            outputStream = FileOutputStream(path)
+            val res = Encryption.encrypt(inputStream, outputStream)
+            inputStream.close()
+            outputStream.close()
+            res
         } catch (e: Exception) {
+            File(path).delete()
             CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
+            false
         }
-        return data
     }
 
     private fun backupToOneDrive() {
@@ -302,8 +308,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             Locale.getDefault()
         ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
         try {
-            val data = prepareDatabaseBackup()
-            if (data == null || data.isEmpty()) {
+            val prepared = prepareDatabaseBackup(backupFolder.path + "/" + filename)
+            if (!prepared) {
                 Toast.makeText(
                     activity,
                     "Error while preparing database backup for other app",
@@ -311,9 +317,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 ).show()
                 return
             }
-            val os = FileOutputStream(backupFolder.path + "/" + filename)
-            os.write(data, 0, data.size)
-            os.close()
         } catch (e: Exception) {
             CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
             return

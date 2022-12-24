@@ -199,14 +199,15 @@ class OneDriveApiWrapper(
         sessionUrl: String,
         content: ByteArray,
         offset: Int,
-        byteCount: Int
+        byteCount: Int,
+        totalCount: Int
     ): UploadProgress {
         return service.uploadBytesToSession(
             authHeader,
             sessionUrl,
             byteCount,
-            "bytes $offset-${offset + byteCount - 1}/${content.size}",
-            content.toRequestBody(offset = offset, byteCount = byteCount)
+            "bytes $offset-${offset + byteCount - 1}/$totalCount",
+            content.toRequestBody(offset = 0, byteCount = byteCount)
         )
     }
 
