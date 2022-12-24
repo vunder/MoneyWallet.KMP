@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
@@ -296,8 +297,11 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun selectImage() {
-        if (activity == null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Using new picker on Android 13
+            pictureObserver.launch(null)
             return
+        }
 
         val hasCamera = ActivityCompat.checkSelfPermission(
             requireActivity(),
@@ -643,6 +647,15 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Using Android 13 Photo Picker
+                return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                    type = "image/*"
+                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1)
+                }
+            }
+
+            // Using standard picker
             val hasCamera = ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CAMERA
