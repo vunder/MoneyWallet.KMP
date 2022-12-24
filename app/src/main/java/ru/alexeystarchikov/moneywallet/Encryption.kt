@@ -37,36 +37,36 @@ object Encryption {
         }
     }
 
-    @JvmStatic
-    fun encrypt(inputStream: InputStream): ByteArray? {
-        val cipher: Cipher
-        return try {
-            try {
-                val key: SecretKey = SecretKeySpec(KEY, "AES")
-                cipher = Cipher.getInstance(CIPHER_ALGORITHM)
-                cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
-                val fileData = ByteArray(inputStream.available())
-                var read = 0
-                while (read != fileData.size) {
-                    read += inputStream.read(fileData, read, fileData.size - read)
-                }
-                cipher.doFinal(fileData)
-            } catch (e: OutOfMemoryError) {
-                val properties = hashMapOf(
-                        "InputSize" to inputStream.available().toString()
-                )
-                CrashesHelper.logError(
-                    e,
-                    "Encryption.encrypt(inputStream: InputStream)",
-                    properties
-                )
-                null
-            }
-        } catch (exception: Exception) {
-            exception.printStackTrace()
-            null
-        }
-    }
+//    @JvmStatic
+//    fun encrypt(inputStream: InputStream): ByteArray? {
+//        val cipher: Cipher
+//        return try {
+//            try {
+//                val key: SecretKey = SecretKeySpec(KEY, "AES")
+//                cipher = Cipher.getInstance(CIPHER_ALGORITHM)
+//                cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
+//                val fileData = ByteArray(inputStream.available())
+//                var read = 0
+//                while (read != fileData.size) {
+//                    read += inputStream.read(fileData, read, fileData.size - read)
+//                }
+//                cipher.doFinal(fileData)
+//            } catch (e: OutOfMemoryError) {
+//                val properties = hashMapOf(
+//                        "InputSize" to inputStream.available().toString()
+//                )
+//                CrashesHelper.logError(
+//                    e,
+//                    "Encryption.encrypt(inputStream: InputStream)",
+//                    properties
+//                )
+//                null
+//            }
+//        } catch (exception: Exception) {
+//            exception.printStackTrace()
+//            null
+//        }
+//    }
 
     @JvmStatic
     fun encrypt(inputStream: InputStream, outputStream: OutputStream): Boolean {
