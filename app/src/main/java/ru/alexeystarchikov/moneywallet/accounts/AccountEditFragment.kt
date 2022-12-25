@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.provider.MediaStore
@@ -228,25 +229,30 @@ class AccountEditFragment : FragmentBase() {
     }
 
     private fun selectImage() {
-        val activity = activity ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Using new picker on Android 13
+            pictureObserver.launch(null)
+            return
+        }
+
         val hasCamera = ActivityCompat.checkSelfPermission(
-            activity,
+            requireActivity(),
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
         val hasStorage = ActivityCompat.checkSelfPermission(
-            activity,
+            requireActivity(),
             Manifest.permission.READ_EXTERNAL_STORAGE
         ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity,
+                    requireActivity(),
                     Manifest.permission.CAMERA
                 ) || ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity,
+                    requireActivity(),
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 )
             ) {
-                AlertDialog.Builder(activity)
+                AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.dialog_permissions_image_select_request_title)
                     .setMessage(R.string.dialog_permissions_image_select_request_message)
                     .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
@@ -467,6 +473,15 @@ class AccountEditFragment : FragmentBase() {
 
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Using Android 13 Photo Picker
+                return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                    type = "image/*"
+                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1)
+                }
+            }
+
+            // Using standard picker
             val hasCamera = ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CAMERA
