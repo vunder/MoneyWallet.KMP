@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.provider.MediaStore
@@ -29,7 +30,6 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.*
@@ -80,7 +80,10 @@ class AccountEditFragment : FragmentBase() {
 
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
-        viewModel = createViewModel(accountType)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        )[AccountEditViewModel::class.java]
         viewModel?.init(requireContext(), accountId, accountType)
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
@@ -228,25 +231,30 @@ class AccountEditFragment : FragmentBase() {
     }
 
     private fun selectImage() {
-        val activity = activity ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Using new picker on Android 13
+            pictureObserver.launch(null)
+            return
+        }
+
         val hasCamera = ActivityCompat.checkSelfPermission(
-            activity,
+            requireActivity(),
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
         val hasStorage = ActivityCompat.checkSelfPermission(
-            activity,
+            requireActivity(),
             Manifest.permission.READ_EXTERNAL_STORAGE
         ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity,
+                    requireActivity(),
                     Manifest.permission.CAMERA
                 ) || ActivityCompat.shouldShowRequestPermissionRationale(
-                    activity,
+                    requireActivity(),
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 )
             ) {
-                AlertDialog.Builder(activity)
+                AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.dialog_permissions_image_select_request_title)
                     .setMessage(R.string.dialog_permissions_image_select_request_message)
                     .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
@@ -415,10 +423,11 @@ class AccountEditFragment : FragmentBase() {
         } catch (ignored: ClassNotFoundException) {
         }
 
-//        viewModel = createViewModel(accountType)
-//        viewModel?.init(requireContext(), emptyGuid(), accountType)
-
         val fragmentManager = parentFragmentManager
+        fragmentManager.findFragmentById(R.id.account_additional)?.let {
+            // Resetting additional info when changing account type
+            viewModel?.setAdditionalInfo(null)
+        }
         if (klass == null) {
             fragmentManager.findFragmentById(R.id.account_additional)?.let {
                 fragmentManager.commit {
@@ -450,23 +459,17 @@ class AccountEditFragment : FragmentBase() {
         }
     }
 
-    private fun createViewModel(accountType: AccountType): AccountEditViewModel {
-        var klass: Class<*>? = null
-        try {
-            klass =
-                Class.forName(BuildConfig.APPLICATION_ID + ".viewModels." + accountType.name + "AccountEditViewModel")
-        } catch (ignored: ClassNotFoundException) {
-        }
-        if (klass == null)
-            klass = AccountEditViewModel::class.java
-        return ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[klass as Class<ViewModel>] as AccountEditViewModel
-    }
-
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Using Android 13 Photo Picker
+                return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                    type = "image/*"
+                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1)
+                }
+            }
+
+            // Using standard picker
             val hasCamera = ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CAMERA
