@@ -39,7 +39,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-//        (requireActivity().application as App).appComponent.inject(this)
+        getAppComponent().inject(this)
 
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
