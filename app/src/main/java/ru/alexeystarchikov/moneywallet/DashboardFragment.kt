@@ -104,18 +104,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 TileType.MonthlyExpense to monthly,
             ),
             mapOf(
-                TileType.DailyIncome to Pair(_viewModel._dayIncomeOld, _viewModel._dayIncome),
-                TileType.DailyExpense to Pair(_viewModel._dayExpenseOld, _viewModel._dayExpense),
-                TileType.WeeklyIncome to Pair(_viewModel._weekIncomeOld, _viewModel._weekIncome),
-                TileType.WeeklyExpense to Pair(_viewModel._weekExpenseOld, _viewModel._weekExpense),
-                TileType.MonthlyIncome to Pair(_viewModel._monthIncomeOld, _viewModel._monthIncome),
+                TileType.DailyIncome to Pair(_viewModel.mDayIncomeOld, _viewModel.mDayIncome),
+                TileType.DailyExpense to Pair(_viewModel.mDayExpenseOld, _viewModel.mDayExpense),
+                TileType.WeeklyIncome to Pair(_viewModel.mWeekIncomeOld, _viewModel.mWeekIncome),
+                TileType.WeeklyExpense to Pair(_viewModel.mWeekExpenseOld, _viewModel.mWeekExpense),
+                TileType.MonthlyIncome to Pair(_viewModel.mMonthIncomeOld, _viewModel.mMonthIncome),
                 TileType.MonthlyExpense to Pair(
-                    _viewModel._monthExpenseOld,
-                    _viewModel._monthExpense
+                    _viewModel.mMonthExpenseOld,
+                    _viewModel.mMonthExpense
                 ),
                 TileType.TotalBalance to Pair(
-                    _viewModel._totalBalanceOld,
-                    _viewModel._totalBalance
+                    _viewModel.mTotalBalanceOld,
+                    _viewModel.mTotalBalance
                 ),
             ),
             mCurrency!!

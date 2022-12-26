@@ -13,49 +13,49 @@ import java.util.*
 import javax.inject.Inject
 
 class DashboardViewModel @Inject constructor(
-    private val _database: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    var _dayIncome = BigDecimal.ZERO
-    var _dayIncomeOld = BigDecimal.ZERO
-    var _dayExpense = BigDecimal.ZERO
-    var _dayExpenseOld = BigDecimal.ZERO
-    var _weekIncome = BigDecimal.ZERO
-    var _weekIncomeOld = BigDecimal.ZERO
-    var _weekExpense = BigDecimal.ZERO
-    var _weekExpenseOld = BigDecimal.ZERO
-    var _monthIncome = BigDecimal.ZERO
-    var _monthIncomeOld = BigDecimal.ZERO
-    var _monthExpense = BigDecimal.ZERO
-    var _monthExpenseOld = BigDecimal.ZERO
-    var _totalBalance = BigDecimal.ZERO
-    var _totalBalanceOld = BigDecimal.ZERO
-    private var _internalCounter = 0
-    private val _changesFlow = MutableStateFlow(_internalCounter)
+    var mDayIncome = BigDecimal.ZERO
+    var mDayIncomeOld = BigDecimal.ZERO
+    var mDayExpense = BigDecimal.ZERO
+    var mDayExpenseOld = BigDecimal.ZERO
+    var mWeekIncome = BigDecimal.ZERO
+    var mWeekIncomeOld = BigDecimal.ZERO
+    var mWeekExpense = BigDecimal.ZERO
+    var mWeekExpenseOld = BigDecimal.ZERO
+    var mMonthIncome = BigDecimal.ZERO
+    var mMonthIncomeOld = BigDecimal.ZERO
+    var mMonthExpense = BigDecimal.ZERO
+    var mMonthExpenseOld = BigDecimal.ZERO
+    var mTotalBalance = BigDecimal.ZERO
+    var mTotalBalanceOld = BigDecimal.ZERO
+    private var mInternalCounter = 0
+    private val mChangesFlow = MutableStateFlow(mInternalCounter)
 
     val changes = combine(
-        _database.currencyDao.mainCurrency(),
-        _changesFlow
+        mDatabase.currencyDao.mainCurrency(),
+        mChangesFlow
     ) { currency, _ -> currency }
 
     private fun raiseChanges() = viewModelScope.launch {
-        _changesFlow.emit(++_internalCounter)
+        mChangesFlow.emit(++mInternalCounter)
     }
 
     fun readValues(preferences: SharedPreferences) {
-        _dayIncomeOld = _dayIncome
-        _dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
-        _dayExpenseOld = _dayExpense
-        _dayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
-        _weekIncomeOld = _weekIncome
-        _weekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
-        _weekExpenseOld = _weekExpense
-        _weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
-        _monthIncomeOld = _monthIncome
-        _monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
-        _monthExpenseOld = _monthExpense
-        _monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
-        _totalBalanceOld = _totalBalance
-        _totalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
+        mDayIncomeOld = mDayIncome
+        mDayIncome = BigDecimal(preferences.getString("reviewmDay_income", "0"))
+        mDayExpenseOld = mDayExpense
+        mDayExpense = BigDecimal(preferences.getString("reviewmDay_expense", "0"))
+        mWeekIncomeOld = mWeekIncome
+        mWeekIncome = BigDecimal(preferences.getString("reviewmWeek_income", "0"))
+        mWeekExpenseOld = mWeekExpense
+        mWeekExpense = BigDecimal(preferences.getString("reviewmWeek_expense", "0"))
+        mMonthIncomeOld = mMonthIncome
+        mMonthIncome = BigDecimal(preferences.getString("reviewmMonth_income", "0"))
+        mMonthExpenseOld = mMonthExpense
+        mMonthExpense = BigDecimal(preferences.getString("reviewmMonth_expense", "0"))
+        mTotalBalanceOld = mTotalBalance
+        mTotalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
     }
 
     fun updateValues(preferences: SharedPreferences) {
@@ -84,7 +84,7 @@ class DashboardViewModel @Inject constructor(
                 .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
             val editor = preferences.edit()
             if (calendar.time.before(reviewHelper.dayStart) || calendar.time.after(reviewHelper.dayEnd)) {
-                _database.query(
+                mDatabase.query(
                     incomesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.dayStart),
@@ -92,12 +92,12 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _dayIncomeOld = _dayIncome
-                        _dayIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_day_income", _dayIncome.toString())
+                        mDayIncomeOld = mDayIncome
+                        mDayIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmDay_income", mDayIncome.toString())
                     }
                 }
-                _database.query(
+                mDatabase.query(
                     expensesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.dayStart),
@@ -105,14 +105,14 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _dayExpenseOld = _dayExpense
-                        _dayExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_day_expense", _dayExpense.toString())
+                        mDayExpenseOld = mDayExpense
+                        mDayExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmDay_expense", mDayExpense.toString())
                     }
                 }
             }
             if (calendar.time.before(reviewHelper.weekStart) || calendar.time.after(reviewHelper.weekEnd)) {
-                _database.query(
+                mDatabase.query(
                     incomesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.weekStart),
@@ -120,12 +120,12 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _weekIncomeOld = _weekIncome
-                        _weekIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_week_income", _weekIncome.toString())
+                        mWeekIncomeOld = mWeekIncome
+                        mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmWeek_income", mWeekIncome.toString())
                     }
                 }
-                _database.query(
+                mDatabase.query(
                     expensesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.weekStart),
@@ -133,14 +133,14 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _weekExpenseOld = _weekExpense
-                        _weekExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_week_expense", _weekExpense.toString())
+                        mWeekExpenseOld = mWeekExpense
+                        mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmWeek_expense", mWeekExpense.toString())
                     }
                 }
             }
             if (calendar.time.before(reviewHelper.monthStart) || calendar.time.after(reviewHelper.monthEnd)) {
-                _database.query(
+                mDatabase.query(
                     incomesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.monthStart),
@@ -148,12 +148,12 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _monthIncomeOld = _monthIncome
-                        _monthIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_month_income", _monthIncome.toString())
+                        mMonthIncomeOld = mMonthIncome
+                        mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmMonth_income", mMonthIncome.toString())
                     }
                 }
-                _database.query(
+                mDatabase.query(
                     expensesQuery.toString(),
                     arrayOf(
                         DateTypeConverter.toString(reviewHelper.monthStart),
@@ -161,9 +161,9 @@ class DashboardViewModel @Inject constructor(
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext()) {
-                        _monthExpenseOld = _monthExpense
-                        _monthExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("review_month_expense", _monthExpense.toString())
+                        mMonthExpenseOld = mMonthExpense
+                        mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        editor.putString("reviewmMonth_expense", mMonthExpense.toString())
                     }
                 }
             }
@@ -178,11 +178,11 @@ class DashboardViewModel @Inject constructor(
                     "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
                     "WHERE Account.ConsiderBalance=1 " +
                     "GROUP BY AccountAccountID)"
-            _database.query(totalBalanceQuery, null).use { cursor ->
+            mDatabase.query(totalBalanceQuery, null).use { cursor ->
                 if (cursor.moveToNext()) {
-                    _totalBalanceOld = _totalBalance
-                    _totalBalance = BigDecimal.valueOf(cursor.getDouble(0))
-                    editor.putString("review_total_balance", _totalBalance.toString())
+                    mTotalBalanceOld = mTotalBalance
+                    mTotalBalance = BigDecimal.valueOf(cursor.getDouble(0))
+                    editor.putString("review_total_balance", mTotalBalance.toString())
                 }
             }
             editor.putLong(
@@ -196,12 +196,12 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun resetChanges() {
-        _dayIncomeOld = _dayIncome
-        _dayExpenseOld = _dayExpense
-        _weekIncomeOld = _weekIncome
-        _weekExpenseOld = _weekExpense
-        _monthIncomeOld = _monthIncome
-        _monthExpenseOld = _monthExpense
-        _totalBalanceOld = _totalBalance
+        mDayIncomeOld = mDayIncome
+        mDayExpenseOld = mDayExpense
+        mWeekIncomeOld = mWeekIncome
+        mWeekExpenseOld = mWeekExpense
+        mMonthIncomeOld = mMonthIncome
+        mMonthExpenseOld = mMonthExpense
+        mTotalBalanceOld = mTotalBalance
     }
 }
