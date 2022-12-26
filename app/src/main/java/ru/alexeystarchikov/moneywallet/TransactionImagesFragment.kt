@@ -256,12 +256,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun requestPicturePermissions() {
-        permissionsObserver.launch(
-            arrayOf(
-                Manifest.permission.CAMERA,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            )
-        )
+        val permissions = mutableListOf(Manifest.permission.CAMERA)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        permissionsObserver.launch(permissions.toTypedArray())
     }
 
     private fun processPictureIntent(data: Intent) {
@@ -326,15 +324,16 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
             requireActivity(),
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = ActivityCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasStorage =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.CAMERA
-                ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                ) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 )
