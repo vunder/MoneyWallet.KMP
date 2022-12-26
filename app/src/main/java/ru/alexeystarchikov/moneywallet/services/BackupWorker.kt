@@ -98,27 +98,41 @@ class BackupWorker(
             val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
 
             val timestamp = sdf.format(Calendar.getInstance(Locale.getDefault()).time)
-            var filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
+            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
                 "$timestamp-auto.sqlite"
             else
                 "$timestamp.sqlite"
 
             val sourceFilename = inputData.getString(FILENAME)
-            val bytes = if (sourceFilename.isNullOrBlank()) {
-                prepareDatabaseBackup()
+            var needDeleteFile = false
+            val file = if (sourceFilename.isNullOrBlank()) {
+                needDeleteFile = true
+                val encryptedBackup =
+                    File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
+                if (!prepareDatabaseBackup(encryptedBackup)) {
+                    errorNotification(R.string.notifications_backup_error_database_prepare)
+                    encryptedBackup.delete()
+                    finishWithError(
+                        wdb,
+                        work,
+                        "prepareBackup",
+                        "Error while preparing database  backup"
+                    )
+                    return Result.failure(resultData)
+                }
+                encryptedBackup
             } else {
-                val file = File(sourceFilename)
-                filename = file.name
-                file.readBytes()
-            }
-            if (bytes == null) {
-                errorNotification(R.string.notifications_backup_error_database_prepare)
-                return Result.failure(resultData)
+                File(sourceFilename)
             }
 
+            val fileLength = file.length().toInt()
+
             val quotaInfo = wrapper.getQuota()
-            if (quotaInfo.remaining < bytes.size) {
-                quotaReachedErrorNotification(bytes.size, quotaInfo.remaining)
+            if (quotaInfo.remaining < fileLength) {
+                if (needDeleteFile) {
+                    file.delete()
+                }
+                quotaReachedErrorNotification(fileLength, quotaInfo.remaining)
                 finishWithError(wdb, work, "quotaInfo", "Quota limit reached")
                 return Result.failure(resultData)
             }
@@ -127,6 +141,9 @@ class BackupWorker(
             val uploadSession = try {
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
             } catch (e: Throwable) {
+                if (needDeleteFile) {
+                    file.delete()
+                }
                 errorNotification(R.string.notifications_backup_error_session_request_error)
                 if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException) {
                     CrashesHelper.logError(e, "Create session exception")
@@ -135,65 +152,81 @@ class BackupWorker(
                 return Result.retry()
             }
             //Uploading data by SESSION_PART_SIZE
-            var position = 0
-            var sendErrorCount = 0
-            while (position < bytes.size) {
-                val length = min(SESSION_PART_SIZE, bytes.size - position)
-                val uploadProgress = try {
-                    wrapper.uploadBytesToSession(
-                        uploadSession.uploadUrl,
-                        bytes,
-                        position,
-                        length
-                    )
-                } catch (e: SocketTimeoutException) {
-                    ++sendErrorCount
-                    return if (sendErrorCount >= 4) {
-                        errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                        val properties = mutableMapOf(
-                            "Source" to "Send part timeout exception",
-                            "bytesTransferred" to e.bytesTransferred.toString()
+            file.inputStream().use { inputStream ->
+                var position = 0
+                var sendErrorCount = 0
+                val buffer = ByteArray(SESSION_PART_SIZE)
+                while (position < fileLength) {
+                    val length = inputStream.read(buffer, 0, SESSION_PART_SIZE)
+                    if (length < 0)
+                        break
+
+                    val uploadProgress = try {
+                        wrapper.uploadBytesToSession(
+                            uploadSession.uploadUrl,
+                            buffer,
+                            position,
+                            length,
+                            fileLength
                         )
-                        CrashesHelper.logError(e, properties, null)
-                        finishWithError(wdb, work, "file-request.socket", e)
-                        wrapper.cancelUploadSession(uploadSession.uploadUrl)
-                        Result.retry()
-                    } else {
-                        continue
-                    }
-                } catch (e: Throwable) {
-                    ++sendErrorCount
-                    return if (sendErrorCount >= 4) {
-                        errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                        wrapper.cancelUploadSession(uploadSession.uploadUrl)
-                        if (e !is UnknownHostException && e !is ConnectException) {
-                            val properties = hashMapOf("Source" to "Send part io exception")
-                            CrashesHelper.logError(e, properties)
+                    } catch (e: SocketTimeoutException) {
+                        ++sendErrorCount
+                        return if (sendErrorCount >= 4) {
+                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            val properties = mutableMapOf(
+                                "Source" to "Send part timeout exception",
+                                "bytesTransferred" to e.bytesTransferred.toString()
+                            )
+                            CrashesHelper.logError(e, properties, null)
+                            if (needDeleteFile) {
+                                file.delete()
+                            }
+                            finishWithError(wdb, work, "file-request.socket", e)
+                            wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                            Result.retry()
+                        } else {
+                            continue
                         }
-                        finishWithError(wdb, work, "file-request", e)
-                        Result.retry()
+                    } catch (e: Throwable) {
+                        ++sendErrorCount
+                        return if (sendErrorCount >= 4) {
+                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                            if (e !is UnknownHostException && e !is ConnectException) {
+                                val properties = hashMapOf("Source" to "Send part io exception")
+                                CrashesHelper.logError(e, properties)
+                            }
+                            if (needDeleteFile) {
+                                file.delete()
+                            }
+                            finishWithError(wdb, work, "file-request", e)
+                            Result.retry()
+                        } else {
+                            continue
+                        }
+                    }
+                    if (uploadProgress.nextExpectedRanges.isEmpty()) {
+                        position += SESSION_PART_SIZE
                     } else {
-                        continue
+                        val chunks = uploadProgress.nextExpectedRanges[0].split("-".toRegex()).map {
+                            it.toIntOrNull() ?: -1
+                        }
+                        position = chunks[0]
                     }
+                    progressNotification(position, fileLength)
+                    setProgress(
+                        resultDataBuilder
+                            .putInt(PROGRESS, min((position * 100.0 / fileLength).toInt(), 100))
+                            .build()
+                    )
                 }
-                if (uploadProgress.nextExpectedRanges.isEmpty()) {
-                    position += SESSION_PART_SIZE
-                } else {
-                    val chunks = uploadProgress.nextExpectedRanges[0].split("-".toRegex()).map {
-                        it.toIntOrNull() ?: -1
-                    }
-                    position = chunks[0]
-                }
-                progressNotification(position, bytes.size)
-                setProgress(
-                    resultDataBuilder
-                        .putInt(PROGRESS, min((position * 100.0 / bytes.size).toInt(), 100))
-                        .build()
-                )
             }
-            finishNotification(filename, bytes.size)
+            finishNotification(filename, fileLength)
             setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
-            finishWithSuccess(wdb, work, "backup", bytes.size.toString())
+            if (needDeleteFile) {
+                file.delete()
+            }
+            finishWithSuccess(wdb, work, "backup", fileLength.toString())
             return Result.success(resultData)
         } catch (exception: Throwable) {
             when (exception) {
@@ -242,39 +275,41 @@ class BackupWorker(
         }
     }
 
-    private fun prepareDatabaseBackup(): ByteArray? {
+    private fun prepareDatabaseBackup(outputFile: File): Boolean {
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         PreferencesHelper.check(applicationContext, database)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
         database.openHelper.writableDatabase.execSQL("VACUUM;")
         database.close()
 
-        val outfile = File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
-        applicationContext.getDatabasePath("moneywallet.sqlite").copyTo(outfile, overwrite = true)
+        val databaseCopyFile =
+            File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
+        applicationContext.getDatabasePath("moneywallet.sqlite")
+            .copyTo(databaseCopyFile, overwrite = true)
 
         try {
-            DatabaseHelper.DbHelper(applicationContext, outfile.path, null, DB_VERSION)
+            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
                 .use { it.disableSync() }
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
-            outfile.delete()
-            File(outfile.path + "-journal").delete()
-            return null
+            databaseCopyFile.delete()
+            File(databaseCopyFile.path + "-journal").delete()
+            return false
         }
 
-        val `is`: InputStream
-        var data: ByteArray? = null
-        try {
-            `is` =
-                FileInputStream(outfile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
-            data = encrypt(`is`)
-            `is`.close()
-            outfile.delete()
-            File(outfile.path + "-journal").delete()
+        val inputStream: InputStream
+        return try {
+            inputStream =
+                FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
+            outputFile.outputStream().use { outputStream -> encrypt(inputStream, outputStream) }
+            inputStream.close()
+            databaseCopyFile.delete()
+            File(databaseCopyFile.path + "-journal").delete()
+            true
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup")
+            false
         }
-        return data
     }
 
     private fun updateNotification(messageId: Int) {

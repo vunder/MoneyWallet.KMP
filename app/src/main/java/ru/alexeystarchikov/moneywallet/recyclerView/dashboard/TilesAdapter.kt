@@ -9,21 +9,32 @@ import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
-import java.util.*
 
-class TilesAdapter : ListAdapter<TileType, TileHolder>(callback) {
+class TilesAdapter : ListAdapter<TilesAdapter.TileData, TileHolder>(callback) {
     companion object {
-        val callback = object : DiffUtil.ItemCallback<TileType>() {
-            override fun areItemsTheSame(oldItem: TileType, newItem: TileType) =
-                oldItem == newItem
+        val callback = object : DiffUtil.ItemCallback<TileData>() {
+            override fun areItemsTheSame(oldItem: TileData, newItem: TileData) =
+                oldItem.type == newItem.type
 
-            override fun areContentsTheSame(oldItem: TileType, newItem: TileType) =
-                oldItem == newItem
+            override fun areContentsTheSame(oldItem: TileData, newItem: TileData) =
+                oldItem.title == newItem.title
+                        && oldItem.oldValue == newItem.oldValue
+                        && oldItem.newValue == newItem.newValue
+                        && oldItem.currency.id == newItem.currency.id
+                        && oldItem.currency.isPrefix == newItem.currency.isPrefix
+                        && oldItem.currency.suffix == newItem.currency.suffix
+                        && oldItem.currency.digits == newItem.currency.digits
         }
     }
 
-    private val mTitles: MutableMap<TileType, String> = EnumMap(TileType::class.java)
-    private val mValues: MutableMap<TileType, Pair<BigDecimal, BigDecimal>> = EnumMap(TileType::class.java)
+    data class TileData(
+        val type: TileType,
+        val title: String,
+        val oldValue: BigDecimal,
+        val newValue: BigDecimal,
+        val currency: Currency
+    )
+
     private lateinit var mCurrency: Currency
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TileHolder {
@@ -54,25 +65,27 @@ class TilesAdapter : ListAdapter<TileType, TileHolder>(callback) {
             it.context.startActivity(intent)
         }
 
-
         return holder
     }
 
     override fun onBindViewHolder(holder: TileHolder, position: Int) {
-        val tileType = TileType.values()[position]
-        holder.bind(mTitles[tileType] ?: "", mValues[tileType]!!.first, mValues[tileType]!!.second, mCurrency)
+        val data = currentList[position]
+        holder.bind(data.title, data.oldValue, data.newValue, data.currency)
     }
 
-    override fun getItemViewType(position: Int): Int = currentList[position].ordinal
+    override fun getItemViewType(position: Int): Int = currentList[position].type.ordinal
 
-    fun setData(titles: Map<TileType, String>, values: Map<TileType, Pair<BigDecimal, BigDecimal>>, currency: Currency) {
+    fun setData(
+        titles: Map<TileType, String>,
+        values: Map<TileType, Pair<BigDecimal, BigDecimal>>,
+        currency: Currency
+    ) {
         mCurrency = currency
-        mTitles.clear()
-        mTitles.putAll(titles)
-        mValues.clear()
-        mValues.putAll(values)
+        val list = TileType.values().map {
+            TileData(it, titles[it] ?: "", values[it]!!.first, values[it]!!.second, currency)
+        }
 
-        submitList(TileType.values().toList())
+        submitList(list)
     }
 
     init {

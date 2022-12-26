@@ -7,6 +7,7 @@ import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import javax.crypto.Cipher
 import javax.crypto.CipherInputStream
+import javax.crypto.CipherOutputStream
 import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -36,30 +37,70 @@ object Encryption {
         }
     }
 
+//    @JvmStatic
+//    fun encrypt(inputStream: InputStream): ByteArray? {
+//        val cipher: Cipher
+//        return try {
+//            try {
+//                val key: SecretKey = SecretKeySpec(KEY, "AES")
+//                cipher = Cipher.getInstance(CIPHER_ALGORITHM)
+//                cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
+//                val fileData = ByteArray(inputStream.available())
+//                var read = 0
+//                while (read != fileData.size) {
+//                    read += inputStream.read(fileData, read, fileData.size - read)
+//                }
+//                cipher.doFinal(fileData)
+//            } catch (e: OutOfMemoryError) {
+//                val properties = hashMapOf(
+//                        "InputSize" to inputStream.available().toString()
+//                )
+//                CrashesHelper.logError(
+//                    e,
+//                    "Encryption.encrypt(inputStream: InputStream)",
+//                    properties
+//                )
+//                null
+//            }
+//        } catch (exception: Exception) {
+//            exception.printStackTrace()
+//            null
+//        }
+//    }
+
     @JvmStatic
-    fun encrypt(inputStream: InputStream): ByteArray? {
+    fun encrypt(inputStream: InputStream, outputStream: OutputStream): Boolean {
         val cipher: Cipher
         return try {
             try {
                 val key: SecretKey = SecretKeySpec(KEY, "AES")
                 cipher = Cipher.getInstance(CIPHER_ALGORITHM)
                 cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
-                val fileData = ByteArray(inputStream.available())
-                var read = 0
-                while (read != fileData.size) {
-                    read += inputStream.read(fileData, read, fileData.size - read)
-                }
-                cipher.doFinal(fileData)
+                val cipherStream = CipherOutputStream(outputStream, cipher)
+                val fileData = ByteArray(4096)
+                var read: Int
+                do {
+                    read = inputStream.read(fileData, 0, fileData.size)
+                    if (read > 0)
+                        cipherStream.write(fileData, 0, read)
+                } while (read > 0)
+                cipherStream.flush()
+                cipherStream.close()
+                true
             } catch (e: OutOfMemoryError) {
                 val properties = hashMapOf(
-                        "InputSize" to inputStream.available().toString()
+                    "InputSize" to inputStream.available().toString()
                 )
-                CrashesHelper.logError(e, "Encryption.encrypt(inputStream: InputStream)", properties)
-                null
+                CrashesHelper.logError(
+                    e,
+                    "Encryption.encrypt(inputStream: InputStream)",
+                    properties
+                )
+                false
             }
         } catch (exception: Exception) {
             exception.printStackTrace()
-            null
+            false
         }
     }
 

@@ -127,21 +127,24 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
                     }
                 }
 
-                val file = File(backupFolder, filename)
-                File(folder, filename).copyTo(file)
+                val inputFile = File(folder, filename)
+                val outputFile = File(backupFolder, filename)
                 if (encrypt) {
                     try {
-                        val data = file.inputStream().use { Encryption.encrypt(it) }
-                        if (data == null || data.isEmpty()) {
-                            Toast.makeText(
-                                activity,
-                                "Error while preparing database backup for other app",
-                                Toast.LENGTH_LONG
-                            ).show()
-                            deleteFile()
-                            return@setSingleChoiceItems
+                        inputFile.inputStream().use { inputStream ->
+                            outputFile.outputStream().use { outputStream ->
+                                val processed = Encryption.encrypt(inputStream, outputStream)
+                                if (!processed) {
+                                    Toast.makeText(
+                                        activity,
+                                        "Error while preparing database backup for other app",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    deleteFile()
+                                    return@setSingleChoiceItems
+                                }
+                            }
                         }
-                        file.outputStream().use { it.write(data, 0, data.size) }
                     } catch (e: Exception) {
                         CrashesHelper.logError(e, "SavedBackupBottomSheetFragment.backupToOtherApp")
                         deleteFile()
@@ -150,9 +153,9 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
                 }
 
                 if (what == 0) {
-                    backupToOneDrive(activity, file.path)
+                    backupToOneDrive(activity, outputFile.path)
                 } else {
-                    backupToOtherApp(activity, file)
+                    backupToOtherApp(activity, outputFile)
                 }
 
                 deleteFile()
