@@ -30,7 +30,6 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.*
@@ -425,6 +424,10 @@ class AccountEditFragment : FragmentBase() {
         }
 
         val fragmentManager = parentFragmentManager
+        fragmentManager.findFragmentById(R.id.account_additional)?.let {
+            // Resetting additional info when changing account type
+            viewModel?.setAdditionalInfo(null)
+        }
         if (klass == null) {
             fragmentManager.findFragmentById(R.id.account_additional)?.let {
                 fragmentManager.commit {
