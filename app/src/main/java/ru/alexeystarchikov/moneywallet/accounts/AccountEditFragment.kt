@@ -81,7 +81,10 @@ class AccountEditFragment : FragmentBase() {
 
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
-        viewModel = createViewModel(accountType)
+        viewModel = ViewModelProvider(
+            requireActivity(),
+            viewModelFactory
+        )[AccountEditViewModel::class.java]
         viewModel?.init(requireContext(), accountId, accountType)
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
@@ -421,9 +424,6 @@ class AccountEditFragment : FragmentBase() {
         } catch (ignored: ClassNotFoundException) {
         }
 
-//        viewModel = createViewModel(accountType)
-//        viewModel?.init(requireContext(), emptyGuid(), accountType)
-
         val fragmentManager = parentFragmentManager
         if (klass == null) {
             fragmentManager.findFragmentById(R.id.account_additional)?.let {
@@ -454,21 +454,6 @@ class AccountEditFragment : FragmentBase() {
                 CrashesHelper.logError(e, properties)
             }
         }
-    }
-
-    private fun createViewModel(accountType: AccountType): AccountEditViewModel {
-        var klass: Class<*>? = null
-        try {
-            klass =
-                Class.forName(BuildConfig.APPLICATION_ID + ".viewModels." + accountType.name + "AccountEditViewModel")
-        } catch (ignored: ClassNotFoundException) {
-        }
-        if (klass == null)
-            klass = AccountEditViewModel::class.java
-        return ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[klass as Class<ViewModel>] as AccountEditViewModel
     }
 
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
