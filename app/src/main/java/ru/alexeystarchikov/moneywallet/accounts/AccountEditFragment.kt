@@ -22,6 +22,7 @@ import android.widget.ArrayAdapter
 import android.widget.CompoundButton
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -67,11 +68,24 @@ class AccountEditFragment : FragmentBase() {
     private var permissionsObserver: ActivityResultLauncher<Array<String>> =
         registerForActivityResult(
             RequestMultiplePermissions()
-        ) { map: Map<String, Boolean> -> if (map.containsValue(true)) pictureObserver.launch(null) }
+        ) { map: Map<String, Boolean> ->
+            if (map.containsValue(true)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    cameraPickerObserver.launch(null)
+                else
+                    pictureObserver.launch(null)
+            }
+        }
 
-    private var pictureObserver: ActivityResultLauncher<Void?> = registerForActivityResult(
+    private var pictureObserver = registerForActivityResult(
         PictureContract()
     ) { data: Intent? -> data?.let { processPictureIntent(it) } }
+    private var picturePickerObserver = registerForActivityResult(
+        PicturePickerContract()
+    ) { data: Intent? -> data?.let { processPictureIntent(it) } }
+    private var cameraPickerObserver = registerForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { data: Bitmap? -> data?.let { setAccountBitmap(it, 0) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -118,7 +132,11 @@ class AccountEditFragment : FragmentBase() {
                 .distinctUntilChanged()
                 .collectLatest { value -> viewModel?.setDescription(value) }
         }
-        binding.image.setOnClickListener { selectImage() }
+        binding.image.setOnClickListener { selectImage(false) }
+        binding.image.setOnLongClickListener {
+            selectImage(true)
+            true
+        }
         binding.clearImageButton.setOnClickListener { viewModel!!.setImage(null) }
         binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
             viewModel?.setOpened(x)
@@ -228,12 +246,13 @@ class AccountEditFragment : FragmentBase() {
         super.onDestroy()
         permissionsObserver.unregister()
         pictureObserver.unregister()
+        picturePickerObserver.unregister()
+        cameraPickerObserver.unregister()
     }
 
-    private fun selectImage() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Using new picker on Android 13
-            pictureObserver.launch(null)
+    private fun selectImage(useCamera: Boolean) {
+        if (!useCamera && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            picturePickerObserver.launch(null)
             return
         }
 
@@ -264,7 +283,10 @@ class AccountEditFragment : FragmentBase() {
                 requestPicturePermissions()
             }
         } else {
-            pictureObserver.launch(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                cameraPickerObserver.launch(null)
+            else
+                pictureObserver.launch(null)
         }
     }
 
@@ -459,17 +481,9 @@ class AccountEditFragment : FragmentBase() {
         }
     }
 
+    // Using standard picker
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // Using Android 13 Photo Picker
-                return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
-                    type = "image/*"
-                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1)
-                }
-            }
-
-            // Using standard picker
             val hasCamera = ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CAMERA
@@ -515,6 +529,18 @@ class AccountEditFragment : FragmentBase() {
                 targetedIntent.setPackage(packageName)
                 list.add(targetedIntent)
             }
+        }
+    }
+
+    // Using Android 13 Photo Picker
+    internal class PicturePickerContract : ActivityResultContract<Void?, Intent?>() {
+        override fun createIntent(context: Context, input: Void?): Intent =
+            Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                type = "image/*"
+            }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
+            return if (resultCode == Activity.RESULT_OK) intent else null
         }
     }
 
