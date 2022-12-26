@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.SharedPreferences
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -13,7 +16,8 @@ import java.util.*
 import javax.inject.Inject
 
 class DashboardViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+//    @Assisted private val mSavedStateHandle: SavedStateHandle
 ) : ViewModel() {
     var mDayIncome = BigDecimal.ZERO
     var mDayIncomeOld = BigDecimal.ZERO
@@ -41,19 +45,21 @@ class DashboardViewModel @Inject constructor(
         mChangesFlow.emit(++mInternalCounter)
     }
 
+    fun noAccounts() = !mDatabase.accountDao.hasItems()
+
     fun readValues(preferences: SharedPreferences) {
         mDayIncomeOld = mDayIncome
-        mDayIncome = BigDecimal(preferences.getString("reviewmDay_income", "0"))
+        mDayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
         mDayExpenseOld = mDayExpense
-        mDayExpense = BigDecimal(preferences.getString("reviewmDay_expense", "0"))
+        mDayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
         mWeekIncomeOld = mWeekIncome
-        mWeekIncome = BigDecimal(preferences.getString("reviewmWeek_income", "0"))
+        mWeekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
         mWeekExpenseOld = mWeekExpense
-        mWeekExpense = BigDecimal(preferences.getString("reviewmWeek_expense", "0"))
+        mWeekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
         mMonthIncomeOld = mMonthIncome
-        mMonthIncome = BigDecimal(preferences.getString("reviewmMonth_income", "0"))
+        mMonthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
         mMonthExpenseOld = mMonthExpense
-        mMonthExpense = BigDecimal(preferences.getString("reviewmMonth_expense", "0"))
+        mMonthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
         mTotalBalanceOld = mTotalBalance
         mTotalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
     }
@@ -94,7 +100,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mDayIncomeOld = mDayIncome
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmDay_income", mDayIncome.toString())
+                        editor.putString("review_day_income", mDayIncome.toString())
                     }
                 }
                 mDatabase.query(
@@ -107,7 +113,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mDayExpenseOld = mDayExpense
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmDay_expense", mDayExpense.toString())
+                        editor.putString("review_day_expense", mDayExpense.toString())
                     }
                 }
             }
@@ -122,7 +128,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mWeekIncomeOld = mWeekIncome
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmWeek_income", mWeekIncome.toString())
+                        editor.putString("review_week_income", mWeekIncome.toString())
                     }
                 }
                 mDatabase.query(
@@ -135,7 +141,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mWeekExpenseOld = mWeekExpense
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmWeek_expense", mWeekExpense.toString())
+                        editor.putString("review_week_expense", mWeekExpense.toString())
                     }
                 }
             }
@@ -150,7 +156,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mMonthIncomeOld = mMonthIncome
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmMonth_income", mMonthIncome.toString())
+                        editor.putString("review_month_income", mMonthIncome.toString())
                     }
                 }
                 mDatabase.query(
@@ -163,7 +169,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mMonthExpenseOld = mMonthExpense
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0))
-                        editor.putString("reviewmMonth_expense", mMonthExpense.toString())
+                        editor.putString("review_month_expense", mMonthExpense.toString())
                     }
                 }
             }

@@ -8,8 +8,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
@@ -19,27 +19,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
 
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var _viewModelFactory: ViewModelFactory
-
-    private lateinit var _viewModel: DashboardViewModel
+    private val mViewModel: DashboardViewModel by activityViewModels { getAppComponent().viewModelsFactory() }
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -49,10 +39,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
-
-        _viewModel =
-            ViewModelProvider(requireActivity(), _viewModelFactory)[DashboardViewModel::class.java]
+//        (requireActivity().application as App).appComponent.inject(this)
 
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
@@ -65,9 +52,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                     val preferences =
                         PreferenceManager.getDefaultSharedPreferences(requireContext())
                     if (preferences.contains("review_total_balance")) {
-                        _viewModel.readValues(preferences)
+                        mViewModel.readValues(preferences)
                     } else {
-                        _viewModel.updateValues(preferences)
+                        mViewModel.updateValues(preferences)
                     }
                     updateView()
                 }
@@ -104,18 +91,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 TileType.MonthlyExpense to monthly,
             ),
             mapOf(
-                TileType.DailyIncome to Pair(_viewModel.mDayIncomeOld, _viewModel.mDayIncome),
-                TileType.DailyExpense to Pair(_viewModel.mDayExpenseOld, _viewModel.mDayExpense),
-                TileType.WeeklyIncome to Pair(_viewModel.mWeekIncomeOld, _viewModel.mWeekIncome),
-                TileType.WeeklyExpense to Pair(_viewModel.mWeekExpenseOld, _viewModel.mWeekExpense),
-                TileType.MonthlyIncome to Pair(_viewModel.mMonthIncomeOld, _viewModel.mMonthIncome),
+                TileType.DailyIncome to Pair(mViewModel.mDayIncomeOld, mViewModel.mDayIncome),
+                TileType.DailyExpense to Pair(mViewModel.mDayExpenseOld, mViewModel.mDayExpense),
+                TileType.WeeklyIncome to Pair(mViewModel.mWeekIncomeOld, mViewModel.mWeekIncome),
+                TileType.WeeklyExpense to Pair(mViewModel.mWeekExpenseOld, mViewModel.mWeekExpense),
+                TileType.MonthlyIncome to Pair(mViewModel.mMonthIncomeOld, mViewModel.mMonthIncome),
                 TileType.MonthlyExpense to Pair(
-                    _viewModel.mMonthExpenseOld,
-                    _viewModel.mMonthExpense
+                    mViewModel.mMonthExpenseOld,
+                    mViewModel.mMonthExpense
                 ),
                 TileType.TotalBalance to Pair(
-                    _viewModel.mTotalBalanceOld,
-                    _viewModel.mTotalBalance
+                    mViewModel.mTotalBalanceOld,
+                    mViewModel.mTotalBalance
                 ),
             ),
             mCurrency!!
@@ -131,14 +118,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
 
         binding.buttonReviewAddTransaction.inflate(R.menu.menu_review_add_action)
         binding.buttonReviewAddTransaction.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
-            if (!mDatabase.accountDao.hasItems()) {
-                if (context != null) {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transaction_create_title)
-                        .setMessage(R.string.transaction_cannot_create_without_accounts)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show()
-                }
+            if (mViewModel.noAccounts()) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.transaction_create_title)
+                    .setMessage(R.string.transaction_cannot_create_without_accounts)
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
                 return@setOnActionSelectedListener false
             }
             when (actionItem.id) {
@@ -174,17 +159,17 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.changes.collect {
+                mViewModel.changes.collect {
                     if (mCurrency == null) {
                         val preferences =
                             PreferenceManager.getDefaultSharedPreferences(requireContext())
                         if (preferences.contains("review_total_balance")) {
-                            _viewModel.readValues(preferences)
+                            mViewModel.readValues(preferences)
                         } else {
-                            _viewModel.updateValues(preferences)
+                            mViewModel.updateValues(preferences)
                         }
                         //Reassigning values to avoid animation at startup
-                        _viewModel.resetChanges()
+                        mViewModel.resetChanges()
                     }
                     mCurrency = it
 
