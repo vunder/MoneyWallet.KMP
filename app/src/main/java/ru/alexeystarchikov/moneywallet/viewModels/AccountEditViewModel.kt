@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asFlow
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
@@ -24,7 +26,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-open class AccountEditViewModel @Inject constructor(
+class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val eventBus: EventBus
 ) : ViewModel() {
@@ -143,6 +145,8 @@ open class AccountEditViewModel @Inject constructor(
         return additionalInfoData
     }
 
+    fun additionalInfoFlow(): Flow<String?> = additionalInfoData.asFlow()
+
     fun image(): LiveData<ByteArray?> {
         return imageData
     }
@@ -198,6 +202,13 @@ open class AccountEditViewModel @Inject constructor(
         if (description != value) {
             description = value
             descriptionData.postValue(value)
+        }
+    }
+
+    fun setAdditionalInfo(value: String?) {
+        if (additionalInfo != value) {
+            additionalInfo = value
+            additionalInfoData.postValue(value)
         }
     }
 

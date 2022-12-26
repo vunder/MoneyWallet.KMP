@@ -8,6 +8,7 @@ import dagger.multibindings.IntoMap
 import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
+import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.*
 import ru.alexeystarchikov.moneywallet.viewModels.*
 
 @Module
@@ -92,16 +93,6 @@ abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(DepositAccountEditViewModel::class)
-    abstract fun bindDepositAccountEditViewModel(viewModel: DepositAccountEditViewModel): ViewModel
-
-    @Binds
-    @IntoMap
-    @ViewModelKey(CreditCardAccountEditViewModel::class)
-    abstract fun bindCreditCardAccountEditViewModel(viewModel: CreditCardAccountEditViewModel): ViewModel
-
-    @Binds
-    @IntoMap
     @ViewModelKey(TransactionsListViewModel::class)
     abstract fun bindTransactionsListViewModel(viewModel: TransactionsListViewModel): ViewModel
 
@@ -169,4 +160,14 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(DashboardViewModel::class)
     abstract fun bindDashboardViewModel(viewModel: DashboardViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CreditCardExtrasEditViewModel::class)
+    abstract fun bindCreditCardExtrasEditViewModel(viewModel: CreditCardExtrasEditViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(DepositExtrasEditViewModel::class)
+    abstract fun bindDepositExtrasEditViewModel(viewModel: DepositExtrasEditViewModel): ViewModel
 }

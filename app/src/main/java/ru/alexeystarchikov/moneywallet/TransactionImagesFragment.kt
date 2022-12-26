@@ -18,6 +18,7 @@ import android.util.Log
 import android.view.*
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatImageView
@@ -52,7 +53,6 @@ import java.io.IOException
 import java.util.*
 import javax.inject.Inject
 
-
 class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -64,13 +64,24 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var menu: Menu? = null
     private var permissionsObserver =
         registerForActivityResult(RequestMultiplePermissions()) { map: Map<String, Boolean> ->
-            if (map.containsValue(true)) pictureObserver.launch(null)
+            if (map.containsValue(true)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    cameraPickerObserver.launch(null)
+                else
+                    pictureObserver.launch(null)
+            }
         }
     private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? ->
         data?.let {
             processPictureIntent(it)
         }
     }
+    private var picturePickerObserver = registerForActivityResult(
+        PicturePickerContract()
+    ) { data: Intent? -> data?.let { processPictureIntent(it) } }
+    private var cameraPickerObserver = registerForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { data: Bitmap? -> data?.let { addBitmap(it, 0) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -177,12 +188,19 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction_images, menu)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            menu.removeItem(R.id.menu_image_add_camera)
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.menu_image_add -> {
-                selectImage()
+                selectImage(false)
+                return true
+            }
+            R.id.menu_image_add_camera -> {
+                selectImage(true)
                 return true
             }
             R.id.menu_image_delete -> {
@@ -233,6 +251,8 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         super.onDestroy()
         permissionsObserver.unregister()
         pictureObserver.unregister()
+        picturePickerObserver.unregister()
+        cameraPickerObserver.unregister()
     }
 
     private fun requestPicturePermissions() {
@@ -296,10 +316,9 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
-    private fun selectImage() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Using new picker on Android 13
-            pictureObserver.launch(null)
+    private fun selectImage(useCamera: Boolean) {
+        if (!useCamera && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            picturePickerObserver.launch(null)
             return
         }
 
@@ -343,7 +362,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 //                requestPicturePermissions()
             }
         } else {
-            pictureObserver.launch(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                cameraPickerObserver.launch(null)
+            else
+                pictureObserver.launch(null)
         }
     }
 
@@ -645,17 +667,9 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
+    // Using standard picker
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // Using Android 13 Photo Picker
-                return Intent(MediaStore.ACTION_PICK_IMAGES).apply {
-                    type = "image/*"
-                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1)
-                }
-            }
-
-            // Using standard picker
             val hasCamera = ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.CAMERA
@@ -698,6 +712,18 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 targetedIntent.setPackage(packageName)
                 list.add(targetedIntent)
             }
+        }
+    }
+
+    // Using Android 13 Photo Picker
+    internal class PicturePickerContract : ActivityResultContract<Void?, Intent?>() {
+        override fun createIntent(context: Context, input: Void?): Intent =
+            Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                type = "image/*"
+            }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
+            return if (resultCode == Activity.RESULT_OK) intent else null
         }
     }
 
