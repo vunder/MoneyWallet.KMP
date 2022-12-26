@@ -366,7 +366,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 "_balance"
             ))
         ) {
-            mPreferencesChannel.trySend(key)
+            lifecycleScope.launch { mPreferencesChannel.send(key) }
         }
     }
 
