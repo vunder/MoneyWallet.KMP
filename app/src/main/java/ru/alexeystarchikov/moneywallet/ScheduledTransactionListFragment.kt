@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -39,9 +38,6 @@ import javax.inject.Inject
 class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private var _binding: FragmentScheduledTransactionsBinding? = null
     private val binding get() = _binding!!
@@ -397,7 +393,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         database: MoneyWalletDatabase,
         transaction: ScheduledTransaction
     ) {
-        transaction.execute(context, database, true, eventBus)
+        transaction.execute(context, database, true)
     }
 
     private fun postponeScheduledTransaction(

@@ -7,12 +7,13 @@ import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onCompletion
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
@@ -64,7 +65,7 @@ class SharedDataService(
     private var mCalendarForReceive: Calendar? = null
     private val mReceiving = AtomicBoolean(false)
     private val mSubject = PublishSubject.create<Int>()
-    private var notification: Disposable
+    private val mEventsReceiver = EventsReceiver()
     private val job = Job()
     private val scope = CoroutineScope(Dispatchers.IO + job)
 
@@ -72,8 +73,7 @@ class SharedDataService(
         PreferenceManager.getDefaultSharedPreferences(mApp)
             .registerOnSharedPreferenceChangeListener(this)
         restart()
-        notification = eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
-            .doOnNext(::onTransactionNotification).subscribe()
+        mEventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
     }
 
     fun stop() {
@@ -81,7 +81,7 @@ class SharedDataService(
     }
 
     fun destroy() {
-        notification.dispose()
+        mEventsReceiver.unsubscribe()
         mCompositeDisposable.dispose()
         disposeSend()
         disposeReceive()
@@ -589,10 +589,7 @@ class SharedDataService(
         }
         updateAccount(mDatabase.accountDao, accountToUpdate)
         val transactionNotification = ModelFactory.toNotification(mDatabase, transaction)
-        eventBus.publish(
-            EventQueue.TRANSACTION_NOTIFICATION_EVENT,
-            TransactionNotificationPair(null, transactionNotification, true)
-        )
+        GlobalBus.post(TransactionNotificationPair(null, transactionNotification, true))
         mSubject.onNext(0)
     }
 
@@ -916,8 +913,7 @@ class SharedDataService(
         }
         updateAccount(mDatabase.accountDao, accountToUpdate)
         val newTransactionNotification = ModelFactory.toNotification(mDatabase, oldTransaction)
-        eventBus.publish(
-            EventQueue.TRANSACTION_NOTIFICATION_EVENT,
+        GlobalBus.post(
             TransactionNotificationPair(
                 oldTransactionNotification,
                 newTransactionNotification,
@@ -959,10 +955,7 @@ class SharedDataService(
         if (transaction != null) {
             mDatabase.transactionDao.removeTransaction(transaction)
         }
-        eventBus.publish(
-            EventQueue.TRANSACTION_NOTIFICATION_EVENT,
-            TransactionNotificationPair(transactionNotification, null, true)
-        )
+        GlobalBus.post(TransactionNotificationPair(transactionNotification, null, true))
         mSubject.onNext(0)
     }
 
