@@ -3,20 +3,18 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
 class AccountGroupEditViewModel @Inject internal constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mGroup: AccountsGroup? = null
     private var mAccounts: MutableList<Account>? = null
@@ -76,10 +74,7 @@ class AccountGroupEditViewModel @Inject internal constructor(
             }
             dao.clearGroup(mGroup!!.id)
             mAccounts?.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("AccountsGroup", mGroup)
-            )
+            GlobalBus.post(DataChangeNotification("AccountsGroup", mGroup))
         }
         mChanged = false
     }

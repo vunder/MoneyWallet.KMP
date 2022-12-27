@@ -25,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -38,8 +39,6 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -632,10 +631,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun deleteTransaction(transaction: Transaction) {
         val oldTransactionNotification = toNotification(mDatabase, transaction)
-        eventBus.publish(
-            TRANSACTION_NOTIFICATION_EVENT,
-            TransactionNotificationPair(oldTransactionNotification, null)
-        )
+        GlobalBus.post(TransactionNotificationPair(oldTransactionNotification, null))
         var account = mDatabase.accountDao[transaction.accountId]
         if (account!!.balance == null) {
             account.balance = mDatabase.accountDao.getBalance(account.id)
@@ -653,10 +649,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
         mDatabase.transactionDao.removeTransaction(transaction)
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Transaction", transaction)
-        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     private fun confirmTransaction(transaction: Transaction) {
@@ -672,14 +665,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
         val newTransactionNotification = toNotification(mDatabase, transaction)
-        eventBus.publish(
-            TRANSACTION_NOTIFICATION_EVENT,
-            TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
         )
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Transaction", transaction)
-        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
@@ -688,14 +680,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             transaction.receiverId = receiver.id
             mDatabase.transactionDao.update(transaction)
             val newTransactionNotification = toNotification(mDatabase, transaction)
-            eventBus.publish(
-                TRANSACTION_NOTIFICATION_EVENT,
-                TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
             )
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Transaction", transaction)
-            )
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
         }
     }
 
@@ -714,14 +705,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 dao.update(transaction)
             }
             val newTransactionNotification = toNotification(mDatabase, transaction)
-            eventBus.publish(
-                TRANSACTION_NOTIFICATION_EVENT,
-                TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
             )
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Transaction", transaction)
-            )
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
         }
     }
 
@@ -740,14 +730,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 dao.update(transaction)
             }
             val newTransactionNotification = toNotification(mDatabase, transaction)
-            eventBus.publish(
-                TRANSACTION_NOTIFICATION_EVENT,
-                TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
             )
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Transaction", transaction)
-            )
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
         }
     }
 
@@ -758,14 +747,13 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             val oldTransactionNotification = toNotification(mDatabase, transaction)
             dao.removeLocation(transactionId)
             val newTransactionNotification = toNotification(mDatabase, transaction)
-            eventBus.publish(
-                TRANSACTION_NOTIFICATION_EVENT,
-                TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
             )
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("TransactionLocation", null)
-            )
+            GlobalBus.post(DataChangeNotification("TransactionLocation", null))
         }
     }
 

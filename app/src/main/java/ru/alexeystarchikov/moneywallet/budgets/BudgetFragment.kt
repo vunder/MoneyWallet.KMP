@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -534,10 +535,7 @@ class BudgetFragment : FragmentBase() {
             mBudget!!.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             mDatabase.budgetDao.update(mBudget!!)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Budget", mBudget)
-        )
+        GlobalBus.post(DataChangeNotification("Budget", mBudget))
 
         activity?.onBackPressed()
     }

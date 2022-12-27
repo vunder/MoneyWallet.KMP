@@ -22,6 +22,7 @@ import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.bindLifecycle
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -38,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import javax.inject.Inject
@@ -422,10 +422,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                 val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
                 mDatabase.accountDao.remove(account)
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("Account", account)
-                )
+                GlobalBus.post(DataChangeNotification("Account", account))
                 val invalidAccounts = ids
                     .map {
                         mDatabase.accountDao[it]?.let { otherAccount ->

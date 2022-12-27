@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
 import kotlinx.coroutines.flow.collectLatest
+import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -32,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
@@ -73,7 +73,7 @@ class ProjectDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogProjectBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogProjectBinding.inflate(layoutInflater)
         mId = arguments?.getUUID(ARG_PROJECT_ID) ?: emptyGuid()
         if (mId.isNotEmpty()) {
             val project = mDatabase.projectDao[mId]
@@ -200,10 +200,7 @@ class ProjectDialogFragment : DialogFragment() {
         } else {
             mDatabase.projectDao.add(project)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Project", project)
-        )
+        GlobalBus.post(DataChangeNotification("Project", project))
         return project
     }
 

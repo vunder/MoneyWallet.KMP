@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeEmitter
 import kotlinx.coroutines.flow.collectLatest
+import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -31,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
@@ -72,7 +72,7 @@ class CategoryDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogCategoryBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogCategoryBinding.inflate(layoutInflater)
 
         mId = arguments?.getUUID(ARG_CATEGORY_ID) ?: emptyGuid()
         setupDialog()
@@ -256,10 +256,7 @@ class CategoryDialogFragment : DialogFragment() {
         } else {
             mDatabase.categoryDao.add(category!!)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Category", category)
-        )
+        GlobalBus.post(DataChangeNotification("Category", category))
         return category
     }
 

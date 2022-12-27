@@ -17,6 +17,7 @@ import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.bindLifecycle
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -29,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.text.SimpleDateFormat
@@ -310,9 +310,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                         ScheduleEditHistory.NothingToExecute
                     )
                 }
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
             .show()
@@ -342,9 +344,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                     scheduledSplits,
                     ScheduleEditHistory.Postpone
                 )
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
         }

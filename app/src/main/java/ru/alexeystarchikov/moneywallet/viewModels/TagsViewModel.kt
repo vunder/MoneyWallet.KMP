@@ -5,16 +5,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Tag
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
 class TagsViewModel @Inject internal constructor(
-    private val database: MoneyWalletDatabase,
-    private val eventBus: EventBus
+    private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -40,10 +38,7 @@ class TagsViewModel @Inject internal constructor(
         database.runInTransaction {
             val dbTag = database.tagDao[tag.id] ?: return@runInTransaction
             database.tagDao.delete(dbTag)
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Tag", tag)
-            )
+            GlobalBus.post(DataChangeNotification("Tag", tag))
         }
     }
 }
