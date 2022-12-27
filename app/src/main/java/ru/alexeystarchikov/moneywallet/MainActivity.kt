@@ -21,6 +21,9 @@ import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
@@ -32,13 +35,11 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -52,9 +53,6 @@ import javax.inject.Named
 class MainActivity : AppCompatActivity(), MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     @Inject
     @Named("Sync")
@@ -72,6 +70,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
     private var syncMenuItem: MenuItem? = null
+    private val mEventsReceiver = EventsReceiver()
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -121,10 +120,19 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
         (application as App).appComponent.inject(this)
 
-        eventBus.consumeReplayQueue(EventQueue.SHARED_DATA_SEND_EVENT)
-            .doOnNext(::onSharedDataSendingNotification).subscribe()
-        eventBus.consumeReplayQueue(EventQueue.SHARED_DATA_RECEIVE_EVENT)
-            .doOnNext(::onSharedDataReceivingNotification).subscribe()
+        GlobalBus.post(SharedDataSendingNotification(false))
+        GlobalBus.post(SharedDataReceivingNotification(false))
+
+        mEventsReceiver.subscribe<SharedDataSendingNotification> {
+            onSharedDataSendingNotification(
+                it
+            )
+        }
+        mEventsReceiver.subscribe<SharedDataReceivingNotification> {
+            onSharedDataReceivingNotification(
+                it
+            )
+        }
 
         PreferencesHelper.fillDefaultValues(applicationContext, database)
         AppThemeHelper.changeTheme(this)

@@ -24,8 +24,6 @@ import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
@@ -55,9 +53,6 @@ class SharedDataService(
 
     @Inject
     lateinit var mWrapper: CloudService
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private val mCompositeDisposable = CompositeDisposable()
     private var mCalendarForSend: Calendar? = null
@@ -212,10 +207,7 @@ class SharedDataService(
                     var files = folder.listFiles()
                     do {
                         files?.forEach { file ->
-                            eventBus.publish(
-                                EventQueue.SHARED_DATA_SEND_EVENT,
-                                SharedDataSendingNotification(true)
-                            )
+                            GlobalBus.post(SharedDataSendingNotification(true))
 
                             val total = StringBuilder()
                             FileReader(file).use { fr ->
@@ -262,10 +254,7 @@ class SharedDataService(
                         files = folder.listFiles()
                     } while (files != null && files.isNotEmpty())
 
-                    eventBus.publish(
-                        EventQueue.SHARED_DATA_SEND_EVENT,
-                        SharedDataSendingNotification(false)
-                    )
+                    GlobalBus.post(SharedDataSendingNotification(false))
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
                     if (error !is UnauthorizedException && error !is SocketTimeoutException &&
@@ -274,10 +263,7 @@ class SharedDataService(
                     )
                         CrashesHelper.logError(error, "SharedDataService.sendCache")
 
-                    eventBus.publish(
-                        EventQueue.SHARED_DATA_SEND_EVENT,
-                        SharedDataSendingNotification(false)
-                    )
+                    GlobalBus.post(SharedDataSendingNotification(false))
                     scheduleSend(resetState = true)
                 }
             }
@@ -318,17 +304,11 @@ class SharedDataService(
                                     ) == false && error !is SocketTimeoutException
                                 )
                                     CrashesHelper.logError(error, "receiveCache.getTransactions")
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                    SharedDataReceivingNotification(false)
-                                )
+                                GlobalBus.post(SharedDataReceivingNotification(false))
                                 scheduleReceive(resetState = true)
                             }
                             .collect { content ->
-                                eventBus.publish(
-                                    EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                                    SharedDataReceivingNotification(true)
-                                )
+                                GlobalBus.post(SharedDataReceivingNotification(true))
 
                                 receiveTransaction(content, object : SharedDataInterface {
                                     override fun onAddTransaction(model: TransactionModel) {
@@ -356,10 +336,7 @@ class SharedDataService(
                     )
                         CrashesHelper.logError(error, "SharedDataService.receiveCache")
 
-                    eventBus.publish(
-                        EventQueue.SHARED_DATA_RECEIVE_EVENT,
-                        SharedDataReceivingNotification(false)
-                    )
+                    GlobalBus.post(SharedDataReceivingNotification(false))
                     scheduleReceive(resetState = true)
                 }
             }
