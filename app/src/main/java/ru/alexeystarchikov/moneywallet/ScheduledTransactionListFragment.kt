@@ -15,6 +15,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -46,6 +47,8 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     private val contract =
         registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
+    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -137,52 +140,69 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 }
         }
 
+        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
+            .filter { it.tableName == "ScheduledTransaction" }
+            .doOnNext {
+                lifecycleScope.launch {
+                    mNotificationsFlow.emit(it.tableName)
+                }
+            }
+            .subscribe()
+
         lifecycle.coroutineScope.launchWhenResumed {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            combine(
-                mDatabase.scheduledTransactionDao.liveScheduleDetails,
-                mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
-                mDatabase.currencyDao.observeAll(),
-                mDatabase.currencyRateDao.latestRates()
-            ) { details, otherDetails, currencies, rates ->
-                details.filter { it.otherTransaction != null }
-                    .forEach { item ->
-                        otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                            ?.let { otherItem ->
-                                item.otherAccount = otherItem.account
-                                item.otherReceiver = otherItem.receiver
-                                item.otherCategory = otherItem.category
-                                item.otherProject = otherItem.project
+            merge(
+                flowOf("ScheduledTransaction"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    combine(
+                        mDatabase.scheduledTransactionDao.liveScheduleDetails,
+                        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.latestRates()
+                    ) { details, otherDetails, currencies, rates ->
+                        details.filter { it.otherTransaction != null }
+                            .forEach { item ->
+                                otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                                    ?.let { otherItem ->
+                                        item.otherAccount = otherItem.account
+                                        item.otherReceiver = otherItem.receiver
+                                        item.otherCategory = otherItem.category
+                                        item.otherProject = otherItem.project
+                                    }
                             }
-                    }
-                currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-                val mainCurrency = currencies.first { it.isMain }
-                details.forEach { item ->
-                    item.currency =
-                        currencies.firstOrNull { it.id == item.account?.currencyId }
-                            ?: mainCurrency
-                    item.rate =
-                        rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                            ?: 1.0
-                }
+                        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+                        val mainCurrency = currencies.first { it.isMain }
+                        details.forEach { item ->
+                            item.currency =
+                                currencies.firstOrNull { it.id == item.account?.currencyId }
+                                    ?: mainCurrency
+                            item.rate =
+                                rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                                    ?: 1.0
+                        }
 
-                details
-            }.onEach {
-                mDatabase.query(
-                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                    null
-                ).use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getUUID(0)
-                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                            cursor.getInt(1) > 0
+                        details
                     }
+                        .onEach {
+                            mDatabase.query(
+                                "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                                null
+                            ).use { cursor ->
+                                while (cursor.moveToNext()) {
+                                    val id = cursor.getUUID(0)
+                                    it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                                        cursor.getInt(1) > 0
+                                }
+                            }
+                        }
                 }
-            }.collect {
-                mAdapter?.setItems(it, requireContext())
-                binding.noScheduledTransactions.visibility =
-                    if (it.isNotEmpty()) View.GONE else View.VISIBLE
-            }
+                .collect {
+                    mAdapter?.setItems(it, requireContext())
+                    binding.noScheduledTransactions.visibility =
+                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
+                }
         }
     }
 
@@ -197,6 +217,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        mSyncNotificationSubscription.dispose()
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -205,7 +226,8 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.menu_schedule_add) {
-            val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
+            val scheduledTransactionIntent =
+                TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
             startActivity(scheduledTransactionIntent)
             return true
         }
@@ -251,7 +273,10 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun editAndExecute(transaction: ScheduledTransactionDetails) {
         val transactionIntent =
-            TransactionActivity.newScheduleExecuteIntent(requireContext(), transaction.transaction.id)
+            TransactionActivity.newScheduleExecuteIntent(
+                requireContext(),
+                transaction.transaction.id
+            )
         startActivity(transactionIntent)
     }
 
@@ -356,7 +381,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun duplicate(transaction: ScheduledTransactionDetails) {
         val scheduledTransactionIntent =
-            TransactionActivity.newScheduledIntent(requireContext(), transaction.transaction.id, true)
+            TransactionActivity.newScheduledIntent(
+                requireContext(),
+                transaction.transaction.id,
+                true
+            )
         startActivity(scheduledTransactionIntent)
     }
 
