@@ -15,9 +15,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -255,21 +256,19 @@ class ProjectDialogFragment : DialogFragment() {
     companion object {
         private val ARG_PROJECT_ID = ProjectDialogFragment::class.java.name + ".PROJECT_ID"
 
-        fun edit(fragmentManager: FragmentManager?, projectId: UUID): Maybe<Project> =
-            Maybe.create { source: MaybeEmitter<Project> ->
-                ProjectDialogFragment().apply {
-                    arguments = Bundle().apply {
-                        putUUID(ARG_PROJECT_ID, projectId)
-                    }
-                    setOnProjectDialogListener { project ->
-                        if (project != null) {
-                            source.onSuccess(project)
-                        } else {
-                            source.onComplete()
-                        }
-                    }
-                    show(fragmentManager!!, "ProjectEditDialog" + Date().time)
+        fun edit(fragmentManager: FragmentManager?, projectId: UUID) = channelFlow {
+            ProjectDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putUUID(ARG_PROJECT_ID, projectId)
                 }
+                setOnProjectDialogListener { project ->
+                    this.lifecycleScope.launch {
+                        this@channelFlow.send(project)
+                    }
+                }
+                show(fragmentManager!!, "ProjectEditDialog" + Date().time)
             }
+            awaitClose()
+        }
     }
 }
