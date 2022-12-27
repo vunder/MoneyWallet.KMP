@@ -36,11 +36,15 @@ import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -69,6 +73,9 @@ class SynchronizationWorker(
 
     @Inject
     lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var mEventBus: EventBus
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder
@@ -487,6 +494,9 @@ class SynchronizationWorker(
                 deleteMetaData = true
             }
             var currencyUpdated = false
+            var accountsUpdated = false
+            var schedulesUpdated = false
+            var budgetsUpdated = false
 
             val serverOrchestrator = WebClientOrchestrator(
                 "https://money-wallet.net/sync-api/",
@@ -512,8 +522,19 @@ class SynchronizationWorker(
                     localOrchestrator.onTableChangesApplied { args ->
                         if (args.tableChangesApplied.tableName == "CurrencyRate"
                             || args.tableChangesApplied.tableName == "Currency"
-                        )
-                            currencyUpdated = true
+                        ) currencyUpdated = true
+
+                        accountsUpdated = accountsUpdated
+                                || (args.tableChangesApplied.tableName == "Account")
+                        budgetsUpdated = budgetsUpdated
+                                || args.tableChangesApplied.tableName == "Budget"
+                                || args.tableChangesApplied.tableName == "BudgetAccount"
+                                || args.tableChangesApplied.tableName == "BudgetProject"
+                                || args.tableChangesApplied.tableName == "BudgetCategory"
+                                || args.tableChangesApplied.tableName == "BudgetReceiver"
+                        schedulesUpdated = schedulesUpdated
+                                || args.tableChangesApplied.tableName == "ScheduledTransaction"
+                                || args.tableChangesApplied.tableName == "ScheduledSplit"
                     }
 //                    localOrchestrator.onApplyChangesFailed { args ->
 //                        // For Account table always resetting Balance field
@@ -623,6 +644,22 @@ class SynchronizationWorker(
                 PreferencesHelper.resetDashboard(applicationContext)
                 WidgetHelper.updateAllWidgets(applicationContext)
             }
+
+            if (accountsUpdated)
+                mEventBus.publish(
+                    EventQueue.SYNC_NOTIFICATION_EVENT,
+                    SyncNotification("Account")
+                )
+            if (schedulesUpdated)
+                mEventBus.publish(
+                    EventQueue.SYNC_NOTIFICATION_EVENT,
+                    SyncNotification("ScheduledTransaction")
+                )
+            if (budgetsUpdated)
+                mEventBus.publish(
+                    EventQueue.SYNC_NOTIFICATION_EVENT,
+                    SyncNotification("Budget")
+                )
         }
 
         return Result.success(resultData)
