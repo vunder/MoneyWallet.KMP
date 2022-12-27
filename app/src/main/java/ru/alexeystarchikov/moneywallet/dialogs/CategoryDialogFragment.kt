@@ -14,9 +14,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -321,21 +322,18 @@ class CategoryDialogFragment : DialogFragment() {
     companion object {
         private val ARG_CATEGORY_ID = CategoryDialogFragment::class.java.name + ".CATEGORY_ID"
 
-        fun edit(fragmentManager: FragmentManager?, categoryId: UUID): Maybe<Category> {
-            return Maybe.create { source: MaybeEmitter<Category> ->
-                CategoryDialogFragment().apply {
-                    arguments = Bundle().apply {
-                        putUUID(ARG_CATEGORY_ID, categoryId)
-                    }
-                    setOnCategoryDialogListener { category ->
-                        if (category != null) {
-                            source.onSuccess(category)
-                        } else {
-                            source.onComplete()
-                        }
-                    }
-                    show(fragmentManager!!, "CategoryEditDialog" + Date().time)
+        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = channelFlow<Category?> {
+            CategoryDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putUUID(ARG_CATEGORY_ID, categoryId)
                 }
+                setOnCategoryDialogListener { category ->
+                    lifecycleScope.launch {
+                        this@channelFlow.send(category)
+                    }
+                }
+                show(fragmentManager!!, "CategoryEditDialog" + Date().time)
+                awaitClose()
             }
         }
     }

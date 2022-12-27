@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
@@ -113,14 +114,16 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private fun addCategory() {
-        CategoryDialogFragment.edit(parentFragmentManager, emptyGuid()).subscribe()
+        lifecycleScope.launch {
+            CategoryDialogFragment.edit(parentFragmentManager, emptyGuid()).collect()
+        }
     }
 
     private fun edit(category: Category) {
-        CategoryDialogFragment.edit(parentFragmentManager, category.id)
-            .doOnSuccess { _currentId = it.id }
-            .doOnComplete { _currentId = null }
-            .subscribe()
+        lifecycleScope.launch {
+            CategoryDialogFragment.edit(parentFragmentManager, category.id)
+                .collect { _currentId = it?.id }
+        }
     }
 
     private fun delete(category: Category) {

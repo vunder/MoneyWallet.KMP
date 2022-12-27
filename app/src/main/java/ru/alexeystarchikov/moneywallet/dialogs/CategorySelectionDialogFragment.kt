@@ -15,7 +15,6 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -37,7 +36,6 @@ class CategorySelectionDialogFragment : DialogFragment() {
     lateinit var database: MoneyWalletDatabase
 
     private var categorySelectionDialogListener: CategorySelectionDialogListener? = null
-    private val mCompositeDisposable = CompositeDisposable()
     private lateinit var adapter: CategoryAdapter
     private lateinit var frequentAdapter: FrequentCategoryAdapter
 
@@ -56,8 +54,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val inflater = LayoutInflater.from(context)
-        val binding = DialogCategorySelectionBinding.inflate(inflater)
+        val binding = DialogCategorySelectionBinding.inflate(layoutInflater)
         setupDialog(binding, savedInstanceState ?: requireArguments())
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -148,18 +145,13 @@ class CategorySelectionDialogFragment : DialogFragment() {
         binding.toolbar.inflateMenu(R.menu.menu_category_selection)
         val addMenuItem = binding.toolbar.menu.findItem(R.id.category_add)
         addMenuItem.setOnMenuItemClickListener {
-            mCompositeDisposable.add(
+            lifecycleScope.launch {
                 CategoryDialogFragment.edit(parentFragmentManager, emptyGuid())
-                    .subscribe { category: Category? ->
-                        category?.let { setSelectedCategory(it) }
-                    })
+                    .filterNotNull()
+                    .collect { setSelectedCategory(it) }
+            }
             true
         }
-    }
-
-    override fun onDestroyView() {
-        mCompositeDisposable.dispose()
-        super.onDestroyView()
     }
 
     private fun queryCategories(searchText: String) {
