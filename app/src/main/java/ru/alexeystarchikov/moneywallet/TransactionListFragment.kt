@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
@@ -53,9 +52,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private lateinit var job: Job
 

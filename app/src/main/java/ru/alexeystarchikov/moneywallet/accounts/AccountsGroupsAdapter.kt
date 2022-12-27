@@ -20,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemNoAccountsBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -35,7 +34,6 @@ import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private var mItems: MutableList<ListItem> = ArrayList()

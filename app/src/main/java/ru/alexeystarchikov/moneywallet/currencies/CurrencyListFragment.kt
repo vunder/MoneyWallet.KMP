@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -41,9 +40,6 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 
     @Inject
     lateinit var currencyInfoRepository: CurrencyInfoRepository
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private val mAdapter: CurrencyAdapter by lazy {
         CurrencyAdapter { currency ->

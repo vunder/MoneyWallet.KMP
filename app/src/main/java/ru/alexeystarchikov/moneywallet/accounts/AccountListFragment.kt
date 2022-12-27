@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -46,9 +45,6 @@ import javax.inject.Inject
 class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
@@ -80,7 +76,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, eventBus, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)

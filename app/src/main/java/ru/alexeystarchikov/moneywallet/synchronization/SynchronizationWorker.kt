@@ -37,14 +37,11 @@ import me.kosert.flowbus.GlobalBus
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -74,9 +71,6 @@ class SynchronizationWorker(
 
     @Inject
     lateinit var purchaseService: PurchaseService
-
-    @Inject
-    lateinit var mEventBus: EventBus
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder

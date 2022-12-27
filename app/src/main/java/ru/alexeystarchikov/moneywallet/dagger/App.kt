@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -69,9 +68,6 @@ class App : Application(),
 
     @Inject
     lateinit var licenseService: LicenseService
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     override fun onCreate() {
         super.onCreate()
