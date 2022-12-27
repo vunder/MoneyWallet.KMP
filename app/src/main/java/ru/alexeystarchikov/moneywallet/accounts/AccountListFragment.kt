@@ -19,8 +19,8 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -53,6 +53,8 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var mViewGroups = false
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
+    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -126,6 +128,15 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
+            .filter { it.tableName == "Account" }
+            .doOnNext {
+                lifecycleScope.launch {
+                    mNotificationsFlow.emit(it.tableName)
+                }
+            }
+            .subscribe()
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
@@ -250,14 +261,21 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        mSyncNotificationSubscription.dispose()
     }
 
     private fun updateList() {
         if (context == null) return
 
         lifecycleScope.launch {
-            mDatabase.accountDao.allWithCurrency
-                .map { it.toMutableList() }
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    mDatabase.accountDao.allWithCurrency
+                        .map { it.toMutableList() }
+                }
                 .collect {
                     PreferencesHelper.reorderAccountList(it, requireContext())
                     mAdapter?.setItems(it)
@@ -265,25 +283,32 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            combine(
-                mDatabase.accountDao.groupsWithDetails,
-                mDatabase.currencyDao.observeAll(),
-                mDatabase.currencyRateDao.latestRates()
-            ) { groups, currencies, rates ->
-                val currenciesWithDetails = currencies.map {
-                    it.setPreserveDecimals(preserveDecimals)
-                    CurrencyWithRate().apply {
-                        currency = it
-                        rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    combine(
+                        mDatabase.accountDao.groupsWithDetails,
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.latestRates()
+                    ) { groups, currencies, rates ->
+                        val currenciesWithDetails = currencies.map {
+                            it.setPreserveDecimals(preserveDecimals)
+                            CurrencyWithRate().apply {
+                                currency = it
+                                rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+                            }
+                        }
+
+                        Pair(groups, currenciesWithDetails)
                     }
                 }
-
-                Pair(groups, currenciesWithDetails)
-            }.collect { pair ->
-                mGroupsAdapter?.setItems(pair.first, pair.second)
-                binding.noAccountGroups.visibility =
-                    if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
-            }
+                .collect { pair ->
+                    mGroupsAdapter?.setItems(pair.first, pair.second)
+                    binding.noAccountGroups.visibility =
+                        if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
+                }
         }
     }
 
@@ -368,7 +393,11 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
             .apply()
         //launching account details
-        val intent = AccountDetailsActivity.newIntent(requireContext(), account.account.id, account.account.type)
+        val intent = AccountDetailsActivity.newIntent(
+            requireContext(),
+            account.account.id,
+            account.account.type
+        )
         requireContext().startActivity(intent)
     }
 
