@@ -33,6 +33,7 @@ import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import me.kosert.flowbus.GlobalBus
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -646,20 +647,11 @@ class SynchronizationWorker(
             }
 
             if (accountsUpdated)
-                mEventBus.publish(
-                    EventQueue.SYNC_NOTIFICATION_EVENT,
-                    SyncNotification("Account")
-                )
+                GlobalBus.post(SyncNotification("Account"))
             if (schedulesUpdated)
-                mEventBus.publish(
-                    EventQueue.SYNC_NOTIFICATION_EVENT,
-                    SyncNotification("ScheduledTransaction")
-                )
+                GlobalBus.post(SyncNotification("ScheduledTransaction"))
             if (budgetsUpdated)
-                mEventBus.publish(
-                    EventQueue.SYNC_NOTIFICATION_EVENT,
-                    SyncNotification("Budget")
-                )
+                GlobalBus.post(SyncNotification("Budget"))
         }
 
         return Result.success(resultData)

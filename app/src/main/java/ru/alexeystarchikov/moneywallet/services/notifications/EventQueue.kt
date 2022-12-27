@@ -20,5 +20,4 @@ object EventQueue {
         TransactionNotificationPair::class.java
     ).get()
     val DATA_CHANGE_NOTIFICATION_EVENT: Queue<DataChangeNotification> = Queue.of(DataChangeNotification::class.java).get()
-    val SYNC_NOTIFICATION_EVENT: Queue<SyncNotification> = Queue.of(SyncNotification::class.java).get()
 }
