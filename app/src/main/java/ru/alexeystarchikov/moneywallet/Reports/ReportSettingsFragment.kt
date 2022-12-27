@@ -9,8 +9,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -121,12 +123,13 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 dialog.setOnApply { refresh(reportSettings) }
                 dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
             }
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> AccountsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.SeveralAccounts
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> lifecycleScope.launch {
+                AccountsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.SeveralAccounts
+                )
+                    .collect { refresh(reportSettings) }
+            }
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
                 requireActivity().supportFragmentManager,
                 reportSettings,

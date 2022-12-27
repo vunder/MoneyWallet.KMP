@@ -22,8 +22,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.disposables.CompositeDisposable
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -53,7 +52,6 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     private var viewModel: CustomReportViewModel? = null
     private var tracker: SelectionTracker<String>? = null
     private var items: List<Account>? = null
-    private val compositeDisposable = CompositeDisposable()
     private var _binding: DialogReportAccountSelectionBinding? = null
     private val binding get() = _binding!!
 
@@ -71,7 +69,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogReportAccountSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogReportAccountSelectionBinding.inflate(layoutInflater)
         setupDialog()
         val builder = AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -95,7 +93,6 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        compositeDisposable.dispose()
     }
 
     private fun raiseNoneSelected() {
@@ -272,29 +269,30 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     companion object {
         private const val ARG_SEVERAL_ACCOUNTS = "SEVERAL_ACCOUNTS"
 
-        fun select(fragmentManager: FragmentManager, severalAccounts: Boolean): Maybe<Unit> {
-            return Maybe.create { s ->
-                val dialog = AccountsSelectionDialogFragment()
-                dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts)
-                dialog.mOkListener = View.OnClickListener {
-                    dialog.saveState()
-                    s.onSuccess(Unit)
+        fun select(fragmentManager: FragmentManager, severalAccounts: Boolean) = channelFlow {
+            val dialog = AccountsSelectionDialogFragment()
+            dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts)
+            dialog.mOkListener = View.OnClickListener {
+                dialog.saveState()
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.send(Unit)
                 }
-                dialog.mCancelListener = View.OnClickListener { s.onComplete() }
-                dialog.mNoneSelected = { none ->
-                    if (dialog.dialog != null) {
-                        val button =
-                            (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
-                        if (button != null) {
-                            button.isEnabled = !none
-                        }
+            }
+            dialog.mCancelListener = View.OnClickListener { this@channelFlow.channel.close() }
+            dialog.mNoneSelected = { none ->
+                if (dialog.dialog != null) {
+                    val button =
+                        (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
+                    if (button != null) {
+                        button.isEnabled = !none
                     }
                 }
-                dialog.show(
-                    fragmentManager,
-                    AccountsSelectionDialogFragment::class.java.simpleName + Date().time
-                )
             }
+            dialog.show(
+                fragmentManager,
+                AccountsSelectionDialogFragment::class.java.simpleName + Date().time
+            )
+            awaitClose()
         }
     }
 }
