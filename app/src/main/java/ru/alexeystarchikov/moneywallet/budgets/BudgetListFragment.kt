@@ -6,7 +6,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -34,6 +39,8 @@ class BudgetListFragment : FragmentBase() {
 
     private var _binding: FragmentBudgetListBinding? = null
     private val binding get() = _binding!!
+    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,8 +120,21 @@ class BudgetListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
-            mDatabase.budgetDao.allObservable
+        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
+            .filter { it.tableName == "Budget" }
+            .doOnNext {
+                lifecycleScope.launch {
+                    mNotificationsFlow.emit(it.tableName)
+                }
+            }
+            .subscribe()
+
+        lifecycleScope.launchWhenResumed {
+            merge(
+                flowOf("Budget"),
+                mNotificationsFlow
+            )
+                .flatMapLatest { mDatabase.budgetDao.allObservable }
                 .collect { budgets ->
                     for (budget in budgets) {
                         val budgetTypeHelper = BudgetTypeHelper(
@@ -143,6 +163,7 @@ class BudgetListFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        mSyncNotificationSubscription.dispose()
     }
 
     private fun edit(budget: Budget) {

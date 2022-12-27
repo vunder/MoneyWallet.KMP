@@ -24,11 +24,14 @@ import ru.alexeystarchikov.moneywallet.services.*
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.tags.TagDialogFragment
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
+import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import javax.inject.Singleton
 
 @Component(modules = [AppModule::class, DatabaseModule::class, InternalInfrastructureModule::class, MobileServicesModule::class, SynchronizationModule::class])
 @Singleton
 interface AppComponent {
+    fun viewModelsFactory(): ViewModelFactory
+
     fun inject(fragment: TransactionFragment?)
     fun inject(fragment: DashboardFragment?)
     fun inject(fragment: AccountDetailsFragment?)

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.services.notifications
 
 import ru.alexeystarchikov.moneywallet.eventbus.Queue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 
 /**
@@ -19,4 +20,5 @@ object EventQueue {
         TransactionNotificationPair::class.java
     ).get()
     val DATA_CHANGE_NOTIFICATION_EVENT: Queue<DataChangeNotification> = Queue.of(DataChangeNotification::class.java).get()
+    val SYNC_NOTIFICATION_EVENT: Queue<SyncNotification> = Queue.of(SyncNotification::class.java).get()
 }
