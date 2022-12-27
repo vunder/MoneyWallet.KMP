@@ -6,7 +6,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -14,6 +13,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.bindLifecycle
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -25,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.*
 import javax.inject.Inject
 
@@ -39,7 +43,7 @@ class BudgetListFragment : FragmentBase() {
 
     private var _binding: FragmentBudgetListBinding? = null
     private val binding get() = _binding!!
-    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,14 +124,12 @@ class BudgetListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
-            .filter { it.tableName == "Budget" }
-            .doOnNext {
-                lifecycleScope.launch {
+        mEventsReceiver
+            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "Budget")
                     mNotificationsFlow.emit(it.tableName)
-                }
             }
-            .subscribe()
 
         lifecycleScope.launchWhenResumed {
             merge(
@@ -163,7 +165,6 @@ class BudgetListFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        mSyncNotificationSubscription.dispose()
     }
 
     private fun edit(budget: Budget) {
@@ -179,10 +180,7 @@ class BudgetListFragment : FragmentBase() {
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.budget_delete_button_yes) { _, _ ->
                 mDatabase.budgetDao.remove(budget)
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("Budget", budget)
-                )
+                GlobalBus.post(DataChangeNotification("Budget", budget))
             }
             .show()
     }
