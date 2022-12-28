@@ -130,13 +130,14 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
-            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings,
-                /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
+                CategoriesSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings,
+                    /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
+                )
+                    .collect { refresh(reportSettings) }
+            }
             ReportSettings.Projects, ReportSettings.AtLeastOneProject -> ProjectsSelectionDialogFragment.select(
                 requireActivity().supportFragmentManager,
                 reportSettings == ReportSettings.Projects

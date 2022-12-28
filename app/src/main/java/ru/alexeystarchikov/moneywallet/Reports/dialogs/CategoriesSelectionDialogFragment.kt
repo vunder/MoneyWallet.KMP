@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
@@ -23,7 +24,9 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -418,22 +421,23 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
             fm: FragmentManager,
             settings: ReportSettings,
             maxCount: Int? = null
-        ): Maybe<Unit> {
-            return Maybe.create { s ->
-                val dialog = CategoriesSelectionDialogFragment()
-                val args = Bundle()
-                args.putInt(ARG_TYPE, settings.getInt())
-                if (maxCount != null && maxCount > 0) {
-                    args.putInt(ARG_MAX_COUNT, maxCount)
-                }
-                dialog.arguments = args
-                dialog.okListener = {
-                    dialog.saveState()
-                    s.onSuccess(Unit)
-                }
-                dialog.cancelListener = { s.onComplete() }
-                dialog.show(fm, "ReportCategoriesEditDialog" + Date().time)
+        ) = channelFlow {
+            val dialog = CategoriesSelectionDialogFragment()
+            val args = Bundle()
+            args.putInt(ARG_TYPE, settings.getInt())
+            if (maxCount != null && maxCount > 0) {
+                args.putInt(ARG_MAX_COUNT, maxCount)
             }
+            dialog.arguments = args
+            dialog.okListener = {
+                dialog.saveState()
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.send(Unit)
+                }
+            }
+            dialog.cancelListener = { this@channelFlow.channel.close() }
+            dialog.show(fm, "ReportCategoriesEditDialog" + Date().time)
+            awaitClose()
         }
     }
 }
