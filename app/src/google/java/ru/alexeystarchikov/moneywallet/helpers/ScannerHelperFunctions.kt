@@ -48,7 +48,7 @@ class GmsCodeScannerWrapper(
             if (e is MlKitException) {
                 props["errorCode"] = e.errorCode.toString()
             }
-            CrashesHelper.logError(e, "Google scan", props)
+            CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan", props)
             Snackbar.make(
                 activity.findViewById(android.R.id.content),
                 "Error while starting QR-code scan (${e.message}). Please contact support",
