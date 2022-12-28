@@ -272,12 +272,13 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
-            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> TagsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Tags
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
+                TagsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Tags
+                )
+                    .collect { refresh(reportSettings) }
+            }
             else -> {
             }
         }

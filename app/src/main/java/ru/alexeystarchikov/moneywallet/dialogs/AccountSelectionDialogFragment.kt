@@ -289,10 +289,10 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 if (account != null)
                     fragment.lifecycleScope.launch {
                         this@channelFlow.send(account)
-                        this@channelFlow.channel.close()
+                        this@channelFlow.close()
                     }
                 else
-                    this@channelFlow.channel.close()
+                    this@channelFlow.close()
             }
             awaitClose()
         }

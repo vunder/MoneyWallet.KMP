@@ -414,7 +414,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 )
                 .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int ->
                     lifecycleScope.launch {
-                        this@channelFlow.channel.close()
+                        this@channelFlow.close()
                     }
                 }
                 .setPositiveButton(
@@ -436,7 +436,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
                                     lifecycleScope.launch {
                                         this@channelFlow.send(bytes)
-                                        this@channelFlow.channel.close()
+                                        this@channelFlow.close()
                                     }
                                 }
                                 .show()
@@ -462,7 +462,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
                                     lifecycleScope.launch {
                                         this@channelFlow.send(bytes)
-                                        this@channelFlow.channel.close()
+                                        this@channelFlow.close()
                                     }
                                 }
                                 .show()
