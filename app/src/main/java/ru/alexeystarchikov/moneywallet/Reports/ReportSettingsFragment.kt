@@ -146,12 +146,13 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
-            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> ReceiversSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Receivers
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> lifecycleScope.launch {
+                ReceiversSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Receivers
+                )
+                    .collect { refresh(reportSettings) }
+            }
             ReportSettings.TransactionConfirmStatus -> {
                 val items = arrayOfNulls<CharSequence>(3)
                 items[0] =
