@@ -18,12 +18,10 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import io.reactivex.rxjava3.plugins.RxJavaPlugins
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filter
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -34,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -171,14 +168,19 @@ class App : Application(),
                             true
                         ) && !orientationChanged
                     ) {
-                        askPin(
-                            pin,
-                            false,
-                            preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
-                            fragmentManager
-                        )
-                            .doOnSuccess { if (it) createRateAppReminder(activity) }
-                            .subscribe()
+                        CoroutineScope(Dispatchers.Main).launch {
+                            PINDialogFragment.askPin(
+                                pin,
+                                false,
+                                preferences.getBoolean(
+                                    PreferencesHelper.BIOMETRICS_PROTECTION,
+                                    false
+                                ),
+                                fragmentManager
+                            )
+                                .filter { it }
+                                .collect { createRateAppReminder(activity) }
+                        }
                     }
                 }
             } else {
