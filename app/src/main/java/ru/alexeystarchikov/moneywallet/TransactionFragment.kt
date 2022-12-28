@@ -20,6 +20,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -357,14 +358,17 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun saveTransactionClick() {
-        if (activity == null) return
-        viewModel?.save()?.filter { x: Boolean? -> x!! }?.doOnSuccess {
-            activity?.setResult(
-                Activity.RESULT_OK,
-                Intent().apply { putExtra("Changed", hasChanged) })
-            activity?.finish()
-            hasChanged = false
-        }?.subscribe()
+        lifecycleScope.launch {
+            viewModel?.save()
+                ?.filter { it }
+                ?.collect {
+                    activity?.setResult(
+                        Activity.RESULT_OK,
+                        Intent().apply { putExtra("Changed", hasChanged) })
+                    activity?.finish()
+                    hasChanged = false
+                }
+        }
     }
 
     private fun scanSplits(content: String?) {

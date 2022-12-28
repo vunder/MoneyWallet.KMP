@@ -3,16 +3,14 @@ package ru.alexeystarchikov.moneywallet.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
@@ -176,26 +174,28 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             CurrencyTransferDialogFragment::class.java.simpleName + ".DEST_CURRENCY"
 
         fun transfer(
-            fragmentManager: FragmentManager, amount: BigDecimal?,
-            sourceCurrencyId: UUID, destCurrencyId: UUID
-        ): Maybe<BigDecimal> {
-            return Maybe.create { source: MaybeEmitter<BigDecimal> ->
-                CurrencyTransferDialogFragment().apply {
-                    arguments = Bundle().apply {
-                        putSerializable(ARG_AMOUNT, amount)
-                        putUUID(ARG_SOURCE_CURRENCY, sourceCurrencyId)
-                        putUUID(ARG_DEST_CURRENCY, destCurrencyId)
-                    }
-                    setOnCurrencyTransferDialogListener { result ->
+            fragmentManager: FragmentManager,
+            amount: BigDecimal?,
+            sourceCurrencyId: UUID,
+            destCurrencyId: UUID
+        ) = channelFlow {
+            CurrencyTransferDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putSerializable(ARG_AMOUNT, amount)
+                    putUUID(ARG_SOURCE_CURRENCY, sourceCurrencyId)
+                    putUUID(ARG_DEST_CURRENCY, destCurrencyId)
+                }
+                setOnCurrencyTransferDialogListener { result ->
+                    lifecycleScope.launch {
                         if (result != null) {
-                            source.onSuccess(result)
-                        } else {
-                            source.onError(Exception())
+                            this@channelFlow.send(result)
+                            this@channelFlow.close()
                         }
                     }
-                    show(fragmentManager, "CurrencyTransferDialogFragment")
                 }
+                show(fragmentManager, "CurrencyTransferDialogFragment")
             }
+            awaitClose()
         }
     }
 }

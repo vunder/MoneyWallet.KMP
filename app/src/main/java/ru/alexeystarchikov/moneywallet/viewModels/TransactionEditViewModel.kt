@@ -12,8 +12,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
-import io.reactivex.rxjava3.core.Single
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -803,31 +806,36 @@ class TransactionEditViewModel @Inject constructor(
         raiseChanged()
     }
 
-    fun save(): Single<Boolean> {
+    fun save() = channelFlow {
         //checking canSave
         if (!canSave()) {
-            return Single.just(false)
+            send(false)
+            return@channelFlow
         }
 
         //Checking for currency transfer
         if (mOtherAccount != null) {
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
             if (mCurrency?.id != otherCurrency?.id) {
-                return CurrencyTransferDialogFragment.transfer(
-                    ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
-                    mAmount,
-                    mCurrency!!.id,
-                    otherCurrency!!.id
-                )
-                    .doOnSuccess { setOtherAmount(it) }
-                    .toSingle()
-                    .map { it.compareTo(BigDecimal.ZERO) != 0 }
-                    .doOnSuccess { processSave() }
-                    .onErrorResumeWith(Single.just(false))
+                viewModelScope.launch {
+                    CurrencyTransferDialogFragment.transfer(
+                        ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
+                        mAmount,
+                        mCurrency!!.id,
+                        otherCurrency!!.id
+                    )
+                        .collect {
+                            setOtherAmount(it)
+                            processSave()
+                            this@channelFlow.send(it.compareTo(BigDecimal.ZERO) != 0)
+                            this@channelFlow.close()
+                        }
+                }
+                awaitClose()
             }
         }
         processSave()
-        return Single.just(true)
+        send(true)
     }
 
     private fun canSave(): Boolean {
