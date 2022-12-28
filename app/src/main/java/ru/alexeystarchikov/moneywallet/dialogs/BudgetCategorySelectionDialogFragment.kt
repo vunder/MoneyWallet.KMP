@@ -53,7 +53,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogCategorySelectionBinding.inflate(LayoutInflater.from(context))
+        val binding = DialogCategorySelectionBinding.inflate(layoutInflater)
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)

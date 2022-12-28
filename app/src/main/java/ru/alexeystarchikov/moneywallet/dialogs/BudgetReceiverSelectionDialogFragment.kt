@@ -57,7 +57,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogReportReceiverSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogReportReceiverSelectionBinding.inflate(layoutInflater)
         setupDialog((savedInstanceState ?: arguments)!!)
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)

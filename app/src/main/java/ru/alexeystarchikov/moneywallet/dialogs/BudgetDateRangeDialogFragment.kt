@@ -31,7 +31,7 @@ class BudgetDateRangeDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogBudgetDateRangeBinding.inflate(LayoutInflater.from(context))
+        val binding = DialogBudgetDateRangeBinding.inflate(layoutInflater)
         savedInstanceState ?: arguments
         mType = BudgetTypeTypeConverter.toEnum((savedInstanceState
                 ?: arguments)?.getInt(ARG_BUDGET_TYPE) ?: 0)

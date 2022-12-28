@@ -68,7 +68,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogCurrencyTransferBinding.inflate(LayoutInflater.from(context), null, false)
+        _binding = DialogCurrencyTransferBinding.inflate(layoutInflater, null, false)
         setupView()
 
         return AlertDialog.Builder(requireContext())

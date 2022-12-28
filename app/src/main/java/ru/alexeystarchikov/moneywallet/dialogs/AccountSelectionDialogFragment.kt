@@ -14,9 +14,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
@@ -51,7 +50,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogAccountSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogAccountSelectionBinding.inflate(layoutInflater)
         setupDialog()
         return AlertDialog.Builder(requireContext())
             .setView(binding.root)
@@ -258,43 +257,40 @@ class AccountSelectionDialogFragment : DialogFragment() {
         private val ARG_ACCOUNT_ID = AccountSelectionDialogFragment::class.java.name + ".ACCOUNT_ID"
         private val ARG_EXCLUDE = AccountSelectionDialogFragment::class.java.name + ".EXCLUDE"
 
-        fun select(fragmentManager: FragmentManager, selected: Account?): Maybe<Account> {
-            return select(fragmentManager, selected?.id ?: emptyGuid(), null)
-        }
+        fun select(fragmentManager: FragmentManager, selected: Account?) =
+            select(fragmentManager, selected?.id ?: emptyGuid(), null)
 
-        fun select(fragmentManager: FragmentManager, selectedId: UUID): Maybe<Account> {
-            return select(fragmentManager, selectedId, null)
-        }
+        fun select(fragmentManager: FragmentManager, selectedId: UUID) =
+            select(fragmentManager, selectedId, null)
 
-        fun select(fragmentManager: FragmentManager, exclude: List<UUID>?): Maybe<Account> {
-            return select(fragmentManager, emptyGuid(), exclude)
-        }
+        fun select(fragmentManager: FragmentManager, exclude: List<UUID>?) =
+            select(fragmentManager, emptyGuid(), exclude)
 
         fun select(
             fragmentManager: FragmentManager,
             accountId: UUID,
             exclude: List<UUID>?
-        ): Maybe<Account> {
-            return Maybe.create { s: MaybeEmitter<Account> ->
-                val fragment = AccountSelectionDialogFragment()
-                val args = Bundle()
-                if (accountId.isNotEmpty()) {
-                    args.putUUID(ARG_ACCOUNT_ID, accountId)
-                }
-                if (exclude != null && exclude.isNotEmpty()) {
-                    args.putStringArray(
-                        ARG_EXCLUDE,
-                        exclude.map { it.asString() }.toTypedArray()
-                    )
-                }
-                fragment.arguments = args
-                fragment.show(fragmentManager, "AccountSelectionDialog")
-                fragment.setOnAccountSelectionDialogListener { account ->
-                    if (account != null) {
-                        s.onSuccess(account)
+        ) = channelFlow {
+            val fragment = AccountSelectionDialogFragment()
+            val args = Bundle()
+            if (accountId.isNotEmpty()) {
+                args.putUUID(ARG_ACCOUNT_ID, accountId)
+            }
+            if (exclude != null && exclude.isNotEmpty()) {
+                args.putStringArray(
+                    ARG_EXCLUDE,
+                    exclude.map { it.asString() }.toTypedArray()
+                )
+            }
+            fragment.arguments = args
+            fragment.show(fragmentManager, "AccountSelectionDialog")
+            fragment.setOnAccountSelectionDialogListener { account ->
+                if (account != null)
+                    fragment.lifecycleScope.launch {
+                        this@channelFlow.send(account)
                     }
-                    s.onComplete()
-                }
+                else
+                    this@channelFlow.channel.close()
             }
         }
     }

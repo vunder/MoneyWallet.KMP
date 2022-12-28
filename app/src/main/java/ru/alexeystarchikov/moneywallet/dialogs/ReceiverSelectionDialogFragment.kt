@@ -84,7 +84,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
 
     @SuppressLint("InflateParams")
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogReceiverSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogReceiverSelectionBinding.inflate(layoutInflater)
         setupDialog()
         return AlertDialog.Builder(requireContext())
             .setView(binding.root)

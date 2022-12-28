@@ -50,7 +50,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogCalculatorBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogCalculatorBinding.inflate(layoutInflater)
 
         binding.dialogCalculatorDigit0.setOnClickListener { mViewModel?.inputNumber("0") }
         binding.dialogCalculatorDigit1.setOnClickListener { mViewModel?.inputNumber("1") }

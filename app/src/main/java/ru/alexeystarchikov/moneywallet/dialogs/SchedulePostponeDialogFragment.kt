@@ -24,20 +24,20 @@ class SchedulePostponeDialogFragment : DialogFragment() {
         listener?.invoke(date)
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding =DialogSchedulePostponeBinding.inflate( LayoutInflater.from(context))
+        val binding = DialogSchedulePostponeBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
-                .setTitle(R.string.schedule_postpone_title)
-                .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    val id = binding.radioGroup.checkedRadioButtonId
-                    if (id > 0) {
-                        raisePostpone(selectedDate)
-                        dialogInterface.dismiss()
-                    }
+            .setTitle(R.string.schedule_postpone_title)
+            .setCancelable(true)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                val id = binding.radioGroup.checkedRadioButtonId
+                if (id > 0) {
+                    raisePostpone(selectedDate)
+                    dialogInterface.dismiss()
                 }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-                .setView(binding.root)
-                .create()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+            .setView(binding.root)
+            .create()
         dialog.setOnShowListener {
             val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             button.isEnabled = false
@@ -47,8 +47,13 @@ class SchedulePostponeDialogFragment : DialogFragment() {
         return dialog
     }
 
-    private fun setupDialog(mDialog: AlertDialog, binding: DialogSchedulePostponeBinding, bundle: Bundle?) {
-        val currentDate = bundle?.getSerializable(ARG_DATE) as? Date ?: Calendar.getInstance(Locale.getDefault()).time
+    private fun setupDialog(
+        mDialog: AlertDialog,
+        binding: DialogSchedulePostponeBinding,
+        bundle: Bundle?
+    ) {
+        val currentDate = bundle?.getSerializable(ARG_DATE) as? Date
+            ?: Calendar.getInstance(Locale.getDefault()).time
         selectedDate = currentDate
         binding.radioGroup.clearCheck()
         binding.radioGroup.setOnCheckedChangeListener { group: RadioGroup, _: Int ->
