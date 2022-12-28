@@ -120,7 +120,7 @@ class BudgetListFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
 
         mEventsReceiver
-            .bindLifecycle(this)
+//            .bindLifecycle(this)
             .subscribe<SyncNotification> {
                 if (it.tableName == "Budget")
                     mNotificationsFlow.emit(it.tableName)

@@ -139,7 +139,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         }
 
         mEventsReceiver
-            .bindLifecycle(this)
+//            .bindLifecycle(this)
             .subscribe<SyncNotification> {
                 if (it.tableName == "ScheduledTransaction")
                     mNotificationsFlow.emit(it.tableName)
