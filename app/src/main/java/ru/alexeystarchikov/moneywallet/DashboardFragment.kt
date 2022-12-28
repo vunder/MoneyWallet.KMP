@@ -164,6 +164,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                     val preferences =
                         PreferenceManager.getDefaultSharedPreferences(requireContext())
                     mViewModel.updateValues(preferences)
+                    mViewModel.readValues(preferences)
                     //Reassigning values to avoid animation at startup
                     mViewModel.resetChanges()
                     updateView()
