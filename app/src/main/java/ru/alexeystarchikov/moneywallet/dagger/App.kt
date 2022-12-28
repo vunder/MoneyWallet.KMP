@@ -17,7 +17,6 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import io.reactivex.rxjava3.plugins.RxJavaPlugins
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
@@ -92,7 +91,6 @@ class App : Application(),
             .synchronizationModule(sm)
             .build()
         registerActivityLifecycleCallbacks(this)
-        RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
 
         _appComponent?.inject(this)
         CoroutineScope(Dispatchers.IO).launch {

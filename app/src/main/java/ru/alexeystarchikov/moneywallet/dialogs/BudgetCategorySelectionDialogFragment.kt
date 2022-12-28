@@ -16,7 +16,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.disposables.CompositeDisposable
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -34,7 +33,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     private var mSelectionDialogListener: ((List<Category>) -> Unit)? = null
     private var mAdapter: CategoryAdapter? = null
     private lateinit var mCategories: List<Category>
-    private val mCompositeDisposable = CompositeDisposable()
 
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -64,11 +62,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             }
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             .create()
-    }
-
-    override fun onDestroy() {
-        mCompositeDisposable.dispose()
-        super.onDestroy()
     }
 
     private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
@@ -101,7 +94,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         mDatabase
             .categoryDao
             .getAll(searchText)
-            .observe(this, { mAdapter!!.setItems(it) })
+            .observe(this) { mAdapter!!.setItems(it) }
     }
 
     private interface CategoryListener {

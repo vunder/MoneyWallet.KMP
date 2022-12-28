@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -38,7 +37,6 @@ class BudgetFragment : FragmentBase() {
     private var mBudgetProjects: MutableList<Project?> = ArrayList()
     private var mBudgetAccounts: MutableList<Account> = ArrayList()
     private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
-    private var mDisposable: Disposable? = null
     private var _binding: FragmentBudgetBinding? = null
     private val binding get() = _binding!!
 
@@ -263,11 +261,6 @@ class BudgetFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        mDisposable?.dispose()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
