@@ -83,16 +83,17 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.save_new_report -> {
-                NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
-                    .doOnSuccess { presenter ->
-                        viewModel?.saveNewReport(requireActivity(), presenter)
-                        ViewModelProvider(
-                            requireActivity(),
-                            viewModelFactory
-                        )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
-                        updateMenu()
-                    }
-                    .subscribe()
+                lifecycleScope.launch {
+                    NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
+                        .collect {
+                            viewModel?.saveNewReport(requireActivity(), it)
+                            ViewModelProvider(
+                                requireActivity(),
+                                viewModelFactory
+                            )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
+                            updateMenu()
+                        }
+                }
                 return true
             }
             R.id.replace_existing_report -> {

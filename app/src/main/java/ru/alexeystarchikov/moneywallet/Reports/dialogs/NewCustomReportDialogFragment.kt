@@ -10,8 +10,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -36,7 +38,7 @@ class NewCustomReportDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -93,31 +95,34 @@ class NewCustomReportDialogFragment : DialogFragment() {
     }
 
     companion object {
-        fun createCustomReport(fragmentManager: FragmentManager?): Maybe<ReportPresenter> {
-            return Maybe.create { s ->
-                val dialog = NewCustomReportDialogFragment()
-                val args = Bundle()
-                dialog.arguments = args
-                dialog.okListener = View.OnClickListener {
-                    if (!dialog.binding.reportName.text.isNullOrBlank() && !dialog.binding.reportDescription.text.isNullOrBlank()) {
-                        val currentPresenter = dialog.viewModel!!.presenter
-                        val presenter = ReportPresenter(
-                            currentPresenter!!.ReportType,
-                            dialog.binding.reportName.text.toString(),
-                            dialog.binding.reportDescription.text.toString(),
-                            UUID.randomUUID().toString()
-                        )
-                        s.onSuccess(presenter)
-                    } else {
-                        s.onComplete()
+        fun createCustomReport(fragmentManager: FragmentManager?) = channelFlow {
+            val dialog = NewCustomReportDialogFragment()
+            val args = Bundle()
+            dialog.arguments = args
+            dialog.okListener = View.OnClickListener {
+                if (!dialog.binding.reportName.text.isNullOrBlank() && !dialog.binding.reportDescription.text.isNullOrBlank()) {
+                    val currentPresenter = dialog.viewModel!!.presenter
+                    val presenter = ReportPresenter(
+                        currentPresenter!!.ReportType,
+                        dialog.binding.reportName.text.toString(),
+                        dialog.binding.reportDescription.text.toString(),
+                        UUID.randomUUID().toString()
+                    )
+                    dialog.lifecycleScope.launch {
+                        this@channelFlow.send(presenter)
+                        this@channelFlow.close()
                     }
+                } else {
+                    dialog.lifecycleScope.launch { this@channelFlow.close() }
                 }
-                dialog.cancelListener = View.OnClickListener { s.onComplete() }
-                dialog.show(
-                    fragmentManager!!,
-                    NewCustomReportDialogFragment::class.java.simpleName + Date().time
-                )
             }
+            dialog.cancelListener =
+                View.OnClickListener { dialog.lifecycleScope.launch { this@channelFlow.close() } }
+            dialog.show(
+                fragmentManager!!,
+                NewCustomReportDialogFragment::class.java.simpleName + Date().time
+            )
+            awaitClose()
         }
     }
 }
