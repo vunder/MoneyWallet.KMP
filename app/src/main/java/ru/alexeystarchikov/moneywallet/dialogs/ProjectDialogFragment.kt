@@ -264,6 +264,7 @@ class ProjectDialogFragment : DialogFragment() {
                 setOnProjectDialogListener { project ->
                     this.lifecycleScope.launch {
                         this@channelFlow.send(project)
+                        this@channelFlow.channel.close()
                     }
                 }
                 show(fragmentManager!!, "ProjectEditDialog" + Date().time)

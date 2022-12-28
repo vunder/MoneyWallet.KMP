@@ -330,6 +330,7 @@ class CategoryDialogFragment : DialogFragment() {
                 setOnCategoryDialogListener { category ->
                     lifecycleScope.launch {
                         this@channelFlow.send(category)
+                        this@channelFlow.channel.close()
                     }
                 }
                 show(fragmentManager!!, "CategoryEditDialog" + Date().time)

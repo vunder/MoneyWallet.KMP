@@ -137,6 +137,7 @@ class ReceiverDialogFragment : DialogFragment() {
                 setOnReceiverDialogListener {
                     lifecycleScope.launch {
                         this@channelFlow.send(it)
+                        this@channelFlow.channel.close()
                     }
                 }
                 show(fragmentManager!!, "ReceiverEditDialog")

@@ -433,6 +433,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
                 dialog.saveState()
                 dialog.lifecycleScope.launch {
                     this@channelFlow.send(Unit)
+                    this@channelFlow.channel.close()
                 }
             }
             dialog.cancelListener = { this@channelFlow.channel.close() }

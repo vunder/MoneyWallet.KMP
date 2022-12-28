@@ -276,6 +276,7 @@ class AccountsSelectionDialogFragment : DialogFragment() {
                 dialog.saveState()
                 dialog.lifecycleScope.launch {
                     this@channelFlow.send(Unit)
+                    this@channelFlow.channel.close()
                 }
             }
             dialog.mCancelListener = View.OnClickListener { this@channelFlow.channel.close() }

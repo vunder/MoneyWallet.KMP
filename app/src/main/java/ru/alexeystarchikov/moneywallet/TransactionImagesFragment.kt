@@ -436,6 +436,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
                                     lifecycleScope.launch {
                                         this@channelFlow.send(bytes)
+                                        this@channelFlow.channel.close()
                                     }
                                 }
                                 .show()
@@ -461,6 +462,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
                                     lifecycleScope.launch {
                                         this@channelFlow.send(bytes)
+                                        this@channelFlow.channel.close()
                                     }
                                 }
                                 .show()

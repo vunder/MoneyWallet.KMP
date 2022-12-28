@@ -352,6 +352,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                 dialog.saveState()
                 dialog.lifecycleScope.launch {
                     this@channelFlow.send(Unit)
+                    this@channelFlow.channel.close()
                 }
             }
             dialog.cancelListener = {
