@@ -154,9 +154,11 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         binding.toolbar.inflateMenu(R.menu.menu_receiver_selection)
         val addMenuItem = binding.toolbar.menu.findItem(R.id.receiver_add)
         addMenuItem.setOnMenuItemClickListener {
-            ReceiverDialogFragment.edit(parentFragmentManager, emptyGuid())
-                .doOnSuccess { setSelectedReceiver(it) }
-                .subscribe()
+            lifecycleScope.launch {
+                ReceiverDialogFragment.edit(parentFragmentManager, emptyGuid())
+                    .filterNotNull()
+                    .collect { setSelectedReceiver(it) }
+            }
             true
         }
     }
@@ -174,7 +176,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         database
             .receiverDao
             .getAll(searchText)
-            .observe(this, { list ->
+            .observe(this) { list ->
                 adapter!!.setItems(list)
                 val id = arguments?.getUUID(ARG_RECEIVER_ID)
                 if (id?.isNotEmpty() == true) {
@@ -188,7 +190,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                         }
                     }
                 }
-            })
+            }
     }
 
     private fun setSelectedReceiver(receiver: Receiver) {

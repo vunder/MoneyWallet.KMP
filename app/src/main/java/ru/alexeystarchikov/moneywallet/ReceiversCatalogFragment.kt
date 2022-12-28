@@ -86,10 +86,9 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             })
         }
         binding.receiversAddReceiver.setOnClickListener {
-            ReceiverDialogFragment.edit(
-                parentFragmentManager,
-                emptyGuid()
-            ).subscribe()
+            lifecycleScope.launch {
+                ReceiverDialogFragment.edit(parentFragmentManager, emptyGuid()).collect {}
+            }
         }
 
         return binding.root
@@ -129,13 +128,13 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private fun edit(receiver: Receiver) {
-        ReceiverDialogFragment.edit(
-            parentFragmentManager,
-            receiver.id
-        )
-            .doOnSuccess { _currentId = it.id }
-            .doOnComplete { _currentId = null }
-            .subscribe()
+        lifecycleScope.launch {
+            ReceiverDialogFragment.edit(
+                parentFragmentManager,
+                receiver.id
+            )
+                .collect { _currentId = it?.id }
+        }
     }
 
     private fun delete(receiver: Receiver) {
