@@ -5,11 +5,9 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.schedulers.Schedulers
-import io.reactivex.rxjava3.subjects.PublishSubject
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onCompletion
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -39,11 +37,12 @@ import java.math.BigDecimal
 import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 import java.util.*
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class SharedDataService(
     private val mApp: App
@@ -54,15 +53,15 @@ class SharedDataService(
     @Inject
     lateinit var mWrapper: CloudService
 
-    private val mCompositeDisposable = CompositeDisposable()
+    private var mSendingJob: Job? = null
+    private var mReceivingJob: Job? = null
+    private var mWidgetJob: Job? = null
+    private val mWidgetFlow = MutableSharedFlow<Long>()
     private var mCalendarForSend: Calendar? = null
     private val mSending = AtomicBoolean(false)
     private var mCalendarForReceive: Calendar? = null
     private val mReceiving = AtomicBoolean(false)
-    private val mSubject = PublishSubject.create<Int>()
     private val mEventsReceiver = EventsReceiver()
-    private val job = Job()
-    private val scope = CoroutineScope(Dispatchers.IO + job)
 
     init {
         PreferenceManager.getDefaultSharedPreferences(mApp)
@@ -72,33 +71,40 @@ class SharedDataService(
     }
 
     fun stop() {
-        mCompositeDisposable.clear()
+        mSendingJob?.cancel()
+        mReceivingJob?.cancel()
+        mWidgetJob?.cancel()
     }
 
     fun destroy() {
         mEventsReceiver.unsubscribe()
-        mCompositeDisposable.dispose()
+        stop()
         disposeSend()
         disposeReceive()
-        job.cancel()
     }
 
     fun restart() {
         mApp.appComponent.inject(this)
 
-        mCompositeDisposable.clear()
+        stop()
         disposeSend()
         disposeReceive()
-        mCompositeDisposable.add(Single.create<Unit> { it.onSuccess(Unit) }
-            .observeOn(Schedulers.io())
-            .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _ -> querySend() })
-        mCompositeDisposable.add(Single.create<Unit> { it.onSuccess(Unit) }
-            .observeOn(Schedulers.io())
-            .delay(1, TimeUnit.MILLISECONDS)
-            .subscribe { _ -> queryReceive() })
-        mCompositeDisposable.add(
-            mSubject.debounce(1, TimeUnit.SECONDS).subscribe { updateAllWidgets(mApp.activity) })
+
+        mSendingJob = Job()
+        CoroutineScope(Dispatchers.IO + mSendingJob!!).launch {
+            delay(1.milliseconds)
+            querySend()
+        }
+        mReceivingJob = Job()
+        CoroutineScope(Dispatchers.IO + mReceivingJob!!).launch {
+            delay(1.milliseconds)
+            queryReceive()
+        }
+        mWidgetJob = CoroutineScope(Dispatchers.IO).launch {
+            mWidgetFlow
+                .debounce(1.seconds)
+                .collect { updateAllWidgets(mApp.activity) }
+        }
     }
 
     private fun onTransactionNotification(pair: TransactionNotificationPair) {
@@ -135,13 +141,10 @@ class SharedDataService(
             if (mCalendarForSend != null && calendar > mCalendarForSend!! && mWrapper.isRegistered) {
                 sendCache()
             } else {
-                mCompositeDisposable.add(
-                    Single.create<Unit> { it.onSuccess(Unit) }
-                        .observeOn(Schedulers.io())
-                        .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { querySend() }
-                        .subscribe()
-                )
+                CoroutineScope(Dispatchers.IO + mSendingJob!!).launch {
+                    delay(30.seconds)
+                    querySend()
+                }
             }
         }
     }
@@ -170,13 +173,10 @@ class SharedDataService(
             if (mCalendarForReceive != null && calendar > mCalendarForReceive!! && mWrapper.isRegistered) {
                 receiveCache()
             } else {
-                mCompositeDisposable.add(
-                    Single.create<Unit> { it.onSuccess(Unit) }
-                        .observeOn(Schedulers.io())
-                        .delay(30000, TimeUnit.MILLISECONDS)
-                        .doOnSuccess { queryReceive() }
-                        .subscribe()
-                )
+                CoroutineScope(Dispatchers.IO + mReceivingJob!!).launch {
+                    delay(30.seconds)
+                    queryReceive()
+                }
             }
         }
     }
@@ -198,7 +198,7 @@ class SharedDataService(
                 return
             }
             disposeSend()
-            scope.launch {
+            CoroutineScope(Dispatchers.IO + mSendingJob!!).launch {
                 try {
                     if (!mWrapper.init()) {
                         scheduleSend(resetState = true)
@@ -258,8 +258,7 @@ class SharedDataService(
                     scheduleSend(resetState = true)
                 } catch (error: Throwable) {
                     if (error !is UnauthorizedException && error !is SocketTimeoutException &&
-                        error.message != "canceled due to ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException" &&
-                        error !is SocketTimeoutException
+                        error.message != "canceled due to ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException"
                     )
                         CrashesHelper.logError(error, "SharedDataService.sendCache")
 
@@ -283,7 +282,7 @@ class SharedDataService(
         }
 
         if (mReceiving.compareAndSet(false, true)) {
-            scope.launch {
+            CoroutineScope(Dispatchers.IO + mReceivingJob!!).launch {
                 try {
                     val initialized = mWrapper.init()
                     val deviceName = PreferenceManager.getDefaultSharedPreferences(mApp)
@@ -567,7 +566,9 @@ class SharedDataService(
         updateAccount(mDatabase.accountDao, accountToUpdate)
         val transactionNotification = ModelFactory.toNotification(mDatabase, transaction)
         GlobalBus.post(TransactionNotificationPair(null, transactionNotification, true))
-        mSubject.onNext(0)
+        CoroutineScope(Dispatchers.IO).launch {
+            mWidgetFlow.emit(Date().time)
+        }
     }
 
     private fun editSyncTransaction(oldModel: TransactionModel, newModel: TransactionModel) {
@@ -897,7 +898,9 @@ class SharedDataService(
                 true
             )
         )
-        mSubject.onNext(0)
+        CoroutineScope(Dispatchers.IO).launch {
+            mWidgetFlow.emit(Date().time)
+        }
     }
 
     fun removeSyncTransaction(model: TransactionModel) {
@@ -933,7 +936,9 @@ class SharedDataService(
             mDatabase.transactionDao.removeTransaction(transaction)
         }
         GlobalBus.post(TransactionNotificationPair(transactionNotification, null, true))
-        mSubject.onNext(0)
+        CoroutineScope(Dispatchers.IO).launch {
+            mWidgetFlow.emit(Date().time)
+        }
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
