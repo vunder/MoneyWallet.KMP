@@ -19,9 +19,12 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.bindLifecycle
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
@@ -31,21 +34,17 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import javax.inject.Inject
 
 class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
@@ -53,7 +52,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var mViewGroups = false
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
-    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,7 +76,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, eventBus, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -129,14 +128,12 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
-            .filter { it.tableName == "Account" }
-            .doOnNext {
-                lifecycleScope.launch {
+        mEventsReceiver
+            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "Account")
                     mNotificationsFlow.emit(it.tableName)
-                }
             }
-            .subscribe()
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
@@ -261,7 +258,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        mSyncNotificationSubscription.dispose()
     }
 
     private fun updateList() {
@@ -422,10 +418,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                 val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
                 mDatabase.accountDao.remove(account)
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("Account", account)
-                )
+                GlobalBus.post(DataChangeNotification("Account", account))
                 val invalidAccounts = ids
                     .map {
                         mDatabase.accountDao[it]?.let { otherAccount ->

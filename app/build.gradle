@@ -237,9 +237,6 @@ dependencies {
     implementation 'com.google.dagger:dagger:2.42'
     kapt 'com.google.dagger:dagger-compiler:2.42'
 
-    implementation 'io.reactivex.rxjava3:rxjava:3.1.1'
-    implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
-
     //Unit tests
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
     testImplementation 'androidx.test:runner:1.5.1'
@@ -305,6 +302,9 @@ dependencies {
     implementation 'com.jaredrummler:colorpicker:1.1.0'
     implementation 'com.github.mgbckr:nachos-v2:1.1.1'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
+    //FlowBus
+    implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
+    implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'
 
     implementation 'com.github.vunder:dotmimsync:1.0.3'
 

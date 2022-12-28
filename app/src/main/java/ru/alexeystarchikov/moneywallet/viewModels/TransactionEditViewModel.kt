@@ -13,7 +13,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
-import io.reactivex.rxjava3.core.Single
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flow
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
@@ -22,14 +24,11 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -42,8 +41,7 @@ import kotlin.math.min
 
 class TransactionEditViewModel @Inject constructor(
     application: Application,
-    private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus
+    private val mDatabase: MoneyWalletDatabase
 ) : AndroidViewModel(application) {
     private val mEditModeData = MutableLiveData<Boolean>()
     private val mAccountTextData = MutableLiveData<String>()
@@ -806,31 +804,40 @@ class TransactionEditViewModel @Inject constructor(
         raiseChanged()
     }
 
-    fun save(): Single<Boolean> {
+    fun save() = flow {
         //checking canSave
         if (!canSave()) {
-            return Single.just(false)
+            emit(false)
+            return@flow
         }
 
         //Checking for currency transfer
         if (mOtherAccount != null) {
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
             if (mCurrency?.id != otherCurrency?.id) {
-                return CurrencyTransferDialogFragment.transfer(
+                val newAmount = CurrencyTransferDialogFragment.transfer(
                     ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
                     mAmount,
                     mCurrency!!.id,
                     otherCurrency!!.id
                 )
-                    .doOnSuccess { setOtherAmount(it) }
-                    .toSingle()
-                    .map { it.compareTo(BigDecimal.ZERO) != 0 }
-                    .doOnSuccess { processSave() }
-                    .onErrorResumeWith(Single.just(false))
+                    .firstOrNull()
+                if (newAmount != null) {
+                    setOtherAmount(newAmount)
+                    if (newAmount != BigDecimal.ZERO) {
+                        processSave()
+                        emit(true)
+                    } else {
+                        emit(false)
+                    }
+                } else {
+                    emit(false)
+                }
+                return@flow
             }
         }
         processSave()
-        return Single.just(true)
+        emit(true)
     }
 
     private fun canSave(): Boolean {
@@ -1002,15 +1009,9 @@ class TransactionEditViewModel @Inject constructor(
             mDatabase.transactionDao.update(transaction)
         }
         updateAllWidgets(getApplication())
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Transaction", transaction)
-        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
         if (otherTransaction != null) {
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Transaction", otherTransaction)
-            )
+            GlobalBus.post(DataChangeNotification("Transaction", otherTransaction))
         }
         return transaction.id
     }
@@ -1141,14 +1142,13 @@ class TransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
             mDatabase.scheduledTransactionDao.update(otherScheduledTransaction)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("ScheduledTransaction", scheduledTransaction)
-        )
+        GlobalBus.post(DataChangeNotification("ScheduledTransaction", scheduledTransaction))
         if (otherScheduledTransaction != null) {
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("ScheduledTransaction", otherScheduledTransaction)
+            GlobalBus.post(
+                DataChangeNotification(
+                    "ScheduledTransaction",
+                    otherScheduledTransaction
+                )
             )
         }
         return scheduledTransaction.id
@@ -1161,26 +1161,17 @@ class TransactionEditViewModel @Inject constructor(
             mSplitsToAdd[i].id = emptyGuid()
             mSplitsToAdd[i].transactionId = transactionId
             dao.add(mSplitsToAdd[i])
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Split", mSplitsToAdd[i])
-            )
+            GlobalBus.post(DataChangeNotification("Split", mSplitsToAdd[i]))
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
             dao.update(mSplitsToEdit[i])
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Split", mSplitsToEdit[i])
-            )
+            GlobalBus.post(DataChangeNotification("Split", mSplitsToEdit[i]))
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.remove(mSplitsToDelete[i])
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Split", mSplitsToDelete[i])
-            )
+            GlobalBus.post(DataChangeNotification("Split", mSplitsToDelete[i]))
         }
     }
 
@@ -1196,10 +1187,7 @@ class TransactionEditViewModel @Inject constructor(
                 this.transactionId = transactionId
             }
             dao.add(scheduledSplit)
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("ScheduledSplit", scheduledSplit)
-            )
+            GlobalBus.post(DataChangeNotification("ScheduledSplit", scheduledSplit))
         }
         //editing splits
         for (i in mSplitsToEdit.indices) {
@@ -1210,18 +1198,12 @@ class TransactionEditViewModel @Inject constructor(
             scheduledSplit.projectId = projectId
             scheduledSplit.memo = memo
             dao.update(scheduledSplit)
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("ScheduledSplit", scheduledSplit)
-            )
+            GlobalBus.post(DataChangeNotification("ScheduledSplit", scheduledSplit))
         }
         //removing splits
         for (i in mSplitsToDelete.indices) {
             dao.removeSplit(mSplitsToDelete[i].id)
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("ScheduledSplit", mSplitsToDelete[i])
-            )
+            GlobalBus.post(DataChangeNotification("ScheduledSplit", mSplitsToDelete[i]))
         }
     }
 
@@ -1331,9 +1313,11 @@ class TransactionEditViewModel @Inject constructor(
                 saveImages(transaction.otherTransactionId!!)
             }
             val newTransactionNotification = toNotification(mDatabase, transaction)
-            eventBus.publish(
-                TRANSACTION_NOTIFICATION_EVENT,
-                TransactionNotificationPair(oldTransactionNotification, newTransactionNotification)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
             )
         }
         if (mIsScheduledTransaction) {

@@ -34,7 +34,7 @@ class CsvDataFormatDialogFragment : DialogFragment() {
     private lateinit var adapter: DateAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogCsvDataFormatBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogCsvDataFormatBinding.inflate(layoutInflater)
         val format = PreferencesHelper.getExportDateFormat(requireContext())
         adapter = DateAdapter(format) { x -> updateDateResult(x) }
         val helper = TouchHelper(adapter)

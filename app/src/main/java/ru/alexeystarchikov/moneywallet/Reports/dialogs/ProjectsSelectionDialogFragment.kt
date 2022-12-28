@@ -21,8 +21,8 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
@@ -173,7 +173,8 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                         } else {
                             list.forEach { tracker!!.select(it.id.asString()) }
                         }
-                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+                        tracker!!.addObserver(object :
+                            SelectionTracker.SelectionObserver<String>() {
                             override fun onItemStateChanged(key: String, selected: Boolean) {
                                 if (ignoreRecursiveSelection) return
                                 ignoreRecursiveSelection = true
@@ -341,22 +342,26 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
     companion object {
         private const val CAN_HAS_EMPTY_PROJECT = "CAN_HAS_EMPTY_PROJECT"
         private const val MAX_PARENT_LEVEL = 128
-        fun select(
-            fragmentManager: FragmentManager?,
-            canHasEmptyProject: Boolean
-        ): Maybe<Unit> {
-            return Maybe.create { s ->
-                val dialog = ProjectsSelectionDialogFragment()
-                val args = Bundle()
-                args.putBoolean(CAN_HAS_EMPTY_PROJECT, canHasEmptyProject)
-                dialog.arguments = args
-                dialog.okListener = {
-                    dialog.saveState()
-                    s.onSuccess(Unit)
+
+        fun select(fragmentManager: FragmentManager?, canHasEmptyProject: Boolean) = channelFlow {
+            val dialog = ProjectsSelectionDialogFragment()
+            val args = Bundle()
+            args.putBoolean(CAN_HAS_EMPTY_PROJECT, canHasEmptyProject)
+            dialog.arguments = args
+            dialog.okListener = {
+                dialog.saveState()
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.send(Unit)
+                    this@channelFlow.channel.close()
                 }
-                dialog.cancelListener = { s.onComplete() }
-                dialog.show(fragmentManager!!, "ReportProjectsEditDialog" + Date().time)
             }
+            dialog.cancelListener = {
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.channel.close()
+                }
+            }
+            dialog.show(fragmentManager!!, "ReportProjectsEditDialog" + Date().time)
+            awaitClose()
         }
     }
 }

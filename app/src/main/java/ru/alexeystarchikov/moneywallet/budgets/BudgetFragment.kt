@@ -6,22 +6,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
@@ -35,16 +31,12 @@ class BudgetFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var eventBus: EventBus
-
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
     private var mBudgetCategories: MutableList<Category> = ArrayList()
     private var mBudgetProjects: MutableList<Project?> = ArrayList()
     private var mBudgetAccounts: MutableList<Account> = ArrayList()
     private var mBudgetReceivers: MutableList<Receiver?> = ArrayList()
-    private var mDisposable: Disposable? = null
     private var _binding: FragmentBudgetBinding? = null
     private val binding get() = _binding!!
 
@@ -269,11 +261,6 @@ class BudgetFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        mDisposable?.dispose()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -534,10 +521,7 @@ class BudgetFragment : FragmentBase() {
             mBudget!!.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             mDatabase.budgetDao.update(mBudget!!)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Budget", mBudget)
-        )
+        GlobalBus.post(DataChangeNotification("Budget", mBudget))
 
         activity?.onBackPressed()
     }

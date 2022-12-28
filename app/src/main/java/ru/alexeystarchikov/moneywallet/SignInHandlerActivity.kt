@@ -5,13 +5,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -23,9 +21,6 @@ import javax.inject.Named
 class SignInHandlerActivity : AppCompatActivity() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     @Inject
     @Named("Sync")

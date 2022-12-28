@@ -15,16 +15,17 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -32,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
@@ -54,9 +54,6 @@ class ProjectDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var eventBus: EventBus
-
     private var mId = emptyGuid()
     private var mViewModel: ProjectsViewModel? = null
     private var _binding: DialogProjectBinding? = null
@@ -73,7 +70,7 @@ class ProjectDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogProjectBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogProjectBinding.inflate(layoutInflater)
         mId = arguments?.getUUID(ARG_PROJECT_ID) ?: emptyGuid()
         if (mId.isNotEmpty()) {
             val project = mDatabase.projectDao[mId]
@@ -200,10 +197,7 @@ class ProjectDialogFragment : DialogFragment() {
         } else {
             mDatabase.projectDao.add(project)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Project", project)
-        )
+        GlobalBus.post(DataChangeNotification("Project", project))
         return project
     }
 
@@ -262,21 +256,20 @@ class ProjectDialogFragment : DialogFragment() {
     companion object {
         private val ARG_PROJECT_ID = ProjectDialogFragment::class.java.name + ".PROJECT_ID"
 
-        fun edit(fragmentManager: FragmentManager?, projectId: UUID): Maybe<Project> =
-            Maybe.create { source: MaybeEmitter<Project> ->
-                ProjectDialogFragment().apply {
-                    arguments = Bundle().apply {
-                        putUUID(ARG_PROJECT_ID, projectId)
-                    }
-                    setOnProjectDialogListener { project ->
-                        if (project != null) {
-                            source.onSuccess(project)
-                        } else {
-                            source.onComplete()
-                        }
-                    }
-                    show(fragmentManager!!, "ProjectEditDialog" + Date().time)
+        fun edit(fragmentManager: FragmentManager?, projectId: UUID) = channelFlow {
+            ProjectDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putUUID(ARG_PROJECT_ID, projectId)
                 }
+                setOnProjectDialogListener { project ->
+                    this.lifecycleScope.launch {
+                        this@channelFlow.send(project)
+                        this@channelFlow.channel.close()
+                    }
+                }
+                show(fragmentManager!!, "ProjectEditDialog" + Date().time)
             }
+            awaitClose()
+        }
     }
 }

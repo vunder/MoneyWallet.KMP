@@ -15,21 +15,22 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.bindLifecycle
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -38,16 +39,13 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var eventBus: EventBus
-
     private var _binding: FragmentScheduledTransactionsBinding? = null
     private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
     private val contract =
         registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
-    private lateinit var mSyncNotificationSubscription: Disposable
+    private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,14 +138,12 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 }
         }
 
-        mSyncNotificationSubscription = eventBus.queue(EventQueue.SYNC_NOTIFICATION_EVENT)
-            .filter { it.tableName == "ScheduledTransaction" }
-            .doOnNext {
-                lifecycleScope.launch {
+        mEventsReceiver
+            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "ScheduledTransaction")
                     mNotificationsFlow.emit(it.tableName)
-                }
             }
-            .subscribe()
 
         lifecycle.coroutineScope.launchWhenResumed {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
@@ -217,7 +213,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-        mSyncNotificationSubscription.dispose()
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -311,9 +306,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                         ScheduleEditHistory.NothingToExecute
                     )
                 }
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
             .show()
@@ -343,9 +340,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                     scheduledSplits,
                     ScheduleEditHistory.Postpone
                 )
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
         }
@@ -394,7 +393,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         database: MoneyWalletDatabase,
         transaction: ScheduledTransaction
     ) {
-        transaction.execute(context, database, true, eventBus)
+        transaction.execute(context, database, true)
     }
 
     private fun postponeScheduledTransaction(

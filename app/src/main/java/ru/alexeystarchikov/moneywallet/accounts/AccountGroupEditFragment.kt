@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
@@ -111,9 +112,10 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
                 ids.add(id)
             }
         }
-        AccountSelectionDialogFragment.select(parentFragmentManager, ids)
-            .doOnSuccess { mViewModel?.addAccount(it) }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, ids)
+                .collect { mViewModel?.addAccount(it) }
+        }
     }
 
     private fun saveGroup() {

@@ -9,7 +9,6 @@ import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 
 class ProjectsViewModelUnitTest {
     private lateinit var daoMock: ProjectDao
@@ -22,7 +21,7 @@ class ProjectsViewModelUnitTest {
         Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
         Mockito.`when`(daoMock.getAllFlow(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.projectDao).thenReturn(daoMock)
-        sut = ProjectsViewModel(MoneyWalletDatabase(dbMock), Mockito.mock(EventBus::class.java))
+        sut = ProjectsViewModel(MoneyWalletDatabase(dbMock))
     }
 
     @Test

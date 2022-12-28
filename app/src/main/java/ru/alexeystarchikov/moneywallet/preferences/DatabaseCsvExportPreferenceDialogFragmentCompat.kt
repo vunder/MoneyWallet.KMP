@@ -17,6 +17,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
@@ -150,8 +151,12 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     "endDate" to dateFormat.format(endDate),
                     "Filename" to filename,
                     "ExportDateFormat" to PreferencesHelper.getExportDateFormat(requireContext()),
-                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(requireContext()),
-                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(requireContext())
+                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(
+                        requireContext()
+                    ),
+                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(
+                        requireContext()
+                    )
                 )
                 CrashesHelper.logError(e, properties)
                 AlertDialog.Builder(app)
@@ -194,7 +199,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             }
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
-                val uri = FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
+                val uri =
+                    FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -235,12 +241,13 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     }
 
     private fun accountClick() {
-        AccountSelectionDialogFragment.select(parentFragmentManager, account)
-            .doOnSuccess { x: Account ->
-                account = x
-                binding.accountInclude.account.text = x.name
-            }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, account)
+                .collect {
+                    account = it
+                    binding.accountInclude.account.text = it.name
+                }
+        }
     }
 
     private fun fieldsOrderClick() {

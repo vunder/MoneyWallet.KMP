@@ -36,8 +36,9 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
@@ -373,11 +374,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (bytes != null) {
             if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
-                reduceImageSize(bitmap, bytes.size, rotation).doOnSuccess {
-                    viewModel!!.addImage(
-                        bytes
-                    )
-                }.subscribe()
+                lifecycleScope.launch {
+                    reduceImageSize(bitmap, bytes.size, rotation)
+                        .collect { viewModel!!.addImage(it) }
+                }
             } else {
                 viewModel!!.addImage(bytes)
                 bitmap.recycle()
@@ -400,78 +400,81 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
-    private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int): Maybe<ByteArray> {
-        return Maybe.create { source ->
-            if (context != null) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_editor_images_need_to_resize_title)
-                    .setMessage(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_message,
-                            currentSize / 1024f / 1024f,
-                            IMAGE_RECOMMENDED_SIZE / 1024f,
-                            IMAGE_MAX_SIZE / 1024f / 1024f
-                        )
+    private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int) = channelFlow {
+        if (context != null) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.transaction_editor_images_need_to_resize_title)
+                .setMessage(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_message,
+                        currentSize / 1024f / 1024f,
+                        IMAGE_RECOMMENDED_SIZE / 1024f,
+                        IMAGE_MAX_SIZE / 1024f / 1024f
                     )
-                    .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
-                    .setPositiveButton(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_resize_max,
-                            IMAGE_MAX_SIZE / 1024f / 1024f
-                        )
-                    ) { _: DialogInterface?, _: Int ->
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                            withContext(Dispatchers.Main) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(
-                                        getString(
-                                            R.string.transaction_editor_images_need_to_resize_resized,
-                                            bytes.size / 1024f / 1024f
-                                        )
-                                    )
-                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                                        source.onSuccess(
-                                            bytes
-                                        )
-                                    }
-                                    .show()
-                            }
-                        }
+                )
+                .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int ->
+                    lifecycleScope.launch {
+                        this@channelFlow.close()
                     }
-                    .setNeutralButton(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_resize_rec,
-                            IMAGE_RECOMMENDED_SIZE / 1024f
-                        )
-                    ) { _: DialogInterface?, _: Int ->
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
-                            withContext(Dispatchers.Main) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(
-                                        getString(
-                                            R.string.transaction_editor_images_need_to_resize_resized,
-                                            bytes.size / 1024f / 1024f
-                                        )
-                                    )
-                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                                        source.onSuccess(
-                                            bytes
-                                        )
-                                    }
-                                    .show()
-                            }
-                        }
-                    }
-                    .setCancelable(true)
-                    .show()
-            } else {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                    source.onSuccess(bytes)
                 }
-            }
+                .setPositiveButton(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_resize_max,
+                        IMAGE_MAX_SIZE / 1024f / 1024f
+                    )
+                ) { _: DialogInterface?, _: Int ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+                        withContext(Dispatchers.Main) {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle(
+                                    getString(
+                                        R.string.transaction_editor_images_need_to_resize_resized,
+                                        bytes.size / 1024f / 1024f
+                                    )
+                                )
+                                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                    lifecycleScope.launch {
+                                        this@channelFlow.send(bytes)
+                                        this@channelFlow.close()
+                                    }
+                                }
+                                .show()
+                        }
+                    }
+                }
+                .setNeutralButton(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_resize_rec,
+                        IMAGE_RECOMMENDED_SIZE / 1024f
+                    )
+                ) { _: DialogInterface?, _: Int ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
+                        withContext(Dispatchers.Main) {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle(
+                                    getString(
+                                        R.string.transaction_editor_images_need_to_resize_resized,
+                                        bytes.size / 1024f / 1024f
+                                    )
+                                )
+                                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                    lifecycleScope.launch {
+                                        this@channelFlow.send(bytes)
+                                        this@channelFlow.close()
+                                    }
+                                }
+                                .show()
+                        }
+                    }
+                }
+                .setCancelable(true)
+                .show()
+            awaitClose()
+        } else {
+            val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+            this@channelFlow.send(bytes)
         }
     }
 

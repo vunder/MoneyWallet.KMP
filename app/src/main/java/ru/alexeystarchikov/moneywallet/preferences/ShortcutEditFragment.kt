@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -237,9 +238,10 @@ class ShortcutEditFragment : FragmentBase() {
     }
 
     private fun accountClick() {
-        AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
-            .doOnSuccess { account: Account? -> viewModel.account = account }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
+                .collect { viewModel.account = it }
+        }
     }
 
     private fun categoryClick() {

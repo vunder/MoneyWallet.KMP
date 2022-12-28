@@ -9,8 +9,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -81,16 +83,17 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.save_new_report -> {
-                NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
-                    .doOnSuccess { presenter ->
-                        viewModel?.saveNewReport(requireActivity(), presenter)
-                        ViewModelProvider(
-                            requireActivity(),
-                            viewModelFactory
-                        )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
-                        updateMenu()
-                    }
-                    .subscribe()
+                lifecycleScope.launch {
+                    NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
+                        .collect {
+                            viewModel?.saveNewReport(requireActivity(), it)
+                            ViewModelProvider(
+                                requireActivity(),
+                                viewModelFactory
+                            )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
+                            updateMenu()
+                        }
+                }
                 return true
             }
             R.id.replace_existing_report -> {
@@ -121,31 +124,35 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 dialog.setOnApply { refresh(reportSettings) }
                 dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
             }
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> AccountsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.SeveralAccounts
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
-            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> CategoriesSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings,
-                /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
-            ReportSettings.Projects, ReportSettings.AtLeastOneProject -> ProjectsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Projects
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
-            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> ReceiversSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Receivers
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> lifecycleScope.launch {
+                AccountsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.SeveralAccounts
+                )
+                    .collect { refresh(reportSettings) }
+            }
+            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
+                CategoriesSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings,
+                    /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
+                )
+                    .collect { refresh(reportSettings) }
+            }
+            ReportSettings.Projects, ReportSettings.AtLeastOneProject -> lifecycleScope.launch {
+                ProjectsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Projects
+                )
+                    .collect { refresh(reportSettings) }
+            }
+            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> lifecycleScope.launch {
+                ReceiversSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Receivers
+                )
+                    .collect { refresh(reportSettings) }
+            }
             ReportSettings.TransactionConfirmStatus -> {
                 val items = arrayOfNulls<CharSequence>(3)
                 items[0] =
@@ -267,12 +274,13 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
-            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> TagsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Tags
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
+                TagsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Tags
+                )
+                    .collect { refresh(reportSettings) }
+            }
             else -> {
             }
         }

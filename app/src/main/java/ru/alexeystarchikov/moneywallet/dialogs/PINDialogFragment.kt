@@ -22,14 +22,16 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import io.reactivex.rxjava3.core.Single
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPinBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
-class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnKeyListener, TextWatcher {
+class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnKeyListener,
+    TextWatcher {
     private var _binding: DialogPinBinding? = null
     private val binding get() = _binding!!
     private var pinListener: ((String?) -> Unit)? = null
@@ -41,13 +43,15 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
 
     private fun showSoftKeyboard(editText: EditText?) {
         if (editText == null) return
-        val imm = requireContext().getSystemService(android.app.Service.INPUT_METHOD_SERVICE) as InputMethodManager
+        val imm =
+            requireContext().getSystemService(android.app.Service.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.showSoftInput(editText, 0)
     }
 
     private fun hideSoftKeyboard(editText: EditText?) {
         if (editText == null) return
-        val imm: InputMethodManager = requireContext().getSystemService(android.app.Service.INPUT_METHOD_SERVICE) as InputMethodManager
+        val imm: InputMethodManager =
+            requireContext().getSystemService(android.app.Service.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(editText.windowToken, 0)
     }
 
@@ -71,9 +75,10 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
 
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
         if (!(keyCode in (KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) ||
-                        keyCode in (KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9) ||
-                        keyCode == KeyEvent.KEYCODE_DEL ||
-                        keyCode == KeyEvent.KEYCODE_BACK))
+                    keyCode in (KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9) ||
+                    keyCode == KeyEvent.KEYCODE_DEL ||
+                    keyCode == KeyEvent.KEYCODE_BACK)
+        )
             return true
 
         if (event.action == KeyEvent.ACTION_DOWN && v.id == R.id.pin_hidden_edittext && keyCode == KeyEvent.KEYCODE_DEL) {
@@ -83,7 +88,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 2 -> binding.pinSecond.setText("")
                 1 -> binding.pinFirst.setText("")
             }
-            if (binding.pinHiddenEdittext.length() > 0) binding.pinHiddenEdittext.setText(binding.pinHiddenEdittext.text.subSequence(0, binding.pinHiddenEdittext.length() - 1))
+            if (binding.pinHiddenEdittext.length() > 0) binding.pinHiddenEdittext.setText(
+                binding.pinHiddenEdittext.text.subSequence(
+                    0,
+                    binding.pinHiddenEdittext.length() - 1
+                )
+            )
             return true
         }
 
@@ -131,11 +141,17 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     private fun setDefaultPinBackground(editText: EditText) {
-        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_background))
+        setViewBackground(
+            editText,
+            ContextCompat.getDrawable(requireContext(), R.drawable.pin_background)
+        )
     }
 
     private fun setFocusedPinBackground(editText: EditText) {
-        setViewBackground(editText, ContextCompat.getDrawable(requireContext(), R.drawable.pin_focused_background))
+        setViewBackground(
+            editText,
+            ContextCompat.getDrawable(requireContext(), R.drawable.pin_focused_background)
+        )
     }
 
     private fun setViewBackground(view: View?, background: Drawable?) {
@@ -143,7 +159,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         view.background = background
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         isCancelable = arguments?.getBoolean(CAN_DISMISS) ?: false
         _binding = DialogPinBinding.inflate(inflater, container, false)
 
@@ -169,8 +189,10 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         val isAskPin = arguments?.getBoolean(ASK_PIN) == true
         val isChangePin = arguments?.getBoolean(CHANGE_PIN) == true
         val isNewPin = arguments?.getBoolean(NEW_PIN) == true
-        if (PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
-                && (arguments?.getBoolean(ASK_PIN) == true)) {
+        if (PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+            && (arguments?.getBoolean(ASK_PIN) == true)
+        ) {
             val biometricManager = BiometricManager.from(requireContext())
             if (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS) {
                 binding.image.setOnClickListener { showBiometrics() }
@@ -232,7 +254,8 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 pinResultListener?.invoke(true)
             } else {
                 showKeyboard()
-                Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show()
+                Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG)
+                    .show()
             }
         } else if (isNewPin) {
             when {
@@ -247,7 +270,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 else -> {
                     newPin = null
                     binding.message.setText(R.string.prefs_security_enter_new_pin)
-                    Toast.makeText(context, R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        R.string.prefs_security_pins_not_equal,
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         } else if (isChangePin) {
@@ -256,7 +283,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                     pinVerified = true
                     binding.message.setText(R.string.prefs_security_enter_new_pin)
                 } else {
-                    Toast.makeText(context, R.string.prefs_security_incorrect_pin, Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        R.string.prefs_security_incorrect_pin,
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } else {
                 when {
@@ -271,7 +302,11 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                     else -> {
                         newPin = null
                         binding.message.setText(R.string.prefs_security_enter_new_pin)
-                        Toast.makeText(context, R.string.prefs_security_pins_not_equal, Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            context,
+                            R.string.prefs_security_pins_not_equal,
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 }
             }
@@ -292,28 +327,29 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         /*if (binding.pinEntryView.value.isNotEmpty()) binding.pinEntryView.clearValue()
         binding.pinEntryView.clearFocus()*/
         val executor = ContextCompat.getMainExecutor(requireContext())
-        biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                super.onAuthenticationSucceeded(result)
-                biometricPrompt = null
-                pinResultListener?.invoke(true)
-            }
-
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                super.onAuthenticationError(errorCode, errString)
-                if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+        biometricPrompt =
+            BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
                     biometricPrompt = null
-                    /*_binding?.pinEntryView?.requestPinEntryFocus()*/
-                    showSoftKeyboard(_binding?.pinHiddenEdittext)
-                    _binding?.image?.visibility = View.VISIBLE
+                    pinResultListener?.invoke(true)
                 }
-            }
-        })
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                        biometricPrompt = null
+                        /*_binding?.pinEntryView?.requestPinEntryFocus()*/
+                        showSoftKeyboard(_binding?.pinHiddenEdittext)
+                        _binding?.image?.visibility = View.VISIBLE
+                    }
+                }
+            })
         val promptInfo = PromptInfo.Builder()
-                .setTitle(getString(R.string.prefs_security_biometrics_prompt_title))
-                .setSubtitle(getString(R.string.prefs_security_biometrics_prompt_subtitle))
-                .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
-                .build()
+            .setTitle(getString(R.string.prefs_security_biometrics_prompt_title))
+            .setSubtitle(getString(R.string.prefs_security_biometrics_prompt_subtitle))
+            .setNegativeButtonText(getString(R.string.prefs_security_enter_pin))
+            .build()
         biometricPrompt!!.authenticate(promptInfo)
     }
 
@@ -345,65 +381,68 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
     }
 
     companion object {
-        fun newPin(canDismiss: Boolean?, fragmentManager: FragmentManager): Single<String> {
-            return Single.create { s ->
-                val fragment = PINDialogFragment()
-                fragment.pinListener = { pin: String? ->
-                    if (pin == null) {
-                        if (!fragment.skipDismissLogic)
-                            fragment.dismiss()
-                        s.onError(Throwable())
-                    } else {
-                        fragment.dismiss()
-                        s.onSuccess(pin)
-                    }
-                }
-                val args = Bundle()
-                args.putBoolean(NEW_PIN, true)
-                args.putBoolean(CAN_DISMISS, canDismiss!!)
-                fragment.arguments = args
-                fragmentManager.beginTransaction().add(fragment, "NewPIN").commitNowAllowingStateLoss()
-            }
-        }
-
-        fun askPin(pin: String?, canDismiss: Boolean?, biometrics: Boolean, fragmentManager: FragmentManager): Single<Boolean> {
-            return Single.create { s ->
-                val fragment = PINDialogFragment()
-                fragment.pinResultListener = { success: Boolean ->
-                    fragment.skipDismissLogic = true
+        fun newPin(canDismiss: Boolean, fragmentManager: FragmentManager) = channelFlow {
+            val fragment = PINDialogFragment()
+            fragment.pinListener = { pin: String? ->
+                if (pin != null || !fragment.skipDismissLogic)
                     fragment.dismiss()
-                    s.onSuccess(success)
+                fragment.lifecycleScope.launch {
+                    this@channelFlow.send(pin)
+                    this@channelFlow.close()
                 }
-                val args = Bundle()
-                args.putBoolean(ASK_PIN, true)
-                args.putBoolean(BIOMETRICS, biometrics)
-                args.putString(PIN, pin)
-                args.putBoolean(CAN_DISMISS, canDismiss!!)
-                fragment.arguments = args
-                fragmentManager.beginTransaction().add(fragment, "AskPIN").commitNowAllowingStateLoss()
             }
+            val args = Bundle()
+            args.putBoolean(NEW_PIN, true)
+            args.putBoolean(CAN_DISMISS, canDismiss)
+            fragment.arguments = args
+            fragmentManager.beginTransaction().add(fragment, "NewPIN").commitNowAllowingStateLoss()
+            awaitClose()
         }
 
-        fun changePin(pin: String?, fragmentManager: FragmentManager): Single<String> {
-            return Single.create { s ->
-                val fragment = PINDialogFragment()
-                fragment.pinListener = { pin: String? ->
-                    if (pin == null) {
-                        if (!fragment.skipDismissLogic)
-                            fragment.dismiss()
-                        s.onError(Throwable())
-                    } else {
-                        fragment.dismiss()
-                        s.onSuccess(pin)
-                    }
+        fun askPin(
+            pin: String,
+            canDismiss: Boolean,
+            biometrics: Boolean,
+            fragmentManager: FragmentManager
+        ) = channelFlow {
+            val fragment = PINDialogFragment()
+            fragment.pinResultListener = { success: Boolean ->
+                fragment.skipDismissLogic = true
+                fragment.dismiss()
+                fragment.lifecycleScope.launch {
+                    this@channelFlow.send(success)
+                    this@channelFlow.close()
                 }
-                val args = Bundle()
-                args.putBoolean(CHANGE_PIN, true)
-                args.putString(PIN, pin)
-                args.putBoolean(CAN_DISMISS, true)
-                fragment.arguments = args
-                fragmentManager.beginTransaction().add(fragment, "ChangesPIN").commitNowAllowingStateLoss()
             }
+            val args = Bundle()
+            args.putBoolean(ASK_PIN, true)
+            args.putBoolean(BIOMETRICS, biometrics)
+            args.putString(PIN, pin)
+            args.putBoolean(CAN_DISMISS, canDismiss)
+            fragment.arguments = args
+            fragmentManager.beginTransaction().add(fragment, "AskPIN")
+                .commitNowAllowingStateLoss()
+            awaitClose()
+        }
+
+        fun changePin(pin: String?, fragmentManager: FragmentManager) = channelFlow {
+            val fragment = PINDialogFragment()
+            fragment.pinListener = { pin: String? ->
+                if (pin != null || !fragment.skipDismissLogic)
+                    fragment.dismiss()
+                fragment.lifecycleScope.launch {
+                    this@channelFlow.send(pin)
+                    this@channelFlow.close()
+                }
+            }
+            val args = Bundle()
+            args.putBoolean(CHANGE_PIN, true)
+            args.putString(PIN, pin)
+            args.putBoolean(CAN_DISMISS, true)
+            fragment.arguments = args
+            fragmentManager.beginTransaction().add(fragment, "ChangesPIN")
+                .commitNowAllowingStateLoss()
+            awaitClose()
         }
 
         private const val NEW_PIN = "NEW_PIN"

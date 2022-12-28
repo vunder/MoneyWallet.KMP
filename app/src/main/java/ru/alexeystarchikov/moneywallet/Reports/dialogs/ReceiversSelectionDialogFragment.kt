@@ -21,11 +21,9 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -267,28 +265,32 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
 
     companion object {
         private const val CAN_HAS_EMPTY_RECEIVER = "CAN_HAS_EMPTY_RECEIVER"
-        fun select(fragmentManager: FragmentManager?, canHasEmptyReceiver: Boolean): Maybe<Unit> {
-            return Maybe.create { s ->
-                val dialog = ReceiversSelectionDialogFragment()
-                val args = Bundle()
-                args.putBoolean(CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
-                dialog.arguments = args
-                dialog.okListener = {
-                    dialog.saveState()
-                    s.onSuccess(Unit)
+
+        fun select(fragmentManager: FragmentManager, canHasEmptyReceiver: Boolean) = channelFlow {
+            val dialog = ReceiversSelectionDialogFragment()
+            val args = Bundle()
+            args.putBoolean(CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
+            dialog.arguments = args
+            dialog.okListener = {
+                dialog.saveState()
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.send(Unit)
+                    this@channelFlow.close()
                 }
-                dialog.cancelListener = { s.onComplete() }
-                dialog.noneSelected = { none: Boolean ->
-                    if (dialog.dialog != null) {
-                        val button =
-                            (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
-                        if (button != null) {
-                            button.isEnabled = !none
-                        }
+            }
+            dialog.cancelListener =
+                { dialog.lifecycleScope.launch { this@channelFlow.close() } }
+            dialog.noneSelected = { none: Boolean ->
+                if (dialog.dialog != null) {
+                    val button =
+                        (dialog.dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
+                    if (button != null) {
+                        button.isEnabled = !none
                     }
                 }
-                dialog.show(fragmentManager!!, "ReportReceiversEditDialog")
             }
+            dialog.show(fragmentManager, "ReportReceiversEditDialog")
+            awaitClose()
         }
     }
 }

@@ -14,7 +14,6 @@ import org.powermock.modules.junit4.PowerMockRunner
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
 
@@ -33,8 +32,7 @@ class TagEditViewModelUnitTest {
         val internalMock = mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(internalMock.tagDao).thenReturn(tagDao)
         val databaseMock = MoneyWalletDatabase(internalMock)
-        val eventBusMock = mock(EventBus::class.java)
-        viewModel = TagEditViewModel(databaseMock, eventBusMock)
+        viewModel = TagEditViewModel(databaseMock)
     }
 
     @Test

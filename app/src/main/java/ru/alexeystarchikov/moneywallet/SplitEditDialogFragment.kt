@@ -53,7 +53,7 @@ class SplitEditDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogSplitEditBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogSplitEditBinding.inflate(layoutInflater)
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
                 arguments?.getBoolean(ARG_NEW_SPLIT) == true
         setupDialog(savedInstanceState ?: arguments ?: Bundle(), savedInstanceState == null)

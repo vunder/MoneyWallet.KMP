@@ -23,6 +23,7 @@ import android.view.ViewGroup
 import android.widget.DatePicker
 import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -231,12 +232,13 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     }
 
     private fun accountClick() {
-        AccountSelectionDialogFragment.select(parentFragmentManager, account)
-            .doOnSuccess { x: Account ->
-                account = x
-                binding.accountInclude.account.text = x.name
-            }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, account)
+                .collect {
+                    account = it
+                    binding.accountInclude.account.text = it.name
+                }
+        }
     }
 
     private fun fieldsOrderClick() {
