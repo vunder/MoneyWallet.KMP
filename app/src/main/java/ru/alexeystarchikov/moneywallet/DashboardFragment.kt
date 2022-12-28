@@ -160,19 +160,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.changes.collect {
-                    if (mCurrency == null) {
-                        val preferences =
-                            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                        if (preferences.contains("review_total_balance")) {
-                            mViewModel.readValues(preferences)
-                        } else {
-                            mViewModel.updateValues(preferences)
-                        }
-                        //Reassigning values to avoid animation at startup
-                        mViewModel.resetChanges()
-                    }
                     mCurrency = it
-
+                    val preferences =
+                        PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    mViewModel.updateValues(preferences)
+                    //Reassigning values to avoid animation at startup
+                    mViewModel.resetChanges()
                     updateView()
                 }
             }
