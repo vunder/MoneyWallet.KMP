@@ -12,11 +12,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flow
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -806,36 +804,40 @@ class TransactionEditViewModel @Inject constructor(
         raiseChanged()
     }
 
-    fun save() = channelFlow {
+    fun save() = flow {
         //checking canSave
         if (!canSave()) {
-            send(false)
-            return@channelFlow
+            emit(false)
+            return@flow
         }
 
         //Checking for currency transfer
         if (mOtherAccount != null) {
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
             if (mCurrency?.id != otherCurrency?.id) {
-                viewModelScope.launch {
-                    CurrencyTransferDialogFragment.transfer(
-                        ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
-                        mAmount,
-                        mCurrency!!.id,
-                        otherCurrency!!.id
-                    )
-                        .collect {
-                            setOtherAmount(it)
-                            processSave()
-                            this@channelFlow.send(it.compareTo(BigDecimal.ZERO) != 0)
-                            this@channelFlow.close()
-                        }
+                val newAmount = CurrencyTransferDialogFragment.transfer(
+                    ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
+                    mAmount,
+                    mCurrency!!.id,
+                    otherCurrency!!.id
+                )
+                    .firstOrNull()
+                if (newAmount != null) {
+                    setOtherAmount(newAmount)
+                    if (newAmount != BigDecimal.ZERO) {
+                        processSave()
+                        emit(true)
+                    } else {
+                        emit(false)
+                    }
+                } else {
+                    emit(false)
                 }
-                awaitClose()
+                return@flow
             }
         }
         processSave()
-        send(true)
+        emit(true)
     }
 
     private fun canSave(): Boolean {
