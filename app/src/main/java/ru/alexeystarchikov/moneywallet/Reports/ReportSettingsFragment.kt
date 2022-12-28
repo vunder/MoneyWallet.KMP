@@ -138,12 +138,13 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
-            ReportSettings.Projects, ReportSettings.AtLeastOneProject -> ProjectsSelectionDialogFragment.select(
-                requireActivity().supportFragmentManager,
-                reportSettings == ReportSettings.Projects
-            )
-                .doOnSuccess { refresh(reportSettings) }
-                .subscribe()
+            ReportSettings.Projects, ReportSettings.AtLeastOneProject -> lifecycleScope.launch {
+                ProjectsSelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    reportSettings == ReportSettings.Projects
+                )
+                    .collect { refresh(reportSettings) }
+            }
             ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> ReceiversSelectionDialogFragment.select(
                 requireActivity().supportFragmentManager,
                 reportSettings == ReportSettings.Receivers
