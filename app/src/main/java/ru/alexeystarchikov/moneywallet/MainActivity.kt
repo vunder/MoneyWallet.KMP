@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -116,7 +115,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         ActivityNewIntentHelper.onNewIntent(intent)
     }
 
-    //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

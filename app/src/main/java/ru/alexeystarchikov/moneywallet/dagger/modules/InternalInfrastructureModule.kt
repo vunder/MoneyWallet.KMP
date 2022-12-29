@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import android.app.Application
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
@@ -36,8 +38,8 @@ class InternalInfrastructureModule {
 
     @Provides
     @Singleton
-    fun provideCurrencyInfoRepository(application: Application): CurrencyInfoRepository {
-        return CurrencyInfoRepositoryImpl(application.applicationContext)
+    fun provideCurrencyInfoRepository(@ApplicationContext context: Context): CurrencyInfoRepository {
+        return CurrencyInfoRepositoryImpl(context)
     }
 
     @Provides
