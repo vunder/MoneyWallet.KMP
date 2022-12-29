@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.CreditCardExtrasEditViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditCreditCardBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange

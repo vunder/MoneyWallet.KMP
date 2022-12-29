@@ -29,6 +29,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -70,7 +71,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     @SuppressLint("ClickableViewAccessibility")
     override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
-        _binding = DialogPrefExportExcelBinding.bind(dialogView!!)
+        _binding = DialogPrefExportExcelBinding.bind(dialogView)
         binding.allAccounts.setOnCheckedChangeListener { _, isChecked ->
             allAccountsChanged(
                 isChecked
