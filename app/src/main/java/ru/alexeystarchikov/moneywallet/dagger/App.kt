@@ -191,7 +191,7 @@ open class App : Application(),
             }
         }
         if (mTransactionsWatcherService == null) {
-            mTransactionsWatcherService = TransactionsWatcherService(this)
+            mTransactionsWatcherService = TransactionsWatcherService(this, mDatabase)
         }
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this, mDatabase, mWrapper)
