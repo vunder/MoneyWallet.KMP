@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.Log
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -120,10 +121,19 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             Snackbar.LENGTH_INDEFINITE
         )
             .setAction(R.string.dialog_cancel) { exportJob.cancel() }
-        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(
-            ProgressBar(context),
-            0
-        )
+        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
+            ?.apply {
+                addView(
+                    ProgressBar(context).also {
+                        it.layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                        it.foregroundGravity = Gravity.CENTER_VERTICAL
+                    },
+                    0
+                )
+            }
         exportSnackbar.show()
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
