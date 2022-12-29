@@ -30,6 +30,8 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -66,6 +68,12 @@ open class App : Application(),
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var mWrapper: CloudService
 
     override fun getWorkManagerConfiguration() =
         Configuration.Builder()
@@ -113,7 +121,7 @@ open class App : Application(),
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
-//        _appComponent = null
+
         sharedDataService?.destroy()
         sharedDataService = null
         mTransactionsWatcherService?.destroy()
@@ -186,7 +194,7 @@ open class App : Application(),
             mTransactionsWatcherService = TransactionsWatcherService(this)
         }
         if (sharedDataService == null) {
-            sharedDataService = SharedDataService(this)
+            sharedDataService = SharedDataService(this, mDatabase, mWrapper)
         } else if (activitiesRunning == 0) {
             sharedDataService?.restart()
         }
