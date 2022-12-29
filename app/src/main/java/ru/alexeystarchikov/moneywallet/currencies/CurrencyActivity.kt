@@ -3,12 +3,14 @@ package ru.alexeystarchikov.moneywallet.currencies
 import android.content.Context
 import android.content.Intent
 import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import java.util.*
 
+@AndroidEntryPoint
 class CurrencyActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
         val currencyId = intent?.extras?.getUUID(EXTRA_CURRENCY_ID) ?: emptyGuid()

@@ -19,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
 
-@AndroidEntryPoint
 class AppAboutFragment : FragmentBase() {
     private var _binding: FragmentApplicationAboutBinding? = null
     private val binding get() = _binding!!

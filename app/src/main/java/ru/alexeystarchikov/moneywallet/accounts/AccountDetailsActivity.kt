@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleObserver
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -11,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.util.*
 
+@AndroidEntryPoint
 class AccountDetailsActivity : SingleFragmentActivity(), LifecycleObserver {
     override fun createFragment(): Fragment {
         val accountId = intent?.extras?.getUUID(EXTRA_ACCOUNT_ID) ?: emptyGuid()
