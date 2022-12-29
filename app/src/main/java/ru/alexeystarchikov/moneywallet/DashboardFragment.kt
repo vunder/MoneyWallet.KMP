@@ -28,13 +28,10 @@ import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
-    //    private val mViewModel: DashboardViewModel by activityViewModels { getAppComponent().viewModelsFactory() }
-    @Inject
-    lateinit var mViewModel: DashboardViewModel
+    private val mViewModel: DashboardViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
