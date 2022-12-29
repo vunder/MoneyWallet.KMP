@@ -17,6 +17,7 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
+import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
@@ -27,11 +28,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
-import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
-import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
-import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -47,11 +44,10 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-class App : Application(),
+@HiltAndroidApp
+open class App : Application(),
     ActivityLifecycleCallbacks,
     SharedPreferences.OnSharedPreferenceChangeListener {
-    private var _appComponent: AppComponent? = null
-    val appComponent get() = _appComponent!!
 
     private var mActivity: WeakReference<AppCompatActivity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -81,18 +77,8 @@ class App : Application(),
 
         StoreHelper.configure(this)
 
-        val msm = MobileServicesModule()
-        val sm = SynchronizationModule()
-        _appComponent = DaggerAppComponent.builder()
-            .appModule(AppModule(this))
-            .databaseModule(DatabaseModule())
-            .internalInfrastructureModule(InternalInfrastructureModule())
-            .mobileServicesModule(msm)
-            .synchronizationModule(sm)
-            .build()
         registerActivityLifecycleCallbacks(this)
 
-        _appComponent?.inject(this)
         CoroutineScope(Dispatchers.IO).launch {
             licenseService.init(this@App)
         }
@@ -116,7 +102,7 @@ class App : Application(),
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
-        _appComponent = null
+//        _appComponent = null
         sharedDataService?.destroy()
         sharedDataService = null
         mTransactionsWatcherService?.destroy()

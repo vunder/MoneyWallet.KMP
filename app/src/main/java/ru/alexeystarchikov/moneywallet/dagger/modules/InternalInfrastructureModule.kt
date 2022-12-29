@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import android.app.Application
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
 import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
@@ -17,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import javax.inject.Named
 import javax.inject.Singleton
 
+@InstallIn(SingletonComponent::class)
 @Module
 class InternalInfrastructureModule {
     @Provides

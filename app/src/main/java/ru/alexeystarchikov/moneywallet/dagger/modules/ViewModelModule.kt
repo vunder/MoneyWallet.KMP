@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import dagger.Binds
 import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
@@ -11,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.*
 import ru.alexeystarchikov.moneywallet.viewModels.*
 
+@InstallIn(SingletonComponent::class)
 @Module
 abstract class ViewModelModule {
     @Binds
