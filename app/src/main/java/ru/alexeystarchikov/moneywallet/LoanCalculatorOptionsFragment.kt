@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
@@ -13,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptions
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class LoanCalculatorOptionsFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -24,7 +26,6 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory

@@ -19,6 +19,7 @@ import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -38,6 +39,7 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.min
 
+@AndroidEntryPoint
 class CalendarViewFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -62,7 +64,7 @@ class CalendarViewFragment : FragmentBase() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (requireActivity().application as App).appComponent.inject(this)
+
         viewModel =
             ViewModelProvider(requireActivity(), viewModelFactory)[CalendarViewModel::class.java]
     }

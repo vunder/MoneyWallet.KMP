@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -46,7 +48,6 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory

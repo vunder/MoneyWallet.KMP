@@ -14,6 +14,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -30,6 +31,7 @@ import java.lang.StringBuilder
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class SettingsFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var wdb: WorkDatabase
@@ -37,7 +39,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private var billingHelper: BillingHelper? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        (requireActivity().application as App).appComponent.inject(this)
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
             findPreference<Preference>("shortcuts_preferences")?.isVisible = false

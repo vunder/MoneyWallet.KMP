@@ -6,7 +6,6 @@ import javax.inject.Inject
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import android.widget.TextView
 import android.os.Bundle
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import android.content.DialogInterface
 import android.content.Intent
@@ -26,6 +25,7 @@ import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
@@ -39,6 +39,7 @@ import java.lang.Exception
 import java.text.SimpleDateFormat
 import java.util.*
 
+@AndroidEntryPoint
 class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -52,7 +53,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         allAccounts = true
         account = database.accountDao.all()[0]
         val calendar = Calendar.getInstance(Locale.getDefault())

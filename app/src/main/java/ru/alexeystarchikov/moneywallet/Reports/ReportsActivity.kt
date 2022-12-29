@@ -6,6 +6,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
@@ -15,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReportsActivity : FragmentActivityBase() {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -27,7 +29,7 @@ class ReportsActivity : FragmentActivityBase() {
         recreate = savedInstanceState != null
         setTitle(R.string.title_activity_reports)
         setContentView(R.layout.activity_reports)
-        (application as App).appComponent.inject(this)
+
         val viewModel: ReportsViewModel =
             ViewModelProvider(this, mViewModelFactory)[ReportsViewModel::class.java]
         viewModel.selectedReport.observe(this) { presenter: ReportPresenter ->

@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
@@ -28,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodI
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class BudgetDetailsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -43,7 +45,7 @@ class BudgetDetailsFragment : FragmentBase() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory

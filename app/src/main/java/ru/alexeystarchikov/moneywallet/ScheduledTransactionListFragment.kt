@@ -15,6 +15,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -35,6 +36,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -47,12 +49,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     private lateinit var sdf: SimpleDateFormat
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

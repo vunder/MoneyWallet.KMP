@@ -19,6 +19,7 @@ import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -40,6 +41,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -71,7 +73,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
         super.onCreate(savedInstanceState)
 
         forceClosure = false
-        (requireActivity().application as App).appComponent.inject(this)
         if (viewModelFactory is ViewModelFactory) {
             (viewModelFactory as ViewModelFactory).clear()
         }

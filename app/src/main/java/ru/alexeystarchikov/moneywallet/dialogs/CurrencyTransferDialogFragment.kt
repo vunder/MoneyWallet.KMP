@@ -9,6 +9,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
@@ -26,6 +27,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class CurrencyTransferDialogFragment : DialogFragment() {
     private var mListener: ((BigDecimal?) -> Unit)? = null
 
@@ -53,7 +55,6 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         mViewModel =
             ViewModelProvider(this, viewModelFactory)[CurrencyConvertViewModel::class.java]
         if (savedInstanceState == null && arguments != null) {

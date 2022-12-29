@@ -19,6 +19,7 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -33,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -45,7 +47,6 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory

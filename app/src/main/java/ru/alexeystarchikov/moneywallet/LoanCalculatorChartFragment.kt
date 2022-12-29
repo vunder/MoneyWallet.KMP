@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel.LoanData
@@ -16,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBi
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class LoanCalculatorChartFragment : FragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -27,7 +29,6 @@ class LoanCalculatorChartFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[LoanCalculatorViewModel::class.java]
     }
 

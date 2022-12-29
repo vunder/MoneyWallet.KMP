@@ -12,6 +12,7 @@ import android.widget.AdapterView.OnItemSelectedListener
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -23,6 +24,7 @@ import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReportDateRangeDialogFragment : DialogFragment() {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -40,7 +42,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         val reportsViewModel = ViewModelProvider(requireActivity(), mViewModelFactory)
             .get(ReportsViewModel::class.java)
         val presenter = reportsViewModel.selectedReport.value

@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -35,7 +37,6 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         val reportsViewModel: ReportsViewModel =
             ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value

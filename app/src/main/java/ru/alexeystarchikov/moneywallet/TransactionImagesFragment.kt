@@ -36,6 +36,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
@@ -54,6 +55,7 @@ import java.io.IOException
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -86,7 +88,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         viewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory

@@ -2,11 +2,13 @@ package ru.alexeystarchikov.moneywallet
 
 import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import javax.inject.Inject
 
+@AndroidEntryPoint
 abstract class TransactionFragmentBase : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -18,7 +20,7 @@ abstract class TransactionFragmentBase : FragmentBase() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[TransactionEditViewModel::class.java]
     }
 }

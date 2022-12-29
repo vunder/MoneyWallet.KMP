@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.*
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -42,6 +43,7 @@ import javax.inject.Named
 import kotlin.math.min
 import kotlin.random.Random
 
+// TODO: Fix injection
 class BackupWorker(
     context: Context,
     workerParams: WorkerParameters
@@ -55,7 +57,7 @@ class BackupWorker(
     lateinit var authenticator: MSALWrapper
 
     override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
+//        (applicationContext as? App)?.appComponent?.inject(this)
     }
 
     override fun getLaunchType(): LaunchType {

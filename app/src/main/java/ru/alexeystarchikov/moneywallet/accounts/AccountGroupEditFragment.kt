@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -33,6 +34,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -50,7 +52,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         super.onCreate(savedInstanceState)
 
         mGroupId = arguments?.getUUID(ARG_ACCOUNT_GROUP_ID) ?: emptyGuid()
-        (activity?.application as App).appComponent.inject(this)
+
         activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
         mViewModel =
             ViewModelProvider(this, mViewModelFactory)[AccountGroupEditViewModel::class.java]

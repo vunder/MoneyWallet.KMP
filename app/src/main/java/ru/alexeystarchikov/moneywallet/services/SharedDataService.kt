@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
@@ -44,6 +45,7 @@ import kotlin.collections.ArrayList
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+// TODO: Fix injection
 class SharedDataService(
     private val mApp: App
 ) : OnSharedPreferenceChangeListener {
@@ -84,8 +86,6 @@ class SharedDataService(
     }
 
     fun restart() {
-        mApp.appComponent.inject(this)
-
         stop()
         disposeSend()
         disposeReceive()

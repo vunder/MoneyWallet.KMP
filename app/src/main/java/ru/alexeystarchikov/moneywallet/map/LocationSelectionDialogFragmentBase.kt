@@ -8,11 +8,13 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Observer
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import javax.inject.Inject
 
+@AndroidEntryPoint
 abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
     private val locationObserverOwner: Observer<Location?> =
         Observer {
@@ -51,8 +53,6 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
 
         loadFromBundle(savedInstanceState)
     }

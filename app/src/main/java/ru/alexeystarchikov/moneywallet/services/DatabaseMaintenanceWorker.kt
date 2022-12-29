@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -30,12 +31,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
 
+// TODO: Fix injection
 class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) :
     BasicCoroutineWorker(context, workerParams) {
     private val notificationId = Random.nextInt()
 
     override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
+//        (applicationContext as? App)?.appComponent?.inject(this)
     }
 
     override fun getLaunchType(): LaunchType {

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import androidx.preference.PreferenceManager
+import dagger.hilt.android.AndroidEntryPoint
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -14,6 +15,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+// TODO: Fix injection
 class TransactionsWatcherService(private val mApp: App) {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -242,7 +244,6 @@ class TransactionsWatcherService(private val mApp: App) {
     }
 
     init {
-        mApp.appComponent.inject(this)
         mEventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
     }
 }

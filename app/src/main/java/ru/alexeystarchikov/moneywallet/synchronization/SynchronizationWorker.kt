@@ -31,6 +31,7 @@ import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -56,6 +57,7 @@ import javax.inject.Inject
 import javax.inject.Named
 import kotlin.random.Random
 
+// TODO: Fix injection
 class SynchronizationWorker(
     context: Context, workerParams: WorkerParameters
 ) : BasicCoroutineWorker(context, workerParams) {
@@ -95,7 +97,7 @@ class SynchronizationWorker(
     }
 
     override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
+//        (applicationContext as? App)?.appComponent?.inject(this)
     }
 
     override fun getLaunchType(): LaunchType =

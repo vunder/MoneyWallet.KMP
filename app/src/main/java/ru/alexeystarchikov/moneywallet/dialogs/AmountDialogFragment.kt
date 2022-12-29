@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -22,6 +23,7 @@ import java.text.DecimalFormatSymbols
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -45,7 +47,6 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         mViewModel = ViewModelProvider(this, mViewModelFactory)[AmountViewModel::class.java]
     }
 

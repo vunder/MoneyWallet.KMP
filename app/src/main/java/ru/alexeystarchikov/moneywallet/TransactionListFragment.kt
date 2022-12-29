@@ -22,6 +22,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -45,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 import java.util.*
 import javax.inject.Inject
 
-
+@AndroidEntryPoint
 class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -69,7 +70,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory

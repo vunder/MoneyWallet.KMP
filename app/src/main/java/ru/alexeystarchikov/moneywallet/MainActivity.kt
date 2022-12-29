@@ -20,6 +20,7 @@ import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
 import androidx.work.*
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -50,6 +51,7 @@ import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import javax.inject.Named
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity(), MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -117,8 +119,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     //    private BroadcastReceiver mPowerKeyReceiver;
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        (application as App).appComponent.inject(this)
 
         GlobalBus.post(SharedDataSendingNotification(false))
         GlobalBus.post(SharedDataReceivingNotification(false))

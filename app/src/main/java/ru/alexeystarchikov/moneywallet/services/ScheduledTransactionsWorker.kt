@@ -41,7 +41,7 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     private val notificationId = Random.nextInt()
 
     override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
+//        (applicationContext as? App)?.appComponent?.inject(this)
     }
 
     override fun canDoWork(): Boolean {
