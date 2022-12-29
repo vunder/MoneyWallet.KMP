@@ -26,8 +26,11 @@ import javax.inject.Singleton
 class InternalInfrastructureModule {
     @Provides
     @Singleton
-    fun provideOneDriveService(application: Application): CloudService {
-        return CloudServiceWrapper(application as App)
+    fun provideOneDriveService(
+        application: Application,
+        @Named("OneDrive") authenticator: MSALWrapper
+    ): CloudService {
+        return CloudServiceWrapper(application as App, authenticator)
     }
 
     @Provides

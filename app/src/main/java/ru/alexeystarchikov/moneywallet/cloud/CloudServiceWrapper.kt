@@ -4,9 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
 import androidx.preference.PreferenceManager
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -19,16 +17,11 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.lang.ref.WeakReference
 import java.util.*
-import javax.inject.Inject
-import javax.inject.Named
 
-// TODO: Fix injection
 class CloudServiceWrapper(
-    app: App
+    app: App,
+    private val authenticator: MSALWrapper
 ) : CloudService {
-    @Inject
-    @Named("OneDrive")
-    lateinit var authenticator: MSALWrapper
 
     private val mApp: WeakReference<App?>?
     private var mDeviceName: String?
@@ -219,7 +212,7 @@ class CloudServiceWrapper(
     init {
         mApp = WeakReference(app)
 
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app.activity!!)
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(app)
         preferences =
             app.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         if (sharedPreferences.contains(CloudServiceWrapper::class.java.name + FIELD_DEVICE_NAME)) {
