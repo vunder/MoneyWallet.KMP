@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.hilt.work.HiltWorker
 import androidx.lifecycle.LiveData
 import androidx.work.*
 import kotlinx.coroutines.*
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.filter
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import com.mimetis.dotmim.sync.*
@@ -31,7 +31,8 @@ import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
-import dagger.hilt.android.AndroidEntryPoint
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -53,26 +54,20 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncServic
 import java.net.SocketTimeoutException
 import java.util.*
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import javax.inject.Named
 import kotlin.random.Random
 
-// TODO: Fix injection
-class SynchronizationWorker(
-    context: Context, workerParams: WorkerParameters
-) : BasicCoroutineWorker(context, workerParams) {
+@HiltWorker
+class SynchronizationWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    private val syncService: SyncService,
+    @Named("Sync") private val msalWrapper: MSALWrapper,
+    private val purchaseService: PurchaseService,
+    wdb: WorkDatabase
+) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
-
-    @Inject
-    lateinit var syncService: SyncService
-
-    @Inject
-    @Named("Sync")
-    lateinit var msalWrapper: MSALWrapper
-
-    @Inject
-    lateinit var purchaseService: PurchaseService
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder
@@ -94,10 +89,6 @@ class SynchronizationWorker(
             return false
 
         return true
-    }
-
-    override fun prepare() {
-//        (applicationContext as? App)?.appComponent?.inject(this)
     }
 
     override fun getLaunchType(): LaunchType =

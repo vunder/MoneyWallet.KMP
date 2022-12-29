@@ -8,20 +8,18 @@ import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.util.*
-import javax.inject.Inject
 
-abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParameters) :
-    CoroutineWorker(context, workerParams) {
-
-    @Inject
-    lateinit var wdb: WorkDatabase
+abstract class BasicCoroutineWorker(
+    context: Context,
+    workerParams: WorkerParameters,
+    private val wdb: WorkDatabase
+) : CoroutineWorker(context, workerParams) {
 
     protected val resultData: Data
         get() = resultDataBuilder
@@ -67,7 +65,6 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
             intent
         ).build()
 
-    protected abstract fun prepare()
     protected abstract fun getLaunchType(): LaunchType
 
     protected open fun canDoWork(): Boolean = true
@@ -141,8 +138,6 @@ abstract class BasicCoroutineWorker(context: Context, workerParams: WorkerParame
 
     override suspend fun doWork(): Result {
         val startDate = Calendar.getInstance(Locale.getDefault()).time
-
-        prepare()
 
         if (!canDoWork())
             return Result.success()

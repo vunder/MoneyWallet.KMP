@@ -170,6 +170,19 @@
         <service
             android:name=".accountsWidget.AccountsWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- To remove default WorkManager initialized for Hilt -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <!-- If you are using androidx.startup to initialize other components -->
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
     <queries>

@@ -11,7 +11,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
+import androidx.work.Configuration
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
@@ -47,7 +49,8 @@ import kotlin.time.Duration.Companion.seconds
 @HiltAndroidApp
 open class App : Application(),
     ActivityLifecycleCallbacks,
-    SharedPreferences.OnSharedPreferenceChangeListener {
+    SharedPreferences.OnSharedPreferenceChangeListener,
+    Configuration.Provider {
 
     private var mActivity: WeakReference<AppCompatActivity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -60,6 +63,14 @@ open class App : Application(),
 
     @Inject
     lateinit var licenseService: LicenseService
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    override fun getWorkManagerConfiguration() =
+        Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     override fun onCreate() {
         super.onCreate()
