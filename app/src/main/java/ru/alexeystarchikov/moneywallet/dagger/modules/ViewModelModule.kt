@@ -94,10 +94,10 @@ abstract class ViewModelModule {
     @ViewModelKey(AccountEditViewModel::class)
     abstract fun bindAccountEditViewModel(viewModel: AccountEditViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(TransactionsListViewModel::class)
-    abstract fun bindTransactionsListViewModel(viewModel: TransactionsListViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(TransactionsListViewModel::class)
+//    abstract fun bindTransactionsListViewModel(viewModel: TransactionsListViewModel): ViewModel
 
     @Binds
     @IntoMap
@@ -134,10 +134,10 @@ abstract class ViewModelModule {
     @ViewModelKey(CurrencyConvertViewModel::class)
     abstract fun bindCurrencyConvertViewModel(viewModel: CurrencyConvertViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(AccountGroupEditViewModel::class)
-    abstract fun bindAccountGroupEditViewModel(viewModel: AccountGroupEditViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(AccountGroupEditViewModel::class)
+//    abstract fun bindAccountGroupEditViewModel(viewModel: AccountGroupEditViewModel): ViewModel
 
     @Binds
     @IntoMap

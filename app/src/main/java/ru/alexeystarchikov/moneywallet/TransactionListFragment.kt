@@ -8,8 +8,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
@@ -51,12 +50,9 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
-
     private lateinit var job: Job
 
-    private var mViewModel: TransactionsListViewModel? = null
+    private val mViewModel: TransactionsListViewModel by activityViewModels()
     private var _binding: FragmentTransactionListBinding? = null
     private val binding get() = _binding!!
     private var snackbar: Snackbar? = null
@@ -70,10 +66,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mViewModel = ViewModelProvider(
-            requireActivity(),
-            mViewModelFactory
-        )[TransactionsListViewModel::class.java]
         mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
@@ -116,7 +108,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             var query = ""
             if (optionsMenu != null) {
                 val item = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
@@ -146,14 +138,14 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
-                    val filterMode = mViewModel!!.filter().value
+                    val filterMode = mViewModel.filter().value
                     updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
                 }
             }
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        mViewModel!!.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
+        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
@@ -197,31 +189,31 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.menu_filter_none -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                mViewModel.setFilter(TransactionFilterModeEnum.None)
                 return true
             }
             R.id.menu_filter_not_confirmed -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
+                mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
                 return true
             }
             R.id.menu_filter_confirmed -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
+                mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
                 return true
             }
             R.id.menu_filter_no_transfers -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
+                mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
                 return true
             }
             R.id.menu_filter_transfers_only -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.TransfersOnly)
+                mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
                 return true
             }
             R.id.menu_filter_incomes -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.Incomes)
+                mViewModel.setFilter(TransactionFilterModeEnum.Incomes)
                 return true
             }
             R.id.menu_filter_expenses -> {
-                mViewModel!!.setFilter(TransactionFilterModeEnum.Expenses)
+                mViewModel.setFilter(TransactionFilterModeEnum.Expenses)
                 return true
             }
             R.id.delete_transaction -> {
@@ -546,7 +538,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             snackbar =
                                 Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
                                     .setAction(R.string.transactions_filter_hide_total_sum) {
-                                        mViewModel!!.setFilter(TransactionFilterModeEnum.None)
+                                        mViewModel.setFilter(TransactionFilterModeEnum.None)
                                         val menuItem =
                                             optionsMenu!!.findItem(R.id.list_transaction_menu_search)
                                         menuItem.collapseActionView()
