@@ -4,33 +4,19 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class LoanCalculatorOptionsFragment : FragmentBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private var viewModel: LoanCalculatorViewModel? = null
+    private val viewModel: LoanCalculatorViewModel by activityViewModels()
     private var _binding: FragmentLoanCalculatorOptionsBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[LoanCalculatorViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,7 +29,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             binding.loanAmount.textChangesFlow()
                 .collectLatest { text ->
                     try {
-                        viewModel?.setLoadAmount(text.toDouble())
+                        viewModel.setLoadAmount(text.toDouble())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
@@ -53,7 +39,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             binding.loanMonths.textChangesFlow()
                 .collectLatest { text ->
                     try {
-                        viewModel?.setMonths(text.toInt())
+                        viewModel.setMonths(text.toInt())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
@@ -63,7 +49,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             binding.loanPercent.textChangesFlow()
                 .collectLatest { text ->
                     try {
-                        viewModel?.setYearlyPercent(text.toDouble())
+                        viewModel.setYearlyPercent(text.toDouble())
                     } catch (exception: NumberFormatException) {
                         //do nothing
                     }
@@ -76,12 +62,12 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel?.payment()?.observe(viewLifecycleOwner, {
+        viewModel.payment().observe(viewLifecycleOwner) {
             binding.loanPayment.text = it
-        })
-        viewModel?.price()?.observe(viewLifecycleOwner, {
+        }
+        viewModel.price().observe(viewLifecycleOwner) {
             binding.loanPrice.text = it
-        })
+        }
     }
 
     override fun onDestroyView() {

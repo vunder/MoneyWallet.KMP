@@ -29,10 +29,10 @@ abstract class ViewModelModule {
     @ViewModelKey(AmountViewModel::class)
     abstract fun bindAmountViewModel(viewModel: AmountViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(LoanCalculatorViewModel::class)
-    abstract fun bindLoanCalculatorViewModel(viewModel: LoanCalculatorViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(LoanCalculatorViewModel::class)
+//    abstract fun bindLoanCalculatorViewModel(viewModel: LoanCalculatorViewModel): ViewModel
 
     @Binds
     @IntoMap
@@ -119,10 +119,10 @@ abstract class ViewModelModule {
     @ViewModelKey(ReceiversViewModel::class)
     abstract fun bindReceiversViewModel(viewModel: ReceiversViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CategoriesViewModel::class)
-    abstract fun bindCategoriesViewModel(viewModel: CategoriesViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CategoriesViewModel::class)
+//    abstract fun bindCategoriesViewModel(viewModel: CategoriesViewModel): ViewModel
 
     @Binds
     @IntoMap

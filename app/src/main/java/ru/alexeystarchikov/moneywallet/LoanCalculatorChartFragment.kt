@@ -5,32 +5,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel.LoanData
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBinding
 import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class LoanCalculatorChartFragment : FragmentBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private var viewModel: LoanCalculatorViewModel? = null
+    private val viewModel: LoanCalculatorViewModel by activityViewModels()
     private var _binding: FragmentLoanCalculatorChartBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[LoanCalculatorViewModel::class.java]
-    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View {
@@ -42,7 +31,7 @@ class LoanCalculatorChartFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.chartData().observe(viewLifecycleOwner, { list: List<LoanData>? ->
+        viewModel.chartData().observe(viewLifecycleOwner) { list: List<LoanData>? ->
             if (list != null) {
                 val entries1: MutableList<BarEntry> = ArrayList()
                 val entries2: MutableList<BarEntry> = ArrayList()
@@ -63,13 +52,17 @@ class LoanCalculatorChartFragment : FragmentBase() {
                 binding.chart.data = barData
                 if (list.isNotEmpty()) {
                     if (list.size > 1)
-                        binding.chart.groupBars(list[0].Period.toFloat(), groupSpace, barSpace) // perform the "explicit" grouping
+                        binding.chart.groupBars(
+                            list[0].Period.toFloat(),
+                            groupSpace,
+                            barSpace
+                        ) // perform the "explicit" grouping
                     binding.chart.xAxis.axisMinimum = list[0].Period.toFloat()
                     binding.chart.xAxis.axisMaximum = list[list.size - 1].Period + 1.toFloat()
                 }
                 binding.chart.invalidate()
             }
-        })
+        }
     }
 
     override fun onDestroyView() {
