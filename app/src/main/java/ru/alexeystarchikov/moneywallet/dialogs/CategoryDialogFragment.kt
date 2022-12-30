@@ -12,7 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
@@ -24,7 +24,6 @@ import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -50,24 +49,12 @@ class CategoryDialogFragment : DialogFragment() {
     }
 
     @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
-
-    @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
     private var mId = emptyGuid()
-    private var mViewModel: CategoriesViewModel? = null
+    private val mViewModel: CategoriesViewModel by activityViewModels()
     private var _binding: DialogCategoryBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        mViewModel = ViewModelProvider(
-            requireActivity(),
-            mViewModelFactory
-        )[CategoriesViewModel::class.java]
-    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogCategoryBinding.inflate(layoutInflater)
