@@ -4,12 +4,10 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -28,15 +26,12 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
-
     private var mCurrency: Currency? = null
     private var mAmountDialogListener: ((amount: BigDecimal) -> Unit)? = null
     private var mIsNegative = false
     private var mSignUsage: NegativeSignUsage? = null
     private var mInitialized = false
-    private var mViewModel: AmountViewModel? = null
+    private val mViewModel: AmountViewModel by activityViewModels()
     private var _binding: DialogCalculatorBinding? = null
     private val binding get() = _binding!!
 
@@ -44,34 +39,28 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         mAmountDialogListener = listener
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        mViewModel = ViewModelProvider(this, mViewModelFactory)[AmountViewModel::class.java]
-    }
-
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogCalculatorBinding.inflate(layoutInflater)
 
-        binding.dialogCalculatorDigit0.setOnClickListener { mViewModel?.inputNumber("0") }
-        binding.dialogCalculatorDigit1.setOnClickListener { mViewModel?.inputNumber("1") }
-        binding.dialogCalculatorDigit2.setOnClickListener { mViewModel?.inputNumber("2") }
-        binding.dialogCalculatorDigit3.setOnClickListener { mViewModel?.inputNumber("3") }
-        binding.dialogCalculatorDigit4.setOnClickListener { mViewModel?.inputNumber("4") }
-        binding.dialogCalculatorDigit5.setOnClickListener { mViewModel?.inputNumber("5") }
-        binding.dialogCalculatorDigit6.setOnClickListener { mViewModel?.inputNumber("6") }
-        binding.dialogCalculatorDigit7.setOnClickListener { mViewModel?.inputNumber("7") }
-        binding.dialogCalculatorDigit8.setOnClickListener { mViewModel?.inputNumber("8") }
-        binding.dialogCalculatorDigit9.setOnClickListener { mViewModel?.inputNumber("9") }
-        binding.dialogCalculatorSeparator.setOnClickListener { mViewModel?.separator() }
-        binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel?.sign() }
-        binding.dialogCalculatorClear.setOnClickListener { mViewModel?.reset() }
-        binding.dialogCalculatorBackspace.setOnClickListener { mViewModel?.back() }
-        binding.dialogCalculatorEquals.setOnClickListener { mViewModel?.equals() }
-        binding.dialogCalculatorAdd.setOnClickListener { mViewModel?.plus() }
-        binding.dialogCalculatorSubstract.setOnClickListener { mViewModel?.minus() }
-        binding.dialogCalculatorMultiply.setOnClickListener { mViewModel?.multiply() }
-        binding.dialogCalculatorDivide.setOnClickListener { mViewModel?.divide() }
+        binding.dialogCalculatorDigit0.setOnClickListener { mViewModel.inputNumber("0") }
+        binding.dialogCalculatorDigit1.setOnClickListener { mViewModel.inputNumber("1") }
+        binding.dialogCalculatorDigit2.setOnClickListener { mViewModel.inputNumber("2") }
+        binding.dialogCalculatorDigit3.setOnClickListener { mViewModel.inputNumber("3") }
+        binding.dialogCalculatorDigit4.setOnClickListener { mViewModel.inputNumber("4") }
+        binding.dialogCalculatorDigit5.setOnClickListener { mViewModel.inputNumber("5") }
+        binding.dialogCalculatorDigit6.setOnClickListener { mViewModel.inputNumber("6") }
+        binding.dialogCalculatorDigit7.setOnClickListener { mViewModel.inputNumber("7") }
+        binding.dialogCalculatorDigit8.setOnClickListener { mViewModel.inputNumber("8") }
+        binding.dialogCalculatorDigit9.setOnClickListener { mViewModel.inputNumber("9") }
+        binding.dialogCalculatorSeparator.setOnClickListener { mViewModel.separator() }
+        binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel.sign() }
+        binding.dialogCalculatorClear.setOnClickListener { mViewModel.reset() }
+        binding.dialogCalculatorBackspace.setOnClickListener { mViewModel.back() }
+        binding.dialogCalculatorEquals.setOnClickListener { mViewModel.equals() }
+        binding.dialogCalculatorAdd.setOnClickListener { mViewModel.plus() }
+        binding.dialogCalculatorSubstract.setOnClickListener { mViewModel.minus() }
+        binding.dialogCalculatorMultiply.setOnClickListener { mViewModel.multiply() }
+        binding.dialogCalculatorDivide.setOnClickListener { mViewModel.divide() }
 
         if (savedInstanceState != null) {
             mInitialized = savedInstanceState.getBoolean("init", false)
@@ -81,9 +70,9 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         )
         return AlertDialog.Builder(requireContext())
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                mViewModel!!.equals()
+                mViewModel.equals()
                 if (mAmountDialogListener != null) {
-                    mAmountDialogListener!!.invoke(mViewModel!!.currentNumber)
+                    mAmountDialogListener!!.invoke(mViewModel.currentNumber)
                 }
                 dialogInterface.dismiss()
             }
@@ -112,34 +101,34 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
         when {
             keyCode == KeyEvent.KEYCODE_8 && event.isShiftPressed ->
-                mViewModel?.multiply()
+                mViewModel.multiply()
             keyCode == KeyEvent.KEYCODE_EQUALS && event.isShiftPressed ->
-                mViewModel?.plus()
+                mViewModel.plus()
             else ->
                 when (keyCode) {
                     in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
-                        mViewModel?.inputNumber((keyCode - KeyEvent.KEYCODE_0).toString())
+                        mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_0).toString())
                     in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
-                        mViewModel?.inputNumber((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
+                        mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
                     KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
-                        mViewModel?.equals()
+                        mViewModel.equals()
                     KeyEvent.KEYCODE_PLUS ->
-                        mViewModel?.plus()
+                        mViewModel.plus()
                     KeyEvent.KEYCODE_MINUS ->
-                        mViewModel?.minus()
+                        mViewModel.minus()
                     KeyEvent.KEYCODE_NUMPAD_MULTIPLY ->
-                        mViewModel?.multiply()
+                        mViewModel.multiply()
                     KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE ->
-                        mViewModel?.divide()
+                        mViewModel.divide()
                     KeyEvent.KEYCODE_NUMPAD_DOT, KeyEvent.KEYCODE_NUMPAD_COMMA, KeyEvent.KEYCODE_COMMA ->
-                        mViewModel?.separator()
+                        mViewModel.separator()
                     KeyEvent.KEYCODE_DEL ->
-                        mViewModel?.back()
+                        mViewModel.back()
                     KeyEvent.KEYCODE_ESCAPE ->
                         dialog.dismiss()
                     KeyEvent.KEYCODE_ENTER -> {
-                        mViewModel?.equals()
-                        mAmountDialogListener?.invoke(mViewModel!!.currentNumber)
+                        mViewModel.equals()
+                        mAmountDialogListener?.invoke(mViewModel.currentNumber)
                         dialog.dismiss()
                     }
                     else -> return false
@@ -164,15 +153,15 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorSeparator.isEnabled = mCurrency != null && mCurrency!!.digits > 0
 
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
-        mViewModel!!.currentNumber().removeObservers(this)
-        mViewModel!!.currentNumber()
+        mViewModel.currentNumber().removeObservers(this)
+        mViewModel.currentNumber()
             .observe(this) { text: String? -> binding.dialogCalculatorAmount.text = text }
-        mViewModel!!.history().removeObservers(this)
-        mViewModel!!.history()
+        mViewModel.history().removeObservers(this)
+        mViewModel.history()
             .observe(this) { text: String? -> binding.dialogCalculatorHistory.text = text }
         if (!mInitialized) {
-            mViewModel!!.setup(amount, mCurrency!!, mIsNegative, mSignUsage!!)
-            binding.dialogCalculatorChangeSign.isEnabled = mViewModel!!.canChangeSign
+            mViewModel.setup(amount, mCurrency!!, mIsNegative, mSignUsage!!)
+            binding.dialogCalculatorChangeSign.isEnabled = mViewModel.canChangeSign
             mInitialized = true
         }
     }

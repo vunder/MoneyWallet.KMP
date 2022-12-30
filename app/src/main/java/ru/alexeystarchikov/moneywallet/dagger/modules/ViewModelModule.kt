@@ -24,10 +24,10 @@ abstract class ViewModelModule {
     @ViewModelKey(BudgetDetailsViewModel::class)
     abstract fun bindBudgetDetailsViewModel(viewModel: BudgetDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(AmountViewModel::class)
-    abstract fun bindAmountViewModel(viewModel: AmountViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(AmountViewModel::class)
+//    abstract fun bindAmountViewModel(viewModel: AmountViewModel): ViewModel
 
 //    @Binds
 //    @IntoMap
@@ -154,10 +154,10 @@ abstract class ViewModelModule {
 //    @ViewModelKey(TagEditViewModel::class)
 //    abstract fun bindTagEditViewModel(viewModel: TagEditViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CalendarViewModel::class)
-    abstract fun bindCalendarViewModel(viewModel: CalendarViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CalendarViewModel::class)
+//    abstract fun bindCalendarViewModel(viewModel: CalendarViewModel): ViewModel
 
 //    @Binds
 //    @IntoMap

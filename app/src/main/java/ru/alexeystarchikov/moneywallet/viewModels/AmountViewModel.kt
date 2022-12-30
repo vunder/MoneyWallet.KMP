@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
@@ -11,7 +12,8 @@ import java.math.MathContext
 import java.math.RoundingMode
 import javax.inject.Inject
 
-class AmountViewModel @Inject internal constructor() : ViewModel() {
+@HiltViewModel
+class AmountViewModel @Inject constructor() : ViewModel() {
     var currentNumber = BigDecimal.ZERO!!
         private set
 
