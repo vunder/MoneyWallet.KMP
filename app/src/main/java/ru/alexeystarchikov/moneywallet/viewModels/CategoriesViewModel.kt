@@ -11,7 +11,7 @@ import java.util.*
 import javax.inject.Inject
 
 @HiltViewModel
-class CategoriesViewModel @Inject internal constructor(
+class CategoriesViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")

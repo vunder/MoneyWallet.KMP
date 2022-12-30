@@ -7,8 +7,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
@@ -30,26 +29,13 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private var viewModel: ProjectsViewModel? = null
+    private val viewModel: ProjectsViewModel by activityViewModels()
     private var _binding: FragmentCatalogsProjectsBinding? = null
     private val binding get() = _binding!!
     private var _currentId: UUID? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[ProjectsViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -96,7 +82,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
             lifecycleScope.launchWhenStarted {
-                viewModel!!.projectsTree.collect {
+                viewModel.projectsTree.collect {
                     adapter.submitList(it)
                     if (_currentId != null) {
                         binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
@@ -113,7 +99,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         requireContext().changeSearchViewTextColor(searchView)
 
         lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { viewModel!!.setQuery(it) }
+            searchView.collectLatestChange { viewModel.setQuery(it) }
         }
     }
 
@@ -139,7 +125,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
             .setMessage(getString(R.string.project_delete_message, project.name.trim()))
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.project_delete_button_yes) { _, _ ->
-                viewModel?.delete(project)
+                viewModel.delete(project)
             }
             .setCancelable(true)
             .show()
