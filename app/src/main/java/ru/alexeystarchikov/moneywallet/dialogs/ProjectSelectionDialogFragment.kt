@@ -46,7 +46,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
     @SuppressLint("InflateParams")
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogProjectSelectionBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogProjectSelectionBinding.inflate(layoutInflater)
         setupDialog()
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -93,9 +93,11 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
         binding.toolbar.inflateMenu(R.menu.menu_project_selection)
         binding.toolbar.menu.findItem(R.id.project_add)?.setOnMenuItemClickListener {
-            ProjectDialogFragment.edit(parentFragmentManager, emptyGuid())
-                .doOnSuccess { setSelectedProject(it) }
-                .subscribe()
+            lifecycleScope.launch {
+                ProjectDialogFragment.edit(parentFragmentManager, emptyGuid())
+                    .filterNotNull()
+                    .collect { setSelectedProject(it) }
+            }
             true
         }
     }

@@ -46,6 +46,7 @@ class SubscriptionHelper(
     fun launchBilling(activity: Activity, view: View) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
+            .enablePendingPurchases()
             .setListener { billingResult, purchases ->
                 var subscriptionPurchase: Purchase? = null
                 if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {

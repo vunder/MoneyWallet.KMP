@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
@@ -13,14 +12,13 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import java.util.*
 
 fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
-    return this.execute(context, database, false, null)
+    return this.execute(context, database, false)
 }
 
 fun ScheduledTransaction.execute(
     context: Context,
     database: MoneyWalletDatabase,
-    sync: Boolean = false,
-    eventBus: EventBus? = null
+    sync: Boolean = false
 ): UUID {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val otherTransaction =
@@ -31,8 +29,7 @@ fun ScheduledTransaction.execute(
         this,
         scheduledSplits,
         otherTransaction,
-        sync,
-        eventBus
+        sync
     )
     //Updating history
     this.updateHistory(database, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute)
@@ -116,8 +113,7 @@ private fun doExecuteScheduledTransaction(
     model: ScheduledTransaction,
     scheduledSplits: List<ScheduledSplit>,
     otherModel: ScheduledTransaction?,
-    sync: Boolean,
-    eventBus: EventBus?
+    sync: Boolean
 ): UUID {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
@@ -158,10 +154,7 @@ private fun doExecuteScheduledTransaction(
     }
     if (sync) {
         val transactionNotification = toNotification(database, transaction)
-        eventBus!!.publish(
-            TRANSACTION_NOTIFICATION_EVENT,
-            TransactionNotificationPair(null, transactionNotification)
-        )
+        GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
     }
 
     //Skipping schedule

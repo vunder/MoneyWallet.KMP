@@ -45,7 +45,7 @@ class ActionReceiver : BroadcastReceiver() {
                 .appendLine("PUT YOUR TEXT HERE")
                 .appendLine()
                 .appendLine("App ${BuildConfig.VERSION_NAME}")
-                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
+                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
                 .append(if (PreferencesHelper.isProVersion(context!!)) "Pro" else "(NoPro)")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {

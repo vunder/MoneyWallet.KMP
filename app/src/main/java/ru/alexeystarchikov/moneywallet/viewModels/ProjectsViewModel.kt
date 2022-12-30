@@ -5,17 +5,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
 class ProjectsViewModel @Inject internal constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -77,10 +75,7 @@ class ProjectsViewModel @Inject internal constructor(
     fun add(name: String) {
         val project = Project(name)
         mDatabase.projectDao.add(project)
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Project", project)
-        )
+        GlobalBus.post(DataChangeNotification("Project", project))
     }
 
     fun update(project: Project) {
@@ -91,10 +86,7 @@ class ProjectsViewModel @Inject internal constructor(
                 if (project.parentId != null) mDatabase.projectDao[project.parentId] else null
             updateFullNameOnDelete(project, parentProject)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Project", project)
-        )
+        GlobalBus.post(DataChangeNotification("Project", project))
     }
 
     fun delete(item: Project) {
@@ -106,10 +98,7 @@ class ProjectsViewModel @Inject internal constructor(
             //Удаляем проект из базы
             mDatabase.projectDao.delete(dbProject)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Project", dbProject)
-        )
+        GlobalBus.post(DataChangeNotification("Project", dbProject))
     }
 
     private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {

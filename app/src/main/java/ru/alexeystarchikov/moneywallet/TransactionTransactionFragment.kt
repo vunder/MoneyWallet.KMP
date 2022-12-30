@@ -22,6 +22,7 @@ import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
@@ -391,9 +392,10 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     }
 
     private fun accountClick() {
-        AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
-            .doOnSuccess { account: Account? -> viewModel.account = account }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, viewModel.account)
+                .collect { viewModel.account = it }
+        }
     }
 
     private fun categoryClick() {

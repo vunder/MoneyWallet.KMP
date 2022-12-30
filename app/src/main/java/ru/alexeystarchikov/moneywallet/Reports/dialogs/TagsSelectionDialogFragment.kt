@@ -22,7 +22,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import io.reactivex.rxjava3.core.Maybe
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -59,7 +59,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
         super.onCreate(savedInstanceState)
         (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory).get(ReportsViewModel::class.java)
+            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -172,7 +172,8 @@ class TagsSelectionDialogFragment : DialogFragment() {
                         } else {
                             list.forEach { tracker!!.select(it.id.asString()) }
                         }
-                        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String?>() {
+                        tracker!!.addObserver(object :
+                            SelectionTracker.SelectionObserver<String?>() {
                             override fun onSelectionChanged() {
                                 raiseNoneSelected()
                             }
@@ -261,19 +262,22 @@ class TagsSelectionDialogFragment : DialogFragment() {
 
     companion object {
         private const val CAN_HAS_NO_TAGS = "CAN_HAS_NO_TAGS"
-        fun select(fragmentManager: FragmentManager?, canHasNoTags: Boolean): Maybe<Unit> {
-            return Maybe.create { s ->
-                val dialog = TagsSelectionDialogFragment()
-                val args = Bundle()
-                args.putBoolean(CAN_HAS_NO_TAGS, canHasNoTags)
-                dialog.arguments = args
-                dialog.okListener = View.OnClickListener {
-                    dialog.saveState()
-                    s.onSuccess(Unit)
+
+        fun select(fragmentManager: FragmentManager?, canHasNoTags: Boolean) = channelFlow {
+            val dialog = TagsSelectionDialogFragment()
+            val args = Bundle()
+            args.putBoolean(CAN_HAS_NO_TAGS, canHasNoTags)
+            dialog.arguments = args
+            dialog.okListener = View.OnClickListener {
+                dialog.saveState()
+                dialog.lifecycleScope.launch {
+                    this@channelFlow.send(Unit)
+                    this@channelFlow.close()
                 }
-                dialog.cancelListener = View.OnClickListener { s.onComplete() }
-                dialog.show(fragmentManager!!, "ReportTagsEditDialog" + Date().time)
             }
+            dialog.cancelListener = View.OnClickListener { this@channelFlow.close() }
+            dialog.show(fragmentManager!!, "ReportTagsEditDialog" + Date().time)
+            awaitClose()
         }
     }
 }

@@ -19,9 +19,12 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.bindLifecycle
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
@@ -31,21 +34,17 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import javax.inject.Inject
 
 class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
@@ -53,6 +52,8 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var mViewGroups = false
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
+    private val mEventsReceiver = EventsReceiver()
+    private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +76,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, eventBus, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -126,6 +127,13 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        mEventsReceiver
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "Account")
+                    mNotificationsFlow.emit(it.tableName)
+            }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
@@ -256,8 +264,14 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (context == null) return
 
         lifecycleScope.launch {
-            mDatabase.accountDao.allWithCurrency
-                .map { it.toMutableList() }
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    mDatabase.accountDao.allWithCurrency
+                        .map { it.toMutableList() }
+                }
                 .collect {
                     PreferencesHelper.reorderAccountList(it, requireContext())
                     mAdapter?.setItems(it)
@@ -265,25 +279,32 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            combine(
-                mDatabase.accountDao.groupsWithDetails,
-                mDatabase.currencyDao.observeAll(),
-                mDatabase.currencyRateDao.latestRates()
-            ) { groups, currencies, rates ->
-                val currenciesWithDetails = currencies.map {
-                    it.setPreserveDecimals(preserveDecimals)
-                    CurrencyWithRate().apply {
-                        currency = it
-                        rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    combine(
+                        mDatabase.accountDao.groupsWithDetails,
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.latestRates()
+                    ) { groups, currencies, rates ->
+                        val currenciesWithDetails = currencies.map {
+                            it.setPreserveDecimals(preserveDecimals)
+                            CurrencyWithRate().apply {
+                                currency = it
+                                rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+                            }
+                        }
+
+                        Pair(groups, currenciesWithDetails)
                     }
                 }
-
-                Pair(groups, currenciesWithDetails)
-            }.collect { pair ->
-                mGroupsAdapter?.setItems(pair.first, pair.second)
-                binding.noAccountGroups.visibility =
-                    if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
-            }
+                .collect { pair ->
+                    mGroupsAdapter?.setItems(pair.first, pair.second)
+                    binding.noAccountGroups.visibility =
+                        if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
+                }
         }
     }
 
@@ -368,7 +389,11 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
             .apply()
         //launching account details
-        val intent = AccountDetailsActivity.newIntent(requireContext(), account.account.id, account.account.type)
+        val intent = AccountDetailsActivity.newIntent(
+            requireContext(),
+            account.account.id,
+            account.account.type
+        )
         requireContext().startActivity(intent)
     }
 
@@ -393,10 +418,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
                 val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
                 mDatabase.accountDao.remove(account)
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("Account", account)
-                )
+                GlobalBus.post(DataChangeNotification("Account", account))
                 val invalidAccounts = ids
                     .map {
                         mDatabase.accountDao[it]?.let { otherAccount ->

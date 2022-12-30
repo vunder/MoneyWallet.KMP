@@ -86,7 +86,8 @@ class ReportsSimpleListFragment : FragmentBase() {
             val holder: Holder
             var rowView = convertView
             if (rowView == null) {
-                rowView = LayoutInflater.from(context).inflate(R.layout.list_item_report_simple, parent, false)
+                rowView = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.list_item_report_simple, parent, false)
                 holder = Holder()
                 holder.nameTextView = rowView.findViewById(R.id.report_name)
                 holder.descriptionTextView = rowView.findViewById(R.id.report_description)

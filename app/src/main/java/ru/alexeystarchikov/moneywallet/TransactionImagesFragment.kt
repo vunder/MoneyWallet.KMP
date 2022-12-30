@@ -11,12 +11,14 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
 import android.view.*
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatImageView
@@ -34,8 +36,9 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import io.reactivex.rxjava3.core.Maybe
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
@@ -51,7 +54,6 @@ import java.io.IOException
 import java.util.*
 import javax.inject.Inject
 
-
 class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -63,13 +65,24 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var menu: Menu? = null
     private var permissionsObserver =
         registerForActivityResult(RequestMultiplePermissions()) { map: Map<String, Boolean> ->
-            if (map.containsValue(true)) pictureObserver.launch(null)
+            if (map.containsValue(true)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    cameraPickerObserver.launch(null)
+                else
+                    pictureObserver.launch(null)
+            }
         }
     private var pictureObserver = registerForActivityResult(PictureContract()) { data: Intent? ->
         data?.let {
             processPictureIntent(it)
         }
     }
+    private var picturePickerObserver = registerForActivityResult(
+        PicturePickerContract()
+    ) { data: Intent? -> data?.let { processPictureIntent(it) } }
+    private var cameraPickerObserver = registerForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { data: Bitmap? -> data?.let { addBitmap(it, 0) } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -176,12 +189,19 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction_images, menu)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            menu.removeItem(R.id.menu_image_add_camera)
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.menu_image_add -> {
-                selectImage()
+                selectImage(false)
+                return true
+            }
+            R.id.menu_image_add_camera -> {
+                selectImage(true)
                 return true
             }
             R.id.menu_image_delete -> {
@@ -232,15 +252,15 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         super.onDestroy()
         permissionsObserver.unregister()
         pictureObserver.unregister()
+        picturePickerObserver.unregister()
+        cameraPickerObserver.unregister()
     }
 
     private fun requestPicturePermissions() {
-        permissionsObserver.launch(
-            arrayOf(
-                Manifest.permission.CAMERA,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            )
-        )
+        val permissions = mutableListOf(Manifest.permission.CAMERA)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        permissionsObserver.launch(permissions.toTypedArray())
     }
 
     private fun processPictureIntent(data: Intent) {
@@ -295,23 +315,26 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
-    private fun selectImage() {
-        if (activity == null)
+    private fun selectImage(useCamera: Boolean) {
+        if (!useCamera && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            picturePickerObserver.launch(null)
             return
+        }
 
         val hasCamera = ActivityCompat.checkSelfPermission(
             requireActivity(),
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = ActivityCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasStorage =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
         if (!hasCamera && !hasStorage) {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.CAMERA
-                ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                ) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 )
@@ -339,7 +362,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 //                requestPicturePermissions()
             }
         } else {
-            pictureObserver.launch(null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                cameraPickerObserver.launch(null)
+            else
+                pictureObserver.launch(null)
         }
     }
 
@@ -348,11 +374,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (bytes != null) {
             if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
                 //Need to reduce size
-                reduceImageSize(bitmap, bytes.size, rotation).doOnSuccess {
-                    viewModel!!.addImage(
-                        bytes
-                    )
-                }.subscribe()
+                lifecycleScope.launch {
+                    reduceImageSize(bitmap, bytes.size, rotation)
+                        .collect { viewModel!!.addImage(it) }
+                }
             } else {
                 viewModel!!.addImage(bytes)
                 bitmap.recycle()
@@ -375,78 +400,81 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
-    private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int): Maybe<ByteArray> {
-        return Maybe.create { source ->
-            if (context != null) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_editor_images_need_to_resize_title)
-                    .setMessage(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_message,
-                            currentSize / 1024f / 1024f,
-                            IMAGE_RECOMMENDED_SIZE / 1024f,
-                            IMAGE_MAX_SIZE / 1024f / 1024f
-                        )
+    private fun reduceImageSize(bitmap: Bitmap, currentSize: Int, rotation: Int) = channelFlow {
+        if (context != null) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.transaction_editor_images_need_to_resize_title)
+                .setMessage(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_message,
+                        currentSize / 1024f / 1024f,
+                        IMAGE_RECOMMENDED_SIZE / 1024f,
+                        IMAGE_MAX_SIZE / 1024f / 1024f
                     )
-                    .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int -> source.onComplete() }
-                    .setPositiveButton(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_resize_max,
-                            IMAGE_MAX_SIZE / 1024f / 1024f
-                        )
-                    ) { _: DialogInterface?, _: Int ->
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                            withContext(Dispatchers.Main) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(
-                                        getString(
-                                            R.string.transaction_editor_images_need_to_resize_resized,
-                                            bytes.size / 1024f / 1024f
-                                        )
-                                    )
-                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                                        source.onSuccess(
-                                            bytes
-                                        )
-                                    }
-                                    .show()
-                            }
-                        }
+                )
+                .setNegativeButton(R.string.transaction_editor_images_need_to_resize_reject) { _: DialogInterface?, _: Int ->
+                    lifecycleScope.launch {
+                        this@channelFlow.close()
                     }
-                    .setNeutralButton(
-                        getString(
-                            R.string.transaction_editor_images_need_to_resize_resize_rec,
-                            IMAGE_RECOMMENDED_SIZE / 1024f
-                        )
-                    ) { _: DialogInterface?, _: Int ->
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
-                            withContext(Dispatchers.Main) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(
-                                        getString(
-                                            R.string.transaction_editor_images_need_to_resize_resized,
-                                            bytes.size / 1024f / 1024f
-                                        )
-                                    )
-                                    .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                                        source.onSuccess(
-                                            bytes
-                                        )
-                                    }
-                                    .show()
-                            }
-                        }
-                    }
-                    .setCancelable(true)
-                    .show()
-            } else {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
-                    source.onSuccess(bytes)
                 }
-            }
+                .setPositiveButton(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_resize_max,
+                        IMAGE_MAX_SIZE / 1024f / 1024f
+                    )
+                ) { _: DialogInterface?, _: Int ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+                        withContext(Dispatchers.Main) {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle(
+                                    getString(
+                                        R.string.transaction_editor_images_need_to_resize_resized,
+                                        bytes.size / 1024f / 1024f
+                                    )
+                                )
+                                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                    lifecycleScope.launch {
+                                        this@channelFlow.send(bytes)
+                                        this@channelFlow.close()
+                                    }
+                                }
+                                .show()
+                        }
+                    }
+                }
+                .setNeutralButton(
+                    getString(
+                        R.string.transaction_editor_images_need_to_resize_resize_rec,
+                        IMAGE_RECOMMENDED_SIZE / 1024f
+                    )
+                ) { _: DialogInterface?, _: Int ->
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val bytes = doResize(bitmap, IMAGE_RECOMMENDED_SIZE, rotation)
+                        withContext(Dispatchers.Main) {
+                            AlertDialog.Builder(requireContext())
+                                .setTitle(
+                                    getString(
+                                        R.string.transaction_editor_images_need_to_resize_resized,
+                                        bytes.size / 1024f / 1024f
+                                    )
+                                )
+                                .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
+                                    lifecycleScope.launch {
+                                        this@channelFlow.send(bytes)
+                                        this@channelFlow.close()
+                                    }
+                                }
+                                .show()
+                        }
+                    }
+                }
+                .setCancelable(true)
+                .show()
+            awaitClose()
+        } else {
+            val bytes = doResize(bitmap, IMAGE_MAX_SIZE, rotation)
+            this@channelFlow.send(bytes)
         }
     }
 
@@ -641,6 +669,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     }
 
+    // Using standard picker
     internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
         override fun createIntent(context: Context, input: Void?): Intent {
             val hasCamera = ActivityCompat.checkSelfPermission(
@@ -685,6 +714,18 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 targetedIntent.setPackage(packageName)
                 list.add(targetedIntent)
             }
+        }
+    }
+
+    // Using Android 13 Photo Picker
+    internal class PicturePickerContract : ActivityResultContract<Void?, Intent?>() {
+        override fun createIntent(context: Context, input: Void?): Intent =
+            Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                type = "image/*"
+            }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
+            return if (resultCode == Activity.RESULT_OK) intent else null
         }
     }
 

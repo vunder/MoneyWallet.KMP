@@ -3,10 +3,18 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Intent
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.material.snackbar.Snackbar
+import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.lang.Exception
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = GmsBarcodeScannerOptions.Builder()
@@ -17,18 +25,46 @@ fun startScanQrCode(activity: FragmentActivity) {
         )
         .build()
     val scanner = GmsBarcodeScanning.getClient(activity, options)
-    scanner.startScan()
-        .addOnSuccessListener { barcode ->
-            ScannerHelper.processScanResult(activity, barcode.rawValue)
-        }
-        .addOnFailureListener { e ->
-            CrashesHelper.logError(e, "Google scan")
+    GmsCodeScannerWrapper(activity, scanner).start()
+}
+
+class GmsCodeScannerWrapper(
+    private val activity: FragmentActivity,
+    private val scanner: GmsBarcodeScanner
+) :
+    OnSuccessListener<Barcode>, OnFailureListener {
+    private var errorCounter = 0
+
+    fun start() {
+        scanner.startScan()
+            .addOnFailureListener(this)
+            .addOnSuccessListener(this)
+    }
+
+    override fun onFailure(e: Exception) {
+        ++errorCounter
+        if (errorCounter >= 3) {
+            val props = mutableMapOf<String, String>()
+            if (e is MlKitException) {
+                props["errorCode"] = e.errorCode.toString()
+            }
+            CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan", props)
             Snackbar.make(
                 activity.findViewById(android.R.id.content),
                 "Error while starting QR-code scan (${e.message}). Please contact support",
                 Snackbar.LENGTH_LONG
             ).show()
+        } else {
+            activity.lifecycleScope.launch {
+                delay(300)
+                start()
+            }
         }
+    }
+
+    override fun onSuccess(barcode: Barcode) {
+        ScannerHelper.processScanResult(activity, barcode.rawValue)
+    }
 }
 
 fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {

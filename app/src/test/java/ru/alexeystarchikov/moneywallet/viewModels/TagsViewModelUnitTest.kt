@@ -9,7 +9,6 @@ import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 
 class TagsViewModelUnitTest {
     private lateinit var daoMock: TagDao
@@ -22,7 +21,7 @@ class TagsViewModelUnitTest {
         Mockito.`when`(daoMock.observeAll()).thenReturn(flowOf(emptyList()))
         Mockito.`when`(daoMock.queryAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.tagDao).thenReturn(daoMock)
-        sut = TagsViewModel(MoneyWalletDatabase(dbMock), Mockito.mock(EventBus::class.java))
+        sut = TagsViewModel(MoneyWalletDatabase(dbMock))
     }
 
     @Test

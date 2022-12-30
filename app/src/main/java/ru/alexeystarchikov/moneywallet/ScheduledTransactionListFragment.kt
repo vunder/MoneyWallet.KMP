@@ -16,19 +16,21 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.bindLifecycle
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -37,15 +39,14 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var eventBus: EventBus
-
     private var _binding: FragmentScheduledTransactionsBinding? = null
     private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
     private val contract =
         registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
+    private val mEventsReceiver = EventsReceiver()
+    private val mNotificationsFlow = MutableSharedFlow<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -137,52 +138,67 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 }
         }
 
+        mEventsReceiver
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "ScheduledTransaction")
+                    mNotificationsFlow.emit(it.tableName)
+            }
+
         lifecycle.coroutineScope.launchWhenResumed {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            combine(
-                mDatabase.scheduledTransactionDao.liveScheduleDetails,
-                mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
-                mDatabase.currencyDao.observeAll(),
-                mDatabase.currencyRateDao.latestRates()
-            ) { details, otherDetails, currencies, rates ->
-                details.filter { it.otherTransaction != null }
-                    .forEach { item ->
-                        otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                            ?.let { otherItem ->
-                                item.otherAccount = otherItem.account
-                                item.otherReceiver = otherItem.receiver
-                                item.otherCategory = otherItem.category
-                                item.otherProject = otherItem.project
+            merge(
+                flowOf("ScheduledTransaction"),
+                mNotificationsFlow
+            )
+                .flatMapLatest {
+                    combine(
+                        mDatabase.scheduledTransactionDao.liveScheduleDetails,
+                        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
+                        mDatabase.currencyDao.observeAll(),
+                        mDatabase.currencyRateDao.latestRates()
+                    ) { details, otherDetails, currencies, rates ->
+                        details.filter { it.otherTransaction != null }
+                            .forEach { item ->
+                                otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                                    ?.let { otherItem ->
+                                        item.otherAccount = otherItem.account
+                                        item.otherReceiver = otherItem.receiver
+                                        item.otherCategory = otherItem.category
+                                        item.otherProject = otherItem.project
+                                    }
                             }
-                    }
-                currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-                val mainCurrency = currencies.first { it.isMain }
-                details.forEach { item ->
-                    item.currency =
-                        currencies.firstOrNull { it.id == item.account?.currencyId }
-                            ?: mainCurrency
-                    item.rate =
-                        rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                            ?: 1.0
-                }
+                        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+                        val mainCurrency = currencies.first { it.isMain }
+                        details.forEach { item ->
+                            item.currency =
+                                currencies.firstOrNull { it.id == item.account?.currencyId }
+                                    ?: mainCurrency
+                            item.rate =
+                                rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                                    ?: 1.0
+                        }
 
-                details
-            }.onEach {
-                mDatabase.query(
-                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                    null
-                ).use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getUUID(0)
-                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                            cursor.getInt(1) > 0
+                        details
                     }
+                        .onEach {
+                            mDatabase.query(
+                                "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                                null
+                            ).use { cursor ->
+                                while (cursor.moveToNext()) {
+                                    val id = cursor.getUUID(0)
+                                    it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                                        cursor.getInt(1) > 0
+                                }
+                            }
+                        }
                 }
-            }.collect {
-                mAdapter?.setItems(it, requireContext())
-                binding.noScheduledTransactions.visibility =
-                    if (it.isNotEmpty()) View.GONE else View.VISIBLE
-            }
+                .collect {
+                    mAdapter?.setItems(it, requireContext())
+                    binding.noScheduledTransactions.visibility =
+                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
+                }
         }
     }
 
@@ -205,7 +221,8 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.menu_schedule_add) {
-            val scheduledTransactionIntent = TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
+            val scheduledTransactionIntent =
+                TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
             startActivity(scheduledTransactionIntent)
             return true
         }
@@ -251,7 +268,10 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun editAndExecute(transaction: ScheduledTransactionDetails) {
         val transactionIntent =
-            TransactionActivity.newScheduleExecuteIntent(requireContext(), transaction.transaction.id)
+            TransactionActivity.newScheduleExecuteIntent(
+                requireContext(),
+                transaction.transaction.id
+            )
         startActivity(transactionIntent)
     }
 
@@ -286,9 +306,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                         ScheduleEditHistory.NothingToExecute
                     )
                 }
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
             .show()
@@ -318,9 +340,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                     scheduledSplits,
                     ScheduleEditHistory.Postpone
                 )
-                eventBus.publish(
-                    EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                    DataChangeNotification("ScheduledTransaction", transaction.transaction)
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
                 )
             }
         }
@@ -356,7 +380,11 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun duplicate(transaction: ScheduledTransactionDetails) {
         val scheduledTransactionIntent =
-            TransactionActivity.newScheduledIntent(requireContext(), transaction.transaction.id, true)
+            TransactionActivity.newScheduledIntent(
+                requireContext(),
+                transaction.transaction.id,
+                true
+            )
         startActivity(scheduledTransactionIntent)
     }
 
@@ -365,7 +393,7 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
         database: MoneyWalletDatabase,
         transaction: ScheduledTransaction
     ) {
-        transaction.execute(context, database, true, eventBus)
+        transaction.execute(context, database, true)
     }
 
     private fun postponeScheduledTransaction(

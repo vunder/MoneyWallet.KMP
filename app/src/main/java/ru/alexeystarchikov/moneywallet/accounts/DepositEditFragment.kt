@@ -9,15 +9,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.DatePicker
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.DepositExtrasEditViewModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditDepositBinding
-import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import ru.alexeystarchikov.moneywallet.viewModels.DepositAccountEditViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -29,7 +32,8 @@ class DepositEditFragment : FragmentBase() {
     @Inject
     lateinit var timeService: TimeService
 
-    lateinit var viewModel: DepositAccountEditViewModel
+    private lateinit var _viewModel: DepositExtrasEditViewModel
+    private lateinit var _mainViewModel: AccountEditViewModel
     private var _binding: FragmentAccountEditDepositBinding? = null
     private val binding get() = _binding!!
 
@@ -37,10 +41,14 @@ class DepositEditFragment : FragmentBase() {
         super.onCreate(savedInstanceState)
 
         (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(
+        _viewModel = ViewModelProvider(
+            this,
+            viewModelFactory
+        )[DepositExtrasEditViewModel::class.java]
+        _mainViewModel = ViewModelProvider(
             requireActivity(),
             viewModelFactory
-        )[DepositAccountEditViewModel::class.java]
+        )[AccountEditViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -61,22 +69,43 @@ class DepositEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
-            val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-            binding.accountInterestRate.text = String.format(
-                Locale.getDefault(),
-                "%.${viewModel.currency!!.digits}f%%",
-                interestRate
-            )
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                _mainViewModel.additionalInfoFlow().collectLatest(_viewModel::setAdditionalInfo)
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
+            }
+        }
 
-            val dateFormat = DateFormat.getDateFormat(requireContext())
-            val savingStartDate =
-                AccountHelper.getValue(info, Account.SAVING_ACCOUNT_START_DATE, Date())
-            binding.startDate.text = dateFormat.format(savingStartDate)
-
-            val savingEndDate =
-                AccountHelper.getValue(info, Account.SAVING_ACCOUNT_END_DATE, Date())
-            binding.endDate.text = dateFormat.format(savingEndDate)
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                _viewModel.interestRateValue.collectLatest {
+                    binding.accountInterestRate.text = String.format(
+                        Locale.getDefault(),
+                        "%.${_mainViewModel.currency!!.digits}f%%",
+                        it
+                    )
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                _viewModel.startDateValue.collectLatest {
+                    val dateFormat = DateFormat.getDateFormat(requireContext())
+                    binding.startDate.text = dateFormat.format(it)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                _viewModel.endDateValue.collectLatest {
+                    val dateFormat = DateFormat.getDateFormat(requireContext())
+                    binding.endDate.text = dateFormat.format(it)
+                }
+            }
         }
     }
 
@@ -86,33 +115,29 @@ class DepositEditFragment : FragmentBase() {
     }
 
     private fun interestRateClick() {
-        val interestRate = viewModel.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
         val dialog = AmountDialogFragment.newInstance(
-            BigDecimal.valueOf(interestRate),
-            viewModel.currency!!,
+            BigDecimal.valueOf(_viewModel.interestRate),
+            _mainViewModel.currency!!,
             false
         )
         dialog.setAmountDialogListener {
-            viewModel.setAdditionalValue(
-                Account.INTEREST_RATE_INFO,
-                it.abs().toDouble()
-            )
+            _viewModel.interestRate = it.abs().toDouble()
         }
         dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
     }
 
     private fun startDateClick() {
         val calendar = timeService.getCurrent()
-        calendar.time = viewModel.startDate
+        calendar.time = _viewModel.startDate
         val datePickerDialog = DatePickerDialog(
             requireContext(),
             { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                 val calendar2 = timeService.getCurrent()
-                calendar2.time = viewModel.startDate
+                calendar2.time = _viewModel.startDate
                 calendar2[Calendar.YEAR] = year
                 calendar2[Calendar.MONTH] = month
                 calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                viewModel.startDate = calendar2.time
+                _viewModel.startDate = calendar2.time
             },
             calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
         )
@@ -121,16 +146,16 @@ class DepositEditFragment : FragmentBase() {
 
     private fun endDateClick() {
         val calendar = timeService.getCurrent()
-        calendar.time = viewModel.endDate
+        calendar.time = _viewModel.endDate
         val datePickerDialog = DatePickerDialog(
             requireContext(),
             { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
                 val calendar2 = timeService.getCurrent()
-                calendar2.time = viewModel.endDate
+                calendar2.time = _viewModel.endDate
                 calendar2[Calendar.YEAR] = year
                 calendar2[Calendar.MONTH] = month
                 calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                viewModel.endDate = calendar2.time
+                _viewModel.endDate = calendar2.time
             },
             calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
         )

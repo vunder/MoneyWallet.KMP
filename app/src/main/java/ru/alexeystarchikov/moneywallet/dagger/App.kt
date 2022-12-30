@@ -17,11 +17,12 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import io.reactivex.rxjava3.disposables.Disposable
-import io.reactivex.rxjava3.plugins.RxJavaPlugins
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
@@ -30,9 +31,6 @@ import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -41,11 +39,13 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
-import java.util.concurrent.TimeUnit
+import java.util.*
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 class App : Application(),
     ActivityLifecycleCallbacks,
@@ -57,14 +57,13 @@ class App : Application(),
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
-    private var transactionsTrackingSubscription: Disposable? = null
-    private var changesTrackingSubscription: Disposable? = null
+    private val mSyncFlow = MutableSharedFlow<Long>()
+    private var mJob: Job? = null
+    private val mTransactionsEventReceiver = EventsReceiver()
+    private val mChangesTrackingEventReceiver = EventsReceiver()
 
     @Inject
     lateinit var licenseService: LicenseService
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     override fun onCreate() {
         super.onCreate()
@@ -92,7 +91,6 @@ class App : Application(),
             .synchronizationModule(sm)
             .build()
         registerActivityLifecycleCallbacks(this)
-        RxJavaPlugins.setErrorHandler { logError(it, "setErrorHandler") }
 
         _appComponent?.inject(this)
         CoroutineScope(Dispatchers.IO).launch {
@@ -106,8 +104,7 @@ class App : Application(),
             .registerOnSharedPreferenceChangeListener(this)
 
         if (PreferencesHelper.getAutoSyncEnabled(this)) {
-            subscribeToTransactions()
-            subscribeToChanges()
+            subscribe()
         }
 
         triggerWidgetsOnAppUpdate(this)
@@ -125,10 +122,7 @@ class App : Application(),
         mTransactionsWatcherService?.destroy()
         mTransactionsWatcherService = null
         unregisterActivityLifecycleCallbacks(this)
-        transactionsTrackingSubscription?.dispose()
-        transactionsTrackingSubscription = null
-        changesTrackingSubscription?.dispose()
-        changesTrackingSubscription = null
+        unsubscribe()
     }
 
     val activity: AppCompatActivity?
@@ -172,14 +166,19 @@ class App : Application(),
                             true
                         ) && !orientationChanged
                     ) {
-                        askPin(
-                            pin,
-                            false,
-                            preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
-                            fragmentManager
-                        )
-                            .doOnSuccess { if (it) createRateAppReminder(activity) }
-                            .subscribe()
+                        CoroutineScope(Dispatchers.Main).launch {
+                            PINDialogFragment.askPin(
+                                pin,
+                                false,
+                                preferences.getBoolean(
+                                    PreferencesHelper.BIOMETRICS_PROTECTION,
+                                    false
+                                ),
+                                fragmentManager
+                            )
+                                .filter { it }
+                                .collect { createRateAppReminder(activity) }
+                        }
                     }
                 }
             } else {
@@ -253,13 +252,9 @@ class App : Application(),
                     false
                 ) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
             ) {
-                subscribeToTransactions()
-                subscribeToChanges()
+                subscribe()
             } else {
-                transactionsTrackingSubscription?.dispose()
-                transactionsTrackingSubscription = null
-                changesTrackingSubscription?.dispose()
-                changesTrackingSubscription = null
+                unsubscribe()
             }
         }
     }
@@ -329,20 +324,24 @@ class App : Application(),
             }
     }
 
-    private fun subscribeToTransactions() {
-        transactionsTrackingSubscription =
-            eventBus.queue(EventQueue.TRANSACTION_NOTIFICATION_EVENT)
-                .debounce(10, TimeUnit.SECONDS)
-                .doOnNext { onTransactionNotification() }
-                .subscribe()
+    private fun subscribe() {
+        mJob = CoroutineScope(Dispatchers.IO).launch {
+            mSyncFlow
+                .debounce(10.seconds)
+                .collect { onTransactionNotification() }
+        }
+
+        mTransactionsEventReceiver
+            .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
+        mChangesTrackingEventReceiver
+            .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
     }
 
-    private fun subscribeToChanges() {
-        changesTrackingSubscription =
-            eventBus.queue(EventQueue.DATA_CHANGE_NOTIFICATION_EVENT)
-                .debounce(10, TimeUnit.SECONDS)
-                .doOnNext { onTransactionNotification() }
-                .subscribe()
+    private fun unsubscribe() {
+        mJob?.cancel()
+        mJob = null
+        mTransactionsEventReceiver.unsubscribe()
+        mChangesTrackingEventReceiver.unsubscribe()
     }
 
     private fun onTransactionNotification() {

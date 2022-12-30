@@ -3,27 +3,26 @@ package ru.alexeystarchikov.moneywallet.dialogs
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
-import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.MaybeEmitter
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReceiverBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
@@ -31,9 +30,6 @@ import javax.inject.Inject
 class ReceiverDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var eventBus: EventBus
 
     private var mId = emptyGuid()
     private var _binding: DialogReceiverBinding? = null
@@ -55,7 +51,7 @@ class ReceiverDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        _binding = DialogReceiverBinding.inflate(LayoutInflater.from(context))
+        _binding = DialogReceiverBinding.inflate(layoutInflater)
 
         mId = arguments?.getUUID(ARG_RECEIVER_ID) ?: emptyGuid()
         if (mId.isNotEmpty()) {
@@ -126,31 +122,27 @@ class ReceiverDialogFragment : DialogFragment() {
         } else {
             mDatabase.receiverDao.add(receiver)
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Receiver", receiver)
-        )
+        GlobalBus.post(DataChangeNotification("Receiver", receiver))
         return receiver
     }
 
     companion object {
         private val ARG_RECEIVER_ID = ReceiverDialogFragment::class.java.name + ".RECEIVER_ID"
 
-        fun edit(fragmentManager: FragmentManager?, receiverId: UUID): Maybe<Receiver> =
-            Maybe.create { source: MaybeEmitter<Receiver> ->
-                ReceiverDialogFragment().apply {
-                    arguments = Bundle().apply {
-                        putUUID(ARG_RECEIVER_ID, receiverId)
-                    }
-                    setOnReceiverDialogListener { receiver: Receiver? ->
-                        if (receiver != null) {
-                            source.onSuccess(receiver)
-                        } else {
-                            source.onComplete()
-                        }
-                    }
-                    show(fragmentManager!!, "ReceiverEditDialog")
+        fun edit(fragmentManager: FragmentManager?, receiverId: UUID) = channelFlow {
+            ReceiverDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putUUID(ARG_RECEIVER_ID, receiverId)
                 }
+                setOnReceiverDialogListener {
+                    lifecycleScope.launch {
+                        this@channelFlow.send(it)
+                        this@channelFlow.channel.close()
+                    }
+                }
+                show(fragmentManager!!, "ReceiverEditDialog")
             }
+            awaitClose()
+        }
     }
 }

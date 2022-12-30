@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.Log
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.*
@@ -119,10 +121,19 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             Snackbar.LENGTH_INDEFINITE
         )
             .setAction(R.string.dialog_cancel) { exportJob.cancel() }
-        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)?.addView(
-            ProgressBar(context),
-            0
-        )
+        (exportSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
+            ?.apply {
+                addView(
+                    ProgressBar(context).also {
+                        it.layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                        it.foregroundGravity = Gravity.CENTER_VERTICAL
+                    },
+                    0
+                )
+            }
         exportSnackbar.show()
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
@@ -150,8 +161,12 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     "endDate" to dateFormat.format(endDate),
                     "Filename" to filename,
                     "ExportDateFormat" to PreferencesHelper.getExportDateFormat(requireContext()),
-                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(requireContext()),
-                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(requireContext())
+                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(
+                        requireContext()
+                    ),
+                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(
+                        requireContext()
+                    )
                 )
                 CrashesHelper.logError(e, properties)
                 AlertDialog.Builder(app)
@@ -172,10 +187,11 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                             Intent.EXTRA_TEXT,
                             String.format(
                                 Locale.getDefault(),
-                                "App %s\nAndroid %s SDK%d\n%s, %s\nError while CSV export (%s)",
+                                "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while CSV export (%s)",
                                 BuildConfig.VERSION_NAME,
                                 Build.VERSION.RELEASE,
                                 Build.VERSION.SDK_INT,
+                                BuildConfig.FLAVOR,
                                 Build.MANUFACTURER,
                                 Build.MODEL,
                                 e.message
@@ -194,7 +210,8 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             }
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
-                val uri = FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
+                val uri =
+                    FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -235,12 +252,13 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     }
 
     private fun accountClick() {
-        AccountSelectionDialogFragment.select(parentFragmentManager, account)
-            .doOnSuccess { x: Account ->
-                account = x
-                binding.accountInclude.account.text = x.name
-            }
-            .subscribe()
+        lifecycleScope.launch {
+            AccountSelectionDialogFragment.select(parentFragmentManager, account)
+                .collect {
+                    account = it
+                    binding.accountInclude.account.text = it.name
+                }
+        }
     }
 
     private fun fieldsOrderClick() {

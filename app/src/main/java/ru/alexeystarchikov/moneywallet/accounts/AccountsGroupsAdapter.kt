@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
@@ -19,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemAccountsGroupHeaderBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemNoAccountsBinding
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -28,14 +28,12 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private var mItems: MutableList<ListItem> = ArrayList()
@@ -216,10 +214,7 @@ class AccountsGroupsAdapter internal constructor(
                         while (endPosition < mItems.size && !mItems[endPosition].isHeader) {
                             ++endPosition
                         }
-                        eventBus.publish(
-                            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                            DataChangeNotification("AccountsGroup", mItem?.Group)
-                        )
+                        GlobalBus.post(DataChangeNotification("AccountsGroup", mItem?.Group))
                         notifyItemRangeRemoved(position, endPosition - position)
                     }
                     .show()

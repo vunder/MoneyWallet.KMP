@@ -52,6 +52,8 @@ class BillingHelper(
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
             purchased = true
+        } else {
+            error("onPurchasesUpdated: ${billingResult.responseCode}")
         }
         if (purchased) {
             payComplete()

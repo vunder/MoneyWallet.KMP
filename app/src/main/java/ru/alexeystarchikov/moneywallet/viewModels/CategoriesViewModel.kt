@@ -2,17 +2,15 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.*
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.*
 import javax.inject.Inject
 
 class CategoriesViewModel @Inject internal constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val eventBus: EventBus
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -79,10 +77,7 @@ class CategoriesViewModel @Inject internal constructor(
             if (sourceCategory!!.fullName != category.fullName) {
                 updateFullNameOnDelete(category, category)
             }
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Category", category)
-            )
+            GlobalBus.post(DataChangeNotification("Category", category))
         }
     }
 
@@ -94,10 +89,7 @@ class CategoriesViewModel @Inject internal constructor(
             updateFullNameOnDelete(dbCategory, parent)
             //Удаляем категорию из базы
             mDatabase.categoryDao.delete(dbCategory)
-            eventBus.publish(
-                EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-                DataChangeNotification("Category", category)
-            )
+            GlobalBus.post(DataChangeNotification("Category", category))
         }
     }
 

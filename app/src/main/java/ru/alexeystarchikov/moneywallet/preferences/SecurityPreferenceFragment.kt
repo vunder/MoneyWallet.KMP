@@ -7,12 +7,13 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricPrompt.PromptInfo
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.askPin
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.changePin
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment.Companion.newPin
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
@@ -27,7 +28,8 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
         val biometricManager = BiometricManager.from(requireContext())
         val sp = findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
         if (sp != null) {
-            when (val status = biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)) {
+            when (val status =
+                biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)) {
                 BiometricManager.BIOMETRIC_SUCCESS -> {
                     sp.isVisible = true
                     sp.setSummary(R.string.prefs_security_biometrics_description)
@@ -51,44 +53,57 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        if (activity == null)
-            return super.onPreferenceTreeClick(preference)
+        if (activity == null) return super.onPreferenceTreeClick(preference)
 
         if (preference.key == "change_password") {
             val sharedPreferences = preferenceManager.sharedPreferences
-            val pin = decrypt(sharedPreferences?.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
-            changePin(pin, requireActivity().supportFragmentManager)
-                    .onErrorReturnItem("")
-                    .filter { x: String? -> !x.isNullOrBlank() }
-                    .doOnSuccess { x: String? -> sharedPreferences?.edit()?.putString(PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(x!!))?.apply() }
-                    .subscribe()
+            val pin =
+                decrypt(sharedPreferences?.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
+            lifecycleScope.launch {
+                PINDialogFragment.changePin(pin, requireActivity().supportFragmentManager)
+                    .filterNotNull().collect {
+                        sharedPreferences?.edit()
+                            ?.putString(PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(it))?.apply()
+                    }
+            }
             return true
         } else if (preference.key == PreferencesHelper.BIOMETRICS_PROTECTION) {
             val sharedPreferences = preferenceManager.sharedPreferences
-            val useBiometrics = sharedPreferences?.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false) ?: false
+            val useBiometrics =
+                sharedPreferences?.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                    ?: false
             if (useBiometrics) {
-                sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
+                sharedPreferences?.edit()
+                    ?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
                 val executor = ContextCompat.getMainExecutor(requireContext())
-                biometricPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        super.onAuthenticationSucceeded(result)
-                        biometricPrompt = null
-                        findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked = true
-                        sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, true)?.apply()
-                    }
+                biometricPrompt = BiometricPrompt(this,
+                    executor,
+                    object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                            super.onAuthenticationSucceeded(result)
+                            biometricPrompt = null
+                            findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked =
+                                true
+                            sharedPreferences?.edit()
+                                ?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, true)?.apply()
+                        }
 
-                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                        super.onAuthenticationError(errorCode, errString)
-                        biometricPrompt = null
-                        findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked = false
-                        sharedPreferences?.edit()?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
-                    }
-                })
+                        override fun onAuthenticationError(
+                            errorCode: Int, errString: CharSequence
+                        ) {
+                            super.onAuthenticationError(errorCode, errString)
+                            biometricPrompt = null
+                            findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)?.isChecked =
+                                false
+                            sharedPreferences?.edit()
+                                ?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                                ?.apply()
+                        }
+                    })
                 val promptInfo = PromptInfo.Builder()
-                        .setTitle(getString(R.string.prefs_security_biometrics_prompt_title))
-                        .setSubtitle(getString(R.string.prefs_security_biometrics_prompt_subtitle))
-                        .setNegativeButtonText(getString(R.string.dialog_cancel))
-                        .build()
+                    .setTitle(getString(R.string.prefs_security_biometrics_prompt_title))
+                    .setSubtitle(getString(R.string.prefs_security_biometrics_prompt_subtitle))
+                    .setNegativeButtonText(getString(R.string.dialog_cancel)).build()
                 biometricPrompt!!.authenticate(promptInfo)
             }
             return true
@@ -97,49 +112,61 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (activity == null || sharedPreferences == null)
-            return
+        if (activity == null || sharedPreferences == null) return
 
         if (key == PreferencesHelper.PASSWORD_PROTECTION) {
-            val protection = sharedPreferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+            val protection =
+                sharedPreferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
             if (protection) {
-                val preference = findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
+                val preference =
+                    findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
                 if (preference != null) preference.isChecked = false
-                sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false).apply()
+                sharedPreferences.edit().putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                    .apply()
                 if (!sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
-                    newPin(true, requireActivity().supportFragmentManager)
-                            .doOnError {
-                                val sp = findPreference<SwitchPreference>(PreferencesHelper.PASSWORD_PROTECTION)
-                                if (sp != null) sp.isChecked = false
+                    lifecycleScope.launch {
+                        PINDialogFragment.newPin(true, requireActivity().supportFragmentManager)
+                            .collect {
+                                if (it.isNullOrBlank()) {
+                                    val sp =
+                                        findPreference<SwitchPreference>(PreferencesHelper.PASSWORD_PROTECTION)
+                                    if (sp != null) sp.isChecked = false
+                                } else {
+                                    sharedPreferences.edit().putString(
+                                        PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(it)
+                                    ).apply()
+                                }
                             }
-                            .onErrorReturnItem("")
-                            .filter { x: String? -> !x.isNullOrBlank() }
-                            .doOnSuccess { x: String? -> sharedPreferences.edit().putString(PreferencesHelper.PASSWORD_PIN_VALUE, encrypt(x!!)).apply() }
-                            .subscribe()
+                    }
                 }
             } else {
                 if (sharedPreferences.contains(PreferencesHelper.PASSWORD_PIN_VALUE)) {
-                    val pin = decrypt(sharedPreferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
-                    askPin(
-                            pin,
-                            true,
-                            sharedPreferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false),
-                            requireActivity().supportFragmentManager
+                    val pin = decrypt(
+                        sharedPreferences.getString(
+                            PreferencesHelper.PASSWORD_PIN_VALUE, ""
+                        )
                     )
-                            .doOnSuccess { x: Boolean ->
-                                if (x) {
-                                    sharedPreferences.edit()
-                                            .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                                            .putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
-                                            .apply()
-                                    val preference = findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
-                                    if (preference != null) preference.isChecked = false
-                                } else {
-                                    val sp = findPreference<SwitchPreference>(PreferencesHelper.PASSWORD_PROTECTION)
-                                    if (sp != null) sp.isChecked = true
-                                }
+                    lifecycleScope.launch {
+                        PINDialogFragment.askPin(
+                            pin, true, sharedPreferences.getBoolean(
+                                PreferencesHelper.BIOMETRICS_PROTECTION, false
+                            ), requireActivity().supportFragmentManager
+                        ).collect {
+                            if (it) {
+                                sharedPreferences.edit()
+                                    .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                                    .putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+                                    .apply()
+                                val preference =
+                                    findPreference<SwitchPreference>(PreferencesHelper.BIOMETRICS_PROTECTION)
+                                if (preference != null) preference.isChecked = false
+                            } else {
+                                val sp =
+                                    findPreference<SwitchPreference>(PreferencesHelper.PASSWORD_PROTECTION)
+                                if (sp != null) sp.isChecked = true
                             }
-                            .subscribe()
+                        }
+                    }
                 }
             }
         }

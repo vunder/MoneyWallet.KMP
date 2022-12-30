@@ -199,14 +199,15 @@ class OneDriveApiWrapper(
         sessionUrl: String,
         content: ByteArray,
         offset: Int,
-        byteCount: Int
+        byteCount: Int,
+        totalCount: Int
     ): UploadProgress {
         return service.uploadBytesToSession(
             authHeader,
             sessionUrl,
             byteCount,
-            "bytes $offset-${offset + byteCount - 1}/${content.size}",
-            content.toRequestBody(offset = offset, byteCount = byteCount)
+            "bytes $offset-${offset + byteCount - 1}/$totalCount",
+            content.toRequestBody(offset = 0, byteCount = byteCount)
         )
     }
 
@@ -237,6 +238,18 @@ class OneDriveApiWrapper(
                         .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                         .build()
                     401 -> throw UnauthorizedException()
+                    416 -> {
+                        // Part upload error
+                        // The uploaded fragment has already been received
+                        // Sending request to get session information
+                        val sessionInfoRequest = chain.request().newBuilder()
+                            .removeHeader("AuthHeader")
+                            .header("Authorization", authHeader)
+                            .get()
+                            .build()
+
+                        return@addInterceptor chain.proceed(sessionInfoRequest)
+                    }
                     else -> if (!response.isSuccessful)
                         CrashesHelper.logError(response, "OneDriveClientWrapper.request")
                 }

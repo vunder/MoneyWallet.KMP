@@ -4,12 +4,13 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asFlow
+import kotlinx.coroutines.flow.Flow
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.eventbus.EventBus
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue.TRANSACTION_NOTIFICATION_EVENT
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -18,15 +19,13 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.services.notifications.EventQueue
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-open class AccountEditViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase,
-    private val eventBus: EventBus
+class AccountEditViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private var accountId = emptyGuid()
     var currency: Currency? = null
@@ -143,6 +142,8 @@ open class AccountEditViewModel @Inject constructor(
         return additionalInfoData
     }
 
+    fun additionalInfoFlow(): Flow<String?> = additionalInfoData.asFlow()
+
     fun image(): LiveData<ByteArray?> {
         return imageData
     }
@@ -201,6 +202,13 @@ open class AccountEditViewModel @Inject constructor(
         }
     }
 
+    fun setAdditionalInfo(value: String?) {
+        if (additionalInfo != value) {
+            additionalInfo = value
+            additionalInfoData.postValue(value)
+        }
+    }
+
     fun <T> getAdditionalValue(name: String?, defaultValue: T): T {
         return AccountHelper.getValue(additionalInfo, name, defaultValue)
     }
@@ -256,15 +264,9 @@ open class AccountEditViewModel @Inject constructor(
                     context.getString(R.string.account_edit_initial_balance_transaction_memo)
                 database.transactionDao.add(transaction)
                 val newTransactionNotification = toNotification(database, transaction)
-                eventBus.publish(
-                    TRANSACTION_NOTIFICATION_EVENT,
-                    TransactionNotificationPair(null, newTransactionNotification)
-                )
+                GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
             }
         }
-        eventBus.publish(
-            EventQueue.DATA_CHANGE_NOTIFICATION_EVENT,
-            DataChangeNotification("Account", account)
-        )
+        GlobalBus.post(DataChangeNotification("Account", account))
     }
 }

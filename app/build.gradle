@@ -119,7 +119,7 @@ android {
             buildConfigField 'String', "FnsClientSecret", FnsClientSecret
             resValue 'string', "full_version", getFullVersion()
             resValue 'string', "short_version", getVersionTag()
-            resValue 'string', "app_copyright", "Copyright © 2018-2022"
+            resValue 'string', "app_copyright", "Copyright © 2018-2023"
             signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -237,9 +237,6 @@ dependencies {
     implementation 'com.google.dagger:dagger:2.42'
     kapt 'com.google.dagger:dagger-compiler:2.42'
 
-    implementation 'io.reactivex.rxjava3:rxjava:3.1.1'
-    implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
-
     //Unit tests
     testImplementation 'androidx.arch.core:core-testing:2.1.0'
     testImplementation 'androidx.test:runner:1.5.1'
@@ -267,7 +264,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.7.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.8.0.300'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.9.0.301'
     huaweiImplementation 'com.huawei.hms:scanplus:2.8.0.300'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.7.2.300'
@@ -305,6 +302,9 @@ dependencies {
     implementation 'com.jaredrummler:colorpicker:1.1.0'
     implementation 'com.github.mgbckr:nachos-v2:1.1.1'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
+    //FlowBus
+    implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
+    implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'
 
     implementation 'com.github.vunder:dotmimsync:1.0.3'
 
@@ -319,6 +319,8 @@ dependencies {
     //AppCenter
     implementation 'com.microsoft.appcenter:appcenter-analytics:5.0.0'
     implementation 'com.microsoft.appcenter:appcenter-crashes:5.0.0'
+    //GoogleAnalytics
+    implementation 'com.google.firebase:firebase-analytics-ktx:21.2.0'
 
     //debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }

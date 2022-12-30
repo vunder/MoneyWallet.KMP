@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
@@ -80,7 +81,9 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
             })
         }
         binding.projectsAddProject.setOnClickListener {
-            ProjectDialogFragment.edit(parentFragmentManager, emptyGuid()).subscribe()
+            lifecycleScope.launch {
+                ProjectDialogFragment.edit(parentFragmentManager, emptyGuid()).collect()
+            }
         }
         return binding.root
     }
@@ -123,10 +126,10 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private fun edit(project: Project) {
-        ProjectDialogFragment.edit(parentFragmentManager, project.id)
-            .doOnSuccess { _currentId = it.id }
-            .doOnComplete { _currentId = null }
-            .subscribe()
+        lifecycleScope.launch {
+            ProjectDialogFragment.edit(parentFragmentManager, project.id)
+                .collect { _currentId = it?.id }
+        }
     }
 
     private fun delete(project: Project) {
