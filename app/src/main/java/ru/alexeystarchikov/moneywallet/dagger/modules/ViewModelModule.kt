@@ -19,10 +19,10 @@ abstract class ViewModelModule {
     @Binds
     abstract fun bindViewModelFactory(factory: ViewModelFactory): ViewModelProvider.Factory
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(BudgetDetailsViewModel::class)
-    abstract fun bindBudgetDetailsViewModel(viewModel: BudgetDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(BudgetDetailsViewModel::class)
+//    abstract fun bindBudgetDetailsViewModel(viewModel: BudgetDetailsViewModel): ViewModel
 
 //    @Binds
 //    @IntoMap
@@ -129,10 +129,10 @@ abstract class ViewModelModule {
 //    @ViewModelKey(ProjectsViewModel::class)
 //    abstract fun bindProjectsViewModel(viewModel: ProjectsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CurrencyConvertViewModel::class)
-    abstract fun bindCurrencyConvertViewModel(viewModel: CurrencyConvertViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CurrencyConvertViewModel::class)
+//    abstract fun bindCurrencyConvertViewModel(viewModel: CurrencyConvertViewModel): ViewModel
 
 //    @Binds
 //    @IntoMap
