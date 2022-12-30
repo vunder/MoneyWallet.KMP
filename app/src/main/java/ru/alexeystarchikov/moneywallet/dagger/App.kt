@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
 import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
 import ru.alexeystarchikov.moneywallet.dagger.modules.*
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -39,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
@@ -59,8 +59,7 @@ class App : Application(),
     private var activitiesRunning = 0
     private val mSyncFlow = MutableSharedFlow<Long>()
     private var mJob: Job? = null
-    private val mTransactionsEventReceiver = EventsReceiver()
-    private val mChangesTrackingEventReceiver = EventsReceiver()
+    private val mEventsReceiver = EventsReceiver()
 
     @Inject
     lateinit var licenseService: LicenseService
@@ -331,17 +330,16 @@ class App : Application(),
                 .collect { onTransactionNotification() }
         }
 
-        mTransactionsEventReceiver
+        mEventsReceiver
             .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
-        mChangesTrackingEventReceiver
-            .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
+        mEventsReceiver
+            .subscribe<DataChangeNotification> { mSyncFlow.emit(Date().time) }
     }
 
     private fun unsubscribe() {
         mJob?.cancel()
         mJob = null
-        mTransactionsEventReceiver.unsubscribe()
-        mChangesTrackingEventReceiver.unsubscribe()
+        mEventsReceiver.unsubscribe()
     }
 
     private fun onTransactionNotification() {
