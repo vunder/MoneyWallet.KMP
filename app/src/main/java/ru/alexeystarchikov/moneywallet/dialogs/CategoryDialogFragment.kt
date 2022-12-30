@@ -155,7 +155,7 @@ class CategoryDialogFragment : DialogFragment() {
             }
         }
         lifecycleScope.launchWhenStarted {
-            mViewModel!!.categoriesTree.collect { categories ->
+            mViewModel.categoriesTree.collect { categories ->
                 val adapter = CategoryAdapter(
                     requireActivity(),
                     R.layout.list_item_simple_category,
@@ -237,7 +237,7 @@ class CategoryDialogFragment : DialogFragment() {
         else
             description
         if (mId.isNotEmpty()) {
-            mViewModel?.update(category!!)
+            mViewModel.update(category!!)
         } else {
             mDatabase.categoryDao.add(category!!)
         }
