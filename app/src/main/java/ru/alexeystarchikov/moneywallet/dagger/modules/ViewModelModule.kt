@@ -149,10 +149,10 @@ abstract class ViewModelModule {
 //    @ViewModelKey(TagsViewModel::class)
 //    abstract fun bindTagsViewModel(viewModel: TagsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(TagEditViewModel::class)
-    abstract fun bindTagEditViewModel(viewModel: TagEditViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(TagEditViewModel::class)
+//    abstract fun bindTagEditViewModel(viewModel: TagEditViewModel): ViewModel
 
     @Binds
     @IntoMap

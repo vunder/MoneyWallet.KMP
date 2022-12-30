@@ -19,9 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.bindLifecycle
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding

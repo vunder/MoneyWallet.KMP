@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -12,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
+@HiltViewModel
 class TagEditViewModel @Inject internal constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
