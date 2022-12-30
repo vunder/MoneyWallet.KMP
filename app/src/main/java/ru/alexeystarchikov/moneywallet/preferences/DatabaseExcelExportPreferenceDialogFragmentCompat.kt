@@ -184,10 +184,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                             Intent.EXTRA_TEXT,
                             String.format(
                                 Locale.getDefault(),
-                                "App %s\nAndroid %s SDK%d\n%s, %s\nError while Excel export (%s)",
+                                "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while Excel export (%s)",
                                 BuildConfig.VERSION_NAME,
                                 Build.VERSION.RELEASE,
                                 Build.VERSION.SDK_INT,
+                                BuildConfig.FLAVOR,
                                 Build.MANUFACTURER,
                                 Build.MODEL,
                                 e.message

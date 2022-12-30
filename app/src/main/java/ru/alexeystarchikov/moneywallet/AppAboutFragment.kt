@@ -79,7 +79,7 @@ class AppAboutFragment : FragmentBase() {
             )
             putExtra(
                 Intent.EXTRA_TEXT,
-                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
+                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} " +
                         if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)"
             )
         }
