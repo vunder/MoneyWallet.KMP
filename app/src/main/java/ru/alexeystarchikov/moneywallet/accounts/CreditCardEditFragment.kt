@@ -4,8 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,26 +19,13 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditCreditCard
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.math.BigDecimal
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class CreditCardEditFragment : FragmentBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private lateinit var _viewModel: CreditCardExtrasEditViewModel
-    private lateinit var _mainViewModel: AccountEditViewModel
+    private val _viewModel: CreditCardExtrasEditViewModel by viewModels()
+    private val _mainViewModel: AccountEditViewModel by activityViewModels()
     private var _binding: FragmentAccountEditCreditCardBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        _viewModel =
-            ViewModelProvider(this, viewModelFactory)[CreditCardExtrasEditViewModel::class.java]
-        _mainViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[AccountEditViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

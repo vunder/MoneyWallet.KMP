@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -13,23 +13,12 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditDebitCardB
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.math.BigDecimal
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class DebitCardEditFragment : FragmentBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private var viewModel: AccountEditViewModel? = null
+    private val viewModel: AccountEditViewModel by activityViewModels()
     private var _binding: FragmentAccountEditDebitCardBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[AccountEditViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,9 +32,9 @@ class DebitCardEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
+        viewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
             val overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-            binding.accountOverdraft.text = viewModel?.currency?.amountToText(overdraft)
+            binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
         }
     }
 
@@ -55,10 +44,10 @@ class DebitCardEditFragment : FragmentBase() {
     }
 
     private fun overdraftClick() {
-        val overdraft = viewModel!!.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-        val dialog = AmountDialogFragment.newInstance(overdraft, viewModel!!.currency!!, false)
+        val overdraft = viewModel.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+        val dialog = AmountDialogFragment.newInstance(overdraft, viewModel.currency!!, false)
         dialog.setAmountDialogListener {
-            viewModel!!.setAdditionalValue(
+            viewModel.setAdditionalValue(
                 Account.OVERDRAFT_INFO,
                 it.abs()
             )

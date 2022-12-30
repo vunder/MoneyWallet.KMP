@@ -89,10 +89,10 @@ abstract class ViewModelModule {
     @ViewModelKey(TagsReportViewModel::class)
     abstract fun bindTagsViewModelReportViewModel(viewModel: TagsReportViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(AccountEditViewModel::class)
-    abstract fun bindAccountEditViewModel(viewModel: AccountEditViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(AccountEditViewModel::class)
+//    abstract fun bindAccountEditViewModel(viewModel: AccountEditViewModel): ViewModel
 
 //    @Binds
 //    @IntoMap
@@ -164,13 +164,13 @@ abstract class ViewModelModule {
 //    @ViewModelKey(DashboardViewModel::class)
 //    abstract fun bindDashboardViewModel(viewModel: DashboardViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CreditCardExtrasEditViewModel::class)
-    abstract fun bindCreditCardExtrasEditViewModel(viewModel: CreditCardExtrasEditViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CreditCardExtrasEditViewModel::class)
+//    abstract fun bindCreditCardExtrasEditViewModel(viewModel: CreditCardExtrasEditViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(DepositExtrasEditViewModel::class)
-    abstract fun bindDepositExtrasEditViewModel(viewModel: DepositExtrasEditViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(DepositExtrasEditViewModel::class)
+//    abstract fun bindDepositExtrasEditViewModel(viewModel: DepositExtrasEditViewModel): ViewModel
 }

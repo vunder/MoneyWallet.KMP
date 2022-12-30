@@ -9,8 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.DatePicker
 import android.widget.TextView
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,28 +29,12 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class DepositEditFragment : FragmentBase() {
     @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    @Inject
     lateinit var timeService: TimeService
 
-    private lateinit var _viewModel: DepositExtrasEditViewModel
-    private lateinit var _mainViewModel: AccountEditViewModel
+    private val _viewModel: DepositExtrasEditViewModel by viewModels()
+    private val _mainViewModel: AccountEditViewModel by activityViewModels()
     private var _binding: FragmentAccountEditDepositBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        _viewModel = ViewModelProvider(
-            this,
-            viewModelFactory
-        )[DepositExtrasEditViewModel::class.java]
-        _mainViewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[AccountEditViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

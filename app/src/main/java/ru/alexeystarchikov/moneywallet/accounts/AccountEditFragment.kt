@@ -30,8 +30,8 @@ import androidx.core.os.bundleOf
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
@@ -58,12 +58,9 @@ class AccountEditFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
     private var _binding: FragmentAccountEditBinding? = null
     private val binding get() = _binding!!
-    private var viewModel: AccountEditViewModel? = null
+    private val viewModel: AccountEditViewModel by activityViewModels()
     private var currencies: List<Currency?>? = null
 
     private var permissionsObserver: ActivityResultLauncher<Array<String>> =
@@ -93,11 +90,8 @@ class AccountEditFragment : FragmentBase() {
 
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[AccountEditViewModel::class.java]
-        viewModel?.init(requireContext(), accountId, accountType)
+
+        viewModel.init(requireContext(), accountId, accountType)
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
 
@@ -124,24 +118,24 @@ class AccountEditFragment : FragmentBase() {
         lifecycleScope.launchWhenStarted {
             binding.name.textChangesFlow()
                 .distinctUntilChanged()
-                .collectLatest { value -> viewModel?.setName(value) }
+                .collectLatest { value -> viewModel.setName(value) }
         }
         lifecycleScope.launchWhenStarted {
             binding.description.textChangesFlow()
                 .distinctUntilChanged()
-                .collectLatest { value -> viewModel?.setDescription(value) }
+                .collectLatest { value -> viewModel.setDescription(value) }
         }
         binding.image.setOnClickListener { selectImage(false) }
         binding.image.setOnLongClickListener {
             selectImage(true)
             true
         }
-        binding.clearImageButton.setOnClickListener { viewModel!!.setImage(null) }
+        binding.clearImageButton.setOnClickListener { viewModel.setImage(null) }
         binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
-            viewModel?.setOpened(x)
+            viewModel.setOpened(x)
         }
         binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
-            viewModel?.setConsidered(x)
+            viewModel.setConsidered(x)
         }
         binding.initialBalance.setOnClickListener { initialBalanceClick() }
         binding.type.onItemSelectedListener = object : OnItemSelectedListener {
@@ -151,7 +145,7 @@ class AccountEditFragment : FragmentBase() {
                 position: Int,
                 id: Long
             ) {
-                viewModel!!.setType(if (position < 8) AccountType.fromInt(position) else AccountType.Other)
+                viewModel.setType(if (position < 8) AccountType.fromInt(position) else AccountType.Other)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -163,7 +157,7 @@ class AccountEditFragment : FragmentBase() {
                 position: Int,
                 id: Long
             ) {
-                viewModel!!.setCurrency(currencies!![position]!!)
+                viewModel.setCurrency(currencies!![position]!!)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -182,7 +176,7 @@ class AccountEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.editMode().observe(viewLifecycleOwner) { editMode: Boolean ->
+        viewModel.editMode().observe(viewLifecycleOwner) { editMode: Boolean ->
             binding.initialBalance.visibility = if (editMode) View.GONE else View.VISIBLE
             binding.initialBalanceTitle.visibility = if (editMode) View.GONE else View.VISIBLE
             binding.type.visibility = if (editMode) View.GONE else View.VISIBLE
@@ -193,7 +187,7 @@ class AccountEditFragment : FragmentBase() {
                 binding.statusValue.visibility = View.GONE
             }
         }
-        viewModel!!.name().observe(viewLifecycleOwner) { text: String? ->
+        viewModel.name().observe(viewLifecycleOwner) { text: String? ->
             val oldText = if (binding.name.text != null) binding.name.text.toString() else null
             if (text != oldText) {
                 binding.name.setText(text)
@@ -202,31 +196,31 @@ class AccountEditFragment : FragmentBase() {
                 }
             }
         }
-        viewModel!!.type().observe(viewLifecycleOwner) { type: AccountType ->
+        viewModel.type().observe(viewLifecycleOwner) { type: AccountType ->
             binding.type.setSelection(type.ordinal)
             updateAccountTypeView()
             updateAccountImage()
         }
-        viewModel!!.initialBalanceText()
+        viewModel.initialBalanceText()
             .observe(viewLifecycleOwner) { text: String? -> binding.initialBalance.text = text }
-        viewModel!!.opened().observe(viewLifecycleOwner) { flag: Boolean ->
+        viewModel.opened().observe(viewLifecycleOwner) { flag: Boolean ->
             binding.status.isChecked = flag
             binding.statusValue.setText(
                 if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
             )
             binding.statusTitle.visibility = View.GONE
         }
-        viewModel!!.considered().observe(viewLifecycleOwner) { checked: Boolean? ->
+        viewModel.considered().observe(viewLifecycleOwner) { checked: Boolean? ->
             binding.consider.isChecked = checked!!
         }
-        viewModel!!.description().observe(viewLifecycleOwner) { text: String? ->
+        viewModel.description().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.description.text.toString()
             if (text != oldText) {
                 binding.description.setText(text)
             }
         }
-        viewModel!!.image().observe(viewLifecycleOwner) { updateAccountImage() }
-        viewModel!!.currency().observe(viewLifecycleOwner) { currency: Currency? ->
+        viewModel.image().observe(viewLifecycleOwner) { updateAccountImage() }
+        viewModel.currency().observe(viewLifecycleOwner) { currency: Currency? ->
             for (i in currencies!!.indices) {
                 if (currencies!![i] != null && currency!!.id == currencies!![i]!!.id) {
                     binding.currency.setSelection(i)
@@ -292,22 +286,22 @@ class AccountEditFragment : FragmentBase() {
 
     private fun initialBalanceClick() {
         if (activity == null) return
-        val dialog = newInstance(viewModel!!.getInitialBalance()!!, viewModel!!.currency!!, false)
+        val dialog = newInstance(viewModel.getInitialBalance()!!, viewModel.currency!!, false)
         dialog.setAmountDialogListener { x: BigDecimal? ->
-            viewModel!!.setInitialBalance(x)
+            viewModel.setInitialBalance(x)
         }
         dialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
     }
 
     private fun saveClick() {
-        if (viewModel!!.name.isNullOrBlank()) {
+        if (viewModel.name.isNullOrBlank()) {
             binding.nameLayout.error = getString(R.string.account_edit_name_empty_error)
             return
         } else {
             binding.nameLayout.error = null
         }
-        viewModel!!.save(requireContext())
-        if (viewModel!!.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
+        viewModel.save(requireContext())
+        if (viewModel.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
             updateAllWidgets(context)
         }
         activity?.onBackPressed()
@@ -405,7 +399,7 @@ class AccountEditFragment : FragmentBase() {
         }
         val stream = ByteArrayOutputStream()
         accountBitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-        viewModel!!.setImage(stream.toByteArray())
+        viewModel.setImage(stream.toByteArray())
         try {
             stream.close()
         } catch (e: IOException) {
@@ -414,27 +408,27 @@ class AccountEditFragment : FragmentBase() {
     }
 
     private fun updateAccountImage() {
-        if (viewModel!!.image != null) {
-//            val bitmap = BitmapFactory.decodeByteArray(viewModel!!.image, 0, viewModel!!.image!!.size)
+        if (viewModel.image != null) {
+//            val bitmap = BitmapFactory.decodeByteArray(viewModel.image, 0, viewModel.image!!.size)
             try {
-                val bitmap = decodeSampledBitmapFromResource(viewModel!!.image!!, 100, 100)
+                val bitmap = decodeSampledBitmapFromResource(viewModel.image!!, 100, 100)
                 binding.image.setImageBitmap(bitmap)
                 binding.clearImageButton.visibility = View.VISIBLE
             } catch (exception: Throwable) {
 //                val properties: MutableMap<String, String> = HashMap()
 //                properties["Source"] = "AccountEditFragment AccountHolder.bind"
-//                properties["Image size"] = viewModel!!.image!!.size.toString()
-//                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel!!.image!!, "image.dat", "application/octet-stream")))
-                binding.image.setImageResource(viewModel!!.type.getImageResource())
+//                properties["Image size"] = viewModel.image!!.size.toString()
+//                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel.image!!, "image.dat", "application/octet-stream")))
+                binding.image.setImageResource(viewModel.type.getImageResource())
             }
         } else {
             binding.clearImageButton.visibility = View.GONE
-            binding.image.setImageResource(viewModel!!.type.getImageResource())
+            binding.image.setImageResource(viewModel.type.getImageResource())
         }
     }
 
     private fun updateAccountTypeView() {
-        val accountType = viewModel!!.type!!
+        val accountType = viewModel.type!!
 
         var klass: Class<*>? = null
         try {
@@ -446,7 +440,7 @@ class AccountEditFragment : FragmentBase() {
         val fragmentManager = parentFragmentManager
         fragmentManager.findFragmentById(R.id.account_additional)?.let {
             // Resetting additional info when changing account type
-            viewModel?.setAdditionalInfo(null)
+            viewModel.setAdditionalInfo(null)
         }
         if (klass == null) {
             fragmentManager.findFragmentById(R.id.account_additional)?.let {
@@ -464,14 +458,14 @@ class AccountEditFragment : FragmentBase() {
             } catch (e: IllegalAccessException) {
                 val properties = hashMapOf(
                     "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel!!.type!!.name,
+                    "ViewType" to viewModel.type!!.name,
                     "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties, null)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
                     "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel!!.type!!.name,
+                    "ViewType" to viewModel.type!!.name,
                     "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties)
