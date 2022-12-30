@@ -15,8 +15,7 @@ import kotlin.math.abs
 
 @HiltViewModel
 class CurrencyConvertViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val mCurrencyInfoRepository: CurrencyInfoRepository
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID) {
         mSourceAmount = sourceAmount
