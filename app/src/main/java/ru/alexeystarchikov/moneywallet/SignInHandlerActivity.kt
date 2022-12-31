@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
@@ -18,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import javax.inject.Inject
 import javax.inject.Named
 
+@AndroidEntryPoint
 class SignInHandlerActivity : AppCompatActivity() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -35,8 +37,6 @@ class SignInHandlerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        (application as App).appComponent.inject(this)
 
         if (intent?.extras?.containsKey(NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(this)

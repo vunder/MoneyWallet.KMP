@@ -6,14 +6,14 @@ import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -23,19 +23,11 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import ru.alexeystarchikov.moneywallet.viewModels.TagEditViewModel
 import java.util.*
-import javax.inject.Inject
 
-class TagDialogFragment private constructor() : DialogFragment() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
+@AndroidEntryPoint
+class TagDialogFragment : DialogFragment() {
     private var tagListener: ((Tag?) -> Unit)? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
-    }
+    private val viewModel: TagEditViewModel by activityViewModels()
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val binding = DialogTagBinding.inflate(layoutInflater)
@@ -50,14 +42,9 @@ class TagDialogFragment private constructor() : DialogFragment() {
             .setView(binding.root)
             .create()
 
-        val viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[TagEditViewModel::class.java].apply {
-            edit(id)
-            tagData.observe(requireActivity()) {
-                binding.name.setText(it?.name)
-            }
+        viewModel.edit(id)
+        viewModel.tagData.observe(requireActivity()) {
+            binding.name.setText(it?.name)
         }
 
         lifecycleScope.launchWhenStarted {

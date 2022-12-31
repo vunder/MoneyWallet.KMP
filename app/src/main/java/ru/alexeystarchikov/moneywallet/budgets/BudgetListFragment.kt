@@ -6,6 +6,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -30,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class BudgetListFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -40,12 +42,6 @@ class BudgetListFragment : FragmentBase() {
     private val binding get() = _binding!!
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

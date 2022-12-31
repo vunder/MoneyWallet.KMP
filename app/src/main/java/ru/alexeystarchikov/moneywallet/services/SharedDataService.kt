@@ -38,21 +38,16 @@ import java.net.SocketTimeoutException
 import java.nio.charset.StandardCharsets
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.collections.ArrayList
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class SharedDataService(
-    private val mApp: App
+    private val mApp: App,
+    private val mDatabase: MoneyWalletDatabase,
+    private val mWrapper: CloudService
 ) : OnSharedPreferenceChangeListener {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var mWrapper: CloudService
-
     private var mSendingJob: Job? = null
     private var mReceivingJob: Job? = null
     private var mWidgetJob: Job? = null
@@ -84,8 +79,6 @@ class SharedDataService(
     }
 
     fun restart() {
-        mApp.appComponent.inject(this)
-
         stop()
         disposeSend()
         disposeReceive()

@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Transformations
 import androidx.paging.DataSource
 import androidx.sqlite.db.SimpleSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -22,7 +23,11 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class BudgetDetailsViewModel @Inject internal constructor(application: Application?, private val database: MoneyWalletDatabase) : AndroidViewModel(application!!) {
+@HiltViewModel
+class BudgetDetailsViewModel @Inject constructor(
+    application: Application,
+    private val database: MoneyWalletDatabase
+) : AndroidViewModel(application) {
     private val currency: Currency? = database.currencyDao.mainCurrency
     private var budget: Budget? = null
     private val budgetData = MutableLiveData<Budget>()
@@ -67,11 +72,11 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             spendData.postValue(currency.amountToText(budget.balance!!.abs()))
             leftData.postValue(currency.amountToText(amount.abs()))
             progressData.postValue(
-                    if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
-                            .divide(budget.limit, MathContext.DECIMAL128)
-                            .multiply(BigDecimal.valueOf(100))
-                            .abs()
-                            .toDouble() else 0.0
+                if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
+                    .divide(budget.limit, MathContext.DECIMAL128)
+                    .multiply(BigDecimal.valueOf(100))
+                    .abs()
+                    .toDouble() else 0.0
             )
             refreshPeriods()
         }
@@ -121,13 +126,14 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         return Transformations.map(budgetData) { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(
-                    SimpleSQLiteQuery(
-                            getBudgetTransactionsQuery(id), arrayOf<Any>(
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd),
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd)
-                    ))
+                SimpleSQLiteQuery(
+                    getBudgetTransactionsQuery(id), arrayOf<Any>(
+                        DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                        DateTypeConverter.toString(budgetTypeHelper.dateEnd),
+                        DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                        DateTypeConverter.toString(budgetTypeHelper.dateEnd)
+                    )
+                )
             )
         }
     }
@@ -136,24 +142,28 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
         if (budget.type === BudgetType.Weekly) {
             val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
-            periodData.postValue(String.format(
+            periodData.postValue(
+                String.format(
                     Locale.getDefault(),
                     getApplication<Application>().getString(R.string.budget_details_period),
                     sdf.format(budgetTypeHelper.dateStart),
                     sdf.format(budgetTypeHelper.budgetDateEnd)
-            ))
+                )
+            )
         } else if (budget.type === BudgetType.Monthly) {
             if (budget.startDate == null && budget.endDate == null) {
                 val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
                 periodData.postValue(sdf.format(budgetTypeHelper.dateStart))
             } else {
                 val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                periodData.postValue(String.format(
+                periodData.postValue(
+                    String.format(
                         Locale.getDefault(),
                         getApplication<Application>().getString(R.string.budget_details_period),
                         sdf.format(budgetTypeHelper.dateStart),
                         sdf.format(budgetTypeHelper.budgetDateEnd)
-                ))
+                    )
+                )
             }
         } else if (budget.type === BudgetType.Yearly) {
             if (budget.startDate == null && budget.endDate == null) {
@@ -161,12 +171,14 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
                 periodData.postValue(sdf.format(budgetTypeHelper.dateStart))
             } else {
                 val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                periodData.postValue(String.format(
+                periodData.postValue(
+                    String.format(
                         Locale.getDefault(),
                         getApplication<Application>().getString(R.string.budget_details_period),
                         sdf.format(budgetTypeHelper.dateStart),
                         sdf.format(budgetTypeHelper.budgetDateEnd)
-                ))
+                    )
+                )
             }
         }
     }
@@ -195,13 +207,13 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             var flag = false
             if (receiversBuilder.isNotEmpty()) {
                 receiversBuilder
-                        .insert(0, "(")
-                        .append(" OR")
+                    .insert(0, "(")
+                    .append(" OR")
                 flag = true
             }
             receiversBuilder.append(" (ReceiverReceiverID IN (")
-                    .append(receiverIds)
-                    .append("))")
+                .append(receiverIds)
+                .append("))")
             if (flag) {
                 receiversBuilder.append(")")
             }
@@ -223,14 +235,14 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             var flag = false
             if (projectsBuilder.isNotEmpty()) {
                 projectsBuilder
-                        .insert(0, "(")
-                        .append(" OR")
+                    .insert(0, "(")
+                    .append(" OR")
                 flag = true
             }
             projectsBuilder
-                    .append(" (ProjectProjectID IN (")
-                    .append(projectIds)
-                    .append("))")
+                .append(" (ProjectProjectID IN (")
+                .append(projectIds)
+                .append("))")
             if (flag) {
                 projectsBuilder.append(")")
             }
@@ -243,17 +255,18 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
         if (accountIds.isNotBlank()) {
             accountIds = accountIds.substring(0, accountIds.length - 1)
             accountsBuilder
-                    .append(" (AccountAccountID IN (")
-                    .append(accountIds)
-                    .append("))")
+                .append(" (AccountAccountID IN (")
+                .append(accountIds)
+                .append("))")
         }
 
         //Transactions query
         builder
-                .append("SELECT `Transaction`.* FROM `Transaction`")
-                .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
-                .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (").append(categoryIds).append("))")
-                .append(" AND (Account.ConsiderBalance=1)")
+            .append("SELECT `Transaction`.* FROM `Transaction`")
+            .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
+            .append(" WHERE (Date>=?) AND (Date<?) AND (CategoryCategoryID IN (")
+            .append(categoryIds).append("))")
+            .append(" AND (Account.ConsiderBalance=1)")
         if (receiversBuilder.isNotEmpty()) {
             builder.append(" AND ").append(receiversBuilder)
         }
@@ -266,17 +279,19 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
 
         //Splits query
         builder
-                .append(" UNION")
-                .append(" SELECT `Transaction`.* FROM `Transaction`")
-                .append(" JOIN Split ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID")
-                .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
-                .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
-                .append(categoryIds)
-                .append(")) AND (Account.ConsiderBalance=1)")
+            .append(" UNION")
+            .append(" SELECT `Transaction`.* FROM `Transaction`")
+            .append(" JOIN Split ON Split.ParentTransactionTransactionID=`Transaction`.TransactionID")
+            .append(" JOIN Account ON (Account.AccountID=AccountAccountID)")
+            .append(" WHERE (Date>=?) AND (Date<?) AND (Split.CategoryCategoryID IN (")
+            .append(categoryIds)
+            .append(")) AND (Account.ConsiderBalance=1)")
         if (projectsBuilder.isNotEmpty()) {
             builder
-                    .append(" AND ")
-                    .append(projectsBuilder.toString().replace("ProjectProjectID", "Split.ProjectProjectID"))
+                .append(" AND ")
+                .append(
+                    projectsBuilder.toString().replace("ProjectProjectID", "Split.ProjectProjectID")
+                )
         }
         if (accountsBuilder.isNotEmpty()) {
             builder.append(" AND ").append(accountsBuilder)
@@ -284,8 +299,8 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
 
         //Grouping to get rid of duplicates
         builder
-                .append(" GROUP BY `Transaction`.TransactionID")
-                .append(" ORDER BY `Transaction`.Date DESC")
+            .append(" GROUP BY `Transaction`.TransactionID")
+            .append(" ORDER BY `Transaction`.Date DESC")
         return builder.toString()
     }
 
@@ -299,17 +314,29 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
                 BudgetType.Monthly -> calendar.add(Calendar.MONTH, -1)
                 BudgetType.Yearly -> calendar.add(Calendar.YEAR, -1)
             }
-            val helper = BudgetTypeHelper(budget!!.type, budget!!.startDate, budget!!.endDate, calendar.time)
+            val helper =
+                BudgetTypeHelper(budget!!.type, budget!!.startDate, budget!!.endDate, calendar.time)
             val pi = PeriodInfo()
             when (budget!!.type) {
                 BudgetType.Weekly -> {
                     val sdf: DateFormat = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                    pi.Period = String.format("%s - %s", sdf.format(helper.dateStart), sdf.format(helper.budgetDateEnd))
+                    pi.Period = String.format(
+                        "%s - %s",
+                        sdf.format(helper.dateStart),
+                        sdf.format(helper.budgetDateEnd)
+                    )
                 }
-                BudgetType.Monthly -> pi.Period = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.dateStart)
-                BudgetType.Yearly -> pi.Period = SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
+                BudgetType.Monthly -> pi.Period =
+                    SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.dateStart)
+                BudgetType.Yearly -> pi.Period =
+                    SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
             }
-            val amount = BudgetBalanceHelper.getBudgetBalance(budget!!.id, database, helper.dateStart, helper.dateEnd)
+            val amount = BudgetBalanceHelper.getBudgetBalance(
+                budget!!.id,
+                database,
+                helper.dateStart,
+                helper.dateEnd
+            )
             if (amount.compareTo(BigDecimal.ZERO) == 0) continue
             pi.Amount = currency!!.amountToText(amount)
             val diffValue = amount.subtract(budget!!.limit)
@@ -331,17 +358,24 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
             }
             periods.add(pi)
             if (budget!!.limit.compareTo(BigDecimal.ZERO) != 0) {
-                var amount = if (budget!!.limit < BigDecimal.ZERO) budget!!.limit.subtract(budget!!.balance) else budget!!.limit.add(budget!!.balance)
+                var amount =
+                    if (budget!!.limit < BigDecimal.ZERO) budget!!.limit.subtract(budget!!.balance) else budget!!.limit.add(
+                        budget!!.balance
+                    )
                 amount = amount.subtract(total)
                 val amountText = if (budget!!.limit < BigDecimal.ZERO) {
-                    leftWithPeriodsHeaderData.postValue(getApplication<Application>().getString(
+                    leftWithPeriodsHeaderData.postValue(
+                        getApplication<Application>().getString(
                             if (amount > BigDecimal.ZERO) R.string.budget_details_spend_overdraft else R.string.budget_details_left
-                    ))
+                        )
+                    )
                     "+" + currency.amountToText(amount.abs())
                 } else {
-                    leftWithPeriodsHeaderData.postValue(getApplication<Application>().getString(
+                    leftWithPeriodsHeaderData.postValue(
+                        getApplication<Application>().getString(
                             if (amount < BigDecimal.ZERO) R.string.budget_details_over_earned else R.string.budget_details_not_earned
-                    ))
+                        )
+                    )
                     "-" + currency.amountToText(amount.abs())
                 }
                 leftWithPeriodsValueData.postValue(amountText)
@@ -354,9 +388,9 @@ class BudgetDetailsViewModel @Inject internal constructor(application: Applicati
     }
 
     class PeriodInfo(
-            var Period: String = "",
-            var Amount: String = "",
-            var AmountDiff: String = ""
+        var Period: String = "",
+        var Amount: String = "",
+        var AmountDiff: String = ""
     )
 
     init {

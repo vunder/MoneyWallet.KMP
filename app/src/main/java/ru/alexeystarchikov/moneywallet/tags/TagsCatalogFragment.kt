@@ -8,43 +8,32 @@ import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsTagsBinding
 import ru.alexeystarchikov.moneywallet.databinding.TagItemMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.Tag
-import javax.inject.Inject
 
-class TagsCatalogFragment  : FragmentBase(), MenuProvider {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private lateinit var viewModel: TagsViewModel
+@AndroidEntryPoint
+class TagsCatalogFragment : FragmentBase(), MenuProvider {
+    private val viewModel: TagsViewModel by activityViewModels()
     private var adapter: GroupedTagsAdapter? = null
     private var _binding: FragmentCatalogsTagsBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
-        viewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[TagsViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

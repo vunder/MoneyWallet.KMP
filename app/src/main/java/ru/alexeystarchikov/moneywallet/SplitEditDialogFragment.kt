@@ -3,16 +3,15 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
@@ -32,6 +31,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class SplitEditDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -47,28 +47,23 @@ class SplitEditDialogFragment : DialogFragment() {
         mDialogListener = listener
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (requireActivity().application as App).appComponent.inject(this)
-    }
-
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogSplitEditBinding.inflate(layoutInflater)
         val isNewSplit = arguments?.containsKey(ARG_NEW_SPLIT) == true &&
                 arguments?.getBoolean(ARG_NEW_SPLIT) == true
         setupDialog(savedInstanceState ?: arguments ?: Bundle(), savedInstanceState == null)
         return AlertDialog.Builder(requireContext())
-                .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
-                .setCancelable(true)
-                .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                    if (mHasChanged) {
-                        mDialogListener?.invoke(mSplit!!)
-                    }
-                    dialogInterface.dismiss()
+            .setTitle(if (isNewSplit) R.string.new_split_title else R.string.edit_split_title)
+            .setCancelable(true)
+            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
+                if (mHasChanged) {
+                    mDialogListener?.invoke(mSplit!!)
                 }
-                .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
-                .setView(binding.root)
-                .create()
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+            .setView(binding.root)
+            .create()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -131,7 +126,7 @@ class SplitEditDialogFragment : DialogFragment() {
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
                     if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                                    .getBoolean("auto_correct_amount", true)) {
+                            .getBoolean("auto_correct_amount", true)) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()
                         } else {

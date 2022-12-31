@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -31,6 +32,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AccountSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -42,12 +44,6 @@ class AccountSelectionDialogFragment : DialogFragment() {
 
     private fun setOnAccountSelectionDialogListener(listener: ((Account?) -> Unit)?) {
         mAccountSelectionDialogListener = listener
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

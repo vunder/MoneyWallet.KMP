@@ -26,8 +26,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.MenuProvider
 import androidx.exifinterface.media.ExifInterface
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
@@ -36,11 +36,11 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -52,17 +52,15 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.*
-import javax.inject.Inject
 
+@AndroidEntryPoint
 class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
-    @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
+    private val viewModel: TransactionEditViewModel by activityViewModels()
 
-    private var viewModel: TransactionEditViewModel? = null
     private var adapter: ImagesAdapter? = null
     private var tracker: SelectionTracker<Long>? = null
     private var selectionMode = false
-    private var menu: Menu? = null
+    private var mMenu: Menu? = null
     private var permissionsObserver =
         registerForActivityResult(RequestMultiplePermissions()) { map: Map<String, Boolean> ->
             if (map.containsValue(true)) {
@@ -86,11 +84,8 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            mViewModelFactory
-        )[TransactionEditViewModel::class.java]
+
+        activity?.setTitle(R.string.transaction_editor_images)
     }
 
     override fun onCreateView(
@@ -181,13 +176,14 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel!!.images().observe(
+        viewModel.images().observe(
             viewLifecycleOwner
         ) { images: List<TransactionImage>? -> adapter!!.setItems(images) }
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        this.mMenu = menu
         menuInflater.inflate(R.menu.menu_transaction_images, menu)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             menu.removeItem(R.id.menu_image_add_camera)
@@ -221,7 +217,7 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                                 images.add(adapter!!.images[pos.toInt()])
                             }
                             tracker!!.clearSelection()
-                            viewModel!!.deleteImages(images)
+                            viewModel.deleteImages(images)
                         }
                         .show()
                 }
@@ -309,10 +305,8 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
             if (!selectionMode) getString(R.string.transaction_editor_images) else tracker!!.selection.size()
                 .toString()
         actionBar.setHomeAsUpIndicator(if (!selectionMode) R.drawable.ic_arrow_back_black_24dp else R.drawable.ic_clear_black_24dp)
-        if (menu != null) {
-            menu!!.findItem(R.id.menu_image_add).isVisible = !selectionMode
-            menu!!.findItem(R.id.menu_image_delete).isVisible = selectionMode
-        }
+        mMenu?.findItem(R.id.menu_image_add)?.isVisible = !selectionMode
+        mMenu?.findItem(R.id.menu_image_delete)?.isVisible = selectionMode
     }
 
     private fun selectImage(useCamera: Boolean) {
@@ -376,10 +370,10 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 //Need to reduce size
                 lifecycleScope.launch {
                     reduceImageSize(bitmap, bytes.size, rotation)
-                        .collect { viewModel!!.addImage(it) }
+                        .collect { viewModel.addImage(it) }
                 }
             } else {
-                viewModel!!.addImage(bytes)
+                viewModel.addImage(bytes)
                 bitmap.recycle()
             }
         }

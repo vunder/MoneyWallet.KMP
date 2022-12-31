@@ -21,6 +21,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,6 +47,7 @@ import java.util.*
 import javax.inject.Inject
 import javax.inject.Named
 
+@AndroidEntryPoint
 class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -63,7 +65,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         if (!mDatabase.accountDao.hasItems()) {
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")

@@ -21,6 +21,7 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -37,6 +38,7 @@ import java.io.File
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -56,7 +58,6 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (application as App).appComponent.inject(this)
         AppThemeHelper.changeTheme(this)
         setResult(RESULT_CANCELED)
         binding = ReportWidgetConfigureBinding.inflate(layoutInflater)
@@ -95,7 +96,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 save(this, appWidgetId, reportItem.Presenter.ConfigName, reportItem.Presenter.ReportType.name, reportItem.Presenter.Name, reportItem.mode)
                 launchReportUpdater(this, appWidgetId)
                 val resultValue = Intent()
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 setResult(RESULT_OK, resultValue)
                 finish()
             }
@@ -103,9 +104,9 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         } else if (menuItem.itemId == R.id.color) {
             val color = loadBackgroundColor(this, appWidgetId)
             ColorPickerDialog.newBuilder()
-                    .setShowAlphaSlider(true)
-                    .setColor(color)
-                    .show(this)
+                .setShowAlphaSlider(true)
+                .setColor(color)
+                .show(this)
             return true
         }
         return false
@@ -129,7 +130,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                     if (adapter!!.mItems[i] is ReportItem) {
                         val reportItem = adapter!!.mItems[i] as ReportItem
                         if (reportItem.Presenter.ConfigName == presenter.ConfigName &&
-                                reportItem.Presenter.ReportType == presenter.ReportType) {
+                            reportItem.Presenter.ReportType == presenter.ReportType) {
                             reportItem.selected = true
                             reportItem.mode = getMode(this, appWidgetId)
                             adapter!!.notifyItemChanged(i)
@@ -180,8 +181,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                     do {
                         ri!!.mode = (ri!!.mode + 1) % 3
                     } while (ri!!.mode == 0 && !ri!!.hasLine
-                            || ri!!.mode == 1 && !ri!!.hasBar
-                            || ri!!.mode == 2 && !ri!!.hasPie)
+                        || ri!!.mode == 1 && !ri!!.hasBar
+                        || ri!!.mode == 2 && !ri!!.hasPie)
                     refreshViewTypeImage(ri!!.mode)
                 }
                 refreshViewTypeImage(ri!!.mode)
@@ -208,7 +209,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
         fun bind(isCustomReport: Boolean) {
             mTitle.text = getString(
-                    if (isCustomReport) R.string.reports_group_custom else R.string.reports_group_standard)
+                if (isCustomReport) R.string.reports_group_custom else R.string.reports_group_standard)
         }
 
     }
@@ -242,8 +243,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val layoutInflater = LayoutInflater.from(this@ReportWidgetConfigureActivity)
             return if (viewType == 0) ReportGroupHolder(layoutInflater, parent) else ReportItemHolder(
-                    layoutInflater,
-                    parent
+                layoutInflater,
+                parent
             ) label@
             { position: Int ->
                 var oldPosition = -1
@@ -263,8 +264,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 reportItem.selected = true
                 reportItem.mode = 0
                 while (reportItem.mode == 0 && !reportItem.hasLine
-                        || reportItem.mode == 1 && !reportItem.hasBar
-                        || reportItem.mode == 2 && !reportItem.hasPie) {
+                    || reportItem.mode == 1 && !reportItem.hasBar
+                    || reportItem.mode == 2 && !reportItem.hasPie) {
                     reportItem.mode = (reportItem.mode + 1) % 3
                 }
                 notifyItemChanged(position)
@@ -289,10 +290,10 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 }
                 if (!presenter.ConfigName.isNullOrBlank() && clazz != null) {
                     mItems.add(ReportItem(
-                            presenter,
-                            LineChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            BarChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            PieChartRenderInterface::class.java.isAssignableFrom(clazz)
+                        presenter,
+                        LineChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        BarChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        PieChartRenderInterface::class.java.isAssignableFrom(clazz)
                     ))
                 }
             }
@@ -315,10 +316,10 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 }
                 if (presenter.ConfigName.isNullOrBlank() && clazz != null) {
                     mItems.add(ReportItem(
-                            presenter,
-                            LineChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            BarChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            PieChartRenderInterface::class.java.isAssignableFrom(clazz)
+                        presenter,
+                        LineChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        BarChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        PieChartRenderInterface::class.java.isAssignableFrom(clazz)
                     ))
                 }
             }
@@ -356,27 +357,27 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
         fun save(context: Context, appWidgetId: Int, config: String?, className: String?, name: String?, viewType: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
-                    .putString(CLASS_PREFIX_KEY + appWidgetId, className)
-                    .putString(NAME_PREFIX_KEY + appWidgetId, name)
-                    .putInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, viewType)
-                    .apply()
+                .edit()
+                .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
+                .putString(CLASS_PREFIX_KEY + appWidgetId, className)
+                .putString(NAME_PREFIX_KEY + appWidgetId, name)
+                .putInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, viewType)
+                .apply()
         }
 
         fun save(context: Context, appWidgetId: Int, width: Int, height: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putInt(WIDTH_PREFIX_KEY + appWidgetId, width)
-                    .putInt(HEIGHT_PREFIX_KEY + appWidgetId, height)
-                    .apply()
+                .edit()
+                .putInt(WIDTH_PREFIX_KEY + appWidgetId, width)
+                .putInt(HEIGHT_PREFIX_KEY + appWidgetId, height)
+                .apply()
         }
 
         fun saveBackgroundColor(context: Context, appWidgetId: Int, color: Int) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .putInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, color)
-                    .apply()
+                .edit()
+                .putInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, color)
+                .apply()
         }
 
         fun load(context: Context, appWidgetId: Int): ReportPresenter? {
@@ -388,11 +389,11 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 ReportPresenter(Class.forName(className).asSubclass(CustomReportViewModel::class.java), name, "", config)
             } catch (e: ClassNotFoundException) {
                 val properties = mutableMapOf(
-                        "Source" to "load report widget config",
-                        "appWidgetId" to appWidgetId.toString(),
-                        "config" to (config ?: ""),
-                        "class" to className,
-                        "name" to name
+                    "Source" to "load report widget config",
+                    "appWidgetId" to appWidgetId.toString(),
+                    "config" to (config ?: ""),
+                    "class" to className,
+                    "name" to name
                 )
                 CrashesHelper.logError(e, properties)
                 null
@@ -412,23 +413,23 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         fun remove(context: Context, appWidgetId: Int) {
             val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             preferences
-                    .edit()
-                    .remove(CONFIG_PREFIX_KEY + appWidgetId)
-                    .remove(CLASS_PREFIX_KEY + appWidgetId)
-                    .remove(NAME_PREFIX_KEY + appWidgetId)
-                    .remove(VIEW_TYPE_PREFIX_KEY + appWidgetId)
-                    .remove(WIDTH_PREFIX_KEY + appWidgetId)
-                    .remove(HEIGHT_PREFIX_KEY + appWidgetId)
-                    .apply()
+                .edit()
+                .remove(CONFIG_PREFIX_KEY + appWidgetId)
+                .remove(CLASS_PREFIX_KEY + appWidgetId)
+                .remove(NAME_PREFIX_KEY + appWidgetId)
+                .remove(VIEW_TYPE_PREFIX_KEY + appWidgetId)
+                .remove(WIDTH_PREFIX_KEY + appWidgetId)
+                .remove(HEIGHT_PREFIX_KEY + appWidgetId)
+                .apply()
             val file = File(context.filesDir, "$appWidgetId.png")
             if (file.exists() && !file.delete()) Log.e(ReportWidgetConfigureActivity::class.java.simpleName, "Cannot delete file " + file.path)
         }
 
         fun removePreferences(context: Context) {
             context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .apply()
+                .edit()
+                .clear()
+                .apply()
         }
 
         fun launchReportUpdater(context: Context, widgetId: Int) {
@@ -439,18 +440,18 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 save(context, widgetId, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 100), options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100))
             }
             val inputData = Data.Builder()
-                    .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                    .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
-                    .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
-                    .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
-                    .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
-                    .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
-                    .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
-                    .build()
+                .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
+                .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
+                .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
+                .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
+                .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
+                .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
+                .build()
             val workRequest = OneTimeWorkRequest.Builder(ReportUpdateWorker::class.java)
-                    .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
-                    .setInputData(inputData)
-                    .build()
+                .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)
+                .setInputData(inputData)
+                .build()
             WorkManager.getInstance(context).enqueue(workRequest)
         }
     }

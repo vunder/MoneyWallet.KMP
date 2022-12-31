@@ -2,11 +2,14 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import javax.inject.Named
 import javax.inject.Singleton
 
+@InstallIn(SingletonComponent::class)
 @Module
 class SynchronizationModule {
     @Provides

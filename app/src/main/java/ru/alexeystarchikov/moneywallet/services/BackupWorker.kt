@@ -9,7 +9,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.hilt.work.HiltWorker
 import androidx.work.*
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -19,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -37,26 +39,20 @@ import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.min
 import kotlin.random.Random
 
-class BackupWorker(
-    context: Context,
-    workerParams: WorkerParameters
-) : BasicCoroutineWorker(context, workerParams) {
+@HiltWorker
+class BackupWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    @Named("OneDrive") private val authenticator: MSALWrapper,
+    wdb: WorkDatabase
+) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
-
-    @Inject
-    @Named("OneDrive")
-    lateinit var authenticator: MSALWrapper
-
-    override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
-    }
 
     override fun getLaunchType(): LaunchType {
         return if (tags.contains(JOB_UNIQUE_NAME))

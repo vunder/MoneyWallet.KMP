@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -13,7 +14,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
-class AccountGroupEditViewModel @Inject internal constructor(
+@HiltViewModel
+class AccountGroupEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mGroup: AccountsGroup? = null

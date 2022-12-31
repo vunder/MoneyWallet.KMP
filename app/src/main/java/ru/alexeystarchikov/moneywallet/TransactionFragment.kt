@@ -12,23 +12,24 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentTransaction
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
@@ -40,25 +41,24 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
     @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    @Inject
     lateinit var locationObserver: LocationObserver
+
+    private val viewModel: TransactionEditViewModel by activityViewModels()
 
     private var optionsMenu: Menu? = null
     private var hasChanged = false
     private var forceClosure = false
-    private var viewModel: TransactionEditViewModel? = null
     private val locationPermissionObserver =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
         { allow ->
             if (allow.values.all { it }) {
-                val value = viewModel!!.canTrackLocation().value
+                val value = viewModel.canTrackLocation().value
                 if (value == true) {
                     lookupForLocation()
                 }
@@ -71,21 +71,13 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
         super.onCreate(savedInstanceState)
 
         forceClosure = false
-        (requireActivity().application as App).appComponent.inject(this)
-        if (viewModelFactory is ViewModelFactory) {
-            (viewModelFactory as ViewModelFactory).clear()
-        }
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[TransactionEditViewModel::class.java]
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
             val schedule = requireArguments().getBoolean(ARG_SCHEDULE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
-            viewModel!!.init(
+            viewModel.init(
                 transactionId,
                 duplicate,
                 schedule,
@@ -101,7 +93,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 //Initializing shortcut data
                 if (ShortcutsHelper.hasData(extras)) {
-                    viewModel!!.initFromTransaction(
+                    viewModel.initFromTransaction(
                         ShortcutsHelper.bundleToTransaction(extras, database),
                         ShortcutsHelper.bundleToTags(extras)
                     )
@@ -127,7 +119,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
 
             override fun getItemCount(): Int {
-                return if (viewModel!!.isScheduledMode) 3 else 2
+                return if (viewModel.isScheduledMode) 3 else 2
             }
         }
         TabLayoutMediator(binding.tabs, binding.viewpager) { tab: TabLayout.Tab, position: Int ->
@@ -148,11 +140,11 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        viewModel!!.editMode().observe(viewLifecycleOwner) {
+        viewModel.editMode().observe(viewLifecycleOwner) {
             activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
         }
-        viewModel?.hasChanged()?.observe(viewLifecycleOwner) { flag: Boolean -> hasChanged = flag }
-        viewModel?.canTrackLocation()?.observe(viewLifecycleOwner) { trackLocation: Boolean ->
+        viewModel.hasChanged().observe(viewLifecycleOwner) { flag: Boolean -> hasChanged = flag }
+        viewModel.canTrackLocation().observe(viewLifecycleOwner) { trackLocation: Boolean ->
             if (trackLocation) {
                 lookupForLocation()
             } else {
@@ -161,7 +153,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
         locationObserver.observe(viewLifecycleOwner) { location ->
             location?.let {
-                viewModel?.location = it
+                viewModel.location = it
             }
         }
         viewLifecycleOwner.lifecycle.addObserver(locationObserver)
@@ -170,15 +162,15 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
         optionsMenu = menu
-        viewModel?.hasLocation()?.removeObservers(viewLifecycleOwner)
-        viewModel?.hasLocation()?.observe(
+        viewModel.hasLocation().removeObservers(viewLifecycleOwner)
+        viewModel.hasLocation().observe(
             viewLifecycleOwner
         ) { flag: Boolean? ->
             if (flag != null)
                 optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
         }
-        viewModel?.canChangeLocation()?.removeObservers(viewLifecycleOwner)
-        viewModel?.canChangeLocation()?.observe(viewLifecycleOwner) { flag: Boolean? ->
+        viewModel.canChangeLocation().removeObservers(viewLifecycleOwner)
+        viewModel.canChangeLocation().observe(viewLifecycleOwner) { flag: Boolean? ->
             optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
                     && (
                     ActivityCompat.checkSelfPermission(
@@ -191,12 +183,11 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     ) == PackageManager.PERMISSION_GRANTED
                     )
         }
-        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible =
-            !(viewModel?.isScheduledMode ?: true)
+        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible = !viewModel.isScheduledMode
 
-        viewModel?.changeLocationExistingTransaction()?.removeObservers(viewLifecycleOwner)
-        viewModel?.changeLocationExistingTransaction()
-            ?.observe(viewLifecycleOwner) { flag: Boolean? ->
+        viewModel.changeLocationExistingTransaction().removeObservers(viewLifecycleOwner)
+        viewModel.changeLocationExistingTransaction()
+            .observe(viewLifecycleOwner) { flag: Boolean? ->
                 if (flag != null)
                     optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
                         flag
@@ -216,17 +207,23 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.menu_transaction_images -> {
-                activity?.startActivity(TransactionImagesActivity.newIntent(requireContext()))
+                // Some "hack": adding fragment to activity holder
+//                requireActivity().addMenuProvider()
+                requireActivity().supportFragmentManager.commit {
+                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                    replace(R.id.fragment_container, TransactionImagesFragment.newInstance())
+                    addToBackStack("transaction-images")
+                }
                 return true
             }
             R.id.menu_transaction_location, R.id.set_location_for_existing_transaction -> {
                 val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                    viewModel?.location?.latitude,
-                    viewModel?.location?.longitude,
-                    viewModel?.hasNoFixedLocation() ?: true
+                    viewModel.location?.latitude,
+                    viewModel.location?.longitude,
+                    viewModel.hasNoFixedLocation()
                 )
                 dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                    viewModel?.setManualLocation(lat, lon)
+                    viewModel.setManualLocation(lat, lon)
                 }
                 dialog.show(
                     requireActivity().supportFragmentManager,
@@ -238,7 +235,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setTitle(R.string.transaction_remove_location)
                     .setMessage(R.string.transaction_remove_location_message)
                     .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel?.removeLocation() }
+                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel.removeLocation() }
                     .show()
             }
             R.id.menu_transaction_scan_qr -> startScanQrCode(requireActivity())
@@ -264,8 +261,8 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
             //Transaction
             val sign = if (receiptInfo.type == 1) -1 else 1
             val amount = BigDecimal.valueOf(receiptInfo.amount * sign)
-            viewModel!!.date = receiptInfo.date
-            viewModel!!.amount = amount
+            viewModel.date = receiptInfo.date
+            viewModel.amount = amount
             //Splits
             scanSplits(receiptInfo)
         } else {
@@ -359,9 +356,9 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun saveTransactionClick() {
         lifecycleScope.launch {
-            viewModel?.save()
-                ?.filter { it }
-                ?.collect {
+            viewModel.save()
+                .filter { it }
+                .collect {
                     activity?.setResult(
                         Activity.RESULT_OK,
                         Intent().apply { putExtra("Changed", hasChanged) })
@@ -464,7 +461,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 return@launch
             }
             withContext(Dispatchers.Main) {
-                viewModel?.resetSplits()
+                viewModel.resetSplits()
                 val splits: MutableList<Split> = ArrayList()
                 for (item in receiptResult.data.items) {
                     val split = Split()
@@ -473,7 +470,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 ${item.name}"""
                     splits.add(split)
                 }
-                viewModel?.addSplits(splits)
+                viewModel.addSplits(splits)
             }
         }
     }

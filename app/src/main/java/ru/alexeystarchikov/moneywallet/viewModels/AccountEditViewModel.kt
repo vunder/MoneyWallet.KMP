@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asFlow
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -24,6 +25,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@HiltViewModel
 class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {

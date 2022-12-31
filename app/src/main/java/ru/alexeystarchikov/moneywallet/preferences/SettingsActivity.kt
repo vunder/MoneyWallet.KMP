@@ -21,6 +21,7 @@ import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -39,6 +40,7 @@ import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.pow
 
+@AndroidEntryPoint
 class SettingsActivity : SingleFragmentActivity(),
     PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
     @Inject
@@ -50,7 +52,6 @@ class SettingsActivity : SingleFragmentActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as App).appComponent.inject(this)
 
         if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(this)

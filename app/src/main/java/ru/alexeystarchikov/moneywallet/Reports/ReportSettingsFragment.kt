@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import java.text.DateFormat
@@ -30,6 +30,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
+@AndroidEntryPoint
 class ReportSettingsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
@@ -45,7 +46,6 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         val reportsViewModel =
             ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value

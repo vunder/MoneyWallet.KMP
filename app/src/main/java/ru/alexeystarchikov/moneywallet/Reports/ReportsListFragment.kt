@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import com.brandongogetap.stickyheaders.StickyLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportListReportsBinding
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReportsListFragment : FragmentBase() {
     @Inject
     lateinit var mViewModelFactory: ViewModelProvider.Factory
@@ -30,7 +32,6 @@ class ReportsListFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         mViewModel = ViewModelProvider(
             requireActivity(),
             mViewModelFactory

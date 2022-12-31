@@ -2,6 +2,7 @@
 
 buildscript {
     ext.kotlin_version = '1.7.20'
+    ext.hilt_version = '2.44.2'
     repositories {
         google()
         maven { url 'https://jcenter.bintray.com' }
@@ -14,6 +15,7 @@ buildscript {
         classpath 'de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
+        classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
 
         var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         // NOTE: Do not place your application dependencies here; they belong

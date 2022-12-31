@@ -13,6 +13,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import me.kosert.flowbus.GlobalBus
@@ -39,6 +40,7 @@ import javax.inject.Inject
 import kotlin.collections.ArrayList
 import kotlin.math.min
 
+@HiltViewModel
 class TransactionEditViewModel @Inject constructor(
     application: Application,
     private val mDatabase: MoneyWalletDatabase

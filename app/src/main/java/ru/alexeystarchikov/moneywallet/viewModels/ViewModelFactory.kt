@@ -27,12 +27,12 @@ class ViewModelFactory @Inject constructor(
         }
         requireNotNull(creator) { "unknown model class $modelClass" }
         return try {
-            if (TransactionEditViewModel::class.java.isAssignableFrom(modelClass)) {
-                if (transactionEditViewModel == null) {
-                    transactionEditViewModel = creator.get() as TransactionEditViewModel
-                }
-                return transactionEditViewModel as T
-            }
+//            if (TransactionEditViewModel::class.java.isAssignableFrom(modelClass)) {
+//                if (transactionEditViewModel == null) {
+//                    transactionEditViewModel = creator.get() as TransactionEditViewModel
+//                }
+//                return transactionEditViewModel as T
+//            }
             creator.get() as T
         } catch (e: Exception) {
             throw RuntimeException(e)

@@ -7,13 +7,15 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.hilt.work.HiltWorker
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -30,13 +32,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
 
-class DatabaseMaintenanceWorker(context: Context, workerParams: WorkerParameters) :
-    BasicCoroutineWorker(context, workerParams) {
+@HiltWorker
+class DatabaseMaintenanceWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    wdb: WorkDatabase
+) : BasicCoroutineWorker(context, workerParams, wdb) {
     private val notificationId = Random.nextInt()
-
-    override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
-    }
 
     override fun getLaunchType(): LaunchType {
         return if (inputData.getBoolean(
@@ -431,7 +433,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             var policy = ExistingPeriodicWorkPolicy.KEEP
             try {
                 val info = WorkManager.getInstance(context)
-                    .getWorkInfosForUniqueWork(DatabaseMaintenanceWorker.JOB_UNIQUE_NAME).get()
+                    .getWorkInfosForUniqueWork(JOB_UNIQUE_NAME).get()
                 if (info.isEmpty() || info.last().state.isFinished) {
                     policy = ExistingPeriodicWorkPolicy.KEEP
                 } else if (info[0].state == WorkInfo.State.ENQUEUED) {

@@ -4,39 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBankAccountBinding
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.math.BigDecimal
 import java.util.*
-import javax.inject.Inject
 
+@AndroidEntryPoint
 class BankAccountEditFragment : FragmentBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    @Inject
-    lateinit var timeService: TimeService
-
-    lateinit var viewModel: AccountEditViewModel
+    private val mViewModel: AccountEditViewModel by activityViewModels()
     private var _binding: FragmentAccountEditBankAccountBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[AccountEditViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,11 +35,11 @@ class BankAccountEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
+        mViewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
             val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
             binding.accountInterestRate.text = String.format(
                 Locale.getDefault(),
-                "%.${viewModel.currency!!.digits}f%%",
+                "%.${mViewModel.currency!!.digits}f%%",
                 interestRate
             )
         }
@@ -68,14 +51,14 @@ class BankAccountEditFragment : FragmentBase() {
     }
 
     private fun interestRateClick() {
-        val interestRate = viewModel.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
+        val interestRate = mViewModel.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
         val dialog = AmountDialogFragment.newInstance(
             BigDecimal.valueOf(interestRate),
-            viewModel.currency!!,
+            mViewModel.currency!!,
             false
         )
         dialog.setAmountDialogListener {
-            viewModel.setAdditionalValue(
+            mViewModel.setAdditionalValue(
                 Account.INTEREST_RATE_INFO,
                 it.abs().toDouble()
             )

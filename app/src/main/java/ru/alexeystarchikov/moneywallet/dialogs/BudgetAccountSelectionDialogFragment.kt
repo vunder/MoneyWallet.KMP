@@ -19,6 +19,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -38,6 +39,7 @@ import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class BudgetAccountSelectionDialogFragment : DialogFragment() {
     private var tracker: SelectionTracker<String>? = null
     private var items: List<Account>? = null
@@ -49,11 +51,6 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
 
     @Inject
     lateinit var database: MoneyWalletDatabase
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
-    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogReportAccountSelectionBinding.inflate(layoutInflater)

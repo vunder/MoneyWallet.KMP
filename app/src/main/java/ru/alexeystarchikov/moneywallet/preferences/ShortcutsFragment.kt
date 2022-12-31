@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -24,6 +25,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ShortcutsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -31,11 +33,6 @@ class ShortcutsFragment : FragmentBase() {
     private var _binding: FragmentShortcutsBinding? = null
     private val binding get() = _binding!!
     private lateinit var shortcutsAdapter: ShortcutsAdapter
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (requireActivity().application as App).appComponent.inject(this)
-    }
 
     override fun onResume() {
         super.onResume()

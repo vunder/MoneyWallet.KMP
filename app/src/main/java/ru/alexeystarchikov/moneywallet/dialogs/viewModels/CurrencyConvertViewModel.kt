@@ -3,15 +3,20 @@ package ru.alexeystarchikov.moneywallet.dialogs.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.math.BigDecimal
 import java.math.MathContext
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.abs
 
-class CurrencyConvertViewModel @Inject internal constructor(private val mDatabase: MoneyWalletDatabase) : ViewModel() {
+@HiltViewModel
+class CurrencyConvertViewModel @Inject constructor(
+    private val mDatabase: MoneyWalletDatabase
+) : ViewModel() {
     fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID) {
         mSourceAmount = sourceAmount
         mDestAmount = sourceAmount
@@ -25,7 +30,8 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
         mDestCode.postValue(mDestCurrency!!.isoCode)
         val rate1 = mDatabase.currencyRateDao.getRateForCurrency(sourceCurrencyId)
         val rate2 = mDatabase.currencyRateDao.getRateForCurrency(destCurrencyId)
-        val digits = 2 * if (!sourceCurrency.isMain) sourceCurrency.digits else mDestCurrency!!.digits
+        val digits =
+            2 * if (!sourceCurrency.isMain) sourceCurrency.digits else mDestCurrency!!.digits
         if (sourceCurrency.isMain || mDestCurrency!!.isMain) {
             mCurrencyCode.postValue(if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode)
             mExchangeCode.postValue(if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode)
@@ -38,10 +44,26 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
             mRevertRate = false
         }
         mExchangeRate = round(mExchangeRate, digits)
-        mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency!!.digits * 2 + "f", mExchangeRate!!.toFloat()))
-        mDestAmount = if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(mExchangeRate, MathContext.DECIMAL128) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
+        mExchangeRateText.postValue(
+            String.format(
+                Locale.getDefault(),
+                "%." + mDestCurrency!!.digits * 2 + "f",
+                mExchangeRate!!.toFloat()
+            )
+        )
+        mDestAmount =
+            if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
+                mExchangeRate,
+                MathContext.DECIMAL128
+            ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
         mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
-        mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency!!.digits + "f", mDestAmount!!.abs().toFloat()))
+        mDestAmountText.postValue(
+            String.format(
+                Locale.getDefault(),
+                "%." + mDestCurrency!!.digits + "f",
+                mDestAmount!!.abs().toFloat()
+            )
+        )
         mDestAmountLiveData.postValue(mDestAmount)
     }
 
@@ -109,11 +131,27 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
             mExchangeRate = BigDecimal.valueOf(rate)
             mExchangeRate = round(mExchangeRate, mDestCurrency!!.digits * 2)
             if (raiseRate) {
-                mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency!!.digits * 2 + "f", mExchangeRate!!.toFloat()))
+                mExchangeRateText.postValue(
+                    String.format(
+                        Locale.getDefault(),
+                        "%." + mDestCurrency!!.digits * 2 + "f",
+                        mExchangeRate!!.toFloat()
+                    )
+                )
             }
-            mDestAmount = if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(mExchangeRate, MathContext.DECIMAL128) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
+            mDestAmount =
+                if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
+                    mExchangeRate,
+                    MathContext.DECIMAL128
+                ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
             mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
-            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency!!.digits + "f", mDestAmount!!.abs().toFloat()))
+            mDestAmountText.postValue(
+                String.format(
+                    Locale.getDefault(),
+                    "%." + mDestCurrency!!.digits + "f",
+                    mDestAmount!!.abs().toFloat()
+                )
+            )
             mDestAmountLiveData.postValue(mDestAmount)
         }
     }
@@ -143,9 +181,22 @@ class CurrencyConvertViewModel @Inject internal constructor(private val mDatabas
             }
             //            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
             mDestAmountLiveData.postValue(mDestAmount)
-            mExchangeRate = if (mRevertRate) if (mDestAmount!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(mDestAmount, MathContext.DECIMAL128) else mSourceAmount else mDestAmount!!.divide(mSourceAmount, MathContext.DECIMAL128).abs()
+            mExchangeRate =
+                if (mRevertRate) if (mDestAmount!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
+                    mDestAmount,
+                    MathContext.DECIMAL128
+                ) else mSourceAmount else mDestAmount!!.divide(
+                    mSourceAmount,
+                    MathContext.DECIMAL128
+                ).abs()
             mExchangeRate = round(mExchangeRate, mDestCurrency!!.digits * 2)
-            mExchangeRateText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency!!.digits * 2 + "f", mExchangeRate!!.toFloat()))
+            mExchangeRateText.postValue(
+                String.format(
+                    Locale.getDefault(),
+                    "%." + mDestCurrency!!.digits * 2 + "f",
+                    mExchangeRate!!.toFloat()
+                )
+            )
         }
     }
 

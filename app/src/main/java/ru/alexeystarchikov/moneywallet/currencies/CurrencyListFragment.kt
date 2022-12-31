@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.GlobalBus
@@ -31,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class CurrencyListFragment : FragmentBase(), MenuProvider {
     private var _binding: FragmentCurrencyListBinding? = null
     private val binding get() = _binding!!
@@ -53,12 +55,6 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                 }
             }
         }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
     }
 
     override fun onCreateView(

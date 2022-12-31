@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
-import android.app.Application
 import dagger.Module
-import dagger.Provides
-import javax.inject.Singleton
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 
+@InstallIn(SingletonComponent::class)
 @Module(includes = [ViewModelModule::class])
-class AppModule(private val mApplication: Application) {
-    @Provides
-    @Singleton
-    fun provideApplication(): Application {
-        return mApplication
-    }
+interface AppModule {
+    //class AppModule(private val mApplication: Application) {
+//    @Provides
+//    @Singleton
+//    fun provideApplication(): Application {
+//        return mApplication
+//    }
+//    @Provides
+//    @Singleton
+//    fun provideApplication(application: Application): Application = application
 }

@@ -19,6 +19,7 @@ import androidx.preference.SwitchPreference
 import androidx.work.*
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -45,6 +46,7 @@ import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.max
 
+@AndroidEntryPoint
 class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var hasLicense: Boolean = false
     private var licenseData: LicenseStatusResponse? = null
@@ -77,8 +79,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 .show()
             return
         }
-
-        (activity?.application as App).appComponent.inject(this)
 
         setInitialState()
 

@@ -69,7 +69,6 @@
             android:label="@string/prefs_activity_title"
             android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="false" />
-        <activity android:name=".TransactionImagesActivity" android:exported="false" />
         <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
         <activity android:name=".budgets.BudgetActivity" android:exported="false" />
         <activity android:name=".budgets.BudgetDetailsActivity" android:exported="false" />
@@ -170,6 +169,19 @@
         <service
             android:name=".accountsWidget.AccountsWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- To remove default WorkManager initialized for Hilt -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <!-- If you are using androidx.startup to initialize other components -->
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
     <queries>

@@ -7,15 +7,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
@@ -26,6 +25,7 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class CurrencyTransferDialogFragment : DialogFragment() {
     private var mListener: ((BigDecimal?) -> Unit)? = null
 
@@ -38,26 +38,17 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    @Inject
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
-    private var mViewModel: CurrencyConvertViewModel? = null
+    private val mViewModel: CurrencyConvertViewModel by activityViewModels()
     private var _binding: DialogCurrencyTransferBinding? = null
     private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
-        mViewModel =
-            ViewModelProvider(this, viewModelFactory)[CurrencyConvertViewModel::class.java]
         if (savedInstanceState == null && arguments != null) {
-            mViewModel!!.init(
+            mViewModel.init(
                 requireArguments().getSerializable(ARG_AMOUNT) as BigDecimal?,
                 requireArguments().getUUID(ARG_SOURCE_CURRENCY),
                 requireArguments().getUUID(ARG_DEST_CURRENCY)
@@ -74,7 +65,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
                 raiseAmount(
-                    mViewModel!!.destAmount().value
+                    mViewModel.destAmount().value
                 )
             }
             .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int ->
@@ -92,31 +83,31 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        mViewModel!!.sourceCurrencyTitle()
+        mViewModel.sourceCurrencyTitle()
             .observe(requireActivity()) { x: String? -> binding.currencyFrom.text = x }
-        mViewModel!!.destCurrencyTitle()
+        mViewModel.destCurrencyTitle()
             .observe(requireActivity()) { x: String? -> binding.currencyDest.text = x }
-        mViewModel!!.currencyCode()
+        mViewModel.currencyCode()
             .observe(requireActivity()) { x: String? -> binding.destCurrencyOne.text = x }
-        mViewModel!!.rateText().observe(requireActivity()) { text: String? ->
+        mViewModel.rateText().observe(requireActivity()) { text: String? ->
             val oldText = binding.destAmountSourceCurrency.text?.toString()
             if (text != oldText) {
                 binding.destAmountSourceCurrency.setText(text)
             }
         }
-        mViewModel!!.rateCode()
+        mViewModel.rateCode()
             .observe(requireActivity()) { x: String? -> binding.sourceCurrencyMany.text = x }
-        mViewModel!!.sourceAmountText()
+        mViewModel.sourceAmountText()
             .observe(requireActivity()) { x: String? -> binding.sourceAmountSourceCurrency.setText(x) }
-        mViewModel!!.sourceCode()
+        mViewModel.sourceCode()
             .observe(requireActivity()) { x: String? -> binding.sourceCurrencyOne.text = x }
-        mViewModel!!.destAmountText().observe(requireActivity()) { text: String? ->
+        mViewModel.destAmountText().observe(requireActivity()) { text: String? ->
             val oldText = binding.destAmountDestCurrency.text?.toString()
             if (text != oldText) {
                 binding.destAmountDestCurrency.setText(text)
             }
         }
-        mViewModel!!.destCode()
+        mViewModel.destCode()
             .observe(requireActivity()) { x: String? -> binding.destCurrencyMany.text = x }
     }
 
@@ -128,15 +119,15 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     private fun refreshRate() {
         lifecycleScope.launch {
             currencyInfoRepository.getCurrencyRate(
-                mViewModel!!.sourceCode().value!!,
-                mViewModel!!.destCode().value!!
+                mViewModel.sourceCode().value ?: "",
+                mViewModel.destCode().value ?: ""
             )
                 .catch {
                     CrashesHelper.logError(it, "CurrencyTransferDialogFragment.refreshRate")
                     withContext(Dispatchers.Main) {
                         Toast.makeText(
                             context,
-                            "Error while getting rate for ${mViewModel!!.sourceCode().value}",
+                            "Error while getting rate for ${mViewModel.sourceCode().value}",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -146,22 +137,22 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                         withContext(Dispatchers.Main) {
                             Toast.makeText(
                                 context,
-                                "Rate for ${mViewModel!!.sourceCode().value} not found",
+                                "Rate for ${mViewModel.sourceCode().value} not found",
                                 Toast.LENGTH_LONG
                             ).show()
                         }
                     else
-                        mViewModel?.updateRate(it.rate)
+                        mViewModel.updateRate(it.rate)
                 }
         }
     }
 
     private fun setupView() {
         lifecycleScope.launchWhenStarted {
-            binding.destAmountSourceCurrency.collectLatestChange { mViewModel?.updateRate(it) }
+            binding.destAmountSourceCurrency.collectLatestChange { mViewModel.updateRate(it) }
         }
         lifecycleScope.launchWhenStarted {
-            binding.destAmountDestCurrency.collectLatestChange { mViewModel?.updateAmount(it) }
+            binding.destAmountDestCurrency.collectLatestChange { mViewModel.updateAmount(it) }
         }
         binding.refreshButton.setOnClickListener { refreshRate() }
     }
