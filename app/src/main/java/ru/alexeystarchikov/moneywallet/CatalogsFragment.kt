@@ -8,22 +8,12 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import ru.alexeystarchikov.moneywallet.dagger.App
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsBinding
 import ru.alexeystarchikov.moneywallet.tags.TagsCatalogFragment
-import javax.inject.Inject
 
+@AndroidEntryPoint
 class CatalogsFragment : FragmentBase() {
-    @Inject
-    lateinit var database: MoneyWalletDatabase
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (requireActivity().application as App).appComponent.inject(this)
-    }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View {
         // Inflate the layout for this fragment

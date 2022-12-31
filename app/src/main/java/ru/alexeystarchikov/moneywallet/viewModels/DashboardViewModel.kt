@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.SharedPreferences
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -12,9 +14,10 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
-//    @Assisted private val mSavedStateHandle: SavedStateHandle
+    private val mSavedStateHandle: SavedStateHandle
 ) : ViewModel() {
     var mDayIncome = BigDecimal.ZERO
     var mDayIncomeOld = BigDecimal.ZERO

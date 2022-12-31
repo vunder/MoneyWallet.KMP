@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -9,7 +10,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
-class CategoriesViewModel @Inject internal constructor(
+@HiltViewModel
+class CategoriesViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")

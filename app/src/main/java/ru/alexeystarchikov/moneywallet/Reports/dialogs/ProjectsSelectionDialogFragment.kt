@@ -21,6 +21,7 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.debounce
@@ -42,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ProjectsSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -62,7 +64,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         val reportsViewModel =
             ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value

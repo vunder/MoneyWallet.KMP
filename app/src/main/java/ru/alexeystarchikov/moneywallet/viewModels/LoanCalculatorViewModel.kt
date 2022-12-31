@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.math.BigDecimal
@@ -11,8 +13,22 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
 
-class LoanCalculatorViewModel @Inject internal constructor(private val database: MoneyWalletDatabase, application: Application) : AndroidViewModel(application) {
-    inner class LoanData internal constructor(var Period: Int, var Date: Date, var Percents: Double, var AmountLeft: Double, var Balance: Double, var Amount: Double)
+@HiltViewModel
+class LoanCalculatorViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase,
+    application: Application
+) : AndroidViewModel(application) {
+    init {
+        Log.d("ddd","qqq")
+    }
+    inner class LoanData internal constructor(
+        var Period: Int,
+        var Date: Date,
+        var Percents: Double,
+        var AmountLeft: Double,
+        var Balance: Double,
+        var Amount: Double
+    )
 
     private var amount = 0.0
     private var percent = 0.0

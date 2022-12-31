@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.sqlite.db.SupportSQLiteDatabase
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -21,17 +22,13 @@ import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
     private var _binding: DialogPrefClearDatabaseBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
-    }
 
     override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
@@ -199,8 +196,8 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
         PreferencesHelper.readyToRestore(requireContext())
         triggerRebirth(requireContext(), MainActivity::class.java)
         Toast.makeText(context,
-                R.string.prefs_database_reset_complete,
-                Toast.LENGTH_LONG
+            R.string.prefs_database_reset_complete,
+            Toast.LENGTH_LONG
         ).show()
         val preference = preference
         if (preference is DatabaseResetPreference) {

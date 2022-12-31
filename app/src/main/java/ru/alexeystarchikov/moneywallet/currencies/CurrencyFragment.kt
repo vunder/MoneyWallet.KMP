@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -31,6 +32,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
+@AndroidEntryPoint
 class CurrencyFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -46,7 +48,6 @@ class CurrencyFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         val currencyId = arguments?.getUUID(ARG_CURRENCY_ID) ?: emptyGuid()
         mCurrency = if (currencyId.isNotEmpty()) mDatabase.currencyDao[currencyId] else Currency()
         requireActivity().setTitle(if (mCurrency!!.id.isNotEmpty()) R.string.currency_edit_title else R.string.currency_create_title)

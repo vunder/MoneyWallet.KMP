@@ -7,13 +7,15 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.hilt.work.HiltWorker
 import androidx.work.*
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.toTransactionModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -29,8 +31,12 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParameters) :
-    BasicCoroutineWorker(context, workerParams) {
+@HiltWorker
+class ScheduledTransactionsWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    wdb: WorkDatabase
+) : BasicCoroutineWorker(context, workerParams, wdb) {
 
     enum class State {
         Execute,
@@ -39,10 +45,6 @@ class ScheduledTransactionsWorker(context: Context, workerParams: WorkerParamete
     }
 
     private val notificationId = Random.nextInt()
-
-    override fun prepare() {
-        (applicationContext as? App)?.appComponent?.inject(this)
-    }
 
     override fun canDoWork(): Boolean {
         val hour = Calendar.getInstance(Locale.getDefault()).get(Calendar.HOUR_OF_DAY)

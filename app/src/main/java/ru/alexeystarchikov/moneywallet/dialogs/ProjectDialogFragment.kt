@@ -13,8 +13,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -24,7 +25,6 @@ import org.jetbrains.annotations.Contract
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ProjectDialogFragment : DialogFragment() {
     private var mListener: ((Project?) -> Unit)? = null
 
@@ -49,25 +50,12 @@ class ProjectDialogFragment : DialogFragment() {
     }
 
     @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
-
-    @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
     private var mId = emptyGuid()
-    private var mViewModel: ProjectsViewModel? = null
+    private val mViewModel: ProjectsViewModel by activityViewModels()
     private var _binding: DialogProjectBinding? = null
     private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (activity?.application as App).appComponent.inject(this)
-        mViewModel = ViewModelProvider(
-            requireActivity(),
-            mViewModelFactory
-        )[ProjectsViewModel::class.java]
-    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogProjectBinding.inflate(layoutInflater)
@@ -133,7 +121,7 @@ class ProjectDialogFragment : DialogFragment() {
                 .collectLatest { binding.projectName.error = null }
         }
         lifecycleScope.launchWhenStarted {
-            mViewModel!!.projectsTree.collect { projects ->
+            mViewModel.projectsTree.collect { projects ->
                 val p = projects.toMutableList<Project?>()
                 p.add(0, null)
                 val adapter = ProjectAdapter(

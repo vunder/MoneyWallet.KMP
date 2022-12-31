@@ -16,6 +16,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -32,7 +33,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Named
 
-
+@AndroidEntryPoint
 class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFragment() {
     private lateinit var folder: File
     private val filename
@@ -52,7 +53,6 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (requireActivity().application as App).appComponent.inject(this)
         folder = File(requireContext().filesDir.path + "/Copies")
     }
 

@@ -163,12 +163,12 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.date().observe(
-            viewLifecycleOwner,
-            { binding.date.text = DateFormat.getDateInstance().format(it) })
+            viewLifecycleOwner
+        ) { binding.date.text = DateFormat.getDateInstance().format(it) }
         //Shifting back for 1 to match ScheduleType to position
         viewModel.scheduleType()
-            .observe(viewLifecycleOwner, { binding.template.setSelection(it.getInt() - 1) })
-        viewModel.scheduleType().observe(viewLifecycleOwner, { scheduleType ->
+            .observe(viewLifecycleOwner) { binding.template.setSelection(it.getInt() - 1) }
+        viewModel.scheduleType().observe(viewLifecycleOwner) { scheduleType ->
             val isPeriodical =
                 scheduleType === ScheduleType.EveryNDays || scheduleType === ScheduleType.EveryNWeeks || scheduleType === ScheduleType.EveryNMonths
             val isRepeatable = scheduleType !== ScheduleType.Once
@@ -190,14 +190,14 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
             binding.repeatCountLayout.visibility = if (isRepeatable) View.VISIBLE else View.GONE
             binding.businessDaysOnly.visibility =
                 if (scheduleType === ScheduleType.EveryFirstBankingDayOfMonth || scheduleType === ScheduleType.EveryLastBankingDayOfMonth || scheduleType === ScheduleType.Once) View.GONE else View.VISIBLE
-        })
-        viewModel.repeatCount().observe(viewLifecycleOwner, { text ->
+        }
+        viewModel.repeatCount().observe(viewLifecycleOwner) { text ->
             val oldText = binding.repeatCount.text?.toString()
             if (text != oldText) {
                 binding.repeatCount.setText(text)
             }
-        })
-        viewModel.repeatPeriod().observe(viewLifecycleOwner, { text ->
+        }
+        viewModel.repeatPeriod().observe(viewLifecycleOwner) { text ->
             val oldText = binding.period.text?.toString()
             if (text != oldText) {
                 binding.period.setText(text)
@@ -217,16 +217,16 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
                     binding.weekOfMonth.setSelection(weekPosition)
                 }
             }
-        })
+        }
         viewModel.businessDaysOnly().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? -> binding.businessDaysOnly.isChecked = checked!! })
+            viewLifecycleOwner
+        ) { checked: Boolean? -> binding.businessDaysOnly.isChecked = checked!! }
         viewModel.executeAutomatically().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? -> binding.executeAutomatically.isChecked = checked!! })
+            viewLifecycleOwner
+        ) { checked: Boolean? -> binding.executeAutomatically.isChecked = checked!! }
         viewModel.generateNumber().observe(
-            viewLifecycleOwner,
-            { checked: Boolean? -> binding.generateNumber.isChecked = checked!! })
+            viewLifecycleOwner
+        ) { checked: Boolean? -> binding.generateNumber.isChecked = checked!! }
     }
 
     override fun onDestroyView() {

@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,12 +19,12 @@ import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -38,14 +38,12 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.min
 
+@AndroidEntryPoint
 class CalendarViewFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private lateinit var viewModel: CalendarViewModel
+    private val viewModel: CalendarViewModel by activityViewModels()
     private var _binding: FragmentCalendarViewBinding? = null
     private val binding get() = _binding!!
     private var transactionAdapter: TransactionAdapter? = null
@@ -59,13 +57,6 @@ class CalendarViewFragment : FragmentBase() {
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
     private lateinit var job: Job
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (requireActivity().application as App).appComponent.inject(this)
-        viewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[CalendarViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

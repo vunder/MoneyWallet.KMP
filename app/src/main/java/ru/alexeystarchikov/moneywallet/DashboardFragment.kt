@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import com.leinardi.android.speeddial.SpeedDialActionItem
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -28,8 +29,9 @@ import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+@AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
-    private val mViewModel: DashboardViewModel by activityViewModels { getAppComponent().viewModelsFactory() }
+    private val mViewModel: DashboardViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -38,8 +40,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        getAppComponent().inject(this)
 
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)

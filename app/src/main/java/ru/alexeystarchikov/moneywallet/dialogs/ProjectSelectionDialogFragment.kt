@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class ProjectSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -37,11 +39,6 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
     fun setOnProjectSelectionDialogListener(listener: ((Project) -> Unit)?) {
         mProjectSelectionDialogListener = listener
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
     }
 
     @SuppressLint("InflateParams")

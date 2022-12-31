@@ -11,11 +11,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -23,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -33,16 +33,14 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
-
-    private var mAdapter: AccountAdapter? = null
+    private var mAdapter = AccountAdapter()
     private var mGroupId = emptyGuid()
-    private var mViewModel: AccountGroupEditViewModel? = null
+    private val mViewModel: AccountGroupEditViewModel by activityViewModels()
     private var _binding: FragmentAccountGroupEditBinding? = null
     private val binding get() = _binding!!
 
@@ -50,11 +48,10 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         super.onCreate(savedInstanceState)
 
         mGroupId = arguments?.getUUID(ARG_ACCOUNT_GROUP_ID) ?: emptyGuid()
-        (activity?.application as App).appComponent.inject(this)
+
         activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
-        mViewModel =
-            ViewModelProvider(this, mViewModelFactory)[AccountGroupEditViewModel::class.java]
-        mViewModel!!.setGroupId(mGroupId)
+
+        mViewModel.setGroupId(mGroupId)
     }
 
     override fun onCreateView(
@@ -63,19 +60,24 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAccountGroupEditBinding.inflate(inflater, container, false)
-        bindView()
+
+        binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
+        binding.accountGroupAccounts.adapter = mAdapter
+        binding.accountGroupAddAccount.setOnClickListener { addAccount() }
+        binding.accountGroupSave.setOnClickListener { saveGroup() }
+
         return binding.root
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.account_group_edit_delete) {
             val position = try {
-                mAdapter!!.position
+                mAdapter.position
             } catch (e: Exception) {
                 return super.onContextItemSelected(item)
             }
-            val account = mAdapter!!.mAccounts[position]
-            mViewModel!!.deleteAccount(account)
+            val account = mAdapter.mAccounts[position]
+            mViewModel.deleteAccount(account)
             return true
         }
         return super.onContextItemSelected(item)
@@ -87,14 +89,14 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     }
 
     override fun onBackPressed(): Boolean {
-        if (mViewModel!!.hadChanged()) {
+        if (mViewModel.hadChanged()) {
             AlertDialog.Builder(requireActivity())
                 .setTitle(R.string.account_group_edit_has_changed)
                 .setMessage(R.string.account_group_edit_cancel_changes)
                 .setPositiveButton(
                     R.string.account_group_edit_confirm_cancel
                 ) { _: DialogInterface?, _: Int ->
-                    mViewModel!!.discardChanges()
+                    mViewModel.discardChanges()
                     activity?.onBackPressed()
                 }
                 .setNegativeButton(R.string.dialog_no, null)
@@ -106,7 +108,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
 
     private fun addAccount() {
         val ids: MutableList<UUID> = ArrayList()
-        val accounts = mViewModel!!.accounts().value
+        val accounts = mViewModel.accounts().value
         if (accounts != null) {
             for ((id) in accounts) {
                 ids.add(id)
@@ -114,42 +116,35 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         }
         lifecycleScope.launch {
             AccountSelectionDialogFragment.select(parentFragmentManager, ids)
-                .collect { mViewModel?.addAccount(it) }
+                .collect { mViewModel.addAccount(it) }
         }
     }
 
     private fun saveGroup() {
-        if (mViewModel!!.name().value.isNullOrBlank()) {
+        if (mViewModel.name().value.isNullOrBlank()) {
             binding.accountGroupName.error = getString(R.string.account_group_edit_name_empty_error)
             return
         } else {
             binding.accountGroupName.error = null
         }
-        mViewModel!!.save()
+        mViewModel.save()
         activity?.onBackPressed()
-    }
-
-    private fun bindView() {
-        lifecycleScope.launchWhenStarted {
-            binding.accountGroupName.collectLatestChange(mViewModel!!::raiseName)
-        }
-        mAdapter = AccountAdapter()
-        binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
-        binding.accountGroupAccounts.adapter = mAdapter
-        binding.accountGroupAddAccount.setOnClickListener { addAccount() }
-        binding.accountGroupSave.setOnClickListener { saveGroup() }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mViewModel!!.name().observe(viewLifecycleOwner) { text: String? ->
+
+        lifecycleScope.launchWhenStarted {
+            binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
+        }
+        mViewModel.name().observe(viewLifecycleOwner) { text: String? ->
             val name = binding.accountGroupName.text?.toString() ?: ""
             if (text != name)
                 binding.accountGroupName.setText(text)
         }
-        mViewModel!!.accounts()
+        mViewModel.accounts()
             .observe(viewLifecycleOwner) { list ->
-                mAdapter!!.setItems(list)
+                mAdapter.setItems(list)
                 _binding?.noAccounts?.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }
     }

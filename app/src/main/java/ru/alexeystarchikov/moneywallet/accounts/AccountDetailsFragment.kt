@@ -29,12 +29,12 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
@@ -58,6 +58,7 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
 
+@AndroidEntryPoint
 class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -92,8 +93,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         val accountId = requireArguments().getUUID(ARG_ACCOUNT_ID)
         val accountType = AccountType.fromInt(requireArguments().getInt(ARG_ACCOUNT_TYPE, 0))
-
-        (requireActivity().application as App).appComponent.inject(this)
 
         var klass: Class<*>? = null
         try {

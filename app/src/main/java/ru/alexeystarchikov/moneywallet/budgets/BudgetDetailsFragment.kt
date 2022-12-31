@@ -5,18 +5,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -28,27 +27,16 @@ import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodI
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class BudgetDetailsFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    lateinit var viewModel: BudgetDetailsViewModel
+    private val viewModel: BudgetDetailsViewModel by activityViewModels()
     private var adapter: TransactionAdapter? = null
     private var _binding: FragmentBudgetDetailsBinding? = null
     private val binding get() = _binding!!
     private lateinit var job: Job
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[BudgetDetailsViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

@@ -8,8 +8,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -19,9 +19,9 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
 import ru.alexeystarchikov.moneywallet.databinding.ReceiverItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
@@ -31,26 +31,13 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.*
-import javax.inject.Inject
 
+@AndroidEntryPoint
 class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
-    private var viewModel: ReceiversViewModel? = null
+    private val viewModel: ReceiversViewModel by activityViewModels()
     private var _binding: FragmentCatalogsReceiversBinding? = null
     private val binding get() = _binding!!
     private var _currentId: UUID? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        (requireActivity().application as App).appComponent.inject(this)
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[ReceiversViewModel::class.java]
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -100,7 +87,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
             lifecycleScope.launchWhenStarted {
-                viewModel?.receivers?.collect {
+                viewModel.receivers.collect {
                     adapter.setItems(it)
                     if (_currentId != null) {
                         binding.receiverRecyclerView.smoothScrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
@@ -118,7 +105,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
 
         lifecycleScope.launchWhenStarted {
             searchView.collectLatestChange { searchText: String ->
-                viewModel!!.setQuery(searchText)
+                viewModel.setQuery(searchText)
             }
         }
     }
@@ -148,7 +135,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             )
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.receiver_delete_button_yes) { _, _ ->
-                viewModel?.delete(receiver)
+                viewModel.delete(receiver)
             }
             .setCancelable(true)
             .show()

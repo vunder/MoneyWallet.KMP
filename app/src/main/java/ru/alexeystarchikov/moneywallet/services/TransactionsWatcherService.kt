@@ -12,12 +12,11 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
 import java.math.BigDecimal
 import java.util.*
-import javax.inject.Inject
 
-class TransactionsWatcherService(private val mApp: App) {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
+class TransactionsWatcherService(
+    private val mApp: App,
+    private val mDatabase: MoneyWalletDatabase
+) {
     private var mEventsReceiver = EventsReceiver()
 
     fun destroy() {
@@ -242,7 +241,6 @@ class TransactionsWatcherService(private val mApp: App) {
     }
 
     init {
-        mApp.appComponent.inject(this)
         mEventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
     }
 }

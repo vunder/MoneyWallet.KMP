@@ -20,6 +20,7 @@ import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     private var canHasEmptyReceiver = false
     private var includeEmptyReceiver = false
@@ -52,7 +54,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
+
         canHasEmptyReceiver = arguments?.getBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, false) ?: false
     }
 

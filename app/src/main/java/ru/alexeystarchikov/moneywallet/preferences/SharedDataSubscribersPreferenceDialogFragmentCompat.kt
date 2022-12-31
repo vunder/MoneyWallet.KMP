@@ -8,6 +8,7 @@ import androidx.core.util.forEach
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
@@ -18,6 +19,7 @@ import java.util.*
 import java.util.regex.Pattern
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
     lateinit var mWrapper: CloudService
@@ -26,11 +28,6 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
     private var mCheckedItems: SparseBooleanArray? = null
     private var _binding: DialogPrefSharedDataBinding? = null
 //    private val binding get() = _binding!!
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        (activity?.application as App).appComponent.inject(this)
-    }
 
     override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)

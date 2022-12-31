@@ -11,12 +11,15 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
+import androidx.work.Configuration
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
+import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
@@ -27,11 +30,9 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
-import ru.alexeystarchikov.moneywallet.dagger.components.AppComponent
-import ru.alexeystarchikov.moneywallet.dagger.components.DaggerAppComponent
-import ru.alexeystarchikov.moneywallet.dagger.modules.*
+import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -39,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
@@ -47,11 +49,11 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-class App : Application(),
+@HiltAndroidApp
+open class App : Application(),
     ActivityLifecycleCallbacks,
-    SharedPreferences.OnSharedPreferenceChangeListener {
-    private var _appComponent: AppComponent? = null
-    val appComponent get() = _appComponent!!
+    SharedPreferences.OnSharedPreferenceChangeListener,
+    Configuration.Provider {
 
     private var mActivity: WeakReference<AppCompatActivity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -59,11 +61,24 @@ class App : Application(),
     private var activitiesRunning = 0
     private val mSyncFlow = MutableSharedFlow<Long>()
     private var mJob: Job? = null
-    private val mTransactionsEventReceiver = EventsReceiver()
-    private val mChangesTrackingEventReceiver = EventsReceiver()
+    private val mEventsReceiver = EventsReceiver()
 
     @Inject
     lateinit var licenseService: LicenseService
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var mWrapper: CloudService
+
+    override fun getWorkManagerConfiguration() =
+        Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     override fun onCreate() {
         super.onCreate()
@@ -81,18 +96,8 @@ class App : Application(),
 
         StoreHelper.configure(this)
 
-        val msm = MobileServicesModule()
-        val sm = SynchronizationModule()
-        _appComponent = DaggerAppComponent.builder()
-            .appModule(AppModule(this))
-            .databaseModule(DatabaseModule())
-            .internalInfrastructureModule(InternalInfrastructureModule())
-            .mobileServicesModule(msm)
-            .synchronizationModule(sm)
-            .build()
         registerActivityLifecycleCallbacks(this)
 
-        _appComponent?.inject(this)
         CoroutineScope(Dispatchers.IO).launch {
             licenseService.init(this@App)
         }
@@ -116,7 +121,7 @@ class App : Application(),
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
-        _appComponent = null
+
         sharedDataService?.destroy()
         sharedDataService = null
         mTransactionsWatcherService?.destroy()
@@ -186,10 +191,10 @@ class App : Application(),
             }
         }
         if (mTransactionsWatcherService == null) {
-            mTransactionsWatcherService = TransactionsWatcherService(this)
+            mTransactionsWatcherService = TransactionsWatcherService(this, mDatabase)
         }
         if (sharedDataService == null) {
-            sharedDataService = SharedDataService(this)
+            sharedDataService = SharedDataService(this, mDatabase, mWrapper)
         } else if (activitiesRunning == 0) {
             sharedDataService?.restart()
         }
@@ -331,17 +336,16 @@ class App : Application(),
                 .collect { onTransactionNotification() }
         }
 
-        mTransactionsEventReceiver
+        mEventsReceiver
             .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
-        mChangesTrackingEventReceiver
-            .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
+        mEventsReceiver
+            .subscribe<DataChangeNotification> { mSyncFlow.emit(Date().time) }
     }
 
     private fun unsubscribe() {
         mJob?.cancel()
         mJob = null
-        mTransactionsEventReceiver.unsubscribe()
-        mChangesTrackingEventReceiver.unsubscribe()
+        mEventsReceiver.unsubscribe()
     }
 
     private fun onTransactionNotification() {

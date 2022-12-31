@@ -17,6 +17,7 @@ import android.view.*
 import android.widget.*
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 
+@AndroidEntryPoint
 class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -45,7 +47,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as App).appComponent.inject(this)
+
         AppThemeHelper.changeTheme(this)
 
         // Set the result to CANCELED.  This will cause the widget host to cancel

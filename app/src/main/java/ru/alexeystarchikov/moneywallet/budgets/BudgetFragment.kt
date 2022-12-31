@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -27,6 +28,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
+@AndroidEntryPoint
 class BudgetFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -43,7 +45,6 @@ class BudgetFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (activity?.application as App).appComponent.inject(this)
         val budgetId = arguments?.getUUID(ARG_BUDGET_ID) ?: emptyGuid()
         activity?.setTitle(if (budgetId.isNotEmpty()) R.string.budget_edit_title else R.string.budget_create_title)
         if (context != null) {
