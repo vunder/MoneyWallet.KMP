@@ -17,14 +17,14 @@
         <!--android:layout_height="wrap_content"-->
         <!--/>-->
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/checkAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/report_settings_check_all"
             android:drawableStart="@drawable/ic_check_box_black_24dp" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/uncheckAll"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

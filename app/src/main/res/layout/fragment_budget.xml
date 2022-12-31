@@ -66,7 +66,7 @@
                 app:layout_constraintTop_toBottomOf="@id/budget_type"
                 android:text="@string/budget_limit"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_limit"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -85,7 +85,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_limit"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_categories"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -106,7 +106,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_categories"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_date_range"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -127,7 +127,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_date_range"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_projects"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -148,7 +148,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_projects"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_accounts"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -169,7 +169,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_accounts"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/budget_receivers"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

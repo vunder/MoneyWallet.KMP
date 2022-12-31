@@ -112,7 +112,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/currency"/>
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/initial_balance"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
