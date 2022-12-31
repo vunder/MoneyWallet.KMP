@@ -11,9 +11,9 @@
 
     <style name="AppTheme" parent="Base.Theme.MyApplication">
         <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+        <!--        <item name="colorPrimary">@color/colorPrimary</item>-->
+        <!--        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>-->
+        <!--        <item name="colorAccent">@color/colorAccent</item>-->
         <item name="android:forceDarkAllowed">true</item>
         <item name="textInputStyle">@style/Widget.App.TextInputLayout</item>
         <item name="materialCardViewStyle">@style/cardViewStyle</item>
