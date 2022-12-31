@@ -14,6 +14,7 @@ import android.widget.ArrayAdapter
 import android.widget.CompoundButton
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
@@ -48,10 +49,8 @@ class ShortcutEditFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
+    private val viewModel: TransactionEditViewModel by activityViewModels()
 
-    private lateinit var viewModel: TransactionEditViewModel
     private var _binding: FragmentShortcutEditBinding? = null
     private val binding get() = _binding!!
     private var id: String = ""
@@ -60,11 +59,6 @@ class ShortcutEditFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        (viewModelFactory as? ViewModelFactory)?.clear()
-        viewModel = ViewModelProvider(
-            requireActivity(),
-            viewModelFactory
-        )[TransactionEditViewModel::class.java]
         viewModel.init(
             emptyGuid(),
             isDuplicate = false,

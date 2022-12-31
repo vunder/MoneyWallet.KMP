@@ -50,6 +50,14 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
         viewModel.splits().observe(viewLifecycleOwner) { mSplitsAdapter!!.splits = it }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        requireActivity().supportFragmentManager.addOnBackStackChangedListener {
+            val count = requireActivity().supportFragmentManager.backStackEntryCount
+            if (count > 0) {
+                requireActivity().removeMenuProvider(this)
+            } else {
+                requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+            }
+        }
     }
 
     override fun onResume() {

@@ -240,6 +240,14 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        requireActivity().supportFragmentManager.addOnBackStackChangedListener {
+            val count = requireActivity().supportFragmentManager.backStackEntryCount
+            if (count > 0) {
+                requireActivity().removeMenuProvider(this)
+            } else {
+                requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+            }
+        }
 
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
         viewModel.accountText()

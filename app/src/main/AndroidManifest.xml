@@ -69,7 +69,6 @@
             android:label="@string/prefs_activity_title"
             android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="false" />
-        <activity android:name=".TransactionImagesActivity" android:exported="false" />
         <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
         <activity android:name=".budgets.BudgetActivity" android:exported="false" />
         <activity android:name=".budgets.BudgetDetailsActivity" android:exported="false" />
