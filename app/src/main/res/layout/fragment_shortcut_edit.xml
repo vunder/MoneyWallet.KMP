@@ -90,6 +90,6 @@
         android:contentDescription="@string/dialog_save"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/ic_save_white_24dp" />
+        app:srcCompat="@drawable/ic_save_black_24dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

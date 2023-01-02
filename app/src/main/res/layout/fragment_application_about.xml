@@ -127,6 +127,6 @@
         android:layout_marginBottom="@dimen/activity_horizontal_margin"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/ic_email_white_24dp" />
+        app:srcCompat="@drawable/ic_email_24dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

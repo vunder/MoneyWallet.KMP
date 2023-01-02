@@ -5,7 +5,7 @@
     android:viewportWidth="24.0"
     android:viewportHeight="24.0">
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="?android:attr/textColorPrimary"
         android:strokeWidth="1"
         android:pathData="M18.9,2H1.1C0.8,2,0.5,2.2,0.3,2.5C0.2,2.7,0.2,3.1,0.4,3.3l6.5,9.2l0,0c0.2,0.3,0.4,0.7,0.4,1.1v7.5c0,0.2,0.1,0.4,0.2,0.6
 	c0.2,0.2,0.4,0.2,0.6,0.2c0.1,0,0.2,0,0.3-0.1l3.7-1.4c0.3-0.1,0.5-0.4,0.5-0.8v-6.1c0-0.4,0.1-0.8,0.4-1.1l0,0l6.5-9.2
