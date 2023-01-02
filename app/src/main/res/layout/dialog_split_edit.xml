@@ -49,7 +49,7 @@
             android:contentDescription="@string/clear_category"/>
 
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_project_header"
             style="@style/HeaderTextStyle"
             android:layout_width="0dp"
@@ -82,7 +82,7 @@
             app:srcCompat="@drawable/ic_clear_black_24dp"
             android:contentDescription="@string/clear_project"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_amount_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
