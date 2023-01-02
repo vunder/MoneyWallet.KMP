@@ -12,12 +12,12 @@ import android.widget.AdapterView.OnItemSelectedListener
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.datepicker.MaterialDatePicker
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportsDateRangeBinding
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.text.DateFormat
@@ -43,8 +43,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel = ViewModelProvider(requireActivity(), mViewModelFactory)
-            .get(ReportsViewModel::class.java)
+        val reportsViewModel = ViewModelProvider(requireActivity(), mViewModelFactory)[ReportsViewModel::class.java]
         val presenter = reportsViewModel.selectedReport.value
         if (presenter != null) {
             mViewModel =
@@ -114,26 +113,23 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     @SuppressLint("ClickableViewAccessibility")
     private fun setupDateInput() {
         binding.dateRangeStart.isClickable = true
-        val dateListener = View.OnClickListener {
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = mDates[0]!!
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar1 = Calendar.getInstance(Locale.getDefault())
-                    calendar1.resetTime()
-                    calendar1[Calendar.YEAR] = year
-                    calendar1[Calendar.MONTH] = month
-                    calendar1[Calendar.DAY_OF_MONTH] = dayOfMonth
-                    binding.dateRangeStart.text =
-                        DateFormat.getDateInstance().format(calendar1.time)
-                    mDates[0] = calendar1.time
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-            )
-            datePickerDialog.show()
+        val startDateListener = View.OnClickListener {
+            MaterialDatePicker.Builder.datePicker()
+                .setSelection(mDates[0]!!.time)
+                .build()
+                .apply {
+                    addOnPositiveButtonClickListener { dateInMillis ->
+                        val calendar = Calendar.getInstance(Locale.getDefault())
+                        calendar.timeInMillis = dateInMillis
+                        calendar.resetTime()
+                        binding.dateRangeStart.text =
+                            DateFormat.getDateInstance().format(calendar.time)
+                        mDates[0] = calendar.time
+                    }
+                }
+                .show(parentFragmentManager, "ReportStartDate")
         }
-        binding.dateRangeStart.setOnClickListener(dateListener)
+        binding.dateRangeStart.setOnClickListener(startDateListener)
         binding.dateRangeStart.setOnTouchListener { v: View, motionEvent: MotionEvent ->
             val drawableLeft = 0
             //                final int DRAWABLE_TOP = 1;
@@ -151,24 +147,20 @@ class ReportDateRangeDialogFragment : DialogFragment() {
         }
         binding.dateRangeEnd.isClickable = true
         val endDateListener = View.OnClickListener {
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = mDates[1]!!
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar1 = Calendar.getInstance(Locale.getDefault())
-                    calendar1.resetTime()
-                    calendar1[Calendar.YEAR] = year
-                    calendar1[Calendar.MONTH] = month
-                    calendar1[Calendar.DAY_OF_MONTH] = dayOfMonth
-                    calendar1.add(Calendar.DATE, 1)
-                    calendar1.add(Calendar.MILLISECOND, -1)
-                    binding.dateRangeEnd.text = DateFormat.getDateInstance().format(calendar1.time)
-                    mDates[1] = calendar1.time
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-            )
-            datePickerDialog.show()
+            MaterialDatePicker.Builder.datePicker()
+                .setSelection(mDates[1]!!.time)
+                .build()
+                .apply {
+                    addOnPositiveButtonClickListener { dateInMillis ->
+                        val calendar = Calendar.getInstance(Locale.getDefault())
+                        calendar.timeInMillis = dateInMillis
+                        calendar.resetTime()
+                        binding.dateRangeStart.text =
+                            DateFormat.getDateInstance().format(calendar.time)
+                        mDates[1] = calendar.time
+                    }
+                }
+                .show(parentFragmentManager, "ReportEndDate")
         }
         binding.dateRangeEnd.setOnClickListener(endDateListener)
         binding.dateRangeEnd.setOnTouchListener { v: View, motionEvent: MotionEvent ->
