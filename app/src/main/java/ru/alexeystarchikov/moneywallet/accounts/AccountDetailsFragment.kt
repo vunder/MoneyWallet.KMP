@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
+import android.util.TypedValue
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
@@ -15,10 +17,10 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.ViewModel
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -57,6 +59,7 @@ import java.math.RoundingMode
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
+
 
 @AndroidEntryPoint
 class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
@@ -136,6 +139,16 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Setting toolbar color programmatically
+        val typedValue = TypedValue()
+        requireContext().obtainStyledAttributes(typedValue.data, intArrayOf(R.attr.colorPrimary))
+            .use { a ->
+                val color = a.getColor(0, 0)
+                val alphaColor =
+                    Color.argb(30, Color.red(color), Color.green(color), Color.blue(color))
+                binding.toolbar.setBackgroundColor(alphaColor)
+            }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
