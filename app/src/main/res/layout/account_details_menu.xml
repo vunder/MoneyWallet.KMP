@@ -18,7 +18,7 @@
             android:layout_height="40dp"
             android:layout_marginStart="8dp"
             android:scaleType="centerCrop"
-            app:strokeColor="@color/primary_text"
+            app:strokeColor="?android:attr/textColorPrimary"
             app:strokeWidth="1dp"
             app:shapeAppearanceOverlay="@style/circle"
             app:srcCompat="@drawable/account_type_bankaccount"

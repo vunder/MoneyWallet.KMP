@@ -86,7 +86,7 @@
         android:layout_height="110dp"
         android:layout_marginTop="145dp"
         android:scaleType="centerCrop"
-        app:strokeColor="@color/primary_text"
+        app:strokeColor="?android:attr/textColorPrimary"
         app:strokeWidth="1dp"
         app:shapeAppearanceOverlay="@style/circle"
         app:layout_constraintEnd_toEndOf="parent"
