@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.app.DatePickerDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,13 +12,13 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.DatePicker
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDialogFragmentCompat
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
@@ -278,28 +277,28 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     }
 
     private fun dateClick(v: View) {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = if (v.id == R.id.start_date) startDate else endDate
-        if (context != null) {
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                    val calendar2 = Calendar.getInstance(Locale.getDefault())
-                    calendar.time = if (v.id == R.id.start_date) startDate else endDate
-                    calendar2[Calendar.YEAR] = year
-                    calendar2[Calendar.MONTH] = month
-                    calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
+        val date = if (v.id == R.id.start_date) startDate else endDate
+
+        MaterialDatePicker.Builder.datePicker()
+            .setSelection(date.time)
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener { dateInMillis ->
+                    val calendar = Calendar.getInstance(Locale.getDefault())
+                    calendar.timeInMillis = dateInMillis
+                    calendar.resetTime()
+
                     if (v.id == R.id.start_date) {
-                        startDate = calendar2.time
+                        startDate = calendar.time
                     } else {
-                        endDate = calendar2.time
+                        endDate = calendar.time
                     }
-                    refreshDates()
-                },
-                calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-            )
-            datePickerDialog.show()
-        }
+                    val dateFormat = DateFormat.getDateFormat(activity)
+                    binding.startDate.text = dateFormat.format(startDate)
+                    binding.endDate.text = dateFormat.format(endDate)
+                }
+            }
+            .show(parentFragmentManager, "CsvExportDate")
     }
 
     private fun dateTimeTouch(v: TextView, event: MotionEvent): Boolean {

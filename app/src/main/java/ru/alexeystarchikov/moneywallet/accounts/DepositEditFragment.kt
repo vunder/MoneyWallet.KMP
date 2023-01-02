@@ -1,25 +1,25 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.DatePicker
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.datepicker.MaterialDatePicker
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.DepositExtrasEditViewModel
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditDepositBinding
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.math.BigDecimal
@@ -112,39 +112,33 @@ class DepositEditFragment : FragmentBase() {
     }
 
     private fun startDateClick() {
-        val calendar = timeService.getCurrent()
-        calendar.time = _viewModel.startDate
-        val datePickerDialog = DatePickerDialog(
-            requireContext(),
-            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                val calendar2 = timeService.getCurrent()
-                calendar2.time = _viewModel.startDate
-                calendar2[Calendar.YEAR] = year
-                calendar2[Calendar.MONTH] = month
-                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                _viewModel.startDate = calendar2.time
-            },
-            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-        )
-        datePickerDialog.show()
+        MaterialDatePicker.Builder.datePicker()
+            .setSelection(_viewModel.startDate.time)
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener { dateInMillis ->
+                    val calendar = Calendar.getInstance(Locale.getDefault())
+                    calendar.timeInMillis = dateInMillis
+                    calendar.resetTime()
+                    _viewModel.startDate = calendar.time
+                }
+            }
+            .show(parentFragmentManager, "DepositStartDate")
     }
 
     private fun endDateClick() {
-        val calendar = timeService.getCurrent()
-        calendar.time = _viewModel.endDate
-        val datePickerDialog = DatePickerDialog(
-            requireContext(),
-            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                val calendar2 = timeService.getCurrent()
-                calendar2.time = _viewModel.endDate
-                calendar2[Calendar.YEAR] = year
-                calendar2[Calendar.MONTH] = month
-                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                _viewModel.endDate = calendar2.time
-            },
-            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-        )
-        datePickerDialog.show()
+        MaterialDatePicker.Builder.datePicker()
+            .setSelection(_viewModel.endDate.time)
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener { dateInMillis ->
+                    val calendar = Calendar.getInstance(Locale.getDefault())
+                    calendar.timeInMillis = dateInMillis
+                    calendar.resetTime()
+                    _viewModel.endDate = calendar.time
+                }
+            }
+            .show(parentFragmentManager, "DepositStartDate")
     }
 
     private fun dateTouch(v: TextView, event: MotionEvent): Boolean {
