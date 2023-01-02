@@ -10,12 +10,19 @@
         android:layout_height="0dp"
         app:eventsEnabled="true"
         app:type="one_day_picker"
-        app:headerColor="@color/colorPrimary"
+        app:headerColor="?android:attr/colorPrimary"
+        app:headerLabelColor="?android:attr/textColorPrimaryInverse"
+        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"
+        app:abbreviationsBarColor="?android:attr/colorBackground"
+        app:pagesColor="?android:attr/colorBackground"
+        app:selectionColor="?android:attr/colorPrimary"
+        app:daysLabelsColor="?android:attr/textColorPrimary"
+        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"
+        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"
+        app:highlightedDaysLabelsColor="#0acd01"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:selectionColor="@color/colorAccent"
-        app:todayLabelColor="@color/colorPrimaryDark" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"
