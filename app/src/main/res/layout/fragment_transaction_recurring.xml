@@ -12,7 +12,7 @@
         android:focusable="true"
         android:focusableInTouchMode="true">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/template_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -30,7 +30,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/template_title"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/date_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,13 +40,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/template"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             tools:text="24.11.2017"
-            android:textColor="@android:color/primary_text_light"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/date_title"/>
@@ -68,7 +67,7 @@
                 android:inputType="number"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/days_of_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -89,7 +88,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/days_of_week_title"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/single_day_of_week_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -110,7 +109,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/single_day_of_week_title"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/week_of_month_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
