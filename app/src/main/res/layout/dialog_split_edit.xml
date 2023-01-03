@@ -25,15 +25,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/split_edit_category"
             android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:foreground="?android:attr/selectableItemBackground"
+            android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category_header" />
@@ -61,15 +59,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/split_edit_project"
             android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:foreground="?android:attr/selectableItemBackground"
+            android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project_header" />
@@ -95,15 +91,13 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project" />
 
-        <com.google.android.material.textview.MaterialTextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/split_edit_amount"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:foreground="?android:attr/selectableItemBackground"
             android:gravity="start|center_vertical"
             android:textAlignment="textStart"
-            android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
