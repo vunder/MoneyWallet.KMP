@@ -303,7 +303,7 @@ dependencies {
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
-    //Third-party
+    //Third- party
     implementation 'de.hdodenhof:circleimageview:3.1.0'
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
     implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
