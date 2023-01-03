@@ -142,13 +142,15 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         // Setting toolbar color programmatically
         val typedValue = TypedValue()
-        requireContext().obtainStyledAttributes(typedValue.data, intArrayOf(R.attr.colorPrimary))
-            .use { a ->
-                val color = a.getColor(0, 0)
-                val alphaColor =
-                    Color.argb(30, Color.red(color), Color.green(color), Color.blue(color))
-                binding.toolbar.setBackgroundColor(alphaColor)
-            }
+        val typedArray = requireContext().obtainStyledAttributes(
+            typedValue.data,
+            intArrayOf(R.attr.colorPrimary)
+        )
+        val color = typedArray.getColor(0, 0)
+        val alphaColor =
+            Color.argb(30, Color.red(color), Color.green(color), Color.blue(color))
+        binding.toolbar.setBackgroundColor(alphaColor)
+        typedArray.recycle()
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
