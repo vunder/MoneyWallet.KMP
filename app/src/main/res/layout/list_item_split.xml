@@ -1,32 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                             xmlns:app="http://schemas.android.com/apk/res-auto"
-                                             xmlns:tools="http://schemas.android.com/tools"
-                                             android:layout_width="match_parent"
-                                             android:layout_height="wrap_content"
-                                             android:layout_marginTop="@dimen/activity_vertical_margin">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/activity_vertical_margin"
+    android:foreground="?android:attr/selectableItemBackground">
 
     <TextView
         android:id="@+id/split_category"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:maxLines="1"
-        tools:text="Category1:Category2"
-        android:textColor="@android:color/primary_text_light"
+        android:textColor="?android:attr/textColorPrimary"
         android:textSize="24sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Category1:Category2" />
 
     <TextView
         android:id="@+id/split_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="$123.54"
-        android:textColor="@android:color/primary_text_light"
+        android:textColor="?android:attr/textColorPrimary"
         android:textSize="20sp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/split_category"/>
+        app:layout_constraintTop_toBottomOf="@+id/split_category"
+        tools:text="$123.54" />
 
     <TextView
         android:id="@+id/split_project"
@@ -34,20 +35,20 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="8dp"
         android:maxLines="1"
-        tools:text="Project1:Project2"
-        android:textColor="@android:color/primary_text_light"
+        android:textColor="?android:attr/textColorPrimary"
         android:textSize="16sp"
         app:layout_constraintEnd_toStartOf="@+id/split_amount"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/split_category"/>
+        app:layout_constraintTop_toBottomOf="@+id/split_category"
+        tools:text="Project1:Project2" />
 
     <TextView
         android:id="@+id/split_memo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        tools:text="Some notes for current split"
+        android:importantForAutofill="noExcludeDescendants"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/split_project"
-        android:importantForAutofill="noExcludeDescendants"/>
+        tools:text="Some notes for current split" />
 </androidx.constraintlayout.widget.ConstraintLayout>
