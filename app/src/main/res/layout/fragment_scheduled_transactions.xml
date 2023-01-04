@@ -13,10 +13,10 @@
         android:id="@+id/no_scheduled_transactions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:lineSpacingExtra="8dp"
-        android:layout_marginTop="55dp"
         android:layout_marginStart="8dp"
+        android:layout_marginTop="55dp"
         android:layout_marginEnd="8dp"
+        android:lineSpacingExtra="8dp"
         android:text="@string/recurring_no_items"
         android:textSize="28sp"
         android:visibility="gone" />
@@ -26,6 +26,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
+        app:layout_behavior="@string/speeddial_scrolling_view_snackbar_behavior"
+        app:sdMainFabClosedBackgroundColor="?android:attr/colorPrimary"
         app:sdMainFabClosedSrc="@drawable/ic_add_white_24dp" />
 
 </FrameLayout>

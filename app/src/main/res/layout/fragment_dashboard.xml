@@ -9,6 +9,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
+        app:layout_behavior="@string/speeddial_scrolling_view_snackbar_behavior"
+        app:sdMainFabClosedBackgroundColor="?android:attr/colorPrimary"
         app:sdMainFabClosedSrc="@drawable/ic_add_black_24dp" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
