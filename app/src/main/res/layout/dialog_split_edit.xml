@@ -25,18 +25,19 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/split_edit_category"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category_header" />
 
-        <ImageButton
+        <Button
             android:id="@+id/split_edit_category_clear"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
@@ -45,7 +46,9 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/split_edit_category"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"
-            app:srcCompat="@drawable/ic_clear_black_24dp" />
+            style="?attr/materialIconButtonFilledStyle"
+            android:backgroundTint="?android:attr/colorAccent"
+            app:icon="@drawable/ic_clear_black_24dp" />
 
 
         <com.google.android.material.textview.MaterialTextView
@@ -59,18 +62,19 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/split_edit_project"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project_header" />
 
-        <ImageButton
+        <Button
             android:id="@+id/split_edit_project_clear"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
@@ -79,7 +83,9 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/split_edit_project"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
-            app:srcCompat="@drawable/ic_clear_black_24dp" />
+            style="?attr/materialIconButtonFilledStyle"
+            android:backgroundTint="?android:attr/colorAccent"
+            app:icon="@drawable/ic_clear_black_24dp" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_amount_header"
@@ -91,13 +97,14 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_project" />
 
-        <com.google.android.material.button.MaterialButton
+        <Button
             android:id="@+id/split_edit_amount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="start|center_vertical"
             android:textAlignment="textStart"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
