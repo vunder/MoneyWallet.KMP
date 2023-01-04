@@ -41,7 +41,6 @@
             android:backgroundTint="?android:attr/colorControlHighlight"
             android:layout_weight="1"
             android:layout_marginEnd="10dp"
-            app:shapeAppearance="?attr/shapeAppearanceCornerExtraLarge"
             android:text="C" />
 
         <com.google.android.material.button.MaterialButton

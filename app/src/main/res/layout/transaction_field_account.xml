@@ -35,6 +35,7 @@
         android:layout_height="48dp"
         android:textAlignment="textStart"
         android:gravity="start|center_vertical"
+        android:backgroundTint="?android:attr/colorControlHighlight"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/account_header"
