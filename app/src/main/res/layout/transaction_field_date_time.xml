@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="DatePicker">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/date"
         style="@style/Widget.AppCompat.EditText"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,7 +22,7 @@
         android:drawablePadding="2dp"
         android:focusable="true" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/time"
         style="@style/Widget.AppCompat.EditText"
         app:layout_constraintEnd_toEndOf="parent"

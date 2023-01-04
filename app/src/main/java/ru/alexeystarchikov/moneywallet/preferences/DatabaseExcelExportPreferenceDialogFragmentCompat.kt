@@ -11,7 +11,6 @@ import android.content.DialogInterface
 import android.content.Intent
 import androidx.core.content.FileProvider
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
-import android.app.DatePickerDialog
 import android.content.pm.PackageManager
 import android.view.MotionEvent
 import android.os.Build
@@ -20,10 +19,10 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.DatePicker
 import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
@@ -262,27 +261,28 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     }
 
     private fun dateClick(v: View) {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = if (v.id == R.id.start_date) startDate else endDate
-        DatePickerDialog(
-            requireContext(),
-            { _: DatePicker?, year: Int, month: Int, dayOfMonth: Int ->
-                val calendar2 = Calendar.getInstance(Locale.getDefault())
-                calendar.time = if (v.id == R.id.start_date) startDate else endDate
-                calendar2[Calendar.YEAR] = year
-                calendar2[Calendar.MONTH] = month
-                calendar2[Calendar.DAY_OF_MONTH] = dayOfMonth
-                if (v.id == R.id.start_date) {
-                    startDate = calendar2.time
-                } else {
-                    endDate = calendar2.time
+        val date = if (v.id == R.id.start_date) startDate else endDate
+
+        MaterialDatePicker.Builder.datePicker()
+            .setSelection(date.time)
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener { dateInMillis ->
+                    val calendar = Calendar.getInstance(Locale.getDefault())
+                    calendar.timeInMillis = dateInMillis
+                    calendar.resetTime()
+
+                    if (v.id == R.id.start_date) {
+                        startDate = calendar.time
+                    } else {
+                        endDate = calendar.time
+                    }
+                    val dateFormat = DateFormat.getDateFormat(activity)
+                    binding.startDate.text = dateFormat.format(startDate)
+                    binding.endDate.text = dateFormat.format(endDate)
                 }
-                val dateFormat = DateFormat.getDateFormat(activity)
-                binding.startDate.text = dateFormat.format(startDate)
-                binding.endDate.text = dateFormat.format(endDate)
-            },
-            calendar[Calendar.YEAR], calendar[Calendar.MONTH], calendar[Calendar.DAY_OF_MONTH]
-        ).show()
+            }
+            .show(parentFragmentManager, "ExcelExportDate")
     }
 
     private fun dateTimeTouch(v: TextView, event: MotionEvent): Boolean {

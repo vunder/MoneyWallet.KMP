@@ -4,13 +4,13 @@
 
     <item
         android:id="@+id/menu_split_add"
-        android:icon="@drawable/ic_add_white_24dp"
+        android:icon="@drawable/ic_add_black_24dp"
         android:title="@string/new_item"
         app:showAsAction="always"/>
 
     <item
         android:id="@+id/menu_split_extra"
-        android:icon="@drawable/ic_sum_white_24dp"
+        android:icon="@drawable/ic_sum_black_24dp"
         android:title="@string/splits_remainder"
         android:visible="true"
         app:showAsAction="ifRoom">

@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
+import android.util.TypedValue
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
@@ -15,10 +17,10 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.ViewModel
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
@@ -57,6 +59,7 @@ import java.math.RoundingMode
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
+
 
 @AndroidEntryPoint
 class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
@@ -137,6 +140,18 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Setting toolbar color programmatically
+        val typedValue = TypedValue()
+        val typedArray = requireContext().obtainStyledAttributes(
+            typedValue.data,
+            intArrayOf(R.attr.colorPrimary)
+        )
+        val color = typedArray.getColor(0, 0)
+        val alphaColor =
+            Color.argb(30, Color.red(color), Color.green(color), Color.blue(color))
+        binding.toolbar.setBackgroundColor(alphaColor)
+        typedArray.recycle()
+
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
@@ -199,27 +214,27 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             when (filter) {
                 TransactionFilterModeEnum.None -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_none_white_24dp)
+                        ?.setIcon(R.drawable.ic_filter_none_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
                 }
                 TransactionFilterModeEnum.NotConfirmedOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_not_confirmed_white_24dp)
+                        ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked = true
                 }
                 TransactionFilterModeEnum.ConfirmedOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_confirmed_white_24dp)
+                        ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
                 }
                 TransactionFilterModeEnum.ExcludeTransfers -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_no_transfers_white_24dp)
+                        ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
                 }
                 TransactionFilterModeEnum.TransfersOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_transfers_only_white_24dp)
+                        ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
                 }
                 TransactionFilterModeEnum.Incomes -> {
@@ -1054,7 +1069,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             )
             else -> balanceText
         }
-        binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_white_24dp else R.drawable.ic_arrow_back_white_24dp)
+        binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
         optionsMenu?.findItem(R.id.account_details_menu_search)?.isVisible = !selectionMode
         optionsMenu?.findItem(R.id.account_details_match_balance)?.isVisible = !selectionMode

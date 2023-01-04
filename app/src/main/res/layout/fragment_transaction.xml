@@ -11,11 +11,8 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:tabTextColor="@android:color/white"
-        app:tabSelectedTextColor="@android:color/white"
-        app:tabBackground="@color/colorPrimary"
         app:tabMode="fixed"
-        app:tabGravity="fill" />
+        app:tabGravity="fill"/>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewpager"
@@ -41,7 +38,7 @@
         android:layout_margin="@dimen/activity_horizontal_margin"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/ic_save_white_24dp"
+        app:srcCompat="@drawable/ic_save_black_24dp"
         android:contentDescription="@string/dialog_save"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

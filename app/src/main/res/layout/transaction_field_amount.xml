@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="AmountTextBox">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/amount_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -19,12 +19,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/amount"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:textAlignment="textStart"
         android:gravity="start|center_vertical"
+        android:backgroundTint="?android:attr/colorControlHighlight"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/amount_header"

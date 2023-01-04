@@ -12,15 +12,17 @@
         android:orientation="horizontal"
         android:layout_gravity="center">
 
-        <de.hdodenhof.circleimageview.CircleImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/account_image"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="8dp"
-            app:civ_border_color="@color/primary_text"
-            app:civ_border_width="1dp"
+            android:scaleType="centerCrop"
+            app:strokeColor="?android:attr/textColorPrimary"
+            app:strokeWidth="1dp"
+            app:shapeAppearanceOverlay="@style/circle"
             app:srcCompat="@drawable/account_type_bankaccount"
-            android:layout_gravity="center"/>
+            android:layout_gravity="center" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/account_name"

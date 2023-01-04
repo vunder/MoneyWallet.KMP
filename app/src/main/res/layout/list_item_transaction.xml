@@ -6,7 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="10dp"
+    android:foreground="?android:attr/selectableItemBackground">
 
     <ImageView
         android:id="@+id/selection_icon"
@@ -86,7 +87,7 @@
             android:layout_height="wrap_content"
             tools:text="2014"
             android:textSize="9sp"
-            android:textColor="@color/primary_text"
+            android:textColor="?android:attr/textColorPrimary"
             android:gravity="end"/>
 
         <TextView
@@ -94,14 +95,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="20.11"
-            android:textColor="@color/primary_text"
+            android:textColor="?android:attr/textColorPrimary"
             android:textSize="12sp"/>
         <TextView
             android:id="@+id/transaction_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:text="08:53"
-            android:textColor="@color/primary_text"
+            android:textColor="?android:attr/textColorPrimary"
             android:textSize="9sp"
             android:visibility="gone" />
 
@@ -123,7 +124,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         tools:text="Cat1:Cat2"
-        android:textColor="@color/primary_text"
+        android:textColor="?android:attr/textColorPrimary"
         app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
         app:layout_constraintStart_toEndOf="@id/layout_transaction_date_number"
         app:layout_constraintTop_toTopOf="parent"/>
@@ -139,7 +140,7 @@
         tools:text="Some receiver"
         android:textSize="10sp"
         android:textStyle="bold"
-        android:textColor="@color/primary_text"
+        android:textColor="?android:attr/textColorPrimary"
         app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
         app:layout_constraintStart_toEndOf="@id/layout_transaction_date_number"
         app:layout_constraintTop_toBottomOf="@id/transaction_category"/>

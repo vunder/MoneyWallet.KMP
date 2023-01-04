@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            xmlns:app="http://schemas.android.com/apk/res-auto"
-            xmlns:tools="http://schemas.android.com/tools"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                                 xmlns:app="http://schemas.android.com/apk/res-auto"
-                                                 android:layout_width="match_parent"
-                                                 android:layout_height="wrap_content"
-                                                 android:paddingBottom="@dimen/activity_vertical_margin"
-                                                 android:paddingLeft="@dimen/activity_horizontal_margin"
-                                                 android:paddingRight="@dimen/activity_horizontal_margin"
-                                                 android:paddingTop="@dimen/activity_vertical_margin"
-                                                 android:focusable="true"
-                                                 android:focusableInTouchMode="true">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingLeft="@dimen/activity_horizontal_margin"
+        android:paddingTop="@dimen/activity_vertical_margin"
+        android:paddingRight="@dimen/activity_horizontal_margin"
+        android:paddingBottom="@dimen/activity_vertical_margin">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_category_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -24,32 +23,35 @@
             android:text="@string/CategoryText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <Button
             android:id="@+id/split_edit_category"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:gravity="start|center_vertical"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header" />
 
-        <ImageButton
+        <Button
             android:id="@+id/split_edit_category_clear"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
+            android:contentDescription="@string/clear_category"
+            app:layout_constraintBottom_toBottomOf="@id/split_edit_category"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/split_edit_category"
             app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"
-            app:layout_constraintBottom_toBottomOf="@id/split_edit_category"
-            app:srcCompat="@drawable/ic_clear_black_24dp"
-            android:contentDescription="@string/clear_category"/>
+            style="?attr/materialIconButtonFilledStyle"
+            android:backgroundTint="?android:attr/colorAccent"
+            app:icon="@drawable/ic_clear_black_24dp" />
 
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_project_header"
             style="@style/HeaderTextStyle"
             android:layout_width="0dp"
@@ -58,31 +60,34 @@
             android:text="@string/ProjectText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_category"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category" />
 
         <Button
             android:id="@+id/split_edit_project"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:gravity="start|center_vertical"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header" />
 
-        <ImageButton
+        <Button
             android:id="@+id/split_edit_project_clear"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            app:layout_constraintStart_toEndOf="@id/split_edit_project"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
+            android:contentDescription="@string/clear_project"
             app:layout_constraintBottom_toBottomOf="@id/split_edit_project"
-            app:srcCompat="@drawable/ic_clear_black_24dp"
-            android:contentDescription="@string/clear_project"/>
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/split_edit_project"
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
+            style="?attr/materialIconButtonFilledStyle"
+            android:backgroundTint="?android:attr/colorAccent"
+            app:icon="@drawable/ic_clear_black_24dp" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/split_edit_amount_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -90,19 +95,20 @@
             android:text="@string/AmountText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_project"/>
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project" />
 
         <Button
             android:id="@+id/split_edit_amount"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            tools:text="$100.43"
+            android:gravity="start|center_vertical"
+            android:textAlignment="textStart"
+            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
-            android:textAlignment="textStart"
-            android:gravity="start|center_vertical" />
+            tools:text="$100.43" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/split_edit_layout_memo"
@@ -118,7 +124,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/MemoText"
                 android:inputType="text|textMultiLine|textCapSentences"
-                tools:text="Transaction notes"/>
+                tools:text="Transaction notes" />
 
         </com.google.android.material.textfield.TextInputLayout>
 

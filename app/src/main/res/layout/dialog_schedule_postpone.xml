@@ -17,29 +17,29 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <RadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/one_day"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/schedule_postpone_1day"/>
+            android:text="@string/schedule_postpone_1day" />
 
-        <RadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/three_days"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/schedule_postpone_3days"/>
+            android:text="@string/schedule_postpone_3days" />
 
-        <RadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/week"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/schedule_postpone_week"/>
+            android:text="@string/schedule_postpone_week" />
 
-        <RadioButton
+        <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/custom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/schedule_postpone_custom"/>
+            android:text="@string/schedule_postpone_custom" />
 
     </RadioGroup>
 

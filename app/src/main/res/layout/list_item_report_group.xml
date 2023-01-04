@@ -1,25 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/colorPrimary"
+    android:background="?android:attr/colorPrimary"
     android:paddingStart="4dp"
-    android:paddingEnd="4dp"
     android:paddingTop="8dp"
+    android:paddingEnd="4dp"
     android:paddingBottom="8dp">
 
     <TextView
         android:id="@+id/report_group_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Reports group"
+        android:textColor="?android:attr/textColorPrimaryInverse"
+        android:textSize="26sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:textSize="26sp"
-        android:textColor="@android:color/primary_text_dark"/>
+        tools:text="Reports group" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

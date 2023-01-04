@@ -8,14 +8,21 @@
         android:id="@+id/calendarView"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
+        app:abbreviationsBarColor="?android:attr/colorBackground"
+        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"
+        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"
+        app:daysLabelsColor="?android:attr/textColorPrimary"
+        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"
         app:eventsEnabled="true"
-        app:type="one_day_picker"
-        app:headerColor="@color/colorPrimary"
+        app:headerColor="?android:attr/colorPrimary"
+        app:headerLabelColor="?android:attr/textColorPrimaryInverse"
+        app:highlightedDaysLabelsColor="#0acd01"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:selectionColor="@color/colorAccent"
-        app:todayLabelColor="@color/colorPrimaryDark" />
+        app:pagesColor="?android:attr/colorBackground"
+        app:selectionColor="?android:attr/colorPrimary"
+        app:type="one_day_picker" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"
@@ -35,6 +42,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:sdMainFabClosedBackgroundColor="?android:attr/colorPrimary"
         app:sdMainFabClosedSrc="@drawable/ic_add_white_24dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

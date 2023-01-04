@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="AccountSelect">
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/account_header"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -18,7 +18,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/account_header_balance"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -29,12 +29,13 @@
         app:layout_constraintStart_toEndOf="@+id/account_header"
         tools:text="$123.45" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/account"
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:textAlignment="textStart"
         android:gravity="start|center_vertical"
+        android:backgroundTint="?android:attr/colorControlHighlight"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/account_header"
