@@ -32,10 +32,10 @@
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_category_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header" />
+            app:layout_constraintTop_toBottomOf="@id/split_edit_category_header"
+            style="@style/Widget.Material3.Button.ElevatedButton" />
 
         <Button
             android:id="@+id/split_edit_category_clear"
@@ -69,10 +69,10 @@
             android:gravity="start|center_vertical"
             android:text="@string/EmptyText"
             android:textAlignment="textStart"
-            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toStartOf="@id/split_edit_project_clear"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header" />
+            app:layout_constraintTop_toBottomOf="@id/split_edit_project_header"
+            style="@style/Widget.Material3.Button.ElevatedButton" />
 
         <Button
             android:id="@+id/split_edit_project_clear"
@@ -104,10 +104,10 @@
             android:layout_marginTop="8dp"
             android:gravity="start|center_vertical"
             android:textAlignment="textStart"
-            android:backgroundTint="?android:attr/colorControlHighlight"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/split_edit_amount_header"
+            style="@style/Widget.Material3.Button.ElevatedButton"
             tools:text="$100.43" />
 
         <com.google.android.material.textfield.TextInputLayout

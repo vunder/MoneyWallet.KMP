@@ -8,7 +8,7 @@
     android:layout_height="wrap_content"
     android:tag="ConfirmationAndLocation">
 
-    <com.google.android.material.checkbox.MaterialCheckBox
+    <CheckBox
         android:id="@+id/confirmation"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

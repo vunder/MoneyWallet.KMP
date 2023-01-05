@@ -9,7 +9,7 @@
     android:layout_marginBottom="8dp"
     android:tag="ContactEdit">
 
-    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+    <AutoCompleteTextView
         android:id="@+id/contact"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
