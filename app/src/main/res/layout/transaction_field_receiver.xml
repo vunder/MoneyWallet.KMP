@@ -29,7 +29,8 @@
         app:layout_constraintEnd_toStartOf="@id/receiver_clear"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/receiver_header"
-        style="@style/Widget.Material3.Button.ElevatedButton" />
+        style="@style/Widget.Material3.Button.ElevatedButton"
+        android:textColor="?android:attr/textColorPrimary" />
 
     <Button
         android:id="@+id/receiver_clear"

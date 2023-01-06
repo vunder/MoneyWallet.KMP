@@ -29,6 +29,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/amount_header"
         style="@style/Widget.Material3.Button.ElevatedButton"
+        android:textColor="?android:attr/textColorPrimary"
         tools:text="$100.43" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
