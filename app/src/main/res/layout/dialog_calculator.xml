@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorControlHighlight"
             android:layout_weight="1"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="2dp"
             android:text="C" />
 
         <com.google.android.material.button.MaterialButton
@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorButtonNormal"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:text="&lt;" />
 
         <com.google.android.material.button.MaterialButton
@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorAccent"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:text="&#177;" />
 
         <com.google.android.material.button.MaterialButton
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorAccent"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
             android:text="&#247;" />
 
     </LinearLayout>
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="2dp"
             android:tag="7"
             android:text="7" />
 
@@ -93,7 +93,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="8"
             android:text="8" />
 
@@ -103,7 +103,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="9"
             android:text="9" />
 
@@ -113,7 +113,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorAccent"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
             android:text="&#215;" />
 
     </LinearLayout>
@@ -129,7 +129,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="2dp"
             android:tag="4"
             android:text="4" />
 
@@ -139,7 +139,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="5"
             android:text="5" />
 
@@ -149,7 +149,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="6"
             android:text="6" />
 
@@ -159,7 +159,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorAccent"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
             android:text="&#45;" />
 
     </LinearLayout>
@@ -175,7 +175,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="2dp"
             android:tag="1"
             android:text="1" />
 
@@ -185,7 +185,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="2"
             android:text="2" />
 
@@ -195,7 +195,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="2dp"
             android:tag="3"
             android:text="3" />
 
@@ -205,7 +205,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="?android:attr/colorAccent"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
             android:text="&#43;" />
 
     </LinearLayout>
@@ -222,8 +222,8 @@
             android:layout_height="wrap_content"
             android:layout_columnSpan="2"
             android:layout_gravity="fill_horizontal"
-            android:layout_weight="2.26"
-            android:layout_marginEnd="10dp"
+            android:layout_weight="2.05"
+            android:layout_marginEnd="2dp"
             android:tag="0"
             android:text="0" />
 
@@ -233,8 +233,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
             android:text="." />
 
         <com.google.android.material.button.MaterialButton
@@ -242,7 +242,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="2dp"
             android:text="&#61;" />
 
     </LinearLayout>
