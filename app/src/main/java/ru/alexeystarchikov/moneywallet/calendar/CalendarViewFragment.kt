@@ -162,14 +162,15 @@ class CalendarViewFragment : FragmentBase() {
 
     private fun getEvents(date: Date): EventDay? {
         val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
-            .filter { x -> x.otherTransactionId == null }
+//            .filter { x -> x.otherTransactionId == null }
         val schedules =
             database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
         val count = min(9, transactions.size + schedules.size)
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
             val color = when {
-                i < schedules.size -> R.color.colorAccent
+                i < schedules.size -> R.color.tab_indicator_text// R.color.colorAccent
+                transactions[i - schedules.size].otherTransactionId != null -> R.color.amountTransfer
                 transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
                 else -> R.color.amountNegative
             }
