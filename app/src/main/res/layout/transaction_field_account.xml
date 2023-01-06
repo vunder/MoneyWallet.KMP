@@ -39,6 +39,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/account_header"
         style="@style/Widget.Material3.Button.ElevatedButton"
+        android:textColor="?android:attr/textColorPrimary"
         tools:text="&lt;account&gt;" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
