@@ -13,7 +13,7 @@ import java.math.MathContext
 
 internal class CreditCardAccountHolder(
     view: View,
-    clickHandler: (AccountWithCurrency) -> Unit,
+    clickHandler: (View, AccountWithCurrency) -> Unit,
     contextMenuHandler: ((AccountWithCurrency) -> Unit)?
 ) : AccountHolder(view, clickHandler, contextMenuHandler) {
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)

@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 
 internal class AccountAdapter(
     private val database: MoneyWalletDatabase,
-    private val clickHandler: (AccountWithCurrency) -> Unit,
+    private val clickHandler: (View, AccountWithCurrency) -> Unit,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
     var mAccounts = mutableListOf<AccountWithCurrency>()

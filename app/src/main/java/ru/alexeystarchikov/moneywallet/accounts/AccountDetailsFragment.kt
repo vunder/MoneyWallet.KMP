@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -134,6 +135,9 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
         binding.newTransaction.setOnClickListener { newTransactionClick() }
         bindView()
+        ViewCompat.setTransitionName(binding.image, "image")
+        ViewCompat.setTransitionName(binding.name, "name")
+        ViewCompat.setTransitionName(binding.balance, "balance")
         return binding.root
     }
 
@@ -171,6 +175,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
             }
         }
+
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {

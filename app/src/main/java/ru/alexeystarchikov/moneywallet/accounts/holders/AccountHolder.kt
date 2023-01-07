@@ -16,7 +16,7 @@ import kotlin.math.max
 
 internal open class AccountHolder(
     view: View,
-    private val clickHandler: (AccountWithCurrency) -> Unit,
+    private val clickHandler: (View, AccountWithCurrency) -> Unit,
     private val contextMenuHandler: ((AccountWithCurrency) -> Unit)?
 ) : RecyclerView.ViewHolder(view) {
     private val mImageView = itemView.findViewById<ImageView>(R.id.account_image)
@@ -79,7 +79,7 @@ internal open class AccountHolder(
     }
 
     init {
-        itemView.setOnClickListener { account?.let { clickHandler.invoke(it) } }
+        itemView.setOnClickListener { account?.let { clickHandler.invoke(itemView, it) } }
         itemView.setOnCreateContextMenuListener { _, _, _ ->
             account?.let {
                 contextMenuHandler?.invoke(

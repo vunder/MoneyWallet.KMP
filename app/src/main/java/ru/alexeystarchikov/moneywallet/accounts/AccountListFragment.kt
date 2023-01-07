@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -384,7 +385,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         return true
     }
 
-    private fun accountClick(account: AccountWithCurrency) {
+    private fun accountClick(view: View, account: AccountWithCurrency) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
             .apply()
@@ -394,7 +395,14 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             account.account.id,
             account.account.type
         )
-        requireContext().startActivity(intent)
+
+        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+            requireActivity(),
+            androidx.core.util.Pair(view.findViewById(R.id.account_image), "image"),
+            androidx.core.util.Pair(view.findViewById(R.id.account_name), "name"),
+            androidx.core.util.Pair(view.findViewById(R.id.account_balance), "balance"),
+        )
+        requireContext().startActivity(intent, activityOptions.toBundle())
     }
 
     private fun callAccountMenu(account: AccountWithCurrency) {
