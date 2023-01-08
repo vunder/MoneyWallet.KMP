@@ -61,7 +61,6 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
 
-
 @AndroidEntryPoint
 class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @Inject
@@ -134,7 +133,20 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     ): View {
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
         binding.newTransaction.setOnClickListener { newTransactionClick() }
-        bindView()
+
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
+        binding.transactionRecyclerView.addOnScrollListener(object :
+            RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
+            }
+        })
+
         ViewCompat.setTransitionName(binding.image, "image")
         ViewCompat.setTransitionName(binding.name, "name")
         ViewCompat.setTransitionName(binding.balance, "balance")
@@ -157,6 +169,65 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         typedArray.recycle()
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mDatabase.accountDao.getLive(mAccount!!.id)
+                    .collect { account: Account? ->
+                        if (account == null) return@collect
+
+                        mAccount = account
+                        adapter?.setAccount(account)
+                        mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
+                        mCurrency?.setPreserveDecimals(
+                            PreferencesHelper.getPreserveDecimals(
+                                requireContext()
+                            )
+                        )
+                        if (mAccount!!.hasImage() && mAccount!!.image != null) {
+                            try {
+                                val bmp =
+                                    decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
+                                binding.image.setImageBitmap(bmp)
+                            } catch (e: Exception) {
+                                binding.image.setImageResource(mAccount!!.type.getImageResource())
+                            }
+                        } else {
+                            binding.image.setImageResource(mAccount!!.type.getImageResource())
+                        }
+                        val searchView =
+                            optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                        val searchModeActive = searchView?.isIconified == false
+
+                        val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            val windowMetrics = requireActivity().windowManager.currentWindowMetrics
+                            val insets = windowMetrics.windowInsets
+                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                            windowMetrics.bounds.width() - insets.left - insets.right
+                        } else {
+                            val displayMetrics = DisplayMetrics()
+                            requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
+                            displayMetrics.widthPixels
+                        }
+
+                        val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
+                        binding.name.apply {
+                            maxWidth = screenWidth - px
+                            text = if (searchModeActive) null else mAccount!!.name
+                        }
+                        if (mAccount!!.balance == null) {
+                            mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                        }
+                        val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
+                        if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
+                            mAccount!!.balance = balance
+                            mDatabase.accountDao.update(mAccount!!)
+                            return@collect
+                        }
+                        binding.balance.text = if (searchModeActive) null else balanceText
+                    }
+            }
+        }
 
         mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
             var query = ""
@@ -647,99 +718,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         val transactionIntent =
             TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
         startActivity(transactionIntent)
-    }
-
-    private fun bindView() {
-        //Setting toolbar
-        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
-        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.transactionRecyclerView.addOnScrollListener(object :
-            RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
-            }
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
-            }
-        })
-        lifecycleScope.launch {
-            if (mAccount!!.type == AccountType.BankAccount || mAccount!!.type == AccountType.CreditCard || mAccount!!.type == AccountType.DebitCard) {
-                binding.confirmedBalanceLayout.visibility = View.VISIBLE
-                mDatabase.accountDao.getConfirmedBalance(mAccount!!.id)
-                    .collect { confirmedBalance: BigDecimal? ->
-                        binding.accountConfirmedBalance.text =
-                            mCurrency!!.amountToText(confirmedBalance)
-                    }
-            } else {
-                binding.confirmedBalanceLayout.visibility = View.GONE
-            }
-        }
-
-        lifecycleScope.launch {
-            mDatabase.accountDao.getLive(mAccount!!.id)
-                .collect { account: Account? ->
-                    if (account == null) return@collect
-
-                    mAccount = account
-                    adapter?.setAccount(account)
-                    mCurrency = mDatabase.currencyDao[mAccount!!.currencyId]
-                    mCurrency?.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(
-                            requireContext()
-                        )
-                    )
-                    if (mAccount!!.hasImage() && mAccount!!.image != null) {
-                        try {
-                            val bmp = decodeSampledBitmapFromResource(mAccount!!.image!!, 100, 100)
-                            binding.image.setImageBitmap(bmp)
-                        } catch (e: Exception) {
-                            binding.image.setImageResource(mAccount!!.type.getImageResource())
-                        }
-                    } else {
-                        binding.image.setImageResource(mAccount!!.type.getImageResource())
-                    }
-                    val searchView =
-                        optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                    val searchModeActive = searchView?.isIconified == false
-
-                    val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        val windowMetrics = requireActivity().windowManager.currentWindowMetrics
-                        val insets = windowMetrics.windowInsets
-                            .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
-                        windowMetrics.bounds.width() - insets.left - insets.right
-                    } else {
-                        val displayMetrics = DisplayMetrics()
-                        requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
-                        displayMetrics.widthPixels
-                    }
-
-                    val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
-                    binding.name.apply {
-                        maxWidth = screenWidth - px
-                        text = if (searchModeActive) null else mAccount!!.name
-                    }
-                    if (mAccount!!.balance == null) {
-                        mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                    }
-                    val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                    if (mAccount!!.balance == null || mAccount!!.balance!!.compareTo(balance) != 0) {
-                        mAccount!!.balance = balance
-                        mDatabase.accountDao.update(mAccount!!)
-                        return@collect
-                    }
-                    binding.balance.text = if (searchModeActive) null else balanceText
-                    if (account.description != null && account.description!!.trim { it <= ' ' }
-                            .isNotEmpty()) {
-                        binding.memo.apply {
-                            visibility = View.VISIBLE
-                            text = account.description!!.trim { it <= ' ' }
-                        }
-                    } else {
-                        binding.memo.visibility = View.GONE
-                    }
-                }
-        }
     }
 
     private var mLastFilterState: String? = null
