@@ -161,7 +161,7 @@ class CalendarViewFragment : FragmentBase() {
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
             val color = when {
-                i < schedules.size -> R.color.tab_indicator_text// R.color.colorAccent
+                i < schedules.size -> R.color.colorAccentLight// R.color.colorAccent
                 transactions[i - schedules.size].otherTransactionId != null -> R.color.amountTransfer
                 transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
                 else -> R.color.amountNegative
