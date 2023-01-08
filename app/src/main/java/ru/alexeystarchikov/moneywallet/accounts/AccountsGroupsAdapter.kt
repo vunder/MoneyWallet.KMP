@@ -1,16 +1,13 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.content.DialogInterface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
@@ -25,14 +22,15 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val accountClickHandler: (View, AccountWithCurrency) -> Unit,
-    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)
+    private val contextMenuHandler: (AccountWithCurrency) -> Unit,
+    private val groupEditHandler: (View, AccountsGroup) -> Unit,
+    private val groupDeleteHandler: (View, AccountsGroup) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private var mItems: MutableList<ListItem> = ArrayList()
     private lateinit var mainCurrency: Currency
@@ -180,43 +178,21 @@ class AccountsGroupsAdapter internal constructor(
 
     private inner class GroupHolder(private val binding: ListItemAccountsGroupHeaderBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        private var mItem: HeaderItem? = null
+        private lateinit var mItem: HeaderItem
 
-        fun bind(item: HeaderItem?, currency: Currency?) {
+        fun bind(item: HeaderItem, currency: Currency?) {
             mItem = item
-            binding.accountsGroupTitle.text = mItem!!.Group.name
-            binding.accountsGroupAmount.text = currency?.amountToText(mItem!!.amount)
-                ?: mItem!!.amount.toString()
+            binding.accountsGroupTitle.text = mItem.Group.name
+            binding.accountsGroupAmount.text = currency?.amountToText(mItem.amount)
+                ?: mItem.amount.toString()
         }
 
         init {
-            itemView.findViewById<View>(R.id.accounts_group_edit).setOnClickListener { v: View ->
-                val accountGroupEditIntent =
-                    AccountGroupEditActivity.newIntent(v.context, mItem!!.Group.id)
-                v.context.startActivity(accountGroupEditIntent)
+            itemView.findViewById<View>(R.id.accounts_group_edit).setOnClickListener {
+                groupEditHandler.invoke(itemView, mItem.Group)
             }
-            itemView.findViewById<View>(R.id.accounts_group_delete).setOnClickListener { v: View ->
-                AlertDialog.Builder(v.context)
-                    .setTitle(R.string.account_group_delete_title)
-                    .setMessage(
-                        v.context.getString(
-                            R.string.account_group_delete_message,
-                            mItem!!.Group.name
-                        )
-                    )
-                    .setCancelable(true)
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.account_group_delete_button_yes) { _: DialogInterface?, _: Int ->
-                        mDatabase.accountDao.remove(mItem!!.Group)
-                        val position = bindingAdapterPosition
-                        var endPosition = position + 1
-                        while (endPosition < mItems.size && !mItems[endPosition].isHeader) {
-                            ++endPosition
-                        }
-                        GlobalBus.post(DataChangeNotification("AccountsGroup", mItem?.Group))
-                        notifyItemRangeRemoved(position, endPosition - position)
-                    }
-                    .show()
+            itemView.findViewById<View>(R.id.accounts_group_delete).setOnClickListener {
+                groupDeleteHandler.invoke(itemView, mItem.Group)
             }
         }
     }

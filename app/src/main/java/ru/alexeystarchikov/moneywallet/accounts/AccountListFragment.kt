@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
@@ -75,7 +76,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::accountClick, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::accountClick, ::callAccountMenu, ::editGroup, ::deleteGroup)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -420,6 +421,34 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     account.name
                 )
             )
+            .show()
+    }
+
+    private fun editGroup(view: View, group: AccountsGroup) {
+        val accountGroupEditIntent = AccountGroupEditActivity.newIntent(requireContext(), group.id)
+        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+            requireActivity(),
+            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "group_name"),
+//            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "accounts"),
+        )
+        requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
+    }
+
+    private fun deleteGroup(view: View, group: AccountsGroup) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.account_group_delete_title)
+            .setMessage(
+                requireContext().getString(
+                    R.string.account_group_delete_message,
+                    group.name
+                )
+            )
+            .setCancelable(true)
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .setPositiveButton(R.string.account_group_delete_button_yes) { _, _ ->
+                mDatabase.accountDao.remove(group)
+                GlobalBus.post(DataChangeNotification("AccountsGroup", group))
+            }
             .show()
     }
 
