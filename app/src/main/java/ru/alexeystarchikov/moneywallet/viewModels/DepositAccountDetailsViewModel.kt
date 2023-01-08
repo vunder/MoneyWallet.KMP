@@ -13,7 +13,7 @@ class DepositAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
 ) : AccountDetailsViewModel(database) {
-    override fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
+    override suspend fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
         val result = mutableMapOf<String, String>()
 
         val now = timeService.getCurrent()

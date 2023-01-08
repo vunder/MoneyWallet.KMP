@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.text.format.DateUtils
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -15,8 +16,11 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
 ) : AccountDetailsViewModel(database) {
-    override fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
+    override suspend fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
         val result = mutableMapOf<String, String>()
+
+        val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
+        result["ConfirmedBalance"] = currency.amountToText(confirmedBalance)
 
         val creditLimit = AccountHelper.getValue(
             account.additionalInfo,
