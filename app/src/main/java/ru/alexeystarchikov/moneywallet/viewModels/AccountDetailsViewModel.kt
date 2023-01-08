@@ -50,7 +50,7 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
         return mFilterLiveData
     }
 
-    protected open fun mapAdditionalDetails(
+    protected open suspend fun mapAdditionalDetails(
         account: Account,
         currency: Currency
     ): Map<String, String> = emptyMap()

@@ -50,6 +50,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
         daoMock = Mockito.mock(AccountDao::class.java)
         Mockito.`when`(daoMock.getWithCurrencyFlow(any(UUID::class.java)))
             .thenReturn(flowOf(accountWithCurrency))
+        Mockito.`when`(daoMock.getConfirmedBalance(any(UUID::class.java)))
+            .thenReturn(flowOf(BigDecimal.ZERO))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
@@ -63,16 +65,16 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
-        Assertions.assertFalse(details.containsKey(Account.GRACE_PERIOD))
+        Assertions.assertFalse(details.containsKey("grace_period"))
     }
 
     @Test
-    fun mapAdditionalDetails_shouldHaveNoGraceInformation_whenGraceDayIsZero() = runTest {
+    fun mapAdditionalDetails_shouldNotHaveGraceInformation_whenGraceDayIsZero() = runTest {
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=0"
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
-        Assertions.assertFalse(details.containsKey(Account.GRACE_PERIOD))
+        Assertions.assertFalse(details.containsKey("grace_period"))
     }
 
     @Test
@@ -101,7 +103,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
         val details = sut.additionalDetails.first()
         Assertions.assertEquals(
             "$${NumberFormat.getInstance().format(-4300)}",
-            details["StatementDebt"]
+            details["statement_debt"]
         )
     }
 

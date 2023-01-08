@@ -9,7 +9,7 @@ import java.math.BigDecimal
 
 internal class LoanAccountHolder(
     view: View,
-    private val clickHandler: (AccountWithCurrency) -> Unit,
+    clickHandler: (View, AccountWithCurrency) -> Unit,
     contextMenuHandler: ((AccountWithCurrency) -> Unit)?
 ) : AccountHolder(view, clickHandler, contextMenuHandler) {
     private val mBalanceCaption = itemView.findViewById<TextView>(R.id.account_balance_caption)

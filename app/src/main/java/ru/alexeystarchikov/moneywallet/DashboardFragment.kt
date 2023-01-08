@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Configuration
@@ -14,14 +15,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
-import com.leinardi.android.speeddial.SpeedDialActionItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
@@ -37,6 +39,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
     private val mPreferencesChannel = Channel<String>()
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
+    private var mBillingHelper: BillingHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +62,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                     updateView()
                 }
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        mBillingHelper?.onActivityResult(requestCode, data)
     }
 
     override fun onDestroy() {
@@ -116,29 +125,52 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
-        binding.buttonReviewAddTransaction.inflate(R.menu.menu_review_add_action)
-        binding.buttonReviewAddTransaction.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+        binding.buttonReviewAddTransaction.setOnClickListener {
             if (mViewModel.noAccounts()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
                     .setPositiveButton(R.string.dialog_ok, null)
                     .show()
-                return@setOnActionSelectedListener false
+                return@setOnClickListener
             }
-            when (actionItem.id) {
-                R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(requireContext())
-                    startActivity(transactionIntent)
-                }
-                R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent =
-                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
-                    startActivity(scheduledTransactionIntent)
-                }
-                R.id.scan_qrcode -> startScanQrCode(requireActivity())
+
+            val transactionIntent = TransactionActivity.newIntent(requireContext())
+            startActivity(transactionIntent)
+        }
+        binding.buttonReviewAddTransaction.setOnLongClickListener {
+            if (!Locale.getDefault().language.lowercase().startsWith("ru"))
+                return@setOnLongClickListener false
+
+            if (!PreferencesHelper.isProVersion(requireContext())) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.prefs_purchase_unlock_title)
+                    .setMessage(R.string.qrcode_not_available_in_free_version)
+                    .setPositiveButton(R.string.dialog_purchase) { _, _ ->
+                        mBillingHelper = BillingHelper(requireActivity())
+                            .setOnPurchaseListener {
+                                if (it) startScanQrCode(requireActivity())
+                                mBillingHelper = null
+                            }
+                            .also { it.purchaseProVersion() }
+                    }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+                return@setOnLongClickListener false
             }
-            false
+
+            if (mViewModel.noAccounts()) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.transaction_create_title)
+                    .setMessage(R.string.transaction_cannot_create_without_accounts)
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+                return@setOnLongClickListener false
+            }
+
+            startScanQrCode(requireActivity())
+
+            true
         }
 
         return binding.root

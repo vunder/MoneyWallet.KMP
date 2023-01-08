@@ -66,6 +66,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
         }
     private var _binding: FragmentTransactionBinding? = null
     private val binding get() = _binding!!
+    private var mBillingHelper: BillingHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -238,9 +239,33 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel.removeLocation() }
                     .show()
             }
-            R.id.menu_transaction_scan_qr -> startScanQrCode(requireActivity())
+            R.id.menu_transaction_scan_qr -> {
+                if (PreferencesHelper.isProVersion(requireContext())) {
+                    startScanQrCode(requireActivity())
+                } else {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_purchase_unlock_title)
+                        .setMessage(R.string.qrcode_not_available_in_free_version)
+                        .setPositiveButton(R.string.dialog_purchase) { _, _ ->
+                            mBillingHelper = BillingHelper(requireActivity())
+                                .setOnPurchaseListener {
+                                    if (it) startScanQrCode(requireActivity())
+                                    mBillingHelper = null
+                                }
+                                .also { it.purchaseProVersion() }
+                        }
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .show()
+                }
+            }
         }
         return false
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        mBillingHelper?.onActivityResult(requestCode, data)
     }
 
     override fun onDestroyView() {

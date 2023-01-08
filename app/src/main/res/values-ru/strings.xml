@@ -39,7 +39,6 @@
     <string name="account_type_cash">Наличные</string>
     <string name="account_type_bankaccount">Банковский счет</string>
     <string name="account_balance_caption">Баланс:</string>
-    <string name="account_confirmed_balance_caption">Согласованный баланс:</string>
     <string name="account_loan_you_owe">Вы должны:</string>
     <string name="account_loan_owes_you">Вам должны:</string>
     <string name="account_debit_card_available">Доступно:</string>
@@ -47,7 +46,6 @@
     <string name="account_bank_account_interest_rate">Процентная ставка</string>
     <string name="account_deposit_start_date">Дата начала вклада</string>
     <string name="account_deposit_end_date">Дата завершения вклада</string>
-    <string name="account_credit_card_credit_limit">Кредитный лимит</string>
     <string name="account_credit_card_grace_period">Льготный период (в днях)</string>
     <string name="account_credit_card_grace_period_wrong_value">Льготный период не может быть меньше 0</string>
     <string name="account_credit_card_grace_period_day">День начала льготного периода</string>
@@ -571,12 +569,16 @@
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
     <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_details_show_details">Детали</string>
-    <string name="account_details_PossibleInterest">Потенциальный доход</string>
-    <string name="account_details_InterestAfter">Доход через</string>
-    <string name="account_details_StatementDate">Дата выписки</string>
-    <string name="account_details_StatementDateBalance">Баланс выписки</string>
-    <string name="account_details_DaysToPayback">Дней до выплаты</string>
-    <string name="account_details_StatementDebt">Долг по выписке</string>
+    <string name="account_details_possible_interest">Потенциальный доход</string>
+    <string name="account_details_interest_after">Доход через</string>
+    <string name="account_details_statement_date">Дата выписки</string>
+    <string name="account_details_statement_date_balance">Баланс выписки</string>
+    <string name="account_details_days_to_payback">Дней до выплаты</string>
+    <string name="account_details_grace_period">Льготный период (в днях)</string>
+    <string name="account_details_grace_period_expiration_date">Дата окончания льготного периода</string>
+    <string name="account_details_statement_debt">Долг по выписке</string>
+    <string name="account_details_confirmed_balance">Согласованный баланс</string>
+    <string name="account_details_credit_limit">Кредитный лимит</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>
@@ -840,6 +842,7 @@
     <string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%1$s)</string>
     <string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%1$s)</string>
     <string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
+    <string name="qrcode_not_available_in_free_version">Сканирование QR-кода недоступно в бесплатной версии.\nВы можете приобрести Pro-версию, чтобы разблокировать данный функционал</string>
 
     <!-- Receipt info -->
     <string name="receipt_no_fns_login_title">No login or password for FNS</string>

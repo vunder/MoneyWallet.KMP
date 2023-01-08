@@ -18,7 +18,6 @@ import com.applandeo.materialcalendarview.CalendarDay
 import com.applandeo.materialcalendarview.EventDay
 import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
 import com.applandeo.materialcalendarview.listeners.OnDayClickListener
-import com.leinardi.android.speeddial.SpeedDialActionItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -88,8 +87,7 @@ class CalendarViewFragment : FragmentBase() {
             }
         })
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        binding.addButton.inflate(R.menu.menu_calendar_add_action)
-        binding.addButton.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+        binding.addButton.setOnClickListener {
             if (!database.accountDao.hasItems()) {
                 if (context != null) {
                     AlertDialog.Builder(requireContext())
@@ -98,17 +96,11 @@ class CalendarViewFragment : FragmentBase() {
                         .setPositiveButton(R.string.dialog_ok, null)
                         .show()
                 }
-                return@setOnActionSelectedListener false
+                return@setOnClickListener
             }
-            when (actionItem.id) {
-                R.id.add_transaction -> {
-                    addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
-                }
-                R.id.add_scheduled_transaction -> {
-                    addScheduledTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
-                }
-            }
-            false
+
+            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
+//            addScheduledTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
         }
         return binding.root
     }

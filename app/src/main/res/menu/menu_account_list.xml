@@ -3,12 +3,6 @@
       xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/menu_account_list_add"
-        android:icon="@drawable/ic_add_black_24dp"
-        android:title="@string/account_edit_create_account"
-        app:showAsAction="ifRoom"/>
-
-    <item
         android:id="@+id/menu_account_view_mode"
         android:icon="@drawable/ic_anim_folder_list"
         android:title="@string/account_group_view_groups"

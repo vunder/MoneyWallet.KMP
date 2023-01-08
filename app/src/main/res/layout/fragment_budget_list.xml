@@ -24,13 +24,14 @@
         android:textSize="28sp"
         android:visibility="gone" />
 
-    <com.leinardi.android.speeddial.SpeedDialView
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/button_add"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        app:layout_behavior="@string/speeddial_scrolling_view_snackbar_behavior"
-        app:sdMainFabClosedBackgroundColor="?android:attr/colorPrimary"
-        app:sdMainFabClosedSrc="@drawable/ic_add_white_24dp" />
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="@string/transaction_create_title"
+        app:srcCompat="@drawable/ic_add_black_24dp" />
 
 </FrameLayout>

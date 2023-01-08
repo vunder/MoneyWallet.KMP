@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.tasks.OnFailureListener
@@ -31,9 +34,10 @@ fun startScanQrCode(activity: FragmentActivity) {
 class GmsCodeScannerWrapper(
     private val activity: FragmentActivity,
     private val scanner: GmsBarcodeScanner
-) :
-    OnSuccessListener<Barcode>, OnFailureListener {
+) : OnSuccessListener<Barcode>, OnFailureListener {
     private var errorCounter = 0
+    private var mLauncher: ActivityResultLauncher<String>? = null
+    private var mCameraAsked = false
 
     fun start() {
         scanner.startScan()
@@ -42,6 +46,23 @@ class GmsCodeScannerWrapper(
     }
 
     override fun onFailure(e: Exception) {
+        if (e is MlKitException) {
+            when (e.errorCode) {
+                MlKitException.CODE_SCANNER_CAMERA_PERMISSION_NOT_GRANTED -> {
+                    if (!mCameraAsked) {
+                        mCameraAsked = true
+                        mLauncher =
+                            activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+                                mLauncher?.unregister()
+                                if (it) start()
+                            }
+                        mLauncher?.launch(Manifest.permission.CAMERA)
+                    }
+                    return
+                }
+            }
+        }
+
         ++errorCounter
         if (errorCounter >= 3) {
             val props = mutableMapOf<String, String>()
@@ -63,6 +84,7 @@ class GmsCodeScannerWrapper(
     }
 
     override fun onSuccess(barcode: Barcode) {
+        mLauncher?.unregister()
         ScannerHelper.processScanResult(activity, barcode.rawValue)
     }
 }
