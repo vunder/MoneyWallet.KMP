@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.budgets
 import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
+import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -57,7 +58,8 @@ class BudgetListFragment : FragmentBase() {
                     )
                     mAdapter = BudgetAdapter(
                         mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(requireContext())
+                        PreferencesHelper.getTransactionDateFormat(requireContext()),
+                        ::budgetClick
                     ) { budget ->
                         requireActivity().supportFragmentManager.let {
                             BudgetMenuBottomSheetFragment.newInstance(budget).apply {
@@ -131,6 +133,20 @@ class BudgetListFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun budgetClick(view: View, budget: Budget) {
+        val intent = BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+        // defining transition animation
+        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+            requireActivity(),
+            androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
+            androidx.core.util.Pair(view.findViewById(R.id.budget_period), "period"),
+            androidx.core.util.Pair(view.findViewById(R.id.budget_limit), "limit"),
+            androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
+            androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
+        )
+        startActivity(intent, activityOptions.toBundle())
     }
 
     private fun edit(budget: Budget) {

@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -50,15 +52,12 @@ class BudgetDetailsFragment : FragmentBase() {
                     .collect { budget: Budget? ->
                         if (budget != null) {
                             viewModel.setBudget(budget)
-                            if (activity != null) {
-                                val actionBar =
-                                    (activity as SingleFragmentActivity?)!!.supportActionBar
-                                actionBar?.title = String.format(
-                                    Locale.getDefault(),
-                                    getString(R.string.budget_details_title),
-                                    budget.name.replace("\"", "\\\"")
-                                )
-                            }
+                            val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                            actionBar?.title = String.format(
+                                Locale.getDefault(),
+                                getString(R.string.budget_details_title),
+                                budget.name.replace("\"", "\\\"")
+                            )
                         }
                     }
             }
@@ -69,6 +68,20 @@ class BudgetDetailsFragment : FragmentBase() {
         }
         binding.budgetDetailsTransactions.layoutManager = LinearLayoutManager(context)
         binding.budgetDetailsStatistics.layoutManager = LinearLayoutManager(context)
+
+        val actionBar = (activity as SingleFragmentActivity).supportActionBar!!
+        val window = requireActivity().window
+        val decor = window.decorView
+
+        val views = ArrayList<View>()
+        decor.findViewsWithText(views, actionBar.title, View.FIND_VIEWS_WITH_TEXT)
+
+        ViewCompat.setTransitionName(views[0], "name")
+        ViewCompat.setTransitionName(binding.budgetDetailsPeriod, "period")
+        ViewCompat.setTransitionName(binding.budgetDetailsLimit, "limit")
+        ViewCompat.setTransitionName(binding.budgetDetailsSpend, "balance")
+        ViewCompat.setTransitionName(binding.budgetDetailsPercent, "percent")
+
         return binding.root
     }
 

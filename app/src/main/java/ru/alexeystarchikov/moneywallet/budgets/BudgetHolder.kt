@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -20,6 +21,7 @@ internal class BudgetHolder(
     inflater: LayoutInflater,
     parent: ViewGroup?,
     private val dayMonthFormat: String,
+    clickHandler: (View, Budget) -> Unit,
     contextMenuHandler: (Budget) -> Unit
 ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_budget, parent, false)) {
     private val mNameTextView: TextView = itemView.findViewById(R.id.budget_name)
@@ -63,10 +65,7 @@ internal class BudgetHolder(
     }
 
     init {
-        itemView.setOnClickListener {
-            val intent = BudgetDetailsActivity.newIntent(itemView.context, mBudget.id)
-            itemView.context.startActivity(intent)
-        }
+        itemView.setOnClickListener { clickHandler.invoke(itemView, mBudget) }
         itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler(mBudget) }
     }
 }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -10,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 internal class BudgetAdapter(
     private val mCurrency: Currency,
     private val dateFormat: String,
+    private val clickHandler: (View, Budget) -> Unit,
     private val contextMenuHandler: (Budget) -> Unit
 ) : RecyclerView.Adapter<BudgetHolder>() {
     private var mBudgets = emptyList<Budget>()
@@ -23,7 +25,7 @@ internal class BudgetAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BudgetHolder {
         val layoutInflater = LayoutInflater.from(parent.context)
-        return BudgetHolder(layoutInflater, parent, dateFormat, contextMenuHandler)
+        return BudgetHolder(layoutInflater, parent, dateFormat, clickHandler, contextMenuHandler)
     }
 
     fun setData(budgets: List<Budget>) {
