@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -65,6 +66,9 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         binding.accountGroupAccounts.adapter = mAdapter
         binding.accountGroupAddAccount.setOnClickListener { addAccount() }
         binding.accountGroupSave.setOnClickListener { saveGroup() }
+
+        ViewCompat.setTransitionName(binding.accountGroupName, "group_name")
+//        ViewCompat.setTransitionName(binding.accountGroupAccounts, "accounts")
 
         return binding.root
     }
