@@ -35,10 +35,10 @@ class DepositAccountDetailsViewModel @Inject constructor(
             val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
             val interest = balance.multiply(periodRate)
             if (interest != BigDecimal.ZERO) {
-                result["PossibleInterest"] = currency.amountToText(interest)
+                result["possible_interest"] = currency.amountToText(interest)
                 val foo =
                     endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
-                result["InterestAfter"] = DateUtils.getRelativeTimeSpanString(
+                result["interest_after"] = DateUtils.getRelativeTimeSpanString(
                     endDate.time,
                     timeService.getCurrent().timeInMillis,
                     if (foo > 30) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
