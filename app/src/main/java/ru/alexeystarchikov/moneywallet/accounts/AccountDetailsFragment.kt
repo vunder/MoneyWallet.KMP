@@ -246,7 +246,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         lifecycleScope.launchWhenResumed {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.additionalDetails.collect {
-                    it.forEach { i -> Log.d("ACCOUNT", "${i.key}=${i.value}") }
                     mDetails = it
                 }
             }
