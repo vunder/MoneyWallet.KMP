@@ -11,14 +11,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefClearDatabaseBinding
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import java.util.*
 import javax.inject.Inject
 
@@ -32,7 +28,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
 
     override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
-        _binding = DialogPrefClearDatabaseBinding.bind(dialogView!!)
+        _binding = DialogPrefClearDatabaseBinding.bind(dialogView)
         binding.allData.setOnCheckedChangeListener { _, _ -> updateState() }
         binding.accounts.setOnCheckedChangeListener { _, isChecked ->
             accountsChanged(isChecked)
@@ -167,7 +163,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             }
             if (binding.schedule.isChecked) {
                 clearTable(db, "HistoryScheduledSplit")
-                db.execSQL("UPDATE HistoryScheduledTransaction SET OtherTransactionHistoryScheduleID=NULL, ParentScheduledTransactionID=NULL")
+                db.execSQL("UPDATE HistoryScheduledTransaction SET OtherTransactionHistoryScheduleID=NULL, ParentScheduledTransactionID=?", arrayOf(emptyGuid().asString()))
                 clearTable(db, "HistoryScheduledTransaction")
                 clearTable(db, "ScheduledSplit")
                 db.execSQL("UPDATE ScheduledTransaction SET OtherTransactionScheduleID=NULL")
