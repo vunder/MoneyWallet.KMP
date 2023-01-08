@@ -5,10 +5,9 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,7 +31,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 @AndroidEntryPoint
-class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
+class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
     private val mViewModel: DashboardViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
@@ -139,38 +138,10 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
             startActivity(transactionIntent)
         }
         binding.buttonReviewAddTransaction.setOnLongClickListener {
-            if (!Locale.getDefault().language.lowercase().startsWith("ru"))
-                return@setOnLongClickListener false
+            if (Locale.getDefault().language.lowercase().startsWith("ru"))
+                return@setOnLongClickListener startQrScanFlow()
 
-            if (!PreferencesHelper.isProVersion(requireContext())) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.prefs_purchase_unlock_title)
-                    .setMessage(R.string.qrcode_not_available_in_free_version)
-                    .setPositiveButton(R.string.dialog_purchase) { _, _ ->
-                        mBillingHelper = BillingHelper(requireActivity())
-                            .setOnPurchaseListener {
-                                if (it) startScanQrCode(requireActivity())
-                                mBillingHelper = null
-                            }
-                            .also { it.purchaseProVersion() }
-                    }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
-                return@setOnLongClickListener false
-            }
-
-            if (mViewModel.noAccounts()) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_create_title)
-                    .setMessage(R.string.transaction_cannot_create_without_accounts)
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-                return@setOnLongClickListener false
-            }
-
-            startScanQrCode(requireActivity())
-
-            true
+            return@setOnLongClickListener false
         }
 
         return binding.root
@@ -184,6 +155,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         updateTilesLayout(this.resources.configuration.orientation)
 
@@ -203,6 +176,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 }
             }
         }
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_dashboard, menu)
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.dashboard_scan_qr_code) {
+            startQrScanFlow()
+        }
+
+        return true
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
@@ -229,6 +214,38 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener {
                 }
             }
         }
+    }
+
+    private fun startQrScanFlow(): Boolean {
+        if (!PreferencesHelper.isProVersion(requireContext())) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.prefs_purchase_unlock_title)
+                .setMessage(R.string.qrcode_not_available_in_free_version)
+                .setPositiveButton(R.string.dialog_purchase) { _, _ ->
+                    mBillingHelper = BillingHelper(requireActivity())
+                        .setOnPurchaseListener {
+                            if (it) startScanQrCode(requireActivity())
+                            mBillingHelper = null
+                        }
+                        .also { it.purchaseProVersion() }
+                }
+                .setNegativeButton(R.string.dialog_no, null)
+                .show()
+            return false
+        }
+
+        if (mViewModel.noAccounts()) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.transaction_create_title)
+                .setMessage(R.string.transaction_cannot_create_without_accounts)
+                .setPositiveButton(R.string.dialog_ok, null)
+                .show()
+            return false
+        }
+
+        startScanQrCode(requireActivity())
+
+        return true
     }
 
     companion object {
