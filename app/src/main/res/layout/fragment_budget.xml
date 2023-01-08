@@ -37,7 +37,7 @@
                     android:maxLines="1"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_type_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -56,7 +56,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_type_title"/>
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_limit_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -66,16 +66,18 @@
                 app:layout_constraintTop_toBottomOf="@id/budget_type"
                 android:text="@string/budget_limit"/>
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_limit"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_limit_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_limit_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_categories_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -85,7 +87,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_limit"/>
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_categories"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -94,9 +96,11 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_categories_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_categories_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_date_range_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -106,7 +110,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_categories"/>
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_date_range"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -115,9 +119,11 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_date_range_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_date_range_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_projects_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -125,9 +131,9 @@
                 android:text="@string/budget_projects"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_date_range"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_date_range" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_projects"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -136,9 +142,11 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_projects_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_projects_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_accounts_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -146,9 +154,9 @@
                 android:text="@string/budget_accounts"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_projects"/>
+                app:layout_constraintTop_toBottomOf="@id/budget_projects" />
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_accounts"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -157,9 +165,11 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_accounts_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_accounts_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
-            <com.google.android.material.textview.MaterialTextView
+            <TextView
                 android:id="@+id/budget_receivers_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -169,7 +179,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/budget_accounts"/>
 
-            <com.google.android.material.button.MaterialButton
+            <Button
                 android:id="@+id/budget_receivers"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -178,7 +188,9 @@
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/budget_receivers_title" />
+                app:layout_constraintTop_toBottomOf="@id/budget_receivers_title"
+                style="@style/Widget.Material3.Button.ElevatedButton"
+                android:textColor="?android:attr/textColorPrimary" />
 
             <Space
                 android:layout_width="1dp"
