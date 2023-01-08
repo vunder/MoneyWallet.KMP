@@ -56,7 +56,6 @@
     <string name="account_type_deposit">Deposit</string>
     <string name="account_type_other">Other</string>
     <string name="account_balance_caption">Balance:</string>
-    <string name="account_confirmed_balance_caption">Confirmed balance:</string>
     <string name="account_loan_you_owe">You owe:</string>
     <string name="account_loan_owes_you">Owes you:</string>
     <string name="account_debit_card_available">Available:</string>
@@ -64,7 +63,6 @@
     <string name="account_bank_account_interest_rate">Interest rate</string>
     <string name="account_deposit_start_date">Date of establishment</string>
     <string name="account_deposit_end_date">Due date of the deposit</string>
-    <string name="account_credit_card_credit_limit">Credit limit</string>
     <string name="account_credit_card_grace_period">Grace period (in days)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
     <string name="account_credit_card_grace_period_day">Grace period starting day</string>
@@ -587,12 +585,16 @@ Are you sure to restore this backup?</string>
 Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
-    <string name="account_details_PossibleInterest">Possible interest</string>
-    <string name="account_details_InterestAfter">Interest after</string>
-    <string name="account_details_StatementDate">Statement date</string>
-    <string name="account_details_StatementDateBalance">Statement balance</string>
-    <string name="account_details_DaysToPayback">Days to payment</string>
-    <string name="account_details_StatementDebt">Statement debt</string>
+    <string name="account_details_possible_interest">Possible interest</string>
+    <string name="account_details_interest_after">Interest after</string>
+    <string name="account_details_statement_date">Statement date</string>
+    <string name="account_details_statement_date_balance">Statement balance</string>
+    <string name="account_details_days_to_payback">Days to payment</string>
+    <string name="account_details_grace_period">Grace period (in days)</string>
+    <string name="account_details_grace_period_expiration_date">Grace period date</string>
+    <string name="account_details_statement_debt">Statement debt</string>
+    <string name="account_details_confirmed_balance">Confirmed balance</string>
+    <string name="account_details_credit_limit">Credit limit</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>

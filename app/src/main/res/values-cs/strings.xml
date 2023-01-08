@@ -57,7 +57,6 @@
     <string name="account_type_deposit">Termínovaný vklad</string>
     <string name="account_type_other">Další</string>
     <string name="account_balance_caption">Zůstatek:</string>
-    <string name="account_confirmed_balance_caption">Potvrzený zůstatek:</string>
     <string name="account_loan_you_owe">Dlužím:</string>
     <string name="account_loan_owes_you">Dostanu zpět:</string>
     <string name="account_debit_card_available">Dostupný:</string>
@@ -65,7 +64,6 @@
     <string name="account_bank_account_interest_rate">Zajímavé sazby</string>
     <string name="account_deposit_start_date">Datum založení</string>
     <string name="account_deposit_end_date">Datum splatnosti vkladu</string>
-    <string name="account_credit_card_credit_limit">Kreditní limit</string>
     <string name="account_credit_card_grace_period">Вoba odkladu (ve dnech)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
     <string name="account_credit_card_grace_period_day">Datum začátku dodatečné lhůty</string>
@@ -571,12 +569,16 @@ Are you sure to restore this backup?</string>
 Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
-    <string name="account_details_PossibleInterest">Possible interest</string>
-    <string name="account_details_InterestAfter">Interest after</string>
-    <string name="account_details_StatementDate">Statement date</string>
-    <string name="account_details_StatementDateBalance">Statement balance</string>
-    <string name="account_details_DaysToPayback">Days to payment</string>
-    <string name="account_details_StatementDebt">Statement debt</string>
+    <string name="account_details_possible_interest">Possible interest</string>
+    <string name="account_details_interest_after">Interest after</string>
+    <string name="account_details_statement_date">Statement date</string>
+    <string name="account_details_statement_date_balance">Statement balance</string>
+    <string name="account_details_days_to_payback">Days to payment</string>
+    <string name="account_details_grace_period">Вoba odkladu (ve dnech)</string>
+    <string name="account_details_grace_period_expiration_date">Grace period date</string>
+    <string name="account_details_statement_debt">Statement debt</string>
+    <string name="account_details_confirmed_balance">Potvrzený zůstatek</string>
+    <string name="account_details_credit_limit">Kreditní limit</string>
 
     <string name="recurring_text">návrat</string>
     <string name="recurring_create_new">Schedule</string>

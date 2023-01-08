@@ -16,7 +16,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
         val result = mutableMapOf<String, String>()
 
         val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
-        result["ConfirmedBalance"] = currency.amountToText(confirmedBalance)
+        result["confirmed_balance"] = currency.amountToText(confirmedBalance)
 
         return result
     }
