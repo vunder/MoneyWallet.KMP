@@ -132,29 +132,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
-        binding.newTransaction.setOnClickListener { newTransactionClick() }
-
-        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
-        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
-        binding.transactionRecyclerView.addOnScrollListener(object :
-            RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
-            }
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
-            }
-        })
-
-        ViewCompat.setTransitionName(binding.image, "image")
-        ViewCompat.setTransitionName(binding.name, "name")
-        ViewCompat.setTransitionName(binding.balance, "balance")
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
 
         // Setting toolbar color programmatically
         val typedValue = TypedValue()
@@ -168,7 +145,35 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         binding.toolbar.setBackgroundColor(alphaColor)
         typedArray.recycle()
 
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+
+        ViewCompat.setTransitionName(binding.image, "image")
+        ViewCompat.setTransitionName(binding.name, "name")
+        ViewCompat.setTransitionName(binding.balance, "balance")
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+
+        binding.newTransaction.setOnClickListener { newTransactionClick() }
+        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(activity)
+        binding.transactionRecyclerView.addOnScrollListener(object :
+            RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
+            }
+        })
+        binding.image.setOnClickListener { showAccountDetails() }
+        binding.name.setOnClickListener { showAccountDetails() }
+        binding.balance.setOnClickListener { showAccountDetails() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -686,19 +691,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .show()
                 return true
             }
-            R.id.show_details ->
-                if (mDetails != null) {
-                    requireActivity().supportFragmentManager.let {
-                        AccountDetailsBottomSheetFragment.newInstance(
-                            mAccountWithCurrency!!,
-                            mDetails!!
-                        ).apply {
-//                        onEditAccount = { editAccount(it) }
-//                        onDeleteAccount = { deleteAccount(it) }
-                            show(it, tag)
-                        }
-                    }
-                }
+            R.id.show_details -> showAccountDetails()
         }
         return false
     }
@@ -718,6 +711,19 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         val transactionIntent =
             TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
         startActivity(transactionIntent)
+    }
+
+    private fun showAccountDetails() {
+        if (mDetails?.isNotEmpty() == true) {
+            requireActivity().supportFragmentManager.let {
+                AccountDetailsBottomSheetFragment.newInstance(
+                    mAccountWithCurrency!!,
+                    mDetails!!
+                ).apply {
+                    show(it, tag)
+                }
+            }
+        }
     }
 
     private var mLastFilterState: String? = null
