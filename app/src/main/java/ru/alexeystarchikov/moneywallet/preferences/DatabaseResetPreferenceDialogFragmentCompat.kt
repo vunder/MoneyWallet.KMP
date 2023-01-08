@@ -163,10 +163,8 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             }
             if (binding.schedule.isChecked) {
                 clearTable(db, "HistoryScheduledSplit")
-                db.execSQL("UPDATE HistoryScheduledTransaction SET OtherTransactionHistoryScheduleID=NULL, ParentScheduledTransactionID=?", arrayOf(emptyGuid().asString()))
                 clearTable(db, "HistoryScheduledTransaction")
                 clearTable(db, "ScheduledSplit")
-                db.execSQL("UPDATE ScheduledTransaction SET OtherTransactionScheduleID=NULL")
                 clearTable(db, "ScheduledTransaction")
             }
             if (binding.accountGroups.isChecked) {
