@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.annotation.SuppressLint
-import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
@@ -12,13 +11,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -184,11 +181,6 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     ) : BottomSheetDialogFragment() {
         var onEdit: ((Category) -> Unit)? = null
         var onDelete: ((Category) -> Unit)? = null
-
-        override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-            BottomSheetDialog(requireContext(), theme)
 
         @SuppressLint("SetTextI18n")
         override fun onCreateView(

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.app.Dialog
 import android.os.Bundle
 import android.view.*
 import android.widget.TextView
@@ -14,7 +13,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -181,11 +179,6 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     ) : BottomSheetDialogFragment() {
         var onEdit: ((Project) -> Unit)? = null
         var onDelete: ((Project) -> Unit)? = null
-
-        override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-            BottomSheetDialog(requireContext(), theme)
 
         override fun onCreateView(
             inflater: LayoutInflater,

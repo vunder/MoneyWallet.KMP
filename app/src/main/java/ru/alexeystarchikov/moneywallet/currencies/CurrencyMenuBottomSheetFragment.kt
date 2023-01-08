@@ -1,17 +1,14 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import android.annotation.SuppressLint
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.CurrencyItemMenuBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 
@@ -22,11 +19,6 @@ class CurrencyMenuBottomSheetFragment private constructor(
     var onEdit: ((Currency) -> Unit)? = null
     var onDelete: ((Currency) -> Unit)? = null
     var onSetAsMain: ((Currency) -> Unit)? = null
-
-    override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        BottomSheetDialog(requireContext(), theme)
 
     @SuppressLint("SetTextI18n")
     override fun onCreateView(

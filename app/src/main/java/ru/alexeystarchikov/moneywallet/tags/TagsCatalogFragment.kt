@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.tags
 
 import android.annotation.SuppressLint
-import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
@@ -13,7 +12,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -123,11 +121,6 @@ class TagsCatalogFragment : FragmentBase(), MenuProvider {
     ) : BottomSheetDialogFragment() {
         var onEdit: ((Tag) -> Unit)? = null
         var onDelete: ((Tag) -> Unit)? = null
-
-        override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-            BottomSheetDialog(requireContext(), theme)
 
         @SuppressLint("SetTextI18n")
         override fun onCreateView(
