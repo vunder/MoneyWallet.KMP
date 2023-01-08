@@ -72,7 +72,7 @@ class DepositAccountDetailsViewModelUnitTest {
         val details = sut.additionalDetails.first()
         Assertions.assertEquals(
             "$${NumberFormat.getInstance().format(41.1)}",
-            details["PossibleInterest"]
+            details["possible_interest"]
         )
     }
 
