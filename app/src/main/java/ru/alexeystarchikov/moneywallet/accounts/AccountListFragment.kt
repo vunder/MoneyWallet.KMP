@@ -75,7 +75,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::callAccountMenu)
+        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::accountClick, ::callAccountMenu)
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -353,6 +353,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun accountClick(view: View, account: AccountWithCurrency) {
+        //updating last used account
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
             .apply()
@@ -362,7 +363,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             account.account.id,
             account.account.type
         )
-
+        // defining transition animation
         val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
             requireActivity(),
             androidx.core.util.Pair(view.findViewById(R.id.account_image), "image"),

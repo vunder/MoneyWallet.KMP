@@ -291,120 +291,115 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 return true
             }
             R.id.change_receiver -> {
-                val activity = activity as AppCompatActivity?
-                if (activity != null) {
-                    val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
-                    fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
-                        AlertDialog.Builder(activity)
-                            .setTitle(R.string.transactions_change_receiver_title)
-                            .setMessage(
-                                getString(
-                                    R.string.transactions_change_receiver_message,
-                                    receiver.name,
-                                    tracker!!.selection.size()
-                                )
-                            )
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
-                                val transactionDao = mDatabase.transactionDao
-                                for (key in tracker!!.selection) {
-                                    val transaction = transactionDao[key.getId()]
-                                    transaction?.let { changeReceiverTransaction(it, receiver) }
-                                }
-                                tracker!!.clearSelection()
-                            }
-                            .show()
-                    }
-                    fragment.show(activity.supportFragmentManager, "ChangeReceiver")
-                }
-                return true
-            }
-            R.id.change_category -> {
-                if (activity != null) {
-                    val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
-                    fragment.setOnCategorySelectionDialogListener(
-                        object : CategorySelectionDialogListener {
-                            override fun onCategorySelected(category: Category?) {
-                                AlertDialog.Builder(requireActivity())
-                                    .setTitle(R.string.transactions_change_category_title)
-                                    .setMessage(
-                                        getString(
-                                            R.string.transactions_change_category_message,
-                                            category!!.fullName,
-                                            tracker!!.selection.size()
-                                        )
-                                    )
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
-                                        val transactionDao = mDatabase.transactionDao
-                                        for (key in tracker!!.selection) {
-                                            val transaction = transactionDao[key.getId()]
-                                            transaction?.let {
-                                                changeCategoryTransaction(
-                                                    it,
-                                                    category
-                                                )
-                                            }
-                                        }
-                                        tracker!!.clearSelection()
-                                    }
-                                    .show()
-                            }
-
-                            override fun onAccountSelected(account: Account?) {}
-                        }
-                    )
-                    fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
-                }
-                return true
-            }
-            R.id.change_project -> {
-                if (activity != null) {
-                    val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
-                    fragment.setOnProjectSelectionDialogListener { project: Project ->
-                        AlertDialog.Builder(requireActivity())
-                            .setTitle(R.string.transactions_change_project_title)
-                            .setMessage(
-                                getString(
-                                    R.string.transactions_change_project_message,
-                                    project.fullName,
-                                    tracker!!.selection.size()
-                                )
-                            )
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
-                                val transactionDao = mDatabase.transactionDao
-                                for (key in tracker!!.selection) {
-                                    val transaction = transactionDao[key.getId()]
-                                    transaction?.let { changeProjectTransaction(it, project) }
-                                }
-                                tracker!!.clearSelection()
-                            }
-                            .show()
-                    }
-                    fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
-                }
-                return true
-            }
-            R.id.remove_location -> {
-                if (activity != null) {
-                    AlertDialog.Builder(requireActivity())
-                        .setTitle(R.string.transactions_remove_location_title)
+                val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
+                fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.transactions_change_receiver_title)
                         .setMessage(
                             getString(
-                                R.string.transactions_remove_location_message,
+                                R.string.transactions_change_receiver_message,
+                                receiver.name,
                                 tracker!!.selection.size()
                             )
                         )
                         .setNegativeButton(R.string.dialog_cancel, null)
-                        .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                        .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
+                            val transactionDao = mDatabase.transactionDao
                             for (key in tracker!!.selection) {
-                                removeTransactionLocation(key.getId())
+                                val transaction = transactionDao[key.getId()]
+                                transaction?.let { changeReceiverTransaction(it, receiver) }
                             }
                             tracker!!.clearSelection()
                         }
                         .show()
                 }
+                fragment.show(requireActivity().supportFragmentManager, "ChangeReceiver")
+
+                return true
+            }
+            R.id.change_category -> {
+                val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
+                fragment.setOnCategorySelectionDialogListener(
+                    object : CategorySelectionDialogListener {
+                        override fun onCategorySelected(category: Category?) {
+                            AlertDialog.Builder(requireActivity())
+                                .setTitle(R.string.transactions_change_category_title)
+                                .setMessage(
+                                    getString(
+                                        R.string.transactions_change_category_message,
+                                        category!!.fullName,
+                                        tracker!!.selection.size()
+                                    )
+                                )
+                                .setNegativeButton(R.string.dialog_cancel, null)
+                                .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
+                                    val transactionDao = mDatabase.transactionDao
+                                    for (key in tracker!!.selection) {
+                                        val transaction = transactionDao[key.getId()]
+                                        transaction?.let {
+                                            changeCategoryTransaction(
+                                                it,
+                                                category
+                                            )
+                                        }
+                                    }
+                                    tracker!!.clearSelection()
+                                }
+                                .show()
+                        }
+
+                        override fun onAccountSelected(account: Account?) {}
+                    }
+                )
+                fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
+
+                return true
+            }
+            R.id.change_project -> {
+                val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
+                fragment.setOnProjectSelectionDialogListener { project: Project ->
+                    AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.transactions_change_project_title)
+                        .setMessage(
+                            getString(
+                                R.string.transactions_change_project_message,
+                                project.fullName,
+                                tracker!!.selection.size()
+                            )
+                        )
+                        .setNegativeButton(R.string.dialog_cancel, null)
+                        .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+                            val transactionDao = mDatabase.transactionDao
+                            for (key in tracker!!.selection) {
+                                val transaction = transactionDao[key.getId()]
+                                transaction?.let { changeProjectTransaction(it, project) }
+                            }
+                            tracker!!.clearSelection()
+                        }
+                        .show()
+                }
+                fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
+
+                return true
+            }
+            R.id.remove_location -> {
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.transactions_remove_location_title)
+                    .setMessage(
+                        getString(
+                            R.string.transactions_remove_location_message,
+                            tracker!!.selection.size()
+                        )
+                    )
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+                        for (key in tracker!!.selection) {
+                            removeTransactionLocation(key.getId())
+                        }
+                        tracker!!.clearSelection()
+                    }
+                    .show()
+
                 return true
             }
         }
