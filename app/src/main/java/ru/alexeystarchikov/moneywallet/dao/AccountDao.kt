@@ -71,11 +71,11 @@ abstract class AccountDao {
 
     @Transaction
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getWithCurrency(id: UUID): AccountWithCurrency
+    abstract fun getWithCurrency(id: UUID): AccountWithCurrency?
 
     @Transaction
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getWithCurrencyFlow(id: UUID): Flow<AccountWithCurrency>
+    abstract fun getWithCurrencyFlow(id: UUID): Flow<AccountWithCurrency?>
 
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     abstract fun hasItems(): Boolean

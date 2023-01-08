@@ -1,15 +1,14 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -17,21 +16,12 @@ import ru.alexeystarchikov.moneywallet.databinding.AccountDetailsMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getPixels
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.recyclerView.VerticalSpaceItemDecoration
-
 
 class AccountDetailsBottomSheetFragment private constructor(
     private val mAccount: AccountWithCurrency,
     private val mDetails: Map<String, String>
 ) : BottomSheetDialogFragment() {
-    var onEditAccount: ((Account) -> Unit)? = null
-
-    override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        BottomSheetDialog(requireContext(), theme)
-
     @SuppressLint("SetTextI18n")
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,16 +41,11 @@ class AccountDetailsBottomSheetFragment private constructor(
             binding.accountImage.setImageResource(mAccount.account.type.getImageResource())
         }
         binding.accountName.text = "${mAccount.account.name} [${mAccount.currency.isoCode}]"
-//        binding.edit.setOnClickListener {
-//            lifecycleScope.launch {
-//                delay(200)
-//                onEditAccount?.invoke(mAcount.account)
-//                dismissAllowingStateLoss()
-//            }
-//        }
         binding.propertyList.layoutManager = LinearLayoutManager(context)
         binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList())
-        binding.propertyList.addItemDecoration(VerticalSpaceItemDecoration(requireContext().getPixels(16)))
+        binding.propertyList.addItemDecoration(
+            VerticalSpaceItemDecoration(requireContext().getPixels(16))
+        )
 
         return binding.root
     }
@@ -107,15 +92,16 @@ class AccountDetailsBottomSheetFragment private constructor(
         }
 
         override fun getItemCount(): Int = mItems.size
-
-        init {
-//            val packageName: String = getPackageName()
-//            val resId: Int = getResources().getIdentifier(aString, "string", packageName)
-        }
     }
 
     companion object {
-        fun newInstance(account: AccountWithCurrency, details: Map<String, String>) =
+        fun show(
+            fragmentManager: FragmentManager,
+            account: AccountWithCurrency,
+            details: Map<String, String>
+        ) {
             AccountDetailsBottomSheetFragment(account, details)
+                .show(fragmentManager, "AccountDetails")
+        }
     }
 }

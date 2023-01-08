@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.annotation.SuppressLint
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -24,11 +22,6 @@ class ScheduledTransactionMenuBottomSheetFragment private constructor(
     var onPostpone: ((ScheduledTransactionDetails) -> Unit)? = null
     var onDelete: ((ScheduledTransactionDetails) -> Unit)? = null
     var onDuplicate: ((ScheduledTransactionDetails) -> Unit)? = null
-
-    override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        BottomSheetDialog(requireContext(), theme)
 
     @SuppressLint("SetTextI18n")
     override fun onCreateView(

@@ -48,8 +48,6 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
         filesUpdatedHandler = handler
     }
 
-    override fun getTheme(): Int = R.style.BottomSheetDialogTheme
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -102,10 +100,7 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
         return binding.root
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        BottomSheetDialog(requireContext(), theme)
-
-    fun upload(encrypt: Boolean = false) {
+    private fun upload(encrypt: Boolean = false) {
         val activity = requireActivity()
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.prefs_database_backup_select_target_title)
