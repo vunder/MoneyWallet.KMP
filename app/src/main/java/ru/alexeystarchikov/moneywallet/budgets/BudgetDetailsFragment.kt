@@ -81,6 +81,7 @@ class BudgetDetailsFragment : FragmentBase() {
         ViewCompat.setTransitionName(binding.budgetDetailsLimit, "limit")
         ViewCompat.setTransitionName(binding.budgetDetailsSpend, "balance")
         ViewCompat.setTransitionName(binding.budgetDetailsPercent, "percent")
+        ViewCompat.setTransitionName(binding.budgetDetailsProgress, "progress")
 
         return binding.root
     }
