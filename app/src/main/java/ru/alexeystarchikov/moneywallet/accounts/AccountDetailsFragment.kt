@@ -713,14 +713,11 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun showAccountDetails() {
         if (mDetails?.isNotEmpty() == true) {
-            requireActivity().supportFragmentManager.let {
-                AccountDetailsBottomSheetFragment.newInstance(
-                    mAccountWithCurrency!!,
-                    mDetails!!
-                ).apply {
-                    show(it, tag)
-                }
-            }
+            AccountDetailsBottomSheetFragment.show(
+                requireActivity().supportFragmentManager,
+                mAccountWithCurrency!!,
+                mDetails!!
+            )
         }
     }
 
