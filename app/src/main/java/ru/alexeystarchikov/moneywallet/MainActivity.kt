@@ -72,9 +72,12 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private lateinit var prevMenuItem: MenuItem
     private var syncMenuItem: MenuItem? = null
     private val mEventsReceiver = EventsReceiver()
+    private var mBillingHelper: BillingHelper? = null
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+
+        mBillingHelper?.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
         onScanActivityResult(this, requestCode, resultCode, data)
@@ -233,7 +236,23 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 //            putExtra("scrollTo", "saved_backups")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
-            startScanQrCode(this)
+            if (PreferencesHelper.isProVersion(this)) {
+                startScanQrCode(this)
+            } else {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.prefs_purchase_unlock_title)
+                    .setMessage(R.string.qrcode_not_available_in_free_version)
+                    .setPositiveButton(R.string.dialog_purchase) { _, _ ->
+                        mBillingHelper = BillingHelper(this)
+                            .setOnPurchaseListener {
+                                if (it) startScanQrCode(this)
+                                mBillingHelper = null
+                            }
+                            .also { it.purchaseProVersion() }
+                    }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+            }
         }
     }
 

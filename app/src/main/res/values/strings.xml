@@ -857,6 +857,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="qrcode_error_wrong_amount">Error while processing amount value (%1$s)</string>
     <string name="qrcode_error_no_date">Date value was not found in receipt info (%1$s)</string>
     <string name="qrcode_error_no_fn">FN value was not found in receipt info (%1$s)</string>
+    <string name="qrcode_not_available_in_free_version">QR-code scan is not available in free version.\nYou can purchase Pro version in order to unlock this feature</string>
 
     <!-- Receipt info -->
     <string name="receipt_no_fns_login_title">No login or password for FNS</string>

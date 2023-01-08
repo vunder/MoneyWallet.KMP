@@ -840,6 +840,7 @@
     <string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%1$s)</string>
     <string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%1$s)</string>
     <string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
+    <string name="qrcode_not_available_in_free_version">Сканирование QR-кода недоступно в бесплатной версии.\nВы можете приобрести Pro-версию, чтобы разблокировать данный функционал</string>
 
     <!-- Receipt info -->
     <string name="receipt_no_fns_login_title">No login or password for FNS</string>
