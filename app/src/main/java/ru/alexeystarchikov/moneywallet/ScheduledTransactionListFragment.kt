@@ -7,14 +7,11 @@ import android.os.Bundle
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.MenuProvider
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
-import com.leinardi.android.speeddial.SpeedDialActionItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.EventsReceiver
@@ -35,7 +32,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
+class ScheduledTransactionListFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -66,29 +63,19 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
                 if (dy > 0 || dy < 0 && _binding?.buttonAdd?.isShown == true) _binding?.buttonAdd?.hide()
             }
         })
-        binding.buttonAdd.inflate(R.menu.menu_scheduled_transaction_add_action)
-        binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
+        binding.buttonAdd.setOnClickListener {
             if (!mDatabase.accountDao.hasItems()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
                     .setPositiveButton(R.string.dialog_ok, null)
                     .show()
-                return@setOnActionSelectedListener false
+                return@setOnClickListener
             }
-            when (actionItem.id) {
-                R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent =
-                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
-                    startActivity(scheduledTransactionIntent)
-                }
-                R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(requireContext())
-                    startActivity(transactionIntent)
-                }
-                R.id.scan_qrcode -> startScanQrCode(requireActivity())
-            }
-            false
+
+            val scheduledTransactionIntent =
+                TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
+            startActivity(scheduledTransactionIntent)
         }
 
         return binding.root
@@ -96,8 +83,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         lifecycleScope.launchWhenResumed {
             mDatabase.currencyDao.mainCurrency()
@@ -207,20 +192,6 @@ class ScheduledTransactionListFragment : FragmentBase(), MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_scheduled_transactions, menu)
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        if (menuItem.itemId == R.id.menu_schedule_add) {
-            val scheduledTransactionIntent =
-                TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
-            startActivity(scheduledTransactionIntent)
-            return true
-        }
-        return false
     }
 
     private fun edit(transaction: ScheduledTransactionDetails) {

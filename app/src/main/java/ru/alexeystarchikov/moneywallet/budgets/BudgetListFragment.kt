@@ -5,7 +5,6 @@ import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.leinardi.android.speeddial.SpeedDialActionItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -16,12 +15,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.bindLifecycle
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -74,39 +70,18 @@ class BudgetListFragment : FragmentBase() {
                     binding.budgetRecyclerView.adapter = mAdapter
                 }
         }
-        binding.buttonAdd.inflate(R.menu.menu_budgets_add_action)
-        binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
-            lifecycleScope.launch(Dispatchers.IO) {
-                val hasItems = mDatabase.accountDao.hasItems()
-                if (!hasItems && actionItem.id != R.id.add_budget && context != null) {
-                    withContext(Dispatchers.Main) {
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.transaction_create_title)
-                            .setMessage(R.string.transaction_cannot_create_without_accounts)
-                            .setPositiveButton(R.string.dialog_ok, null)
-                            .show()
-                    }
-                    return@launch
-                }
-
-                when (actionItem.id) {
-                    R.id.add_budget -> {
-                        val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
-                        startActivity(budgetIntent)
-                    }
-                    R.id.add_transaction -> {
-                        val transactionIntent = TransactionActivity.newIntent(requireContext())
-                        startActivity(transactionIntent)
-                    }
-                    R.id.add_scheduled_transaction -> {
-                        val scheduledTransactionIntent =
-                            TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
-                        startActivity(scheduledTransactionIntent)
-                    }
-                    R.id.scan_qrcode -> startScanQrCode(requireActivity())
-                }
+        binding.buttonAdd.setOnClickListener {
+            if (!mDatabase.accountDao.hasItems()) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.transaction_create_title)
+                    .setMessage(R.string.transaction_cannot_create_without_accounts)
+                    .setPositiveButton(R.string.dialog_ok, null)
+                    .show()
+                return@setOnClickListener
             }
-            false
+
+            val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
+            startActivity(budgetIntent)
         }
 
         return binding.root

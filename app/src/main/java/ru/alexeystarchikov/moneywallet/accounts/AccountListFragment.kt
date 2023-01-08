@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
-import com.leinardi.android.speeddial.SpeedDialActionItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -29,7 +28,6 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
@@ -88,37 +86,23 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             binding.accountRecyclerView.adapter = mAdapter
         }
 
-        binding.buttonAdd.inflate(R.menu.menu_accounts_add_action)
-        binding.buttonAdd.setOnActionSelectedListener { actionItem: SpeedDialActionItem ->
-            if (!mDatabase.accountDao.hasItems() && actionItem.id != R.id.add_account && actionItem.id != R.id.add_account_group) {
+        binding.buttonAdd.setOnClickListener {
+            if (!mDatabase.accountDao.hasItems()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
                     .setPositiveButton(R.string.dialog_ok, null)
                     .show()
-                return@setOnActionSelectedListener false
+                return@setOnClickListener
             }
-            when (actionItem.id) {
-                R.id.add_account -> {
-                    val accountEditIntent = AccountEditActivity.newIntent(context)
-                    startActivity(accountEditIntent)
-                }
-                R.id.add_account_group -> {
-                    val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-                    startActivity(accountGroupEditIntent)
-                }
-                R.id.add_transaction -> {
-                    val transactionIntent = TransactionActivity.newIntent(requireContext())
-                    startActivity(transactionIntent)
-                }
-                R.id.add_scheduled_transaction -> {
-                    val scheduledTransactionIntent =
-                        TransactionActivity.newScheduledIntent(requireContext(), emptyGuid())
-                    startActivity(scheduledTransactionIntent)
-                }
-                R.id.scan_qrcode -> startScanQrCode(requireActivity())
+
+            if (mViewGroups) {
+                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
+                startActivity(accountGroupEditIntent)
+            } else {
+                val accountEditIntent = AccountEditActivity.newIntent(context)
+                startActivity(accountEditIntent)
             }
-            false
         }
 
         updateList()
@@ -157,19 +141,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     @SuppressLint("RestrictedApi")
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
-            R.id.menu_account_list_add -> {
-                if (mOptionsMenu!!.findItem(R.id.menu_account_view_mode).title.toString() == getString(
-                        R.string.account_group_view_groups
-                    )
-                ) {
-                    val accountEditIntent = AccountEditActivity.newIntent(context)
-                    startActivity(accountEditIntent)
-                } else {
-                    val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-                    startActivity(accountGroupEditIntent)
-                }
-                return true
-            }
             R.id.menu_account_view_mode -> {
                 val icon = menuItem.icon
                 if (menuItem !is MenuItemImpl || !menuItem.isActionButton) {
@@ -326,8 +297,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun switchOptionsToGroups() {
-        mOptionsMenu?.findItem(R.id.menu_account_list_add)
-            ?.setTitle(R.string.account_group_create_title)
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = false
         mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = false
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
@@ -350,8 +319,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun switchOptionsToAccounts() {
-        mOptionsMenu?.findItem(R.id.menu_account_list_add)
-            ?.setTitle(R.string.account_edit_create_account)
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
         mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = true
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
