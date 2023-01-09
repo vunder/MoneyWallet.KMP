@@ -135,14 +135,10 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         GlobalBus.post(SharedDataReceivingNotification(false))
 
         mEventsReceiver.subscribe<SharedDataSendingNotification> {
-            onSharedDataSendingNotification(
-                it
-            )
+            onSharedDataSendingNotification(it)
         }
         mEventsReceiver.subscribe<SharedDataReceivingNotification> {
-            onSharedDataReceivingNotification(
-                it
-            )
+            onSharedDataReceivingNotification(it)
         }
 
         PreferencesHelper.fillDefaultValues(applicationContext, database)
