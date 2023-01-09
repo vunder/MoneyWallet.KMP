@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.transition.Explode
 import android.view.View
+import android.view.Window
 import androidx.fragment.app.Fragment
 import ru.alexeystarchikov.moneywallet.helpers.ActivityNewIntentHelper
 
@@ -11,7 +12,17 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
     protected abstract fun createFragment(): Fragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        window.requestFeature(Window.FEATURE_CONTENT_TRANSITIONS)
+
         super.onCreate(savedInstanceState)
+
+        val fade = Explode()
+        val decor = window.decorView
+        fade.excludeTarget(decor.findViewById<View>(R.id.action_bar_container), true)
+        fade.excludeTarget(android.R.id.statusBarBackground, true)
+        fade.excludeTarget(android.R.id.navigationBarBackground, true)
+        window.enterTransition = fade
+        window.exitTransition = fade
 
         setContentView(R.layout.activity_fragment)
         var fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
@@ -21,13 +32,6 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
                     .add(R.id.fragment_container, fragment)
                     .commit()
         }
-
-        val fade = Explode()
-        val decor = window.decorView
-        fade.excludeTarget(decor.findViewById<View>(R.id.action_bar_container), true)
-        fade.excludeTarget(android.R.id.statusBarBackground, true)
-        fade.excludeTarget(android.R.id.navigationBarBackground, true)
-        window.enterTransition = fade
     }
 
     override fun onBackPressed() {

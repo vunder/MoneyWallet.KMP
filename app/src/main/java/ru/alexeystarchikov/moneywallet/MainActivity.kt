@@ -7,6 +7,7 @@ import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.transition.Explode
 import android.view.*
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -120,6 +121,15 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val fade = Explode()
+        val decor = window.decorView
+        fade.excludeTarget(decor.findViewById<View>(R.id.action_bar_container), true)
+        fade.excludeTarget(android.R.id.statusBarBackground, true)
+        fade.excludeTarget(android.R.id.navigationBarBackground, true)
+        window.requestFeature(Window.FEATURE_CONTENT_TRANSITIONS)
+        window.enterTransition = fade
+        window.exitTransition = fade
 
         GlobalBus.post(SharedDataSendingNotification(false))
         GlobalBus.post(SharedDataReceivingNotification(false))
