@@ -145,7 +145,7 @@ class BudgetListFragment : FragmentBase() {
             androidx.core.util.Pair(view.findViewById(R.id.budget_limit), "limit"),
             androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
             androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
-            androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress"),
+//            androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress")
         )
         startActivity(intent, activityOptions.toBundle())
     }

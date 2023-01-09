@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
@@ -81,7 +80,7 @@ class BudgetDetailsFragment : FragmentBase() {
         ViewCompat.setTransitionName(binding.budgetDetailsLimit, "limit")
         ViewCompat.setTransitionName(binding.budgetDetailsSpend, "balance")
         ViewCompat.setTransitionName(binding.budgetDetailsPercent, "percent")
-        ViewCompat.setTransitionName(binding.budgetDetailsProgress, "progress")
+//        ViewCompat.setTransitionName(binding.budgetDetailsProgress, "progress")
 
         return binding.root
     }
