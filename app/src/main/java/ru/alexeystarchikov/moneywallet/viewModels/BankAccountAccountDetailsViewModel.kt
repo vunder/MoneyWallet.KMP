@@ -10,14 +10,13 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase
 ) : AccountDetailsViewModel(database) {
     override suspend fun mapAdditionalDetails(
+        result: MutableList<Pair<String, String>>,
         account: Account,
         currency: Currency
-    ): Map<String, String> {
-        val result = mutableMapOf<String, String>()
+    ) {
+        super.mapAdditionalDetails(result, account, currency)
 
         val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
-        result["confirmed_balance"] = currency.amountToText(confirmedBalance)
-
-        return result
+        result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
     }
 }

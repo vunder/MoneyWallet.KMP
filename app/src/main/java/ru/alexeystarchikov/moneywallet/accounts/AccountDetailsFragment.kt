@@ -75,7 +75,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private var mAccount: Account? = null
     private var mAccountWithCurrency: AccountWithCurrency? = null
     private var mCurrency: Currency? = null
-    private var mDetails: Map<String, String>? = null
+    private var mDetails: List<Pair<String, String>>? = null
     private var optionsMenu: Menu? = null
     private lateinit var mViewModel: AccountDetailsViewModel
     private var tracker: SelectionTracker<String>? = null

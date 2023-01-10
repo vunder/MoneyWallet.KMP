@@ -529,7 +529,6 @@
     <string name="account_edit_state_open">Счет открыт</string>
     <string name="account_edit_state_closed">Счет закрыт</string>
     <string name="account_edit_consider">Учитывать в бюджетах и балансе</string>
-    <string name="account_edit_description">Описание</string>
     <string name="account_edit_name_empty_error">Наименование счета не может быть пустым</string>
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланс</string>
     <string name="account_create_title">Новый счет</string>
@@ -579,6 +578,7 @@
     <string name="account_details_credit_limit">Кредитный лимит</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
+    <string name="account_details_description">Описание</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

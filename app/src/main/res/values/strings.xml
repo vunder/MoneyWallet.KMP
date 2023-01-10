@@ -545,7 +545,6 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_state_open">Account open</string>
     <string name="account_edit_state_closed">Account closed</string>
     <string name="account_edit_consider">Consider in budgets and balance</string>
-    <string name="account_edit_description">Description</string>
     <string name="account_edit_name_empty_error">Account name cannot be empty</string>
     <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
     <string name="account_create_title">Create account</string>
@@ -595,6 +594,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_credit_limit">Credit limit</string>
     <string name="account_details_interest_rate">Interest rate</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
+    <string name="account_details_description">Description</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>

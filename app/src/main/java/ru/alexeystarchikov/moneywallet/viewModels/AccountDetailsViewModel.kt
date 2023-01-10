@@ -23,7 +23,14 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
 
     val additionalDetails = mAccountDataFlow
         .filterNotNull()
-        .mapLatest { mapAdditionalDetails(it.account, it.currency) }
+        .mapLatest {
+            val result = mutableListOf<Pair<String, String>>()
+            mapAdditionalDetails(result, it.account, it.currency)
+            if (!it.account.description.isNullOrBlank())
+                result.add("description" to it.account.description!!)
+
+            result
+        }
 
     fun setAccountId(accountId: UUID) {
         viewModelScope.launch { mAccountIdFlow.emit(accountId) }
@@ -52,9 +59,11 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
     }
 
     protected open suspend fun mapAdditionalDetails(
+        result: MutableList<Pair<String, String>>,
         account: Account,
         currency: Currency
-    ): Map<String, String> = emptyMap()
+    ) {
+    }
 
     init {
         mFilterLiveData.value = TransactionFilterModeEnum.None

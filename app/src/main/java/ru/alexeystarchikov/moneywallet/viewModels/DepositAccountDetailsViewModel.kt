@@ -14,8 +14,12 @@ class DepositAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
 ) : AccountDetailsViewModel(database) {
-    override suspend fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
-        val result = mutableMapOf<String, String>()
+    override suspend fun mapAdditionalDetails(
+        result: MutableList<Pair<String, String>>,
+        account: Account,
+        currency: Currency
+    ) {
+        super.mapAdditionalDetails(result, account, currency)
 
         val now = timeService.getCurrent()
         val startDate = AccountHelper.getValue(
@@ -31,25 +35,28 @@ class DepositAccountDetailsViewModel @Inject constructor(
         val rate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
         if (startDate != endDate && rate > 0) {
-            result["interest_rate"] = "$rate%"
-            result["deposit_end_date"] = DateFormat.getDateInstance(DateFormat.SHORT).format(endDate)
+            result.add("interest_rate" to "$rate%")
+            result.add(
+                "deposit_end_date" to DateFormat.getDateInstance(DateFormat.SHORT).format(endDate)
+            )
 
             val daysBetween = 1 + (endDate.time - startDate.time) / 1000.0 / 60.0 / 60.0 / 24.0
             val periodRate = BigDecimal.valueOf(daysBetween * rate / 365.0 / 100.0)
             val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
             val interest = balance.multiply(periodRate)
             if (interest != BigDecimal.ZERO) {
-                result["possible_interest"] = currency.amountToText(interest)
+                result.add("possible_interest" to currency.amountToText(interest))
                 val foo =
                     endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
-                result["interest_after"] = DateUtils.getRelativeTimeSpanString(
-                    endDate.time,
-                    timeService.getCurrent().timeInMillis,
-                    if (foo > 30) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
-                    DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_ABBREV_RELATIVE
-                )?.toString() ?: ""
+                result.add(
+                    "interest_after" to (DateUtils.getRelativeTimeSpanString(
+                        endDate.time,
+                        timeService.getCurrent().timeInMillis,
+                        if (foo > 30) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
+                        DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_ABBREV_RELATIVE
+                    )?.toString() ?: "")
+                )
             }
         }
-        return result
     }
 }

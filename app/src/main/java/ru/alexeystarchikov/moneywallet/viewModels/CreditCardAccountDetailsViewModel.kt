@@ -16,11 +16,15 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
 ) : AccountDetailsViewModel(database) {
-    override suspend fun mapAdditionalDetails(account: Account, currency: Currency): Map<String, String> {
-        val result = mutableMapOf<String, String>()
+    override suspend fun mapAdditionalDetails(
+        result: MutableList<Pair<String, String>>,
+        account: Account,
+        currency: Currency
+    ) {
+        super.mapAdditionalDetails(result, account, currency)
 
         val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
-        result["confirmed_balance"] = currency.amountToText(confirmedBalance)
+        result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
 
         val creditLimit = AccountHelper.getValue(
             account.additionalInfo,
@@ -28,13 +32,13 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
             BigDecimal.ZERO
         )
         if (creditLimit != BigDecimal.ZERO)
-            result["credit_limit"] = currency.amountToText(creditLimit)
+            result.add("credit_limit" to currency.amountToText(creditLimit))
 
         val gracePeriod = AccountHelper.getValue(account.additionalInfo, Account.GRACE_PERIOD, 0)
         val gracePeriodDay =
             AccountHelper.getValue(account.additionalInfo, Account.GRACE_PERIOD_DAY, 1)
         if (gracePeriod > 0 && gracePeriodDay > 0) {
-            result["grace_period"] = gracePeriod.toString()
+            result.add("grace_period" to gracePeriod.toString())
 
             // Statement date
             val calendar = timeService.getCurrent()
@@ -43,13 +47,15 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                 calendar.add(Calendar.MONTH, -1)
             calendar[Calendar.DAY_OF_MONTH] = gracePeriodDay
             val statementDate = calendar.time
-            result["statement_date"] =
-                DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
+            result.add(
+                "statement_date" to
+                        DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
+            )
             val statementBalance =
                 mDatabase.accountDao.getBalanceBeforeDate(account.id, statementDate)
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
-                result["statement_date_balance"] = currency.amountToText(statementBalance)
+                result.add("statement_date_balance" to currency.amountToText(statementBalance))
                 // Grace period expiration date
                 when (gracePeriod) {
                     30 -> calendar.add(Calendar.MONTH, 1)
@@ -60,15 +66,19 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                 }
                 val graceExpirationDate = calendar.time
 
-                result["days_to_payback"] = DateUtils.getRelativeTimeSpanString(
-                    graceExpirationDate.time,
-                    timeService.getCurrent().timeInMillis,
-                    DateUtils.DAY_IN_MILLIS,
-                    DateUtils.FORMAT_ABBREV_ALL
-                )?.toString() ?: ""
+                result.add(
+                    "days_to_payback" to (DateUtils.getRelativeTimeSpanString(
+                        graceExpirationDate.time,
+                        timeService.getCurrent().timeInMillis,
+                        DateUtils.DAY_IN_MILLIS,
+                        DateUtils.FORMAT_ABBREV_ALL
+                    )?.toString() ?: "")
+                )
 
-                result["grace_period_expiration_date"] =
-                    DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
+                result.add(
+                    "grace_period_expiration_date" to
+                            DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
+                )
 
                 val incomeAfterStatement = mDatabase.accountDao.getIncomesBetween(
                     account.id,
@@ -76,9 +86,8 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                     timeService.getCurrent().time
                 )
                 val debt = statementBalance + incomeAfterStatement
-                result["statement_debt"] = currency.amountToText(debt)
+                result.add("statement_debt" to currency.amountToText(debt))
             }
         }
-        return result
     }
 }

@@ -193,7 +193,7 @@
                     android:id="@+id/description"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/account_edit_description"
+                    android:hint="@string/account_details_description"
                     android:inputType="text|textMultiLine|textCapSentences"/>
             </com.google.android.material.textfield.TextInputLayout>
 

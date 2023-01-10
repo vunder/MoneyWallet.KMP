@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.VerticalSpaceItemDecoration
 
 class AccountDetailsBottomSheetFragment private constructor(
     private val mAccount: AccountWithCurrency,
-    private val mDetails: Map<String, String>
+    private val mDetails: List<Pair<String, String>>
 ) : BottomSheetDialogFragment() {
     @SuppressLint("SetTextI18n")
     override fun onCreateView(
@@ -42,7 +42,7 @@ class AccountDetailsBottomSheetFragment private constructor(
         }
         binding.accountName.text = "${mAccount.account.name} [${mAccount.currency.isoCode}]"
         binding.propertyList.layoutManager = LinearLayoutManager(context)
-        binding.propertyList.adapter = DetailsAdapter(mDetails.entries.toList())
+        binding.propertyList.adapter = DetailsAdapter(mDetails)
         binding.propertyList.addItemDecoration(
             VerticalSpaceItemDecoration(requireContext().getPixels(16))
         )
@@ -63,7 +63,7 @@ class AccountDetailsBottomSheetFragment private constructor(
     }
 
     class DetailsAdapter(
-        private val mItems: List<Map.Entry<String, String>>
+        private val mItems: List<Pair<String, String>>
     ) : RecyclerView.Adapter<DetailsHolder>() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DetailsHolder {
@@ -80,15 +80,15 @@ class AccountDetailsBottomSheetFragment private constructor(
         override fun onBindViewHolder(holder: DetailsHolder, position: Int) {
             val item = mItems[position]
             val id = holder.itemView.context.resources.getIdentifier(
-                "account_details_${item.key}",
+                "account_details_${item.first}",
                 "string",
                 holder.itemView.context.packageName
             )
             val title = if (id > 0)
                 holder.itemView.context.getString(id)
             else
-                item.key
-            holder.setData(title, item.value)
+                item.first
+            holder.setData(title, item.second)
         }
 
         override fun getItemCount(): Int = mItems.size
@@ -98,7 +98,7 @@ class AccountDetailsBottomSheetFragment private constructor(
         fun show(
             fragmentManager: FragmentManager,
             account: AccountWithCurrency,
-            details: Map<String, String>
+            details: List<Pair<String, String>>
         ) {
             AccountDetailsBottomSheetFragment(account, details)
                 .show(fragmentManager, "AccountDetails")
