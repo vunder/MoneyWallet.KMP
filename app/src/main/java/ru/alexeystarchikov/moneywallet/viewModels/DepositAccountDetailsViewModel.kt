@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
+import java.text.DateFormat
 import javax.inject.Inject
 
 class DepositAccountDetailsViewModel @Inject constructor(
@@ -30,6 +31,9 @@ class DepositAccountDetailsViewModel @Inject constructor(
         val rate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
         if (startDate != endDate && rate > 0) {
+            result["interest_rate"] = "$rate%"
+            result["deposit_end_date"] = DateFormat.getDateInstance(DateFormat.SHORT).format(endDate)
+
             val daysBetween = 1 + (endDate.time - startDate.time) / 1000.0 / 60.0 / 60.0 / 24.0
             val periodRate = BigDecimal.valueOf(daysBetween * rate / 365.0 / 100.0)
             val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)

@@ -43,9 +43,7 @@
     <string name="account_loan_owes_you">Вам должны:</string>
     <string name="account_debit_card_available">Доступно:</string>
     <string name="account_debit_card_overdraft">Овердрафт</string>
-    <string name="account_bank_account_interest_rate">Процентная ставка</string>
     <string name="account_deposit_start_date">Дата начала вклада</string>
-    <string name="account_deposit_end_date">Дата завершения вклада</string>
     <string name="account_credit_card_grace_period">Льготный период (в днях)</string>
     <string name="account_credit_card_grace_period_wrong_value">Льготный период не может быть меньше 0</string>
     <string name="account_credit_card_grace_period_day">День начала льготного периода</string>
@@ -579,6 +577,8 @@
     <string name="account_details_statement_debt">Долг по выписке</string>
     <string name="account_details_confirmed_balance">Согласованный баланс</string>
     <string name="account_details_credit_limit">Кредитный лимит</string>
+    <string name="account_details_interest_rate">Процентная ставка</string>
+    <string name="account_details_deposit_end_date">Дата завершения вклада</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>
