@@ -16,11 +16,9 @@ interface WorklogDao {
     @Delete
     fun remove(item: Worklog)
 
-    @get:Transaction
     @get:Query("SELECT * FROM Worklog")
     val all: Flow<List<Worklog>>
 
-    @Transaction
     @Query("SELECT * FROM Worklog WHERE parentId=:parent")
     fun get(parent: UUID): Flow<List<Worklog>>
 }
