@@ -16,6 +16,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -1039,6 +1040,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (_binding == null)
             return
 
+        binding.image.isVisible = !searchActive
         binding.name.text = when {
             searchActive -> null
             selectionMode -> tracker!!.selection.size().toString()
