@@ -92,7 +92,6 @@ class SynchronizationWorker @AssistedInject constructor(
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
             return false
 
-
         // For manual sync and sync after changes in app - always allow to run
         if (inputData.getString(JOB_TYPE) == "auto" || inputData.getString(JOB_TYPE) == "manual")
             return true
