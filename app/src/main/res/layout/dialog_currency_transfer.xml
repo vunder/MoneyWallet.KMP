@@ -95,7 +95,7 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <ImageButton
-        android:contentDescription="@string/currency_exchange_rate"
+        android:contentDescription="@string/account_details_exchange_rate"
         android:id="@+id/refresh_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

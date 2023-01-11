@@ -63,6 +63,13 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
         account: Account,
         currency: Currency
     ) {
+        mDatabase.currencyDao.mainCurrency?.let { mainCurrency ->
+            if (mainCurrency.id != currency.id) {
+                mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)?.let { latestRate ->
+                    result.add("exchange_rate" to "1 ${currency.isoCode} = ${latestRate.rate} ${mainCurrency.isoCode}")
+                }
+            }
+        }
     }
 
     init {

@@ -25,7 +25,6 @@
         <item>Six digits</item>
         <item>Eight digits</item>
     </string-array>
-    <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>
     <string name="currency_edit_title">Edit currency</string>
     <string name="currency_delete_title">Delete currency \"%1$s, %2$s\"</string>
@@ -595,6 +594,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_interest_rate">Interest rate</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
+    <string name="account_details_exchange_rate">Exchange rate</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>

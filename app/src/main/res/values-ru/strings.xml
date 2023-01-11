@@ -109,7 +109,6 @@
         <item>Шесть знака</item>
         <item>Восемь знака</item>
     </string-array>
-    <string name="currency_exchange_rate">Курс обмена</string>
     <string name="currency_iso_code">ISO-код</string>
     <string name="currency_create_title">Новая валюта</string>
     <string name="currency_edit_title">Изменить валюту</string>
@@ -579,6 +578,7 @@
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
+    <string name="account_details_exchange_rate">Курс обмена</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

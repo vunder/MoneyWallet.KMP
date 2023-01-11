@@ -127,7 +127,7 @@
                     android:id="@+id/currency_exchange_rate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/currency_exchange_rate"
+                    android:hint="@string/account_details_exchange_rate"
                     android:inputType="numberDecimal"
                     android:maxLines="1"
                     tools:text="1.0"

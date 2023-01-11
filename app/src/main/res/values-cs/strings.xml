@@ -26,7 +26,6 @@
         <item>6 číslice</item>
         <item>8 číslice</item>
     </string-array>
-    <string name="currency_exchange_rate">Exchange rate</string>
     <string name="currency_create_title">Create currency</string>
     <string name="currency_edit_title">Editace měny</string>
     <string name="currency_delete_title">Delete currency \"%1$s, %2$s\"</string>
@@ -579,6 +578,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="account_details_interest_rate">Zajímavé sazby</string>
     <string name="account_details_deposit_end_date">Datum splatnosti vkladu</string>
     <string name="account_details_description">Popis</string>
+    <string name="account_details_exchange_rate">Směnný kurz</string>
 
     <string name="recurring_text">návrat</string>
     <string name="recurring_create_new">Schedule</string>
