@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.DateFormat
+import java.util.*
 import javax.inject.Inject
 
 class DepositAccountDetailsViewModel @Inject constructor(
@@ -34,16 +35,27 @@ class DepositAccountDetailsViewModel @Inject constructor(
         )
         val rate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        if (startDate != endDate && rate > 0) {
+        if (startDate < endDate && rate > 0) {
             result.add("interest_rate" to "$rate%")
             result.add(
                 "deposit_end_date" to DateFormat.getDateInstance(DateFormat.SHORT).format(endDate)
             )
 
-            val daysBetween = 1 + (endDate.time - startDate.time) / 1000.0 / 60.0 / 60.0 / 24.0
-            val periodRate = BigDecimal.valueOf(daysBetween * rate / 365.0 / 100.0)
+            var months = 0
+            val endCalendar = Calendar.getInstance().apply {
+                time = endDate
+                add(Calendar.DATE, -1)
+            }
+            val calendar = Calendar.getInstance().apply { time = startDate }
+            while (calendar.time < endCalendar.time) {
+                ++months
+                calendar.add(Calendar.MONTH, 1)
+            }
+
             val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
-            val interest = balance.multiply(periodRate)
+            val multiplicator = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
+            val interest = balance.multiply(multiplicator).subtract(balance)
+
             if (interest != BigDecimal.ZERO) {
                 result.add("possible_interest" to currency.amountToText(interest))
                 val foo =
