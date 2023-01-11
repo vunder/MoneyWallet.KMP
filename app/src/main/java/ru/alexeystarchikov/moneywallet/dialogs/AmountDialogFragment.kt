@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
 import java.util.*
 import javax.inject.Inject
 
@@ -154,8 +155,10 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
         mViewModel.currentNumber().removeObservers(this)
-        mViewModel.currentNumber()
-            .observe(this) { text: String? -> binding.dialogCalculatorAmount.text = text }
+        val numberFormat = NumberFormat.getNumberInstance()
+        mViewModel.currentNumber().observe(this) {
+            binding.dialogCalculatorAmount.text = numberFormat.format(it.toDouble())
+        }
         mViewModel.history().removeObservers(this)
         mViewModel.history()
             .observe(this) { text: String? -> binding.dialogCalculatorHistory.text = text }
