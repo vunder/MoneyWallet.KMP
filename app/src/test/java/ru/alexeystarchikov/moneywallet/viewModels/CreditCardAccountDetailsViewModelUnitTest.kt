@@ -14,9 +14,7 @@ import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.junit.rules.TestRule
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.*
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -54,6 +52,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(BigDecimal.ZERO))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
+        Mockito.`when`(dbMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
+
         timeServiceMock = Mockito.mock(TimeService::class.java)
 
         sut = CreditCardAccountDetailsViewModel(MoneyWalletDatabase(dbMock), timeServiceMock)
@@ -65,7 +65,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
-        Assertions.assertFalse(details.containsKey("grace_period"))
+        Assertions.assertEquals(0, details.count { it.first == "grace_period" })
     }
 
     @Test
@@ -74,7 +74,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
-        Assertions.assertFalse(details.containsKey("grace_period"))
+        Assertions.assertEquals(0, details.count { it.first == "grace_period" })
     }
 
     @Test
@@ -103,7 +103,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
         val details = sut.additionalDetails.first()
         Assertions.assertEquals(
             "$${NumberFormat.getInstance().format(-4300)}",
-            details["statement_debt"]
+            details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }
 

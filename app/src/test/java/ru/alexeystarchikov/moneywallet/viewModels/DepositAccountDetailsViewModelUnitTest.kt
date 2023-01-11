@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions
 import org.junit.rules.TestRule
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -52,6 +53,8 @@ class DepositAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(accountWithCurrency))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
+        Mockito.`when`(dbMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
+
         timeServiceMock = Mockito.mock(TimeService::class.java)
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(Calendar.getInstance())
 
@@ -72,7 +75,7 @@ class DepositAccountDetailsViewModelUnitTest {
         val details = sut.additionalDetails.first()
         Assertions.assertEquals(
             "$${NumberFormat.getInstance().format(41.1)}",
-            details["possible_interest"]
+            details.firstOrNull { it.first == "possible_interest" }?.second
         )
     }
 
