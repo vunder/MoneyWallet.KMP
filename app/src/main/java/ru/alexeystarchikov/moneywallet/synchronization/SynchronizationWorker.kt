@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
 import androidx.lifecycle.LiveData
+import androidx.preference.PreferenceManager
 import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -41,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -55,6 +57,7 @@ import java.net.SocketTimeoutException
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
+import kotlin.math.pow
 import kotlin.random.Random
 
 @HiltWorker
@@ -73,20 +76,40 @@ class SynchronizationWorker @AssistedInject constructor(
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override fun canDoWork(): Boolean {
-        if (!PreferencesHelper.getSyncEnabled(applicationContext))
+    override fun canDoWork(lastWork: Work?): Boolean {
         // Do not process in case sync disabled
-            return false
-        if (inputData.getString(JOB_TYPE) == "periodic" && !PreferencesHelper.getAutoSyncEnabled(
-                applicationContext
-            )
-        )
-        // Do not process in case auto-sync disabled and this is periodic task
+        if (!PreferencesHelper.getSyncEnabled(applicationContext))
             return false
 
+        // Do not process in case auto-sync disabled and this is periodic task
+        if (inputData.getString(JOB_TYPE) == "periodic"
+            && !PreferencesHelper.getAutoSyncEnabled(applicationContext)
+        )
+            return false
+
+        // Do not process if there is a running task
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
         if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
             return false
+
+
+        // For manual sync and sync after changes in app - always allow to run
+        if (inputData.getString(JOB_TYPE) == "auto" || inputData.getString(JOB_TYPE) == "manual")
+            return true
+
+        if (lastWork != null) {
+            val period = PreferenceManager.getDefaultSharedPreferences(applicationContext)
+                .getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
+                ?.toIntOrNull() ?: 0
+            val milliSecondsPeriod = 2.0.pow(period) * 60 * 60 * 1000
+
+            // Do process if difference between last run and current time is less than 75% of sync period
+            if (lastWork.status == Status.Success
+                && lastWork.finishDate != null
+                && Date().time - lastWork.finishDate!!.time < (milliSecondsPeriod * 0.75)
+            )
+                return false
+        }
 
         return true
     }

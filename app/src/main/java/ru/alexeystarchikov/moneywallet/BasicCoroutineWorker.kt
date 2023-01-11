@@ -67,7 +67,7 @@ abstract class BasicCoroutineWorker(
 
     protected abstract fun getLaunchType(): LaunchType
 
-    protected open fun canDoWork(): Boolean = true
+    protected open fun canDoWork(lastWork: Work?): Boolean = true
 
     protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
 
@@ -139,7 +139,9 @@ abstract class BasicCoroutineWorker(
     override suspend fun doWork(): Result {
         val startDate = Calendar.getInstance(Locale.getDefault()).time
 
-        if (!canDoWork())
+        val lastWork = wdb.workDao.lastTaskWorkSingle(this.javaClass.name)
+
+        if (!canDoWork(lastWork))
             return Result.success()
 
         val work = Work(
