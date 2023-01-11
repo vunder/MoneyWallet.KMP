@@ -11,6 +11,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         tools:text="Property"
+        android:textColor="?android:attr/textColorPrimary"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"/>
@@ -21,8 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         tools:text="Value"
-        android:textColor="@color/accountNegativeBalance"
-        android:textStyle="italic"
+        android:textColor="?android:attr/colorAccent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/title"/>
