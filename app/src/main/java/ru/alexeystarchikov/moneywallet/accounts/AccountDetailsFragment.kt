@@ -340,17 +340,9 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setCancelable(false)
                     .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
                         //Ask for amount
-                        var amount = mDatabase.accountDao.getBalance(mAccount!!.id)
-                        amount = amount
-                            .scaleByPowerOfTen(mCurrency!!.digits)
-                        amount = amount
-                            .round(
-                                MathContext(
-                                    amount.abs().toInt().toString().length,
-                                    RoundingMode.HALF_EVEN
-                                )
-                            )
-                            .scaleByPowerOfTen(-mCurrency!!.digits)
+                        val amount = mDatabase.accountDao.getBalance(mAccount!!.id)
+                            .setScale(mCurrency!!.digits, RoundingMode.HALF_UP)
+                            .round(MathContext.DECIMAL128)
                         val amountDialog = AmountDialogFragment.newInstance(
                             amount,
                             mCurrency!!,
