@@ -1032,7 +1032,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (_binding == null)
             return
 
-        binding.image.isVisible = !searchActive
+        binding.image.isVisible = !searchActive && !selectionMode
         binding.name.text = when {
             searchActive -> null
             selectionMode -> tracker!!.selection.size().toString()
