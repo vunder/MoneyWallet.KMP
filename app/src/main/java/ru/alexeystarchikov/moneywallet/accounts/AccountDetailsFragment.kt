@@ -171,9 +171,8 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
             }
         })
-        binding.image.setOnClickListener { showAccountDetails() }
-        binding.name.setOnClickListener { showAccountDetails() }
-        binding.balance.setOnClickListener { showAccountDetails() }
+
+        binding.accountImageAndName.setOnClickListener { if (!selectionMode && !searchActive) showAccountDetails() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
