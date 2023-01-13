@@ -202,6 +202,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         val searchView =
                             optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
                         val searchModeActive = searchView?.isIconified == false
+                        binding.image.isVisible = !searchActive && !selectionMode
 
                         val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             val windowMetrics = requireActivity().windowManager.currentWindowMetrics
