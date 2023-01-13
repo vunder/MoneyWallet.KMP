@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.changeSearchViewTextColor
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -87,7 +86,6 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
         val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        requireContext().changeSearchViewTextColor(searchView)
 
         lifecycleScope.launchWhenStarted {
             searchView.collectLatestChange { viewModel.setQuery(it) }

@@ -152,7 +152,7 @@ class ScheduledTransactionHolder(
     init {
         if (addMargins) {
             val lp = itemView.layoutParams as RecyclerView.LayoutParams
-            val px = getPixels(8, itemView.context)
+            val px = itemView.context.getPixels(8)
             lp.marginStart = px
             lp.marginEnd = px
         }

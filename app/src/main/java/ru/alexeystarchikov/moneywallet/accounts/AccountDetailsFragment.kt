@@ -214,7 +214,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             displayMetrics.widthPixels
                         }
 
-                        val px = getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44, requireContext())
+                        val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
                         binding.name.apply {
                             maxWidth = screenWidth - px
                             text = if (searchModeActive) null else mAccount!!.name
@@ -257,7 +257,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         optionsMenu = menu
         val menuItem = menu.findItem(R.id.account_details_menu_search)
         val searchView = menuItem.actionView as SearchView
-        requireContext().changeSearchViewTextColor(searchView)
         menu.findItem(R.id.account_details_menu_search)
             .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
