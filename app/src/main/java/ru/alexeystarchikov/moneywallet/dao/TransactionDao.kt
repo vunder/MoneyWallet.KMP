@@ -405,13 +405,13 @@ abstract class TransactionDao {
     @Query("SELECT count(*) <= 0 FROM `Transaction`")
     abstract fun noTransactions(): Boolean
 
-    @get:TypeConverters(DateTypeConverter::class)
-    @get:Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
-    abstract val minDate: Date?
+    @TypeConverters(DateTypeConverter::class)
+    @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
+    abstract fun minDate(): Date?
 
-    @get:TypeConverters(DateTypeConverter::class)
-    @get:Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
-    abstract val maxDate: Date?
+    @TypeConverters(DateTypeConverter::class)
+    @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
+    abstract fun maxDate(): Date?
 
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>

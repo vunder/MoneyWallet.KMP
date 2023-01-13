@@ -132,8 +132,8 @@ class ScheduledTransactionListFragment : FragmentBase() {
             )
                 .flatMapLatest {
                     combine(
-                        mDatabase.scheduledTransactionDao.liveScheduleDetails,
-                        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails,
+                        mDatabase.scheduledTransactionDao.liveScheduleDetails(),
+                        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
                         mDatabase.currencyDao.observeAll(),
                         mDatabase.currencyRateDao.latestRates()
                     ) { details, otherDetails, currencies, rates ->

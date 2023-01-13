@@ -75,12 +75,12 @@ object Triggers {
     }
 
     fun deleteAllTriggers(db: SupportSQLiteDatabase) {
-        db.query("SELECT name FROM sqlite_master WHERE type == 'index'", null).use { cursor ->
-            val numTriggers = cursor?.count ?: 0
+        db.query("SELECT name FROM sqlite_master WHERE type == 'index'").use { cursor ->
+            val numTriggers = cursor.count ?: 0
             if (numTriggers > 0) {
                 val triggerNames = arrayOfNulls<String>(numTriggers)
                 var i = 0
-                while (cursor!!.moveToNext()) {
+                while (cursor.moveToNext()) {
                     triggerNames[i++] = cursor.getString(cursor.getColumnIndexOrThrow("name"))
                 }
                 i = 0

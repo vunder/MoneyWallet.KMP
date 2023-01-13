@@ -242,7 +242,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 mNotificationsFlow
             )
                 .flatMapLatest {
-                    mDatabase.accountDao.allWithCurrency
+                    mDatabase.accountDao.allWithCurrency()
                         .map { it.toMutableList() }
                 }
                 .collect {
@@ -258,7 +258,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             )
                 .flatMapLatest {
                     combine(
-                        mDatabase.accountDao.groupsWithDetails,
+                        mDatabase.accountDao.groupsWithDetails(),
                         mDatabase.currencyDao.observeAll(),
                         mDatabase.currencyRateDao.latestRates()
                     ) { groups, currencies, rates ->

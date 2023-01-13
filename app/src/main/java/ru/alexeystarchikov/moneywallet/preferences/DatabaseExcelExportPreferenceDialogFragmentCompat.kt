@@ -58,11 +58,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         account = database.accountDao.all()[0]
         val calendar = Calendar.getInstance(Locale.getDefault())
         if (!database.transactionDao.noTransactions()) calendar.time =
-            database.transactionDao.minDate!!
+            database.transactionDao.minDate()!!
         calendar.resetTime()
         startDate = calendar.time
         if (!database.transactionDao.noTransactions()) calendar.time =
-            database.transactionDao.maxDate!!
+            database.transactionDao.maxDate()!!
         calendar.resetTime()
         endDate = calendar.time
     }

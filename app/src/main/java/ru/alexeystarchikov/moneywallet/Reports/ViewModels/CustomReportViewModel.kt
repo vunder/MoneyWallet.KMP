@@ -264,10 +264,10 @@ open class CustomReportViewModel @Inject constructor(
 
     private fun getAllDateRange(dates: Array<Date?>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = database.transactionDao.minDate ?: Date()
+        calendar.time = database.transactionDao.minDate() ?: Date()
         calendar.resetTime()
         dates[0] = calendar.time
-        calendar.time = database.transactionDao.maxDate ?: Date()
+        calendar.time = database.transactionDao.maxDate() ?: Date()
         calendar.resetTime()
         calendar.add(Calendar.DATE, 1)
         calendar.add(Calendar.MILLISECOND, -1)

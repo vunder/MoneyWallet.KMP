@@ -78,12 +78,12 @@ object Indices {
     }
 
     fun deleteAllIndices(db: SupportSQLiteDatabase) {
-        db.query("SELECT name FROM sqlite_master WHERE type == 'index'", null).use { cursor ->
-            val numIndexes = cursor?.count ?: 0
+        db.query("SELECT name FROM sqlite_master WHERE type == 'index'").use { cursor ->
+            val numIndexes = cursor.count ?: 0
             if (numIndexes > 0) {
                 val indexNames = arrayOfNulls<String>(numIndexes)
                 var i = 0
-                while (cursor!!.moveToNext()) {
+                while (cursor.moveToNext()) {
                     indexNames[i++] = cursor.getString(cursor.getColumnIndexOrThrow("name"))
                 }
                 i = 0

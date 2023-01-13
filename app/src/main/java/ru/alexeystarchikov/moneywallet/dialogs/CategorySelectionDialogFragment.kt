@@ -102,7 +102,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                         val finalCategoryId = categoryId
                         database
                             .accountDao
-                            .allWithCurrency
+                            .allWithCurrency()
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->
@@ -165,7 +165,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 .collect { categories: List<Category> ->
                     adapter.setCategories(categories, searchText)
                     if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
-                        database.accountDao.allWithCurrency
+                        database.accountDao.allWithCurrency()
                             .take(1)
                             .map { it.toMutableList() }
                             .collect { accounts ->

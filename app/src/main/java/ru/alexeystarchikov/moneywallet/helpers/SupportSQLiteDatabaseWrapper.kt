@@ -46,62 +46,54 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         return database.inTransaction()
     }
 
-    override fun isDbLockedByCurrentThread(): Boolean {
-        return database.isDbLockedByCurrentThread
-    }
+    override val isDbLockedByCurrentThread: Boolean
+        get() = database.isDbLockedByCurrentThread
 
     override fun yieldIfContendedSafely(): Boolean {
         return database.yieldIfContendedSafely()
     }
 
-    override fun yieldIfContendedSafely(sleepAfterYieldDelay: Long): Boolean {
-        return database.yieldIfContendedSafely(sleepAfterYieldDelay)
+    override fun yieldIfContendedSafely(sleepAfterYieldDelayMillis: Long): Boolean {
+        return database.yieldIfContendedSafely(sleepAfterYieldDelayMillis)
     }
 
-    override fun getVersion(): Int {
-        return database.version
-    }
+    override var version: Int
+        get() = database.version
+        set(value) {
+            database.version = value
+        }
 
-    override fun setVersion(version: Int) {
-        database.version = version
-    }
-
-    override fun getMaximumSize(): Long {
-        return database.maximumSize
-    }
+    override val maximumSize: Long
+        get() = database.maximumSize
 
     override fun setMaximumSize(numBytes: Long): Long {
         return database.setMaximumSize(numBytes)
     }
 
-    override fun getPageSize(): Long {
-        return database.pageSize
+    override var pageSize: Long
+        get() = database.pageSize
+        set(value) {
+            database.pageSize = value
+        }
+
+    override fun query(query: String): Cursor {
+        return query(query, emptyArray())
     }
 
-    override fun setPageSize(numBytes: Long) {
-        database.pageSize = numBytes
-    }
-
-    override fun query(query: String?): Cursor? {
-        return query(query, null)
-    }
-
-    override fun query(query: String?, bindArgs: Array<Any>?): Cursor? {
-        val params: Array<String?>? = if (bindArgs != null) arrayOfNulls(bindArgs.size) else null
-        if (params != null) {
-            var index = 0
-            for (arg in bindArgs!!) {
-                params[index++] = arg.toString()
-            }
+    override fun query(query: String, bindArgs: Array<out Any?>): Cursor {
+        val params: Array<String?> = arrayOfNulls(bindArgs.size)
+        var index = 0
+        for (arg in bindArgs) {
+            params[index++] = arg.toString()
         }
         return database.rawQuery(query, params)
     }
 
-    override fun query(query: SupportSQLiteQuery?): Cursor? {
+    override fun query(query: SupportSQLiteQuery): Cursor {
         throw NotImplementedException("query(SupportSQLiteQuery query)")
     }
 
-    override fun query(query: SupportSQLiteQuery?, cancellationSignal: CancellationSignal?): Cursor? {
+    override fun query(query: SupportSQLiteQuery, cancellationSignal: CancellationSignal?): Cursor {
         throw NotImplementedException("compileStatement")
     }
 
@@ -110,11 +102,17 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         throw NotImplementedException("insert")
     }
 
-    override fun delete(table: String, whereClause: String, whereArgs: Array<Any>): Int {
+    override fun delete(table: String, whereClause: String?, whereArgs: Array<out Any?>?): Int {
         throw NotImplementedException("delete")
     }
 
-    override fun update(table: String, conflictAlgorithm: Int, values: ContentValues, whereClause: String, whereArgs: Array<Any>): Int {
+    override fun update(
+        table: String,
+        conflictAlgorithm: Int,
+        values: ContentValues,
+        whereClause: String?,
+        whereArgs: Array<out Any?>?
+    ): Int {
         throw NotImplementedException("update")
     }
 
@@ -123,26 +121,22 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         database.execSQL(sql)
     }
 
-    @Throws(SQLException::class)
-    override fun execSQL(sql: String, bindArgs: Array<Any>) {
+    override fun execSQL(sql: String, bindArgs: Array<out Any?>) {
         database.execSQL(sql, bindArgs)
     }
 
-    override fun isReadOnly(): Boolean {
-        return database.isReadOnly
-    }
+    override val isReadOnly: Boolean
+        get() = database.isReadOnly
 
-    override fun isOpen(): Boolean {
-        return database.isOpen
-    }
+    override val isOpen: Boolean
+        get() = database.isOpen
 
     override fun needUpgrade(newVersion: Int): Boolean {
         return database.needUpgrade(newVersion)
     }
 
-    override fun getPath(): String {
-        return database.path
-    }
+    override val path: String?
+        get() = database.path
 
     override fun setLocale(locale: Locale) {
         database.setLocale(locale)
@@ -152,8 +146,8 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         database.setMaxSqlCacheSize(cacheSize)
     }
 
-    override fun setForeignKeyConstraintsEnabled(enable: Boolean) {
-        database.setForeignKeyConstraintsEnabled(enable)
+    override fun setForeignKeyConstraintsEnabled(enabled: Boolean) {
+        database.setForeignKeyConstraintsEnabled(enabled)
     }
 
     override fun enableWriteAheadLogging(): Boolean {
@@ -164,17 +158,14 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         database.disableWriteAheadLogging()
     }
 
-    override fun isWriteAheadLoggingEnabled(): Boolean {
-        return database.isWriteAheadLoggingEnabled
-    }
+    override val isWriteAheadLoggingEnabled: Boolean
+        get() = database.isWriteAheadLoggingEnabled
 
-    override fun getAttachedDbs(): List<Pair<String, String>> {
-        return database.attachedDbs
-    }
+    override val attachedDbs: List<Pair<String, String>>?
+        get() = database.attachedDbs
 
-    override fun isDatabaseIntegrityOk(): Boolean {
-        return database.isDatabaseIntegrityOk
-    }
+    override val isDatabaseIntegrityOk: Boolean
+        get() = database.isDatabaseIntegrityOk
 
     override fun close() {
         database.close()

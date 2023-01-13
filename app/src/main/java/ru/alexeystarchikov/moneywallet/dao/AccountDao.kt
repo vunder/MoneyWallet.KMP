@@ -53,9 +53,9 @@ abstract class AccountDao {
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: Flow<List<Account>>
 
-    @get:Transaction
-    @get:Query("SELECT * FROM Account ORDER BY Name")
-    abstract val allWithCurrency: Flow<List<AccountWithCurrency>>
+    @Transaction
+    @Query("SELECT * FROM Account ORDER BY Name")
+    abstract fun allWithCurrency(): Flow<List<AccountWithCurrency>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun all(): List<Account>
@@ -111,9 +111,9 @@ abstract class AccountDao {
     @get:Query("SELECT * FROM AccountsGroup")
     abstract val groups: Flow<List<AccountsGroup>>
 
-    @get:Transaction
-    @get:Query("SELECT * FROM AccountsGroup")
-    abstract val groupsWithDetails: Flow<List<AccountGroupDetails>>
+    @Transaction
+    @Query("SELECT * FROM AccountsGroup")
+    abstract fun groupsWithDetails(): Flow<List<AccountGroupDetails>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
     abstract fun getGroup(id: UUID): AccountsGroup?
