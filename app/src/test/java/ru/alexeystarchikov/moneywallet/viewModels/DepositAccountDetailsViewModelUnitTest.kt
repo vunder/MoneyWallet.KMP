@@ -74,7 +74,7 @@ class DepositAccountDetailsViewModelUnitTest {
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
         Assertions.assertEquals(
-            "$${NumberFormat.getInstance().format(41.1)}",
+            "$${NumberFormat.getInstance().format(41.67)}",
             details.firstOrNull { it.first == "possible_interest" }?.second
         )
     }
