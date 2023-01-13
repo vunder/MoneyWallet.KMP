@@ -371,6 +371,8 @@
     <string name="prefs_about_purchase_status_true">Куплена</string>
     <string name="prefs_about_purchase_status_false">Не куплена</string>
     <string name="prefs_about_restore_purchases">Восстановить покупки</string>
+    <string name="about_icons_by">Иконки</string>
+    <string name="about_icons_author">Артем Баранов</string>
     <string name="prefs_trn_view_category">Список платежей</string>
     <string name="prefs_trn_view_show_time">Отображать время</string>
     <string name="prefs_trn_view_show_time_description">Отображать время платежа в списке</string>

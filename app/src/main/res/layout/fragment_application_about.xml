@@ -80,6 +80,26 @@
         app:layout_constraintTop_toBottomOf="@+id/imageView" />
 
     <TextView
+        android:id="@+id/icons_caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/about_icons_by"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/purchase_caption" />
+
+    <TextView
+        android:id="@+id/icons_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:text="@string/about_icons_author"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@+id/icons_caption"
+        app:layout_constraintTop_toTopOf="@+id/icons_caption" />
+
+    <TextView
         android:id="@+id/purchase_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -103,11 +123,11 @@
         android:id="@+id/vk_image"
         android:layout_width="80dp"
         android:layout_height="80dp"
-        android:layout_marginEnd="8dp"
         android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toStartOf="@id/fb_image"
-        app:layout_constraintTop_toBottomOf="@+id/purchase_caption"
-        app:srcCompat="@drawable/social_vk"/>
+        app:layout_constraintTop_toBottomOf="@+id/icons_value"
+        app:srcCompat="@drawable/social_vk" />
 
     <ImageView
         android:id="@+id/fb_image"
@@ -116,7 +136,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/purchase_caption"
+        app:layout_constraintTop_toBottomOf="@+id/icons_value"
         app:srcCompat="@drawable/social_fb" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

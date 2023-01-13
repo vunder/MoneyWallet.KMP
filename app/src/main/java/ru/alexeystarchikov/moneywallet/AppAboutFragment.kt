@@ -37,6 +37,7 @@ class AppAboutFragment : FragmentBase() {
         if (Locale.getDefault().language != "ru") {
             binding.vkImage.visibility = View.GONE
         }
+        binding.iconsValue.setOnClickListener { iconsAuthorClick() }
         binding.vkImage.setOnClickListener { vkClick() }
         binding.fbImage.setOnClickListener { fbClick() }
         binding.email.setOnClickListener { sendEmailClick() }
@@ -54,6 +55,17 @@ class AppAboutFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun iconsAuthorClick() {
+//        val browserIntent =
+//            Intent(Intent.ACTION_VIEW, Uri.parse("mailto:spider3220@outlook.com"))
+//        startActivity(browserIntent)
+        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+            type = "plain/text"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf("spider3220@outlook.com"))
+        }
+        startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
 
     private fun vkClick() {

@@ -368,6 +368,8 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_about_purchase_status_true">Purchased</string>
     <string name="prefs_about_purchase_status_false">Not purchased</string>
     <string name="prefs_about_restore_purchases">Restore purchases</string>
+    <string name="about_icons_by">Icons by</string>
+    <string name="about_icons_author">Artem Baranov</string>
     <string name="prefs_trn_view_category">List of transactions</string>
     <string name="prefs_trn_view_show_time">Show time</string>
     <string name="prefs_trn_view_show_time_description">Show transaction time in the list of transactions</string>
