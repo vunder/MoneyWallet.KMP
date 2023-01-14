@@ -201,7 +201,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         }
                         val searchView =
                             optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                        val searchModeActive = searchView?.isIconified == false
+                        searchActive = searchView?.isIconified == false
                         binding.image.isVisible = !searchActive && !selectionMode
 
                         val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -218,7 +218,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
                         binding.name.apply {
                             maxWidth = screenWidth - px
-                            text = if (searchModeActive) null else mAccount!!.name
+                            text = if (searchActive) null else mAccount!!.name
                         }
                         if (mAccount!!.balance == null) {
                             mAccount!!.balance = mDatabase.accountDao.getBalance(mAccount!!.id)
@@ -229,7 +229,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                             mDatabase.accountDao.update(mAccount!!)
                             return@collect
                         }
-                        binding.balance.text = if (searchModeActive) null else balanceText
+                        binding.balance.text = if (searchActive) null else balanceText
                     }
             }
         }
