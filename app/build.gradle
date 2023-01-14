@@ -298,6 +298,7 @@ dependencies {
     rustoreImplementation 'com.google.android.play:core-ktx:1.8.1'
     rustoreImplementation 'ru.rustore.sdk:billingclient:0.0.7'
     rustoreImplementation 'ru.rustore.sdk:pushclient:0.0.7'
+    rustoreImplementation 'ru.rustore.sdk:review:0.1.2'
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0-beta3'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
