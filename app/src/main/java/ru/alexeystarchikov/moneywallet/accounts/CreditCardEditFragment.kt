@@ -82,8 +82,12 @@ class CreditCardEditFragment : FragmentBase() {
         viewLifecycleOwner.lifecycleScope.launchWhenResumed {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.gracePeriod.collectLatestChange { _viewModel.setGracePeriodText(it) }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodError.collect {
-                    binding.gracePeriod.error = when (it) {
+                    binding.gracePeriodLayout.error = when (it) {
                         CreditCardExtrasEditViewModel.GracePeriodErrorType.NoError ->
                             null
                         CreditCardExtrasEditViewModel.GracePeriodErrorType.WrongNumber ->
@@ -97,8 +101,12 @@ class CreditCardEditFragment : FragmentBase() {
         viewLifecycleOwner.lifecycleScope.launchWhenResumed {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.gracePeriodDay.collectLatestChange { _viewModel.setGracePeriodDayText(it) }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodDayError.collect {
-                    binding.gracePeriodDay.error = when (it) {
+                    binding.gracePeriodDayLayout.error = when (it) {
                         CreditCardExtrasEditViewModel.GracePeriodDayErrorType.NoError ->
                             null
                         CreditCardExtrasEditViewModel.GracePeriodDayErrorType.WrongNumber ->
