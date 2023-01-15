@@ -38,7 +38,7 @@
             android:id="@+id/dialog_calculator_clear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="?android:attr/colorControlHighlight"
+            android:backgroundTint="?android:attr/colorButtonNormal"
             android:layout_weight="1"
             android:layout_marginEnd="2dp"
             android:text="C" />
@@ -47,7 +47,7 @@
             android:id="@+id/dialog_calculator_backspace"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="?android:attr/colorButtonNormal"
+            android:backgroundTint="?android:attr/colorControlNormal"
             android:layout_weight="1"
             android:layout_marginHorizontal="2dp"
             android:text="&lt;" />
