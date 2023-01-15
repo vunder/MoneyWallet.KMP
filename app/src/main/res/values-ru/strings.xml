@@ -417,6 +417,7 @@
     <string name="prefs_restore_restore_error_database_create">Ошибка создания базы</string>
     <string name="prefs_restore_restore_error_database_helper">Ошибка базы</string>
     <string name="prefs_restore_restore_error_database_query">Ошибка выполнения запроса к базе</string>
+    <string name="prefs_database_import_export">Импорт или Экспорт данных</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Excel экспорт</string>
