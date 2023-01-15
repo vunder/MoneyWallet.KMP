@@ -55,6 +55,7 @@
         app:title="@string/prefs_database_import_export">
 
         <Preference
+            app:key="database_import_csv"
             app:iconSpaceReserved="false"
             app:title="Import from CSV" />
 

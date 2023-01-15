@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
@@ -29,7 +28,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -135,13 +133,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     @SuppressLint("RestrictedApi")
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        val activity: Activity? = activity
-        if (activity == null || preference.key == null) return super.onPreferenceTreeClick(
-            preference
-        )
+        if (preference.key == null)
+            return super.onPreferenceTreeClick(preference)
+
         when (preference.key) {
             "button_database_backup" -> {
-                AlertDialog.Builder(activity)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_database_backup_select_target_title)
                     .setSingleChoiceItems(
                         R.array.prefs_database_backup_target,
@@ -163,14 +160,14 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 return true
             }
             "button_database_shrink" -> {
-                val oldLength = activity.getDatabasePath("moneywallet.sqlite").length()
+                val oldLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                 mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
-                val newLength = activity.getDatabasePath("moneywallet.sqlite").length()
+                val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                 refreshShrink()
                 Toast
                     .makeText(
-                        activity,
-                        activity.getString(
+                        requireContext(),
+                        requireContext().getString(
                             R.string.prefs_database_shrink_complete,
                             (oldLength - newLength) / 1024.0
                         ),
@@ -179,13 +176,13 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     .show()
                 return true
             }
-            "database_export_excel", "database_export_csv" -> {
-                if (!PreferencesHelper.isProVersion(activity)) {
-                    AlertDialog.Builder(activity)
+            "database_import_csv", "database_export_excel", "database_export_csv" -> {
+                if (!PreferencesHelper.isProVersion(requireContext())) {
+                    AlertDialog.Builder(requireContext())
                         .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
                         .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
                         .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
-                            BillingHelper(activity)
+                            BillingHelper(requireActivity())
                                 .setOnPurchaseListener { x: Boolean ->
                                     if (x) preference.performClick()
                                 }
@@ -197,7 +194,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 return true
             }
             "run_database_check" -> {
-                DatabaseMaintenanceWorker.runManually(activity)
+                DatabaseMaintenanceWorker.runManually(requireContext())
                 return true
             }
             else -> {
