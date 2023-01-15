@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
@@ -115,7 +116,7 @@ class BudgetDetailsFragment : FragmentBase() {
                         requireContext(),
                         database,
                         factory,
-                        null,
+                        ::editTransactionClick,
                         null
                     )
                     binding.budgetDetailsTransactions.adapter = adapter
@@ -159,6 +160,9 @@ class BudgetDetailsFragment : FragmentBase() {
         super.onDestroyView()
         _binding = null
     }
+
+    private fun editTransactionClick(id: UUID) =
+        startActivity(TransactionActivity.newIntent(requireContext(), id))
 
     companion object {
         private const val ARG_BUDGET_ID = "BUDGET_ID"
