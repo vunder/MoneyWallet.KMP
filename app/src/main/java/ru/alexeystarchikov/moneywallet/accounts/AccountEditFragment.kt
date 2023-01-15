@@ -24,6 +24,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.os.bundleOf
@@ -304,7 +305,7 @@ class AccountEditFragment : FragmentBase() {
         if (viewModel.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
             updateAllWidgets(context)
         }
-        activity?.onBackPressed()
+        requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 
     private fun requestPicturePermissions() {
@@ -526,6 +527,7 @@ class AccountEditFragment : FragmentBase() {
 
     // Using Android 13 Photo Picker
     internal class PicturePickerContract : ActivityResultContract<Void?, Intent?>() {
+        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
         override fun createIntent(context: Context, input: Void?): Intent =
             Intent(MediaStore.ACTION_PICK_IMAGES).apply {
                 type = "image/*"
