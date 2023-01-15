@@ -1,18 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import android.content.Context
+import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.*
-import java.io.IOException
 import java.io.OutputStream
-import java.io.OutputStreamWriter
-import java.io.Writer
-import java.nio.charset.StandardCharsets
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -36,22 +32,15 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         outputStream: OutputStream,
         job: Job
     ) {
-        try {
-            OutputStreamWriter(outputStream, StandardCharsets.UTF_8).use { writer ->
-                exportTransactions(
-                    writer,
-                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
-                    arrayOf(
-                        DateTypeConverter.toString(startDate),
-                        DateTypeConverter.toString(endDate)
-                    ),
-                    job
-                )
-                writer.flush()
-            }
-        } catch (e: Exception) {
-            CrashesHelper.logError(e, "CsvDataExporter.exportAllAccounts")
-        }
+        exportTransactions(
+            outputStream,
+            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+            arrayOf(
+                DateTypeConverter.toString(startDate),
+                DateTypeConverter.toString(endDate)
+            ),
+            job
+        )
     }
 
     override fun exportSingleAccount(
@@ -61,27 +50,20 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         outputStream: OutputStream,
         job: Job
     ) {
-        try {
-            OutputStreamWriter(outputStream).use { writer ->
-                exportTransactions(
-                    writer,
-                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
-                    arrayOf(
-                        DateTypeConverter.toString(startDate),
-                        DateTypeConverter.toString(endDate),
-                        accountId.asString()
-                    ),
-                    job
-                )
-                writer.flush()
-            }
-        } catch (e: Exception) {
-            CrashesHelper.logError(e, "CsvDataExporter.exportSingleAccount")
-        }
+        exportTransactions(
+            outputStream,
+            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+            arrayOf(
+                DateTypeConverter.toString(startDate),
+                DateTypeConverter.toString(endDate),
+                accountId.asString()
+            ),
+            job
+        )
     }
 
     private fun exportTransactions(
-        writer: Writer,
+        outputStream: OutputStream,
         sqlQuery: String,
         queryParameter: Array<Any>,
         job: Job
@@ -96,39 +78,30 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
         for ((_, value) in fieldsOrder) {
             if (value) ++fieldsCount
         }
-        try {
-            var i = 0
-            for ((key, value) in fieldsOrder) {
-                if (value) writer.append(key.toString())
-                if (i++ < fieldsCount - 1 && value) writer.append(",")
-            }
-            writer.append("\r\n")
-        } catch (ignored: IOException) {
-        }
+        csvWriter().open(outputStream) {
+            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
 
-        val sdf = SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
-        val symbols = DecimalFormatSymbols(Locale.getDefault())
-        symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
-        symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
-        val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
-        database.query(sqlQuery, queryParameter).use { cursor ->
-            while (cursor.moveToNext() && job.isActive) {
-                if (cursor.isNull(0)) continue
-                try {
-                    var fieldIndex = 0
+            val sdf = SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
+            val symbols = DecimalFormatSymbols(Locale.getDefault())
+            symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
+            symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
+            val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
+            val row = mutableMapOf<String, String?>()
+            fieldsOrder.filter { it.value }.forEach {
+                row[it.key.toString()] = null
+            }
+            database.query(sqlQuery, queryParameter).use { cursor ->
+                while (cursor.moveToNext() && job.isActive) {
+                    if (cursor.isNull(0)) continue
                     for (field in fieldsOrder.keys) {
                         val visibility = fieldsOrder[field]
                         if (visibility == null || !visibility) {
-                            ++fieldIndex
                             continue
                         }
+
                         when (field) {
-                            ExportField.Account -> writer.append(
-                                quoteText(
-                                    resolveAccount(
-                                        cursor.getUUID(cursor.getColumnIndex("AccountAccountID"))
-                                    )
-                                )
+                            ExportField.Account -> row[field.toString()] = resolveAccount(
+                                cursor.getUUID(cursor.getColumnIndex("AccountAccountID"))
                             )
                             ExportField.Date -> {
                                 val date =
@@ -139,104 +112,72 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                             )
                                         )
                                     )
-                                writer.append(quoteText(sdf.format(date)))
+                                row[field.toString()] = sdf.format(date)
                             }
-                            ExportField.Number -> writer.append(
-                                quoteText(
-                                    cursor.getString(cursor.getColumnIndex("Number"))
-                                )
-                            )
+                            ExportField.Number -> row[field.toString()] =
+                                cursor.getString(cursor.getColumnIndex("Number"))
                             ExportField.Category -> {
                                 var colIndex = cursor.getColumnIndex("CategoryCategoryID")
                                 val categoryId = cursor.getUUID(colIndex)
-                                colIndex = cursor.getColumnIndex("OtherTransactionTransactionID")
+                                colIndex =
+                                    cursor.getColumnIndex("OtherTransactionTransactionID")
                                 val otherId = cursor.getUUID(colIndex)
-                                writer.append(
-                                    quoteText(
-                                        resolveCategory(
-                                            categoryId,
-                                            otherId
-                                        )
-                                    )
+                                row[field.toString()] = resolveCategory(
+                                    categoryId,
+                                    otherId
                                 )
                             }
                             ExportField.Receiver -> {
                                 val colIndex = cursor.getColumnIndex("ReceiverReceiverID")
-                                if (!cursor.isNull(colIndex)) writer.append(
-                                    quoteText(
-                                        resolveReceiver(
-                                            cursor.getUUID(colIndex)
-                                        )
-                                    )
-                                )
+                                if (!cursor.isNull(colIndex))
+                                    row[field.toString()] =
+                                        resolveReceiver(cursor.getUUID(colIndex))
                             }
                             ExportField.Project -> {
                                 val colIndex = cursor.getColumnIndex("ProjectProjectID")
-                                if (!cursor.isNull(colIndex)) writer.append(
-                                    quoteText(
-                                        resolveProject(
-                                            cursor.getUUID(colIndex)
-                                        )
-                                    )
-                                )
+                                if (!cursor.isNull(colIndex))
+                                    row[field.toString()] =
+                                        resolveProject(cursor.getUUID(colIndex))
                             }
-                            ExportField.Amount -> writer.append(
-                                quoteText(
-                                    decimalFormat.format(
-                                        cursor.getDouble(
-                                            cursor.getColumnIndex("Amount")
-                                        )
-                                    )
-                                )
-                            )
+                            ExportField.Amount -> row[field.toString()] =
+                                decimalFormat.format(cursor.getDouble(cursor.getColumnIndex("Amount")))
                             ExportField.Confirmation -> {
                                 val colIndex = cursor.getColumnIndex("IsConfirmed")
-                                if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0) writer.append(
-                                    quoteText("X")
-                                )
+                                if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0)
+                                    row[field.toString()] = "X"
                             }
-                            ExportField.Notes -> writer.append(
-                                quoteText(
-                                    cursor.getString(cursor.getColumnIndex("Memo"))
-                                )
-                            )
+                            ExportField.Notes -> row[field.toString()] =
+                                cursor.getString(cursor.getColumnIndex("Memo"))
                             ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
-                                writer.append(
-                                    quoteText(
-                                        database.tagDao.getTags(cursor.getUUID(0)!!)
-                                            .joinToString(",")
-                                    )
-                                )
+                                row[field.toString()] =
+                                    database.tagDao.getTags(cursor.getUUID(0)!!)
+                                        .joinToString(",")
                             }
                             ExportField.Location -> if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {
-                                writer.append(
-                                    quoteText(
-                                        cursor.getString(cursor.getColumnIndex("Latitude"))
-                                                + ";"
-                                                + cursor.getString(cursor.getColumnIndex("Longitude"))
-                                                + ";"
-                                                + cursor.getString(cursor.getColumnIndex("Accuracy"))
-                                    )
-                                )
+                                row[field.toString()] =
+                                    cursor.getString(cursor.getColumnIndex("Latitude")) + ";" +
+                                            cursor.getString(cursor.getColumnIndex("Longitude")) + ";" +
+                                            cursor.getString(cursor.getColumnIndex("Accuracy"))
                             }
                         }
-                        if (fieldIndex++ < fieldsCount - 1) writer.append(",")
                     }
-                    writer.append("\r\n")
+                    writeRow(row.values.toList())
+                    row.forEach { row[it.key] = null }
+
                     if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
-                        val transactionId = cursor.getString(cursor.getColumnIndex("TransactionID"))
+                        val transactionId =
+                            cursor.getString(cursor.getColumnIndex("TransactionID"))
                         database.query(
                             "SELECT * FROM Split WHERE ParentTransactionTransactionID=?",
                             arrayOf(transactionId)
                         ).use { splitCursor ->
                             while (splitCursor.moveToNext()) {
-                                fieldIndex = 0
                                 for (field in fieldsOrder.keys) {
                                     val visibility = fieldsOrder[field]
                                     if (visibility == null || !visibility) {
-                                        ++fieldIndex
                                         continue
                                     }
+
                                     when (field) {
                                         ExportField.Account, ExportField.Date, ExportField.Receiver, ExportField.Number, ExportField.Confirmation, ExportField.Tags, ExportField.Location -> {
                                         }
@@ -244,55 +185,36 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                             val colIndex =
                                                 splitCursor.getColumnIndex("CategoryCategoryID")
                                             val categoryId = splitCursor.getUUID(colIndex)
-                                            writer.append(
-                                                quoteText(
-                                                    resolveCategory(
-                                                        categoryId,
-                                                        null
-                                                    )
-                                                )
+                                            row[field.toString()] = resolveCategory(
+                                                categoryId,
+                                                null
                                             )
                                         }
                                         ExportField.Project -> {
                                             val colIndex =
                                                 splitCursor.getColumnIndex("ProjectProjectID")
-                                            if (!splitCursor.isNull(colIndex)) writer.append(
-                                                quoteText(
+                                            if (!splitCursor.isNull(colIndex))
+                                                row[field.toString()] =
                                                     resolveProject(splitCursor.getUUID(colIndex))
-                                                )
-                                            )
                                         }
-                                        ExportField.Amount -> writer.append(
-                                            quoteText(
+                                        ExportField.Amount -> row[field.toString()] =
+                                            decimalFormat.format(
                                                 splitCursor.getDouble(
                                                     splitCursor.getColumnIndex("Amount")
-                                                ).toString()
+                                                )
                                             )
-                                        )
-                                        ExportField.Notes -> writer.append(
-                                            quoteText(
-                                                splitCursor.getString(splitCursor.getColumnIndex("Memo"))
-                                            )
-                                        )
+                                        ExportField.Notes -> row[field.toString()] =
+                                            splitCursor.getString(splitCursor.getColumnIndex("Memo"))
                                     }
-                                    if (fieldIndex++ < fieldsCount - 1) writer.append(",")
                                 }
-                                writer.append("\r\n")
+                                writeRow(row.values.toList())
+                                row.forEach { row[it.key] = null }
                             }
                         }
                     }
-                } catch (ignored: IOException) {
                 }
             }
         }
-    }
-
-    private fun quoteText(text: String?): String {
-        if (text.isNullOrBlank()) return ""
-        return if (regEx.matcher(text).find()) String.format(
-            "\"%s\"",
-            text.replace("\"", "\"\"")
-        ) else text
     }
 
     private fun resolveAccount(accountId: UUID?): String? {
