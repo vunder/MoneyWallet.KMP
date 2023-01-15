@@ -62,6 +62,7 @@
     <PreferenceCategory
         app:icon="@drawable/baseline_import_export_24"
         app:title="@string/prefs_database_import_export">
+
         <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"
             app:key="database_export_csv"
@@ -77,6 +78,7 @@
             app:positiveButtonText="@string/prefs_database_export"
             app:summary="@string/prefs_database_export_excel_summary"
             app:title="@string/prefs_database_export_excel_title" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
