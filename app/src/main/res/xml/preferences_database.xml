@@ -57,7 +57,8 @@
         <Preference
             app:key="database_import_csv"
             app:iconSpaceReserved="false"
-            app:title="Import from CSV" />
+            app:title="@string/prefs_database_import_from_csv_title"
+            app:summary="@string/prefs_database_import_from_csv_summary" />
 
         <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"

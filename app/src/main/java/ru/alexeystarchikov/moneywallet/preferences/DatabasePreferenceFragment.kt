@@ -20,6 +20,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
+import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,13 +58,16 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Inject
     lateinit var wdb: WorkDatabase
 
-    private var contentObserver: ActivityResultLauncher<String> =
+    private var backupContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
+    private var importContentObserver: ActivityResultLauncher<String> =
+        registerForActivityResult(GetContent()) { uri: Uri? -> importCsvDataFromUri(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (!mDatabase.accountDao.hasItems()) {
+            disableAccountSensitive("database_import_csv")
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
@@ -92,7 +96,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     override fun onDestroy() {
-        contentObserver.unregister()
+        backupContentObserver.unregister()
+        importContentObserver.unregister()
         super.onDestroy()
     }
 
@@ -156,7 +161,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 return true
             }
             "button_database_restore" -> {
-                contentObserver.launch("*/*")
+                backupContentObserver.launch("*/*")
                 return true
             }
             "button_database_shrink" -> {
@@ -190,6 +195,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         }
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .show()
+                    return false
+                } else if (preference.key == "database_import_csv") {
+                    importContentObserver.launch("*/*")
                 }
                 return true
             }
@@ -391,7 +399,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             if (e is FileNotFoundException)
                 Toast.makeText(
                     requireContext(),
-                    "Cannot file file from uri: $uri",
+                    "Cannot open file from uri: $uri",
                     Toast.LENGTH_LONG
                 ).show()
             else
@@ -459,6 +467,31 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                 }
             }
+        }
+    }
+
+    private fun importCsvDataFromUri(uri: Uri?) {
+        if (uri == null)
+            return
+
+        try {
+            requireActivity().contentResolver.openInputStream(uri).use { inputStream ->
+                //
+                csvReader().open(inputStream!!) {
+                    readAllWithHeaderAsSequence().forEach { row ->
+                        Log.d("CSV", row.map { "${it.key}=${it.value}" }.joinToString(", "))
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            if (e is FileNotFoundException)
+                Toast.makeText(
+                    requireContext(),
+                    "Cannot open file from uri: $uri",
+                    Toast.LENGTH_LONG
+                ).show()
+            else
+                CrashesHelper.logError(e, "DatabasePreferenceFragment.importCsvDataFromUri")
         }
     }
 
