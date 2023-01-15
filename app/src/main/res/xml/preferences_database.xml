@@ -50,18 +50,13 @@
         app:isPreferenceVisible="false"
         />
 
-    <!--<Preference-->
-    <!--app:title="import QIF"/>-->
-
-    <!--<Preference-->
-    <!--app:title="import CSV"/>-->
-
-    <!--<Preference-->
-    <!--app:title="export"/>-->
-
     <PreferenceCategory
         app:icon="@drawable/baseline_import_export_24"
         app:title="@string/prefs_database_import_export">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:title="Import from CSV" />
 
         <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"
