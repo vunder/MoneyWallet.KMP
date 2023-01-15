@@ -13,7 +13,6 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.regex.Pattern
 
 class CsvDataExporter(context: Context, private val database: MoneyWalletDatabase) : DataExporter {
     private val fieldsOrder: Map<ExportField, Boolean> = ExportField.getFieldsOrder(context)
@@ -21,7 +20,6 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
     private val categoryNames: MutableMap<UUID, String?> = HashMap()
     private val projectNames: MutableMap<UUID, String?> = HashMap()
     private val receiverNames: MutableMap<UUID, String?> = HashMap()
-    private val regEx = Pattern.compile("[,\"\\r\\n]")
     private var dateFormat: String = PreferencesHelper.getExportDateFormat(context)
     private var decimalSeparator: String = PreferencesHelper.getExportDecimalSeparator(context)
     private var groupSeparator: String = PreferencesHelper.getExportGroupSeparator(context)
@@ -106,11 +104,7 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                             ExportField.Date -> {
                                 val date =
                                     DateTypeConverter.toDate(
-                                        cursor.getString(
-                                            cursor.getColumnIndex(
-                                                "Date"
-                                            )
-                                        )
+                                        cursor.getString(cursor.getColumnIndex("Date"))
                                     )
                                 row[field.toString()] = sdf.format(date)
                             }

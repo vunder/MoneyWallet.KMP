@@ -476,10 +476,11 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
         try {
             requireActivity().contentResolver.openInputStream(uri).use { inputStream ->
-                //
                 csvReader().open(inputStream!!) {
                     readAllWithHeaderAsSequence().forEach { row ->
                         Log.d("CSV", row.map { "${it.key}=${it.value}" }.joinToString(", "))
+//                        val amount = row["Amount"]
+//                        Log.d("CSV", ""row.map { "${it.key}=${it.value}" }.joinToString(", "))
                     }
                 }
             }
