@@ -102,6 +102,7 @@
         android:lineSpacingExtra="8dp"
         android:text="@string/account_details_no_transactions"
         android:textSize="28sp"
+        android:gravity="center"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
