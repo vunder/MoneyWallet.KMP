@@ -104,12 +104,12 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                             ExportField.Date -> {
                                 val date =
                                     DateTypeConverter.toDate(
-                                        cursor.getString(cursor.getColumnIndex("Date"))
+                                        cursor.getString(cursor.getColumnIndexOrThrow("Date"))
                                     )
                                 row[field.toString()] = sdf.format(date)
                             }
                             ExportField.Number -> row[field.toString()] =
-                                cursor.getString(cursor.getColumnIndex("Number"))
+                                cursor.getString(cursor.getColumnIndexOrThrow("Number"))
                             ExportField.Category -> {
                                 var colIndex = cursor.getColumnIndex("CategoryCategoryID")
                                 val categoryId = cursor.getUUID(colIndex)
@@ -134,33 +134,38 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                         resolveProject(cursor.getUUID(colIndex))
                             }
                             ExportField.Amount -> row[field.toString()] =
-                                decimalFormat.format(cursor.getDouble(cursor.getColumnIndex("Amount")))
+                                decimalFormat.format(cursor.getDouble(cursor.getColumnIndexOrThrow("Amount")))
                             ExportField.Confirmation -> {
                                 val colIndex = cursor.getColumnIndex("IsConfirmed")
                                 if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0)
                                     row[field.toString()] = "X"
                             }
                             ExportField.Notes -> row[field.toString()] =
-                                cursor.getString(cursor.getColumnIndex("Memo"))
-                            ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
+                                cursor.getString(cursor.getColumnIndexOrThrow("Memo"))
+                            ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndexOrThrow("TagsCount")) > 0) {
                                 row[field.toString()] =
                                     database.tagDao.getTags(cursor.getUUID(0)!!)
                                         .joinToString(",")
                             }
-                            ExportField.Location -> if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {
+                            ExportField.Location -> if (!cursor.isNull(
+                                    cursor.getColumnIndexOrThrow(
+                                        "Latitude"
+                                    )
+                                )
+                            ) {
                                 row[field.toString()] =
-                                    cursor.getString(cursor.getColumnIndex("Latitude")) + ";" +
-                                            cursor.getString(cursor.getColumnIndex("Longitude")) + ";" +
-                                            cursor.getString(cursor.getColumnIndex("Accuracy"))
+                                    cursor.getString(cursor.getColumnIndexOrThrow("Latitude")) + ";" +
+                                            cursor.getString(cursor.getColumnIndexOrThrow("Longitude")) + ";" +
+                                            cursor.getString(cursor.getColumnIndexOrThrow("Accuracy"))
                             }
                         }
                     }
                     writeRow(row.values.toList())
                     row.forEach { row[it.key] = null }
 
-                    if (cursor.getInt(cursor.getColumnIndex("HasSplits")) > 0) {
+                    if (cursor.getInt(cursor.getColumnIndexOrThrow("HasSplits")) > 0) {
                         val transactionId =
-                            cursor.getString(cursor.getColumnIndex("TransactionID"))
+                            cursor.getString(cursor.getColumnIndexOrThrow("TransactionID"))
                         database.query(
                             "SELECT * FROM Split WHERE ParentTransactionTransactionID=?",
                             arrayOf(transactionId)
@@ -194,11 +199,17 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                         ExportField.Amount -> row[field.toString()] =
                                             decimalFormat.format(
                                                 splitCursor.getDouble(
-                                                    splitCursor.getColumnIndex("Amount")
+                                                    splitCursor.getColumnIndexOrThrow(
+                                                        "Amount"
+                                                    )
                                                 )
                                             )
                                         ExportField.Notes -> row[field.toString()] =
-                                            splitCursor.getString(splitCursor.getColumnIndex("Memo"))
+                                            splitCursor.getString(
+                                                splitCursor.getColumnIndexOrThrow(
+                                                    "Memo"
+                                                )
+                                            )
                                     }
                                 }
                                 writeRow(row.values.toList())
