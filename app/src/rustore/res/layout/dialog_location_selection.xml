@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:custom="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.google.android.gms.maps.MapView
-        android:id="@+id/g_map"
+    <ru.rustore.geo.views.MapView
+        android:id="@+id/mapView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent" />
+
+    <ru.rustore.geo.views.ZoomView
+        android:id="@+id/zoomView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        custom:mapView="@id/mapView" />
+
+    <ru.rustore.geo.views.MyLocationButton
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        custom:mapView="@id/mapView"
+        android:layout_below="@id/zoomView"
+        android:layout_marginTop="6dp"
+        android:layout_marginStart="6dp" />
 
     <TextView
         android:id="@+id/no_services"
