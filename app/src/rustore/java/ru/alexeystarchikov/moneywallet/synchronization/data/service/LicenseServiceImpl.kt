@@ -31,6 +31,7 @@ import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
+import ru.rustore.sdk.core.tasks.OnCompleteListener
 import java.util.*
 
 class LicenseServiceImpl(
@@ -76,61 +77,72 @@ class LicenseServiceImpl(
         context: Context,
         productId: String
     ): RuStorePurchaseModel? {
-        val purchasesResponse: PurchasesResponse = try {
-            RuStoreBillingClient.purchases.getPurchases(
-                language = Locale.getDefault().toLanguageTag()
-            )
-        } catch (e: Throwable) {
-            if (e is RuStoreNotInstalledException) {
-                error("RuStore is not installed")
-            } else {
-                CrashesHelper.logError(
-                    e,
-                    "BillingHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-                )
-                error("Exception while getting RuStore purchases")
-                if (e is RuStoreException)
-                    e.resolveForBilling(context)
-            }
-            return null
-        }
+        val channel = Channel<RuStorePurchaseModel?>()
+        RuStoreBillingClient.purchases.getPurchases()
+            .addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
+                override fun onSuccess(result: PurchasesResponse) {
+                    if (result.errors?.isEmpty() != true) {
+                        // No error
+                        val purchaseResult = if (result.purchases?.isNotEmpty() == true) {
+                            val purchase =
+                                result.purchases?.firstOrNull { p -> p.productId == productId }
+                            if (purchase?.purchaseState == PurchaseState.PAID)
+                                purchase.toRuStorePurchaseModel()
+                            else
+                                null
+                        } else {
+                            error("No purchases found in RuStore")
+                            null
+                        }
+                        CoroutineScope(Dispatchers.IO).launch {
+                            channel.send(purchaseResult)
+                        }
+                    } else {
+                        error(
+                            result.errorMessage ?: result.errors?.first()?.description
+                            ?: ""
+                        )
+                        val properties =
+                            hashMapOf<String, String>().apply { fillOSProperties(context) }
+                        properties["Error.code"] = result.code.toString()
+                        properties["Error.errorMessage"] = result.errorMessage ?: ""
+                        properties["Error.errorDescription"] = result.errorDescription ?: ""
+                        properties["Error.traceId"] = result.traceId ?: ""
+                        result.errors?.forEachIndexed { index, error ->
+                            properties["Err${index}.name"] = error.name ?: ""
+                            properties["Err${index}.code"] = error.code?.toString() ?: ""
+                            properties["Err${index}.description"] = error.description ?: ""
+                        }
+                        CrashesHelper.logError(
+                            Throwable(),
+                            "LicenseServiceImpl.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
+                            properties
+                        )
+                        CoroutineScope(Dispatchers.IO).launch {
+                            channel.send(null)
+                        }
+                    }
+                }
 
-        if (purchasesResponse.errors?.isEmpty() != true) {
-            // No error
-            return if (purchasesResponse.purchases?.isNotEmpty() == true) {
-                val purchase =
-                    purchasesResponse.purchases?.firstOrNull { p -> p.productId == productId }
-                if (purchase?.purchaseState == PurchaseState.PAID)
-                    purchase.toRuStorePurchaseModel()
-                else
-                    null
-            } else {
-                error("No purchases found in RuStore")
-                null
-            }
-        } else {
-            error(
-                purchasesResponse.errorMessage ?: purchasesResponse.errors?.first()?.description
-                ?: ""
-            )
-            val properties =
-                hashMapOf<String, String>().apply { fillOSProperties(context) }
-            properties["Error.code"] = purchasesResponse.code.toString()
-            properties["Error.errorMessage"] = purchasesResponse.errorMessage ?: ""
-            properties["Error.errorDescription"] = purchasesResponse.errorDescription ?: ""
-            properties["Error.traceId"] = purchasesResponse.traceId ?: ""
-            purchasesResponse.errors?.forEachIndexed { index, error ->
-                properties["Err${index}.name"] = error.name ?: ""
-                properties["Err${index}.code"] = error.code?.toString() ?: ""
-                properties["Err${index}.description"] = error.description ?: ""
-            }
-            CrashesHelper.logError(
-                Throwable(),
-                "BillingHelper.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
-                properties
-            )
-            return null
-        }
+                override fun onFailure(throwable: Throwable) {
+                    if (throwable is RuStoreNotInstalledException) {
+                        error("RuStore is not installed")
+                    } else {
+                        CrashesHelper.logError(
+                            throwable,
+                            "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                        )
+                        error("Exception while getting RuStore purchases")
+                        if (throwable is RuStoreException)
+                            throwable.resolveForBilling(context)
+                    }
+                    CoroutineScope(Dispatchers.IO).launch {
+                        channel.send(null)
+                    }
+                }
+            })
+
+        return channel.receive()
     }
 
     override suspend fun resetSavedLicense(context: Context) =
