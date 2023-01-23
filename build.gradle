@@ -37,6 +37,13 @@ allprojects {
         maven { url 'https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1' }
 //        maven { url 'https://dl.bintray.com/microsoftazuremobile/SDK' }
         maven { url "https://artifactory-external.vkpartner.ru/artifactory/maven" }
+        maven {
+            url = uri("https://maven.pkg.github.com/GEORS/MAPS-SDK-ANDROID")
+            credentials {
+                username = "vunder@bk.ru"
+                password = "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"
+            }
+        }
     }
 }
 
