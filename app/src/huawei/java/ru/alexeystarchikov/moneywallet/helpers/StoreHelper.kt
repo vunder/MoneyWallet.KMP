@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
+import android.app.Application
 
 object StoreHelper {
-    fun configure(applicationContext: Context) {
+    fun configure(app: Application) {
     }
 }
