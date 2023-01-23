@@ -1,39 +1,94 @@
 package ru.alexeystarchikov.moneywallet.data.source.location
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.location.Location
-import android.os.Looper
+import android.content.pm.PackageManager
+import android.location.LocationListener
+import android.location.LocationManager
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
-import com.google.android.gms.location.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class LocationObserverImpl(
     context: Context,
     checkLastKnowLocation: Boolean = true,
     lifecycle: Lifecycle
 ) : LocationObserver(context, checkLastKnowLocation, lifecycle) {
-    private val locationProvider = LocationServices.getFusedLocationProviderClient(context)
+    private val locationManager: LocationManager =
+        context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    private val hasGps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+    private val hasNetwork = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
     @SuppressLint("MissingPermission")
     override fun updateFromLastKnowLocation() {
-        locationProvider.lastLocation.addOnSuccessListener { location: Location? ->
-            checkForBetterPosition(location, false)
-        }
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+            checkForBetterPosition(
+                locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER),
+                false
+            )
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+            checkForBetterPosition(
+                locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER),
+                false
+            )
     }
 
     @SuppressLint("MissingPermission")
     override fun startLocationTracking() {
-        val locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build()
-        locationProvider.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper())
+        if (hasGps)
+            try {
+                locationManager.requestLocationUpdates(
+                    LocationManager.NETWORK_PROVIDER,
+                    1000,
+                    0f,
+                    networkLocationListener
+                )
+            } catch (e: IllegalArgumentException) {
+                if (e.message == null || !e.message!!.contains("provider doesn't exist"))
+                    CrashesHelper.logError(e, "startLocationTracking.NETWORK_PROVIDER")
+            }
+
+        if (hasNetwork)
+            try {
+                locationManager.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER,
+                    1000,
+                    0f,
+                    gpsLocationListener
+                )
+            } catch (e: IllegalArgumentException) {
+                if (e.message == null || !e.message!!.contains("provider doesn't exist"))
+                    CrashesHelper.logError(e, "startLocationTracking.GPS_PROVIDER")
+            }
     }
 
     override fun stopLocationTracking() {
-        locationProvider.removeLocationUpdates(locationCallback)
+        if (hasGps)
+            try {
+                locationManager.removeUpdates(gpsLocationListener)
+            } catch (e: Exception) {
+                CrashesHelper.logError(e, "Amazon.LocationObserver.stopLocationTracking.gps")
+            }
+        if (hasNetwork)
+            try {
+                locationManager.removeUpdates(networkLocationListener)
+            } catch (e: Exception) {
+                CrashesHelper.logError(e, "Amazon.LocationObserver.stopLocationTracking.network")
+            }
     }
 
-    private val locationCallback = object : LocationCallback() {
-        override fun onLocationResult(p0: LocationResult) {
-            p0.locations.forEach { checkForBetterPosition(it, true) }
-        }
-    }
+    private val networkLocationListener: LocationListener =
+        LocationListener { location -> checkForBetterPosition(location, true) }
+
+    private val gpsLocationListener: LocationListener =
+        LocationListener { location -> checkForBetterPosition(location, true) }
 }
