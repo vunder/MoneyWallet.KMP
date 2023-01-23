@@ -4,10 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import ru.alexeystarchikov.moneywallet.databinding.DialogLocationSelectionBinding
-import ru.rustore.geo.data.MapLocation
-import ru.rustore.geo.data.MarkerEntity
-import ru.rustore.geo.data.MarkerImage
-import ru.rustore.geo.data.PresetSrc
+import ru.rustore.geo.data.*
 
 class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase() {
     private var _binding: DialogLocationSelectionBinding? = null
@@ -71,4 +68,5 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase() {
         ruMap = null
         _binding = null
     }
+
 }
