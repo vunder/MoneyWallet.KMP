@@ -10,7 +10,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import javax.inject.Inject
 
@@ -26,8 +25,9 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
                 moveCameraTo(it.latitude, it.longitude)
                 needMoveCamera = false
             }
-            lifecycle.removeObserver(locationObserver)
+
             locationObserver.removeObservers(this)
+            lifecycle.removeObserver(locationObserver)
         }
 
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =

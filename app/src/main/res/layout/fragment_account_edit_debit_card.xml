@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
-        android:text="@string/account_debit_card_overdraft" />
+        android:text="@string/account_details_debit_card_overdraft" />
 
     <Button
         android:id="@+id/account_overdraft"

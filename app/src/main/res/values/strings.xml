@@ -58,7 +58,6 @@
     <string name="account_loan_you_owe">You owe:</string>
     <string name="account_loan_owes_you">Owes you:</string>
     <string name="account_debit_card_available">Available:</string>
-    <string name="account_debit_card_overdraft">Overdraft</string>
     <string name="account_deposit_start_date">Date of establishment</string>
     <string name="account_credit_card_grace_period">Grace period (in days)</string>
     <string name="account_credit_card_grace_period_wrong_value">Grace period cannot be less that 0</string>
@@ -601,6 +600,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
     <string name="account_details_exchange_rate">Exchange rate</string>
+    <string name="account_details_debit_card_overdraft">Overdraft</string>
+    <string name="account_details_debit_card_available_balance">Available balance</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>

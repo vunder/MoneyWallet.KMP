@@ -1,24 +1,31 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
+import android.app.Application
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.rustore.geo.MapGlobalConfig
+import ru.rustore.geo.MapViewConfig
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 
 object StoreHelper {
-    fun configure(applicationContext: Context) {
+    fun configure(app: Application) {
+        MapGlobalConfig.setMapGlobalConfig(
+            MapViewConfig(
+                apiKey = BuildConfig.MapsApiKey
+            )
+        )
+
         try {
             RuStoreBillingClient.init(
-                appContext = applicationContext,
-                applicationId = BuildConfig.APPLICATION_ID,
+                application = app,
                 consoleApplicationId = "278490047",
-                deeplinkPrefix = "mwapp://iamback"
+                deeplinkScheme = "mwapp"
             )
         } catch (e: Throwable) {
             CrashesHelper.logError(e, "RuStore StoreHelper.configure")
             if (e is RuStoreException)
-                e.resolveForBilling(applicationContext)
+                e.resolveForBilling(app)
         }
     }
 }

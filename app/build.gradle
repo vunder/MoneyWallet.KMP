@@ -109,8 +109,8 @@ android {
         }
         rustore {
             dimension 'store'
-            buildConfigField 'String', "MapsApiKey", GOOGLE_MAPS_API_KEY
-            resValue 'string', "maps_api_key", GOOGLE_MAPS_API_KEY
+            buildConfigField 'String', "MapsApiKey", RU_STORE_MAPS_TOKEN
+            resValue 'string', "maps_api_key", RU_STORE_MAPS_TOKEN
         }
     }
     buildTypes {
@@ -291,15 +291,11 @@ dependencies {
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
     //RuStore
-    rustoreImplementation 'com.google.android.gms:play-services-base:18.1.0'
-    rustoreImplementation 'com.google.android.gms:play-services-maps:18.1.0'
-    rustoreImplementation 'com.google.android.gms:play-services-basement:18.1.0'
-    rustoreImplementation 'com.google.android.gms:play-services-location:21.0.1'
-    rustoreImplementation 'com.google.android.play:core-ktx:1.8.1'
-    rustoreImplementation 'ru.rustore.sdk:billingclient:0.0.7'
-    rustoreImplementation 'ru.rustore.sdk:pushclient:0.0.7'
+    rustoreImplementation 'ru.rustore.sdk:billingclient:0.1.4'
+    rustoreImplementation 'ru.rustore.sdk:pushclient:0.1.2'
     rustoreImplementation 'ru.rustore.sdk:review:0.1.2'
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0-beta3'
+    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.254'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
@@ -308,7 +304,7 @@ dependencies {
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
     implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
     implementation 'com.jaredrummler:colorpicker:1.1.0'
-    implementation 'com.github.mgbckr:nachos-v2:1.1.1'
+    implementation 'com.github.mgbckr:nachos-v2:1.1.2'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
     implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.7.0'
     //FlowBus
