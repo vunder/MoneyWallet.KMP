@@ -197,7 +197,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                     return false
                 } else if (preference.key == "database_import_csv") {
-                    importContentObserver.launch("*/*")
+                    importContentObserver.launch("text/csv")//*/*
                 }
                 return true
             }
