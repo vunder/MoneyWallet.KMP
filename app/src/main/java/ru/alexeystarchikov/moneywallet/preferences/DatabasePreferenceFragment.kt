@@ -200,7 +200,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                     return false
                 } else if (preference.key == "database_import_csv") {
-                    importContentObserver.launch("text/csv")//*/*
+                    importContentObserver.launch("text/*")//*/*
                 }
                 return true
             }
@@ -501,12 +501,64 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     }
                 importSnackbar.show()
 
-                val handler = CoroutineExceptionHandler { _, throwable ->
-                    CrashesHelper.logError(throwable, "CSV import")
+//                val handler = CoroutineExceptionHandler { _, throwable ->
+//                    importSnackbar.dismiss()
+//                    CrashesHelper.logError(throwable, "CSV import")
+//
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle(R.string.prefs_database_import_from_csv_title)
+//                        .setMessage(
+//                            getString(
+//                                R.string.prefs_database_export_excel_error,
+//                                throwable.message ?: throwable.toString()
+//                            )
+//                        )
+//                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+//                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+//                            emailIntent.type = "plain/text"
+//                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+//                            emailIntent.putExtra(
+//                                Intent.EXTRA_SUBJECT,
+//                                String.format(
+//                                    "#MoneyWallet %s support request",
+//                                    BuildConfig.VERSION_NAME
+//                                )
+//                            )
+//                            emailIntent.putExtra(
+//                                Intent.EXTRA_TEXT,
+//                                String.format(
+//                                    Locale.getDefault(),
+//                                    "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while Excel export (%s)",
+//                                    BuildConfig.VERSION_NAME,
+//                                    Build.VERSION.RELEASE,
+//                                    Build.VERSION.SDK_INT,
+//                                    BuildConfig.FLAVOR,
+//                                    Build.MANUFACTURER,
+//                                    Build.MODEL,
+//                                    throwable.message ?: throwable.toString()
+//                                )
+//                            )
+//                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+//                        }
+//                        .setNegativeButton(R.string.dialog_ignore, null)
+//                        .create()
+//                        .show()
+//                    importJob.cancel()
+//                }
+                try {
+                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                } catch (e: Throwable) {
+                    importSnackbar.dismiss()
+                    CrashesHelper.logError(e, "CSV import")
 
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.prefs_database_import_from_csv_title)
-                        .setMessage(getString(R.string.prefs_database_export_excel_error, throwable.message))
+                        .setMessage(
+                            getString(
+                                R.string.prefs_database_export_excel_error,
+                                e.message ?: e.toString()
+                            )
+                        )
                         .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
                             val emailIntent = Intent(Intent.ACTION_SENDTO)
                             emailIntent.type = "plain/text"
@@ -529,7 +581,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                                     BuildConfig.FLAVOR,
                                     Build.MANUFACTURER,
                                     Build.MODEL,
-                                    throwable.message
+                                    e.message ?: e.toString()
                                 )
                             )
                             startActivity(Intent.createChooser(emailIntent, "Send email..."))
@@ -539,9 +591,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                     importJob.cancel()
                 }
-                CoroutineScope(Dispatchers.IO + importJob).launch(handler) {
-                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
-                }
+//                CoroutineScope(Dispatchers.IO + importJob).launch(handler) {
+//                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+//                }
             }
         } catch (e: Throwable) {
             if (e is FileNotFoundException)
