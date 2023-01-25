@@ -7,8 +7,13 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
@@ -20,18 +25,16 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -476,12 +479,68 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
         try {
             requireActivity().contentResolver.openInputStream(uri).use { inputStream ->
-                csvReader().open(inputStream!!) {
-                    readAllWithHeaderAsSequence().forEach { row ->
-                        Log.d("CSV", row.map { "${it.key}=${it.value}" }.joinToString(", "))
-//                        val amount = row["Amount"]
-//                        Log.d("CSV", ""row.map { "${it.key}=${it.value}" }.joinToString(", "))
+                val importJob = Job()
+                val importSnackbar = Snackbar.make(
+                    requireActivity().findViewById<View>(android.R.id.content).rootView,
+                    getString(R.string.prefs_database_import_from_csv_progress),
+                    Snackbar.LENGTH_INDEFINITE
+                )
+                    .setAction(R.string.dialog_cancel) { importJob.cancel() }
+                (importSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
+                    ?.apply {
+                        addView(
+                            ProgressBar(context).also {
+                                it.layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                                it.foregroundGravity = Gravity.CENTER_VERTICAL
+                            },
+                            0
+                        )
                     }
+                importSnackbar.show()
+
+                val handler = CoroutineExceptionHandler { _, throwable ->
+                    CrashesHelper.logError(throwable, "CSV import")
+
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_database_import_from_csv_title)
+                        .setMessage(getString(R.string.prefs_database_export_excel_error, throwable.message))
+                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+                            emailIntent.type = "plain/text"
+                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                            emailIntent.putExtra(
+                                Intent.EXTRA_SUBJECT,
+                                String.format(
+                                    "#MoneyWallet %s support request",
+                                    BuildConfig.VERSION_NAME
+                                )
+                            )
+                            emailIntent.putExtra(
+                                Intent.EXTRA_TEXT,
+                                String.format(
+                                    Locale.getDefault(),
+                                    "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while Excel export (%s)",
+                                    BuildConfig.VERSION_NAME,
+                                    Build.VERSION.RELEASE,
+                                    Build.VERSION.SDK_INT,
+                                    BuildConfig.FLAVOR,
+                                    Build.MANUFACTURER,
+                                    Build.MODEL,
+                                    throwable.message
+                                )
+                            )
+                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                        }
+                        .setNegativeButton(R.string.dialog_ignore, null)
+                        .create()
+                        .show()
+                    importJob.cancel()
+                }
+                CoroutineScope(Dispatchers.IO + importJob).launch(handler) {
+                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
                 }
             }
         } catch (e: Throwable) {
