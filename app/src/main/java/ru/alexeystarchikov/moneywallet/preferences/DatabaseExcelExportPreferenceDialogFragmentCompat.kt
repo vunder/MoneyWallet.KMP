@@ -156,6 +156,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                         )
                 }
             } catch (e: Exception) {
+                exportSnackbar.dismiss()
                 val dateFormat = DateFormat.getDateFormat(activity)
                 val properties = mutableMapOf(
                     "Source" to "ExcelExport",
