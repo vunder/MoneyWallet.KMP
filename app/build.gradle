@@ -306,6 +306,7 @@ dependencies {
     implementation 'com.jaredrummler:colorpicker:1.1.0'
     implementation 'com.github.mgbckr:nachos-v2:1.1.2'
     implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
+    implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.7.0'
     //FlowBus
     implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
     implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'

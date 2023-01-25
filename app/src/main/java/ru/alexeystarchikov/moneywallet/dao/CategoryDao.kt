@@ -61,6 +61,9 @@ abstract class CategoryDao {
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
     abstract fun findExact(name: String, parentId: UUID): Category?
 
+    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :fullname || '%'")
+    abstract fun findFullname(fullname: String): Category?
+
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
     abstract fun getSubcategories(categoryId: UUID): List<Category>
 

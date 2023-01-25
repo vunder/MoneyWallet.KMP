@@ -50,24 +50,15 @@
         app:isPreferenceVisible="false"
         />
 
-    <!--<Preference-->
-    <!--app:title="import QIF"/>-->
-
-    <!--<Preference-->
-    <!--app:title="import CSV"/>-->
-
-    <!--<Preference-->
-    <!--app:title="export"/>-->
-
     <PreferenceCategory
-        app:icon="@drawable/ic_data_usage_black_24dp"
-        app:title="@string/prefs_database_section_other">
+        app:icon="@drawable/baseline_import_export_24"
+        app:title="@string/prefs_database_import_export">
 
         <Preference
+            app:key="database_import_csv"
             app:iconSpaceReserved="false"
-            app:key="run_database_check"
-            app:title="@string/prefs_database_check_title"
-            app:summary="@string/prefs_database_check_description" />
+            app:title="@string/prefs_database_import_from_csv_title"
+            app:summary="@string/prefs_database_import_from_csv_summary" />
 
         <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"
@@ -84,6 +75,18 @@
             app:positiveButtonText="@string/prefs_database_export"
             app:summary="@string/prefs_database_export_excel_summary"
             app:title="@string/prefs_database_export_excel_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:icon="@drawable/ic_data_usage_black_24dp"
+        app:title="@string/prefs_database_section_other">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="run_database_check"
+            app:title="@string/prefs_database_check_title"
+            app:summary="@string/prefs_database_check_description" />
 
         <Preference
             app:iconSpaceReserved="false"

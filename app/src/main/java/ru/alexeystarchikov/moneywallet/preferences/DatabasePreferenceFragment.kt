@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
@@ -21,18 +25,16 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -59,13 +61,16 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     @Inject
     lateinit var wdb: WorkDatabase
 
-    private var contentObserver: ActivityResultLauncher<String> =
+    private var backupContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
+    private var importContentObserver: ActivityResultLauncher<String> =
+        registerForActivityResult(GetContent()) { uri: Uri? -> importCsvDataFromUri(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (!mDatabase.accountDao.hasItems()) {
+            disableAccountSensitive("database_import_csv")
             disableAccountSensitive("database_export_excel")
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
@@ -94,7 +99,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
     }
 
     override fun onDestroy() {
-        contentObserver.unregister()
+        backupContentObserver.unregister()
+        importContentObserver.unregister()
         super.onDestroy()
     }
 
@@ -135,13 +141,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     @SuppressLint("RestrictedApi")
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        val activity: Activity? = activity
-        if (activity == null || preference.key == null) return super.onPreferenceTreeClick(
-            preference
-        )
+        if (preference.key == null)
+            return super.onPreferenceTreeClick(preference)
+
         when (preference.key) {
             "button_database_backup" -> {
-                AlertDialog.Builder(activity)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_database_backup_select_target_title)
                     .setSingleChoiceItems(
                         R.array.prefs_database_backup_target,
@@ -159,18 +164,18 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 return true
             }
             "button_database_restore" -> {
-                contentObserver.launch("*/*")
+                backupContentObserver.launch("*/*")
                 return true
             }
             "button_database_shrink" -> {
-                val oldLength = activity.getDatabasePath("moneywallet.sqlite").length()
+                val oldLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                 mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
-                val newLength = activity.getDatabasePath("moneywallet.sqlite").length()
+                val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                 refreshShrink()
                 Toast
                     .makeText(
-                        activity,
-                        activity.getString(
+                        requireContext(),
+                        requireContext().getString(
                             R.string.prefs_database_shrink_complete,
                             (oldLength - newLength) / 1024.0
                         ),
@@ -179,13 +184,13 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     .show()
                 return true
             }
-            "database_export_excel", "database_export_csv" -> {
-                if (!PreferencesHelper.isProVersion(activity)) {
-                    AlertDialog.Builder(activity)
+            "database_import_csv", "database_export_excel", "database_export_csv" -> {
+                if (!PreferencesHelper.isProVersion(requireContext())) {
+                    AlertDialog.Builder(requireContext())
                         .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
                         .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
                         .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
-                            BillingHelper(activity)
+                            BillingHelper(requireActivity())
                                 .setOnPurchaseListener { x: Boolean ->
                                     if (x) preference.performClick()
                                 }
@@ -193,11 +198,14 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         }
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .show()
+                    return false
+                } else if (preference.key == "database_import_csv") {
+                    importContentObserver.launch("text/*")//*/*
                 }
                 return true
             }
             "run_database_check" -> {
-                DatabaseMaintenanceWorker.runManually(activity)
+                DatabaseMaintenanceWorker.runManually(requireContext())
                 return true
             }
             else -> {
@@ -394,7 +402,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             if (e is FileNotFoundException)
                 Toast.makeText(
                     requireContext(),
-                    "Cannot file file from uri: $uri",
+                    "Cannot open file from uri: $uri",
                     Toast.LENGTH_LONG
                 ).show()
             else
@@ -462,6 +470,140 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                 }
             }
+        }
+    }
+
+    private fun importCsvDataFromUri(uri: Uri?) {
+        if (uri == null)
+            return
+
+        try {
+            requireActivity().contentResolver.openInputStream(uri).use { inputStream ->
+                val importJob = Job()
+                val importSnackbar = Snackbar.make(
+                    requireActivity().findViewById<View>(android.R.id.content).rootView,
+                    getString(R.string.prefs_database_import_from_csv_progress),
+                    Snackbar.LENGTH_INDEFINITE
+                )
+                    .setAction(R.string.dialog_cancel) { importJob.cancel() }
+                (importSnackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.parent as? ViewGroup)
+                    ?.apply {
+                        addView(
+                            ProgressBar(context).also {
+                                it.layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                                it.foregroundGravity = Gravity.CENTER_VERTICAL
+                            },
+                            0
+                        )
+                    }
+                importSnackbar.show()
+
+//                val handler = CoroutineExceptionHandler { _, throwable ->
+//                    importSnackbar.dismiss()
+//                    CrashesHelper.logError(throwable, "CSV import")
+//
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle(R.string.prefs_database_import_from_csv_title)
+//                        .setMessage(
+//                            getString(
+//                                R.string.prefs_database_export_excel_error,
+//                                throwable.message ?: throwable.toString()
+//                            )
+//                        )
+//                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+//                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+//                            emailIntent.type = "plain/text"
+//                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+//                            emailIntent.putExtra(
+//                                Intent.EXTRA_SUBJECT,
+//                                String.format(
+//                                    "#MoneyWallet %s support request",
+//                                    BuildConfig.VERSION_NAME
+//                                )
+//                            )
+//                            emailIntent.putExtra(
+//                                Intent.EXTRA_TEXT,
+//                                String.format(
+//                                    Locale.getDefault(),
+//                                    "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while Excel export (%s)",
+//                                    BuildConfig.VERSION_NAME,
+//                                    Build.VERSION.RELEASE,
+//                                    Build.VERSION.SDK_INT,
+//                                    BuildConfig.FLAVOR,
+//                                    Build.MANUFACTURER,
+//                                    Build.MODEL,
+//                                    throwable.message ?: throwable.toString()
+//                                )
+//                            )
+//                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+//                        }
+//                        .setNegativeButton(R.string.dialog_ignore, null)
+//                        .create()
+//                        .show()
+//                    importJob.cancel()
+//                }
+                try {
+                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                } catch (e: Throwable) {
+                    importSnackbar.dismiss()
+                    CrashesHelper.logError(e, "CSV import")
+
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_database_import_from_csv_title)
+                        .setMessage(
+                            getString(
+                                R.string.prefs_database_export_excel_error,
+                                e.message ?: e.toString()
+                            )
+                        )
+                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+                            emailIntent.type = "plain/text"
+                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                            emailIntent.putExtra(
+                                Intent.EXTRA_SUBJECT,
+                                String.format(
+                                    "#MoneyWallet %s support request",
+                                    BuildConfig.VERSION_NAME
+                                )
+                            )
+                            emailIntent.putExtra(
+                                Intent.EXTRA_TEXT,
+                                String.format(
+                                    Locale.getDefault(),
+                                    "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while Excel export (%s)",
+                                    BuildConfig.VERSION_NAME,
+                                    Build.VERSION.RELEASE,
+                                    Build.VERSION.SDK_INT,
+                                    BuildConfig.FLAVOR,
+                                    Build.MANUFACTURER,
+                                    Build.MODEL,
+                                    e.message ?: e.toString()
+                                )
+                            )
+                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                        }
+                        .setNegativeButton(R.string.dialog_ignore, null)
+                        .create()
+                        .show()
+                    importJob.cancel()
+                }
+//                CoroutineScope(Dispatchers.IO + importJob).launch(handler) {
+//                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+//                }
+            }
+        } catch (e: Throwable) {
+            if (e is FileNotFoundException)
+                Toast.makeText(
+                    requireContext(),
+                    "Cannot open file from uri: $uri",
+                    Toast.LENGTH_LONG
+                ).show()
+            else
+                CrashesHelper.logError(e, "DatabasePreferenceFragment.importCsvDataFromUri")
         }
     }
 

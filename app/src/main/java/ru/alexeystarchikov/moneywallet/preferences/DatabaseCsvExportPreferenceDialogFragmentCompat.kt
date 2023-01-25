@@ -154,6 +154,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     )
                 }
             } catch (e: Exception) {
+                exportSnackbar.dismiss()
                 val dateFormat = DateFormat.getDateFormat(activity)
                 val properties = mutableMapOf<String, String>(
                     "Source" to "CsvExport",
