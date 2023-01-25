@@ -604,6 +604,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_exchange_rate">Exchange rate</string>
     <string name="account_details_debit_card_overdraft">Overdraft</string>
     <string name="account_details_debit_card_available_balance">Available balance</string>
+    <string name="account_details_bank_account_interest">Possible interest</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
