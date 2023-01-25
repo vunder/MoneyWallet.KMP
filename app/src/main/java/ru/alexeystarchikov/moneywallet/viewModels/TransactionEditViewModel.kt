@@ -341,7 +341,8 @@ class TransactionEditViewModel @Inject constructor(
             raiseBusinessDaysOnly()
             raiseExecuteAutomatically()
             raiseGenerateNumber()
-            updateNextPayDate()
+            if (mTransactionId.isEmpty())
+                updateNextPayDate()
         }
         val useLocationByDefault =
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
