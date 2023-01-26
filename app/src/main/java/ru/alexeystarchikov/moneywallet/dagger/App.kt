@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -84,7 +85,7 @@ open class App : Application(),
         super.onCreate()
 
         // AppCenter
-        Crashes.setListener(crashesListener)
+        Crashes.setListener(createCrashesListener())
         AppCenter.start(
             this,
             BuildConfig.AppCenterSecret,
@@ -214,7 +215,9 @@ open class App : Application(),
     override fun onActivityPaused(activity: Activity) {
     }
 
-    override fun onActivityStopped(activity: Activity) {
+    override fun onActivityPreStopped(activity: Activity) {
+        super.onActivityPreStopped(activity)
+
         --activitiesRunning
         //        if (activitiesRunning == 0) {
 //            // app went to background
@@ -226,11 +229,20 @@ open class App : Application(),
             sharedDataService?.stop()
     }
 
+    override fun onActivityStopped(activity: Activity) {
+    }
+
     override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
-    override fun onActivityDestroyed(activity: Activity) {
+
+    override fun onActivityPreDestroyed(activity: Activity) {
+        super.onActivityPreDestroyed(activity)
+
         if (activity.isTaskRoot) {
             mActivity?.clear()
         }
+    }
+
+    override fun onActivityDestroyed(activity: Activity) {
     }
 
     //            @Override
@@ -264,12 +276,10 @@ open class App : Application(),
         }
     }
 
-    private val crashesListener: AbstractCrashesListener
-        get() = object : AbstractCrashesListener() {
+    private fun createCrashesListener(): AbstractCrashesListener =
+        object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
-                if (activity == null) return true
-
-                AlertDialog.Builder(activity!!)
+                AlertDialog.Builder(this@App)
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
@@ -293,26 +303,21 @@ open class App : Application(),
             }
 
             override fun onBeforeSending(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_before_sending, Toast.LENGTH_SHORT)
-                        .show()
-                }
+                Toast.makeText(this@App, R.string.crash_before_sending, Toast.LENGTH_SHORT)
+                    .show()
             }
 
             override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_sent_failed, Toast.LENGTH_SHORT).show()
-                }
+                Toast.makeText(this@App, R.string.crash_sent_failed, Toast.LENGTH_SHORT)
+                    .show()
             }
 
             override fun onSendingSucceeded(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(
-                        it,
-                        getString(R.string.crash_sent_succeeded, report.id),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                Toast.makeText(
+                    this@App,
+                    getString(R.string.crash_sent_succeeded, report.id),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 

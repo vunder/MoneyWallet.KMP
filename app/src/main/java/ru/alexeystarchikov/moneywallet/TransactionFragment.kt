@@ -270,6 +270,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onDestroyView() {
         stopLocation()
+        viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
         _binding = null
         optionsMenu = null
         super.onDestroyView()
