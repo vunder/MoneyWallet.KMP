@@ -17,7 +17,6 @@ import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
 import javax.inject.Inject

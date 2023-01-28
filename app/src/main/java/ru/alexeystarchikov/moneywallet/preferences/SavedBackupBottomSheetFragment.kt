@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.SavedBackupMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker

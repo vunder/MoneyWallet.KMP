@@ -27,7 +27,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemReportProjectBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper

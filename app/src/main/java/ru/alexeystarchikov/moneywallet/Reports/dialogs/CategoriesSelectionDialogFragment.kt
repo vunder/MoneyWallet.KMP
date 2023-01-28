@@ -33,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.asString

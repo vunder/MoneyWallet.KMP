@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper

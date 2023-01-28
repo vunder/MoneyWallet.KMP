@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportCsvBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -91,9 +90,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
     override fun onDialogClosed(positiveResult: Boolean) {
         if (!positiveResult || activity == null) return
 
-        val app = requireActivity().application as App
-
-        val exportFolder = File(app.filesDir.path + "/exports")
+        val exportFolder = File(requireContext().filesDir.path + "/exports")
         if (!exportFolder.exists()) {
             if (!exportFolder.mkdir()) {
                 return
@@ -139,7 +136,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
-                    val exporter = CsvDataExporter(app, database)
+                    val exporter = CsvDataExporter(requireContext(), database)
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)
@@ -171,7 +168,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     )
                 )
                 CrashesHelper.logError(e, properties)
-                AlertDialog.Builder(app)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_database_export_csv_title)
                     .setMessage(getString(R.string.prefs_database_export_csv_error, e.message))
                     .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
@@ -213,7 +210,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
                 val uri =
-                    FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
+                    FileProvider.getUriForFile(requireContext(), "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -224,21 +221,21 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                 }
                 val chooser = Intent.createChooser(
                     shareIntent,
-                    app.getString(R.string.prefs_database_export_csv_select_target_title)
+                    requireContext().getString(R.string.prefs_database_export_csv_select_target_title)
                 ).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
-                val resInfoList = app.packageManager
+                val resInfoList = requireContext().packageManager
                     .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
                 for (resolveInfo in resInfoList) {
                     val packageName = resolveInfo.activityInfo.packageName
-                    app.grantUriPermission(
+                    requireContext().grantUriPermission(
                         packageName,
                         uri,
                         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
                     )
                 }
-                app.startActivity(chooser)
+                requireContext().startActivity(chooser)
             }
         }
     }

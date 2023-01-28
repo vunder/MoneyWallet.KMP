@@ -28,7 +28,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -92,9 +91,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
     override fun onDialogClosed(positiveResult: Boolean) {
         if (!positiveResult || activity == null) return
 
-        val app = requireActivity().application as App
-
-        val exportFolder = File(app.filesDir.path + "/exports")
+        val exportFolder = File(requireContext().filesDir.path + "/exports")
         if (!exportFolder.exists()) {
             if (!exportFolder.mkdir()) {
                 return
@@ -140,7 +137,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
-                    val exporter = ExcelDataExporter(app, database)
+                    val exporter = ExcelDataExporter(requireContext(), database)
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)
@@ -166,7 +163,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     "Filename" to filename
                 )
                 CrashesHelper.logError(e, properties, null)
-                AlertDialog.Builder(app)
+                AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_database_export_excel_title)
                     .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
                     .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
@@ -208,28 +205,28 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
                 val uri =
-                    FileProvider.getUriForFile(app, "${BuildConfig.APPLICATION_ID}.provider", file)
+                    FileProvider.getUriForFile(requireContext(), "${BuildConfig.APPLICATION_ID}.provider", file)
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.ms-excel"
                     putExtra(Intent.EXTRA_STREAM, uri)
                 }
                 val chooser = Intent.createChooser(
                     shareIntent,
-                    app.getString(R.string.prefs_database_export_excel_select_target_title)
+                    requireContext().getString(R.string.prefs_database_export_excel_select_target_title)
                 ).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
-                val resInfoList = app.packageManager
+                val resInfoList = requireContext().packageManager
                     .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
                 for (resolveInfo in resInfoList) {
                     val packageName = resolveInfo.activityInfo.packageName
-                    app.grantUriPermission(
+                    requireContext().grantUriPermission(
                         packageName,
                         uri,
                         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
                     )
                 }
-                app.startActivity(chooser)
+                requireContext().startActivity(chooser)
             }
         }
     }

@@ -12,7 +12,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefSharedDataBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*

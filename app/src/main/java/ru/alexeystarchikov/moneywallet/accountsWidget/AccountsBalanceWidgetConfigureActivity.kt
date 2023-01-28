@@ -9,7 +9,6 @@ import android.content.Context
 import javax.inject.Inject
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import android.os.Bundle
-import ru.alexeystarchikov.moneywallet.dagger.App
 import android.content.Intent
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color

@@ -28,7 +28,6 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
@@ -355,11 +354,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                                 .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
                                 .firstOrNull() ?: return@collect
 
-                            val syncResult =
-                                Json.decodeFromString<SyncResult>(log.value ?: return@collect)
+                            val syncResult = if (log.value.isNullOrBlank())
+                                "<empty>"
+                            else
+                                Json.decodeFromString<SyncResult>(log.value ?: return@collect).toString()
                             Toast.makeText(
                                 requireContext(),
-                                syncResult.toString(),
+                                syncResult,
                                 Toast.LENGTH_SHORT
                             )
                                 .show()

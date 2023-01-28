@@ -5,7 +5,6 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -14,8 +13,9 @@ import java.io.File
 import java.util.*
 import javax.inject.Inject
 
-class ReportsViewModel @Inject internal constructor(application: Application) :
-    AndroidViewModel(application) {
+class ReportsViewModel @Inject internal constructor(
+    application: Application
+) : AndroidViewModel(application) {
     private val mReportsData = MutableLiveData<List<ReportPresenter>>()
     private val mSelectedReport = MutableLiveData<ReportPresenter>()
     private val mReports: MutableList<ReportPresenter> = ArrayList()
@@ -91,7 +91,7 @@ class ReportsViewModel @Inject internal constructor(application: Application) :
     }
 
     init {
-        val activity = (application as App).activity
+        val activity = getApplication<Application>().applicationContext
         if (activity != null) {
             val standardPresenters = listOf(
                 ReportPresenter(

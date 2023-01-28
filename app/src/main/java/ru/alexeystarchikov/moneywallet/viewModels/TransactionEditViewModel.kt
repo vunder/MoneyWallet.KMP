@@ -1761,10 +1761,8 @@ class TransactionEditViewModel @Inject constructor(
         )
     }
 
-    private fun getString(resourceId: Int): String {
-        val activity = (getApplication<Application>() as App).activity
-        return activity?.getString(resourceId) ?: ""
-    }
+    private fun getString(resourceId: Int): String =
+        getApplication<Application>().getString(resourceId)
 
     private fun readImages(transactionId: UUID): MutableList<TransactionImage> {
         val images: MutableList<TransactionImage> = ArrayList()
