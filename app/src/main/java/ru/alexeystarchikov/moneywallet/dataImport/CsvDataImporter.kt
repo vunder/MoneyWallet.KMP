@@ -3,8 +3,7 @@ package ru.alexeystarchikov.moneywallet.dataImport
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.*
 import java.io.InputStream
 import java.math.BigDecimal
 import java.util.*
@@ -12,24 +11,74 @@ import java.util.*
 class CsvDataImporter {
     fun importData(database: MoneyWalletDatabase, inputStream: InputStream, job: Job) {
         csvReader().open(inputStream) {
-            this.readAllWithHeaderAsSequence().forEach {
-                // Interrupting everything
-                if (!job.isActive)
-                    return@open
+            val headers = this.readNext() ?: throw Exception("No headers found")
 
-                val transaction = Transaction(
-                    receiverId = resolveReceiver(it["Receiver"], database),
-                    date = resolveDate(it["Date"]),
-                    accountId = resolveAccount(it["Account"], database),
-                    amount = resolveAmount(it["Amount"]),
-                    categoryId = resolveCategory(it["Category"], database),
-                    projectId = resolveProject(it["Project"], database),
-                    contact = it["Contact"],
-                    number = it["Number"],
-                    memo = it["Memo"],
-                    isConfirmed = !it["Confirmed"]?.trim().isNullOrBlank()
-                )
-                database.transactionDao.add(transaction)
+            val receiver = headers.indexOf("Receiver")
+            val date = headers.indexOf("Date")
+            val account = headers.indexOf("Account")
+            val amount = headers.indexOf("Amount")
+            val category = headers.indexOf("Category")
+            val project = headers.indexOf("Project")
+            val contact = headers.indexOf("Contact")
+            val number = headers.indexOf("Number")
+            val memo = headers.indexOf("Memo")
+            val isConfirmed = headers.indexOf("Confirmed")
+            val tags = headers.indexOf("Tags")
+            val location = headers.indexOf("Location")
+
+            var transaction: Transaction? = null
+
+            while (job.isActive) {
+                val values = readNext() ?: break
+
+                if (values[account].isBlank()) {
+                    if (transaction == null)
+                        throw Exception("Found split without transaction")
+
+                    val split = Split(
+                        amount = resolveAmount(values[amount]),
+                        categoryId = resolveCategory(values[category], database),
+                        projectId = resolveProject(values[project], database),
+                        memo = values[memo],
+                        transactionId = transaction.id
+                    )
+                    database.transactionDao.add(split)
+                } else {
+                    transaction = Transaction(
+                        receiverId = resolveReceiver(values[receiver], database),
+                        date = resolveDate(values[date]),
+                        accountId = resolveAccount(values[account], database),
+                        amount = resolveAmount(values[amount]),
+                        categoryId = resolveCategory(values[category], database),
+                        projectId = resolveProject(values[project], database),
+                        contact = values[contact],
+                        number = values[number],
+                        memo = values[memo],
+                        isConfirmed = values[isConfirmed].trim().isNotBlank()
+                    )
+                    database.transactionDao.add(transaction)
+
+                    // Tags
+                    if (tags >= 0) {
+                        for (tag in values[tags].split(',')) {
+                            resolveTag(tag, database)
+                            database.tagDao.addTag(transaction.id, tag)
+                        }
+                    }
+
+                    //Location
+                    if (location >= 0) {
+                        val items = values[location].split(';').map { it.toDouble() }
+                        database.transactionDao.add(
+                            TransactionLocation(
+                                transactionId = transaction.id,
+                                latitude = items[0],
+                                longitude = items[1],
+                                accuracy = if (items.size > 2) items[2] else 0.0
+                            )
+                        )
+                    }
+                }
             }
         }
     }
@@ -62,5 +111,13 @@ class CsvDataImporter {
         if (name.isNullOrBlank())
             return null
         return database.projectDao.findFullname(name)?.id
+    }
+
+    private fun resolveTag(name: String?, database: MoneyWalletDatabase) {
+        if (name.isNullOrBlank())
+            return
+
+        if (!database.tagDao.hasTag(name))
+            database.tagDao.add(Tag(name))
     }
 }
