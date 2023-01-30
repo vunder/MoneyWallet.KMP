@@ -279,7 +279,9 @@ open class App : Application(),
     private fun createCrashesListener(): AbstractCrashesListener =
         object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
-                AlertDialog.Builder(this@App)
+                if (activity == null) return true
+
+                AlertDialog.Builder(activity!!)
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
