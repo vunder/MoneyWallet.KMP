@@ -305,21 +305,27 @@ open class App : Application(),
             }
 
             override fun onBeforeSending(report: ErrorReport) {
-                Toast.makeText(this@App, R.string.crash_before_sending, Toast.LENGTH_SHORT)
-                    .show()
+                activity?.let {
+                    Toast.makeText(it, R.string.crash_before_sending, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
 
             override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                Toast.makeText(this@App, R.string.crash_sent_failed, Toast.LENGTH_SHORT)
-                    .show()
+                activity?.let {
+                    Toast.makeText(it, R.string.crash_sent_failed, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
 
             override fun onSendingSucceeded(report: ErrorReport) {
-                Toast.makeText(
-                    this@App,
-                    getString(R.string.crash_sent_succeeded, report.id),
-                    Toast.LENGTH_SHORT
-                ).show()
+                activity?.let {
+                    Toast.makeText(
+                        it,
+                        getString(R.string.crash_sent_succeeded, report.id),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
 
