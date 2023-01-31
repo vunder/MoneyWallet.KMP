@@ -111,7 +111,6 @@ class ReportDateRangeDialogFragment : DialogFragment() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupDateInput() {
-        binding.dateRangeStart.isClickable = true
         val startDateListener = View.OnClickListener {
             MaterialDatePicker.Builder.datePicker()
                 .setSelection(mDates[0]!!.time)
@@ -144,7 +143,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
                 }
             } else false
         }
-        binding.dateRangeEnd.isClickable = true
+
         val endDateListener = View.OnClickListener {
             MaterialDatePicker.Builder.datePicker()
                 .setSelection(mDates[1]!!.time)
@@ -154,7 +153,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
                         val calendar = Calendar.getInstance(Locale.getDefault())
                         calendar.timeInMillis = dateInMillis
                         calendar.resetTime()
-                        binding.dateRangeStart.text =
+                        binding.dateRangeEnd.text =
                             DateFormat.getDateInstance().format(calendar.time)
                         mDates[1] = calendar.time
                     }
