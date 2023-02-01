@@ -113,6 +113,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     private fun setupDateInput() {
         val startDateListener = View.OnClickListener {
             MaterialDatePicker.Builder.datePicker()
+                .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
                 .setSelection(mDates[0]!!.time)
                 .build()
                 .apply {
@@ -146,6 +147,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
 
         val endDateListener = View.OnClickListener {
             MaterialDatePicker.Builder.datePicker()
+                .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
                 .setSelection(mDates[1]!!.time)
                 .build()
                 .apply {
