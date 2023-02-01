@@ -253,8 +253,11 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_confirmations_transaction_changes_cancellation">Confirm cancellation of changes in transaction</string>
     <string name="prefs_notifications">Notifications</string>
     <string name="prefs_notifications_description">Check application notifications preferences</string>
+    <string name="prefs_notifications_help">This section allows you to check what notifications can be shows by the app
+You cannot control any notification preferences from here</string>
     <string name="prefs_notifications_specific">Specific notifications</string>
     <string name="prefs_notifications_specific_never_show">Never shown before</string>
+    <string name="prefs_notifications_tap_to_open_settings">Tap to open system notification preferences</string>
     <string name="prefs_shortcuts">Shortcuts</string>
     <string name="prefs_shortcuts_description">Quick payment shortcuts</string>
     <string name="prefs_shortcuts_create">Create shortcut</string>

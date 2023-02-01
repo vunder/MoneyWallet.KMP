@@ -58,8 +58,8 @@ class NotificationsPreferenceFragment : PreferenceFragmentBase() {
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
-        if (preference.key == "notifications_enabled" && !(preference as SwitchPreference).isChecked) {
-            preference.isChecked = false
+        if (preference.key == "notifications_enabled") {
+            (preference as SwitchPreference).isChecked = false
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.fromParts("package", requireActivity().packageName, null)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
