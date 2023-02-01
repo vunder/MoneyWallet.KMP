@@ -105,6 +105,7 @@
 
         <activity android:name=".preferences.ShortcutsActivity" android:exported="false" />
         <activity android:name=".preferences.ShortcutEditActivity" android:exported="false" />
+        <activity android:name=".preferences.CsvImport.CsvImportActivity" android:exported="false" />
 
         <activity
             android:name=".calendar.CalendarViewActivity"
