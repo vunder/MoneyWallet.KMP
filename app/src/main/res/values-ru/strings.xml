@@ -139,6 +139,10 @@
     <string name="prefs_confirmations_app_exit_toast">Нажмите \"назад\" еще раз, чтобы выйти</string>
     <string name="prefs_confirmations_schedule_execution">Выполнение запланированного платежа</string>
     <string name="prefs_confirmations_transaction_changes_cancellation">Подтверждать отмену изменений параметров платежа</string>
+    <string name="prefs_notifications">Уведомления</string>
+    <string name="prefs_notifications_description">Проверить параметры уведомлений приложения</string>
+    <string name="prefs_notifications_specific">Отдельные уведомления</string>
+    <string name="prefs_notifications_specific_never_show">Прежде не отображались</string>
     <string name="prefs_shortcuts">Ярлыки</string>
     <string name="prefs_shortcuts_description">Ярлыки быстрых платежей</string>
     <string name="prefs_shortcuts_create">Новый ярлык</string>

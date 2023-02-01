@@ -913,7 +913,7 @@ class SynchronizationWorker @AssistedInject constructor(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
-        private const val CHANNEL_ID = "database_sync_channel"
+        const val CHANNEL_ID = "database_sync_channel"
         private const val GROUP_ID = "Sync"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreference
+        android:key="notifications_enabled"
+        android:selectable="false"
+        android:title="@string/prefs_notifications"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:title="@string/prefs_notifications_specific"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreference
+            android:key="notifications_scheduled_transactions"
+            android:selectable="false"
+            android:title="@string/notifications_schedule_execution_channel_name"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:key="notifications_backup"
+            android:selectable="false"
+            android:title="@string/notifications_backup_channel_name"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:key="notifications_sync"
+            android:selectable="false"
+            android:title="@string/notifications_sync_channel_name"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:key="notifications_database_maintenance"
+            android:selectable="false"
+            android:title="@string/notifications_database_check_channel_name"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:key="notifications_db_error"
+            android:selectable="false"
+            android:title="@string/notifications_db_error_channel_name"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
