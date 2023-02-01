@@ -1,16 +1,57 @@
 package ru.alexeystarchikov.moneywallet.preferences.CsvImport
 
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportBinding
 
 @AndroidEntryPoint
 class CsvImportFragment : FragmentBase() {
     private val mViewModel by activityViewModels<CsvImportViewModel>()
 
+    private var _binding: FragmentCsvImportBinding? = null
+    private val binding get() = _binding!!
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mViewModel.init()
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentCsvImportBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        lifecycleScope.launchWhenResumed {
+            mViewModel.hasPrev.collect {
+                binding.goBack.visibility = if (it) View.VISIBLE else View.GONE
+            }
+        }
+        lifecycleScope.launchWhenResumed {
+            mViewModel.canDoPrev.collect {
+            }
+        }
+
+        lifecycleScope.launchWhenResumed {
+            mViewModel.hasNext.collect {
+                binding.goForward.visibility = if (it) View.VISIBLE else View.GONE
+            }
+        }
+        lifecycleScope.launchWhenResumed {
+            mViewModel.canDoNext.collect {
+            }
+        }
     }
 }

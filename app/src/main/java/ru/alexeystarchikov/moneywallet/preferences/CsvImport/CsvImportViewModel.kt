@@ -15,16 +15,23 @@ class CsvImportViewModel @Inject constructor(
     mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mStage: CsvImportState = CsvImportState.WelcomeAndFileSelect
+    private val mHasNextFlow = MutableSharedFlow<Boolean>()
+    private val mHasPrevFlow = MutableSharedFlow<Boolean>()
     private val mCanDoNextFlow = MutableSharedFlow<Boolean>()
     private val mCanDoPrevFlow = MutableSharedFlow<Boolean>()
 
     private lateinit var mInputStream: InputStream
 
+    val hasNext = mHasNextFlow.asSharedFlow()
+    val hasPrev = mHasPrevFlow.asSharedFlow()
     val canDoNext = mCanDoNextFlow.asSharedFlow()
     val canDoPrev = mCanDoPrevFlow.asSharedFlow()
 
     fun init() {
         viewModelScope.launch {
+            mStage = CsvImportState.WelcomeAndFileSelect
+
+            checkIfHasNextOrPref()
             mCanDoNextFlow.emit(false)
             mCanDoPrevFlow.emit(false)
         }
@@ -35,4 +42,9 @@ class CsvImportViewModel @Inject constructor(
         set(value) {
             mInputStream = value
         }
+
+    private suspend fun checkIfHasNextOrPref() {
+        mHasPrevFlow.emit(mStage > CsvImportState.values()[0])
+        mHasPrevFlow.emit(mStage < CsvImportState.values()[CsvImportState.values().size - 1])
+    }
 }
