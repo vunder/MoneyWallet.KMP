@@ -256,8 +256,8 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_details, menu)
         optionsMenu = menu
-        val menuItem = menu.findItem(R.id.account_details_menu_search)
-        val searchView = menuItem.actionView as SearchView
+        val searchMenuItem = menu.findItem(R.id.account_details_menu_search)
+        val searchView = searchMenuItem.actionView as? SearchView
         menu.findItem(R.id.account_details_menu_search)
             .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
@@ -273,16 +273,16 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
             })
         val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
-        if (mLastFilterState != null && query.isNotBlank()) {
+        if (mLastFilterState != null && query.isNotBlank() && searchView != null) {
             searchView.isIconified = true
             searchView.onActionViewExpanded()
             searchView.setQuery(query, false)
             searchView.isFocusable = true
-            menuItem.expandActionView()
+            searchMenuItem.expandActionView()
         }
         lifecycleScope.launchWhenStarted {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                searchView.collectLatestChange { searchText: String ->
+                searchView?.collectLatestChange { searchText: String ->
                     val filterMode = mViewModel.filter().value
                     updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
                 }
