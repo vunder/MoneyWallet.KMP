@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Resources
 import android.os.Bundle
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -82,26 +81,7 @@ class SettingsActivity : SingleFragmentActivity(),
             replace(R.id.fragment_container, fragment)
             addToBackStack(null)
         }
-        when (fragment) {
-            is SecurityPreferenceFragment ->
-                setTitle(R.string.prefs_security)
-            is ApplicationPreferenceFragment ->
-                setTitle(R.string.prefs_application)
-            is TransactionsPreferenceFragment ->
-                setTitle(R.string.prefs_transactions)
-            is ConfirmationsPreferenceFragment ->
-                setTitle(R.string.prefs_confirmations)
-            is DatabasePreferenceFragment ->
-                setTitle(R.string.prefs_database)
-            is SharedDataPreferenceFragment ->
-                setTitle(R.string.prefs_shared_data)
-            is SynchronizationPreferenceFragment ->
-                setTitle(R.string.prefs_sync)
-            is AnalyticsPreferenceFragment ->
-                setTitle(R.string.prefs_app_analytics)
-            else ->
-                setTitle(R.string.prefs_activity_title)
-        }
+        title = pref.title
         return true
     }
 
