@@ -189,7 +189,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .setNegativeButton(R.string.dialog_cancel, null)
                         .show()
                     return false
-//                    importContentObserver.launch("text/*")//*/*
                 }
                 return true
             }

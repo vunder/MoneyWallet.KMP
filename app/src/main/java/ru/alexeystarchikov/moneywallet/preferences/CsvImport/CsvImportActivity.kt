@@ -2,9 +2,11 @@ package ru.alexeystarchikov.moneywallet.preferences.CsvImport
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 
+@AndroidEntryPoint
 class CsvImportActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment =
         CsvImportFragment()
