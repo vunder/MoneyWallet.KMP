@@ -45,6 +45,7 @@ class CsvImportViewModel @Inject constructor(
         get() = mInputStream
         set(value) {
             mInputStream = value
+            setStage(CsvImportState.FileParameters)
         }
 
     private fun setStage(value: CsvImportState) {

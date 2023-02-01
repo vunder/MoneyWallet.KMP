@@ -23,8 +23,11 @@ class CsvImportStage1Welcome : FragmentBase() {
     private val binding get() = _binding!!
 
     private var importContentObserver: ActivityResultLauncher<String> =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? -> importCsvDataFromUri(uri) }
-//                    importContentObserver.launch("text/*")//*/*
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            importCsvDataFromUri(
+                uri
+            )
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,6 +36,14 @@ class CsvImportStage1Welcome : FragmentBase() {
     ): View {
         _binding = FragmentCsvImportWelcomeBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.selectCsvFile.setOnClickListener {
+            importContentObserver.launch("text/*")//*/* }
+        }
     }
 
     override fun onDestroy() {
