@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -37,6 +36,13 @@ class CsvImportFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.goBack.setOnClickListener {
+            mViewModel.goBack()
+        }
+        binding.goForward.setOnClickListener {
+            mViewModel.goForward()
+        }
+
         lifecycleScope.launch {
             mViewModel.hasPrev.collect {
                 binding.goBack.visibility = if (it) View.VISIBLE else View.GONE
@@ -65,9 +71,11 @@ class CsvImportFragment : FragmentBase() {
                     CsvImportState.WelcomeAndFileSelect ->
                         requireActivity().supportFragmentManager.beginTransaction()
                             .replace(R.id.wizard_placeholder, CsvImportStage1Welcome())
-                            //.setTransition(FragmentTransaction.)
                             .commit()
-                    CsvImportState.FileParameters -> TODO()
+                    CsvImportState.FileParameters ->
+                        requireActivity().supportFragmentManager.beginTransaction()
+                            .replace(R.id.wizard_placeholder, CsvImportStage2FileParameters())
+                            .commit()
                     CsvImportState.AccountSettings -> TODO()
                     CsvImportState.ImportProgress -> TODO()
                     CsvImportState.Finish -> TODO()

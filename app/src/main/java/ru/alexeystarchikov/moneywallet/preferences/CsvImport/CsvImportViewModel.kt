@@ -3,9 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.CsvImport
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -23,7 +21,7 @@ class CsvImportViewModel @Inject constructor(
     private val mCanDoPrevFlow = MutableStateFlow(false)
     private val mStageFlow = MutableStateFlow(CsvImportState.WelcomeAndFileSelect)
 
-    private lateinit var mInputStream: InputStream
+    private var mInputStream: InputStream? = null
 
     val hasNext = mHasNextFlow.asStateFlow()
     val hasPrev = mHasPrevFlow.asStateFlow()
@@ -32,29 +30,60 @@ class CsvImportViewModel @Inject constructor(
     val stage = mStageFlow.asStateFlow()
 
     fun init() {
-        viewModelScope.launch {
-            setStage(CsvImportState.WelcomeAndFileSelect)
-
-            checkIfHasNextOrPref()
-            mCanDoNextFlow.emit(false)
-            mCanDoPrevFlow.emit(false)
-        }
+        setStage(CsvImportState.WelcomeAndFileSelect)
     }
 
-    var inputStream: InputStream
+    fun goBack() {
+        setStage(CsvImportState.values()[mStage.ordinal - 1])
+    }
+
+    fun goForward() {
+        setStage(CsvImportState.values()[mStage.ordinal + 1])
+    }
+
+    var inputStream: InputStream?
         get() = mInputStream
         set(value) {
             mInputStream = value
-            setStage(CsvImportState.FileParameters)
+            goForward()
         }
 
     private fun setStage(value: CsvImportState) {
         mStage = value
-        viewModelScope.launch { mStageFlow.emit(mStage) }
+        viewModelScope.launch {
+            mStageFlow.emit(mStage)
+            checkIfHasNextOrPrev()
+            checkIfCanNextOrPrev()
+        }
     }
 
-    private suspend fun checkIfHasNextOrPref() {
+    private suspend fun checkIfHasNextOrPrev() {
         mHasPrevFlow.emit(mStage.ordinal > 0)
         mHasNextFlow.emit(mStage.ordinal < CsvImportState.values().size - 1)
+    }
+
+    private suspend fun checkIfCanNextOrPrev() {
+        when (mStage) {
+            CsvImportState.WelcomeAndFileSelect -> {
+                mCanDoPrevFlow.emit(false)
+                mCanDoNextFlow.emit(mInputStream != null)
+            }
+            CsvImportState.FileParameters -> {
+                mCanDoPrevFlow.emit(true)
+                mCanDoNextFlow.emit(false)
+            }
+            CsvImportState.AccountSettings -> {
+                mCanDoPrevFlow.emit(true)
+                mCanDoNextFlow.emit(false)
+            }
+            CsvImportState.ImportProgress -> {
+                mCanDoPrevFlow.emit(false)
+                mCanDoNextFlow.emit(false)
+            }
+            CsvImportState.Finish -> {
+                mCanDoPrevFlow.emit(false)
+                mCanDoNextFlow.emit(false)
+            }
+        }
     }
 }
