@@ -65,7 +65,7 @@
         <SwitchPreference
             app:icon="@drawable/baseline_app_settings_alt_24"
             app:key="application_extended_preferences"
-            app:title="Extended preferences" />
+            app:title="@string/prefs_app_extended_preferences" />
     </PreferenceCategory>
 
 </PreferenceScreen>

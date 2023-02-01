@@ -364,6 +364,7 @@ Open app settings, follow the Permissions section and grand to app at least one 
     <string name="prefs_app_app_version">Application\'s version</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
+    <string name="prefs_app_extended_preferences">Extended preferences</string>
     <string name="prefs_about">o</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_purchase_caption">Pro version</string>

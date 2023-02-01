@@ -368,6 +368,7 @@
     <string name="prefs_app_app_version">Версия приложения</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
+    <string name="prefs_app_extended_preferences">Расширенные настройки</string>
     <string name="prefs_about">О программе</string>
     <string name="prefs_about_version">Текущая версия</string>
     <string name="prefs_about_purchase_caption">Pro версия</string>
