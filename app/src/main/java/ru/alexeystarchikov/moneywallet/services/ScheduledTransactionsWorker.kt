@@ -272,12 +272,11 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
         if ((currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
             && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
-        ) //Last time there was notification
-        {
+        ) {
+            //Last time there was notification
             return false
-        } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)
-        ) //Now fits is half-hour around necessary hour values
-        {
+        } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)) {
+            //Now fits is half-hour around necessary hour values
             return true
         } else if (isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
             && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
