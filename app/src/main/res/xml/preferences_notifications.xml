@@ -4,8 +4,8 @@
 
     <SwitchPreference
         android:key="notifications_enabled"
-        android:selectable="false"
         android:title="@string/prefs_notifications"
+        android:selectable="false"
         app:iconSpaceReserved="false" />
 
     <PreferenceCategory

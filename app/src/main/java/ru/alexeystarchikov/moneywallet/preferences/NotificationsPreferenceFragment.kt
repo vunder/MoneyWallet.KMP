@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import androidx.preference.Preference
 import androidx.preference.SwitchPreference
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -18,12 +21,14 @@ class NotificationsPreferenceFragment : PreferenceFragmentBase() {
         setPreferencesFromResource(R.xml.preferences_notifications, rootKey)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    override fun onResume() {
+        super.onResume()
 
         val notificationsManager = NotificationManagerCompat.from(requireContext())
-        findPreference<SwitchPreference>("notifications_enabled")?.isChecked =
-            notificationsManager.areNotificationsEnabled()
+        findPreference<SwitchPreference>("notifications_enabled")?.let { preference ->
+            preference.isChecked = notificationsManager.areNotificationsEnabled()
+            preference.isSelectable = !preference.isChecked
+        }
 
         setChannelNotificationsPreferences(
             notificationsManager,
@@ -50,6 +55,19 @@ class NotificationsPreferenceFragment : PreferenceFragmentBase() {
             MoneyWalletDatabaseInternal.CHANNEL_ID,
             "notifications_db_error"
         )
+    }
+
+    override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        if (preference.key == "notifications_enabled" && !(preference as SwitchPreference).isChecked) {
+            preference.isChecked = false
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", requireActivity().packageName, null)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            return true
+        }
+
+        return super.onPreferenceTreeClick(preference)
     }
 
     private fun setChannelNotificationsPreferences(
