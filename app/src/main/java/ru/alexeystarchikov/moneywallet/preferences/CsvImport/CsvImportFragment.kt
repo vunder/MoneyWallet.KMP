@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportBinding
 
@@ -34,23 +35,25 @@ class CsvImportFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launchWhenResumed {
+        lifecycleScope.launch {
             mViewModel.hasPrev.collect {
                 binding.goBack.visibility = if (it) View.VISIBLE else View.GONE
             }
         }
-        lifecycleScope.launchWhenResumed {
+        lifecycleScope.launch {
             mViewModel.canDoPrev.collect {
+                binding.goBack.isEnabled = it
             }
         }
 
-        lifecycleScope.launchWhenResumed {
+        lifecycleScope.launch {
             mViewModel.hasNext.collect {
                 binding.goForward.visibility = if (it) View.VISIBLE else View.GONE
             }
         }
-        lifecycleScope.launchWhenResumed {
+        lifecycleScope.launch {
             mViewModel.canDoNext.collect {
+                binding.goForward.isEnabled = it
             }
         }
     }

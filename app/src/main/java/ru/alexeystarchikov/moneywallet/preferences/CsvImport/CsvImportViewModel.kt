@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import java.io.InputStream
@@ -15,17 +17,17 @@ class CsvImportViewModel @Inject constructor(
     mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mStage: CsvImportState = CsvImportState.WelcomeAndFileSelect
-    private val mHasNextFlow = MutableSharedFlow<Boolean>()
-    private val mHasPrevFlow = MutableSharedFlow<Boolean>()
-    private val mCanDoNextFlow = MutableSharedFlow<Boolean>()
-    private val mCanDoPrevFlow = MutableSharedFlow<Boolean>()
+    private val mHasNextFlow = MutableStateFlow(false)
+    private val mHasPrevFlow = MutableStateFlow(false)
+    private val mCanDoNextFlow = MutableStateFlow(false)
+    private val mCanDoPrevFlow = MutableStateFlow(false)
 
     private lateinit var mInputStream: InputStream
 
-    val hasNext = mHasNextFlow.asSharedFlow()
-    val hasPrev = mHasPrevFlow.asSharedFlow()
-    val canDoNext = mCanDoNextFlow.asSharedFlow()
-    val canDoPrev = mCanDoPrevFlow.asSharedFlow()
+    val hasNext = mHasNextFlow.asStateFlow()
+    val hasPrev = mHasPrevFlow.asStateFlow()
+    val canDoNext = mCanDoNextFlow.asStateFlow()
+    val canDoPrev = mCanDoPrevFlow.asStateFlow()
 
     fun init() {
         viewModelScope.launch {
@@ -44,7 +46,7 @@ class CsvImportViewModel @Inject constructor(
         }
 
     private suspend fun checkIfHasNextOrPref() {
-        mHasPrevFlow.emit(mStage > CsvImportState.values()[0])
-        mHasPrevFlow.emit(mStage < CsvImportState.values()[CsvImportState.values().size - 1])
+        mHasPrevFlow.emit(mStage.ordinal > 0)
+        mHasNextFlow.emit(mStage.ordinal < CsvImportState.values().size - 1)
     }
 }
