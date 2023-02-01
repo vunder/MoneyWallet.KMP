@@ -105,7 +105,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        findPreference<SwitchPreference>("notifications_preferences")?.isVisible =
+        findPreference<Preference>("notifications_preferences")?.isVisible =
             PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .getBoolean("application_extended_preferences", false)
     }
