@@ -21,6 +21,7 @@ class CsvImportViewModel @Inject constructor(
     private val mHasPrevFlow = MutableStateFlow(false)
     private val mCanDoNextFlow = MutableStateFlow(false)
     private val mCanDoPrevFlow = MutableStateFlow(false)
+    private val mStageFlow = MutableStateFlow(CsvImportState.WelcomeAndFileSelect)
 
     private lateinit var mInputStream: InputStream
 
@@ -28,10 +29,11 @@ class CsvImportViewModel @Inject constructor(
     val hasPrev = mHasPrevFlow.asStateFlow()
     val canDoNext = mCanDoNextFlow.asStateFlow()
     val canDoPrev = mCanDoPrevFlow.asStateFlow()
+    val stage = mStageFlow.asStateFlow()
 
     fun init() {
         viewModelScope.launch {
-            mStage = CsvImportState.WelcomeAndFileSelect
+            setStage(CsvImportState.WelcomeAndFileSelect)
 
             checkIfHasNextOrPref()
             mCanDoNextFlow.emit(false)
@@ -44,6 +46,11 @@ class CsvImportViewModel @Inject constructor(
         set(value) {
             mInputStream = value
         }
+
+    private fun setStage(value: CsvImportState) {
+        mStage = value
+        viewModelScope.launch { mStageFlow.emit(mStage) }
+    }
 
     private suspend fun checkIfHasNextOrPref() {
         mHasPrevFlow.emit(mStage.ordinal > 0)

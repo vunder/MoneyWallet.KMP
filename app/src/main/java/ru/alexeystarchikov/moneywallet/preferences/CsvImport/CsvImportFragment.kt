@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportBinding
 
 @AndroidEntryPoint
@@ -54,6 +56,22 @@ class CsvImportFragment : FragmentBase() {
         lifecycleScope.launch {
             mViewModel.canDoNext.collect {
                 binding.goForward.isEnabled = it
+            }
+        }
+
+        lifecycleScope.launchWhenResumed {
+            mViewModel.stage.collect {
+                when (it) {
+                    CsvImportState.WelcomeAndFileSelect ->
+                        requireActivity().supportFragmentManager.beginTransaction()
+                            .replace(R.id.wizard_placeholder, CsvImportStage1Welcome())
+                            //.setTransition(FragmentTransaction.)
+                            .commit()
+                    CsvImportState.FileParameters -> TODO()
+                    CsvImportState.AccountSettings -> TODO()
+                    CsvImportState.ImportProgress -> TODO()
+                    CsvImportState.Finish -> TODO()
+                }
             }
         }
     }
