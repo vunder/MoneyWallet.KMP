@@ -53,12 +53,17 @@
         app:entryValues="@array/prefs_app_language_values"
         app:key="app_language"
         app:defaultValue="Default"
-        app:iconSpaceReserved="false"/>
+        app:iconSpaceReserved="false" />
 
     <!--<CheckBoxPreference-->
-        <!--android:title="check for updates"/>-->
+    <!--android:title="check for updates"/>-->
 
     <!--<Preference-->
-        <!--android:title="crash reports"/>-->
+    <!--android:title="crash reports"/>-->
+
+    <SwitchPreference
+        app:key="application_extended_preferences"
+        app:title="Extended preferences"
+        app:icon="@drawable/baseline_app_settings_alt_24" />
 
 </PreferenceScreen>

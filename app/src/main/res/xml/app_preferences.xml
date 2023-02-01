@@ -61,7 +61,8 @@
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.NotificationsPreferenceFragment"
         app:icon="@drawable/ic_notifications_black_24dp"
         app:summary="@string/prefs_notifications_description"
-        app:title="@string/prefs_notifications" />
+        app:title="@string/prefs_notifications"
+        app:isPreferenceVisible="false" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.AnalyticsPreferenceFragment"

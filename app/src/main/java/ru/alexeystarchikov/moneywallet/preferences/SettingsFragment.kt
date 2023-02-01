@@ -12,6 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceManager
+import androidx.preference.SwitchPreference
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
@@ -102,6 +104,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     }
             }
         }
+
+        findPreference<SwitchPreference>("notifications_preferences")?.isVisible =
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getBoolean("application_extended_preferences", false)
     }
 
     @SuppressLint("RestrictedApi")
