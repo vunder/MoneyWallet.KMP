@@ -13,7 +13,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
-import androidx.preference.SwitchPreference
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
@@ -104,16 +103,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     }
             }
         }
-
-        findPreference<Preference>("notifications_preferences")?.isVisible =
-            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .getBoolean("application_extended_preferences", false)
     }
 
     @SuppressLint("RestrictedApi")
     override fun onResume() {
         super.onResume()
+
         activity?.setTitle(R.string.prefs_activity_title)
+
+        findPreference<Preference>("notifications_preferences")?.isVisible =
+            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getBoolean("application_extended_preferences", false)
 
         val extras = activity?.intent?.extras
         if (extras?.containsKey("navigateTo") == true) {
