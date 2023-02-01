@@ -61,6 +61,8 @@
     <!--<Preference-->
     <!--android:title="crash reports"/>-->
 
+    <PreferenceCategory />
+
     <SwitchPreference
         app:key="application_extended_preferences"
         app:title="Extended preferences"
