@@ -328,7 +328,11 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    calendar.timeInMillis = dateInMillis
+                    val newCalendar = Calendar.getInstance(Locale.getDefault())
+                    newCalendar.timeInMillis = dateInMillis
+                    calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                    calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                    calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
                     viewModel.date = calendar.time
                 }
             }.show(requireActivity().supportFragmentManager, "TransactionDatePicker")
