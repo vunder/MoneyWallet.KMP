@@ -78,7 +78,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 //    }
 
     companion object {
-        private const val CHANNEL_ID = "database_errors_channel"
+        const val CHANNEL_ID = "database_errors_channel"
 
         @Synchronized
         fun createInstance(context: Context, databaseName: String): MoneyWalletDatabaseInternal {
