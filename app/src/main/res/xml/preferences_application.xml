@@ -3,62 +3,69 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!--<PreferenceScreen-->
-        <!--android:title="password">-->
-        <!--<CheckBoxPreference-->
-            <!--android:title="password protection"/>-->
-        <!--<CheckBoxPreference-->
-            <!--android:title="lock in background"/>-->
-        <!--<CheckBoxPreference-->
-            <!--android:title="protect quick input"/>-->
+    <!--android:title="password">-->
+    <!--<CheckBoxPreference-->
+    <!--android:title="password protection"/>-->
+    <!--<CheckBoxPreference-->
+    <!--android:title="lock in background"/>-->
+    <!--<CheckBoxPreference-->
+    <!--android:title="protect quick input"/>-->
     <!--</PreferenceScreen>-->
 
     <ListPreference
-        app:title="@string/prefs_app_theme"
-        app:summary="@string/prefs_app_theme_description"
+        app:defaultValue="System"
         app:entries="@array/prefs_app_theme_names"
         app:entryValues="@array/prefs_app_theme_values"
+        app:iconSpaceReserved="false"
         app:key="app_theme"
-        app:defaultValue="System"
-        app:iconSpaceReserved="false"/>
+        app:summary="@string/prefs_app_theme_description"
+        app:title="@string/prefs_app_theme" />
 
     <!--<PreferenceScreen-->
-        <!--android:title="location">-->
+    <!--android:title="location">-->
 
     <!--</PreferenceScreen>-->
 
     <!--<PreferenceScreen-->
-        <!--android:title="background execution">-->
+    <!--android:title="background execution">-->
 
     <!--</PreferenceScreen>-->
 
     <!--<PreferenceScreen-->
-        <!--android:title="tiles">-->
+    <!--android:title="tiles">-->
 
     <!--</PreferenceScreen>-->
 
     <!--<PreferenceScreen-->
-        <!--android:title="confirmations">-->
+    <!--android:title="confirmations">-->
 
     <!--</PreferenceScreen>-->
 
     <!--<PreferenceScreen-->
-        <!--android:title="notifications">-->
+    <!--android:title="notifications">-->
 
     <!--</PreferenceScreen>-->
 
     <ListPreference
-        app:title="@string/prefs_app_language"
-        app:summary="@string/prefs_app_language_description"
+        app:defaultValue="Default"
         app:entries="@array/prefs_app_language_names"
         app:entryValues="@array/prefs_app_language_values"
+        app:iconSpaceReserved="false"
         app:key="app_language"
-        app:defaultValue="Default"
-        app:iconSpaceReserved="false"/>
+        app:summary="@string/prefs_app_language_description"
+        app:title="@string/prefs_app_language" />
 
     <!--<CheckBoxPreference-->
-        <!--android:title="check for updates"/>-->
+    <!--android:title="check for updates"/>-->
 
     <!--<Preference-->
-        <!--android:title="crash reports"/>-->
+    <!--android:title="crash reports"/>-->
+
+    <PreferenceCategory>
+        <SwitchPreference
+            app:icon="@drawable/baseline_app_settings_alt_24"
+            app:key="application_extended_preferences"
+            app:title="@string/prefs_app_extended_preferences" />
+    </PreferenceCategory>
 
 </PreferenceScreen>
