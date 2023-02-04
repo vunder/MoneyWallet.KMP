@@ -18,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogBudgetCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -45,7 +45,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogCategorySelectionBinding.inflate(layoutInflater)
+        val binding = DialogBudgetCategorySelectionBinding.inflate(layoutInflater)
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -58,7 +58,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             .create()
     }
 
-    private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
+    private fun setupDialog(binding: DialogBudgetCategorySelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<UUID>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
