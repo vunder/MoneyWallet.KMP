@@ -136,16 +136,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun onClick(view: View) {
-            if (view.javaClass == AppCompatTextView::class.java) {
-                selected = !selected
-                mCheckBox.isChecked = selected
-                itemView.performClick()
-            } else if (view.javaClass == AppCompatCheckBox::class.java) {
-                selected = mCheckBox.isChecked
-                itemView.performClick()
-            }
+            selected = !selected
+            mCheckBox.isChecked = selected
+            itemView.performClick()
         }
-
     }
 
     private inner class CategoryAdapter(private val selectedItems: MutableList<UUID>) :
@@ -155,18 +149,18 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         override fun getItemCount(): Int = categories.size
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val project = categories[position]
+            val category = categories[position]
             holder.bind(
-                project,
-                selectedItems.contains(project.id),
+                category,
+                selectedItems.contains(category.id),
                 object : CategoryListener {
                     override fun onCheckProject(project: Category) {
-                        val value = project.id
+                        val value = category.id
                         if (!selectedItems.contains(value)) selectedItems.add(value)
                     }
 
                     override fun onUncheckProject(project: Category) {
-                        val value = project.id
+                        val value = category.id
                         if (selectedItems.contains(value)) selectedItems.remove(value)
                     }
                 }
