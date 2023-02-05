@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
@@ -93,6 +94,7 @@ class ExchangeRateService {
                     okhttp3.Response.Builder()
                         .code(200)
                         .request(request)
+                        .protocol(Protocol.HTTP_1_1)
                         .body("""{"currencies":[]}""".toResponseBody())
                         .build()
                 }
