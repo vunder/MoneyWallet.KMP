@@ -444,7 +444,7 @@ class BackupWorker @AssistedInject constructor(
         private const val JOB_UNIQUE_NAME = "autoBackup"
         private const val ANY_JOB_UNIQUE_NAME = "any_backup_task"
         const val PROGRESS = "progress"
-        private const val CHANNEL_ID = "database_backup_channel"
+        const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
         private const val AUTH_HEADER = "AuthHeader"
         private const val FILENAME = "Filename"

@@ -262,6 +262,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         val date = if (v.id == R.id.start_date) startDate else endDate
 
         MaterialDatePicker.Builder.datePicker()
+            .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
             .setSelection(date.time)
             .build()
             .apply {

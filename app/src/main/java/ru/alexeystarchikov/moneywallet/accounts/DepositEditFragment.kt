@@ -113,6 +113,7 @@ class DepositEditFragment : FragmentBase() {
 
     private fun startDateClick() {
         MaterialDatePicker.Builder.datePicker()
+            .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
             .setSelection(_viewModel.startDate.time)
             .build()
             .apply {
@@ -128,6 +129,7 @@ class DepositEditFragment : FragmentBase() {
 
     private fun endDateClick() {
         MaterialDatePicker.Builder.datePicker()
+            .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
             .setSelection(_viewModel.endDate.time)
             .build()
             .apply {

@@ -78,6 +78,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 //    }
 
     companion object {
+        const val CHANNEL_ID = "database_errors_channel"
+
         @Synchronized
         fun createInstance(context: Context, databaseName: String): MoneyWalletDatabaseInternal {
             try {
@@ -142,7 +144,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     val descriptionText =
                         context.getString(R.string.notifications_db_error_channel_description)
                     val importance = NotificationManager.IMPORTANCE_DEFAULT
-                    val channel = NotificationChannel("database_errors_channel", name, importance)
+                    val channel = NotificationChannel(CHANNEL_ID, name, importance)
                     channel.setShowBadge(false)
                     channel.description = descriptionText
                     // Register the channel with the system
@@ -151,7 +153,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     notificationManager.createNotificationChannel(channel)
                 }
                 val notificationBuilder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                    Notification.Builder(context, "database_errors_channel")
+                    Notification.Builder(context, CHANNEL_ID)
                 else Notification.Builder(context))
                     .setSmallIcon(R.drawable.ic_stat_tile)
                 notificationBuilder

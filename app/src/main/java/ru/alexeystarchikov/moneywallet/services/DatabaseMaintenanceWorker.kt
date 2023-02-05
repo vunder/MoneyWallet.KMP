@@ -427,7 +427,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     companion object {
         private const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
         private const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
-        private const val CHANNEL_ID = "splits_sum_check_channel"
+        const val CHANNEL_ID = "splits_sum_check_channel"
 
         fun runPeriodically(context: Context) {
             var policy = ExistingPeriodicWorkPolicy.KEEP

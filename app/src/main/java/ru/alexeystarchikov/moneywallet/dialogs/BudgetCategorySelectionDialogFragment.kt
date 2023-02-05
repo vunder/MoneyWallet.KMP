@@ -9,8 +9,6 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.AppCompatCheckBox
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
@@ -20,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.DialogBudgetCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -47,7 +45,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val binding = DialogCategorySelectionBinding.inflate(layoutInflater)
+        val binding = DialogBudgetCategorySelectionBinding.inflate(layoutInflater)
         setupDialog(binding, (savedInstanceState ?: arguments)!!)
         return AlertDialog.Builder(requireContext())
             .setCancelable(true)
@@ -60,7 +58,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             .create()
     }
 
-    private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
+    private fun setupDialog(binding: DialogBudgetCategorySelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val ids = ArrayList<UUID>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
@@ -84,6 +82,17 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         lifecycleScope.launchWhenStarted {
             binding.searchView.collectLatestChange(::queryCategories)
         }
+
+        binding.checkAll.setOnClickListener {
+            mAdapter?.selected?.clear()
+            mAdapter?.selected?.addAll(mCategories.map { it.id })
+            mAdapter?.notifyItemRangeChanged(0, mCategories.size)
+        }
+        binding.uncheckAll.setOnClickListener {
+            mAdapter?.selected?.clear()
+            mAdapter?.setItems(mCategories)
+            mAdapter?.notifyItemRangeChanged(0, mCategories.size)
+        }
     }
 
     private fun queryCategories(searchText: String) {
@@ -94,8 +103,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     private interface CategoryListener {
-        fun onCheckProject(project: Category)
-        fun onUncheckProject(project: Category)
+        fun onCheckCategory(item: Category)
+        fun onUncheckCategory(item: Category)
     }
 
     private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
@@ -122,9 +131,9 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             mCheckBox.setOnClickListener(this)
             itemView.setOnClickListener {
                 if (this.selected) {
-                    mListener?.onCheckProject(category)
+                    mListener?.onCheckCategory(category)
                 } else {
-                    mListener?.onUncheckProject(category)
+                    mListener?.onUncheckCategory(category)
                 }
             }
         }
@@ -136,16 +145,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun onClick(view: View) {
-            if (view.javaClass == AppCompatTextView::class.java) {
-                selected = !selected
-                mCheckBox.isChecked = selected
-                itemView.performClick()
-            } else if (view.javaClass == AppCompatCheckBox::class.java) {
-                selected = mCheckBox.isChecked
-                itemView.performClick()
-            }
+            selected = !selected
+            mCheckBox.isChecked = selected
+            itemView.performClick()
         }
-
     }
 
     private inner class CategoryAdapter(private val selectedItems: MutableList<UUID>) :
@@ -155,18 +158,18 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         override fun getItemCount(): Int = categories.size
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val project = categories[position]
+            val category = categories[position]
             holder.bind(
-                project,
-                selectedItems.contains(project.id),
+                category,
+                selectedItems.contains(category.id),
                 object : CategoryListener {
-                    override fun onCheckProject(project: Category) {
-                        val value = project.id
+                    override fun onCheckCategory(item: Category) {
+                        val value = item.id
                         if (!selectedItems.contains(value)) selectedItems.add(value)
                     }
 
-                    override fun onUncheckProject(project: Category) {
-                        val value = project.id
+                    override fun onUncheckCategory(item: Category) {
+                        val value = item.id
                         if (selectedItems.contains(value)) selectedItems.remove(value)
                     }
                 }
@@ -190,7 +193,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             diffResult.dispatchUpdatesTo(this)
         }
 
-        val selected: List<UUID>
+        val selected: MutableList<UUID>
             get() = selectedItems
 
         inner class CategoryDiffCallback(
@@ -205,13 +208,13 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 oldItems[oldItemPosition].id == newItems[newItemPosition].id
 
             override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldProject = oldItems[oldItemPosition]
-                val newProject = newItems[newItemPosition]
-                return oldProject.name == newProject.name
-                        && oldProject.isIncome == newProject.isIncome
-                        && oldProject.description == newProject.description
-                        && oldProject.fullName == newProject.fullName
-                        && oldProject.parentId == newProject.parentId
+                val oldCategory = oldItems[oldItemPosition]
+                val newCategory = newItems[newItemPosition]
+                return oldCategory.name == newCategory.name
+                        && oldCategory.isIncome == newCategory.isIncome
+                        && oldCategory.description == newCategory.description
+                        && oldCategory.fullName == newCategory.fullName
+                        && oldCategory.parentId == newCategory.parentId
             }
         }
     }

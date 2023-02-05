@@ -23,9 +23,9 @@ import com.google.android.material.timepicker.TimeFormat
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -322,12 +322,20 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
 
-        MaterialDatePicker.Builder.datePicker().setSelection(viewModel.date.time).build().apply {
-            addOnPositiveButtonClickListener { dateInMillis ->
-                calendar.timeInMillis = dateInMillis
-                viewModel.date = calendar.time
-            }
-        }.show(requireActivity().supportFragmentManager, "TransactionDatePicker")
+        MaterialDatePicker.Builder.datePicker()
+            .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
+            .setSelection(viewModel.date.time)
+            .build()
+            .apply {
+                addOnPositiveButtonClickListener { dateInMillis ->
+                    val newCalendar = Calendar.getInstance(Locale.getDefault())
+                    newCalendar.timeInMillis = dateInMillis
+                    calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                    calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                    calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
+                    viewModel.date = calendar.time
+                }
+            }.show(requireActivity().supportFragmentManager, "TransactionDatePicker")
     }
 
     private fun timeClick() {
@@ -337,6 +345,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         val timeFormat = if (usesSystem24HFormat) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H
 
         MaterialTimePicker.Builder()
+            .setInputMode(MaterialTimePicker.INPUT_MODE_CLOCK)
             .setTimeFormat(timeFormat)
             .setHour(calendar[Calendar.HOUR_OF_DAY])
             .setMinute(calendar[Calendar.MINUTE])

@@ -36,7 +36,6 @@
         app:summary="@string/prefs_confirmations_description"
         app:title="@string/prefs_confirmations" />
 
-
     <Preference
         app:key="database_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.DatabasePreferenceFragment"
@@ -56,6 +55,14 @@
         app:icon="@drawable/ic_share_black_24dp"
         app:summary="@string/prefs_shared_data_description"
         app:title="@string/prefs_shared_data" />
+
+    <Preference
+        app:key="notifications_preferences"
+        app:fragment="ru.alexeystarchikov.moneywallet.preferences.NotificationsPreferenceFragment"
+        app:icon="@drawable/ic_notifications_black_24dp"
+        app:summary="@string/prefs_notifications_description"
+        app:title="@string/prefs_notifications"
+        app:isPreferenceVisible="false" />
 
     <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.AnalyticsPreferenceFragment"
