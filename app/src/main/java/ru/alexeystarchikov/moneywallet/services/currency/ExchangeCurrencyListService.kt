@@ -44,6 +44,7 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
                         .code(200)
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
+                        .message("")
                         .body("""{"currencies":[]}""".toResponseBody())
                         .build()
                 }

@@ -95,7 +95,8 @@ class ExchangeRateService {
                         .code(200)
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
-                        .body("""{"currencies":[]}""".toResponseBody())
+                        .message("")
+                        .body("""{"results":{}}""".toResponseBody())
                         .build()
                 }
                 if (!response.isSuccessful && response.code != 503) {
