@@ -35,6 +35,13 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
             }
             val startDateString = DateTypeConverter.toString(calendarFrom.time)
 
+            val startBalance = mDatabase.transactionDao.sumTransactions(
+                SimpleSQLiteQuery(
+                    "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date<?",
+                    arrayOf(account.id.asString(), startDateString)
+                )
+            )
+
             val calendarTo = Calendar.getInstance(Locale.getDefault()).apply {
                 resetTime()
                 this[Calendar.DATE] = 2
@@ -55,7 +62,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
                         )
                     )
                 )
-                interest += dayChanges * dailyRate
+                interest += (dayChanges + startBalance) * dailyRate
 
                 calendarTo.add(Calendar.DATE, 1)
             }
