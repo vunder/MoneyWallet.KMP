@@ -18,6 +18,7 @@ import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Path
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import java.net.SocketTimeoutException
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -84,7 +85,15 @@ class ExchangeRateService {
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain: Interceptor.Chain ->
                 val request = chain.request()
-                val response = chain.proceed(request)
+                val response = try {
+                    chain.proceed(request)
+                } catch (ex: SocketTimeoutException) {
+                    okhttp3.Response.Builder()
+                        .code(200)
+                        .request(request)
+                        .body("""{"currencies":[]}""".toResponseBody())
+                        .build()
+                }
                 if (!response.isSuccessful && response.code != 503) {
                     CrashesHelper.logError(response, "ExchangeRateService")
                 }
