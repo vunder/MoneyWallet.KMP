@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.net.SocketTimeoutException
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.coroutines.cancellation.CancellationException
 
 class ExchangeRateService {
     object DateSerializer : KSerializer<Date> {
@@ -66,7 +67,8 @@ class ExchangeRateService {
         val apiResult = try {
             service.getCurrencyRateAsync(dest, source)
         } catch (error: Exception) {
-            CrashesHelper.logError(error, "ExchangeRateService.get")
+            if (error !is CancellationException)
+                CrashesHelper.logError(error, "ExchangeRateService.get")
             null
         }
 
