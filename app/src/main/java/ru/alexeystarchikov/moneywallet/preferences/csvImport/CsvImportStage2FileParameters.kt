@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportFileParametersBinding
 
 class CsvImportStage2FileParameters : FragmentBase() {
-    private val mViewModel by activityViewModels<CsvImportViewModel>()
+    private val mViewModel: CsvImportViewModel by activityViewModels()
 
     private var _binding: FragmentCsvImportFileParametersBinding? = null
     private val binding get() = _binding!!
