@@ -19,7 +19,7 @@ object DateTypeConverter {
     fun toDate(value: String?): Date {
         val sdf = df.get()!!
         return try {
-            if (value == null) Date() else sdf.parse(value)//.replace("T", ""))
+            if (value.isNullOrBlank()) Date() else sdf.parse(value)//.replace("T", ""))
         } catch (e: Throwable) {
             val hexValue = (value ?: "")
                 .toByteArray()

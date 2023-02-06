@@ -6,11 +6,13 @@ import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
+import java.net.SocketTimeoutException
 import java.util.*
 
 class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
@@ -35,7 +37,17 @@ class ExchangeCurrencyListService : Cache<String, List<CurrencyInfo>> {
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain: Interceptor.Chain ->
                 val request = chain.request()
-                val response = chain.proceed(request)
+                val response = try {
+                    chain.proceed(request)
+                } catch (ex: SocketTimeoutException) {
+                    okhttp3.Response.Builder()
+                        .code(200)
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .message("")
+                        .body("""{"currencies":[]}""".toResponseBody())
+                        .build()
+                }
                 if (!response.isSuccessful && response.code != 503) {
                     CrashesHelper.logError(response, "ExchangeCurrencyListService")
                 }
