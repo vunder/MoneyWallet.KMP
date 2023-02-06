@@ -60,7 +60,7 @@
             app:title="@string/prefs_database_import_from_csv_title"
             app:summary="@string/prefs_database_import_from_csv_summary">
             <intent
-                android:targetClass="ru.alexeystarchikov.moneywallet.preferences.CsvImport.CsvImportActivity"
+                android:targetClass="ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity"
                 android:targetPackage="ru.alexeystarchikov.moneywallet" />
         </Preference>
 

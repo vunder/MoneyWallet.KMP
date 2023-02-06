@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.CsvImport
+package ru.alexeystarchikov.moneywallet.preferences.csvImport
 
 enum class CsvImportState {
     /**

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.CsvImport
+package ru.alexeystarchikov.moneywallet.preferences.csvImport
 
 import android.os.Bundle
 import android.view.LayoutInflater
