@@ -295,7 +295,7 @@ dependencies {
     rustoreImplementation 'ru.rustore.sdk:pushclient:0.1.2'
     rustoreImplementation 'ru.rustore.sdk:review:0.1.2'
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0-beta3'
-    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.254'
+    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.267'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
