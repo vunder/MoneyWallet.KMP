@@ -41,7 +41,7 @@ allprojects {
             url = uri("https://maven.pkg.github.com/GEORS/MAPS-SDK-ANDROID")
             credentials {
                 username = "vunder@bk.ru"
-                password = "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"
+                password = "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"
             }
         }
     }
