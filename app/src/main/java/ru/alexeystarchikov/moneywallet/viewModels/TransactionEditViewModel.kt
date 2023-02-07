@@ -370,6 +370,8 @@ class TransactionEditViewModel @Inject constructor(
         raiseAmount()
         mAccount = mDatabase.accountDao[transaction.accountId]
         raiseAccount()
+        mContact = transaction.contact
+        raiseContact()
         this.tagsList.addAll(tags ?: ArrayList())
         raiseTags()
         mSplits.clear()
@@ -385,6 +387,7 @@ class TransactionEditViewModel @Inject constructor(
             receiverId = mReceiver?.id
             memo = mMemo
             isConfirmed = mConfirmed
+            contact = mContact
         }
 
     var account: Account?
