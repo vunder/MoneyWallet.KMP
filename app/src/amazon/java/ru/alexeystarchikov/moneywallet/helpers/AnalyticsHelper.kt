@@ -8,6 +8,6 @@ object AnalyticsHelper {
         analyticsEnabled: Boolean,
         crashReportsEnabled: Boolean
     ) {
-
+        Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
     }
 }
