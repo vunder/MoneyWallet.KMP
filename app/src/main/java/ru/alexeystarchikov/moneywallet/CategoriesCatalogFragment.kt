@@ -12,6 +12,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -72,12 +73,14 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-        lifecycleScope.launchWhenResumed {
-            viewModel.categoriesTree.collect {
-                (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
-                if (_currentId != null) {
-                    binding.recyclerView.smoothScrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
-                    _currentId = null
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.categoriesTree.collect {
+                    (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
+                    if (_currentId != null) {
+                        binding.recyclerView.smoothScrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
+                        _currentId = null
+                    }
                 }
             }
         }
