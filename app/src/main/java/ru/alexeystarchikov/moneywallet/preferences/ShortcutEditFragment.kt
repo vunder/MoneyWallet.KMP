@@ -1,27 +1,33 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.DialogInterface
+import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.ContactsContract
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.CompoundButton
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
+import androidx.core.app.ActivityCompat
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
@@ -31,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ViewModelFactory
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -54,6 +59,11 @@ class ShortcutEditFragment : FragmentBase() {
     private val binding get() = _binding!!
     private var id: String = ""
     private var tagsAdapter: ArrayAdapter<String>? = null
+
+    private val contactsPermissionObserver =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { allow ->
+            if (allow) createContactsAdapter()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +122,47 @@ class ShortcutEditFragment : FragmentBase() {
         lifecycleScope.launchWhenStarted {
             binding.contactField.contact.textChangesFlow()
                 .distinctUntilChanged()
-                .collectLatest { contact -> viewModel.setContact(contact) }
+                .collectLatest {
+                    if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                            .getBoolean(
+                                "use_contacts",
+                                false
+                            ) && binding.contactField.contact.adapter == null
+                    ) {
+                        val hasContactsPermission = (ActivityCompat.checkSelfPermission(
+                            requireActivity(),
+                            Manifest.permission.READ_CONTACTS
+                        )
+                                == PackageManager.PERMISSION_GRANTED)
+                        if (!hasContactsPermission) {
+                            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                                    requireActivity(),
+                                    Manifest.permission.READ_CONTACTS
+                                )
+                            ) {
+                                AlertDialog.Builder(requireActivity())
+                                    .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                    .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                                        contactsPermissionObserver.launch(
+                                            Manifest.permission.READ_CONTACTS
+                                        )
+                                    }
+                                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                    .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
+                                        PreferenceManager.getDefaultSharedPreferences(
+                                            requireActivity()
+                                        ).edit().putBoolean("use_contacts", false).apply()
+                                    }
+                                    .show()
+                            } else {
+                                contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
+                            }
+                        }
+                        createContactsAdapter()
+                    }
+                    viewModel.setContact(it)
+                }
         }
         with(binding.tagsField.tagsTextView) {
             addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
@@ -206,6 +256,7 @@ class ShortcutEditFragment : FragmentBase() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        contactsPermissionObserver.unregister()
         _binding = null
     }
 
@@ -242,9 +293,9 @@ class ShortcutEditFragment : FragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectCategory() }
+                    .setNegativeButton(R.string.dialog_no, null)
                     .show()
             }
         } else {
@@ -256,9 +307,9 @@ class ShortcutEditFragment : FragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearCategory() }
+                    .setNegativeButton(R.string.dialog_no, null)
                     .show()
             }
         } else {
@@ -270,9 +321,9 @@ class ShortcutEditFragment : FragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> selectProject() }
+                    .setNegativeButton(R.string.dialog_no, null)
                     .show()
             }
         } else {
@@ -284,9 +335,9 @@ class ShortcutEditFragment : FragmentBase() {
         if (viewModel.hasSplits()) {
             if (context != null) {
                 AlertDialog.Builder(requireContext())
-                    .setMessage(ru.alexeystarchikov.moneywallet.R.string.splits_reset_ask)
-                    .setPositiveButton(ru.alexeystarchikov.moneywallet.R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
-                    .setNegativeButton(ru.alexeystarchikov.moneywallet.R.string.dialog_no, null)
+                    .setMessage(R.string.splits_reset_ask)
+                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int -> viewModel.clearProject() }
+                    .setNegativeButton(R.string.dialog_no, null)
                     .show()
             }
         } else {
@@ -298,13 +349,13 @@ class ShortcutEditFragment : FragmentBase() {
     private fun saveShortcutClick() {
         if (binding.shortTitle.text.isNullOrBlank()) {
             binding.shortTitleLayout.error =
-                getString(ru.alexeystarchikov.moneywallet.R.string.prefs_shortcuts_edit_short_title_error)
+                getString(R.string.prefs_shortcuts_edit_short_title_error)
             return
         }
         binding.shortTitleLayout.error = null
         if (binding.longTitle.text.isNullOrBlank()) {
             binding.longTitleLayout.error =
-                getString(ru.alexeystarchikov.moneywallet.R.string.prefs_shortcuts_edit_long_title_error)
+                getString(R.string.prefs_shortcuts_edit_long_title_error)
             return
         }
         binding.longTitleLayout.error = null
@@ -338,7 +389,7 @@ class ShortcutEditFragment : FragmentBase() {
                 pinShortcut(shortcutManager, info)
             }
         }
-        requireActivity().onBackPressed()
+        requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -413,6 +464,41 @@ class ShortcutEditFragment : FragmentBase() {
             }
         }
     }
+
+    private fun createContactsAdapter() {
+        if (context == null) return
+        val contactAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            contactList
+        )
+        binding.contactField.contact.setAdapter(contactAdapter)
+    }
+
+    private val contactList: List<String>
+        get() {
+            val contacts: MutableList<String> = ArrayList()
+            activity?.let {
+                try {
+                    val cr = it.contentResolver
+                    cr.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
+                        .use { cur ->
+                            val colIndex =
+                                cur?.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME) ?: -1
+                            if ((cur?.count ?: 0) > 0 && colIndex >= 0) {
+                                while (cur!!.moveToNext()) {
+                                    cur.getString(colIndex)?.let { name ->
+                                        contacts.add(name)
+                                    }
+                                }
+                            }
+                        }
+                } catch (_: Exception) {
+
+                }
+            }
+            return contacts
+        }
 
     companion object {
         fun newInstance(): ShortcutEditFragment {

@@ -32,6 +32,7 @@ object ShortcutsHelper {
     private const val ACCOUNT = "extra_account"
     private const val TAGS = "extra_tags"
     private const val USE_UUID = "use_uuid"
+    private const val CONTACT = "extra_contact"
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     fun transactionToShortcut(
@@ -68,6 +69,8 @@ object ShortcutsHelper {
             .putExtra(AMOUNT, transaction.amount.toDouble())
             .putUUID(ACCOUNT, transaction.accountId)
             .putExtra(TAGS, tags?.toTypedArray())
+        if (!transaction.contact.isNullOrEmpty())
+            intent.putExtra(CONTACT, transaction.contact)
     }
 
     fun bundleToTransaction(bundle: Bundle, database: MoneyWalletDatabase): Transaction =
@@ -106,6 +109,7 @@ object ShortcutsHelper {
                 val id = bundle.getInt(ACCOUNT)
                 database.idReferenceDao.get("Account", id) ?: emptyGuid()
             }
+            contact = bundle.getString(CONTACT, null)
         }
 
     fun migrateUUID(intent: Intent, database: MoneyWalletDatabase) {
@@ -186,4 +190,6 @@ object ShortcutsHelper {
         BigDecimal.valueOf(bundle.getDouble(AMOUNT, 0.0))
 
     fun getTags(bundle: Bundle): List<String>? = bundle.getStringArray(TAGS)?.toList()
+
+    fun getContact(bundle: Bundle): String? = bundle.getString(CONTACT, null)
 }

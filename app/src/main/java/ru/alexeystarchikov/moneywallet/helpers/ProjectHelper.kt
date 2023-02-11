@@ -21,12 +21,13 @@ object ProjectHelper {
             if (projectLocal.parentId != null) {
                 builder.insert(0, ":")
                 ++level
-                for (i in projects.indices) {
-                    if (projects[i].id == projectLocal?.parentId) {
-                        projectLocal = projects[i]
-                        break
-                    }
-                }
+                projectLocal = projects.find { it.id == projectLocal?.parentId }
+//                for (i in projects.indices) {
+//                    if (projects[i].id == projectLocal?.parentId) {
+//                        projectLocal = projects[i]
+//                        break
+//                    }
+//                }
             } else {
                 projectLocal = null
             }

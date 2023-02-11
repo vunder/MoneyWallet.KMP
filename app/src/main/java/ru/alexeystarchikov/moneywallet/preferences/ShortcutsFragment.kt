@@ -87,6 +87,7 @@ class ShortcutsFragment : FragmentBase() {
                         shortcutsInfo.transaction.memo = ShortcutsHelper.getMemo(bundle)
                         shortcutsInfo.transaction.amount = ShortcutsHelper.getAmount(bundle)
                         shortcutsInfo.transaction.accountId = ShortcutsHelper.getAccountId(bundle)
+                        shortcutsInfo.transaction.contact = ShortcutsHelper.getContact(bundle)
                         shortcutsInfo.tags = ShortcutsHelper.getTags(bundle)
                     }
                     list.add(shortcutsInfo)

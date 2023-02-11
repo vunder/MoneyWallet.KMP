@@ -21,12 +21,13 @@ object CategoryHelper {
             if (categoryLocal.parentId != null) {
                 builder.insert(0, ":")
                 ++level
-                for (i in categories.indices) {
-                    if (categories[i].id == categoryLocal?.parentId) {
-                        categoryLocal = categories[i]
-                        break
-                    }
-                }
+                categoryLocal = categories.find { it.id == categoryLocal?.parentId }
+//                for (i in categories.indices) {
+//                    if (categories[i].id == categoryLocal?.parentId) {
+//                        categoryLocal = categories[i]
+//                        break
+//                    }
+//                }
             } else {
                 categoryLocal = null
             }

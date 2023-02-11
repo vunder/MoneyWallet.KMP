@@ -522,20 +522,17 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                     val cr = it.contentResolver
                     cr.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
                         .use { cur ->
-                            if ((cur?.count ?: 0) > 0) {
+                            val colIndex =
+                                cur?.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME) ?: -1
+                            if ((cur?.count ?: 0) > 0 && colIndex >= 0) {
                                 while (cur!!.moveToNext()) {
-                                    val name = cur.getString(
-                                        cur.getColumnIndex(
-                                            ContactsContract.Contacts.DISPLAY_NAME
-                                        )
-                                    )
-                                    if (name != null) {
+                                    cur.getString(colIndex)?.let { name ->
                                         contacts.add(name)
                                     }
                                 }
                             }
                         }
-                } catch (exception: Exception) {
+                } catch (_: Exception) {
 
                 }
             }

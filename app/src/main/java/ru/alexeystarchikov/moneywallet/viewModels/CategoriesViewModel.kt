@@ -36,6 +36,7 @@ class CategoriesViewModel @Inject constructor(
                     if (category.parentId == null) {
                         list.remove(category)
                         fillCategories(list, categories, category, 0)
+                        i = 0
                     } else {
                         ++i
                     }

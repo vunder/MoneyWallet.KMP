@@ -310,7 +310,7 @@ class CategoryDialogFragment : DialogFragment() {
     companion object {
         private val ARG_CATEGORY_ID = CategoryDialogFragment::class.java.name + ".CATEGORY_ID"
 
-        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = channelFlow<Category?> {
+        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = channelFlow {
             CategoryDialogFragment().apply {
                 arguments = Bundle().apply {
                     putUUID(ARG_CATEGORY_ID, categoryId)

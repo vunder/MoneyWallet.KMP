@@ -1510,7 +1510,6 @@ object PreferencesHelper {
             context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
                 .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
         }
-        Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
 
         AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }

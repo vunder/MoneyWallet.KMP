@@ -39,6 +39,7 @@ class ProjectsViewModel @Inject constructor(
                     if (project.parentId == null) {
                         list.remove(project)
                         fillProjects(list, projects, project, 0)
+                        i = 0
                     } else {
                         ++i
                     }
