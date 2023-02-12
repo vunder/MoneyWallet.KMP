@@ -1066,6 +1066,10 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
 
+    fun isQrCodeScanVisible(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean("qrcode_scan_icon_visible", true)
+
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()

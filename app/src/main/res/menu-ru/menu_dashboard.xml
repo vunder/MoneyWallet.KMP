@@ -6,6 +6,7 @@
         android:id="@+id/dashboard_scan_qr_code"
         android:icon="@drawable/qrcode_scan_24dp"
         android:title="@string/qrcode_scan"
-        app:showAsAction="always" />
+        app:showAsAction="always"
+        android:visible="false" />
 
 </menu>

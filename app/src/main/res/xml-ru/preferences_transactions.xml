@@ -110,6 +110,11 @@
         app:iconSpaceReserved="false"
         app:title="@string/prefs_trn_scan_receipt_category">
         <SwitchPreference
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="qrcode_scan_icon_visible"
+            app:title="@string/prefs_trn_show_scan_icon" />
+        <SwitchPreference
             app:defaultValue="false"
             app:iconSpaceReserved="false"
             app:key="scan_fill_split"
