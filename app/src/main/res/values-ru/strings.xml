@@ -483,6 +483,7 @@
     <string name="prefs_shared_data_sync_warning_reconfigure">Перенастроить Синхронизацию</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
+    <string name="prefs_trn_show_scan_icon">Отображать иконку сканирования QR-кода</string>
     <string name="prefs_trn_fill_in_split">Заполнять сплиты</string>
     <string name="prefs_trn_fill_in_split_description">Заполнять сплиты данными из чека</string>
     <string name="prefs_trn_scan_receipt_fns_login">Войти в ЛК ФНС</string>

@@ -5,6 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -22,10 +27,8 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
@@ -123,6 +126,15 @@ class SettingsActivity : SingleFragmentActivity(),
             }
             PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
                 configureAutoSync(sharedPreferences)
+            }
+            "qrcode_scan_icon_visible" -> {
+                if (Locale.getDefault().language.lowercase().contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                    if (PreferencesHelper.isQrCodeScanVisible(this)) {
+                        ShortcutsHelper.installQrCodeScanShortcut(this)
+                    } else {
+                        ShortcutsHelper.removeQrCodeScanShortcut(this)
+                    }
+                }
             }
         }
     }

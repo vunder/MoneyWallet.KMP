@@ -70,7 +70,7 @@ class ShortcutsFragment : FragmentBase() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1 && activity != null) {
             val shortcutManager = requireActivity().getSystemService(ShortcutManager::class.java)
             if (shortcutManager != null) {
-                for (shortcutInfo in shortcutManager.dynamicShortcuts) {
+                for (shortcutInfo in shortcutManager.dynamicShortcuts.filter { it.id != "qrcode_scan" }) {
                     val intent = shortcutInfo.intent
                     if (intent == null || !ShortcutsHelper.hasData(intent.extras)) continue
                     val shortcutsInfo = ShortcutsInfo(
