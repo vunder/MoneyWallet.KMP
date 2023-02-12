@@ -3,7 +3,13 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
@@ -19,6 +25,7 @@ import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
@@ -29,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
@@ -303,7 +311,10 @@ object PreferencesHelper {
                     }
             }
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 10).apply()
+        if (version < 11 && Locale.getDefault().language.lowercase().contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            ShortcutsHelper.installQrCodeScanShortcut(context)
+        }
+        sharedPreferences.edit().putInt(PREFS_VERSION, 11).apply()
     }
 
     fun readyToRestore(context: Context) {

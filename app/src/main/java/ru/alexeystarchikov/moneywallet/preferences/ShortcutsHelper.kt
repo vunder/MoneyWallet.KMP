@@ -3,11 +3,14 @@ package ru.alexeystarchikov.moneywallet.preferences
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -33,6 +36,37 @@ object ShortcutsHelper {
     private const val TAGS = "extra_tags"
     private const val USE_UUID = "use_uuid"
     private const val CONTACT = "extra_contact"
+
+    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
+    fun removeQrCodeScanShortcut(context: Context) {
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+        shortcutManager.removeDynamicShortcuts(listOf("qrcode_scan"))
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
+    fun installQrCodeScanShortcut(context: Context) {
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+        if (shortcutManager.dynamicShortcuts.find { it.id == "qrcode_scan" } != null)
+            return
+
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setPackage(BuildConfig.APPLICATION_ID)
+            .setClass(context, MainActivity::class.java)
+        intent.data = Uri.parse("SCAN_QR_CODE")
+        intent.putExtra(ShortcutsHelper.ID, "qrcode_scan")
+        val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
+            .setShortLabel(context.getString(R.string.qrcode_scan))
+            .setLongLabel(context.getString(R.string.qrcode_scan))
+            .setIcon(
+                Icon.createWithResource(
+                    context,
+                    R.drawable.qrcode_scan_shortcut_24dp
+                )
+            )
+            .setIntent(intent)
+            .build()
+        shortcutManager?.addDynamicShortcuts(listOf(shortcutInfo))
+    }
 
     @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     fun transactionToShortcut(
