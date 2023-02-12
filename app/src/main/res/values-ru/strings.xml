@@ -429,6 +429,11 @@
     <string name="prefs_database_import_from_csv_summary">Импорт финансовых данных из файла формата CSV</string>
     <string name="prefs_database_import_from_csv_progress">Импорт данных CSV</string>
     <string name="prefs_database_import_from_csv_error">Ошибка импорта CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
+    <string name="prefs_database_import_from_csv_welcome_message">Импортировать данные по финансовым операциях из файла в формате CSV.\n
+1. Выберите файл для импорта\n
+2. Задайте параметры импорта\n
+3. Настройте импортируемые счета</string>
+    <string name="prefs_database_import_from_csv_select_file">Выбрать файл</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>
