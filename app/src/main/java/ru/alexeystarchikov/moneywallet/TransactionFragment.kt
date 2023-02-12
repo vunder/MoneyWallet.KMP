@@ -162,6 +162,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
+        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = PreferencesHelper.isQrCodeScanVisible(requireContext())
         optionsMenu = menu
         viewModel.hasLocation().removeObservers(viewLifecycleOwner)
         viewModel.hasLocation().observe(

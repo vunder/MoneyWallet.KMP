@@ -504,6 +504,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_shared_data_sync_warning_reconfigure">Reconfigure Synchronization</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
+    <string name="prefs_trn_show_scan_icon">Show QR-code scan icon</string>
     <string name="prefs_trn_fill_in_split">Fill in split</string>
     <string name="prefs_trn_fill_in_split_description">Fill in split from receipt details</string>
     <string name="prefs_trn_scan_receipt_fns_login">Login to FNS</string>

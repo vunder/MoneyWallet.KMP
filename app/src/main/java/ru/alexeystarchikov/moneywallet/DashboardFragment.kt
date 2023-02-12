@@ -180,6 +180,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_dashboard, menu)
+        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = PreferencesHelper.isQrCodeScanVisible(requireContext())
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
