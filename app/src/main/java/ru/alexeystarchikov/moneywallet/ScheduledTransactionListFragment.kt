@@ -339,6 +339,12 @@ class ScheduledTransactionListFragment : FragmentBase() {
                     scheduledSplits,
                     ScheduleEditHistory.Delete
                 )
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction.transaction
+                    )
+                )
             }
             .show()
     }
