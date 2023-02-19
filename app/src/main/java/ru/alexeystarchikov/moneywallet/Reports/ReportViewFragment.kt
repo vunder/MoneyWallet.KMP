@@ -51,7 +51,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             if (it.Id.isEmpty())
                 return@observe
 
-            requireActivity().supportFragmentManager.commit {
+            childFragmentManager.commit {
                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                 replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
                 addToBackStack("transactions")
@@ -194,7 +194,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
             else -> null
         }?.let {
-            requireActivity().supportFragmentManager.apply {
+            childFragmentManager.apply {
                 if (findFragmentByTag("reportView") is ReportViewTransactionsFragment)
                     popBackStack()
                 commit {
@@ -207,7 +207,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun isCurrentView(id: Int): Boolean {
         if (activity != null) {
-            val fragmentManager = requireActivity().supportFragmentManager
+            val fragmentManager = childFragmentManager
             val fragment = fragmentManager.findFragmentByTag("reportView")
             return id == R.id.report_view_list && fragment is ReportViewListFragment ||
                     id == R.id.report_view_line && fragment is ReportLineView ||
@@ -218,7 +218,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     override fun onBackPressed(): Boolean {
-        val fragmentManager = requireActivity().supportFragmentManager
+        val fragmentManager = childFragmentManager
         if (fragmentManager.backStackEntryCount < 2) {
             // When going back from non-transactions view, we need to remove report-view fragment.
             // Otherwise initial report-view set will not work since fragment would exists and
