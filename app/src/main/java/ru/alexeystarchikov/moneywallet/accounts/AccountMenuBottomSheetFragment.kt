@@ -5,21 +5,53 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountItemMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class AccountMenuBottomSheetFragment private constructor(
     private val account: AccountWithCurrency
 ) : BottomSheetDialogFragment() {
     var onEditAccount: ((Account) -> Unit)? = null
     var onDeleteAccount: ((Account) -> Unit)? = null
+
+    private lateinit var mViewModel: AccountDetailsViewModel
+    private var mDetails: List<Pair<String, String>>? = null
+
+    @Inject
+    lateinit var mViewModelFactory: ViewModelProvider.Factory
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        var klass: Class<*>? = null
+        try {
+            klass =
+                Class.forName(BuildConfig.APPLICATION_ID + ".viewModels." + account.account.type.name + "AccountDetailsViewModel")
+        } catch (ignored: ClassNotFoundException) {
+        }
+        if (klass == null)
+            klass = AccountDetailsViewModel::class.java
+        mViewModel = ViewModelProvider(
+            requireActivity(),
+            mViewModelFactory
+        )[klass as Class<ViewModel>] as AccountDetailsViewModel
+
+        mViewModel.setAccountId(account.account.id)
+    }
 
     @SuppressLint("SetTextI18n")
     override fun onCreateView(
@@ -40,6 +72,15 @@ class AccountMenuBottomSheetFragment private constructor(
             binding.accountImage.setImageResource(account.account.type.getImageResource())
         }
         binding.accountName.text = "${account.account.name} [${account.currency.isoCode}]"
+
+        lifecycleScope.launch {
+            mViewModel.additionalDetails.collect {
+                mDetails = it
+                binding.detailsIcon.visibility =
+                    if (it.isNotEmpty()) View.VISIBLE else View.INVISIBLE
+            }
+        }
+
         binding.edit.setOnClickListener {
             lifecycleScope.launch {
                 delay(200)
@@ -52,6 +93,16 @@ class AccountMenuBottomSheetFragment private constructor(
                 delay(200)
                 onDeleteAccount?.invoke(account.account)
                 dismissAllowingStateLoss()
+            }
+        }
+        binding.detailsIcon.setOnClickListener {
+            if (mDetails?.isNotEmpty() == true) {
+                this.dismiss()
+                AccountDetailsBottomSheetFragment.show(
+                    requireActivity().supportFragmentManager,
+                    account,
+                    mDetails!!
+                )
             }
         }
 
