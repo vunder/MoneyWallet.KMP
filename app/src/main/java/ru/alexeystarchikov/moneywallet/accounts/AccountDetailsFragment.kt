@@ -1055,7 +1055,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
-            tracker!!.selection.size() == 1
+            tracker?.selection?.size() == 1
         optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
             tracker?.selection?.size() == 1
         optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
