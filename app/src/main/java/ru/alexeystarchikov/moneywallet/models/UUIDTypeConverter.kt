@@ -10,7 +10,7 @@ object UUIDTypeConverter {
     fun fromUUID(value: UUID?): String? = value?.toString()?.uppercase()
 
     @TypeConverter
-    fun toUUID(value: String?): UUID? = if (value == null) null else {
+    fun toUUID(value: String?): UUID? = if (value.isNullOrBlank()) null else {
         try {
             UUID.fromString(value)
         } catch (e: Exception) {
