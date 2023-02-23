@@ -657,7 +657,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
-        if (transaction.otherTransactionId == null) {
+//        if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = toNotification(mDatabase, transaction)
             transaction.receiverId = receiver.id
             mDatabase.transactionDao.update(transaction)
@@ -669,7 +669,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 )
             )
             GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        }
+//        }
     }
 
     private fun changeCategoryTransaction(transaction: Transaction, category: Category?) {
@@ -698,7 +698,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun changeProjectTransaction(transaction: Transaction, project: Project) {
-        if (transaction.otherTransactionId == null) {
+//        if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = toNotification(mDatabase, transaction)
             val dao = mDatabase.transactionDao
             if (dao.hasSplits(transaction.id)) {
@@ -719,7 +719,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 )
             )
             GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        }
+//        }
     }
 
     private fun removeTransactionLocation(transactionId: UUID) {
