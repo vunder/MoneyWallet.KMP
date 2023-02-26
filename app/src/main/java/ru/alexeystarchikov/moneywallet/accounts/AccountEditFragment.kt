@@ -142,7 +142,7 @@ class AccountEditFragment : FragmentBase() {
         binding.type.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>?,
-                view: View,
+                view: View?,
                 position: Int,
                 id: Long
             ) {
@@ -154,7 +154,7 @@ class AccountEditFragment : FragmentBase() {
         binding.currency.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>?,
-                view: View,
+                view: View?,
                 position: Int,
                 id: Long
             ) {
