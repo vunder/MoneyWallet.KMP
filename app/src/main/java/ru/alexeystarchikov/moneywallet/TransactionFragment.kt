@@ -162,7 +162,8 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
-        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = PreferencesHelper.isQrCodeScanVisible(requireContext())
+        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible =
+            PreferencesHelper.isQrCodeScanVisible(requireContext())
         optionsMenu = menu
         viewModel.hasLocation().removeObservers(viewLifecycleOwner)
         viewModel.hasLocation().observe(
@@ -250,6 +251,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                             mBillingHelper = BillingHelper(requireActivity())
                                 .setOnPurchaseListener {
+                                    PreferencesHelper.fulfillProVersion(requireContext(), it)
                                     if (it) startScanQrCode(requireActivity())
                                     mBillingHelper = null
                                 }

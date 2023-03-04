@@ -191,8 +191,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
                         .setPositiveButton(R.string.prefs_purchase) { _: DialogInterface?, _: Int ->
                             BillingHelper(requireActivity())
-                                .setOnPurchaseListener { x: Boolean ->
-                                    if (x) preference.performClick()
+                                .setOnPurchaseListener {
+                                    PreferencesHelper.fulfillProVersion(requireContext(), it)
+                                    if (it) preference.performClick()
                                 }
                                 .purchaseProVersion()
                         }

@@ -251,6 +251,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                         mBillingHelper = BillingHelper(this)
                             .setOnPurchaseListener {
+                                PreferencesHelper.fulfillProVersion(this, it)
                                 if (it) startScanQrCode(this)
                                 mBillingHelper = null
                             }
