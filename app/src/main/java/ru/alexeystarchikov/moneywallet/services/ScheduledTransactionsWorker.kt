@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import java.text.SimpleDateFormat
@@ -59,9 +60,19 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val database = MoneyWalletDatabase.createInstance(applicationContext)
         processAutoExecution(database)
         val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
-        processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
+        val notificationShowed =
+            processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
         database.close()
-        finishWithSuccess(wdb, work, "schedule", "")
+        if (notificationShowed)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "notifiedLast",
+                    value = lastRun.toString()
+                )
+            )
+        finishWithSuccess(wdb, work, "schedule", notificationShowed.toString())
         return Result.success(resultData)
     }
 
@@ -119,11 +130,17 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), builder.build())
     }
 
-    private fun processScheduleNotifications(database: MoneyWalletDatabase, lastRun: Date) {
+    /**
+     * @return True if some notification was issued
+     */
+    private fun processScheduleNotifications(
+        database: MoneyWalletDatabase,
+        lastRun: Date
+    ): Boolean {
         val calendar = Calendar.getInstance(Locale.getDefault())
         // Do not process when time is not good
         if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
-            return
+            return false
 
         val now = calendar.time
         calendar.resetTime()
@@ -179,7 +196,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 else -> sdf.format(schedule.nextPayDate)
             }
             val amount = currency.amountToText(schedule.amount)
-            var list = messages.get(title)
+            var list = messages[title]
             if (list == null) {
                 list = mutableListOf()
                 titles.add(title)
@@ -239,7 +256,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 .setContentIntent(resultPendingIntent)
             NotificationManagerCompat.from(applicationContext)
                 .notify(notificationId, builder.build())
+            return true
         }
+
+        return false
     }
 
     private fun createNotificationChannel() {
@@ -270,7 +290,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         if (expired + execute + today < 0 || currentHour < 8 || currentHour > 21)
             return false
 
-        if ((currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
+        if (lastRunDateTime.time != Long.Companion.MIN_VALUE
+            && (currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
             && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
         ) {
             //Last time there was notification
@@ -278,7 +299,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)) {
             //Now fits is half-hour around necessary hour values
             return true
-        } else if (isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
+        } else if (lastRunDateTime.time != Long.Companion.MIN_VALUE
+            && isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
             && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
             && (currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
         ) //No execution last time, no execution right now, but both times are around necessary hour value
