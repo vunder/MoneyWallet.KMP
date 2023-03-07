@@ -49,7 +49,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
     override fun canDoWork(lastWork: Work?): Boolean {
         val hour = Calendar.getInstance(Locale.getDefault()).get(Calendar.HOUR_OF_DAY)
-        return hour in 9..21
+        return hour in 8..22
     }
 
     override fun getLaunchType(): LaunchType = LaunchType.Periodical
