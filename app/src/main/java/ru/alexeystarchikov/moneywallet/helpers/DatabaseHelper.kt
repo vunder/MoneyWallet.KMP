@@ -27,7 +27,7 @@ object DatabaseHelper {
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Error {
         var error = Error.NoError
-        val helper = DbHelper(context, databaseName, null, DB_VERSION)
+        val helper = DbHelper(context, context.getDatabasePath(databaseName).path, null, DB_VERSION)
         val database = helper.writableDatabase
         // Is there Android migration info
         val isAndroidDb =
