@@ -55,7 +55,17 @@ object AppLanguageHelper {
         Log.d("AppLanguageHelper", "trying to set locale to $language")
 
         val locale = Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
-            ?: Locale(language)
+            ?.let {
+                Log.d("AppLanguageHelper", "selected locale for $language: $it")
+                it
+            } ?: run {
+            val defLocale = Locale(language)
+            Log.d(
+                "AppLanguageHelper",
+                "did not found locale for $language, creating new: $defLocale"
+            )
+            defLocale
+        }
         Locale.setDefault(locale)
 
         // updating the language for devices above android nougat
