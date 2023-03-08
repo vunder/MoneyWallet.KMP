@@ -39,7 +39,8 @@
         android:theme="@style/AppTheme"
         android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"
-        tools:ignore="GoogleAppIndexingWarning">
+        tools:ignore="GoogleAppIndexingWarning"
+        android:localeConfig="@xml/locales_config">
 
         <activity
             android:name=".MainActivity"

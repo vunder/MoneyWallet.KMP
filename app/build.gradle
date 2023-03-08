@@ -79,7 +79,8 @@ android {
                               "room.incremental"   : "true"]
             }
         }
-        resConfigs 'en', 'ru', 'cz'
+        resConfigs 'en', 'ru', 'cs'
+        resourceConfigurations += ['en', 'ru', 'csz']
     }
     signingConfigs {
         release {

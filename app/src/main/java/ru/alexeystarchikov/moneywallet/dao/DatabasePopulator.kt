@@ -428,7 +428,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 92.0, c2)
                     insertCurrencyRate(db, date, 102.1, c3)
                 }
-                "cz" -> {
+                "cs" -> {
                     val mainId =
                         insertCurrency(db, "Koruna Česká", "Kč", "CZK", prefix = false, main = true)
                     val c1 =
