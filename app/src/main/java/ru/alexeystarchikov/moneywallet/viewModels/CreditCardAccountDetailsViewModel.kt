@@ -66,11 +66,13 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                 }
                 val graceExpirationDate = calendar.time
 
+                val daysDifference =
+                    graceExpirationDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
                 result.add(
                     "days_to_payback" to (DateUtils.getRelativeTimeSpanString(
                         graceExpirationDate.time,
                         timeService.getCurrent().timeInMillis,
-                        DateUtils.DAY_IN_MILLIS,
+                        if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
                         DateUtils.FORMAT_ABBREV_ALL
                     )?.toString() ?: "")
                 )

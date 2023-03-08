@@ -107,7 +107,7 @@ class LicenseServiceImpl(
                         properties["Error.code"] = result.code.toString()
                         properties["Error.errorMessage"] = result.errorMessage ?: ""
                         properties["Error.errorDescription"] = result.errorDescription ?: ""
-                        properties["Error.traceId"] = result.traceId ?: ""
+                        properties["Error.traceId"] = result.meta?.traceId ?: ""
                         result.errors?.forEachIndexed { index, error ->
                             properties["Err${index}.name"] = error.name ?: ""
                             properties["Err${index}.code"] = error.code?.toString() ?: ""

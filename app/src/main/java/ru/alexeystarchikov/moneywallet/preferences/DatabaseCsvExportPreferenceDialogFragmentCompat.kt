@@ -152,12 +152,12 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                 }
             } catch (e: Exception) {
                 exportSnackbar.dismiss()
-                val dateFormat = DateFormat.getDateFormat(activity)
+                val dateFormat = if (context != null) DateFormat.getDateFormat(context) else null
                 val properties = mutableMapOf<String, String>(
                     "Source" to "CsvExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate),
-                    "endDate" to dateFormat.format(endDate),
+                    "startDate" to (dateFormat?.format(startDate) ?: startDate.toString()),
+                    "endDate" to (dateFormat?.format(endDate) ?: startDate.toString()),
                     "Filename" to filename,
                     "ExportDateFormat" to PreferencesHelper.getExportDateFormat(requireContext()),
                     "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(
@@ -210,7 +210,11 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
                 val uri =
-                    FileProvider.getUriForFile(requireContext(), "${BuildConfig.APPLICATION_ID}.provider", file)
+                    FileProvider.getUriForFile(
+                        requireContext(),
+                        "${BuildConfig.APPLICATION_ID}.provider",
+                        file
+                    )
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/csv"
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK

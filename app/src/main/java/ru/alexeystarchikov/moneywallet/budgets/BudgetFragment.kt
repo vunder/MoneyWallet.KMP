@@ -76,11 +76,8 @@ class BudgetFragment : FragmentBase() {
                     .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetCategories.clear()
                 for (stringId in ids) {
-                    try {
-                        val id = UUIDTypeConverter.toUUID(stringId)
-                        mDatabase.categoryDao[id]?.let{mBudgetCategories.add(it)}
-                    } catch (ignored: NumberFormatException) {
-                    }
+                    val id = UUIDTypeConverter.toUUID(stringId)
+                    mDatabase.categoryDao[id]?.let { mBudgetCategories.add(it) }
                 }
                 //Projects
                 ids = savedInstanceState.getString(FIELD_PROJECTS, "")
@@ -88,11 +85,8 @@ class BudgetFragment : FragmentBase() {
                 mBudgetProjects.clear()
                 for (stringId in ids) {
                     if (stringId != "null") {
-                        try {
-                            val id = UUIDTypeConverter.toUUID(stringId)
-                            mBudgetProjects.add(mDatabase.projectDao[id])
-                        } catch (ignored: NumberFormatException) {
-                        }
+                        val id = UUIDTypeConverter.toUUID(stringId)
+                        mDatabase.projectDao[id]?.let { mBudgetProjects.add(it) }
                     } else {
                         mBudgetProjects.add(null)
                     }
@@ -102,11 +96,9 @@ class BudgetFragment : FragmentBase() {
                     .split(Pattern.quote(",").toRegex()).toTypedArray()
                 mBudgetAccounts.clear()
                 for (stringId in ids) {
-                    try {
-                        val id = stringId.toUUID()
+                    val id = UUIDTypeConverter.toUUID(stringId)
+                    if (id != null)
                         mDatabase.accountDao[id]?.let { mBudgetAccounts.add(it) }
-                    } catch (ignored: NumberFormatException) {
-                    }
                 }
                 //Receivers
                 ids = savedInstanceState.getString(FIELD_RECEIVERS, "")
@@ -114,11 +106,9 @@ class BudgetFragment : FragmentBase() {
                 mBudgetReceivers.clear()
                 for (stringId in ids) {
                     if (stringId != "null") {
-                        try {
-                            val id = UUIDTypeConverter.toUUID(stringId)
+                        val id = UUIDTypeConverter.toUUID(stringId)
+                        if (id != null)
                             mBudgetReceivers.add(mDatabase.receiverDao[id])
-                        } catch (ignored: NumberFormatException) {
-                        }
                     } else {
                         mBudgetReceivers.add(null)
                     }
@@ -523,7 +513,7 @@ class BudgetFragment : FragmentBase() {
         }
         GlobalBus.post(DataChangeNotification("Budget", mBudget))
 
-        activity?.onBackPressed()
+        activity?.onBackPressedDispatcher?.onBackPressed()
     }
 
     companion object {

@@ -942,7 +942,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
-        if (transaction.otherTransactionId == null) {
+//        if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = toNotification(mDatabase, transaction)
             transaction.receiverId = receiver.id
             mDatabase.transactionDao.update(transaction)
@@ -954,7 +954,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 )
             )
             GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        }
+//        }
     }
 
     private fun changeCategoryTransaction(transaction: Transaction, category: Category?) {
@@ -983,7 +983,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun changeProjectTransaction(transaction: Transaction, project: Project) {
-        if (transaction.otherTransactionId == null) {
+//        if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = toNotification(mDatabase, transaction)
             val dao = mDatabase.transactionDao
             if (dao.hasSplits(transaction.id)) {
@@ -1004,7 +1004,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 )
             )
             GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        }
+//        }
     }
 
     private fun removeTransactionLocation(transactionId: UUID) {
@@ -1055,7 +1055,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
-            tracker!!.selection.size() == 1
+            tracker?.selection?.size() == 1
         optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
             tracker?.selection?.size() == 1
         optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode

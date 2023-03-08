@@ -225,6 +225,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                     mBillingHelper = BillingHelper(requireActivity())
                         .setOnPurchaseListener {
+                            PreferencesHelper.fulfillProVersion(requireContext(), it)
                             if (it) startScanQrCode(requireActivity())
                             mBillingHelper = null
                         }

@@ -6,6 +6,8 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.preference.PreferenceManager
 import java.util.*
 
@@ -55,8 +57,22 @@ object AppLanguageHelper {
         Log.d("AppLanguageHelper", "trying to set locale to $language")
 
         val locale = Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
-            ?: Locale(language)
+            ?.let {
+                Log.d("AppLanguageHelper", "selected locale for $language: $it")
+                it
+            } ?: run {
+            val defLocale = Locale(language)
+            Log.d(
+                "AppLanguageHelper",
+                "did not found locale for $language, creating new: $defLocale"
+            )
+            defLocale
+        }
         Locale.setDefault(locale)
+
+        // updating the language for devices above android nougat
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            return updateApplicationLocations(context, locale)
 
         // updating the language for devices above android nougat
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.N)
@@ -66,10 +82,22 @@ object AppLanguageHelper {
         return updateResourcesLegacy(context, locale)
     }
 
+    @TargetApi(Build.VERSION_CODES.TIRAMISU)
+    private fun updateApplicationLocations(context: Context, locale: Locale): Context {
+        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
+        // Call this on the main thread as it may require Activity.restart()
+        AppCompatDelegate.setApplicationLocales(appLocale)
+        return context
+    }
+
     // the method is used update the language of application by creating
     // object of inbuilt Locale class and passing language argument to it
     @TargetApi(Build.VERSION_CODES.N_MR1)
     private fun updateResources(context: Context, locale: Locale): Context {
+        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
+        // Call this on the main thread as it may require Activity.restart()
+        AppCompatDelegate.setApplicationLocales(appLocale)
+
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(locale)
         configuration.setLayoutDirection(locale)

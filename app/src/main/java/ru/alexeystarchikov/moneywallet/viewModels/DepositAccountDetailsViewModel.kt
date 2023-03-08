@@ -58,13 +58,13 @@ class DepositAccountDetailsViewModel @Inject constructor(
 
             if (interest != BigDecimal.ZERO) {
                 result.add("possible_interest" to currency.amountToText(interest))
-                val foo =
+                val daysDifference =
                     endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
                 result.add(
                     "interest_after" to (DateUtils.getRelativeTimeSpanString(
                         endDate.time,
                         timeService.getCurrent().timeInMillis,
-                        if (foo > 30) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
+                        if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
                         DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_ABBREV_RELATIVE
                     )?.toString() ?: "")
                 )

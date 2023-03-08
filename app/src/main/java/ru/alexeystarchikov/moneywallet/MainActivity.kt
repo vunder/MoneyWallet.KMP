@@ -5,11 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.transition.Explode
 import android.view.*
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
@@ -31,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -59,9 +61,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     @Inject
     @Named("Sync")
     lateinit var msalWrapper: MSALWrapper
-
-    @Inject
-    lateinit var cloudService: CloudService
 
     @Inject
     lateinit var appUpdateCheck: AppUpdateCheck
@@ -251,6 +250,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                         mBillingHelper = BillingHelper(this)
                             .setOnPurchaseListener {
+                                PreferencesHelper.fulfillProVersion(this, it)
                                 if (it) startScanQrCode(this)
                                 mBillingHelper = null
                             }
@@ -260,6 +260,28 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     .show()
             }
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY) {
+                if (PreferencesHelper.getAppExitConfirmation(this@MainActivity)) {
+                    val currentTime = System.currentTimeMillis()
+                    if (currentTime - lastPress > 5000) {
+                        backpressToast = Toast.makeText(
+                            baseContext,
+                            R.string.prefs_confirmations_app_exit_toast,
+                            Toast.LENGTH_LONG
+                        )
+                        backpressToast?.show()
+                        lastPress = currentTime
+                    } else {
+                        backpressToast?.cancel()
+                        lastPress = 0
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                } else {
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -379,7 +401,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private var backpressToast: Toast? = null
 
     override fun onBackPressed() {
-        if (PreferencesHelper.getAppExitConfirmation(this)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+            && PreferencesHelper.getAppExitConfirmation(this)
+        ) {
             val currentTime = System.currentTimeMillis()
             if (currentTime - lastPress > 5000) {
                 backpressToast = Toast.makeText(
