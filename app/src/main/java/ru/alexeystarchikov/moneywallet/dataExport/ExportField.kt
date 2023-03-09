@@ -2,8 +2,7 @@ package ru.alexeystarchikov.moneywallet.dataExport
 
 import android.content.Context
 import androidx.preference.PreferenceManager
-import ru.alexeystarchikov.moneywallet.helpers.MapHelper.pack
-import ru.alexeystarchikov.moneywallet.helpers.MapHelper.unpack
+import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
 
@@ -16,7 +15,7 @@ enum class ExportField {
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
             val order = sharedPreferences.getString(PreferencesHelper.EXPORT_FIELDS_ORDER, "")
             if (!order.isNullOrBlank()) {
-                val stringMap = unpack(order)
+                val stringMap = MapHelper.unpack(order)
                 for (key in stringMap.keys) {
                     map[valueOf(key)] = java.lang.Boolean.parseBoolean(stringMap[key])
                 }
@@ -35,7 +34,7 @@ enum class ExportField {
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
             sharedPreferences
                     .edit()
-                    .putString(PreferencesHelper.EXPORT_FIELDS_ORDER, pack(order))
+                    .putString(PreferencesHelper.EXPORT_FIELDS_ORDER, MapHelper.pack(order))
                     .apply()
         }
     }

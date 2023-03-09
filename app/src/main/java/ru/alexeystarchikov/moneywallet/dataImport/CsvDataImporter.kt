@@ -21,7 +21,7 @@ class CsvDataImporter {
             val project = headers.indexOf("Project")
             val contact = headers.indexOf("Contact")
             val number = headers.indexOf("Number")
-            val memo = headers.indexOf("Memo")
+            val memo = headers.indexOf("Notes")
             val isConfirmed = headers.indexOf("Confirmed")
             val tags = headers.indexOf("Tags")
             val location = headers.indexOf("Location")
@@ -37,24 +37,39 @@ class CsvDataImporter {
 
                     val split = Split(
                         amount = resolveAmount(values[amount]),
-                        categoryId = resolveCategory(values[category], database),
-                        projectId = resolveProject(values[project], database),
-                        memo = values[memo],
+                        categoryId = if (category >= 0) resolveCategory(
+                            values[category],
+                            database
+                        ) else null,
+                        projectId = if (project >= 0) resolveProject(
+                            values[project],
+                            database
+                        ) else null,
+                        memo = if (memo >= 0) values[memo] else null,
                         transactionId = transaction.id
                     )
                     database.transactionDao.add(split)
                 } else {
                     transaction = Transaction(
-                        receiverId = resolveReceiver(values[receiver], database),
+                        receiverId = if (receiver >= 0) resolveReceiver(
+                            values[receiver],
+                            database
+                        ) else null,
                         date = resolveDate(values[date]),
                         accountId = resolveAccount(values[account], database),
                         amount = resolveAmount(values[amount]),
-                        categoryId = resolveCategory(values[category], database),
-                        projectId = resolveProject(values[project], database),
-                        contact = values[contact],
-                        number = values[number],
-                        memo = values[memo],
-                        isConfirmed = values[isConfirmed].trim().isNotBlank()
+                        categoryId = if (category >= 0) resolveCategory(
+                            values[category],
+                            database
+                        ) else null,
+                        projectId = if (project >= 0) resolveProject(
+                            values[project],
+                            database
+                        ) else null,
+                        contact = if (contact >= 0) values[contact] else null,
+                        number = if (number >= 0) values[number] else null,
+                        memo = if (memo >= 0) values[memo] else null,
+                        isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim().isNotBlank()
                     )
                     database.transactionDao.add(transaction)
 
