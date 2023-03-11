@@ -6,6 +6,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.InputStream
 import java.math.BigDecimal
+import java.text.ParseException
+import java.text.SimpleDateFormat
 import java.util.*
 
 class CsvDataImporter {
@@ -33,74 +35,78 @@ class CsvDataImporter {
             if (date < 0)
                 throw Exception("No headers found (date)")
 
-            var transaction: Transaction? = null
+            database.runInTransaction {
+                var transaction: Transaction? = null
+                while (job.isActive) {
+                    val values = readNext() ?: break
 
-            while (job.isActive) {
-                val values = readNext() ?: break
+                    if (values[account].isBlank()) {
+                        if (transaction == null)
+                            throw Exception("Found split without transaction")
 
-                if (values[account].isBlank()) {
-                    if (transaction == null)
-                        throw Exception("Found split without transaction")
+                        val split = Split(
+                            amount = resolveAmount(values[amount]),
+                            categoryId = if (category >= 0) resolveCategory(
+                                values[category],
+                                database
+                            ) else null,
+                            projectId = if (project >= 0) resolveProject(
+                                values[project],
+                                database
+                            ) else null,
+                            memo = if (memo >= 0) values[memo] else null,
+                            transactionId = transaction.id
+                        )
+                        database.transactionDao.add(split)
+                    } else {
+                        transaction = Transaction(
+                            receiverId = if (receiver >= 0) resolveReceiver(
+                                values[receiver],
+                                database
+                            ) else null,
+                            date = resolveDate(values[date])
+                                ?: throw Exception("Error parsing date \"${values[date]}\""),
+                            accountId = resolveAccount(values[account], database)
+                                ?: throw Exception("Account \"${values[account]}\" was not found"),
+                            amount = resolveAmount(values[amount]),
+                            categoryId = if (category >= 0) resolveCategory(
+                                values[category],
+                                database
+                            ) else null,
+                            projectId = if (project >= 0) resolveProject(
+                                values[project],
+                                database
+                            ) else null,
+                            contact = if (contact >= 0) values[contact] else null,
+                            number = if (number >= 0) values[number] else null,
+                            memo = if (memo >= 0) values[memo] else null,
+                            isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim()
+                                .isNotBlank()
+                        )
+                        database.transactionDao.add(transaction)
 
-                    val split = Split(
-                        amount = resolveAmount(values[amount]),
-                        categoryId = if (category >= 0) resolveCategory(
-                            values[category],
-                            database
-                        ) else null,
-                        projectId = if (project >= 0) resolveProject(
-                            values[project],
-                            database
-                        ) else null,
-                        memo = if (memo >= 0) values[memo] else null,
-                        transactionId = transaction.id
-                    )
-                    database.transactionDao.add(split)
-                } else {
-                    transaction = Transaction(
-                        receiverId = if (receiver >= 0) resolveReceiver(
-                            values[receiver],
-                            database
-                        ) else null,
-                        date = resolveDate(values[date]),
-                        accountId = resolveAccount(values[account], database),
-                        amount = resolveAmount(values[amount]),
-                        categoryId = if (category >= 0) resolveCategory(
-                            values[category],
-                            database
-                        ) else null,
-                        projectId = if (project >= 0) resolveProject(
-                            values[project],
-                            database
-                        ) else null,
-                        contact = if (contact >= 0) values[contact] else null,
-                        number = if (number >= 0) values[number] else null,
-                        memo = if (memo >= 0) values[memo] else null,
-                        isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim().isNotBlank()
-                    )
-                    database.transactionDao.add(transaction)
-
-                    // Tags
-                    if (tags >= 0) {
-                        for (tag in values[tags].split(',')) {
-                            resolveTag(tag, database)
-                            database.tagDao.addTag(transaction.id, tag)
+                        // Tags
+                        if (tags >= 0) {
+                            for (tag in values[tags].split(',')) {
+                                resolveTag(tag, database)
+                                database.tagDao.addTag(transaction.id, tag)
+                            }
                         }
-                    }
 
-                    //Location
-                    if (location >= 0) {
-                        val items = values[location].split(';').filter { it.isNotBlank() }
-                            .map { it.toDouble() }
-                        if (items.size > 1)
-                            database.transactionDao.add(
-                                TransactionLocation(
-                                    transactionId = transaction.id,
-                                    latitude = items[0],
-                                    longitude = items[1],
-                                    accuracy = if (items.size > 2) items[2] else 0.0
+                        //Location
+                        if (location >= 0) {
+                            val items = values[location].split(';').filter { it.isNotBlank() }
+                                .map { it.toDouble() }
+                            if (items.size > 1)
+                                database.transactionDao.add(
+                                    TransactionLocation(
+                                        transactionId = transaction.id,
+                                        latitude = items[0],
+                                        longitude = items[1],
+                                        accuracy = if (items.size > 2) items[2] else 0.0
+                                    )
                                 )
-                            )
+                        }
                     }
                 }
             }
@@ -110,14 +116,32 @@ class CsvDataImporter {
     private fun resolveReceiver(name: String?, database: MoneyWalletDatabase): UUID? {
         if (name.isNullOrBlank())
             return null
-        return database.receiverDao.findExact(name)?.id
+
+        val receiver = database.receiverDao.findExact(name) ?: run {
+            val newReceiver = Receiver(name)
+            database.receiverDao.add(newReceiver)
+            newReceiver
+        }
+        return receiver.id
     }
 
-    private fun resolveDate(value: String?): Date =
-        DateTypeConverter.toDate(value)
+    private fun resolveDate(value: String?): Date? {
+        if (value.isNullOrBlank())
+            return null
 
-    private fun resolveAccount(name: String?, database: MoneyWalletDatabase): UUID =
-        database.accountDao.find(name)!!.id
+        return try {
+            SimpleDateFormat.getDateTimeInstance().parse(value)
+        } catch (ex: ParseException) {
+            try {
+                DefFormatter.parse(value)
+            } catch (ex: ParseException) {
+                null
+            }
+        }
+    }
+
+    private fun resolveAccount(name: String?, database: MoneyWalletDatabase): UUID? =
+        database.accountDao.find(name)?.id
 
     private fun resolveAmount(value: String?): BigDecimal {
         if (value.isNullOrBlank())
@@ -143,5 +167,9 @@ class CsvDataImporter {
 
         if (!database.tagDao.hasTag(name))
             database.tagDao.add(Tag(name))
+    }
+
+    companion object {
+        val DefFormatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
     }
 }
