@@ -556,7 +556,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .setTitle(R.string.prefs_database_import_from_csv_title)
                         .setMessage(
                             getString(
-                                R.string.prefs_database_export_excel_error,
+                                R.string.prefs_database_import_from_csv_error,
                                 e.message ?: e.toString()
                             )
                         )

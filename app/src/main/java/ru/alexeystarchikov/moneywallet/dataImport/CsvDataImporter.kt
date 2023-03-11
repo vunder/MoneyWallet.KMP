@@ -26,6 +26,13 @@ class CsvDataImporter {
             val tags = headers.indexOf("Tags")
             val location = headers.indexOf("Location")
 
+            if (account < 0)
+                throw Exception("No headers found (account)")
+            if (amount < 0)
+                throw Exception("No headers found (amount)")
+            if (date < 0)
+                throw Exception("No headers found (date)")
+
             var transaction: Transaction? = null
 
             while (job.isActive) {
