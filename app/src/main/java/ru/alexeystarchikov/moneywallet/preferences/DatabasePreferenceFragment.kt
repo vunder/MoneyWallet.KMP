@@ -32,6 +32,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -43,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.io.*
@@ -556,6 +558,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 try {
                     val importDuration = measureTime {
                         CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                        GlobalBus.post(DataChangeNotification("Transaction", null))
                     }
                     importSnackbar.dismiss()
                     AlertDialog.Builder(requireContext())
