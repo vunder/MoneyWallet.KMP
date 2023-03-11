@@ -44,10 +44,12 @@ class CsvDataImporter {
                         if (transaction == null)
                             throw Exception("Found split without transaction")
 
+                        val splitAmount = resolveAmount(values[amount])
                         val split = Split(
-                            amount = resolveAmount(values[amount]),
+                            amount = splitAmount,
                             categoryId = if (category >= 0) resolveCategory(
                                 values[category],
+                                splitAmount,
                                 database
                             ) else null,
                             projectId = if (project >= 0) resolveProject(
@@ -59,6 +61,7 @@ class CsvDataImporter {
                         )
                         database.transactionDao.add(split)
                     } else {
+                        val transactionAmount = resolveAmount(values[amount])
                         transaction = Transaction(
                             receiverId = if (receiver >= 0) resolveReceiver(
                                 values[receiver],
@@ -68,9 +71,10 @@ class CsvDataImporter {
                                 ?: throw Exception("Error parsing date \"${values[date]}\""),
                             accountId = resolveAccount(values[account], database)
                                 ?: throw Exception("Account \"${values[account]}\" was not found"),
-                            amount = resolveAmount(values[amount]),
+                            amount = transactionAmount,
                             categoryId = if (category >= 0) resolveCategory(
                                 values[category],
+                                transactionAmount,
                                 database
                             ) else null,
                             projectId = if (project >= 0) resolveProject(
@@ -149,16 +153,68 @@ class CsvDataImporter {
         return value.toBigDecimal()
     }
 
-    private fun resolveCategory(name: String?, database: MoneyWalletDatabase): UUID? {
+    private fun resolveCategory(
+        name: String?,
+        amount: BigDecimal,
+        database: MoneyWalletDatabase
+    ): UUID? {
         if (name.isNullOrBlank())
             return null
-        return database.categoryDao.findFullname(name)?.id
+
+        val parts = name.split(":").toTypedArray()
+        var parentId: UUID? = null
+        var category: Category?
+        for (i in parts.indices) {
+            category =
+                if (parentId != null)
+                    database.categoryDao.findExact(parts[i], parentId)
+                else
+                    database.categoryDao.findExact(parts[i])
+            if (category == null) {
+                category = Category(parts[i], amount > BigDecimal.ZERO)
+                category.parentId = parentId
+                category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                database.categoryDao.add(category)
+            }
+            parentId = category.id
+        }
+        return parentId
+
+//        return database.categoryDao.findFullname(name)?.id
     }
 
     private fun resolveProject(name: String?, database: MoneyWalletDatabase): UUID? {
         if (name.isNullOrBlank())
             return null
-        return database.projectDao.findFullname(name)?.id
+
+        val parts = name.split(":").toTypedArray()
+        var project = database.projectDao.findFullname(name)
+        var parentId = project?.id
+        if (project == null) {
+            if (parts.size == 1) {
+                project = Project(parts[0])
+                database.projectDao.add(project)
+                parentId = project.id
+            } else {
+                for (i in parts.indices) {
+                    project =
+                        if (parentId != null)
+                            database.projectDao.findExact(parts[i], parentId)
+                        else
+                            database.projectDao.findExact(parts[i])
+                    if (project == null) {
+                        project = Project(parts[i], null)
+                        project.parentId = parentId
+                        project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                        database.projectDao.add(project)
+                    }
+                    parentId = project.id
+                }
+            }
+        }
+        return parentId
+
+        //        return database.projectDao.findFullname(name)?.id
     }
 
     private fun resolveTag(name: String?, database: MoneyWalletDatabase) {
