@@ -24,7 +24,7 @@ class CsvDataImporter {
             val contact = headers.indexOf("Contact")
             val number = headers.indexOf("Number")
             val memo = headers.indexOf("Notes")
-            val isConfirmed = headers.indexOf("Confirmed")
+            val isConfirmed = headers.indexOf("Confirmation")
             val tags = headers.indexOf("Tags")
             val location = headers.indexOf("Location")
 
