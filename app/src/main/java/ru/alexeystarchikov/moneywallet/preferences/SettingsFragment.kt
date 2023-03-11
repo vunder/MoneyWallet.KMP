@@ -53,7 +53,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
                     .filterNotNull()

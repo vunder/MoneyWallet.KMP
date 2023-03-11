@@ -6,7 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionRecurringBinding
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -130,30 +133,34 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
         binding.singleDayOfWeek.adapter = singleDayOfWeekAdapter
 
         //Repeat count
-        lifecycleScope.launchWhenStarted {
-            binding.repeatCount.collectLatestChange { text ->
-                var count = 0
-                if (text.isNotEmpty()) {
-                    try {
-                        count = abs(text.toInt())
-                    } catch (ignored: NumberFormatException) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.repeatCount.collectLatestChange { text ->
+                    var count = 0
+                    if (text.isNotEmpty()) {
+                        try {
+                            count = abs(text.toInt())
+                        } catch (ignored: NumberFormatException) {
+                        }
                     }
+                    viewModel.setRepeatCount(if (count > 0) count else null)
                 }
-                viewModel.setRepeatCount(if (count > 0) count else null)
             }
         }
 
         //Repeat period
-        lifecycleScope.launchWhenStarted {
-            binding.period.collectLatestChange { text ->
-                var period = 0
-                if (text.isNotEmpty()) {
-                    try {
-                        period = abs(text.toInt())
-                    } catch (ignored: NumberFormatException) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.period.collectLatestChange { text ->
+                    var period = 0
+                    if (text.isNotEmpty()) {
+                        try {
+                            period = abs(text.toInt())
+                        } catch (ignored: NumberFormatException) {
+                        }
                     }
+                    viewModel.repeatPeriod = if (period > 0) period else null
                 }
-                viewModel.repeatPeriod = if (period > 0) period else null
             }
         }
 

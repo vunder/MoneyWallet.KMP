@@ -2,12 +2,15 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Transformations
+import androidx.lifecycle.viewModelScope
 import androidx.paging.DataSource
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -30,100 +33,102 @@ class BudgetDetailsViewModel @Inject constructor(
 ) : AndroidViewModel(application) {
     private val currency: Currency? = database.currencyDao.mainCurrency
     private var budget: Budget? = null
-    private val budgetData = MutableLiveData<Budget>()
-    private val periodData = MutableLiveData<String>()
-    private val limitData = MutableLiveData<String>()
-    private val spendHeaderData = MutableLiveData<String>()
-    private val spendData = MutableLiveData<String>()
-    private val leftHeaderData = MutableLiveData<String>()
-    private val leftData = MutableLiveData<String>()
-    private val progressData = MutableLiveData<Double>()
-    private val statisticsData = MutableLiveData<List<PeriodInfo>>()
-    private val leftWithPeriodsHeaderData = MutableLiveData<String?>()
-    private val leftWithPeriodsValueData = MutableLiveData<String?>()
+    private val budgetData = MutableSharedFlow<Budget>()
+    private val periodData = MutableSharedFlow<String>()
+    private val limitData = MutableSharedFlow<String>()
+    private val spendHeaderData = MutableSharedFlow<String>()
+    private val spendData = MutableSharedFlow<String>()
+    private val leftHeaderData = MutableSharedFlow<String>()
+    private val leftData = MutableSharedFlow<String>()
+    private val progressData = MutableSharedFlow<Double>()
+    private val statisticsData = MutableSharedFlow<List<PeriodInfo>>()
+    private val leftWithPeriodsHeaderData = MutableSharedFlow<String?>()
+    private val leftWithPeriodsValueData = MutableSharedFlow<String?>()
 
     fun setBudget(budget: Budget) {
         this.budget = budget
-        val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
-        val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
-        budget.balance = budgetBalance
-        if (budgetChanged) {
-            database.budgetDao.update(budget)
-        } else {
-            budgetData.postValue(budget)
-            updateBudgetPeriodTitle(budget)
-            val amount = budget.limit.subtract(budget.balance)
-            if (budget.limit < BigDecimal.ZERO) {
-                spendHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_spend))
-                if (amount > BigDecimal.ZERO) {
-                    leftHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_spend_overdraft))
-                } else {
-                    leftHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_left))
-                }
+        viewModelScope.launch {
+            val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
+            val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
+            budget.balance = budgetBalance
+            if (budgetChanged) {
+                database.budgetDao.update(budget)
             } else {
-                spendHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_earned))
-                if (amount < BigDecimal.ZERO) {
-                    leftHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_over_earned))
+                budgetData.emit(budget)
+                updateBudgetPeriodTitle(budget)
+                val amount = budget.limit.subtract(budget.balance)
+                if (budget.limit < BigDecimal.ZERO) {
+                    spendHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_spend))
+                    if (amount > BigDecimal.ZERO) {
+                        leftHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_spend_overdraft))
+                    } else {
+                        leftHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_left))
+                    }
                 } else {
-                    leftHeaderData.postValue(getApplication<Application>().getString(R.string.budget_details_not_earned))
+                    spendHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_earned))
+                    if (amount < BigDecimal.ZERO) {
+                        leftHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_over_earned))
+                    } else {
+                        leftHeaderData.emit(getApplication<Application>().getString(R.string.budget_details_not_earned))
+                    }
                 }
+                limitData.emit(currency!!.amountToText(budget.limit.abs()))
+                spendData.emit(currency.amountToText(budget.balance!!.abs()))
+                leftData.emit(currency.amountToText(amount.abs()))
+                progressData.emit(
+                    if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
+                        .divide(budget.limit, MathContext.DECIMAL128)
+                        .multiply(BigDecimal.valueOf(100))
+                        .abs()
+                        .toDouble() else 0.0
+                )
+                refreshPeriods()
             }
-            limitData.postValue(currency!!.amountToText(budget.limit.abs()))
-            spendData.postValue(currency.amountToText(budget.balance!!.abs()))
-            leftData.postValue(currency.amountToText(amount.abs()))
-            progressData.postValue(
-                if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
-                    .divide(budget.limit, MathContext.DECIMAL128)
-                    .multiply(BigDecimal.valueOf(100))
-                    .abs()
-                    .toDouble() else 0.0
-            )
-            refreshPeriods()
         }
     }
 
-    fun period(): LiveData<String> {
+    fun period(): SharedFlow<String> {
         return periodData
     }
 
-    fun limit(): LiveData<String> {
+    fun limit(): SharedFlow<String> {
         return limitData
     }
 
-    fun spendHeader(): LiveData<String> {
+    fun spendHeader(): SharedFlow<String> {
         return spendHeaderData
     }
 
-    fun spend(): LiveData<String> {
+    fun spend(): SharedFlow<String> {
         return spendData
     }
 
-    fun leftHeader(): LiveData<String> {
+    fun leftHeader(): SharedFlow<String> {
         return leftHeaderData
     }
 
-    fun left(): LiveData<String> {
+    fun left(): SharedFlow<String> {
         return leftData
     }
 
-    fun progress(): LiveData<Double> {
+    fun progress(): SharedFlow<Double> {
         return progressData
     }
 
-    fun statistics(): LiveData<List<PeriodInfo>> {
+    fun statistics(): SharedFlow<List<PeriodInfo>> {
         return statisticsData
     }
 
-    fun leftWithPeriodsHeader(): LiveData<String?> {
+    fun leftWithPeriodsHeader(): SharedFlow<String?> {
         return leftWithPeriodsHeaderData
     }
 
-    fun leftWithPeriodsValue(): LiveData<String?> {
+    fun leftWithPeriodsValue(): SharedFlow<String?> {
         return leftWithPeriodsValueData
     }
 
-    fun transactions(): LiveData<DataSource.Factory<Int, Transaction>> {
-        return Transformations.map(budgetData) { (id, _, type, _, _, _, startDate, endDate) ->
+    fun transactions(): Flow<DataSource.Factory<Int, Transaction>> {
+        return budgetData.map { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(
                 SimpleSQLiteQuery(
@@ -138,11 +143,11 @@ class BudgetDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun updateBudgetPeriodTitle(budget: Budget) {
+    private suspend fun updateBudgetPeriodTitle(budget: Budget) {
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
         if (budget.type === BudgetType.Weekly) {
             val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
-            periodData.postValue(
+            periodData.emit(
                 String.format(
                     Locale.getDefault(),
                     getApplication<Application>().getString(R.string.budget_details_period),
@@ -153,10 +158,10 @@ class BudgetDetailsViewModel @Inject constructor(
         } else if (budget.type === BudgetType.Monthly) {
             if (budget.startDate == null && budget.endDate == null) {
                 val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                periodData.postValue(sdf.format(budgetTypeHelper.dateStart))
+                periodData.emit(sdf.format(budgetTypeHelper.dateStart))
             } else {
                 val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                periodData.postValue(
+                periodData.emit(
                     String.format(
                         Locale.getDefault(),
                         getApplication<Application>().getString(R.string.budget_details_period),
@@ -168,10 +173,10 @@ class BudgetDetailsViewModel @Inject constructor(
         } else if (budget.type === BudgetType.Yearly) {
             if (budget.startDate == null && budget.endDate == null) {
                 val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
-                periodData.postValue(sdf.format(budgetTypeHelper.dateStart))
+                periodData.emit(sdf.format(budgetTypeHelper.dateStart))
             } else {
                 val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                periodData.postValue(
+                periodData.emit(
                     String.format(
                         Locale.getDefault(),
                         getApplication<Application>().getString(R.string.budget_details_period),
@@ -304,7 +309,7 @@ class BudgetDetailsViewModel @Inject constructor(
         return builder.toString()
     }
 
-    private fun refreshPeriods() {
+    private suspend fun refreshPeriods() {
         val periods: MutableList<PeriodInfo> = ArrayList()
         val calendar = Calendar.getInstance(Locale.getDefault())
         var total = BigDecimal.ZERO
@@ -364,27 +369,27 @@ class BudgetDetailsViewModel @Inject constructor(
                     )
                 amount = amount.subtract(total)
                 val amountText = if (budget!!.limit < BigDecimal.ZERO) {
-                    leftWithPeriodsHeaderData.postValue(
+                    leftWithPeriodsHeaderData.emit(
                         getApplication<Application>().getString(
                             if (amount > BigDecimal.ZERO) R.string.budget_details_spend_overdraft else R.string.budget_details_left
                         )
                     )
                     "+" + currency.amountToText(amount.abs())
                 } else {
-                    leftWithPeriodsHeaderData.postValue(
+                    leftWithPeriodsHeaderData.emit(
                         getApplication<Application>().getString(
                             if (amount < BigDecimal.ZERO) R.string.budget_details_over_earned else R.string.budget_details_not_earned
                         )
                     )
                     "-" + currency.amountToText(amount.abs())
                 }
-                leftWithPeriodsValueData.postValue(amountText)
+                leftWithPeriodsValueData.emit(amountText)
             } else {
-                leftWithPeriodsHeaderData.postValue("")
-                leftWithPeriodsValueData.postValue("")
+                leftWithPeriodsHeaderData.emit("")
+                leftWithPeriodsValueData.emit("")
             }
         }
-        statisticsData.postValue(periods)
+        statisticsData.emit(periods)
     }
 
     class PeriodInfo(

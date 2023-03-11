@@ -7,7 +7,9 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
@@ -88,70 +90,96 @@ class BudgetDetailsFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.period()
-            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsPeriod.text = text }
-        viewModel.limit()
-            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsLimit.text = text }
-        viewModel.spendHeader().observe(
-            viewLifecycleOwner
-        ) { text: String -> binding.budgetDetailsSpendHeader.text = text }
-        viewModel.spend()
-            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsSpend.text = text }
-        viewModel.leftHeader().observe(
-            viewLifecycleOwner
-        ) { text: String -> binding.budgetDetailsLeftHeader.text = text }
-        viewModel.left()
-            .observe(viewLifecycleOwner) { text: String -> binding.budgetDetailsLeft.text = text }
-        viewModel.progress().observe(viewLifecycleOwner) { x: Double ->
-            binding.budgetDetailsProgress.progress = x.toInt()
-            binding.budgetDetailsPercent.text = String.format(Locale.getDefault(), "%.2f%%", x)
-        }
-        viewModel.transactions()
-            .observe(viewLifecycleOwner) { factory ->
-                if (::job.isInitialized)
-                    job.cancel()
-                job = Job()
-                if (adapter == null) {
-                    adapter = TransactionAdapter(
-                        requireContext(),
-                        database,
-                        factory,
-                        ::editTransactionClick,
-                        null
-                    )
-                    binding.budgetDetailsTransactions.adapter = adapter
-                } else {
-                    adapter?.setDataSourceFactory(factory)
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.period().collect { text: String ->
+                    binding.budgetDetailsPeriod.text = text
                 }
-                viewLifecycleOwner.lifecycleScope.launch(job) {
-                    adapter!!.transactionsPager.flow.collectLatest { pagingData ->
-                        adapter?.submitData(
-                            pagingData
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.limit().collect { text: String ->
+                    binding.budgetDetailsLimit.text = text
+                }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.spendHeader()
+                    .collect { text: String -> binding.budgetDetailsSpendHeader.text = text }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.spend().collect { text: String ->
+                    binding.budgetDetailsSpend.text = text
+                }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.leftHeader()
+                    .collect { text: String -> binding.budgetDetailsLeftHeader.text = text }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.left().collect { text: String ->
+                    binding.budgetDetailsLeft.text = text
+                }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.progress().collect { x: Double ->
+                    binding.budgetDetailsProgress.progress = x.toInt()
+                    binding.budgetDetailsPercent.text =
+                        String.format(Locale.getDefault(), "%.2f%%", x)
+                }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.transactions().collect { factory ->
+                    if (::job.isInitialized)
+                        job.cancel()
+                    job = Job()
+                    if (adapter == null) {
+                        adapter = TransactionAdapter(
+                            requireContext(),
+                            database,
+                            factory,
+                            ::editTransactionClick,
+                            null
                         )
+                        binding.budgetDetailsTransactions.adapter = adapter
+                    } else {
+                        adapter?.setDataSourceFactory(factory)
+                    }
+                    viewLifecycleOwner.lifecycleScope.launch(job) {
+                        adapter!!.transactionsPager.flow.collectLatest { pagingData ->
+                            adapter?.submitData(
+                                pagingData
+                            )
+                        }
                     }
                 }
             }
-        val statisticsAdapter = BudgetStatisticsAdapter()
-        binding.budgetDetailsStatistics.adapter = statisticsAdapter
-        viewModel.statistics().observe(
-            viewLifecycleOwner
-        ) { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) }
-        viewModel.leftWithPeriodsHeader().observe(viewLifecycleOwner) { text: String? ->
-            binding.leftWithPeriodsTitle.visibility =
-                if (text.isNullOrBlank()) View.GONE else View.VISIBLE
-            binding.leftWithPeriodsTitle.text = text
-        }
-        viewModel.leftWithPeriodsValue().observe(viewLifecycleOwner) { text: String? ->
-            binding.leftWithPeriodsValue.visibility =
-                if (text.isNullOrBlank()) View.GONE else View.VISIBLE
-            if (context != null && !text.isNullOrBlank()) {
-                binding.leftWithPeriodsValue.text = text
-                binding.leftWithPeriodsValue.setTextColor(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        if (text.startsWith("+")) R.color.amountPositive else R.color.amountNegative
-                    )
-                )
+            val statisticsAdapter = BudgetStatisticsAdapter()
+            binding.budgetDetailsStatistics.adapter = statisticsAdapter
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.statistics()
+                    .collect { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.leftWithPeriodsHeader().collect { text: String? ->
+                    binding.leftWithPeriodsTitle.visibility =
+                        if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+                    binding.leftWithPeriodsTitle.text = text
+                }
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.leftWithPeriodsValue().collect { text: String? ->
+                    binding.leftWithPeriodsValue.visibility =
+                        if (text.isNullOrBlank()) View.GONE else View.VISIBLE
+                    if (context != null && !text.isNullOrBlank()) {
+                        binding.leftWithPeriodsValue.text = text
+                        binding.leftWithPeriodsValue.setTextColor(
+                            ContextCompat.getColor(
+                                requireContext(),
+                                if (text.startsWith("+")) R.color.amountPositive else R.color.amountNegative
+                            )
+                        )
+                    }
+                }
             }
         }
     }

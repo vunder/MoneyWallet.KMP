@@ -8,8 +8,10 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
@@ -76,13 +78,17 @@ class NewCustomReportDialogFragment : DialogFragment() {
     private fun setupDialog() {
         binding.reportName.setText(viewModel!!.presenter!!.Name)
         binding.reportDescription.setText(viewModel!!.presenter!!.Description)
-        lifecycleScope.launchWhenStarted {
-            binding.reportName.textChangesFlow()
-                .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportDescription.text.isNullOrBlank()) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.reportName.textChangesFlow()
+                    .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportDescription.text.isNullOrBlank()) }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.reportDescription.textChangesFlow()
-                .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportName.text.isNullOrBlank()) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.reportDescription.textChangesFlow()
+                    .collectLatest { refreshDialogOkButton(it.isNotBlank() && !binding.reportName.text.isNullOrBlank()) }
+            }
         }
     }
 

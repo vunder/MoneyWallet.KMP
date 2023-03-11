@@ -6,7 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -124,12 +126,13 @@ class BudgetFragment : FragmentBase() {
         // Inflate the layout for this fragment
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
         binding.budgetName.setText(mBudget!!.name)
-        lifecycleScope.launchWhenStarted {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
             binding.budgetName.collectLatestChange { text ->
                 mBudget?.name = text
                 binding.budgetName.error = null
             }
-        }
+        }}
         if (context != null) {
             val adapter = ArrayAdapter(
                 requireContext(), android.R.layout.simple_list_item_1, arrayOf(

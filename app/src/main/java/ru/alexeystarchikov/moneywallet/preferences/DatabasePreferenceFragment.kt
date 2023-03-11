@@ -20,7 +20,9 @@ import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceManager
@@ -226,8 +228,10 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launchWhenCreated {
-            refreshLastAutoBackup()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                refreshLastAutoBackup()
+            }
         }
         refreshShrink()
         refreshSavedBackups()

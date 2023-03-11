@@ -90,8 +90,10 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
         val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
 
-        lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { viewModel.setQuery(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                searchView.collectLatestChange { viewModel.setQuery(it) }
+            }
         }
     }
 

@@ -13,7 +13,9 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
@@ -125,9 +127,11 @@ class CategoryDialogFragment : DialogFragment() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {
                 }
             }
-        lifecycleScope.launchWhenStarted {
-            binding.categoryName.textChangesFlow()
-                .collectLatest { binding.categoryName.error = null }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.categoryName.textChangesFlow()
+                    .collectLatest { binding.categoryName.error = null }
+            }
         }
         binding.categoryParentCategory.isEnabled = false
         binding.categoryTypeIncome.setOnCheckedChangeListener { _: CompoundButton?, checked: Boolean ->
@@ -154,26 +158,28 @@ class CategoryDialogFragment : DialogFragment() {
                 binding.categoryTypeGroupLayout.error = null
             }
         }
-        lifecycleScope.launchWhenStarted {
-            mViewModel.categoriesTree.collect { categories ->
-                val adapter = CategoryAdapter(
-                    requireActivity(),
-                    R.layout.list_item_simple_category,
-                    R.id.category_name,
-                    categories
-                )
-                binding.categoryParentCategory.adapter = adapter
-                binding.categoryParentCategory.isSelected = false
-                if (mId.isNotEmpty()) {
-                    var category = mDatabase.categoryDao[mId]
-                    if (category?.parentId != null) {
-                        category = mDatabase.categoryDao[category.parentId]
-                        if (category != null) {
-                            binding.categoryParentCategory.setSelection(
-                                categories.indexOf(
-                                    category
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mViewModel.categoriesTree.collect { categories ->
+                    val adapter = CategoryAdapter(
+                        requireActivity(),
+                        R.layout.list_item_simple_category,
+                        R.id.category_name,
+                        categories
+                    )
+                    binding.categoryParentCategory.adapter = adapter
+                    binding.categoryParentCategory.isSelected = false
+                    if (mId.isNotEmpty()) {
+                        var category = mDatabase.categoryDao[mId]
+                        if (category?.parentId != null) {
+                            category = mDatabase.categoryDao[category.parentId]
+                            if (category != null) {
+                                binding.categoryParentCategory.setSelection(
+                                    categories.indexOf(
+                                        category
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
                 }

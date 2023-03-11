@@ -5,7 +5,9 @@ import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceDialogFragmentCompat
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
@@ -32,19 +34,21 @@ class FnsLoginPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() 
         val passwordEdit = view.findViewById<TextInputEditText>(R.id.password)
         loginEdit.setText(login)
         passwordEdit.setText(password)
-        lifecycleScope.launchWhenStarted {
-            combine(
-                merge(flowOf(login), loginEdit.textChangesFlow()),
-                merge(flowOf(password), passwordEdit.textChangesFlow())
-            ) { a, b -> Pair(a, b) }
-                .collectLatest { x ->
-                    login = x.first
-                    password = x.second
-                    (dialog as? AlertDialog)?.let { d ->
-                        d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled =
-                            login.isNotBlank() && password.isNotBlank()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(
+                    merge(flowOf(login), loginEdit.textChangesFlow()),
+                    merge(flowOf(password), passwordEdit.textChangesFlow())
+                ) { a, b -> Pair(a, b) }
+                    .collectLatest { x ->
+                        login = x.first
+                        password = x.second
+                        (dialog as? AlertDialog)?.let { d ->
+                            d.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled =
+                                login.isNotBlank() && password.isNotBlank()
+                        }
                     }
-                }
+            }
         }
     }
 

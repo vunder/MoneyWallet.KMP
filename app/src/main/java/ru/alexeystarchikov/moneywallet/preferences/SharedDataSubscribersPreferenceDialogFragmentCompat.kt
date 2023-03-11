@@ -5,11 +5,14 @@ import android.util.SparseBooleanArray
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.core.util.forEach
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefSharedDataBinding
@@ -39,30 +42,32 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
             android.R.layout.simple_list_item_multiple_choice
         )
         mSubscribers.clear()
-        lifecycleScope.launchWhenStarted {
-            try {
-                val subscribers = withContext(Dispatchers.IO) {
-                    mWrapper.init()
-                    mWrapper.getSubscribers()
-                }
-                mSubscribers.addAll(subscribers.filter { it != deviceName })
-                adapter.addAll(subscribers.filter { it != deviceName })
-
-                _binding?.syncDialogSubscribersList?.adapter = adapter
-                for (item in items) {
-                    val pos = mSubscribers.indexOf(item)
-                    if (pos > -1) {
-                        _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    val subscribers = withContext(Dispatchers.IO) {
+                        mWrapper.init()
+                        mWrapper.getSubscribers()
                     }
+                    mSubscribers.addAll(subscribers.filter { it != deviceName })
+                    adapter.addAll(subscribers.filter { it != deviceName })
+
+                    _binding?.syncDialogSubscribersList?.adapter = adapter
+                    for (item in items) {
+                        val pos = mSubscribers.indexOf(item)
+                        if (pos > -1) {
+                            _binding?.syncDialogSubscribersList?.setItemChecked(pos, true)
+                        }
+                    }
+                    mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
+                    _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ ->
+                        mCheckedItems =
+                            _binding?.syncDialogSubscribersList?.checkedItemPositions
+                    }
+                    _binding?.syncDialogProgressBar?.visibility = View.GONE
+                } catch (error: Throwable) {
+                    _binding?.syncDialogProgressBar?.visibility = View.GONE
                 }
-                mCheckedItems = _binding?.syncDialogSubscribersList?.checkedItemPositions
-                _binding?.syncDialogSubscribersList?.setOnItemClickListener { _, _, _, _ ->
-                    mCheckedItems =
-                        _binding?.syncDialogSubscribersList?.checkedItemPositions
-                }
-                _binding?.syncDialogProgressBar?.visibility = View.GONE
-            } catch (error: Throwable) {
-                _binding?.syncDialogProgressBar?.visibility = View.GONE
             }
         }
     }

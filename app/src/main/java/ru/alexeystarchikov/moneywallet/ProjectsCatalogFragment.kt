@@ -9,6 +9,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -78,12 +79,14 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
         if (adapter != null) {
-            lifecycleScope.launchWhenStarted {
-                viewModel.projectsTree.collect {
-                    adapter.submitList(it)
-                    if (_currentId != null) {
-                        binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
-                        _currentId = null
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.projectsTree.collect {
+                        adapter.submitList(it)
+                        if (_currentId != null) {
+                            binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
+                            _currentId = null
+                        }
                     }
                 }
             }
@@ -93,8 +96,10 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
         val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { viewModel.setQuery(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                searchView.collectLatestChange { viewModel.setQuery(it) }
+            }
         }
     }
 

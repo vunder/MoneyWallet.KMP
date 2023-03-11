@@ -11,11 +11,14 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogCsvDataFormatBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -53,11 +56,15 @@ class CsvDataFormatDialogFragment : DialogFragment() {
             .setView(binding.root)
             .create()
 
-        lifecycleScope.launchWhenStarted {
-            binding.decimalSeparator.collectLatestChange { checkNumberFormat(binding.decimalSeparatorLayout) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.decimalSeparator.collectLatestChange { checkNumberFormat(binding.decimalSeparatorLayout) }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.groupSeparator.collectLatestChange { checkNumberFormat(binding.groupSeparatorLayout) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.groupSeparator.collectLatestChange { checkNumberFormat(binding.groupSeparatorLayout) }
+            }
         }
 
         updateDateResult(format)
@@ -132,7 +139,10 @@ class CsvDataFormatDialogFragment : DialogFragment() {
             requireContext(),
             binding.decimalSeparator.text.toString()
         )
-        PreferencesHelper.setExportGroupSeparator(requireContext(), binding.groupSeparator.text.toString())
+        PreferencesHelper.setExportGroupSeparator(
+            requireContext(),
+            binding.groupSeparator.text.toString()
+        )
     }
 
     class DateAdapter(private val format: String, private val listener: (fmt: String) -> Unit) :

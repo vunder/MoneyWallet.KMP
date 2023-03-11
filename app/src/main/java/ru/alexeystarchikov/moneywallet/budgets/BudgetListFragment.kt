@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -99,34 +101,37 @@ class BudgetListFragment : FragmentBase() {
                     mNotificationsFlow.emit(it.tableName)
             }
 
-        lifecycleScope.launchWhenResumed {
-            merge(
-                flowOf("Budget"),
-                mNotificationsFlow
-            )
-                .flatMapLatest { mDatabase.budgetDao.allObservable }
-                .collect { budgets ->
-                    for (budget in budgets) {
-                        val budgetTypeHelper = BudgetTypeHelper(
-                            budget.type,
-                            budget.startDate,
-                            budget.endDate
-                        )
-                        if (budget.lastUpdate != null && budget.lastUpdate!! < budgetTypeHelper.dateStart) {
-                            withContext(Dispatchers.IO) {
-                                val balance =
-                                    BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
-                                budget.balance = balance
-                                budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
-                                mDatabase.budgetDao.update(budget)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                merge(
+                    flowOf("Budget"),
+                    mNotificationsFlow
+                )
+                    .flatMapLatest { mDatabase.budgetDao.allObservable }
+                    .collect { budgets ->
+                        for (budget in budgets) {
+                            val budgetTypeHelper = BudgetTypeHelper(
+                                budget.type,
+                                budget.startDate,
+                                budget.endDate
+                            )
+                            if (budget.lastUpdate != null && budget.lastUpdate!! < budgetTypeHelper.dateStart) {
+                                withContext(Dispatchers.IO) {
+                                    val balance =
+                                        BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
+                                    budget.balance = balance
+                                    budget.lastUpdate =
+                                        Calendar.getInstance(Locale.getDefault()).time
+                                    mDatabase.budgetDao.update(budget)
+                                }
+                                return@collect
                             }
-                            return@collect
                         }
+                        mAdapter?.setData(budgets)
+                        binding.noBudgets.visibility =
+                            if (budgets.isNotEmpty()) View.GONE else View.VISIBLE
                     }
-                    mAdapter?.setData(budgets)
-                    binding.noBudgets.visibility =
-                        if (budgets.isNotEmpty()) View.GONE else View.VISIBLE
-                }
+            }
         }
     }
 

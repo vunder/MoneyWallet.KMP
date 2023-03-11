@@ -243,10 +243,12 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             updateUI(query, filter)
         }
 
-        lifecycleScope.launchWhenResumed {
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.additionalDetails.collect {
-                    mDetails = it
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    mViewModel.additionalDetails.collect {
+                        mDetails = it
+                    }
                 }
             }
         }
@@ -280,11 +282,13 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             searchView.isFocusable = true
             searchMenuItem.expandActionView()
         }
-        lifecycleScope.launchWhenStarted {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                searchView?.collectLatestChange { searchText: String ->
-                    val filterMode = mViewModel.filter().value
-                    updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    searchView?.collectLatestChange { searchText: String ->
+                        val filterMode = mViewModel.filter().value
+                        updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                    }
                 }
             }
         }
@@ -943,17 +947,17 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
 //        if (transaction.otherTransactionId == null) {
-            val oldTransactionNotification = toNotification(mDatabase, transaction)
-            transaction.receiverId = receiver.id
-            mDatabase.transactionDao.update(transaction)
-            val newTransactionNotification = toNotification(mDatabase, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
-                )
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        transaction.receiverId = receiver.id
+        mDatabase.transactionDao.update(transaction)
+        val newTransactionNotification = toNotification(mDatabase, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
             )
-            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
 //        }
     }
 
@@ -984,26 +988,26 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun changeProjectTransaction(transaction: Transaction, project: Project) {
 //        if (transaction.otherTransactionId == null) {
-            val oldTransactionNotification = toNotification(mDatabase, transaction)
-            val dao = mDatabase.transactionDao
-            if (dao.hasSplits(transaction.id)) {
-                //Updating split's project
-                for (split in dao.getSplits(transaction.id)) {
-                    split.projectId = project.id
-                    dao.update(split)
-                }
-            } else {
-                transaction.projectId = project.id
-                dao.update(transaction)
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        val dao = mDatabase.transactionDao
+        if (dao.hasSplits(transaction.id)) {
+            //Updating split's project
+            for (split in dao.getSplits(transaction.id)) {
+                split.projectId = project.id
+                dao.update(split)
             }
-            val newTransactionNotification = toNotification(mDatabase, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
-                )
+        } else {
+            transaction.projectId = project.id
+            dao.update(transaction)
+        }
+        val newTransactionNotification = toNotification(mDatabase, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
             )
-            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
 //        }
     }
 

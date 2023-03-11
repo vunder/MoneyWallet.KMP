@@ -8,7 +8,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
@@ -148,11 +150,15 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     private fun setupView() {
-        lifecycleScope.launchWhenStarted {
-            binding.destAmountSourceCurrency.collectLatestChange { mViewModel.updateRate(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.destAmountSourceCurrency.collectLatestChange { mViewModel.updateRate(it) }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.destAmountDestCurrency.collectLatestChange { mViewModel.updateAmount(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.destAmountDestCurrency.collectLatestChange { mViewModel.updateAmount(it) }
+            }
         }
         binding.refreshButton.setOnClickListener { refreshRate() }
     }

@@ -10,7 +10,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -63,21 +65,23 @@ class AccountSelectionDialogFragment : DialogFragment() {
         mAdapter = AccountAdapter { account -> setSelectedAccount(account) }
         binding.recyclerView.adapter = mAdapter
 
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .map<String, String?> { it }
-                .onStart { emit(null) }
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .flatMapMerge {
-                    mDatabase.accountDao.allWithCurrency()
-                        .map { a ->
-                            Pair(a.toMutableList(), it)
-                        }
-                }
-                .collectLatest { list ->
-                    setAccounts(list.first, list.second ?: "", list.second == null)
-                }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .map<String, String?> { it }
+                    .onStart { emit(null) }
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge {
+                        mDatabase.accountDao.allWithCurrency()
+                            .map { a ->
+                                Pair(a.toMutableList(), it)
+                            }
+                    }
+                    .collectLatest { list ->
+                        setAccounts(list.first, list.second ?: "", list.second == null)
+                    }
+            }
         }
     }
 

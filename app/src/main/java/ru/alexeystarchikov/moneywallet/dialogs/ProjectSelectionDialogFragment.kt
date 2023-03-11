@@ -9,7 +9,9 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -76,12 +78,14 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     }
                 }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .flatMapMerge { mDatabase.projectDao.all.map { list -> Pair(list, it) } }
-                .collectLatest { mAdapter?.setItems(it.first, it.second) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { mDatabase.projectDao.all.map { list -> Pair(list, it) } }
+                    .collectLatest { mAdapter?.setItems(it.first, it.second) }
+            }
         }
         if (preferences.getBoolean("activate_project_search", false)) {
             binding.searchView.isIconified = false

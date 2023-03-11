@@ -7,13 +7,16 @@ import android.os.Bundle
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -84,37 +87,43 @@ class ScheduledTransactionListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launchWhenResumed {
-            mDatabase.currencyDao.mainCurrency()
-                .collect { mainCurrency ->
-                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    mainCurrency.setPreserveDecimals(preserveDecimals)
-                    mAdapter = ScheduledTransactionAdapter(
-                        mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(requireContext()),
-                        { id -> contract.launch(id) },
-                        { details ->
-                            requireActivity().supportFragmentManager.let {
-                                ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-                                    .apply {
-                                        onEdit = ::edit
-                                        onExecute = ::execute
-                                        onEditAndExecute = ::editAndExecute
-                                        onSkip = ::skip
-                                        onPostpone = ::postpone
-                                        onDelete = ::delete
-                                        onDuplicate = ::duplicate
-                                        show(it, tag)
-                                    }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mDatabase.currencyDao.mainCurrency()
+                    .collect { mainCurrency ->
+                        val preserveDecimals =
+                            PreferencesHelper.getPreserveDecimals(requireContext())
+                        mainCurrency.setPreserveDecimals(preserveDecimals)
+                        mAdapter = ScheduledTransactionAdapter(
+                            mainCurrency,
+                            PreferencesHelper.getTransactionDateFormat(requireContext()),
+                            { id -> contract.launch(id) },
+                            { details ->
+                                requireActivity().supportFragmentManager.let {
+                                    ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                        .apply {
+                                            onEdit = ::edit
+                                            onExecute = ::execute
+                                            onEditAndExecute = ::editAndExecute
+                                            onSkip = ::skip
+                                            onPostpone = ::postpone
+                                            onDelete = ::delete
+                                            onDuplicate = ::duplicate
+                                            show(it, tag)
+                                        }
+                                }
                             }
+                        )
+                        binding.scheduledTransactionRecyclerView.apply {
+                            layoutManager =
+                                StickyLayoutManager(
+                                    context,
+                                    mAdapter
+                                ).apply { elevateHeaders(true) }
+                            adapter = mAdapter
                         }
-                    )
-                    binding.scheduledTransactionRecyclerView.apply {
-                        layoutManager =
-                            StickyLayoutManager(context, mAdapter).apply { elevateHeaders(true) }
-                        adapter = mAdapter
                     }
-                }
+            }
         }
 
         mEventsReceiver
@@ -124,60 +133,62 @@ class ScheduledTransactionListFragment : FragmentBase() {
                     mNotificationsFlow.emit(it.tableName)
             }
 
-        lifecycle.coroutineScope.launchWhenResumed {
-            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            merge(
-                flowOf("ScheduledTransaction"),
-                mNotificationsFlow
-            )
-                .flatMapLatest {
-                    combine(
-                        mDatabase.scheduledTransactionDao.liveScheduleDetails(),
-                        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
-                        mDatabase.currencyDao.observeAll(),
-                        mDatabase.currencyRateDao.latestRates()
-                    ) { details, otherDetails, currencies, rates ->
-                        details.filter { it.otherTransaction != null }
-                            .forEach { item ->
-                                otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                                    ?.let { otherItem ->
-                                        item.otherAccount = otherItem.account
-                                        item.otherReceiver = otherItem.receiver
-                                        item.otherCategory = otherItem.category
-                                        item.otherProject = otherItem.project
-                                    }
+        lifecycle.coroutineScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                merge(
+                    flowOf("ScheduledTransaction"),
+                    mNotificationsFlow
+                )
+                    .flatMapLatest {
+                        combine(
+                            mDatabase.scheduledTransactionDao.liveScheduleDetails(),
+                            mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
+                            mDatabase.currencyDao.observeAll(),
+                            mDatabase.currencyRateDao.latestRates()
+                        ) { details, otherDetails, currencies, rates ->
+                            details.filter { it.otherTransaction != null }
+                                .forEach { item ->
+                                    otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                                        ?.let { otherItem ->
+                                            item.otherAccount = otherItem.account
+                                            item.otherReceiver = otherItem.receiver
+                                            item.otherCategory = otherItem.category
+                                            item.otherProject = otherItem.project
+                                        }
+                                }
+                            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+                            val mainCurrency = currencies.first { it.isMain }
+                            details.forEach { item ->
+                                item.currency =
+                                    currencies.firstOrNull { it.id == item.account?.currencyId }
+                                        ?: mainCurrency
+                                item.rate =
+                                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                                        ?: 1.0
                             }
-                        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-                        val mainCurrency = currencies.first { it.isMain }
-                        details.forEach { item ->
-                            item.currency =
-                                currencies.firstOrNull { it.id == item.account?.currencyId }
-                                    ?: mainCurrency
-                            item.rate =
-                                rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                                    ?: 1.0
-                        }
 
-                        details
-                    }
-                        .onEach {
-                            mDatabase.query(
-                                "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                                null
-                            ).use { cursor ->
-                                while (cursor.moveToNext()) {
-                                    val id = cursor.getUUID(0)
-                                    it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                                        cursor.getInt(1) > 0
+                            details
+                        }
+                            .onEach {
+                                mDatabase.query(
+                                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                                    null
+                                ).use { cursor ->
+                                    while (cursor.moveToNext()) {
+                                        val id = cursor.getUUID(0)
+                                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                                            cursor.getInt(1) > 0
+                                    }
                                 }
                             }
-                        }
-                }
-                .collect {
-                    mAdapter?.setItems(it, requireContext())
-                    binding.noScheduledTransactions.visibility =
-                        if (it.isNotEmpty()) View.GONE else View.VISIBLE
-                }
+                    }
+                    .collect {
+                        mAdapter?.setItems(it, requireContext())
+                        binding.noScheduledTransactions.visibility =
+                            if (it.isNotEmpty()) View.GONE else View.VISIBLE
+                    }
+            }
         }
     }
 

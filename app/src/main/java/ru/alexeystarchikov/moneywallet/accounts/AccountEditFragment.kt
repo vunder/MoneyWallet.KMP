@@ -33,9 +33,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -116,15 +119,19 @@ class AccountEditFragment : FragmentBase() {
             )
         )
         binding.type.adapter = accountTypeAdapter
-        lifecycleScope.launchWhenStarted {
-            binding.name.textChangesFlow()
-                .distinctUntilChanged()
-                .collectLatest { value -> viewModel.setName(value) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.name.textChangesFlow()
+                    .distinctUntilChanged()
+                    .collectLatest { value -> viewModel.setName(value) }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.description.textChangesFlow()
-                .distinctUntilChanged()
-                .collectLatest { value -> viewModel.setDescription(value) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.description.textChangesFlow()
+                    .distinctUntilChanged()
+                    .collectLatest { value -> viewModel.setDescription(value) }
+            }
         }
         binding.image.setOnClickListener { selectImage(false) }
         binding.image.setOnLongClickListener {
