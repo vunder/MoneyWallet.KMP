@@ -97,29 +97,41 @@ class BudgetDetailsFragment : FragmentBase() {
                     binding.budgetDetailsPeriod.text = text
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.limit().collect { text: String ->
                     binding.budgetDetailsLimit.text = text
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.spendHeader()
                     .collect { text: String -> binding.budgetDetailsSpendHeader.text = text }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.spend().collect { text: String ->
                     binding.budgetDetailsSpend.text = text
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.leftHeader()
                     .collect { text: String -> binding.budgetDetailsLeftHeader.text = text }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.left().collect { text: String ->
                     binding.budgetDetailsLeft.text = text
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.progress().collect { x: Double ->
                     binding.budgetDetailsProgress.progress = x.toInt()
@@ -127,6 +139,8 @@ class BudgetDetailsFragment : FragmentBase() {
                         String.format(Locale.getDefault(), "%.2f%%", x)
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.transactions().collect { factory ->
                     if (::job.isInitialized)
@@ -153,12 +167,16 @@ class BudgetDetailsFragment : FragmentBase() {
                     }
                 }
             }
-            val statisticsAdapter = BudgetStatisticsAdapter()
-            binding.budgetDetailsStatistics.adapter = statisticsAdapter
+        }
+        val statisticsAdapter = BudgetStatisticsAdapter()
+        binding.budgetDetailsStatistics.adapter = statisticsAdapter
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.statistics()
                     .collect { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.leftWithPeriodsHeader().collect { text: String? ->
                     binding.leftWithPeriodsTitle.visibility =
@@ -166,6 +184,8 @@ class BudgetDetailsFragment : FragmentBase() {
                     binding.leftWithPeriodsTitle.text = text
                 }
             }
+        }
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.leftWithPeriodsValue().collect { text: String? ->
                     binding.leftWithPeriodsValue.visibility =
