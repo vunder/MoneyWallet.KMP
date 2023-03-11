@@ -50,6 +50,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.time.ExperimentalTime
+import kotlin.time.measureTime
 
 @AndroidEntryPoint
 class DatabasePreferenceFragment : PreferenceFragmentBase() {
@@ -478,6 +480,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         }
     }
 
+    @OptIn(ExperimentalTime::class)
     private fun importCsvDataFromUri(uri: Uri?) {
         if (uri == null)
             return
@@ -551,8 +554,17 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 //                    importJob.cancel()
 //                }
                 try {
-                    CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                    val importDuration = measureTime {
+                        CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                    }
                     importSnackbar.dismiss()
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_database_import_from_csv_title)
+                        .setMessage(
+                            getString(R.string.prefs_database_import_from_csv_done, importDuration.toString())
+                        )
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show()
                 } catch (e: Throwable) {
                     importSnackbar.dismiss()
                     CrashesHelper.logError(e, "CSV import")
