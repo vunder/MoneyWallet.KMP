@@ -552,6 +552,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 //                }
                 try {
                     CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
+                    importSnackbar.dismiss()
                 } catch (e: Throwable) {
                     importSnackbar.dismiss()
                     CrashesHelper.logError(e, "CSV import")
