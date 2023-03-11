@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.map
 
 class ApplicationUpdateChecker : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
-        /*
         val appUpdateManager = AppUpdateManagerFactory.create(activity)
 
         // Returns an intent object that you use to check for an update.
@@ -40,7 +39,6 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                 )
             }
         }
-         */
 
 //        appUpdateManager.requestUpdateFlow()
 //            .filter { it is AppUpdateResult.Available }
