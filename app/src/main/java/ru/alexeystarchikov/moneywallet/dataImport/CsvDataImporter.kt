@@ -90,15 +90,17 @@ class CsvDataImporter {
 
                     //Location
                     if (location >= 0) {
-                        val items = values[location].split(';').map { it.toDouble() }
-                        database.transactionDao.add(
-                            TransactionLocation(
-                                transactionId = transaction.id,
-                                latitude = items[0],
-                                longitude = items[1],
-                                accuracy = if (items.size > 2) items[2] else 0.0
+                        val items = values[location].split(';').filter { it.isNotBlank() }
+                            .map { it.toDouble() }
+                        if (items.size > 1)
+                            database.transactionDao.add(
+                                TransactionLocation(
+                                    transactionId = transaction.id,
+                                    latitude = items[0],
+                                    longitude = items[1],
+                                    accuracy = if (items.size > 2) items[2] else 0.0
+                                )
                             )
-                        )
                     }
                 }
             }
