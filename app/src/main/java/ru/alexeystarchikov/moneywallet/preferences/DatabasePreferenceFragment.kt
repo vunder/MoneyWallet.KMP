@@ -81,6 +81,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             disableAccountSensitive("database_export_csv")
             disableAccountSensitive("run_database_check")
         }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                refreshLastAutoBackup()
+            }
+        }
     }
 
     private val sharedPreferenceChangeListener =
@@ -232,11 +238,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                refreshLastAutoBackup()
-            }
-        }
         refreshShrink()
         refreshSavedBackups()
     }
