@@ -69,6 +69,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     private var backupContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
+    /// TODO: Remove import from here
     private var importContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> importCsvDataFromUri(uri) }
 
@@ -196,7 +197,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     .show()
                 return true
             }
-            "database_import_csv", "database_export_excel", "database_export_csv" -> {
+            /*"database_import_csv",*/ "database_export_excel", "database_export_csv" -> {
                 if (!PreferencesHelper.isProVersion(requireContext())) {
                     AlertDialog.Builder(requireContext())
                         .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
