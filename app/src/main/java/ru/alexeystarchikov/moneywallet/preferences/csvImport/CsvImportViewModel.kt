@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import javax.inject.Inject
 
@@ -15,6 +17,12 @@ import javax.inject.Inject
 class CsvImportViewModel @Inject constructor(
     mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
+    override fun onCleared() {
+        super.onCleared()
+        mInputStream?.close()
+        mInputStream = null
+    }
+
     private var mStage: CsvImportState = CsvImportState.WelcomeAndFileSelect
     private val mHasNextFlow = MutableStateFlow(false)
     private val mHasPrevFlow = MutableStateFlow(false)
@@ -72,7 +80,21 @@ class CsvImportViewModel @Inject constructor(
     var inputStream: InputStream?
         get() = mInputStream
         set(value) {
-            mInputStream = value
+            val baos = ByteArrayOutputStream()
+            // Code simulating the copy
+            // You could alternatively use NIO
+            // And please, unlike me, do something about the Exceptions :D
+
+            // Code simulating the copy
+            // You could alternatively use NIO
+            // And please, unlike me, do something about the Exceptions :D
+            val buffer = ByteArray(1024)
+            var len: Int
+            while (value!!.read(buffer).also { len = it } > -1) {
+                baos.write(buffer, 0, len)
+            }
+            baos.flush()
+            mInputStream = ByteArrayInputStream(baos.toByteArray())
             goForward()
         }
 
@@ -83,7 +105,7 @@ class CsvImportViewModel @Inject constructor(
             checkIfHasNextOrPrev()
             checkIfCanNextOrPrev()
             if (mStage == CsvImportState.FileParameters && !backward)
-                // Do not analyze again when going "back"
+            // Do not analyze again when came from prev page
                 analyzeColumns()
         }
     }
@@ -120,7 +142,12 @@ class CsvImportViewModel @Inject constructor(
 
     private fun analyzeColumns() {
         if (mSeparatorFlow.value.isNotBlank()) {
-            CsvColumnAnalyzer().analyze(mInputStream!!, mSeparatorFlow.value, mSkipFirstRowFlow.value)
+            mInputStream!!.reset()
+            CsvColumnAnalyzer().analyze(
+                mInputStream!!,
+                mSeparatorFlow.value,
+                mSkipFirstRowFlow.value
+            )
         }
     }
 }
