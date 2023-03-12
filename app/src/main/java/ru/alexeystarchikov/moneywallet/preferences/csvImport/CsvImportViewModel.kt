@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import java.io.InputStream
 import javax.inject.Inject
 
@@ -40,7 +41,7 @@ class CsvImportViewModel @Inject constructor(
     }
 
     fun goBack() {
-        setStage(CsvImportState.values()[mStage.ordinal - 1])
+        setStage(CsvImportState.values()[mStage.ordinal - 1], true)
     }
 
     fun goForward() {
@@ -57,6 +58,7 @@ class CsvImportViewModel @Inject constructor(
         viewModelScope.launch {
             mSkipFirstRowFlow.emit(value)
         }
+        analyzeColumns()
     }
 
     fun setSeparator(value: String) {
@@ -64,6 +66,7 @@ class CsvImportViewModel @Inject constructor(
             mSeparatorFlow.emit(value)
             mCanDoNextFlow.emit(value.isNotBlank())
         }
+        analyzeColumns()
     }
 
     var inputStream: InputStream?
@@ -73,12 +76,15 @@ class CsvImportViewModel @Inject constructor(
             goForward()
         }
 
-    private fun setStage(value: CsvImportState) {
+    private fun setStage(value: CsvImportState, backward: Boolean = false) {
         mStage = value
         viewModelScope.launch {
             mStageFlow.emit(mStage)
             checkIfHasNextOrPrev()
             checkIfCanNextOrPrev()
+            if (mStage == CsvImportState.FileParameters && !backward)
+                // Do not analyze again when going "back"
+                analyzeColumns()
         }
     }
 
@@ -109,6 +115,12 @@ class CsvImportViewModel @Inject constructor(
                 mCanDoPrevFlow.emit(false)
                 mCanDoNextFlow.emit(false)
             }
+        }
+    }
+
+    private fun analyzeColumns() {
+        if (mSeparatorFlow.value.isNotBlank()) {
+            CsvColumnAnalyzer().analyze(mInputStream!!, mSeparatorFlow.value, mSkipFirstRowFlow.value)
         }
     }
 }
