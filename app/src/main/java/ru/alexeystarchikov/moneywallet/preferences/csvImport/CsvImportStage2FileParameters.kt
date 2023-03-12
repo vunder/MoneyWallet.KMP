@@ -51,15 +51,15 @@ class CsvImportStage2FileParameters : FragmentBase() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.separator.collect {
-                    binding.divider.editText?.setText(it)
+                    binding.separator.editText?.setText(it)
                 }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.divider.editText?.textChangesFlow()?.collect {
+                binding.separator.editText?.textChangesFlow()?.collect {
                     mViewModel.setSeparator(it)
-                    binding.divider.error = if (it.isBlank())
+                    binding.separator.error = if (it.isBlank())
                         getString(R.string.prefs_database_import_from_csv_parameters_data_separator_empty_error)
                     else
                         null

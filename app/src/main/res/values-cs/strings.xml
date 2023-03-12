@@ -433,8 +433,9 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_select_file">Select file</string>
     <string name="prefs_database_import_from_csv_parameters_clear_database">Clear database</string>
     <string name="prefs_database_import_from_csv_parameters_does_not_have_header">Does not have headers</string>
-    <string name="prefs_database_import_from_csv_parameters_does_not_have_header_description">In some cases first row of the CSV file may contains list of columns. For import this line is unnecessary. If the source file DOES NOT HAVE such row, please this option.</string>
+    <string name="prefs_database_import_from_csv_parameters_does_not_have_header_description">In some cases first row of the CSV file may contains list of columns. For import this line is unnecessary. If the source file HAVE such row, please enable this option.</string>
     <string name="prefs_database_import_from_csv_parameters_data_separator">Column separator</string>
+    <string name="prefs_database_import_from_csv_parameters_data_separator_empty_error">Column separator could not be empty</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>
