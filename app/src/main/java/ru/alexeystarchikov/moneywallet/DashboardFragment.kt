@@ -45,21 +45,23 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
-        lifecycleScope.launchWhenStarted {
-            mPreferencesChannel.receiveAsFlow()
-                .debounce(800)
-                .flowOn(Dispatchers.Main)
-                .filter { context != null }
-                .collect {
-                    val preferences =
-                        PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    if (preferences.contains("review_total_balance")) {
-                        mViewModel.readValues(preferences)
-                    } else {
-                        mViewModel.updateValues(preferences)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mPreferencesChannel.receiveAsFlow()
+                    .debounce(800)
+                    .flowOn(Dispatchers.Main)
+                    .filter { context != null }
+                    .collect {
+                        val preferences =
+                            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                        if (preferences.contains("review_total_balance")) {
+                            mViewModel.readValues(preferences)
+                        } else {
+                            mViewModel.updateValues(preferences)
+                        }
+                        updateView()
                     }
-                    updateView()
-                }
+            }
         }
     }
 
@@ -163,7 +165,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         binding.tilesView.adapter = TilesAdapter()
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 mViewModel.changes.collect {
                     mCurrency = it
                     val preferences =

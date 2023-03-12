@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.datepicker.MaterialDatePicker
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.DepositExtrasEditViewModel
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -54,18 +55,18 @@ class DepositEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _mainViewModel.additionalInfoFlow().collectLatest(_viewModel::setAdditionalInfo)
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.interestRateValue.collectLatest {
                     binding.accountInterestRate.text = String.format(
@@ -76,7 +77,7 @@ class DepositEditFragment : FragmentBase() {
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.startDateValue.collectLatest {
                     val dateFormat = DateFormat.getDateFormat(requireContext())
@@ -84,7 +85,7 @@ class DepositEditFragment : FragmentBase() {
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.endDateValue.collectLatest {
                     val dateFormat = DateFormat.getDateFormat(requireContext())

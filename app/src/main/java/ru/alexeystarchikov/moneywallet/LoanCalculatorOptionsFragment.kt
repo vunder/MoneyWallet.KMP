@@ -5,9 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
@@ -25,35 +28,41 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
     ): View {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
 
-        lifecycleScope.launchWhenStarted {
-            binding.loanAmount.textChangesFlow()
-                .collectLatest { text ->
-                    try {
-                        viewModel.setLoadAmount(text.toDouble())
-                    } catch (exception: NumberFormatException) {
-                        //do nothing
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.loanAmount.textChangesFlow()
+                    .collectLatest { text ->
+                        try {
+                            viewModel.setLoadAmount(text.toDouble())
+                        } catch (exception: NumberFormatException) {
+                            //do nothing
+                        }
                     }
-                }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.loanMonths.textChangesFlow()
-                .collectLatest { text ->
-                    try {
-                        viewModel.setMonths(text.toInt())
-                    } catch (exception: NumberFormatException) {
-                        //do nothing
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.loanMonths.textChangesFlow()
+                    .collectLatest { text ->
+                        try {
+                            viewModel.setMonths(text.toInt())
+                        } catch (exception: NumberFormatException) {
+                            //do nothing
+                        }
                     }
-                }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.loanPercent.textChangesFlow()
-                .collectLatest { text ->
-                    try {
-                        viewModel.setYearlyPercent(text.toDouble())
-                    } catch (exception: NumberFormatException) {
-                        //do nothing
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.loanPercent.textChangesFlow()
+                    .collectLatest { text ->
+                        try {
+                            viewModel.setYearlyPercent(text.toDouble())
+                        } catch (exception: NumberFormatException) {
+                            //do nothing
+                        }
                     }
-                }
+            }
         }
 
         return binding.root

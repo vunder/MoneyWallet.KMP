@@ -6,7 +6,9 @@ import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
@@ -54,9 +56,11 @@ class ReceiverDialogFragment : DialogFragment() {
             binding.receiverName.setText(receiver!!.name)
             binding.receiverDescription.setText(receiver.description)
         }
-        lifecycleScope.launchWhenStarted {
-            binding.receiverName.textChangesFlow()
-                .collectLatest { _binding?.receiverName?.error = null }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.receiverName.textChangesFlow()
+                    .collectLatest { _binding?.receiverName?.error = null }
+            }
         }
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(false)

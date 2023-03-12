@@ -13,7 +13,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
@@ -118,33 +120,35 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             initialLocation.latitude = latitude!!
             initialLocation.longitude = longitude!!
         }
-        lifecycleScope.launchWhenStarted {
-            combine(
-                merge(
-                    flowOf(""),
-                    binding.searchView.queryTextChangeFlow()
-                        .debounce(Settings.SEARCH_DELAY)
-                        .distinctUntilChanged()
-                ),
-                merge(
-                    flowOf(initialLocation),
-                    locationChannel.receiveAsFlow()
-                        .distinctUntilChanged { old, new ->
-                            old.latitude == new.latitude &&
-                                    old.longitude == new.longitude &&
-                                    old.altitude == new.altitude &&
-                                    old.accuracy == new.accuracy &&
-                                    old.provider == new.provider
-                        }
-                        .onEach { location ->
-                            val hasLocation = location.provider != "NULL"
-                            latitude = if (hasLocation) location.latitude else null
-                            longitude = if (hasLocation) location.longitude else null
-                        })
-            ) { text, location ->
-                Pair(text, location)
-            }.collectLatest { pair ->
-                queryReceivers(pair.first)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(
+                    merge(
+                        flowOf(""),
+                        binding.searchView.queryTextChangeFlow()
+                            .debounce(Settings.SEARCH_DELAY)
+                            .distinctUntilChanged()
+                    ),
+                    merge(
+                        flowOf(initialLocation),
+                        locationChannel.receiveAsFlow()
+                            .distinctUntilChanged { old, new ->
+                                old.latitude == new.latitude &&
+                                        old.longitude == new.longitude &&
+                                        old.altitude == new.altitude &&
+                                        old.accuracy == new.accuracy &&
+                                        old.provider == new.provider
+                            }
+                            .onEach { location ->
+                                val hasLocation = location.provider != "NULL"
+                                latitude = if (hasLocation) location.latitude else null
+                                longitude = if (hasLocation) location.longitude else null
+                            })
+                ) { text, location ->
+                    Pair(text, location)
+                }.collectLatest { pair ->
+                    queryReceivers(pair.first)
+                }
             }
         }
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())

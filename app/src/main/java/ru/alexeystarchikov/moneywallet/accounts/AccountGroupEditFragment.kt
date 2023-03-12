@@ -13,7 +13,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -138,8 +140,10 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launchWhenStarted {
-            binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
+            }
         }
         mViewModel.name().observe(viewLifecycleOwner) { text: String? ->
             val name = binding.accountGroupName.text?.toString() ?: ""

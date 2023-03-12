@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.CreditCardExtrasEditViewModel
@@ -40,14 +41,14 @@ class CreditCardEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _mainViewModel.additionalInfoFlow().collectLatest {
                     _viewModel.setAdditionalInfo(it)
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.info.collectLatest {
                     _mainViewModel.setAdditionalInfo(it)
@@ -55,14 +56,14 @@ class CreditCardEditFragment : FragmentBase() {
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.creditLimitValue.collectLatest {
                     binding.accountCreditLimit.text = _mainViewModel.currency?.amountToText(it)
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodValue.collectLatest {
                     if (it.toString() != binding.gracePeriod.text.toString())
@@ -70,7 +71,7 @@ class CreditCardEditFragment : FragmentBase() {
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodDayValue.collectLatest {
                     if (it.toString() != binding.gracePeriodDay.text.toString())
@@ -79,12 +80,12 @@ class CreditCardEditFragment : FragmentBase() {
             }
         }
 
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.gracePeriod.collectLatestChange { _viewModel.setGracePeriodText(it) }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodError.collect {
                     binding.gracePeriodLayout.error = when (it) {
@@ -98,12 +99,12 @@ class CreditCardEditFragment : FragmentBase() {
                 }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.gracePeriodDay.collectLatestChange { _viewModel.setGracePeriodDayText(it) }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.gracePeriodDayError.collect {
                     binding.gracePeriodDayLayout.error = when (it) {

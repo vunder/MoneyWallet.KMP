@@ -5,13 +5,16 @@ import android.content.DialogInterface
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
@@ -107,12 +110,14 @@ class SplitEditDialogFragment : DialogFragment() {
             mSplit!!.projectId = bundle.getUUID(ARG_PROJECT_ID)
         }
         if (bundle.containsKey(ARG_AMOUNT)) {
-            mSplit!!.amount = (Objects.requireNonNull(bundle.getSerializable(ARG_AMOUNT)) as BigDecimal?)!!
+            mSplit!!.amount =
+                (Objects.requireNonNull(bundle.getSerializable(ARG_AMOUNT)) as BigDecimal?)!!
         }
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit!!.memo = bundle.getString(ARG_MEMO)
         }
-        mHasChanged = bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
+        mHasChanged =
+            bundle.getBoolean(FIELD_HAS_CHANGED, false) || initial && bundle.containsKey(ARG_AMOUNT)
         if (mSplit!!.categoryId != null) {
             binding.splitEditCategory.text = mDatabase.categoryDao[mSplit!!.categoryId!!]!!.fullName
         } else {
@@ -126,7 +131,8 @@ class SplitEditDialogFragment : DialogFragment() {
                     mSplit!!.categoryId = category.id
                     mHasChanged = true
                     if (PreferenceManager.getDefaultSharedPreferences(requireContext())
-                            .getBoolean("auto_correct_amount", true)) {
+                            .getBoolean("auto_correct_amount", true)
+                    ) {
                         if (category.isIncome) {
                             mSplit!!.amount = mSplit!!.amount.abs()
                         } else {
@@ -166,7 +172,8 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         updateAmount()
         binding.splitEditAmount.setOnClickListener {
-            val category = if (mSplit!!.categoryId != null) mDatabase.categoryDao[mSplit!!.categoryId!!] else null
+            val category =
+                if (mSplit!!.categoryId != null) mDatabase.categoryDao[mSplit!!.categoryId!!] else null
             val negative: Boolean = if (mSplit!!.amount.compareTo(BigDecimal.ZERO) == 0) {
                 category == null || !category.isIncome
             } else {
@@ -181,15 +188,17 @@ class SplitEditDialogFragment : DialogFragment() {
             dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
         }
         binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
-        lifecycleScope.launchWhenStarted {
-            binding.splitEditMemo.textChangesFlow()
-                .distinctUntilChanged()
-                .map { it.removeLineBreaks() }
-                .filter { (mSplit!!.memo ?: "") != it }
-                .collectLatest {
-                    mSplit!!.memo = it
-                    mHasChanged = true
-                }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.splitEditMemo.textChangesFlow()
+                    .distinctUntilChanged()
+                    .map { it.removeLineBreaks() }
+                    .filter { (mSplit!!.memo ?: "") != it }
+                    .collectLatest {
+                        mSplit!!.memo = it
+                        mHasChanged = true
+                    }
+            }
         }
     }
 
@@ -231,8 +240,10 @@ class SplitEditDialogFragment : DialogFragment() {
             return fragment
         }
 
-        fun newInstance(categoryId: UUID?, projectId: UUID?, amount: BigDecimal?,
-                        memo: String?, currencyId: UUID): SplitEditDialogFragment {
+        fun newInstance(
+            categoryId: UUID?, projectId: UUID?, amount: BigDecimal?,
+            memo: String?, currencyId: UUID
+        ): SplitEditDialogFragment {
             val fragment = SplitEditDialogFragment()
             val args = Bundle()
             args.putBoolean(ARG_NEW_SPLIT, true)

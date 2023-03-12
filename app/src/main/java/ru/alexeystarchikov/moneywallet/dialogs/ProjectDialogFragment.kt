@@ -14,7 +14,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
@@ -116,27 +118,31 @@ class ProjectDialogFragment : DialogFragment() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {
                 }
             }
-        lifecycleScope.launchWhenStarted {
-            binding.projectName.textChangesFlow()
-                .collectLatest { binding.projectName.error = null }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.projectName.textChangesFlow()
+                    .collectLatest { binding.projectName.error = null }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            mViewModel.projectsTree.collect { projects ->
-                val p = projects.toMutableList<Project?>()
-                p.add(0, null)
-                val adapter = ProjectAdapter(
-                    requireActivity(),
-                    R.layout.list_item_simple_project,
-                    R.id.project_name,
-                    p
-                )
-                binding.projectParentProject.adapter = adapter
-                binding.projectParentProject.isSelected = false
-                if (mId.isNotEmpty()) {
-                    var project = mDatabase.projectDao[mId]
-                    if (project?.parentId != null) {
-                        project = mDatabase.projectDao[project.parentId]
-                        binding.projectParentProject.setSelection(p.indexOf(project))
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                mViewModel.projectsTree.collect { projects ->
+                    val p = projects.toMutableList<Project?>()
+                    p.add(0, null)
+                    val adapter = ProjectAdapter(
+                        requireActivity(),
+                        R.layout.list_item_simple_project,
+                        R.id.project_name,
+                        p
+                    )
+                    binding.projectParentProject.adapter = adapter
+                    binding.projectParentProject.isSelected = false
+                    if (mId.isNotEmpty()) {
+                        var project = mDatabase.projectDao[mId]
+                        if (project?.parentId != null) {
+                            project = mDatabase.projectDao[project.parentId]
+                            binding.projectParentProject.setSelection(p.indexOf(project))
+                        }
                     }
                 }
             }

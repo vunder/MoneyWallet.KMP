@@ -10,6 +10,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -83,12 +84,14 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
-            lifecycleScope.launchWhenStarted {
-                viewModel.receivers.collect {
-                    adapter.setItems(it)
-                    if (_currentId != null) {
-                        binding.receiverRecyclerView.smoothScrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
-                        _currentId = null
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.receivers.collect {
+                        adapter.setItems(it)
+                        if (_currentId != null) {
+                            binding.receiverRecyclerView.smoothScrollToPosition(it.indexOfFirst { r -> r.id == _currentId })
+                            _currentId = null
+                        }
                     }
                 }
             }
@@ -98,9 +101,11 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
         val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        lifecycleScope.launchWhenStarted {
-            searchView.collectLatestChange { searchText: String ->
-                viewModel.setQuery(searchText)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                searchView.collectLatestChange { searchText: String ->
+                    viewModel.setQuery(searchText)
+                }
             }
         }
     }

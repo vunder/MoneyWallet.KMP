@@ -11,7 +11,9 @@ import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
@@ -184,12 +186,14 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                     raiseNoneSelected()
                 }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .flatMapMerge { database.accountDao.query(it) }
-                .collectLatest(adapter::setItems)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { database.accountDao.query(it) }
+                    .collectLatest(adapter::setItems)
+            }
         }
     }
 

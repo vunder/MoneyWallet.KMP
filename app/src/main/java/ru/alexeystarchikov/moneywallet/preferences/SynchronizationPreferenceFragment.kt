@@ -11,7 +11,9 @@ import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
@@ -186,10 +188,12 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 updateSyncButtonStatus(it)
             }
 
-        lifecycleScope.launchWhenResumed {
-            wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
-                .filterNotNull()
-                .collect(::refreshSyncStatusWithWork)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
+                    .filterNotNull()
+                    .collect(::refreshSyncStatusWithWork)
+            }
         }
     }
 
@@ -357,7 +361,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             val syncResult = if (log.value.isNullOrBlank())
                                 "<empty>"
                             else
-                                Json.decodeFromString<SyncResult>(log.value ?: return@collect).toString()
+                                Json.decodeFromString<SyncResult>(log.value ?: return@collect)
+                                    .toString()
                             Toast.makeText(
                                 requireContext(),
                                 syncResult,

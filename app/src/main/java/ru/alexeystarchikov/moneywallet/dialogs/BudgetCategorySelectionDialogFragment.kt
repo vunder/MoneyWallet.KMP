@@ -10,7 +10,9 @@ import android.widget.CheckBox
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -79,8 +81,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                     mAdapter!!.setItems(mCategories)
                 }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.collectLatestChange(::queryCategories)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.collectLatestChange(::queryCategories)
+            }
         }
 
         binding.checkAll.setOnClickListener {

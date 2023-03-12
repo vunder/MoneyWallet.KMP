@@ -12,8 +12,10 @@ import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
@@ -118,68 +120,72 @@ class ReceiversSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = ReceiverAdapter()
         binding.recyclerView.adapter = adapter
-        lifecycleScope.launchWhenStarted {
-            database.receiverDao.all.collect { list ->
-                items = list
-                adapter.setItems(list)
-                tracker = SelectionTracker.Builder(
-                    "mySelection",
-                    binding.recyclerView,
-                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                        override fun getKey(position: Int): String =
-                            (binding.recyclerView.adapter as ReceiverAdapter).receivers[position].id.asString()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                database.receiverDao.all.collect { list ->
+                    items = list
+                    adapter.setItems(list)
+                    tracker = SelectionTracker.Builder(
+                        "mySelection",
+                        binding.recyclerView,
+                        object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                            override fun getKey(position: Int): String =
+                                (binding.recyclerView.adapter as ReceiverAdapter).receivers[position].id.asString()
 
-                        override fun getPosition(key: String): Int {
-                            val id = key.toUUID()
-                            return (binding.recyclerView.adapter as ReceiverAdapter).receivers.indexOfFirst { it.id == id }
-                        }
-                    },
-                    object : ItemDetailsLookup<String>() {
-                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                            val view =
-                                binding.recyclerView.findChildViewUnder(e.x, e.y)
-                            if (view != null) {
-                                val vh =
-                                    binding.recyclerView.getChildViewHolder(view)
-                                if (vh is ReceiverHolder) {
-                                    return object : ItemDetails<String>() {
-                                        override fun getPosition(): Int =
-                                            vh.bindingAdapterPosition
+                            override fun getPosition(key: String): Int {
+                                val id = key.toUUID()
+                                return (binding.recyclerView.adapter as ReceiverAdapter).receivers.indexOfFirst { it.id == id }
+                            }
+                        },
+                        object : ItemDetailsLookup<String>() {
+                            override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
+                                val view =
+                                    binding.recyclerView.findChildViewUnder(e.x, e.y)
+                                if (view != null) {
+                                    val vh =
+                                        binding.recyclerView.getChildViewHolder(view)
+                                    if (vh is ReceiverHolder) {
+                                        return object : ItemDetails<String>() {
+                                            override fun getPosition(): Int =
+                                                vh.bindingAdapterPosition
 
-                                        override fun getSelectionKey(): String =
-                                            vh.receiver!!.id.asString()
+                                            override fun getSelectionKey(): String =
+                                                vh.receiver!!.id.asString()
+                                        }
                                     }
                                 }
+                                return null
                             }
-                            return null
-                        }
-                    },
-                    StorageStrategy.createStringStorage()
-                )
-                    .build()
-                val ids = viewModel!!.configuration.receivers
-                if (ids != null) {
-                    ids.forEach { tracker!!.select(it.asString()) }
-                } else {
-                    list.forEach { tracker!!.select(it.id.asString()) }
-                }
-                tracker!!.addObserver(object :
-                    SelectionTracker.SelectionObserver<String?>() {
-                    override fun onSelectionChanged() {
-                        raiseNoneSelected()
+                        },
+                        StorageStrategy.createStringStorage()
+                    )
+                        .build()
+                    val ids = viewModel!!.configuration.receivers
+                    if (ids != null) {
+                        ids.forEach { tracker!!.select(it.asString()) }
+                    } else {
+                        list.forEach { tracker!!.select(it.id.asString()) }
                     }
-                })
-                adapter.setTracker(tracker)
+                    tracker!!.addObserver(object :
+                        SelectionTracker.SelectionObserver<String?>() {
+                        override fun onSelectionChanged() {
+                            raiseNoneSelected()
+                        }
+                    })
+                    adapter.setTracker(tracker)
 
-                raiseNoneSelected()
+                    raiseNoneSelected()
+                }
             }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .flatMapMerge { database.receiverDao.getAllFlow(it) }
-                .collectLatest(adapter::setItems)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { database.receiverDao.getAllFlow(it) }
+                    .collectLatest(adapter::setItems)
+            }
         }
     }
 

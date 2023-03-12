@@ -442,6 +442,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_summary">Import financial data from CSV file format</string>
     <string name="prefs_database_import_from_csv_progress">Importing CSV data</string>
     <string name="prefs_database_import_from_csv_error">Error while importing CSV data. Please contact support\n%1$s</string>
+    <string name="prefs_database_import_from_csv_done">CSV import finished in %1$s</string>
     <string name="prefs_database_import_from_csv_welcome_message">Import finance data from CSV-format file.\n
 1. Select file to import\n
 2. Setup import options\n

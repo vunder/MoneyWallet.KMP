@@ -13,8 +13,10 @@ import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
@@ -184,12 +186,14 @@ class TagsSelectionDialogFragment : DialogFragment() {
                     raiseNoneSelected()
                 }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.queryTextChangeFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .flatMapMerge { database.tagDao.queryAll(it) }
-                .collectLatest(adapter::setItems)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { database.tagDao.queryAll(it) }
+                    .collectLatest(adapter::setItems)
+            }
         }
     }
 

@@ -20,7 +20,9 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import dagger.hilt.android.AndroidEntryPoint
@@ -114,55 +116,59 @@ class ShortcutEditFragment : FragmentBase() {
         }
         binding.saveShortcut.setOnClickListener { saveShortcutClick() }
         binding.confirmationAndLocationField.useLocation.visibility = View.GONE
-        lifecycleScope.launchWhenStarted {
-            binding.memoField.memo.textChangesFlow()
-                .distinctUntilChanged()
-                .collectLatest { memo -> viewModel.setMemo(memo) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.memoField.memo.textChangesFlow()
+                    .distinctUntilChanged()
+                    .collectLatest { memo -> viewModel.setMemo(memo) }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.contactField.contact.textChangesFlow()
-                .distinctUntilChanged()
-                .collectLatest {
-                    if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
-                            .getBoolean(
-                                "use_contacts",
-                                false
-                            ) && binding.contactField.contact.adapter == null
-                    ) {
-                        val hasContactsPermission = (ActivityCompat.checkSelfPermission(
-                            requireActivity(),
-                            Manifest.permission.READ_CONTACTS
-                        )
-                                == PackageManager.PERMISSION_GRANTED)
-                        if (!hasContactsPermission) {
-                            if (ActivityCompat.shouldShowRequestPermissionRationale(
-                                    requireActivity(),
-                                    Manifest.permission.READ_CONTACTS
-                                )
-                            ) {
-                                AlertDialog.Builder(requireActivity())
-                                    .setTitle(R.string.dialog_permissions_contacts_request_title)
-                                    .setMessage(R.string.dialog_permissions_contacts_request_message)
-                                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                                        contactsPermissionObserver.launch(
-                                            Manifest.permission.READ_CONTACTS
-                                        )
-                                    }
-                                    .setNegativeButton(R.string.dialog_permissions_deny, null)
-                                    .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
-                                        PreferenceManager.getDefaultSharedPreferences(
-                                            requireActivity()
-                                        ).edit().putBoolean("use_contacts", false).apply()
-                                    }
-                                    .show()
-                            } else {
-                                contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.contactField.contact.textChangesFlow()
+                    .distinctUntilChanged()
+                    .collectLatest {
+                        if (PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                                .getBoolean(
+                                    "use_contacts",
+                                    false
+                                ) && binding.contactField.contact.adapter == null
+                        ) {
+                            val hasContactsPermission = (ActivityCompat.checkSelfPermission(
+                                requireActivity(),
+                                Manifest.permission.READ_CONTACTS
+                            )
+                                    == PackageManager.PERMISSION_GRANTED)
+                            if (!hasContactsPermission) {
+                                if (ActivityCompat.shouldShowRequestPermissionRationale(
+                                        requireActivity(),
+                                        Manifest.permission.READ_CONTACTS
+                                    )
+                                ) {
+                                    AlertDialog.Builder(requireActivity())
+                                        .setTitle(R.string.dialog_permissions_contacts_request_title)
+                                        .setMessage(R.string.dialog_permissions_contacts_request_message)
+                                        .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                                            contactsPermissionObserver.launch(
+                                                Manifest.permission.READ_CONTACTS
+                                            )
+                                        }
+                                        .setNegativeButton(R.string.dialog_permissions_deny, null)
+                                        .setNeutralButton(R.string.dialog_permissions_never_ask) { _, _ ->
+                                            PreferenceManager.getDefaultSharedPreferences(
+                                                requireActivity()
+                                            ).edit().putBoolean("use_contacts", false).apply()
+                                        }
+                                        .show()
+                                } else {
+                                    contactsPermissionObserver.launch(Manifest.permission.READ_CONTACTS)
+                                }
                             }
+                            createContactsAdapter()
                         }
-                        createContactsAdapter()
+                        viewModel.setContact(it)
                     }
-                    viewModel.setContact(it)
-                }
+            }
         }
         with(binding.tagsField.tagsTextView) {
             addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
@@ -171,17 +177,19 @@ class ShortcutEditFragment : FragmentBase() {
             enableEditChipOnTouch(false, true)
             setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
         }
-        lifecycleScope.launchWhenStarted {
-            binding.tagsField.tagsTextView.textChangesFlow()
-                .debounce(Settings.SEARCH_DELAY)
-                .distinctUntilChanged()
-                .filter { _binding != null }
-                .collectLatest {
-                    for (tag in binding.tagsField.tagsTextView.chipValues) {
-                        if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.tagsField.tagsTextView.textChangesFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .filter { _binding != null }
+                    .collectLatest {
+                        for (tag in binding.tagsField.tagsTextView.chipValues) {
+                            if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
+                        }
+                        viewModel.tags = binding.tagsField.tagsTextView.chipValues
                     }
-                    viewModel.tags = binding.tagsField.tagsTextView.chipValues
-                }
+            }
         }
         if (context != null) {
             tagsAdapter = ArrayAdapter(

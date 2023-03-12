@@ -7,12 +7,15 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogTagBinding
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -47,9 +50,11 @@ class TagDialogFragment : DialogFragment() {
             binding.name.setText(it?.name)
         }
 
-        lifecycleScope.launchWhenStarted {
-            binding.name.textChangesFlow()
-                .collectLatest { viewModel.setTagName(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.name.textChangesFlow()
+                    .collectLatest { viewModel.setTagName(it) }
+            }
         }
 
         dialog.setOnShowListener { dialogInterface: DialogInterface ->

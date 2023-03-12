@@ -9,7 +9,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
@@ -65,17 +67,23 @@ class CurrencyFragment : FragmentBase() {
         // Inflate the layout for this fragment
         _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
-        lifecycleScope.launchWhenStarted {
-            binding.currencyName.textChangesFlow()
-                .collectLatest { mCurrency?.name = it }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyName.textChangesFlow()
+                    .collectLatest { mCurrency?.name = it }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.currencyIsoCode.textChangesFlow()
-                .collectLatest { mCurrency?.isoCode = it }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyIsoCode.textChangesFlow()
+                    .collectLatest { mCurrency?.isoCode = it }
+            }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.currencySuffix.textChangesFlow()
-                .collectLatest { mCurrency?.suffix = it }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencySuffix.textChangesFlow()
+                    .collectLatest { mCurrency?.suffix = it }
+            }
         }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
             suffixOrPrefixChanged(isChecked)
@@ -93,8 +101,10 @@ class CurrencyFragment : FragmentBase() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {
                 }
             }
-        lifecycleScope.launchWhenStarted {
-            binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
+            }
         }
         binding.floatingActionButton.setOnClickListener { saveCurrency() }
         binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }

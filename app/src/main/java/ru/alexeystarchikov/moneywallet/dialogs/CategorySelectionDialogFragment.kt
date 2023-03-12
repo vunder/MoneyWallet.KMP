@@ -10,7 +10,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -131,8 +133,10 @@ class CategorySelectionDialogFragment : DialogFragment() {
                     }
                 }
         }
-        lifecycleScope.launchWhenStarted {
-            binding.searchView.collectLatestChange(::queryCategories)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.collectLatestChange(::queryCategories)
+            }
         }
         if (preferences.getBoolean("activate_category_search", false)) {
             binding.searchView.isIconified = false
