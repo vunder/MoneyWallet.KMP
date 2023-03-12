@@ -23,10 +23,9 @@ class CsvImportStage1Welcome : FragmentBase() {
     private val binding get() = _binding!!
 
     private var importContentObserver: ActivityResultLauncher<String> =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            importCsvDataFromUri(
-                uri
-            )
+        registerForActivityResult(ActivityResultContracts.GetContent()) {
+            if (it != null)
+                importCsvDataFromUri(it)
         }
 
     override fun onCreateView(
@@ -51,10 +50,7 @@ class CsvImportStage1Welcome : FragmentBase() {
         super.onDestroy()
     }
 
-    private fun importCsvDataFromUri(uri: Uri?) {
-        if (uri == null)
-            return
-
+    private fun importCsvDataFromUri(uri: Uri) {
         try {
             requireActivity().contentResolver.openInputStream(uri).use { inputStream ->
                 mViewModel.inputStream = inputStream!!
@@ -67,7 +63,7 @@ class CsvImportStage1Welcome : FragmentBase() {
                     Toast.LENGTH_LONG
                 ).show()
             else
-                CrashesHelper.logError(e, "DatabasePreferenceFragment.importCsvDataFromUri")
+                CrashesHelper.logError(e, "CsvImport.FileSelect")
         }
     }
 }
