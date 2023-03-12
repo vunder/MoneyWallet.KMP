@@ -430,11 +430,15 @@
     <string name="prefs_database_import_from_csv_progress">Импорт данных CSV</string>
     <string name="prefs_database_import_from_csv_error">Ошибка импорта CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_import_from_csv_done">Импорт CSV выполнен за %1$s</string>
-    <string name="prefs_database_import_from_csv_welcome_message">Импортировать данные по финансовым операциях из файла в формате CSV.\n
+    <string name="prefs_database_import_from_csv_welcome_message">Импортировать данные по финансовым операциях из файла в формате CSV\n\n
 1. Выберите файл для импорта\n
 2. Задайте параметры импорта\n
 3. Настройте импортируемые счета</string>
     <string name="prefs_database_import_from_csv_select_file">Выбрать файл</string>
+    <string name="prefs_database_import_from_csv_parameters_clear_database">Очистить базу данных</string>
+    <string name="prefs_database_import_from_csv_parameters_does_not_have_header">Отсутствуют заголовки</string>
+    <string name="prefs_database_import_from_csv_parameters_does_not_have_header_description">В некоторых случаях первая строка в CSV файле может содержать список колонок данных. Для импорта эта строка необязательна. Если импортируемый файл НЕ СОДЕРЖИТ такую строку, то включите данный параметр.</string>
+    <string name="prefs_database_import_from_csv_parameters_data_separator">Разделитель данных</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>

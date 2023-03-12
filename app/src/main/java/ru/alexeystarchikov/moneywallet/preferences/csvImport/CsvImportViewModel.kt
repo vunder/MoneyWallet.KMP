@@ -20,6 +20,9 @@ class CsvImportViewModel @Inject constructor(
     private val mCanDoNextFlow = MutableStateFlow(false)
     private val mCanDoPrevFlow = MutableStateFlow(false)
     private val mStageFlow = MutableStateFlow(CsvImportState.WelcomeAndFileSelect)
+    private val mClearDatabaseFlow = MutableStateFlow(false)
+    private val mSkipFirstRowFlow = MutableStateFlow(false)
+    private val mSeparatorFlow = MutableStateFlow(",")
 
     private var mInputStream: InputStream? = null
 
@@ -28,6 +31,9 @@ class CsvImportViewModel @Inject constructor(
     val canDoNext = mCanDoNextFlow.asStateFlow()
     val canDoPrev = mCanDoPrevFlow.asStateFlow()
     val stage = mStageFlow.asStateFlow()
+    val clearDatabase = mClearDatabaseFlow.asStateFlow()
+    val skipFirstRow = mSkipFirstRowFlow.asStateFlow()
+    val separator = mSeparatorFlow.asStateFlow()
 
     fun init() {
         setStage(CsvImportState.WelcomeAndFileSelect)
@@ -39,6 +45,25 @@ class CsvImportViewModel @Inject constructor(
 
     fun goForward() {
         setStage(CsvImportState.values()[mStage.ordinal + 1])
+    }
+
+    fun setClearDatabase(value: Boolean) {
+        viewModelScope.launch {
+            mClearDatabaseFlow.emit(value)
+        }
+    }
+
+    fun setSkipFirstRow(value: Boolean) {
+        viewModelScope.launch {
+            mSkipFirstRowFlow.emit(value)
+        }
+    }
+
+    fun setSeparator(value: String) {
+        viewModelScope.launch {
+            mSeparatorFlow.emit(value)
+            mCanDoNextFlow.emit(value.isNotBlank())
+        }
     }
 
     var inputStream: InputStream?
@@ -70,7 +95,7 @@ class CsvImportViewModel @Inject constructor(
             }
             CsvImportState.FileParameters -> {
                 mCanDoPrevFlow.emit(true)
-                mCanDoNextFlow.emit(false)
+                mCanDoNextFlow.emit(mSeparatorFlow.value.isNotEmpty())
             }
             CsvImportState.AccountSettings -> {
                 mCanDoPrevFlow.emit(true)
