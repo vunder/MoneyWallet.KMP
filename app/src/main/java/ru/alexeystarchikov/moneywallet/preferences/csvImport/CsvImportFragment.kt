@@ -5,7 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -65,20 +67,22 @@ class CsvImportFragment : FragmentBase() {
             }
         }
 
-        lifecycleScope.launchWhenResumed {
-            mViewModel.stage.collect {
-                when (it) {
-                    CsvImportState.WelcomeAndFileSelect ->
-                        requireActivity().supportFragmentManager.beginTransaction()
-                            .replace(R.id.wizard_placeholder, CsvImportStage1Welcome())
-                            .commit()
-                    CsvImportState.FileParameters ->
-                        requireActivity().supportFragmentManager.beginTransaction()
-                            .replace(R.id.wizard_placeholder, CsvImportStage2FileParameters())
-                            .commit()
-                    CsvImportState.AccountSettings -> TODO()
-                    CsvImportState.ImportProgress -> TODO()
-                    CsvImportState.Finish -> TODO()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.stage.collect {
+                    when (it) {
+                        CsvImportState.WelcomeAndFileSelect ->
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.wizard_placeholder, CsvImportStage1Welcome())
+                                .commit()
+                        CsvImportState.FileParameters ->
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.wizard_placeholder, CsvImportStage2FileParameters())
+                                .commit()
+                        CsvImportState.AccountSettings -> TODO()
+                        CsvImportState.ImportProgress -> TODO()
+                        CsvImportState.Finish -> TODO()
+                    }
                 }
             }
         }
