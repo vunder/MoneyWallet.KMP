@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
+import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -32,6 +33,7 @@ class CsvImportViewModel @Inject constructor(
     private val mClearDatabaseFlow = MutableStateFlow(false)
     private val mSkipFirstRowFlow = MutableStateFlow(false)
     private val mSeparatorFlow = MutableStateFlow(",")
+    private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
 
     private var mInputStream: InputStream? = null
 
@@ -43,6 +45,7 @@ class CsvImportViewModel @Inject constructor(
     val clearDatabase = mClearDatabaseFlow.asStateFlow()
     val skipFirstRow = mSkipFirstRowFlow.asStateFlow()
     val separator = mSeparatorFlow.asStateFlow()
+    val fieldsMapping = mFieldsMappingFlow.asStateFlow()
 
     fun init() {
         setStage(CsvImportState.WelcomeAndFileSelect)
@@ -143,11 +146,14 @@ class CsvImportViewModel @Inject constructor(
     private fun analyzeColumns() {
         if (mSeparatorFlow.value.isNotBlank()) {
             mInputStream!!.reset()
-            CsvColumnAnalyzer().analyze(
-                mInputStream!!,
-                mSeparatorFlow.value,
-                mSkipFirstRowFlow.value
-            )
+            viewModelScope.launch {
+                val fields = CsvColumnAnalyzer().analyze(
+                    mInputStream!!,
+                    mSeparatorFlow.value,
+                    mSkipFirstRowFlow.value
+                )
+                mFieldsMappingFlow.emit(fields)
+            }
         }
     }
 }

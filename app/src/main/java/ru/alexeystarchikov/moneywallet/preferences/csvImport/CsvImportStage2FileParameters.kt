@@ -4,13 +4,19 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportFileParametersBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
@@ -26,6 +32,10 @@ class CsvImportStage2FileParameters : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCsvImportFileParametersBinding.inflate(inflater, container, false)
+        binding.columnMappings.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = FieldsMappingAdapter()
+        }
         return binding.root
     }
 
@@ -39,7 +49,11 @@ class CsvImportStage2FileParameters : FragmentBase() {
                 }
             }
         }
-        binding.clearDatabase.setOnCheckedChangeListener { _, isChecked -> mViewModel.setClearDatabase(isChecked) }
+        binding.clearDatabase.setOnCheckedChangeListener { _, isChecked ->
+            mViewModel.setClearDatabase(
+                isChecked
+            )
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.skipFirstRow.collect {
@@ -47,7 +61,11 @@ class CsvImportStage2FileParameters : FragmentBase() {
                 }
             }
         }
-        binding.skipFirstRow.setOnCheckedChangeListener { _, isChecked -> mViewModel.setSkipFirstRow(isChecked) }
+        binding.skipFirstRow.setOnCheckedChangeListener { _, isChecked ->
+            mViewModel.setSkipFirstRow(
+                isChecked
+            )
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.separator.collect {
@@ -65,6 +83,57 @@ class CsvImportStage2FileParameters : FragmentBase() {
                         null
                 }
             }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.fieldsMapping.collect {
+                    (binding.columnMappings.adapter as FieldsMappingAdapter).submitList(it)
+                }
+            }
+        }
+    }
+
+    private class FieldMappingHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_csv_field_mapping, parent, false)) {
+        private val mColumnTextView = itemView.findViewById<TextView>(R.id.column)
+        private val mFieldTextView = itemView.findViewById<TextView>(R.id.field)
+
+        fun bind(field: FieldPositionInfo) {
+            mColumnTextView.text = field.value
+            mFieldTextView.text = "${field.field.name}|${field.field}"
+        }
+    }
+
+    private class FieldsMappingAdapter :
+        ListAdapter<FieldPositionInfo, FieldMappingHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<FieldPositionInfo>() {
+                override fun areItemsTheSame(
+                    oldItem: FieldPositionInfo,
+                    newItem: FieldPositionInfo
+                ) =
+                    oldItem.value == newItem.value
+
+                override fun areContentsTheSame(
+                    oldItem: FieldPositionInfo,
+                    newItem: FieldPositionInfo
+                ) =
+                    oldItem.value == newItem.value
+                            && oldItem.field == newItem.field
+                            && oldItem.position == newItem.position
+            }
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FieldMappingHolder {
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return FieldMappingHolder(layoutInflater, parent)
+        }
+
+        override fun onBindViewHolder(holder: FieldMappingHolder, position: Int) {
+            val fieldMapping = currentList[position]
+            holder.bind(fieldMapping)
         }
     }
 }
