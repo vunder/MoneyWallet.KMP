@@ -142,6 +142,8 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                             }
                             ExportField.Notes -> row[field.toString()] =
                                 cursor.getString(cursor.getColumnIndexOrThrow("Memo"))
+                            ExportField.Contact -> row[field.toString()] =
+                                cursor.getString(cursor.getColumnIndexOrThrow("Contact"))
                             ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndexOrThrow("TagsCount")) > 0) {
                                 row[field.toString()] =
                                     database.tagDao.getTags(cursor.getUUID(0)!!)
@@ -178,8 +180,6 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                     }
 
                                     when (field) {
-                                        ExportField.Account, ExportField.Date, ExportField.Receiver, ExportField.Number, ExportField.Confirmation, ExportField.Tags, ExportField.Location -> {
-                                        }
                                         ExportField.Category -> {
                                             val colIndex =
                                                 splitCursor.getColumnIndex("CategoryCategoryID")
@@ -199,17 +199,14 @@ class CsvDataExporter(context: Context, private val database: MoneyWalletDatabas
                                         ExportField.Amount -> row[field.toString()] =
                                             decimalFormat.format(
                                                 splitCursor.getDouble(
-                                                    splitCursor.getColumnIndexOrThrow(
-                                                        "Amount"
-                                                    )
+                                                    splitCursor.getColumnIndexOrThrow("Amount")
                                                 )
                                             )
                                         ExportField.Notes -> row[field.toString()] =
                                             splitCursor.getString(
-                                                splitCursor.getColumnIndexOrThrow(
-                                                    "Memo"
-                                                )
+                                                splitCursor.getColumnIndexOrThrow("Memo")
                                             )
+                                        else -> {}
                                     }
                                 }
                                 writeRow(row.values.toList())

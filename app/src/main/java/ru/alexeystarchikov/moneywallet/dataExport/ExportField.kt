@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
 
 enum class ExportField {
-    Account, Date, Number, Category, Receiver, Project, Amount, Confirmation, Notes, Tags, Location;
+    Account, Date, Number, Category, Receiver, Project, Amount, Confirmation, Notes, Contact, Tags, Location;
 
     companion object {
         fun getFieldsOrder(context: Context): MutableMap<ExportField, Boolean> {
