@@ -11,6 +11,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class CsvDataImporter {
+    private lateinit var dateFormat: SimpleDateFormat
+
     fun importData(database: MoneyWalletDatabase, inputStream: InputStream, job: Job) {
         csvReader().open(inputStream) {
             val headers = this.readNext() ?: throw Exception("No headers found")
@@ -137,7 +139,13 @@ class CsvDataImporter {
             SimpleDateFormat.getDateTimeInstance().parse(value)
         } catch (ex: ParseException) {
             try {
-                DefFormatter.parse(value)
+                if (!::dateFormat.isInitialized) {
+                    dateFormat = if (value.split(' ').firstOrNull()?.length == 8)
+                        DefFormatterShortYear
+                    else
+                        DefFormatterLongYear
+                }
+                dateFormat.parse(value)
             } catch (ex: ParseException) {
                 null
             }
@@ -226,6 +234,7 @@ class CsvDataImporter {
     }
 
     companion object {
-        val DefFormatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+        val DefFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+        val DefFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())
     }
 }
