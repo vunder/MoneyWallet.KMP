@@ -206,6 +206,13 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                         ExportField.Notes -> cell.setCellValue(
                             cursor.getString(cursor.getColumnIndex("Memo"))
                         )
+                        ExportField.Contact -> cell.setCellValue(
+                            cursor.getString(
+                                cursor.getColumnIndex(
+                                    "Contact"
+                                )
+                            )
+                        )
                         ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
                             cell.setCellValue(
                                 database.tagDao.getTags(cursor.getUUID(0)!!).joinToString(",")
@@ -238,8 +245,6 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                 }
                                 val cell = row.createCell(fieldIndex++)
                                 when (field) {
-                                    ExportField.Account, ExportField.Date, ExportField.Number, ExportField.Receiver, ExportField.Confirmation, ExportField.Tags, ExportField.Location -> {
-                                    }
                                     ExportField.Category -> {
                                         val colIndex =
                                             splitCursor.getColumnIndex("CategoryCategoryID")
@@ -266,6 +271,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                     ExportField.Notes -> cell.setCellValue(
                                         splitCursor.getString(splitCursor.getColumnIndex("Memo"))
                                     )
+                                    else -> {}
                                 }
                             }
                         }
