@@ -32,6 +32,7 @@ class CsvImportViewModel @Inject constructor(
     private val mStageFlow = MutableStateFlow(CsvImportState.WelcomeAndFileSelect)
     private val mClearDatabaseFlow = MutableStateFlow(false)
     private val mSkipFirstRowFlow = MutableStateFlow(false)
+    private var mSkipSetted = false
     private val mSeparatorFlow = MutableStateFlow(",")
     private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
 
@@ -66,6 +67,7 @@ class CsvImportViewModel @Inject constructor(
     }
 
     fun setSkipFirstRow(value: Boolean) {
+        mSkipSetted = true
         viewModelScope.launch {
             mSkipFirstRowFlow.emit(value)
         }
@@ -77,6 +79,8 @@ class CsvImportViewModel @Inject constructor(
             mSeparatorFlow.emit(value)
             mCanDoNextFlow.emit(value.isNotBlank())
         }
+        if (!mSkipSetted)
+            analyzeHeaders()
         analyzeColumns()
     }
 
@@ -98,6 +102,7 @@ class CsvImportViewModel @Inject constructor(
             }
             baos.flush()
             mInputStream = ByteArrayInputStream(baos.toByteArray())
+            mSkipSetted = false
             goForward()
         }
 
@@ -107,9 +112,11 @@ class CsvImportViewModel @Inject constructor(
             mStageFlow.emit(mStage)
             checkIfHasNextOrPrev()
             checkIfCanNextOrPrev()
-            if (mStage == CsvImportState.FileParameters && !backward)
-            // Do not analyze again when came from prev page
+            if (mStage == CsvImportState.FileParameters && !backward) {
+                // Do not analyze again when came from prev page
+                analyzeHeaders()
                 analyzeColumns()
+            }
         }
     }
 
@@ -143,11 +150,24 @@ class CsvImportViewModel @Inject constructor(
         }
     }
 
+    private fun analyzeHeaders() {
+        if (mSeparatorFlow.value.isNotBlank()) {
+            mInputStream!!.reset()
+            viewModelScope.launch {
+                val hasHeaders = CsvColumnAnalyzer().hasHeaders(
+                    mInputStream!!,
+                    mSeparatorFlow.value
+                )
+                mSkipFirstRowFlow.emit(hasHeaders)
+            }
+        }
+    }
+
     private fun analyzeColumns() {
         if (mSeparatorFlow.value.isNotBlank()) {
             mInputStream!!.reset()
             viewModelScope.launch {
-                val fields = CsvColumnAnalyzer().analyze(
+                val fields = CsvColumnAnalyzer().analyzeColumns(
                     mInputStream!!,
                     mSeparatorFlow.value,
                     mSkipFirstRowFlow.value

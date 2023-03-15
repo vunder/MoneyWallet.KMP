@@ -4,7 +4,27 @@ import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import java.io.InputStream
 
 class CsvColumnAnalyzer {
-    fun analyze(
+    fun hasHeaders(
+        inputStream: InputStream,
+        separator: String
+    ): Boolean {
+        val fields = mutableListOf<DataField>()
+        val headers = mutableListOf<String>()
+        csvReader { delimiter = separator.first() }.open(inputStream) {
+            headers.addAll(readNext()!!)
+            for ((index, value) in headers.withIndex()) {
+                val field = try {
+                    DataField.valueOf(value)
+                } catch (ex: Throwable) {
+                    DataField.Ignore
+                }
+                fields.add(field)
+            }
+        }
+        return fields.size > (headers.size / 2.0)
+    }
+
+    fun analyzeColumns(
         inputStream: InputStream,
         separator: String,
         skipFirstRow: Boolean
