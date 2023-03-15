@@ -99,6 +99,9 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String?): Account?
 
+    @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
+    abstract fun findExact(name: String?): Account?
+
     @Query("SELECT DISTINCT `Transaction`.AccountAccountID FROM `Transaction` JOIN `Transaction` AS OtherTransaction ON OtherTransaction.TransactionID=`Transaction`.OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
     abstract fun getRelatedAccounts(accountId: UUID): List<UUID>
 

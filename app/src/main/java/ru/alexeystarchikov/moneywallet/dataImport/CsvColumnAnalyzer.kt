@@ -1,7 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.InputStream
+import java.math.BigDecimal
+import java.util.*
 
 class CsvColumnAnalyzer {
     fun hasHeaders(
@@ -54,17 +59,93 @@ class CsvColumnAnalyzer {
         inputStream: InputStream,
         separator: String,
         skipFirstRow: Boolean,
-        fields: List<FieldPositionInfo>
-    ):List<ImportAccountInfo> {
+        clearDatabase: Boolean,
+        fields: List<FieldPositionInfo>,
+        database: MoneyWalletDatabase
+    ): List<ImportAccountInfo> {
         val result = mutableListOf<ImportAccountInfo>()
+        val accountField = fields.firstOrNull { it.field == DataField.Account }
+            ?: throw Exception("Couldn't find information for \"Account\" field")
+        val amountField = fields.firstOrNull { it.field == DataField.Amount }
+            ?: throw Exception("Couldn't find information for \"Amount\" field")
+        val categoryField = fields.firstOrNull { it.field == DataField.Category }
+            ?: throw Exception("Couldn't find information for \"Category\" field")
+        val dateField = fields.firstOrNull { it.field == DataField.Date }
+            ?: throw Exception("Couldn't find information for \"Date\" field")
+        val currencyField = fields.firstOrNull { it.field == DataField.Currency }
+        val mainCurrency = database.currencyDao.mainCurrency!!
+        val hasAccounts = database.accountDao.hasItems()
+        val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
         csvReader { delimiter = separator.first() }.open(inputStream) {
             if (skipFirstRow)
                 readNext()
 
             while (true) {
                 val line = readNext() ?: break
+
+                // Processing account
+                val sourceAccount = line[accountField.position]
+                val currency = currencyField?.let {
+                    database.currencyDao.find(line[it.position])
+                } ?: run { mainCurrency }
+                processAccount(
+                    sourceAccount,
+                    currency,
+                    clearDatabase,
+                    hasAccounts,
+                    result,
+                    database
+                )
+                //Adding account from transfer
+                val category = line[categoryField.position]
+                val transferMatch = regex.find(category)
+                if (transferMatch != null)
+                    processAccount(
+                        if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
+                        mainCurrency,
+                        clearDatabase,
+                        hasAccounts,
+                        result,
+                        database
+                    )
             }
         }
         return result
+    }
+
+    private fun processAccount(
+        sourceAccount: String,
+        currency: Currency,
+        clearDatabase: Boolean,
+        hasAccounts: Boolean,
+        infos: MutableList<ImportAccountInfo>,
+        database: MoneyWalletDatabase
+    ) {
+        if (sourceAccount.isBlank() || infos.any { it.sourceName == sourceAccount })
+            return
+
+        val account = (if (!clearDatabase && hasAccounts)
+            database.accountDao.findExact(sourceAccount)
+        else
+            null) ?: database.accountDao.first()
+
+        infos.add(
+            ImportAccountInfo(
+                sourceName = sourceAccount,
+                allowSelectExistingAccount = !clearDatabase && hasAccounts,
+                canUseExistingAccount = hasAccounts,
+                useExistingAccount = hasAccounts && !clearDatabase && database.accountDao.findExact(
+                    sourceAccount
+                ) != null,
+                existingAccount = account!!,
+                name = sourceAccount,
+                type = AccountType.BankAccount,
+                currency = currency,
+                description = "",
+                isOpen = true,
+                startBalance = BigDecimal.ZERO,
+                startBalanceDate = Date()
+            )
+        )
     }
 }

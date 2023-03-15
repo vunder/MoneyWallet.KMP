@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CsvImportViewModel @Inject constructor(
-    mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     override fun onCleared() {
         super.onCleared()
@@ -194,7 +194,9 @@ class CsvImportViewModel @Inject constructor(
                     mInputStream!!,
                     mSeparatorFlow.value,
                     mSkipFirstRowFlow.value,
-                    mFieldsMappingFlow.value
+                    mClearDatabaseFlow.value,
+                    mFieldsMappingFlow.value,
+                    mDatabase
                 )
                 mAccountsMappingFlow.emit(accounts)
             }
