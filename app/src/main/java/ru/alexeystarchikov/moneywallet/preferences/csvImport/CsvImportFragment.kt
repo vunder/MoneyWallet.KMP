@@ -46,28 +46,36 @@ class CsvImportFragment : FragmentBase() {
         }
 
         lifecycleScope.launch {
-            mViewModel.hasPrev.collect {
-                binding.goBack.visibility = if (it) View.VISIBLE else View.GONE
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.hasPrev.collect {
+                    binding.goBack.visibility = if (it) View.VISIBLE else View.GONE
+                }
             }
         }
         lifecycleScope.launch {
-            mViewModel.canDoPrev.collect {
-                binding.goBack.isEnabled = it
-            }
-        }
-
-        lifecycleScope.launch {
-            mViewModel.hasNext.collect {
-                binding.goForward.visibility = if (it) View.VISIBLE else View.GONE
-            }
-        }
-        lifecycleScope.launch {
-            mViewModel.canDoNext.collect {
-                binding.goForward.isEnabled = it
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.canDoPrev.collect {
+                    binding.goBack.isEnabled = it
+                }
             }
         }
 
         lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.hasNext.collect {
+                    binding.goForward.visibility = if (it) View.VISIBLE else View.GONE
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.canDoNext.collect {
+                    binding.goForward.isEnabled = it
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.stage.collect {
                     when (it) {

@@ -126,7 +126,7 @@ class BudgetFragment : FragmentBase() {
         // Inflate the layout for this fragment
         _binding = FragmentBudgetBinding.inflate(inflater, container, false)
         binding.budgetName.setText(mBudget!!.name)
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
             binding.budgetName.collectLatestChange { text ->
                 mBudget?.name = text
