@@ -46,7 +46,7 @@ class CsvColumnAnalyzer {
                 } catch (ex: Throwable) {
                     DataField.Ignore
                 }
-                result.add(FieldPositionInfo(index + 1, field, value))
+                result.add(FieldPositionInfo(index, field, value))
             }
         }
         return result
