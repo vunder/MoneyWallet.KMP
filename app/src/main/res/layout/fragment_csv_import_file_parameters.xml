@@ -15,7 +15,7 @@
         android:id="@+id/skip_first_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/prefs_database_import_from_csv_parameters_does_not_have_header"
+        android:text="@string/prefs_database_import_from_csv_parameters_have_headers_line"
         android:layout_alignParentStart="true"
         android:layout_below="@id/clear_database"/>
 
