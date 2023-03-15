@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import android.widget.ArrayAdapter
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,8 +16,10 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportFileParametersBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvFieldMappingBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
 class CsvImportStage2FileParameters : FragmentBase() {
@@ -94,15 +96,20 @@ class CsvImportStage2FileParameters : FragmentBase() {
     }
 
     private class FieldMappingHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_csv_field_mapping, parent, false)) {
-        private val mColumnTextView = itemView.findViewById<TextView>(R.id.column)
-        private val mFieldTextView = itemView.findViewById<TextView>(R.id.field)
-
+        private val binding: ListItemCsvFieldMappingBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(field: FieldPositionInfo) {
-            mColumnTextView.text = field.value
-            mFieldTextView.text = "${field.field.name}|${field.field}"
+            binding.column.text = field.value
+            binding.field.setSelection(field.field.ordinal)
+        }
+
+        init {
+            val adapter = ArrayAdapter(
+                binding.root.context,
+                android.R.layout.simple_list_item_1,
+                DataField.values().map { it.toString() }
+            )
+            binding.field.adapter = adapter
         }
     }
 
@@ -128,7 +135,7 @@ class CsvImportStage2FileParameters : FragmentBase() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FieldMappingHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return FieldMappingHolder(layoutInflater, parent)
+            return FieldMappingHolder(ListItemCsvFieldMappingBinding.inflate(layoutInflater, parent, false))
         }
 
         override fun onBindViewHolder(holder: FieldMappingHolder, position: Int) {
