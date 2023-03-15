@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportFileParamete
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvFieldMappingBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
-class CsvImportStage2FileParameters : FragmentBase() {
+class CsvImportStage2FileParametersFragment : FragmentBase() {
     private val mViewModel: CsvImportViewModel by activityViewModels()
 
     private var _binding: FragmentCsvImportFileParametersBinding? = null

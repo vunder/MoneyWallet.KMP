@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.FileNotFoundException
 
 @AndroidEntryPoint
-class CsvImportStage1Welcome : FragmentBase() {
+class CsvImportStage1WelcomeFragment : FragmentBase() {
     private val mViewModel by activityViewModels<CsvImportViewModel>()
 
     private var _binding: FragmentCsvImportWelcomeBinding? = null

@@ -81,11 +81,11 @@ class CsvImportFragment : FragmentBase() {
                     when (it) {
                         CsvImportState.WelcomeAndFileSelect ->
                             requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage1Welcome())
+                                .replace(R.id.wizard_placeholder, CsvImportStage1WelcomeFragment())
                                 .commit()
                         CsvImportState.FileParameters ->
                             requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage2FileParameters())
+                                .replace(R.id.wizard_placeholder, CsvImportStage2FileParametersFragment())
                                 .commit()
                         CsvImportState.AccountSettings -> TODO()
                         CsvImportState.ImportProgress -> TODO()
