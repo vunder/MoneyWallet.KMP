@@ -49,4 +49,22 @@ class CsvColumnAnalyzer {
         }
         return result
     }
+
+    fun analyzeAccounts(
+        inputStream: InputStream,
+        separator: String,
+        skipFirstRow: Boolean,
+        fields: List<FieldPositionInfo>
+    ):List<ImportAccountInfo> {
+        val result = mutableListOf<ImportAccountInfo>()
+        csvReader { delimiter = separator.first() }.open(inputStream) {
+            if (skipFirstRow)
+                readNext()
+
+            while (true) {
+                val line = readNext() ?: break
+            }
+        }
+        return result
+    }
 }

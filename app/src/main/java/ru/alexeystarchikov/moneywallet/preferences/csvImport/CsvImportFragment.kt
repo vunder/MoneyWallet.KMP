@@ -87,7 +87,10 @@ class CsvImportFragment : FragmentBase() {
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage2FileParametersFragment())
                                 .commit()
-                        CsvImportState.AccountSettings -> TODO()
+                        CsvImportState.AccountSettings ->
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.wizard_placeholder, CsvImportStage3AccountSettingsFragment())
+                                .commit()
                         CsvImportState.ImportProgress -> TODO()
                         CsvImportState.Finish -> TODO()
                     }

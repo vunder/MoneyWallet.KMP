@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/accounts_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:text="setup accounts" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/account_mappings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/accounts_info"
+        android:layout_alignParentBottom="true"
+        android:paddingHorizontal="8dp" />
+
+</RelativeLayout>

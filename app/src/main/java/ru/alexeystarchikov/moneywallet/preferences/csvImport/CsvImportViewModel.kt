@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
+import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -35,6 +36,7 @@ class CsvImportViewModel @Inject constructor(
     private var mSkipSetted = false
     private val mSeparatorFlow = MutableStateFlow(",")
     private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
+    private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
 
     private var mInputStream: InputStream? = null
 
@@ -47,6 +49,7 @@ class CsvImportViewModel @Inject constructor(
     val skipFirstRow = mSkipFirstRowFlow.asStateFlow()
     val separator = mSeparatorFlow.asStateFlow()
     val fieldsMapping = mFieldsMappingFlow.asStateFlow()
+    val accountsMapping = mAccountsMappingFlow.asStateFlow()
 
     fun init() {
         setStage(CsvImportState.WelcomeAndFileSelect)
@@ -117,6 +120,10 @@ class CsvImportViewModel @Inject constructor(
                 analyzeHeaders()
                 analyzeColumns()
             }
+            if (mStage == CsvImportState.AccountSettings && !backward && mAccountsMappingFlow.value.isNotEmpty()) {
+                // Do not analyze again when came from prev page
+                analyzeAccounts()
+            }
         }
     }
 
@@ -159,6 +166,7 @@ class CsvImportViewModel @Inject constructor(
                     mSeparatorFlow.value
                 )
                 mSkipFirstRowFlow.emit(hasHeaders)
+                mAccountsMappingFlow.emit(emptyList())
             }
         }
     }
@@ -173,6 +181,22 @@ class CsvImportViewModel @Inject constructor(
                     mSkipFirstRowFlow.value
                 )
                 mFieldsMappingFlow.emit(fields)
+                mAccountsMappingFlow.emit(emptyList())
+            }
+        }
+    }
+
+    private fun analyzeAccounts() {
+        if (mSeparatorFlow.value.isNotBlank()) {
+            mInputStream!!.reset()
+            viewModelScope.launch {
+                val accounts = CsvColumnAnalyzer().analyzeAccounts(
+                    mInputStream!!,
+                    mSeparatorFlow.value,
+                    mSkipFirstRowFlow.value,
+                    mFieldsMappingFlow.value
+                )
+                mAccountsMappingFlow.emit(accounts)
             }
         }
     }
