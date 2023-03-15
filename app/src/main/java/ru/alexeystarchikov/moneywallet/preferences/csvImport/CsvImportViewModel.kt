@@ -74,7 +74,6 @@ class CsvImportViewModel @Inject constructor(
         viewModelScope.launch {
             mSkipFirstRowFlow.emit(value)
         }
-        analyzeColumns()
     }
 
     fun setSeparator(value: String) {
@@ -105,6 +104,7 @@ class CsvImportViewModel @Inject constructor(
             }
             baos.flush()
             mInputStream = ByteArrayInputStream(baos.toByteArray())
+            mInputStream?.mark(0)
             mSkipSetted = false
             goForward()
         }
@@ -120,7 +120,7 @@ class CsvImportViewModel @Inject constructor(
                 analyzeHeaders()
                 analyzeColumns()
             }
-            if (mStage == CsvImportState.AccountSettings && !backward && mAccountsMappingFlow.value.isNotEmpty()) {
+            if (mStage == CsvImportState.AccountSettings && !backward && mAccountsMappingFlow.value.isEmpty()) {
                 // Do not analyze again when came from prev page
                 analyzeAccounts()
             }
@@ -159,8 +159,8 @@ class CsvImportViewModel @Inject constructor(
 
     private fun analyzeHeaders() {
         if (mSeparatorFlow.value.isNotBlank()) {
-            mInputStream!!.reset()
             viewModelScope.launch {
+                mInputStream!!.reset()
                 val hasHeaders = CsvColumnAnalyzer().hasHeaders(
                     mInputStream!!,
                     mSeparatorFlow.value
@@ -173,12 +173,11 @@ class CsvImportViewModel @Inject constructor(
 
     private fun analyzeColumns() {
         if (mSeparatorFlow.value.isNotBlank()) {
-            mInputStream!!.reset()
             viewModelScope.launch {
+                mInputStream!!.reset()
                 val fields = CsvColumnAnalyzer().analyzeColumns(
                     mInputStream!!,
-                    mSeparatorFlow.value,
-                    mSkipFirstRowFlow.value
+                    mSeparatorFlow.value
                 )
                 mFieldsMappingFlow.emit(fields)
                 mAccountsMappingFlow.emit(emptyList())
@@ -188,8 +187,8 @@ class CsvImportViewModel @Inject constructor(
 
     private fun analyzeAccounts() {
         if (mSeparatorFlow.value.isNotBlank()) {
-            mInputStream!!.reset()
             viewModelScope.launch {
+                mInputStream!!.reset()
                 val accounts = CsvColumnAnalyzer().analyzeAccounts(
                     mInputStream!!,
                     mSeparatorFlow.value,

@@ -31,13 +31,10 @@ class CsvColumnAnalyzer {
 
     fun analyzeColumns(
         inputStream: InputStream,
-        separator: String,
-        skipFirstRow: Boolean
+        separator: String
     ): List<FieldPositionInfo> {
         val result = mutableListOf<FieldPositionInfo>()
         csvReader { delimiter = separator.first() }.open(inputStream) {
-            if (skipFirstRow)
-                readNext()
             val headers = readNext()!!
             for ((index, value) in headers.withIndex()) {
                 val field = try {
