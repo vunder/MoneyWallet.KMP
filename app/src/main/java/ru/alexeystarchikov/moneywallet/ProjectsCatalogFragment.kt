@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.os.Bundle
 import android.view.*
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
@@ -20,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectBinding
 import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
@@ -132,16 +132,14 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     private class ProjectHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
+        private val binding: ListItemProjectBinding,
         onContextMenuHandler: (Project) -> Unit
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_project, parent, false)) {
-        private val mNameTextView: TextView = itemView.findViewById(R.id.project_name)
+    ) : RecyclerView.ViewHolder(binding.root) {
         private lateinit var project: Project
 
         fun bind(project: Project) {
             this.project = project
-            mNameTextView.text = project.name
+            binding.projectName.text = project.name
         }
 
         init {
@@ -172,7 +170,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return ProjectHolder(layoutInflater, parent, onContextMenuHandler)
+            return ProjectHolder(ListItemProjectBinding.inflate(layoutInflater, parent, false), onContextMenuHandler)
         }
     }
 
