@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -13,15 +14,24 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportAccountSettingsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvAccountMappingBinding
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class CsvImportStage3AccountSettingsFragment : FragmentBase() {
     private val mViewModel: CsvImportViewModel by activityViewModels()
+
+    @Inject
+    lateinit var mDatabase: MoneyWalletDatabase
 
     private var _binding: FragmentCsvImportAccountSettingsBinding? = null
     private val binding get() = _binding!!
@@ -34,7 +44,8 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
         _binding = FragmentCsvImportAccountSettingsBinding.inflate(inflater, container, false)
         binding.accountMappings.apply {
             layoutManager = LinearLayoutManager(context)
-            adapter = AccountsMappingAdapter()
+            adapter =
+                AccountsMappingAdapter(mDatabase.currencyDao.all.sortedByDescending { it.isMain })
         }
         return binding.root
     }
@@ -52,28 +63,70 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
     }
 
     private class ImportAccountHolder(
-        private val binding: ListItemCsvAccountMappingBinding
+        private val binding: ListItemCsvAccountMappingBinding,
+        private val allCurrencies: List<Currency>
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(info: ImportAccountInfo) {
             binding.sourceName.text = info.sourceName
             binding.type.setSelection(info.type.ordinal)
+            binding.type.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    info.type = if (position < 8) AccountType.fromInt(position) else AccountType.Other
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
             binding.name.setText(info.name)
-//            binding.currency.setSelection(info.currency)
+            binding.currency.setSelection(allCurrencies.indexOfFirst { it.id == info.currency.id })
+            binding.currency.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    info.currency = allCurrencies[position]
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
             binding.initialBalance.text = info.currency.amountToText(info.startBalance)
             binding.description.setText(info.description)
         }
 
         init {
-            val adapter = ArrayAdapter(
-                binding.root.context,
-                android.R.layout.simple_list_item_1,
-                AccountType.values().map { it.toString() }
+            val context = binding.root.context
+            val accountTypeAdapter = ArrayAdapter(
+                context, android.R.layout.simple_list_item_1, arrayOf(
+                    context.getString(R.string.account_type_cash),
+                    context.getString(R.string.account_type_bankaccount),
+                    context.getString(R.string.account_type_debitcard),
+                    context.getString(R.string.account_type_creditcard),
+                    context.getString(R.string.account_type_credit),
+                    context.getString(R.string.account_type_investments),
+                    context.getString(R.string.account_type_loan),
+                    context.getString(R.string.account_type_deposit),
+                    context.getString(R.string.account_type_other)
+                )
             )
-            binding.type.adapter = adapter
+            binding.type.adapter = accountTypeAdapter
+
+            val currencyAdapter = ArrayAdapter(
+                context,
+                android.R.layout.simple_list_item_1,
+                allCurrencies.map { "${it.isoCode}, ${it.suffix}" }
+            )
+            binding.currency.adapter = currencyAdapter
         }
     }
 
-    private class AccountsMappingAdapter : ListAdapter<ImportAccountInfo, ImportAccountHolder>(callback) {
+    private class AccountsMappingAdapter(private val allCurrencies: List<Currency>) :
+        ListAdapter<ImportAccountInfo, ImportAccountHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<ImportAccountInfo>() {
                 override fun areItemsTheSame(
@@ -103,7 +156,14 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImportAccountHolder {
             val inflater = LayoutInflater.from(parent.context)
-            return ImportAccountHolder(ListItemCsvAccountMappingBinding.inflate(inflater, parent, false))
+            return ImportAccountHolder(
+                ListItemCsvAccountMappingBinding.inflate(
+                    inflater,
+                    parent,
+                    false
+                ),
+                allCurrencies
+            )
         }
 
         override fun onBindViewHolder(holder: ImportAccountHolder, position: Int) {
