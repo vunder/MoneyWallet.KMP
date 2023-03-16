@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             app:layout_constraintTop_toBottomOf="@id/source_name"
             app:layout_constraintStart_toStartOf="parent"
-            android:text="Use exiting account" />
+            android:text="@string/prefs_database_import_from_csv_account_settings_use_existing_account" />
 
         <TextView
             android:id="@+id/type_title"
