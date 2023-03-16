@@ -63,12 +63,12 @@ class CsvColumnAnalyzer {
         val result = mutableListOf<ImportAccountInfo>()
         val accountField = fields.firstOrNull { it.field == DataField.Account }
             ?: throw Exception("Couldn't find information for \"Account\" field")
-        val amountField = fields.firstOrNull { it.field == DataField.Amount }
-            ?: throw Exception("Couldn't find information for \"Amount\" field")
+//        val amountField = fields.firstOrNull { it.field == DataField.Amount }
+//            ?: throw Exception("Couldn't find information for \"Amount\" field")
         val categoryField = fields.firstOrNull { it.field == DataField.Category }
             ?: throw Exception("Couldn't find information for \"Category\" field")
-        val dateField = fields.firstOrNull { it.field == DataField.Date }
-            ?: throw Exception("Couldn't find information for \"Date\" field")
+//        val dateField = fields.firstOrNull { it.field == DataField.Date }
+//            ?: throw Exception("Couldn't find information for \"Date\" field")
         val currencyField = fields.firstOrNull { it.field == DataField.Currency }
         val mainCurrency = database.currencyDao.mainCurrency!!
         val hasAccounts = database.accountDao.hasItems()
