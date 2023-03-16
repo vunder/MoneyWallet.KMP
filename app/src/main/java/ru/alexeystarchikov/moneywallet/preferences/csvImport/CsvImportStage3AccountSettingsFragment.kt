@@ -20,13 +20,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportAccountSettingsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvAccountMappingBinding
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -79,7 +80,8 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                     position: Int,
                     id: Long
                 ) {
-                    info.type = if (position < 8) AccountType.fromInt(position) else AccountType.Other
+                    info.type =
+                        if (position < 8) AccountType.fromInt(position) else AccountType.Other
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -89,7 +91,14 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
             }
             binding.name.setText(info.name)
             val nameTextWatcher: TextWatcher = object : TextWatcher {
-                override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {}
+                override fun beforeTextChanged(
+                    charSequence: CharSequence,
+                    i: Int,
+                    i1: Int,
+                    i2: Int
+                ) {
+                }
+
                 override fun onTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {
                     info.name = charSequence.toString()
                 }
@@ -108,18 +117,37 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                     id: Long
                 ) {
                     info.currency = allCurrencies[position]
+                    binding.initialBalance.text = info.currency.amountToText(info.startBalance)
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
             binding.initialBalance.text = info.currency.amountToText(info.startBalance)
+            binding.initialBalance.setOnClickListener { it ->
+                val context = it.context.applicationContext
+                val app = context as? App
+                val dialog =
+                    AmountDialogFragment.newInstance(info.startBalance, info.currency, false)
+                dialog.setAmountDialogListener { amount ->
+                    info.startBalance = amount
+                    binding.initialBalance.text = info.currency.amountToText(amount)
+                }
+                dialog.show(app!!.activity!!.supportFragmentManager, "InitialBalanceEditDialog")
+            }
 
             (binding.description.tag as? TextWatcher)?.let {
                 binding.description.removeTextChangedListener(it)
             }
             binding.description.setText(info.description)
             val descriptionTextWatcher: TextWatcher = object : TextWatcher {
-                override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {}
+                override fun beforeTextChanged(
+                    charSequence: CharSequence,
+                    i: Int,
+                    i1: Int,
+                    i2: Int
+                ) {
+                }
+
                 override fun onTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {
                     info.name = charSequence.toString()
                 }
