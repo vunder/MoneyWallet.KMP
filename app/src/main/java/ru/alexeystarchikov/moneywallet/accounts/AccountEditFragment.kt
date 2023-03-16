@@ -42,10 +42,10 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -119,7 +119,7 @@ class AccountEditFragment : FragmentBase() {
             )
         )
         binding.type.adapter = accountTypeAdapter
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.name.textChangesFlow()
                     .distinctUntilChanged()
@@ -294,7 +294,7 @@ class AccountEditFragment : FragmentBase() {
 
     private fun initialBalanceClick() {
         if (activity == null) return
-        val dialog = newInstance(viewModel.getInitialBalance()!!, viewModel.currency!!, false)
+        val dialog = AmountDialogFragment.newInstance(viewModel.getInitialBalance()!!, viewModel.currency!!, false)
         dialog.setAmountDialogListener { x: BigDecimal? ->
             viewModel.setInitialBalance(x)
         }
