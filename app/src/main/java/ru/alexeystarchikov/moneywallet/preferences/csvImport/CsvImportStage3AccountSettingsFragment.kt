@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportAccountSettingsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvAccountMappingBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import javax.inject.Inject
@@ -48,8 +49,10 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
         _binding = FragmentCsvImportAccountSettingsBinding.inflate(inflater, container, false)
         binding.accountMappings.apply {
             layoutManager = LinearLayoutManager(context)
-            adapter =
-                AccountsMappingAdapter(mDatabase.currencyDao.all.sortedByDescending { it.isMain })
+            adapter = AccountsMappingAdapter(
+                mDatabase.currencyDao.all.sortedByDescending { it.isMain },
+                mDatabase.accountDao.all()
+            )
         }
         return binding.root
     }
@@ -68,10 +71,14 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
 
     private class ImportAccountHolder(
         private val binding: ListItemCsvAccountMappingBinding,
-        private val allCurrencies: List<Currency>
+        private val allCurrencies: List<Currency>,
+        private val allAccounts: List<Account>
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(info: ImportAccountInfo) {
             binding.sourceName.text = info.sourceName
+            binding.useExistingAccount.isChecked = info.useExistingAccount
+            binding.useExistingAccount.setOnCheckedChangeListener { _, _ -> refreshState() }
+            refreshState()
             binding.type.setSelection(info.type.ordinal)
             binding.type.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(
@@ -122,17 +129,18 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
+
             binding.initialBalance.text = info.currency.amountToText(info.startBalance)
-            binding.initialBalance.setOnClickListener { it ->
+            binding.initialBalance.setOnClickListener {
                 val context = it.context.applicationContext
-                val app = context as? App
+                val app = context as App
                 val dialog =
                     AmountDialogFragment.newInstance(info.startBalance, info.currency, false)
                 dialog.setAmountDialogListener { amount ->
                     info.startBalance = amount
                     binding.initialBalance.text = info.currency.amountToText(amount)
                 }
-                dialog.show(app!!.activity!!.supportFragmentManager, "InitialBalanceEditDialog")
+                dialog.show(app.activity!!.supportFragmentManager, "InitialBalanceEditDialog")
             }
 
             (binding.description.tag as? TextWatcher)?.let {
@@ -156,6 +164,31 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
             }
             binding.description.addTextChangedListener(descriptionTextWatcher)
             binding.description.tag = descriptionTextWatcher
+
+            binding.existingAccount.setSelection(allAccounts.indexOfFirst { it.id == info.existingAccount.id })
+            binding.existingAccount.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    info.existingAccount = allAccounts[position]
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+
+        private fun refreshState() {
+            binding.newAccountLayout.visibility = if (binding.useExistingAccount.isChecked)
+                View.GONE
+            else
+                View.VISIBLE
+            binding.existingAccount.visibility = if (binding.useExistingAccount.isChecked)
+                View.VISIBLE
+            else
+                View.GONE
         }
 
         init {
@@ -181,10 +214,20 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                 allCurrencies.map { "${it.isoCode}, ${it.suffix}" }
             )
             binding.currency.adapter = currencyAdapter
+
+            val accountAdapter = ArrayAdapter(
+                context,
+                android.R.layout.simple_list_item_1,
+                allAccounts.map { it.name }
+            )
+            binding.existingAccount.adapter = accountAdapter
         }
     }
 
-    private class AccountsMappingAdapter(private val allCurrencies: List<Currency>) :
+    private class AccountsMappingAdapter(
+        private val allCurrencies: List<Currency>,
+        private val allAccounts: List<Account>
+    ) :
         ListAdapter<ImportAccountInfo, ImportAccountHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<ImportAccountInfo>() {
@@ -221,7 +264,8 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                     parent,
                     false
                 ),
-                allCurrencies
+                allCurrencies,
+                allAccounts
             )
         }
 
