@@ -564,6 +564,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     val importDuration = measureTime {
                         CsvDataImporter().importData(mDatabase, inputStream!!, importJob)
                         GlobalBus.post(DataChangeNotification("Transaction", null))
+                        PreferencesHelper.resetDashboard(requireContext())
                     }
                     importSnackbar.dismiss()
                     AlertDialog.Builder(requireContext())
