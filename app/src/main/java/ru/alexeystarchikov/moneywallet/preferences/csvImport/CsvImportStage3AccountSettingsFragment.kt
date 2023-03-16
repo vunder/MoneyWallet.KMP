@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportAccountSettingsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvAccountMappingBinding
+import ru.alexeystarchikov.moneywallet.models.AccountType
 
 class CsvImportStage3AccountSettingsFragment : FragmentBase() {
     private val mViewModel: CsvImportViewModel by activityViewModels()
@@ -53,7 +55,21 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
         private val binding: ListItemCsvAccountMappingBinding
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(info: ImportAccountInfo) {
-            binding.column.text = info.sourceName
+            binding.sourceName.text = info.sourceName
+            binding.type.setSelection(info.type.ordinal)
+            binding.name.setText(info.name)
+//            binding.currency.setSelection(info.currency)
+            binding.initialBalance.text = info.currency.amountToText(info.startBalance)
+            binding.description.setText(info.description)
+        }
+
+        init {
+            val adapter = ArrayAdapter(
+                binding.root.context,
+                android.R.layout.simple_list_item_1,
+                AccountType.values().map { it.toString() }
+            )
+            binding.type.adapter = adapter
         }
     }
 
