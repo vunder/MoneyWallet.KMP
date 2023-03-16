@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.csvImport
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportAccountSetti
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvAccountMappingBinding
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -81,7 +84,21 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
+            (binding.name.tag as? TextWatcher)?.let {
+                binding.name.removeTextChangedListener(it)
+            }
             binding.name.setText(info.name)
+            val nameTextWatcher: TextWatcher = object : TextWatcher {
+                override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {}
+                override fun onTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {
+                    info.name = charSequence.toString()
+                }
+
+                override fun afterTextChanged(editable: Editable) {}
+            }
+            binding.name.addTextChangedListener(nameTextWatcher)
+            binding.name.tag = nameTextWatcher
+
             binding.currency.setSelection(allCurrencies.indexOfFirst { it.id == info.currency.id })
             binding.currency.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(
@@ -96,7 +113,21 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
             binding.initialBalance.text = info.currency.amountToText(info.startBalance)
+
+            (binding.description.tag as? TextWatcher)?.let {
+                binding.description.removeTextChangedListener(it)
+            }
             binding.description.setText(info.description)
+            val descriptionTextWatcher: TextWatcher = object : TextWatcher {
+                override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {}
+                override fun onTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {
+                    info.name = charSequence.toString()
+                }
+
+                override fun afterTextChanged(editable: Editable) {}
+            }
+            binding.description.addTextChangedListener(descriptionTextWatcher)
+            binding.description.tag = descriptionTextWatcher
         }
 
         init {
