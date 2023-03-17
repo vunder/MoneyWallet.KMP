@@ -82,7 +82,11 @@ class ReportViewBarFragment : ReportViewFragmentBase() {
         override fun getFormattedValue(value: Float): String =
             if (chart.barData.entryCount > 0) {
                 val index = value.toInt()
-                chart.barData.getDataSetByIndex(0).getEntryForIndex(index).data as String
+                val dataset = chart.barData.getDataSetByIndex(0)
+                if (index < dataset.entryCount - 1)
+                    dataset.getEntryForIndex(index).data as String
+                else
+                    ""
             } else
                 ""
     }
