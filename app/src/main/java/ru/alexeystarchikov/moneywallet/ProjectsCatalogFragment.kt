@@ -54,7 +54,7 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
             }
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE)
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE && _binding != null)
                         binding.projectsAddProject.show()
                     super.onScrollStateChanged(recyclerView, newState)
                 }
