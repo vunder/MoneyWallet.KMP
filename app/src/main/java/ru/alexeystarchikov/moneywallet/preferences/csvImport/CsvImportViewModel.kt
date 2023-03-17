@@ -3,11 +3,15 @@ package ru.alexeystarchikov.moneywallet.preferences.csvImport
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
+import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import java.io.ByteArrayInputStream
@@ -39,6 +43,7 @@ class CsvImportViewModel @Inject constructor(
     private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
 
     private var mInputStream: InputStream? = null
+    private var mJob: Job? = null
 
     val hasNext = mHasNextFlow.asStateFlow()
     val hasPrev = mHasPrevFlow.asStateFlow()
@@ -114,7 +119,6 @@ class CsvImportViewModel @Inject constructor(
         viewModelScope.launch {
             mStageFlow.emit(mStage)
             checkIfHasNextOrPrev()
-            checkIfCanNextOrPrev()
             if (mStage == CsvImportState.FileParameters && !backward) {
                 // Do not analyze again when came from prev page
                 analyzeHeaders()
@@ -124,6 +128,11 @@ class CsvImportViewModel @Inject constructor(
                 // Do not analyze again when came from prev page
                 analyzeAccounts()
             }
+            if (mStage == CsvImportState.ImportProgress && !backward && mAccountsMappingFlow.value.isNotEmpty()) {
+                // Do not analyze again when came from prev page
+                startImport()
+            }
+            checkIfCanNextOrPrev()
         }
     }
 
@@ -144,10 +153,10 @@ class CsvImportViewModel @Inject constructor(
             }
             CsvImportState.AccountSettings -> {
                 mCanDoPrevFlow.emit(true)
-                mCanDoNextFlow.emit(false)
+                mCanDoNextFlow.emit(mAccountsMappingFlow.value.isNotEmpty())
             }
             CsvImportState.ImportProgress -> {
-                mCanDoPrevFlow.emit(false)
+                mCanDoPrevFlow.emit(mJob == null)
                 mCanDoNextFlow.emit(false)
             }
             CsvImportState.Finish -> {
@@ -199,6 +208,17 @@ class CsvImportViewModel @Inject constructor(
                 )
                 mAccountsMappingFlow.emit(accounts)
             }
+        }
+    }
+
+    private fun startImport() {
+        mJob = Job()
+        CoroutineScope(Dispatchers.IO + mJob!!).launch {
+            mInputStream!!.reset()
+            CsvDataImporter().importData(mDatabase, mInputStream!!, mJob!!)
+            mJob?.cancel()
+            mJob = null
+            setStage(CsvImportState.Finish)
         }
     }
 }
