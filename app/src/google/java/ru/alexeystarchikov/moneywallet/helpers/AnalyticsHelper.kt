@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 
@@ -10,6 +11,9 @@ object AnalyticsHelper {
         analyticsEnabled: Boolean,
         crashReportsEnabled: Boolean
     ) {
-        Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
+        if (GoogleApiAvailability.getInstance()
+                .isGooglePlayServicesAvailable(context) == com.google.android.gms.common.ConnectionResult.SUCCESS
+        )
+            Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
     }
 }
