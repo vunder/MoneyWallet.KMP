@@ -215,7 +215,11 @@ class CsvImportViewModel @Inject constructor(
         mJob = Job()
         CoroutineScope(Dispatchers.IO + mJob!!).launch {
             mInputStream!!.reset()
-            CsvDataImporter().importData(mDatabase, mInputStream!!, mJob!!)
+            val importer = CsvDataImporter()
+            mDatabase.runInTransaction {
+                importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
+                CsvDataImporter().importData(mDatabase, mInputStream!!, mJob!!)
+            }
             mJob?.cancel()
             mJob = null
             setStage(CsvImportState.Finish)

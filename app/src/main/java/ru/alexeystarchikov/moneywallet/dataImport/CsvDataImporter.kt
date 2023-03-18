@@ -13,6 +13,31 @@ import java.util.*
 class CsvDataImporter {
     private lateinit var dateFormat: SimpleDateFormat
 
+    fun importAccounts(database: MoneyWalletDatabase, accounts: List<ImportAccountInfo>, job: Job) {
+        for (account in accounts.filter { !it.useExistingAccount }) {
+            if (job.isCancelled || job.isCompleted)
+                return
+
+            account.existingAccount = Account(
+                name = account.name,
+                type = account.type,
+                currencyId = account.currency.id,
+                description = account.description
+            )
+            database.accountDao.add(account.existingAccount)
+            if (account.startBalance > BigDecimal.ZERO) {
+                database.transactionDao.add(
+                    Transaction(
+                        date = Date(),
+                        accountId = account.existingAccount.id,
+                        isConfirmed = true,
+                        memo = "Initial balance"
+                    )
+                )
+            }
+        }
+    }
+
     fun importData(database: MoneyWalletDatabase, inputStream: InputStream, job: Job) {
         csvReader().open(inputStream) {
             val headers = this.readNext() ?: throw Exception("No headers found")
