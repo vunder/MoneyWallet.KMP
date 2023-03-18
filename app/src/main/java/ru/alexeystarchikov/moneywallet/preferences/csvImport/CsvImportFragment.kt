@@ -91,8 +91,17 @@ class CsvImportFragment : FragmentBase() {
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage3AccountSettingsFragment())
                                 .commit()
-                        CsvImportState.ImportProgress -> TODO()
-                        CsvImportState.Finish -> TODO()
+                        CsvImportState.ImportProgress ->
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.wizard_placeholder, CsvImportStage4ImportProgressFragment())
+                                .commit()
+                        CsvImportState.Finish -> {
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.wizard_placeholder, CsvImportStage5FinishedFragment())
+                                .commit()
+                            binding.goBack.visibility = View.GONE
+                            binding.goForward.visibility = View.GONE
+                        }
                     }
                 }
             }
