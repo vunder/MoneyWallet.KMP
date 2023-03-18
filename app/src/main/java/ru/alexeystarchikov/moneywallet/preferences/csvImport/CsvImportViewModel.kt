@@ -40,7 +40,7 @@ class CsvImportViewModel @Inject constructor(
     private val mSeparatorFlow = MutableStateFlow(",")
     private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
     private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
-    private val mImportStatusFlow = MutableStateFlow("")
+    private val mImportStatusFlow = MutableStateFlow(ImportProgressStatus.None)
     private val mImportProgressFlow = MutableStateFlow(0)
 
     private var mInputStream: InputStream? = null
@@ -57,6 +57,7 @@ class CsvImportViewModel @Inject constructor(
     val fieldsMapping = mFieldsMappingFlow.asStateFlow()
     val accountsMapping = mAccountsMappingFlow.asStateFlow()
     val importStatus = mImportStatusFlow.asStateFlow()
+    val importProgress = mImportProgressFlow.asStateFlow()
 
     fun init() {
         setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
@@ -216,14 +217,29 @@ class CsvImportViewModel @Inject constructor(
         mJob = Job()
         CoroutineScope(Dispatchers.IO + mJob!!).launch {
             mInputStream!!.reset()
-            val importer = CsvDataImporter()
             mDatabase.runInTransaction {
+                val importer = CsvDataImporter()
+                setImportStatus(ImportProgressStatus.ImportingAccounts)
                 importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
-                CsvDataImporter().importData(mDatabase, mInputStream!!, mJob!!)
+
+                setImportStatus(ImportProgressStatus.ImportingTransactions)
             }
+
             mJob?.cancel()
             mJob = null
             setStep(CsvImportConfigurationStep.Finish)
+        }
+    }
+
+    private fun setImportStatus(value: ImportProgressStatus) {
+        viewModelScope.launch {
+            mImportStatusFlow.emit(value)
+        }
+    }
+
+    private fun setImportProgress(value: Int) {
+        viewModelScope.launch {
+            mImportProgressFlow.emit(0)
         }
     }
 }
