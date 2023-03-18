@@ -29,18 +29,19 @@ class CsvImportViewModel @Inject constructor(
         mInputStream = null
     }
 
-    private var mStage: CsvImportState = CsvImportState.WelcomeAndFileSelect
     private val mHasNextFlow = MutableStateFlow(false)
     private val mHasPrevFlow = MutableStateFlow(false)
     private val mCanDoNextFlow = MutableStateFlow(false)
     private val mCanDoPrevFlow = MutableStateFlow(false)
-    private val mStageFlow = MutableStateFlow(CsvImportState.WelcomeAndFileSelect)
+    private val mStepFlow = MutableStateFlow(CsvImportConfigurationStep.WelcomeAndFileSelect)
     private val mClearDatabaseFlow = MutableStateFlow(false)
     private val mSkipFirstRowFlow = MutableStateFlow(false)
     private var mSkipSetted = false
     private val mSeparatorFlow = MutableStateFlow(",")
     private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
     private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
+    private val mImportStatusFlow = MutableStateFlow("")
+    private val mImportProgressFlow = MutableStateFlow(0)
 
     private var mInputStream: InputStream? = null
     private var mJob: Job? = null
@@ -49,23 +50,24 @@ class CsvImportViewModel @Inject constructor(
     val hasPrev = mHasPrevFlow.asStateFlow()
     val canDoNext = mCanDoNextFlow.asStateFlow()
     val canDoPrev = mCanDoPrevFlow.asStateFlow()
-    val stage = mStageFlow.asStateFlow()
+    val stage = mStepFlow.asStateFlow()
     val clearDatabase = mClearDatabaseFlow.asStateFlow()
     val skipFirstRow = mSkipFirstRowFlow.asStateFlow()
     val separator = mSeparatorFlow.asStateFlow()
     val fieldsMapping = mFieldsMappingFlow.asStateFlow()
     val accountsMapping = mAccountsMappingFlow.asStateFlow()
+    val importStatus = mImportStatusFlow.asStateFlow()
 
     fun init() {
-        setStage(CsvImportState.WelcomeAndFileSelect)
+        setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
     }
 
     fun goBack() {
-        setStage(CsvImportState.values()[mStage.ordinal - 1], true)
+        setStep(CsvImportConfigurationStep.values()[mStepFlow.value.ordinal - 1], true)
     }
 
     fun goForward() {
-        setStage(CsvImportState.values()[mStage.ordinal + 1])
+        setStep(CsvImportConfigurationStep.values()[mStepFlow.value.ordinal + 1])
     }
 
     fun setClearDatabase(value: Boolean) {
@@ -114,52 +116,51 @@ class CsvImportViewModel @Inject constructor(
             goForward()
         }
 
-    private fun setStage(value: CsvImportState, backward: Boolean = false) {
-        mStage = value
+    private fun setStep(value: CsvImportConfigurationStep, backward: Boolean = false) {
         viewModelScope.launch {
-            mStageFlow.emit(mStage)
-            checkIfHasNextOrPrev()
-            if (mStage == CsvImportState.FileParameters && !backward) {
+            mStepFlow.emit(value)
+            checkIfHasNextOrPrev(value)
+            if (value == CsvImportConfigurationStep.FileParameters && !backward) {
                 // Do not analyze again when came from prev page
                 analyzeHeaders()
                 analyzeColumns()
             }
-            if (mStage == CsvImportState.AccountSettings && !backward && mAccountsMappingFlow.value.isEmpty()) {
+            if (value == CsvImportConfigurationStep.AccountSettings && !backward && mAccountsMappingFlow.value.isEmpty()) {
                 // Do not analyze again when came from prev page
                 analyzeAccounts()
             }
-            if (mStage == CsvImportState.ImportProgress && !backward && mAccountsMappingFlow.value.isNotEmpty()) {
+            if (value == CsvImportConfigurationStep.ImportProgress && !backward && mAccountsMappingFlow.value.isNotEmpty()) {
                 // Do not analyze again when came from prev page
                 startImport()
             }
-            checkIfCanNextOrPrev()
+            checkIfCanNextOrPrev(value)
         }
     }
 
-    private suspend fun checkIfHasNextOrPrev() {
-        mHasPrevFlow.emit(mStage.ordinal > 0)
-        mHasNextFlow.emit(mStage.ordinal < CsvImportState.values().size - 1)
+    private suspend fun checkIfHasNextOrPrev(step: CsvImportConfigurationStep) {
+        mHasPrevFlow.emit(step.ordinal > 0)
+        mHasNextFlow.emit(step.ordinal < CsvImportConfigurationStep.values().size - 1)
     }
 
-    private suspend fun checkIfCanNextOrPrev() {
-        when (mStage) {
-            CsvImportState.WelcomeAndFileSelect -> {
+    private suspend fun checkIfCanNextOrPrev(step: CsvImportConfigurationStep) {
+        when (step) {
+            CsvImportConfigurationStep.WelcomeAndFileSelect -> {
                 mCanDoPrevFlow.emit(false)
                 mCanDoNextFlow.emit(mInputStream != null)
             }
-            CsvImportState.FileParameters -> {
+            CsvImportConfigurationStep.FileParameters -> {
                 mCanDoPrevFlow.emit(true)
                 mCanDoNextFlow.emit(mSeparatorFlow.value.isNotEmpty())
             }
-            CsvImportState.AccountSettings -> {
+            CsvImportConfigurationStep.AccountSettings -> {
                 mCanDoPrevFlow.emit(true)
                 mCanDoNextFlow.emit(mAccountsMappingFlow.value.isNotEmpty())
             }
-            CsvImportState.ImportProgress -> {
+            CsvImportConfigurationStep.ImportProgress -> {
                 mCanDoPrevFlow.emit(mJob == null)
                 mCanDoNextFlow.emit(false)
             }
-            CsvImportState.Finish -> {
+            CsvImportConfigurationStep.Finish -> {
                 mCanDoPrevFlow.emit(false)
                 mCanDoNextFlow.emit(false)
             }
@@ -222,7 +223,7 @@ class CsvImportViewModel @Inject constructor(
             }
             mJob?.cancel()
             mJob = null
-            setStage(CsvImportState.Finish)
+            setStep(CsvImportConfigurationStep.Finish)
         }
     }
 }

@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.csvImport
 
-enum class CsvImportState {
+enum class CsvImportConfigurationStep {
     /**
      * Welcome screen and "select file" button
      */

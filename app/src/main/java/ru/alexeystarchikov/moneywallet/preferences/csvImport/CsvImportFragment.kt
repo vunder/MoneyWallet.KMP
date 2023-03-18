@@ -79,23 +79,23 @@ class CsvImportFragment : FragmentBase() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.stage.collect {
                     when (it) {
-                        CsvImportState.WelcomeAndFileSelect ->
+                        CsvImportConfigurationStep.WelcomeAndFileSelect ->
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage1WelcomeFragment())
                                 .commit()
-                        CsvImportState.FileParameters ->
+                        CsvImportConfigurationStep.FileParameters ->
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage2FileParametersFragment())
                                 .commit()
-                        CsvImportState.AccountSettings ->
+                        CsvImportConfigurationStep.AccountSettings ->
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage3AccountSettingsFragment())
                                 .commit()
-                        CsvImportState.ImportProgress ->
+                        CsvImportConfigurationStep.ImportProgress ->
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage4ImportProgressFragment())
                                 .commit()
-                        CsvImportState.Finish -> {
+                        CsvImportConfigurationStep.Finish -> {
                             requireActivity().supportFragmentManager.beginTransaction()
                                 .replace(R.id.wizard_placeholder, CsvImportStage5FinishedFragment())
                                 .commit()
