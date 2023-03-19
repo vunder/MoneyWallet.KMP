@@ -44,6 +44,7 @@ class CsvImportViewModel @Inject constructor(
     private val mImportProgressFlow = MutableStateFlow(0)
 
     private var mInputStream: InputStream? = null
+    private var mTotalRows: Int = 0
     private var mJob: Job? = null
 
     val hasNext = mHasNextFlow.asStateFlow()
@@ -200,7 +201,7 @@ class CsvImportViewModel @Inject constructor(
         if (mSeparatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
                 mInputStream!!.reset()
-                val accounts = CsvColumnAnalyzer().analyzeAccounts(
+                val result = CsvColumnAnalyzer().analyzeAccounts(
                     mInputStream!!,
                     mSeparatorFlow.value,
                     mSkipFirstRowFlow.value,
@@ -208,7 +209,8 @@ class CsvImportViewModel @Inject constructor(
                     mFieldsMappingFlow.value,
                     mDatabase
                 )
-                mAccountsMappingFlow.emit(accounts)
+                mAccountsMappingFlow.emit(result.first)
+                mTotalRows = result.second
             }
         }
     }
@@ -224,8 +226,17 @@ class CsvImportViewModel @Inject constructor(
                 importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
 
                 setImportStatus(ImportProgressStatus.ImportingTransactions)
-
-                setImportStatus(ImportProgressStatus.ImportingSplits)
+                importer.importTransactions(
+                    mInputStream!!,
+                    mSkipFirstRowFlow.value,
+                    mSeparatorFlow.value.first(),
+                    mDatabase,
+                    mAccountsMappingFlow.value,
+                    mFieldsMappingFlow.value,
+                    mJob!!
+                ) {
+                    setImportProgress((it.toFloat() / mTotalRows * 100.0).toInt())
+                }
 
                 setImportStatus(ImportProgressStatus.ImportingTransfers)
             }

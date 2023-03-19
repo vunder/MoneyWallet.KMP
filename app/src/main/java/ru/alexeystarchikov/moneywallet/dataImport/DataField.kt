@@ -15,7 +15,7 @@ enum class DataField {
     Contact,
     Tags,
     Location,
-    GpsLatitude,
-    GpsLongitude,
-    GpsAccuracy
+//    GpsLatitude,
+//    GpsLongitude,
+//    GpsAccuracy
 }

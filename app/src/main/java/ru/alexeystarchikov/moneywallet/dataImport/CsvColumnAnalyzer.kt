@@ -59,7 +59,7 @@ class CsvColumnAnalyzer {
         clearDatabase: Boolean,
         fields: List<FieldPositionInfo>,
         database: MoneyWalletDatabase
-    ): List<ImportAccountInfo> {
+    ): Pair<List<ImportAccountInfo>, Int> {
         val result = mutableListOf<ImportAccountInfo>()
         val accountField = fields.firstOrNull { it.field == DataField.Account }
             ?: throw Exception("Couldn't find information for \"Account\" field")
@@ -73,12 +73,16 @@ class CsvColumnAnalyzer {
         val mainCurrency = database.currencyDao.mainCurrency!!
         val hasAccounts = database.accountDao.hasItems()
         val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
+        var rowsCount = 0
         csvReader { delimiter = separator.first() }.open(inputStream) {
-            if (skipFirstRow)
+            if (skipFirstRow) {
                 readNext()
+                ++rowsCount
+            }
 
             while (true) {
                 val line = readNext() ?: break
+                ++rowsCount
 
                 // Processing account
                 val sourceAccount = line[accountField.position]
@@ -107,7 +111,7 @@ class CsvColumnAnalyzer {
                     )
             }
         }
-        return result
+        return Pair(result, rowsCount)
     }
 
     private fun processAccount(

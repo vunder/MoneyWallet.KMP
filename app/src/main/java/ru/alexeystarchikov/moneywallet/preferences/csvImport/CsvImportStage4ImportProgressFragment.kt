@@ -42,8 +42,6 @@ class CsvImportStage4ImportProgressFragment : FragmentBase() {
                                 R.string.prefs_database_import_from_csv_progress_importing_accounts
                             ImportProgressStatus.ImportingTransactions ->
                                 R.string.prefs_database_import_from_csv_progress_importing_transactions
-                            ImportProgressStatus.ImportingSplits ->
-                                R.string.prefs_database_import_from_csv_progress_importing_splits
                             ImportProgressStatus.ImportingTransfers ->
                                 R.string.prefs_database_import_from_csv_progress_importing_transfers
                         }
