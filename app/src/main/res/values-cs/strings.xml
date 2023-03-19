@@ -438,6 +438,11 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_parameters_data_separator_empty_error">Column separator could not be empty</string>
     <string name="prefs_database_import_from_csv_account_settings_message">Configure account\'s settings that present in importing file</string>
     <string name="prefs_database_import_from_csv_account_settings_use_existing_account">Use existing account</string>
+    <string name="prefs_database_import_from_csv_progress_importing_none">Starting import</string>
+    <string name="prefs_database_import_from_csv_progress_importing_accounts">Importing accounts</string>
+    <string name="prefs_database_import_from_csv_progress_importing_transactions">Importing transactions</string>
+    <string name="prefs_database_import_from_csv_progress_importing_splits">Importing splits</string>
+    <string name="prefs_database_import_from_csv_progress_importing_transfers">Importing transfers</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>

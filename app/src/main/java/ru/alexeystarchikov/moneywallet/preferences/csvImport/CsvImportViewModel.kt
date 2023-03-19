@@ -219,10 +219,15 @@ class CsvImportViewModel @Inject constructor(
             mInputStream!!.reset()
             mDatabase.runInTransaction {
                 val importer = CsvDataImporter()
+                setImportProgress(0)
                 setImportStatus(ImportProgressStatus.ImportingAccounts)
                 importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
 
                 setImportStatus(ImportProgressStatus.ImportingTransactions)
+
+                setImportStatus(ImportProgressStatus.ImportingSplits)
+
+                setImportStatus(ImportProgressStatus.ImportingTransfers)
             }
 
             mJob?.cancel()

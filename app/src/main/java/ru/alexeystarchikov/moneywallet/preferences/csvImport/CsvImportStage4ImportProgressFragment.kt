@@ -5,7 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportProgressBinding
 
 class CsvImportStage4ImportProgressFragment : FragmentBase() {
@@ -25,5 +30,34 @@ class CsvImportStage4ImportProgressFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.importStatus.collect {
+                    binding.status.setText(
+                        when (it) {
+                            ImportProgressStatus.None ->
+                                R.string.prefs_database_import_from_csv_progress
+                            ImportProgressStatus.ImportingAccounts ->
+                                R.string.prefs_database_import_from_csv_progress_importing_accounts
+                            ImportProgressStatus.ImportingTransactions ->
+                                R.string.prefs_database_import_from_csv_progress_importing_transactions
+                            ImportProgressStatus.ImportingSplits ->
+                                R.string.prefs_database_import_from_csv_progress_importing_splits
+                            ImportProgressStatus.ImportingTransfers ->
+                                R.string.prefs_database_import_from_csv_progress_importing_transfers
+                        }
+                    )
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.importProgress.collect {
+                    binding.progress.text = "$it%"
+                }
+            }
+        }
     }
 }

@@ -5,5 +5,5 @@ enum class ImportProgressStatus {
     ImportingAccounts,
     ImportingTransactions,
     ImportingSplits,
-    ImportingTransfers
+    ImportingTransfers,
 }
