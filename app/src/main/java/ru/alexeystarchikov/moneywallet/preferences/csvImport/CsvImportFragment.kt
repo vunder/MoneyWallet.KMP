@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 @AndroidEntryPoint
 class CsvImportFragment : FragmentBase() {
@@ -96,11 +98,17 @@ class CsvImportFragment : FragmentBase() {
                                 .replace(R.id.wizard_placeholder, CsvImportStage4ImportProgressFragment())
                                 .commit()
                         CsvImportConfigurationStep.Finish -> {
-                            requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage5FinishedFragment())
-                                .commit()
-                            binding.goBack.visibility = View.GONE
-                            binding.goForward.visibility = View.GONE
+                            PreferencesHelper.resetDashboard(requireContext())
+                            AlertDialog.Builder(requireContext())
+                                .setTitle(R.string.prefs_database_import_from_csv_title)
+                                .setMessage(R.string.prefs_database_import_from_csv_completed)
+                                .setPositiveButton(R.string.dialog_ok, null)
+                                .setOnDismissListener {
+                                    requireActivity().onBackPressedDispatcher.onBackPressed()
+//                                    requireActivity().finish()
+                                }
+                                .setCancelable(false)
+                                .show()
                         }
                     }
                 }

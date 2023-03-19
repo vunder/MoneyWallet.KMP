@@ -37,7 +37,7 @@ class CsvImportStage4ImportProgressFragment : FragmentBase() {
                     binding.status.setText(
                         when (it) {
                             ImportProgressStatus.None ->
-                                R.string.prefs_database_import_from_csv_progress
+                                R.string.prefs_database_import_from_csv_title
                             ImportProgressStatus.ImportingAccounts ->
                                 R.string.prefs_database_import_from_csv_progress_importing_accounts
                             ImportProgressStatus.ImportingTransactions ->

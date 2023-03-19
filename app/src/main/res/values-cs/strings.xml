@@ -423,7 +423,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_export">Import or Export data</string>
     <string name="prefs_database_import_from_csv_title">Importovat z CSV</string>
     <string name="prefs_database_import_from_csv_summary">Imporovat data z CSV formátu</string>
-    <string name="prefs_database_import_from_csv_progress">Importing CSV data</string>
     <string name="prefs_database_import_from_csv_error">Error while importing CSV data. Please contact support\n%1$s</string>
     <string name="prefs_database_import_from_csv_done">CSV import finished in %1$s</string>
     <string name="prefs_database_import_from_csv_welcome_message">Import finance data from CSV-format file\n\n
@@ -442,6 +441,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Importing accounts</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Importing transactions and splits</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Importing transfers</string>
+    <string name="prefs_database_import_from_csv_completed">Import completed</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>

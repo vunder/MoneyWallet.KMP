@@ -17,7 +17,7 @@ class CsvColumnAnalyzer {
         val headers = mutableListOf<String>()
         csvReader { delimiter = separator.first() }.open(inputStream) {
             headers.addAll(readNext()!!)
-            for ((index, value) in headers.withIndex()) {
+            for (value in headers) {
                 val field = try {
                     DataField.valueOf(value)
                 } catch (ex: Throwable) {
