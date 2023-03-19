@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -77,6 +78,20 @@ class CsvImportFragment : FragmentBase() {
             }
         }
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.results.filterNotNull().collect {
+                    PreferencesHelper.resetDashboard(requireContext())
+                    AlertDialog.Builder(requireContext().applicationContext)
+                        .setTitle(R.string.prefs_database_import_from_csv_title)
+                        .setMessage(getString(R.string.prefs_database_import_from_csv_completed, it.accounts, it.transactions, it.splits, it.transfers))
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .setCancelable(false)
+                        .show()
+                }
+            }
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.stage.collect {
@@ -87,28 +102,37 @@ class CsvImportFragment : FragmentBase() {
                                 .commit()
                         CsvImportConfigurationStep.FileParameters ->
                             requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage2FileParametersFragment())
+                                .replace(
+                                    R.id.wizard_placeholder,
+                                    CsvImportStage2FileParametersFragment()
+                                )
                                 .commit()
                         CsvImportConfigurationStep.AccountSettings ->
                             requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage3AccountSettingsFragment())
+                                .replace(
+                                    R.id.wizard_placeholder,
+                                    CsvImportStage3AccountSettingsFragment()
+                                )
                                 .commit()
                         CsvImportConfigurationStep.ImportProgress ->
                             requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.wizard_placeholder, CsvImportStage4ImportProgressFragment())
+                                .replace(
+                                    R.id.wizard_placeholder,
+                                    CsvImportStage4ImportProgressFragment()
+                                )
                                 .commit()
                         CsvImportConfigurationStep.Finish -> {
-                            PreferencesHelper.resetDashboard(requireContext())
-                            AlertDialog.Builder(requireContext())
-                                .setTitle(R.string.prefs_database_import_from_csv_title)
-                                .setMessage(R.string.prefs_database_import_from_csv_completed)
-                                .setPositiveButton(R.string.dialog_ok, null)
-                                .setOnDismissListener {
-                                    requireActivity().onBackPressedDispatcher.onBackPressed()
+//                            PreferencesHelper.resetDashboard(requireContext())
+//                            AlertDialog.Builder(requireContext().applicationContext)
+//                                .setTitle(R.string.prefs_database_import_from_csv_title)
+//                                .setMessage(R.string.prefs_database_import_from_csv_completed)
+//                                .setPositiveButton(R.string.dialog_ok, null)
+//                                .setOnDismissListener {
+                            requireActivity().onBackPressedDispatcher.onBackPressed()
 //                                    requireActivity().finish()
-                                }
-                                .setCancelable(false)
-                                .show()
+//                                }
+//                                .setCancelable(false)
+//                                .show()
                         }
                     }
                 }

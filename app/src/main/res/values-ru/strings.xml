@@ -445,7 +445,7 @@
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Импорт счетов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Импорт платежей и сплитов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Импорт переводов</string>
-    <string name="prefs_database_import_from_csv_completed">Импорт завершен</string>
+    <string name="prefs_database_import_from_csv_completed">Импорт завершен, добавлено %1$d счета(в), %2$d платежей, %3$d сплитов и %4$d переводов</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>

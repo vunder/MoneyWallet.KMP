@@ -11,11 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
-import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
-import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
-import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.dataImport.*
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -45,6 +41,7 @@ class CsvImportViewModel @Inject constructor(
     private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
     private val mImportStatusFlow = MutableStateFlow(ImportProgressStatus.None)
     private val mImportProgressFlow = MutableStateFlow(0)
+    private val mResultsFlow = MutableStateFlow<ImportStatistics?>(null)
 
     private var mInputStream: InputStream? = null
     private var mTotalRows: Int = 0
@@ -62,6 +59,7 @@ class CsvImportViewModel @Inject constructor(
     val accountsMapping = mAccountsMappingFlow.asStateFlow()
     val importStatus = mImportStatusFlow.asStateFlow()
     val importProgress = mImportProgressFlow.asStateFlow()
+    val results = mResultsFlow.asStateFlow()
 
     fun init() {
         setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
@@ -222,6 +220,7 @@ class CsvImportViewModel @Inject constructor(
         mJob = Job()
         CoroutineScope(Dispatchers.IO + mJob!!).launch {
             mInputStream!!.reset()
+            var importStatistics: ImportStatistics? = null
             mDatabase.runInTransaction {
                 val importer = CsvDataImporter()
                 setImportProgress(0)
@@ -229,7 +228,7 @@ class CsvImportViewModel @Inject constructor(
                 importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
 
                 setImportStatus(ImportProgressStatus.ImportingTransactions)
-                importer.importTransactions(
+                importStatistics = importer.importTransactions(
                     mInputStream!!,
                     mSkipFirstRowFlow.value,
                     mSeparatorFlow.value.first(),
@@ -244,8 +243,10 @@ class CsvImportViewModel @Inject constructor(
 
             mJob?.cancel()
             mJob = null
+            mResultsFlow.emit(importStatistics)
             setStep(CsvImportConfigurationStep.Finish)
-            GlobalBus.post(DataChangeNotification("Transaction", null))
+            if (importStatistics?.anyChange() == true)
+                GlobalBus.post(DataChangeNotification("Transaction", null))
         }
     }
 

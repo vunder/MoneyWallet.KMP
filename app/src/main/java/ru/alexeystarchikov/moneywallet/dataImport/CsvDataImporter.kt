@@ -47,7 +47,10 @@ class CsvDataImporter {
         fields: List<FieldPositionInfo>,
         job: Job,
         progress: (Int) -> Unit
-    ) {
+    ): ImportStatistics {
+        var transactionsCount = 0
+        var splitsCount = 0
+        var transfersCount = 0
         csvReader { delimiter = separator }.open(inputStream) {
             var row = 0
             if (skipFirstLine) {
@@ -79,6 +82,7 @@ class CsvDataImporter {
                     if (transaction == null)
                         throw Exception("Found split without transaction")
 
+                    ++splitsCount
                     val splitAmount = resolveAmount(values[amount])
                     val split = Split(
                         amount = splitAmount,
@@ -96,6 +100,7 @@ class CsvDataImporter {
                     )
                     database.transactionDao.add(split)
                 } else {
+                    ++transactionsCount
                     val transactionAmount = resolveAmount(values[amount])
                     transaction = Transaction(
                         receiverId = if (receiver >= 0) resolveReceiver(
@@ -149,6 +154,7 @@ class CsvDataImporter {
 
                     val transferMatch = regex.find(values[category])
                     if (transferMatch != null && transferMatch.groupValues.size > 1) {
+                        ++transfersCount
                         val otherTransaction = Transaction(
                             receiverId = transaction.receiverId,
                             date = transaction.date,
@@ -171,6 +177,13 @@ class CsvDataImporter {
                 progress(row++)
             }
         }
+
+        return ImportStatistics(
+            accounts.count { !it.useExistingAccount },
+            transactionsCount,
+            splitsCount,
+            transfersCount
+        )
     }
 
     fun importData(database: MoneyWalletDatabase, inputStream: InputStream, job: Job) {
