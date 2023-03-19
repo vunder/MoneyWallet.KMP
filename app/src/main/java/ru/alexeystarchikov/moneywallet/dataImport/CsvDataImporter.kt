@@ -50,8 +50,7 @@ class CsvDataImporter {
     ) {
         csvReader { delimiter = separator }.open(inputStream) {
             var row = 0
-            if (skipFirstLine)
-            {
+            if (skipFirstLine) {
                 readNext()
                 progress(row++)
             }
@@ -70,6 +69,7 @@ class CsvDataImporter {
             val tags = fields.firstOrNull { it.field == DataField.Tags }?.position ?: -1
             val location = fields.firstOrNull { it.field == DataField.Location }?.position ?: -1
             val rAccounts = accounts.associate { it.sourceName to it.existingAccount.id }
+            val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
 
             var transaction: Transaction? = null
             while (job.isActive) {
@@ -145,6 +145,27 @@ class CsvDataImporter {
                                     accuracy = if (items.size > 2) items[2] else 0.0
                                 )
                             )
+                    }
+
+                    val transferMatch = regex.find(values[category])
+                    if (transferMatch != null && transferMatch.groupValues.size > 1) {
+                        val otherTransaction = Transaction(
+                            receiverId = transaction.receiverId,
+                            date = transaction.date,
+                            accountId = rAccounts[transferMatch.groupValues[1]]
+                                ?: throw Exception("Account \"${values[account]}\" was not found"),
+                            amount = -transaction.amount,
+                            categoryId = transaction.categoryId,
+                            projectId = transaction.projectId,
+                            contact = transaction.contact,
+                            number = transaction.number,
+                            memo = transaction.memo,
+                            isConfirmed = transaction.isConfirmed,
+                            otherTransactionId = transaction.id
+                        )
+                        database.transactionDao.add(otherTransaction)
+                        transaction.otherTransactionId = otherTransaction.id
+                        database.transactionDao.update(transaction)
                     }
                 }
                 progress(row++)

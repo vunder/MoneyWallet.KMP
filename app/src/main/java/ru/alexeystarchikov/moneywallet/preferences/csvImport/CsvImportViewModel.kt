@@ -237,8 +237,6 @@ class CsvImportViewModel @Inject constructor(
                 ) {
                     setImportProgress((it.toFloat() / mTotalRows * 100.0).toInt())
                 }
-
-                setImportStatus(ImportProgressStatus.ImportingTransfers)
             }
 
             mJob?.cancel()
