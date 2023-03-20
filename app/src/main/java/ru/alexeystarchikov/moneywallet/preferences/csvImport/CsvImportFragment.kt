@@ -84,7 +84,7 @@ class CsvImportFragment : FragmentBase() {
                 mViewModel.results.filterNotNull().collect {
                     if (it.anyChange())
                         PreferencesHelper.resetDashboard(requireContext())
-                    AlertDialog.Builder(requireContext().applicationContext)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.prefs_database_import_from_csv_title)
                         .setMessage(
                             getString(
@@ -96,6 +96,10 @@ class CsvImportFragment : FragmentBase() {
                                 it.transfers
                             )
                         )
+                        .setOnDismissListener {
+                            requireActivity().onBackPressedDispatcher.onBackPressed()
+//                                    requireActivity().finish()
+                        }
                         .setPositiveButton(R.string.dialog_ok, null)
                         .setCancelable(false)
                         .show()
@@ -105,9 +109,13 @@ class CsvImportFragment : FragmentBase() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.errors.filter { it.isNotBlank() }.collect {
-                    AlertDialog.Builder(requireContext().applicationContext)
+                    AlertDialog.Builder(requireContext())
                         .setTitle(R.string.prefs_database_import_from_csv_title)
                         .setMessage(getString(R.string.prefs_database_import_from_csv_error, it))
+                        .setOnDismissListener {
+                            requireActivity().onBackPressedDispatcher.onBackPressed()
+//                                    requireActivity().finish()
+                        }
                         .setPositiveButton(R.string.dialog_ok, null)
                         .setCancelable(false)
                         .show()
@@ -151,7 +159,7 @@ class CsvImportFragment : FragmentBase() {
 //                                .setMessage(R.string.prefs_database_import_from_csv_completed)
 //                                .setPositiveButton(R.string.dialog_ok, null)
 //                                .setOnDismissListener {
-                            requireActivity().onBackPressedDispatcher.onBackPressed()
+//                            requireActivity().onBackPressedDispatcher.onBackPressed()
 //                                    requireActivity().finish()
 //                                }
 //                                .setCancelable(false)
