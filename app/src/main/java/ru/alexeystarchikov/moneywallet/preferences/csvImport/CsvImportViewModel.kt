@@ -216,6 +216,7 @@ class CsvImportViewModel @Inject constructor(
                     mDatabase
                 )
                 mAccountsMappingFlow.emit(result.first)
+                checkIfCanNextOrPrev(mStepFlow.value)
                 mTotalRows = result.second
             }
         }
