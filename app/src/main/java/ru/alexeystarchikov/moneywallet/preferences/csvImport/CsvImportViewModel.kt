@@ -12,11 +12,14 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import javax.inject.Inject
+import kotlin.time.ExperimentalTime
+import kotlin.time.measureTime
 
 @HiltViewModel
 class CsvImportViewModel @Inject constructor(
@@ -42,6 +45,7 @@ class CsvImportViewModel @Inject constructor(
     private val mImportStatusFlow = MutableStateFlow(ImportProgressStatus.None)
     private val mImportProgressFlow = MutableStateFlow(0)
     private val mResultsFlow = MutableStateFlow<ImportStatistics?>(null)
+    private val mErrorsFlow = MutableStateFlow("")
 
     private var mInputStream: InputStream? = null
     private var mTotalRows: Int = 0
@@ -60,6 +64,7 @@ class CsvImportViewModel @Inject constructor(
     val importStatus = mImportStatusFlow.asStateFlow()
     val importProgress = mImportProgressFlow.asStateFlow()
     val results = mResultsFlow.asStateFlow()
+    val errors = mErrorsFlow.asStateFlow()
 
     fun init() {
         setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
@@ -216,37 +221,46 @@ class CsvImportViewModel @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalTime::class)
     private fun startImport() {
         mJob = Job()
         CoroutineScope(Dispatchers.IO + mJob!!).launch {
             mInputStream!!.reset()
             var importStatistics: ImportStatistics? = null
-            mDatabase.runInTransaction {
-                val importer = CsvDataImporter()
-                setImportProgress(0)
-                setImportStatus(ImportProgressStatus.ImportingAccounts)
-                importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
+            try {
+                mDatabase.runInTransaction {
+                    val duration = measureTime {
+                        val importer = CsvDataImporter()
+                        setImportProgress(0)
+                        setImportStatus(ImportProgressStatus.ImportingAccounts)
+                        importer.importAccounts(mDatabase, mAccountsMappingFlow.value, mJob!!)
 
-                setImportStatus(ImportProgressStatus.ImportingTransactions)
-                importStatistics = importer.importTransactions(
-                    mInputStream!!,
-                    mSkipFirstRowFlow.value,
-                    mSeparatorFlow.value.first(),
-                    mDatabase,
-                    mAccountsMappingFlow.value,
-                    mFieldsMappingFlow.value,
-                    mJob!!
-                ) {
-                    setImportProgress((it.toFloat() / mTotalRows * 100.0).toInt())
+                        setImportStatus(ImportProgressStatus.ImportingTransactions)
+                        importStatistics = importer.importTransactions(
+                            mInputStream!!,
+                            mSkipFirstRowFlow.value,
+                            mSeparatorFlow.value.first(),
+                            mDatabase,
+                            mAccountsMappingFlow.value,
+                            mFieldsMappingFlow.value,
+                            mJob!!
+                        ) {
+                            setImportProgress((it.toFloat() / mTotalRows * 100.0).toInt())
+                        }
+                    }
+                    importStatistics?.duration = duration
                 }
+            } catch (e: Throwable) {
+                CrashesHelper.logError(e, "CSV import process")
+                mErrorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+            } finally {
+                mJob?.cancel()
+                mJob = null
+                mResultsFlow.emit(importStatistics)
+                setStep(CsvImportConfigurationStep.Finish)
+                if (importStatistics?.anyChange() == true)
+                    GlobalBus.post(DataChangeNotification("Transaction", null))
             }
-
-            mJob?.cancel()
-            mJob = null
-            mResultsFlow.emit(importStatistics)
-            setStep(CsvImportConfigurationStep.Finish)
-            if (importStatistics?.anyChange() == true)
-                GlobalBus.post(DataChangeNotification("Transaction", null))
         }
     }
 
