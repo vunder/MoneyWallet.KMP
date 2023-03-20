@@ -186,6 +186,7 @@ class CsvDataImporter {
         )
     }
 
+    /*
     fun importData(database: MoneyWalletDatabase, inputStream: InputStream, job: Job) {
         csvReader().open(inputStream) {
             val headers = this.readNext() ?: throw Exception("No headers found")
@@ -291,6 +292,7 @@ class CsvDataImporter {
             }
         }
     }
+     */
 
     private fun resolveReceiver(name: String?, database: MoneyWalletDatabase): UUID? {
         if (name.isNullOrBlank())
