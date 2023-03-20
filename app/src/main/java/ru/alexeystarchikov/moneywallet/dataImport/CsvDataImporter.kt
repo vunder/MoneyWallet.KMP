@@ -55,7 +55,7 @@ class CsvDataImporter {
             var row = 0
             if (skipFirstLine) {
                 readNext()
-                progress(row++)
+                progress(++row)
             }
 
             val receiver = fields.firstOrNull { it.field == DataField.Receiver }?.position ?: -1
@@ -174,7 +174,7 @@ class CsvDataImporter {
                         database.transactionDao.update(transaction)
                     }
                 }
-                progress(row++)
+                progress(++row)
             }
         }
 
