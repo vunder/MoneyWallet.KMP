@@ -273,7 +273,7 @@ class CsvImportViewModel @Inject constructor(
 
     private fun setImportProgress(value: Int) {
         viewModelScope.launch {
-            mImportProgressFlow.emit(0)
+            mImportProgressFlow.emit(value)
         }
     }
 }
