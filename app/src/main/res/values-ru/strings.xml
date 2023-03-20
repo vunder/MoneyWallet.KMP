@@ -427,8 +427,6 @@
     <string name="prefs_database_import_export">Импорт или Экспорт данных</string>
     <string name="prefs_database_import_from_csv_title">Импорт из CSV</string>
     <string name="prefs_database_import_from_csv_summary">Импорт финансовых данных из файла формата CSV</string>
-    <string name="prefs_database_import_from_csv_error">Ошибка импорта CSV. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
-    <string name="prefs_database_import_from_csv_done">Импорт CSV выполнен за %1$s</string>
     <string name="prefs_database_import_from_csv_welcome_message">Импортировать данные по финансовым операциях из файла в формате CSV\n\n
 1. Выберите файл для импорта\n
 2. Задайте параметры импорта\n
@@ -445,7 +443,9 @@
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Импорт счетов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Импорт платежей и сплитов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Импорт переводов</string>
-    <string name="prefs_database_import_from_csv_completed">Импорт завершен, добавлено %1$d счета(в), %2$d платежей, %3$d сплитов и %4$d переводов</string>
+    <string name="prefs_database_import_from_csv_completed">Импорт завершен за %1$s, добавлено %2$d счета(в), %3$d платежей, %4$d сплитов и %5$d переводов</string>
+    <string name="prefs_database_import_from_csv_error">При выпонении импорта из CSV произошла ошибка\n
+$1%s</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>

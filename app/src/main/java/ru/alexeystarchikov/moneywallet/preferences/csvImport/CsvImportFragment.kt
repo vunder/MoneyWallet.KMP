@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -81,10 +82,32 @@ class CsvImportFragment : FragmentBase() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.results.filterNotNull().collect {
-                    PreferencesHelper.resetDashboard(requireContext())
+                    if (it.anyChange())
+                        PreferencesHelper.resetDashboard(requireContext())
                     AlertDialog.Builder(requireContext().applicationContext)
                         .setTitle(R.string.prefs_database_import_from_csv_title)
-                        .setMessage(getString(R.string.prefs_database_import_from_csv_completed, it.accounts, it.transactions, it.splits, it.transfers))
+                        .setMessage(
+                            getString(
+                                R.string.prefs_database_import_from_csv_completed,
+                                it.duration.toString(),
+                                it.accounts,
+                                it.transactions,
+                                it.splits,
+                                it.transfers
+                            )
+                        )
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .setCancelable(false)
+                        .show()
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.errors.filter { it.isNotBlank() }.collect {
+                    AlertDialog.Builder(requireContext().applicationContext)
+                        .setTitle(R.string.prefs_database_import_from_csv_title)
+                        .setMessage(getString(R.string.prefs_database_import_from_csv_error, it))
                         .setPositiveButton(R.string.dialog_ok, null)
                         .setCancelable(false)
                         .show()
