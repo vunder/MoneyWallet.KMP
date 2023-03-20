@@ -51,4 +51,7 @@ abstract class CurrencyDao {
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun getRates(currencyId: UUID): List<CurrencyRate>
+
+    @Query("SELECT * FROM Currency WHERE (ISOCode=:pattern) OR (Name=:pattern) LIMIT 1")
+    abstract fun find(pattern: String): Currency?
 }

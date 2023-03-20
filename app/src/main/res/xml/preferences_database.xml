@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <PreferenceCategory
         app:icon="@drawable/ic_backup_black_24dp"
@@ -58,7 +58,11 @@
             app:key="database_import_csv"
             app:iconSpaceReserved="false"
             app:title="@string/prefs_database_import_from_csv_title"
-            app:summary="@string/prefs_database_import_from_csv_summary" />
+            app:summary="@string/prefs_database_import_from_csv_summary">
+            <intent
+                android:targetClass="ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity"
+                android:targetPackage="ru.alexeystarchikov.moneywallet" />
+        </Preference>
 
         <ru.alexeystarchikov.moneywallet.preferences.DatabaseCsvExportPreference
             app:iconSpaceReserved="false"

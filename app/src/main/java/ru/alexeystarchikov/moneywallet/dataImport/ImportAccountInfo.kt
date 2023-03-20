@@ -1,0 +1,22 @@
+package ru.alexeystarchikov.moneywallet.dataImport
+
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+import java.util.*
+
+data class ImportAccountInfo(
+    val sourceName: String,
+    val allowSelectExistingAccount: Boolean,
+    val canUseExistingAccount: Boolean,
+    var useExistingAccount: Boolean,
+    var existingAccount: Account,
+    var name: String,
+    var type: AccountType,
+    var currency: Currency,
+    var description: String,
+    var isOpen: Boolean,
+    var startBalance: BigDecimal,
+    var startBalanceDate: Date
+)

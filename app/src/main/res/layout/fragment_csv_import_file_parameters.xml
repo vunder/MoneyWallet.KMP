@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <CheckBox
+        android:id="@+id/clear_database"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/prefs_database_import_from_csv_parameters_clear_database"
+        android:layout_alignParentStart="true" />
+
+    <CheckBox
+        android:id="@+id/skip_first_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/prefs_database_import_from_csv_parameters_have_headers_line"
+        android:layout_alignParentStart="true"
+        android:layout_below="@id/clear_database"/>
+
+    <TextView
+        android:id="@+id/first_row_description"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AppCompat.Small"
+        android:text="@string/prefs_database_import_from_csv_parameters_does_not_have_header_description"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-12dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_below="@id/skip_first_row" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/separator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/first_row_description"
+        android:layout_marginTop="8dp"
+        android:layout_marginHorizontal="8dp"
+        android:hint="@string/prefs_database_import_from_csv_parameters_data_separator">
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:maxLength="1"
+            tools:text="," />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/column_mappings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/separator"
+        android:layout_alignParentBottom="true"
+        android:paddingHorizontal="8dp" />
+
+</RelativeLayout>

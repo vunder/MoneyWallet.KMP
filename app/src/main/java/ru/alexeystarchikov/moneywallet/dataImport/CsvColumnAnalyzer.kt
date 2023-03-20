@@ -1,0 +1,152 @@
+package ru.alexeystarchikov.moneywallet.dataImport
+
+import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.io.InputStream
+import java.math.BigDecimal
+import java.util.*
+
+class CsvColumnAnalyzer {
+    fun hasHeaders(
+        inputStream: InputStream,
+        separator: String
+    ): Boolean {
+        val fields = mutableListOf<DataField>()
+        val headers = mutableListOf<String>()
+        csvReader { delimiter = separator.first() }.open(inputStream) {
+            headers.addAll(readNext()!!)
+            for (value in headers) {
+                val field = try {
+                    DataField.valueOf(value)
+                } catch (ex: Throwable) {
+                    DataField.Ignore
+                }
+                fields.add(field)
+            }
+        }
+        return fields.size > (headers.size / 2.0)
+    }
+
+    fun analyzeColumns(
+        inputStream: InputStream,
+        separator: String
+    ): List<FieldPositionInfo> {
+        val result = mutableListOf<FieldPositionInfo>()
+        csvReader { delimiter = separator.first() }.open(inputStream) {
+            val headers = readNext()!!
+            for ((index, value) in headers.withIndex()) {
+                val field = try {
+                    val fld = DataField.valueOf(value)
+                    if (result.find { it.field == fld } == null)
+                        fld
+                    else
+                        DataField.Ignore
+                } catch (ex: Throwable) {
+                    DataField.Ignore
+                }
+                result.add(FieldPositionInfo(index, field, value))
+            }
+        }
+        return result
+    }
+
+    fun analyzeAccounts(
+        inputStream: InputStream,
+        separator: String,
+        skipFirstRow: Boolean,
+        clearDatabase: Boolean,
+        fields: List<FieldPositionInfo>,
+        database: MoneyWalletDatabase
+    ): Pair<List<ImportAccountInfo>, Int> {
+        val result = mutableListOf<ImportAccountInfo>()
+        val accountField = fields.firstOrNull { it.field == DataField.Account }
+            ?: throw Exception("Couldn't find information for \"Account\" field")
+//        val amountField = fields.firstOrNull { it.field == DataField.Amount }
+//            ?: throw Exception("Couldn't find information for \"Amount\" field")
+        val categoryField = fields.firstOrNull { it.field == DataField.Category }
+            ?: throw Exception("Couldn't find information for \"Category\" field")
+//        val dateField = fields.firstOrNull { it.field == DataField.Date }
+//            ?: throw Exception("Couldn't find information for \"Date\" field")
+        val currencyField = fields.firstOrNull { it.field == DataField.Currency }
+        val mainCurrency = database.currencyDao.mainCurrency!!
+        val hasAccounts = database.accountDao.hasItems()
+        val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
+        var rowsCount = 0
+        csvReader { delimiter = separator.first() }.open(inputStream) {
+            if (skipFirstRow) {
+                readNext()
+                ++rowsCount
+            }
+
+            while (true) {
+                val line = readNext() ?: break
+                ++rowsCount
+
+                // Processing account
+                val sourceAccount = line[accountField.position]
+                val currency = currencyField?.let {
+                    database.currencyDao.find(line[it.position])
+                } ?: run { mainCurrency }
+                processAccount(
+                    sourceAccount,
+                    currency,
+                    clearDatabase,
+                    hasAccounts,
+                    result,
+                    database
+                )
+                //Adding account from transfer
+                val category = line[categoryField.position]
+                val transferMatch = regex.find(category)
+                if (transferMatch != null)
+                    processAccount(
+                        if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
+                        mainCurrency,
+                        clearDatabase,
+                        hasAccounts,
+                        result,
+                        database
+                    )
+            }
+        }
+        return Pair(result, rowsCount)
+    }
+
+    private fun processAccount(
+        sourceAccount: String,
+        currency: Currency,
+        clearDatabase: Boolean,
+        hasAccounts: Boolean,
+        infos: MutableList<ImportAccountInfo>,
+        database: MoneyWalletDatabase
+    ) {
+        if (sourceAccount.isBlank() || infos.any { it.sourceName == sourceAccount })
+            return
+
+        val account = (if (!clearDatabase && hasAccounts)
+            database.accountDao.findExact(sourceAccount)
+        else
+            null) ?: database.accountDao.first()
+
+        infos.add(
+            ImportAccountInfo(
+                sourceName = sourceAccount,
+                allowSelectExistingAccount = !clearDatabase && hasAccounts,
+                canUseExistingAccount = hasAccounts,
+                useExistingAccount = hasAccounts && !clearDatabase && database.accountDao.findExact(
+                    sourceAccount
+                ) != null,
+                existingAccount = account!!,
+                name = sourceAccount,
+                type = AccountType.BankAccount,
+                currency = currency,
+                description = "",
+                isOpen = true,
+                startBalance = BigDecimal.ZERO,
+                startBalanceDate = Date()
+            )
+        )
+    }
+}
