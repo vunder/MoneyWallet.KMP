@@ -15,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -24,14 +25,17 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.AmountLeft
 import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
@@ -55,16 +59,15 @@ class BudgetDetailsFragment : FragmentBase() {
         if (arguments != null) {
             lifecycleScope.launch {
                 database.budgetDao.getLive(requireArguments().getUUID(ARG_BUDGET_ID))
-                    .collect { budget: Budget? ->
-                        if (budget != null) {
-                            viewModel.setBudget(budget)
-                            val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
-                            actionBar?.title = String.format(
-                                Locale.getDefault(),
-                                getString(R.string.budget_details_title),
-                                budget.name.replace("\"", "\\\"")
-                            )
-                        }
+                    .filterNotNull()
+                    .collect { budget ->
+                        viewModel.setBudget(budget)
+                        val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                        actionBar?.title = String.format(
+                            Locale.getDefault(),
+                            getString(R.string.budget_details_title),
+                            budget.name.replace("\"", "\\\"")
+                        )
                     }
             }
             binding.budgetDetailsEdit.setOnClickListener {
@@ -97,9 +100,7 @@ class BudgetDetailsFragment : FragmentBase() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.period().collect { text: String ->
-                    binding.budgetDetailsPeriod.text = text
-                }
+                viewModel.budget.collect { updateBudgetPeriodTitle(it) }
             }
         }
         val mainCurrency = viewModel.mainCurrency.onEach {
@@ -225,6 +226,48 @@ class BudgetDetailsFragment : FragmentBase() {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun updateBudgetPeriodTitle(budget: Budget) {
+        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+        if (budget.type === BudgetType.Weekly) {
+            val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
+            binding.budgetDetailsPeriod.text =
+                String.format(
+                    Locale.getDefault(),
+                    getString(R.string.budget_details_period),
+                    sdf.format(budgetTypeHelper.dateStart),
+                    sdf.format(budgetTypeHelper.budgetDateEnd)
+                )
+        } else if (budget.type === BudgetType.Monthly) {
+            if (budget.startDate == null && budget.endDate == null) {
+                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                binding.budgetDetailsPeriod.text = sdf.format(budgetTypeHelper.dateStart)
+            } else {
+                val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
+                binding.budgetDetailsPeriod.text =
+                    String.format(
+                        Locale.getDefault(),
+                        getString(R.string.budget_details_period),
+                        sdf.format(budgetTypeHelper.dateStart),
+                        sdf.format(budgetTypeHelper.budgetDateEnd)
+                    )
+            }
+        } else if (budget.type === BudgetType.Yearly) {
+            if (budget.startDate == null && budget.endDate == null) {
+                val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
+                binding.budgetDetailsPeriod.text = sdf.format(budgetTypeHelper.dateStart)
+            } else {
+                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                binding.budgetDetailsPeriod.text =
+                    String.format(
+                        Locale.getDefault(),
+                        getString(R.string.budget_details_period),
+                        sdf.format(budgetTypeHelper.dateStart),
+                        sdf.format(budgetTypeHelper.budgetDateEnd)
+                    )
             }
         }
     }
