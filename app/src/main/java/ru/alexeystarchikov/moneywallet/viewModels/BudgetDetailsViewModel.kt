@@ -42,7 +42,7 @@ class BudgetDetailsViewModel @Inject constructor(
 ) : AndroidViewModel(application) {
     private val currency: Currency? = database.currencyDao.mainCurrency
     private var mBudget: Budget? = null
-    private val budgetData = MutableSharedFlow<Budget>()
+    private val mBudgetFlow = MutableSharedFlow<Budget>()
     private val mLimitFlow = MutableSharedFlow<BigDecimal>()
     private val mAmountSpendStatusFlow = MutableSharedFlow<AmountSpend>()
     private val mAmountSpendFlow = MutableSharedFlow<BigDecimal>()
@@ -50,16 +50,17 @@ class BudgetDetailsViewModel @Inject constructor(
     private val mAmountLeftFlow = MutableSharedFlow<BigDecimal>()
     private val progressData = MutableSharedFlow<Double>()
     private val statisticsData = MutableSharedFlow<List<PeriodInfo>>()
-    private val leftWithPeriodsHeaderData = MutableSharedFlow<String?>()
+    private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
     private val leftWithPeriodsValueData = MutableSharedFlow<String?>()
 
     val mainCurrency = database.currencyDao.mainCurrency()
-    val budget = budgetData.asSharedFlow()
+    val budget = mBudgetFlow.asSharedFlow()
     val limit = mLimitFlow.asSharedFlow()
     val amountSpend = mAmountSpendFlow.asSharedFlow()
     val amountSpendStatus = mAmountSpendStatusFlow.asSharedFlow()
     val amountLeft = mAmountLeftFlow.asSharedFlow()
     val amountLeftStatus = mAmountLeftStatusFlow.asSharedFlow()
+    val leftWithPeriodsHeader = mLeftWithPeriodsHeaderFlow.asSharedFlow()
 
     fun setBudget(budget: Budget) {
         mBudget = budget
@@ -70,7 +71,7 @@ class BudgetDetailsViewModel @Inject constructor(
             if (budgetChanged) {
                 database.budgetDao.update(budget)
             } else {
-                budgetData.emit(budget)
+                mBudgetFlow.emit(budget)
                 val amount = budget.limit.subtract(budget.balance)
                 if (budget.limit < BigDecimal.ZERO) {
                     mAmountSpendStatusFlow.emit(AmountSpend.Spend)
@@ -110,16 +111,12 @@ class BudgetDetailsViewModel @Inject constructor(
         return statisticsData
     }
 
-    fun leftWithPeriodsHeader(): SharedFlow<String?> {
-        return leftWithPeriodsHeaderData
-    }
-
     fun leftWithPeriodsValue(): SharedFlow<String?> {
         return leftWithPeriodsValueData
     }
 
     fun transactions(): Flow<DataSource.Factory<Int, Transaction>> {
-        return budgetData.map { (id, _, type, _, _, _, startDate, endDate) ->
+        return mBudgetFlow.map { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(
                 SimpleSQLiteQuery(
@@ -315,23 +312,19 @@ class BudgetDetailsViewModel @Inject constructor(
                     )
                 amount = amount.subtract(total)
                 val amountText = if (mBudget!!.limit < BigDecimal.ZERO) {
-                    leftWithPeriodsHeaderData.emit(
-                        getApplication<Application>().getString(
-                            if (amount > BigDecimal.ZERO) R.string.budget_details_spend_overdraft else R.string.budget_details_left
-                        )
+                    mLeftWithPeriodsHeaderFlow.emit(
+                            if (amount > BigDecimal.ZERO) AmountLeft.SpendOverdraft else AmountLeft.Left
                     )
                     "+" + currency.amountToText(amount.abs())
                 } else {
-                    leftWithPeriodsHeaderData.emit(
-                        getApplication<Application>().getString(
-                            if (amount < BigDecimal.ZERO) R.string.budget_details_over_earned else R.string.budget_details_not_earned
-                        )
+                    mLeftWithPeriodsHeaderFlow.emit(
+                            if (amount < BigDecimal.ZERO) AmountLeft.OverEarned else AmountLeft.NotEarned
                     )
                     "-" + currency.amountToText(amount.abs())
                 }
                 leftWithPeriodsValueData.emit(amountText)
             } else {
-                leftWithPeriodsHeaderData.emit("")
+                mLeftWithPeriodsHeaderFlow.emit(AmountLeft.Unknown)
                 leftWithPeriodsValueData.emit("")
             }
         }

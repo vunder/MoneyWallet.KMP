@@ -204,10 +204,17 @@ class BudgetDetailsFragment : FragmentBase() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.leftWithPeriodsHeader().collect { text: String? ->
+                viewModel.leftWithPeriodsHeader.collect {
+                    binding.leftWithPeriodsTitle.text = when (it) {
+                        AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
+                        AmountLeft.Left -> getString(R.string.budget_details_left)
+                        AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
+                        AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
+                        else -> ""
+                    }
+
                     binding.leftWithPeriodsTitle.visibility =
-                        if (text.isNullOrBlank()) View.GONE else View.VISIBLE
-                    binding.leftWithPeriodsTitle.text = text
+                        if (it == AmountLeft.Unknown) View.GONE else View.VISIBLE
                 }
             }
         }
