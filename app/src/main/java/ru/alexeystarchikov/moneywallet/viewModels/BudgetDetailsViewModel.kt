@@ -51,7 +51,7 @@ class BudgetDetailsViewModel @Inject constructor(
     private val progressData = MutableSharedFlow<Double>()
     private val statisticsData = MutableSharedFlow<List<PeriodInfo>>()
     private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
-    private val leftWithPeriodsValueData = MutableSharedFlow<String?>()
+    private val mLeftWithPeriodsValueFlow = MutableSharedFlow<BigDecimal?>()
 
     val mainCurrency = database.currencyDao.mainCurrency()
     val budget = mBudgetFlow.asSharedFlow()
@@ -61,6 +61,7 @@ class BudgetDetailsViewModel @Inject constructor(
     val amountLeft = mAmountLeftFlow.asSharedFlow()
     val amountLeftStatus = mAmountLeftStatusFlow.asSharedFlow()
     val leftWithPeriodsHeader = mLeftWithPeriodsHeaderFlow.asSharedFlow()
+    val leftWithPeriodsValue = mLeftWithPeriodsValueFlow.asSharedFlow()
 
     fun setBudget(budget: Budget) {
         mBudget = budget
@@ -109,10 +110,6 @@ class BudgetDetailsViewModel @Inject constructor(
 
     fun statistics(): SharedFlow<List<PeriodInfo>> {
         return statisticsData
-    }
-
-    fun leftWithPeriodsValue(): SharedFlow<String?> {
-        return leftWithPeriodsValueData
     }
 
     fun transactions(): Flow<DataSource.Factory<Int, Transaction>> {
@@ -311,21 +308,20 @@ class BudgetDetailsViewModel @Inject constructor(
                         mBudget!!.balance
                     )
                 amount = amount.subtract(total)
-                val amountText = if (mBudget!!.limit < BigDecimal.ZERO) {
+                if (mBudget!!.limit < BigDecimal.ZERO) {
                     mLeftWithPeriodsHeaderFlow.emit(
                             if (amount > BigDecimal.ZERO) AmountLeft.SpendOverdraft else AmountLeft.Left
                     )
-                    "+" + currency.amountToText(amount.abs())
+                    mLeftWithPeriodsValueFlow.emit(amount.abs())
                 } else {
                     mLeftWithPeriodsHeaderFlow.emit(
                             if (amount < BigDecimal.ZERO) AmountLeft.OverEarned else AmountLeft.NotEarned
                     )
-                    "-" + currency.amountToText(amount.abs())
+                    mLeftWithPeriodsValueFlow.emit(amount.abs().negate())
                 }
-                leftWithPeriodsValueData.emit(amountText)
             } else {
                 mLeftWithPeriodsHeaderFlow.emit(AmountLeft.Unknown)
-                leftWithPeriodsValueData.emit("")
+                mLeftWithPeriodsValueFlow.emit(null)
             }
         }
         statisticsData.emit(periods)

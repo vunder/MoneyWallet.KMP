@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.AmountLeft
 import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -220,19 +221,23 @@ class BudgetDetailsFragment : FragmentBase() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.leftWithPeriodsValue().collect { text: String? ->
-                    binding.leftWithPeriodsValue.visibility =
-                        if (text.isNullOrBlank()) View.GONE else View.VISIBLE
-                    if (context != null && !text.isNullOrBlank()) {
-                        binding.leftWithPeriodsValue.text = text
+                combine(mainCurrency, viewModel.leftWithPeriodsValue) { currency, value ->
+                    if (value != null) {
+                        binding.leftWithPeriodsValue.visibility = View.VISIBLE
+                        binding.leftWithPeriodsValue.text =
+                            (if (value >= BigDecimal.ZERO) "+" else "-") + currency.amountToText(
+                                value.abs()
+                            )
                         binding.leftWithPeriodsValue.setTextColor(
                             ContextCompat.getColor(
                                 requireContext(),
-                                if (text.startsWith("+")) R.color.amountPositive else R.color.amountNegative
+                                if (value >= BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative
                             )
                         )
+                    } else {
+                        binding.leftWithPeriodsValue.visibility = View.GONE
                     }
-                }
+                }.collect {}
             }
         }
     }
