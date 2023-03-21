@@ -13,10 +13,14 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.NoAccountsException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -49,7 +53,7 @@ class TransactionEditViewModel @Inject constructor(
 ) : AndroidViewModel(application) {
     private val mEditModeData = MutableLiveData<Boolean>()
     private val mAccountTextData = MutableLiveData<String>()
-    private val mReceiverTextData = MutableLiveData<String>()
+    private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryTextData = MutableLiveData<String?>()
     private val mProjectTextData = MutableLiveData<String?>()
     private val mAmountTextData = MutableLiveData<String>()
@@ -113,6 +117,8 @@ class TransactionEditViewModel @Inject constructor(
     private val images2Delete: MutableList<TransactionImage> = ArrayList()
     private var tagsList: MutableList<String> = ArrayList()
     private var mAutoGenerateNumber = false
+
+    val receiverFlow = mReceiverFlow.asStateFlow()
 
     fun init(
         transactionId: UUID,
@@ -419,8 +425,6 @@ class TransactionEditViewModel @Inject constructor(
         }
 
     fun accountText(): LiveData<String> = mAccountTextData
-
-    fun receiverText(): LiveData<String> = mReceiverTextData
 
     fun accountBalanceText(): LiveData<String> = mAccountBalanceTextData
 
@@ -1377,10 +1381,8 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseReceiver() {
-        if (mReceiver != null) {
-            mReceiverTextData.postValue(mReceiver!!.name)
-        } else {
-            mReceiverTextData.postValue(getString(R.string.EmptyText))
+        viewModelScope.launch {
+            mReceiverFlow.emit(mReceiver)
         }
     }
 

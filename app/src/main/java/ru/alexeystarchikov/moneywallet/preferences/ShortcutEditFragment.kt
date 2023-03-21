@@ -223,9 +223,13 @@ class ShortcutEditFragment : FragmentBase() {
         viewModel.categoryText().observe(
             viewLifecycleOwner
         ) { text: String? -> binding.categoryField.category.text = text }
-        viewModel.receiverText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.receiverField.receiver.text = text }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.receiverFlow.collect {
+                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
+                }
+            }
+        }
         viewModel.projectText()
             .observe(
                 viewLifecycleOwner

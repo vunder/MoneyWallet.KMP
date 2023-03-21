@@ -192,7 +192,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                     .collectLatest { viewModel.setNumber(it) }
             }
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.contactField.contact.textChangesFlow()
                     .debounce(Settings.SEARCH_DELAY)
@@ -267,8 +267,13 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             .observe(viewLifecycleOwner) { binding.accountField.accountHeaderBalance.text = it }
         viewModel.categoryText()
             .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
-        viewModel.receiverText()
-            .observe(viewLifecycleOwner) { binding.receiverField.receiver.text = it }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.receiverFlow.collect {
+                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
+                }
+            }
+        }
         viewModel.projectText()
             .observe(viewLifecycleOwner) { binding.projectField.project.text = it }
 
