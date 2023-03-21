@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import java.math.BigDecimal
@@ -26,14 +28,14 @@ class LoanCalculatorViewModel @Inject constructor(
     private var percent = 0.0
     private var months = 0
 
-    private val mPaymentFlow = MutableLiveData<BigDecimal?>(null)
-    private val mPriceFlow = MutableLiveData<BigDecimal?>(null)
-    private val mChartFlow = MutableLiveData<List<LoanData>>(emptyList())
+    private val mPaymentFlow = MutableStateFlow<BigDecimal?>(null)
+    private val mPriceFlow = MutableStateFlow<BigDecimal?>(null)
+    private val mChartFlow = MutableStateFlow<List<LoanData>>(emptyList())
 
     val mainCurrency = database.currencyDao.mainCurrency()
-    val payment = mPaymentFlow.asFlow()
-    val price = mPriceFlow.asFlow()
-    val chartData = mChartFlow.asFlow()
+    val payment = mPaymentFlow.asStateFlow()
+    val price = mPriceFlow.asStateFlow()
+    val chartData = mChartFlow.asStateFlow()
 
     fun setLoadAmount(value: Double) {
         amount = value
@@ -72,9 +74,9 @@ class LoanCalculatorViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            mPaymentFlow.postValue(BigDecimal(payment))
-            mPriceFlow.postValue(BigDecimal(price))
-            mChartFlow.postValue(chartData)
+            mPaymentFlow.emit(BigDecimal(payment))
+            mPriceFlow.emit(BigDecimal(price))
+            mChartFlow.emit(chartData)
         }
     }
 }
