@@ -260,16 +260,30 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
+        viewModel.categoryText()
+            .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
             }
         }
-        viewModel.amountText().observe(viewLifecycleOwner) { binding.amountField.amount.text = it }
-        viewModel.accountBalanceText()
-            .observe(viewLifecycleOwner) { binding.accountField.accountHeaderBalance.text = it }
-        viewModel.categoryText()
-            .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
+        val accountCurrency = viewModel.currencyFlow.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.accountFlow.filterNotNull()) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text = currency.amountToText(account.balance!!)
+                }.collectLatest {  }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                    binding.amountField.amount.text = currency.amountToText(amount)
+                }.collectLatest {  }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.receiverFlow.collect {

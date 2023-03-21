@@ -16,10 +16,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.NoAccountsException
@@ -56,8 +53,7 @@ class TransactionEditViewModel @Inject constructor(
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryTextData = MutableLiveData<String?>()
     private val mProjectTextData = MutableLiveData<String?>()
-    private val mAmountTextData = MutableLiveData<String>()
-    private val mAccountBalanceTextData = MutableLiveData<String>()
+    private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
     private val mMemoData = MutableLiveData<String?>()
     private val mNumberData = MutableLiveData<String?>()
     private val mContactData = MutableLiveData<String?>()
@@ -119,7 +115,13 @@ class TransactionEditViewModel @Inject constructor(
     private var mAutoGenerateNumber = false
 
     val accountFlow = mAccountFlow.asStateFlow()
+    val currencyFlow = accountFlow.map {
+        if (it == null)
+            mDatabase.currencyDao.mainCurrency
+        mDatabase.currencyDao.getForAccount(it!!.id)
+    }
     val receiverFlow = mReceiverFlow.asStateFlow()
+    val amountFlow = mAmountFlow.asStateFlow()
 
     fun init(
         transactionId: UUID,
@@ -425,13 +427,9 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
 
-    fun accountBalanceText(): LiveData<String> = mAccountBalanceTextData
-
     fun categoryText(): LiveData<String?> = mCategoryTextData
 
     fun projectText(): LiveData<String?> = mProjectTextData
-
-    fun amountText(): LiveData<String> = mAmountTextData
 
     fun editMode(): LiveData<Boolean> = mEditModeData
 
@@ -1417,21 +1415,22 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseAmount() {
-        mAmountTextData.postValue(mCurrency?.amountToText(mAmount))
+        viewModelScope.launch {
+            mAmountFlow.emit(mAmount)
+        }
     }
 
     private fun raiseAccount() {
         refreshCurrentCurrency()
-        viewModelScope.launch {
-            mAccountFlow.emit(mAccount!!)
-        }
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
             mDatabase.accountDao.update(mAccount!!)
         }
+        viewModelScope.launch {
+            mAccountFlow.emit(mAccount!!)
+        }
         mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
-        mAccountBalanceTextData.postValue(mCurrency?.amountToText(mAccount!!.balance))
         raiseAmount()
     }
 

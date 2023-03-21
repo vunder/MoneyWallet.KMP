@@ -215,13 +215,23 @@ class ShortcutEditFragment : FragmentBase() {
                 viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
             }
         }
-        viewModel.amountText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.amountField.amount.text = text }
-        viewModel.accountBalanceText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.accountField.accountHeaderBalance.text = text }
+        val accountCurrency = viewModel.currencyFlow.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.accountFlow.filterNotNull()) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text = currency.amountToText(account.balance!!)
+                }.collectLatest {  }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                    binding.amountField.amount.text = currency.amountToText(amount)
+                }.collectLatest {  }
+            }
+        }
         viewModel.categoryText().observe(
             viewLifecycleOwner
         ) { text: String? -> binding.categoryField.category.text = text }

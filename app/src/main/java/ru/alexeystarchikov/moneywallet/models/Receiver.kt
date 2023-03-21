@@ -35,7 +35,7 @@ data class Receiver(
     override fun equals(other: Any?): Boolean {
         if (other == null) return false
         if (super.equals(other)) return true
-        return id == (other as Receiver).id
+        return id == (other as? Receiver)?.id
     }
 
     override fun hashCode(): Int = super.hashCode()
