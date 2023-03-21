@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.app.Application
+import android.content.Context
 import android.content.DialogInterface
 import android.location.Location
 import android.location.LocationManager
@@ -17,6 +18,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.NoAccountsException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
@@ -119,7 +121,8 @@ class TransactionEditViewModel @Inject constructor(
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
         arguments: Bundle,
-        autoGenerateNumber: Boolean
+        autoGenerateNumber: Boolean,
+        context: Context
     ) {
         mLocation = null
         shouldRemoveLocation = false
@@ -143,7 +146,7 @@ class TransactionEditViewModel @Inject constructor(
         mAutoGenerateNumber = autoGenerateNumber
 
         val transaction: Transaction?
-        val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (mTransactionId.isNotEmpty()) {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
@@ -180,7 +183,7 @@ class TransactionEditViewModel @Inject constructor(
                         transaction.number = getNextNumber(transaction.accountId)
                     }
                     transaction.memo = if (editAndExecute) processTemplates(
-                        getApplication(),
+                        context,
                         scheduledTransaction.memo,
                         transaction.date
                     ) else scheduledTransaction.memo
@@ -203,7 +206,7 @@ class TransactionEditViewModel @Inject constructor(
                         split.categoryId = categoryId
                         split.projectId = projectId
                         split.memo = if (editAndExecute) processTemplates(
-                            getApplication(),
+                            context,
                             memo,
                             scheduledTransaction.nextPayDate
                         ) else memo
@@ -262,11 +265,7 @@ class TransactionEditViewModel @Inject constructor(
                 if (accounts.isNotEmpty()) {
                     transaction.accountId = accounts[0].id
                 } else {
-                    AlertDialog.Builder(getApplication())
-                        .setTitle(R.string.transaction_editor_no_accounts_title)
-                        .setMessage(R.string.transaction_editor_no_accounts_message)
-                        .setNeutralButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> (getApplication<Application>() as App).activity!!.onBackPressedDispatcher.onBackPressed() }
-                        .show()
+                    throw NoAccountsException()
                 }
             }
             transaction.amount = BigDecimal.ZERO

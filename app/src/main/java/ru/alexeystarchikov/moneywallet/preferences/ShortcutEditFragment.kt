@@ -77,7 +77,8 @@ class ShortcutEditFragment : FragmentBase() {
             schedule = false,
             editAndExecute = false,
             arguments = Bundle.EMPTY,
-            autoGenerateNumber = false
+            autoGenerateNumber = false,
+            context = requireContext()
         )
         requireActivity().intent?.extras?.let {
             val transaction = ShortcutsHelper.bundleToTransaction(it, database)
@@ -116,7 +117,7 @@ class ShortcutEditFragment : FragmentBase() {
         }
         binding.saveShortcut.setOnClickListener { saveShortcutClick() }
         binding.confirmationAndLocationField.useLocation.visibility = View.GONE
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.memoField.memo.textChangesFlow()
                     .distinctUntilChanged()
