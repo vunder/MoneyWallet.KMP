@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.DataSource
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -9,12 +8,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.DateFormat
@@ -29,6 +26,7 @@ enum class AmountLeft {
     OverEarned,
     NotEarned
 }
+
 enum class AmountSpend {
     Unknown,
     Spend,
@@ -37,10 +35,8 @@ enum class AmountSpend {
 
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
-    application: Application,
     private val database: MoneyWalletDatabase
-) : AndroidViewModel(application) {
-    private val currency: Currency? = database.currencyDao.mainCurrency
+) : ViewModel() {
     private var mBudget: Budget? = null
     private val mBudgetFlow = MutableSharedFlow<Budget>()
     private val mLimitFlow = MutableSharedFlow<BigDecimal>()
@@ -260,20 +256,25 @@ class BudgetDetailsViewModel @Inject constructor(
                 BudgetType.Yearly -> calendar.add(Calendar.YEAR, -1)
             }
             val helper =
-                BudgetTypeHelper(mBudget!!.type, mBudget!!.startDate, mBudget!!.endDate, calendar.time)
+                BudgetTypeHelper(
+                    mBudget!!.type,
+                    mBudget!!.startDate,
+                    mBudget!!.endDate,
+                    calendar.time
+                )
             val pi = PeriodInfo()
             when (mBudget!!.type) {
                 BudgetType.Weekly -> {
                     val sdf: DateFormat = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                    pi.Period = String.format(
+                    pi.period = String.format(
                         "%s - %s",
                         sdf.format(helper.dateStart),
                         sdf.format(helper.budgetDateEnd)
                     )
                 }
-                BudgetType.Monthly -> pi.Period =
+                BudgetType.Monthly -> pi.period =
                     SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.dateStart)
-                BudgetType.Yearly -> pi.Period =
+                BudgetType.Yearly -> pi.period =
                     SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
             }
             val amount = BudgetBalanceHelper.getBudgetBalance(
@@ -284,23 +285,13 @@ class BudgetDetailsViewModel @Inject constructor(
             )
             if (amount.compareTo(BigDecimal.ZERO) == 0) continue
             pi.amount = amount
-            val diffValue = amount.subtract(mBudget!!.limit)
-            if (diffValue > BigDecimal.ZERO) {
-                pi.AmountDiff = "+" + currency!!.amountToText(diffValue)
-            } else {
-                pi.AmountDiff = currency!!.amountToText(diffValue)
-            }
-            total = total.add(diffValue)
+            pi.amountDiff = amount.subtract(mBudget!!.limit)
+            total = total.add(pi.amountDiff)
             periods.add(pi)
         }
         if (total.compareTo(BigDecimal.ZERO) != 0) {
             val pi = PeriodInfo()
-            pi.Period = getApplication<Application>().getString(R.string.total)
-            if (total > BigDecimal.ZERO) {
-                pi.AmountDiff = "+" + currency!!.amountToText(total)
-            } else {
-                pi.AmountDiff = currency!!.amountToText(total)
-            }
+            pi.amountDiff = total
             periods.add(pi)
             if (mBudget!!.limit.compareTo(BigDecimal.ZERO) != 0) {
                 var amount =
@@ -310,12 +301,12 @@ class BudgetDetailsViewModel @Inject constructor(
                 amount = amount.subtract(total)
                 if (mBudget!!.limit < BigDecimal.ZERO) {
                     mLeftWithPeriodsHeaderFlow.emit(
-                            if (amount > BigDecimal.ZERO) AmountLeft.SpendOverdraft else AmountLeft.Left
+                        if (amount > BigDecimal.ZERO) AmountLeft.SpendOverdraft else AmountLeft.Left
                     )
                     mLeftWithPeriodsValueFlow.emit(amount.abs())
                 } else {
                     mLeftWithPeriodsHeaderFlow.emit(
-                            if (amount < BigDecimal.ZERO) AmountLeft.OverEarned else AmountLeft.NotEarned
+                        if (amount < BigDecimal.ZERO) AmountLeft.OverEarned else AmountLeft.NotEarned
                     )
                     mLeftWithPeriodsValueFlow.emit(amount.abs().negate())
                 }
@@ -328,8 +319,8 @@ class BudgetDetailsViewModel @Inject constructor(
     }
 
     class PeriodInfo(
-        var Period: String = "",
+        var period: String = "",
         var amount: BigDecimal = BigDecimal.ZERO,
-        var AmountDiff: String = ""
+        var amountDiff: BigDecimal = BigDecimal.ZERO
     )
 }
