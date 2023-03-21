@@ -14,6 +14,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -22,12 +24,14 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
+import ru.alexeystarchikov.moneywallet.viewModels.AmountLeft
+import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel.PeriodInfo
 import java.util.*
 import javax.inject.Inject
 
@@ -98,37 +102,52 @@ class BudgetDetailsFragment : FragmentBase() {
                 }
             }
         }
+        val mainCurrency = viewModel.mainCurrency.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.limit().collect { text: String ->
-                    binding.budgetDetailsLimit.text = text
+                combine(mainCurrency, viewModel.limit) { currency, limit ->
+                    currency.amountToText(limit)
+                }.collect { binding.budgetDetailsLimit.text = it }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.amountSpendStatus.collect {
+                    binding.budgetDetailsSpendHeader.text = when (it) {
+                        AmountSpend.Spend -> getString(R.string.budget_details_spend)
+                        AmountSpend.Earned -> getString(R.string.budget_details_earned)
+                        else -> ""
+                    }
                 }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.spendHeader()
-                    .collect { text: String -> binding.budgetDetailsSpendHeader.text = text }
+                combine(mainCurrency, viewModel.amountSpend) { currency, limit ->
+                    currency.amountToText(limit)
+                }.collect { binding.budgetDetailsSpend.text = it }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.spend().collect { text: String ->
-                    binding.budgetDetailsSpend.text = text
+                viewModel.amountLeftStatus.collect {
+                    binding.budgetDetailsLeftHeader.text = when (it) {
+                        AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
+                        AmountLeft.Left -> getString(R.string.budget_details_left)
+                        AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
+                        AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
+                        else -> ""
+                    }
                 }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.leftHeader()
-                    .collect { text: String -> binding.budgetDetailsLeftHeader.text = text }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.left().collect { text: String ->
-                    binding.budgetDetailsLeft.text = text
-                }
+                combine(mainCurrency, viewModel.amountLeft) { currency, limit ->
+                    currency.amountToText(limit)
+                }.collect { binding.budgetDetailsLeft.text = it }
             }
         }
         lifecycleScope.launch {
@@ -168,12 +187,18 @@ class BudgetDetailsFragment : FragmentBase() {
                 }
             }
         }
-        val statisticsAdapter = BudgetStatisticsAdapter()
-        binding.budgetDetailsStatistics.adapter = statisticsAdapter
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.statistics()
-                    .collect { value: List<PeriodInfo> -> statisticsAdapter.setItems(value) }
+                val adapterFlow = mainCurrency.onEach {
+                    val statisticsAdapter = BudgetStatisticsAdapter(it)
+                    binding.budgetDetailsStatistics.adapter = statisticsAdapter
+                }
+                combine(adapterFlow, viewModel.statistics()) { _, list -> list }
+                    .collect {
+                        (binding.budgetDetailsStatistics.adapter as BudgetStatisticsAdapter).setItems(
+                            it
+                        )
+                    }
             }
         }
         lifecycleScope.launch {
