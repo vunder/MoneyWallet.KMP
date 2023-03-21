@@ -209,10 +209,12 @@ class ShortcutEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.accountText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.accountField.account.text = text }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+            }
+        }
         viewModel.amountText()
             .observe(
                 viewLifecycleOwner

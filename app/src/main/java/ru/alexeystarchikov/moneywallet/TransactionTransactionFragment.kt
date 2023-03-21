@@ -260,8 +260,11 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
-        viewModel.accountText()
-            .observe(viewLifecycleOwner) { binding.accountField.account.text = it }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+            }
+        }
         viewModel.amountText().observe(viewLifecycleOwner) { binding.amountField.amount.text = it }
         viewModel.accountBalanceText()
             .observe(viewLifecycleOwner) { binding.accountField.accountHeaderBalance.text = it }

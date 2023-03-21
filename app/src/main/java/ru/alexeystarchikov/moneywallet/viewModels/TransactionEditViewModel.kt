@@ -52,7 +52,7 @@ class TransactionEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : AndroidViewModel(application) {
     private val mEditModeData = MutableLiveData<Boolean>()
-    private val mAccountTextData = MutableLiveData<String>()
+    private val mAccountFlow = MutableStateFlow<Account?>(null)
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryTextData = MutableLiveData<String?>()
     private val mProjectTextData = MutableLiveData<String?>()
@@ -118,6 +118,7 @@ class TransactionEditViewModel @Inject constructor(
     private var tagsList: MutableList<String> = ArrayList()
     private var mAutoGenerateNumber = false
 
+    val accountFlow = mAccountFlow.asStateFlow()
     val receiverFlow = mReceiverFlow.asStateFlow()
 
     fun init(
@@ -423,8 +424,6 @@ class TransactionEditViewModel @Inject constructor(
                 raiseChanged()
             }
         }
-
-    fun accountText(): LiveData<String> = mAccountTextData
 
     fun accountBalanceText(): LiveData<String> = mAccountBalanceTextData
 
@@ -1423,7 +1422,9 @@ class TransactionEditViewModel @Inject constructor(
 
     private fun raiseAccount() {
         refreshCurrentCurrency()
-        mAccountTextData.postValue(mAccount!!.name)
+        viewModelScope.launch {
+            mAccountFlow.emit(mAccount!!)
+        }
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
