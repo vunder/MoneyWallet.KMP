@@ -32,8 +32,8 @@ import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
 import java.util.*
 
@@ -192,7 +192,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                     .collectLatest { viewModel.setNumber(it) }
             }
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.contactField.contact.textChangesFlow()
                     .debounce(Settings.SEARCH_DELAY)
@@ -260,17 +260,65 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
-        viewModel.accountText()
-            .observe(viewLifecycleOwner) { binding.accountField.account.text = it }
-        viewModel.amountText().observe(viewLifecycleOwner) { binding.amountField.amount.text = it }
-        viewModel.accountBalanceText()
-            .observe(viewLifecycleOwner) { binding.accountField.accountHeaderBalance.text = it }
-        viewModel.categoryText()
-            .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
-        viewModel.receiverText()
-            .observe(viewLifecycleOwner) { binding.receiverField.receiver.text = it }
-        viewModel.projectText()
-            .observe(viewLifecycleOwner) { binding.projectField.project.text = it }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.categoryFlow.collect {
+                    binding.categoryField.category.text = when (it) {
+                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                            "[%s]",
+                            it.account.name
+                        )
+                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+            }
+        }
+        val accountCurrency = viewModel.currencyFlow.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(
+                    accountCurrency,
+                    viewModel.accountFlow.filterNotNull()
+                ) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text =
+                        currency.amountToText(account.balance!!)
+                }.collectLatest { }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                    binding.amountField.amount.text = currency.amountToText(amount)
+                }.collectLatest { }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.receiverFlow.collect {
+                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.projectFlow.collect {
+                    binding.projectField.project.text = when (it) {
+                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
 
         viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()
@@ -411,8 +459,8 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             if (locateReceiver && location != null) location.latitude else null,
             if (locateReceiver && location != null) location.longitude else null
         )
-        fragment.setOnReceiverSelectionDialogListener { value: Receiver? ->
-            viewModel.receiver = value
+        fragment.setOnReceiverSelectionDialogListener {
+            viewModel.setReceiver(it, requireContext())
         }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
@@ -502,7 +550,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.category = category
+                    viewModel.setCategory(category, requireContext())
                 }
 
                 override fun onAccountSelected(account: Account?) {

@@ -77,7 +77,8 @@ class ShortcutEditFragment : FragmentBase() {
             schedule = false,
             editAndExecute = false,
             arguments = Bundle.EMPTY,
-            autoGenerateNumber = false
+            autoGenerateNumber = false,
+            context = requireContext()
         )
         requireActivity().intent?.extras?.let {
             val transaction = ShortcutsHelper.bundleToTransaction(it, database)
@@ -116,7 +117,7 @@ class ShortcutEditFragment : FragmentBase() {
         }
         binding.saveShortcut.setOnClickListener { saveShortcutClick() }
         binding.confirmationAndLocationField.useLocation.visibility = View.GONE
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.memoField.memo.textChangesFlow()
                     .distinctUntilChanged()
@@ -208,27 +209,66 @@ class ShortcutEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.accountText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.accountField.account.text = text }
-        viewModel.amountText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.amountField.amount.text = text }
-        viewModel.accountBalanceText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.accountField.accountHeaderBalance.text = text }
-        viewModel.categoryText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.categoryField.category.text = text }
-        viewModel.receiverText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.receiverField.receiver.text = text }
-        viewModel.projectText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.projectField.project.text = text }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+            }
+        }
+        val accountCurrency = viewModel.currencyFlow.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(
+                    accountCurrency,
+                    viewModel.accountFlow.filterNotNull()
+                ) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text =
+                        currency.amountToText(account.balance!!)
+                }.collectLatest { }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                    binding.amountField.amount.text = currency.amountToText(amount)
+                }.collectLatest { }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.categoryFlow.collect {
+                    binding.categoryField.category.text = when (it) {
+                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                            "[%s]",
+                            it.account.name
+                        )
+                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.receiverFlow.collect {
+                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.projectFlow.collect {
+                    binding.projectField.project.text = when (it) {
+                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
         viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText =
                 if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
@@ -286,7 +326,7 @@ class ShortcutEditFragment : FragmentBase() {
     private fun receiverClick() {
         if (activity == null) return
         val fragment = ReceiverSelectionDialogFragment.newInstance(viewModel.receiver, true)
-        fragment.setOnReceiverSelectionDialogListener { viewModel.receiver = it }
+        fragment.setOnReceiverSelectionDialogListener { viewModel.setReceiver(it, requireContext()) }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 
@@ -424,7 +464,7 @@ class ShortcutEditFragment : FragmentBase() {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.category = category
+                    viewModel.setCategory(category, requireContext())
                 }
 
                 override fun onAccountSelected(account: Account?) {

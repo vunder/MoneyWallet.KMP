@@ -31,6 +31,7 @@ class ReportsActivity : FragmentActivityBase() {
 
         val viewModel: ReportsViewModel =
             ViewModelProvider(this, mViewModelFactory)[ReportsViewModel::class.java]
+        viewModel.initialize(this)
         viewModel.selectedReport.observe(this) { presenter: ReportPresenter ->
             val vm: CustomReportViewModel =
                 ViewModelProvider(this, mViewModelFactory)[presenter.ReportType]

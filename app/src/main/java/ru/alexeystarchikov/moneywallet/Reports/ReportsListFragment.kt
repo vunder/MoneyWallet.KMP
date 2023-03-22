@@ -99,9 +99,7 @@ class ReportsListFragment : FragmentBase() {
             .setMessage(getString(R.string.report_delete_message, presenter.Name))
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.receiver_delete) { _, _ ->
-                mViewModel?.deleteCustomReport(
-                    presenter
-                )
+                mViewModel?.deleteCustomReport(presenter, requireContext())
             }
             .show()
     }

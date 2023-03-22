@@ -9,10 +9,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
 @AndroidEntryPoint
@@ -28,8 +29,14 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
     ): View {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.loanAmount.textChangesFlow()
                     .collectLatest { text ->
                         try {
@@ -40,8 +47,8 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
                     }
             }
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.loanMonths.textChangesFlow()
                     .collectLatest { text ->
                         try {
@@ -52,8 +59,8 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
                     }
             }
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 binding.loanPercent.textChangesFlow()
                     .collectLatest { text ->
                         try {
@@ -65,17 +72,29 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             }
         }
 
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        viewModel.payment().observe(viewLifecycleOwner) {
-            binding.loanPayment.text = it
+        viewLifecycleOwner.lifecycleScope.launch {
+            val currency = viewModel.mainCurrency.onEach {
+                it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(currency, viewModel.payment) { currency, payment ->
+                    currency.amountToText(payment)
+                }.collect {
+                    binding.loanPayment.text = it
+                }
+            }
         }
-        viewModel.price().observe(viewLifecycleOwner) {
-            binding.loanPrice.text = it
+        viewLifecycleOwner.lifecycleScope.launch {
+            val currency = viewModel.mainCurrency.onEach {
+                it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+            }
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(currency, viewModel.price) { currency, payment ->
+                    currency.amountToText(payment)
+                }.collect {
+                    binding.loanPrice.text = it
+                }
+            }
         }
     }
 

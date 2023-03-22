@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import android.app.Application
 import android.content.Context
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -13,9 +12,7 @@ import java.io.File
 import java.util.*
 import javax.inject.Inject
 
-class ReportsViewModel @Inject internal constructor(
-    application: Application
-) : AndroidViewModel(application) {
+class ReportsViewModel @Inject constructor() : ViewModel() {
     private val mReportsData = MutableLiveData<List<ReportPresenter>>()
     private val mSelectedReport = MutableLiveData<ReportPresenter>()
     private val mReports: MutableList<ReportPresenter> = ArrayList()
@@ -29,8 +26,8 @@ class ReportsViewModel @Inject internal constructor(
         mSelectedReport.postValue(selected)
     }
 
-    fun addCustomReport(presenter: ReportPresenter) {
-        val preferences = getApplication<Application>().getSharedPreferences(
+    fun addCustomReport(presenter: ReportPresenter, context: Context) {
+        val preferences = context.getSharedPreferences(
             PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
             Context.MODE_PRIVATE
         )
@@ -49,8 +46,8 @@ class ReportsViewModel @Inject internal constructor(
         mReportsData.postValue(mReports)
     }
 
-    fun deleteCustomReport(presenter: ReportPresenter) {
-        val preferences = getApplication<Application>().getSharedPreferences(
+    fun deleteCustomReport(presenter: ReportPresenter, context: Context) {
+        val preferences = context.getSharedPreferences(
             PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
             Context.MODE_PRIVATE
         )
@@ -77,12 +74,12 @@ class ReportsViewModel @Inject internal constructor(
             presenter.ReportType.name,
             presenter.ConfigName
         )
-        val prefsDir = File(getApplication<Application>().applicationInfo.dataDir, "shared_prefs")
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         if (prefsDir.exists() && prefsDir.isDirectory) {
             val prefsFile = File(prefsDir.path, "$pn.xml")
             if (prefsFile.exists()) {
                 if (!prefsFile.delete()) {
-                    getApplication<Application>().getSharedPreferences(pn, Context.MODE_PRIVATE)
+                    context.getSharedPreferences(pn, Context.MODE_PRIVATE)
                         .edit().clear().apply()
                 }
             }
@@ -90,62 +87,60 @@ class ReportsViewModel @Inject internal constructor(
         mReportsData.postValue(mReports)
     }
 
-    init {
-        val activity = getApplication<Application>().applicationContext
-        if (activity != null) {
+    fun initialize(context: Context) {
             val standardPresenters = listOf(
                 ReportPresenter(
                     NetWorthReportViewModel::class.java,
-                    activity.getString(R.string.report_net_worth),
-                    activity.getString(R.string.report_net_worth_description)
+                    context.getString(R.string.report_net_worth),
+                    context.getString(R.string.report_net_worth_description)
                 ),
                 ReportPresenter(
                     AccountBalanceReportViewModel::class.java,
-                    activity.getString(R.string.report_account_balance),
-                    activity.getString(R.string.report_account_balance_description)
+                    context.getString(R.string.report_account_balance),
+                    context.getString(R.string.report_account_balance_description)
                 ),
                 ReportPresenter(
                     ProfitAndLossReportViewModel::class.java,
-                    activity.getString(R.string.report_profit_and_loss),
-                    activity.getString(R.string.report_profit_and_loss_description)
+                    context.getString(R.string.report_profit_and_loss),
+                    context.getString(R.string.report_profit_and_loss_description)
                 ),
                 ReportPresenter(
                     ProjectsReportViewModel::class.java,
-                    activity.getString(R.string.report_projects),
-                    activity.getString(R.string.report_projects_description)
+                    context.getString(R.string.report_projects),
+                    context.getString(R.string.report_projects_description)
                 ),
                 ReportPresenter(
                     IncomeCategoriesReportViewModel::class.java,
-                    activity.getString(R.string.report_income_categories),
-                    activity.getString(R.string.report_income_categories_description)
+                    context.getString(R.string.report_income_categories),
+                    context.getString(R.string.report_income_categories_description)
                 ),
                 ReportPresenter(
                     ExpenseCategoriesReportViewModel::class.java,
-                    activity.getString(R.string.report_expense_categories),
-                    activity.getString(R.string.report_expense_categories_description)
+                    context.getString(R.string.report_expense_categories),
+                    context.getString(R.string.report_expense_categories_description)
                 ),
                 ReportPresenter(
                     DynamicsInCategoriesReportViewModel::class.java,
-                    activity.getString(R.string.report_dynamics_in_categories),
-                    activity.getString(R.string.report_dynamics_in_categories_description)
+                    context.getString(R.string.report_dynamics_in_categories),
+                    context.getString(R.string.report_dynamics_in_categories_description)
                 ),
                 ReportPresenter(
                     DailyExpensesReportViewModel::class.java,
-                    activity.getString(R.string.report_daily_expenses),
-                    activity.getString(R.string.report_daily_expenses_description)
+                    context.getString(R.string.report_daily_expenses),
+                    context.getString(R.string.report_daily_expenses_description)
                 ),
                 ReportPresenter(
                     ReceiversReportViewModel::class.java,
-                    activity.getString(R.string.report_receivers),
-                    activity.getString(R.string.report_receivers_description)
+                    context.getString(R.string.report_receivers),
+                    context.getString(R.string.report_receivers_description)
                 ),
                 ReportPresenter(
                     TagsReportViewModel::class.java,
-                    activity.getString(R.string.report_tags),
-                    activity.getString(R.string.report_tags_description)
+                    context.getString(R.string.report_tags),
+                    context.getString(R.string.report_tags_description)
                 )
             )
-            val preferences = application.getSharedPreferences(
+            val preferences = context.getSharedPreferences(
                 PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
                 Context.MODE_PRIVATE
             )
@@ -174,6 +169,5 @@ class ReportsViewModel @Inject internal constructor(
             mReports.addAll(standardPresenters)
             mReports.addAll(mCustomReports.sortedBy { it.Name })
             mReportsData.postValue(mReports)
-        }
     }
 }

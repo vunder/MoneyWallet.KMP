@@ -9,7 +9,6 @@ import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.mockito.Mockito
 import org.mockito.Mockito.mock
-import org.powermock.core.classloader.annotations.PrepareForTest
 import org.powermock.modules.junit4.PowerMockRunner
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -17,12 +16,12 @@ import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
 
-@RunWith(PowerMockRunner::class)
-@PrepareForTest(MoneyWalletDatabase::class)
+@RunWith(PowerMockRunner::class) //remove when using coroutines
 class TagEditViewModelUnitTest {
     private lateinit var viewModel: TagEditViewModel
     private lateinit var tagDao: TagDao
 
+//    @get:Rule //for coroutines
     @Rule
     var rule: TestRule = InstantTaskExecutorRule()
 

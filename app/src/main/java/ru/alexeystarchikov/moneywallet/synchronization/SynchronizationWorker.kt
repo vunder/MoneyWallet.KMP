@@ -105,7 +105,7 @@ class SynchronizationWorker @AssistedInject constructor(
             // Do process if difference between last run and current time is less than 75% of sync period
             if (lastWork.status == Status.Success
                 && lastWork.finishDate != null
-                && Date().time - lastWork.finishDate!!.time < (milliSecondsPeriod * 0.75)
+                && (Date().time - lastWork.finishDate!!.time) < milliSecondsPeriod * 0.75
             )
                 return false
         }

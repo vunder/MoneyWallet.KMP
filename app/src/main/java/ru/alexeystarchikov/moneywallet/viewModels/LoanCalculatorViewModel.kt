@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.app.Application
-import android.util.Log
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
@@ -15,39 +13,29 @@ import kotlin.math.pow
 
 @HiltViewModel
 class LoanCalculatorViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase,
-    application: Application
-) : AndroidViewModel(application) {
-    init {
-        Log.d("ddd","qqq")
-    }
-    inner class LoanData internal constructor(
-        var Period: Int,
-        var Date: Date,
-        var Percents: Double,
-        var AmountLeft: Double,
-        var Balance: Double,
-        var Amount: Double
+    database: MoneyWalletDatabase
+) : ViewModel() {
+    data class LoanData(
+        val Period: Int,
+        val Date: Date,
+        val Percents: Double,
+        val AmountLeft: Double,
+        val Balance: Double,
+        val Amount: Double
     )
 
     private var amount = 0.0
     private var percent = 0.0
     private var months = 0
-    var payment = 0.0
-        private set
-    var price = 0.0
-        private set
-    private val chartData: MutableList<LoanData> = ArrayList()
 
-    private val paymentLiveData = MutableLiveData<String>()
-    private val priceLiveData = MutableLiveData<String>()
-    private val chartLiveData = MutableLiveData<List<LoanData>>()
+    private val mPaymentFlow = MutableStateFlow<BigDecimal?>(null)
+    private val mPriceFlow = MutableStateFlow<BigDecimal?>(null)
+    private val mChartFlow = MutableStateFlow<List<LoanData>>(emptyList())
 
-    private val mainCurrency by lazy {
-        val currency = database.currencyDao.mainCurrency
-        currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
-        currency
-    }
+    val mainCurrency = database.currencyDao.mainCurrency()
+    val payment = mPaymentFlow.asStateFlow()
+    val price = mPriceFlow.asStateFlow()
+    val chartData = mChartFlow.asStateFlow()
 
     fun setLoadAmount(value: Double) {
         amount = value
@@ -64,26 +52,10 @@ class LoanCalculatorViewModel @Inject constructor(
         calculate()
     }
 
-    fun payment(): LiveData<String> {
-        return paymentLiveData
-    }
-
-    fun price(): LiveData<String> {
-        return priceLiveData
-    }
-
-    fun getChartData(): List<LoanData> {
-        return chartData
-    }
-
-    fun chartData(): LiveData<List<LoanData>> {
-        return chartLiveData
-    }
-
     private fun calculate() {
-        payment = 0.0
-        price = 0.0
-        chartData.clear()
+        var payment = 0.0
+        var price = 0.0
+        val chartData = mutableListOf<LoanData>()
         if (months > 0 && percent > 0) {
             val percentPerMonth = percent / 100.0 / 12.0
             val power = (1 + percentPerMonth).pow(months.toDouble())
@@ -101,8 +73,10 @@ class LoanCalculatorViewModel @Inject constructor(
                 left = left + percent - payment
             }
         }
-        paymentLiveData.postValue(mainCurrency?.amountToText(BigDecimal(payment)))
-        priceLiveData.postValue(mainCurrency?.amountToText(BigDecimal(price)))
-        chartLiveData.postValue(chartData)
+        viewModelScope.launch {
+            mPaymentFlow.emit(BigDecimal(payment))
+            mPriceFlow.emit(BigDecimal(price))
+            mChartFlow.emit(chartData)
+        }
     }
 }

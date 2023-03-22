@@ -8,9 +8,16 @@ import android.view.View.OnCreateContextMenuListener
 import android.widget.TextView
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionSplitsBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.util.*
@@ -35,9 +42,30 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.accountText()
-            .observe(viewLifecycleOwner) { mSplitsAdapter!!.setCurrency(viewModel.currency) }
-        viewModel.amountText().observe(viewLifecycleOwner) { binding.amountValue.text = it }
+
+        val accountCurrency = viewModel.currencyFlow.onEach {
+            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                accountCurrency.collectLatest {
+                    if (mSplitsAdapter == null) {
+                        mSplitsAdapter = SplitsAdapter(it)
+                        binding.recyclerView.adapter = mSplitsAdapter
+                    } else {
+                        mSplitsAdapter?.setCurrency(it)
+                    }
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                    binding.amountValue.text = currency.amountToText(amount)
+                }.collectLatest { }
+            }
+        }
+
         viewModel.splitsExtra().observe(viewLifecycleOwner) { binding.extraValue.text = it }
         viewModel.splitsSum().observe(viewLifecycleOwner) { binding.sumValue.text = it }
         viewModel.splitsHasExtra().observe(viewLifecycleOwner) {
@@ -47,7 +75,7 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
         }
         viewModel.splitsExceeded()
             .observe(viewLifecycleOwner) { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) }
-        viewModel.splits().observe(viewLifecycleOwner) { mSplitsAdapter!!.splits = it }
+        viewModel.splits().observe(viewLifecycleOwner) { mSplitsAdapter?.splits = it }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         requireActivity().supportFragmentManager.addOnBackStackChangedListener {

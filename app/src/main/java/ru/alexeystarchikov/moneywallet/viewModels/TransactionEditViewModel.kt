@@ -1,29 +1,28 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.app.Application
-import android.content.DialogInterface
+import android.content.Context
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.NoAccountsException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
@@ -42,16 +41,31 @@ import kotlin.math.min
 
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
-    application: Application,
     private val mDatabase: MoneyWalletDatabase
-) : AndroidViewModel(application) {
+) : ViewModel() {
+
+    sealed class CategoryData {
+        data class Category(val value: ru.alexeystarchikov.moneywallet.models.Category) :
+            CategoryData()
+
+        data class Transfer(val account: Account) : CategoryData()
+
+        data class Splits(val splits: Boolean = true) : CategoryData()
+    }
+
+    sealed class ProjectData {
+        data class Project(val value: ru.alexeystarchikov.moneywallet.models.Project) :
+            ProjectData()
+
+        data class Splits(val splits: Boolean = true) : ProjectData()
+    }
+
     private val mEditModeData = MutableLiveData<Boolean>()
-    private val mAccountTextData = MutableLiveData<String>()
-    private val mReceiverTextData = MutableLiveData<String>()
-    private val mCategoryTextData = MutableLiveData<String?>()
-    private val mProjectTextData = MutableLiveData<String?>()
-    private val mAmountTextData = MutableLiveData<String>()
-    private val mAccountBalanceTextData = MutableLiveData<String>()
+    private val mAccountFlow = MutableStateFlow<Account?>(null)
+    private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
+    private val mCategoryDataFlow = MutableStateFlow<CategoryData?>(null)
+    private val mProjectDataFlow = MutableStateFlow<ProjectData?>(null)
+    private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
     private val mMemoData = MutableLiveData<String?>()
     private val mNumberData = MutableLiveData<String?>()
     private val mContactData = MutableLiveData<String?>()
@@ -112,6 +126,17 @@ class TransactionEditViewModel @Inject constructor(
     private var tagsList: MutableList<String> = ArrayList()
     private var mAutoGenerateNumber = false
 
+    val accountFlow = mAccountFlow.asStateFlow()
+    val currencyFlow = accountFlow.map {
+        if (it == null)
+            mDatabase.currencyDao.mainCurrency
+        mDatabase.currencyDao.getForAccount(it!!.id)
+    }
+    val receiverFlow = mReceiverFlow.asStateFlow()
+    val categoryFlow = mCategoryDataFlow.asStateFlow()
+    val projectFlow = mProjectDataFlow.asStateFlow()
+    val amountFlow = mAmountFlow.asStateFlow()
+
     fun init(
         transactionId: UUID,
         isDuplicate: Boolean,
@@ -119,7 +144,8 @@ class TransactionEditViewModel @Inject constructor(
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
         arguments: Bundle,
-        autoGenerateNumber: Boolean
+        autoGenerateNumber: Boolean,
+        context: Context
     ) {
         mLocation = null
         shouldRemoveLocation = false
@@ -143,7 +169,7 @@ class TransactionEditViewModel @Inject constructor(
         mAutoGenerateNumber = autoGenerateNumber
 
         val transaction: Transaction?
-        val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (mTransactionId.isNotEmpty()) {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
@@ -180,7 +206,7 @@ class TransactionEditViewModel @Inject constructor(
                         transaction.number = getNextNumber(transaction.accountId)
                     }
                     transaction.memo = if (editAndExecute) processTemplates(
-                        getApplication(),
+                        context,
                         scheduledTransaction.memo,
                         transaction.date
                     ) else scheduledTransaction.memo
@@ -203,7 +229,7 @@ class TransactionEditViewModel @Inject constructor(
                         split.categoryId = categoryId
                         split.projectId = projectId
                         split.memo = if (editAndExecute) processTemplates(
-                            getApplication(),
+                            context,
                             memo,
                             scheduledTransaction.nextPayDate
                         ) else memo
@@ -262,11 +288,7 @@ class TransactionEditViewModel @Inject constructor(
                 if (accounts.isNotEmpty()) {
                     transaction.accountId = accounts[0].id
                 } else {
-                    AlertDialog.Builder(getApplication())
-                        .setTitle(R.string.transaction_editor_no_accounts_title)
-                        .setMessage(R.string.transaction_editor_no_accounts_message)
-                        .setNeutralButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> (getApplication<Application>() as App).activity!!.onBackPressedDispatcher.onBackPressed() }
-                        .show()
+                    throw NoAccountsException()
                 }
             }
             transaction.amount = BigDecimal.ZERO
@@ -419,18 +441,6 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
 
-    fun accountText(): LiveData<String> = mAccountTextData
-
-    fun receiverText(): LiveData<String> = mReceiverTextData
-
-    fun accountBalanceText(): LiveData<String> = mAccountBalanceTextData
-
-    fun categoryText(): LiveData<String?> = mCategoryTextData
-
-    fun projectText(): LiveData<String?> = mProjectTextData
-
-    fun amountText(): LiveData<String> = mAmountTextData
-
     fun editMode(): LiveData<Boolean> = mEditModeData
 
     fun date(): LiveData<Date> = mDateData
@@ -481,28 +491,30 @@ class TransactionEditViewModel @Inject constructor(
             }
             return mCurrency
         }
-    var category: Category?
+    val category: Category?
         get() = mCategory
-        set(category) {
-            resetSplits()
-            if (mCategory?.id != category?.id) {
-                mOtherAccount = null
-                mCategory = category
-                raiseCategory()
-                raiseChanged()
-                if (category != null) {
-                    val preferences =
-                        PreferenceManager.getDefaultSharedPreferences(getApplication())
-                    if (preferences.getBoolean("auto_correct_amount", true)) {
-                        amount = if (category.isIncome) {
-                            mAmount!!.abs()
-                        } else {
-                            mAmount!!.abs().negate()
-                        }
+
+    fun setCategory(value: Category?, context: Context) {
+        resetSplits()
+        if (mCategory?.id != value?.id) {
+            mOtherAccount = null
+            mCategory = value
+            raiseCategory()
+            raiseChanged()
+            if (value != null) {
+                val preferences =
+                    PreferenceManager.getDefaultSharedPreferences(context)
+                if (preferences.getBoolean("auto_correct_amount", true)) {
+                    amount = if (value.isIncome) {
+                        mAmount!!.abs()
+                    } else {
+                        mAmount!!.abs().negate()
                     }
                 }
             }
         }
+    }
+
     var project: Project?
         get() = mProject
         set(project) {
@@ -526,16 +538,18 @@ class TransactionEditViewModel @Inject constructor(
                 raiseChanged()
             }
         }
-    var receiver: Receiver?
+    val receiver: Receiver?
         get() = mReceiver
-        set(receiver) {
-            if (mReceiver?.id != receiver?.id) {
-                fillDataFromReceiver(receiver)
-                mReceiver = receiver
-                raiseReceiver()
-                raiseChanged()
-            }
+
+    fun setReceiver(value: Receiver?, context: Context) {
+        if (mReceiver?.id != value?.id) {
+            fillDataFromReceiver(value, context)
+            mReceiver = value
+            raiseReceiver()
+            raiseChanged()
         }
+    }
+
     var date: Date
         get() = mDate
         set(date) {
@@ -810,9 +824,9 @@ class TransactionEditViewModel @Inject constructor(
         raiseChanged()
     }
 
-    fun save() = flow {
+    fun save(activity: FragmentActivity) = flow {
         //checking canSave
-        if (!canSave()) {
+        if (!canSave(activity)) {
             emit(false)
             return@flow
         }
@@ -822,7 +836,7 @@ class TransactionEditViewModel @Inject constructor(
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
             if (mCurrency?.id != otherCurrency?.id) {
                 val newAmount = CurrencyTransferDialogFragment.transfer(
-                    ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
+                    activity.supportFragmentManager,
                     mAmount,
                     mCurrency!!.id,
                     otherCurrency!!.id
@@ -831,7 +845,7 @@ class TransactionEditViewModel @Inject constructor(
                 if (newAmount != null) {
                     setOtherAmount(newAmount)
                     if (newAmount != BigDecimal.ZERO) {
-                        processSave()
+                        processSave(activity)
                         emit(true)
                     } else {
                         emit(false)
@@ -842,11 +856,11 @@ class TransactionEditViewModel @Inject constructor(
                 return@flow
             }
         }
-        processSave()
+        processSave(activity)
         emit(true)
     }
 
-    private fun canSave(): Boolean {
+    private fun canSave(context: Context): Boolean {
         if (mAmount!!.compareTo(BigDecimal.ZERO) == 0) return false
 
         //Checking scheduled parameters
@@ -869,7 +883,7 @@ class TransactionEditViewModel @Inject constructor(
             }
             if (!correct) {
                 Toast.makeText(
-                    getApplication(),
+                    context,
                     R.string.recurring_options_are_not_correct,
                     Toast.LENGTH_LONG
                 ).show()
@@ -884,7 +898,7 @@ class TransactionEditViewModel @Inject constructor(
         }
         if (hasSplits() && splitsSum.compareTo(mAmount) != 0) {
             Toast.makeText(
-                getApplication(),
+                context,
                 R.string.split_sum_not_matches_transaction,
                 Toast.LENGTH_LONG
             ).show()
@@ -892,7 +906,7 @@ class TransactionEditViewModel @Inject constructor(
         return !hasSplits() || splitsSum.compareTo(mAmount) == 0
     }
 
-    private fun saveTransaction(): UUID {
+    private fun saveTransaction(context: Context): UUID {
         if (mMemo != null) {
             mMemo = mMemo!!.trim { it <= ' ' }
         }
@@ -1014,7 +1028,7 @@ class TransactionEditViewModel @Inject constructor(
             transaction.otherTransactionId = null
             mDatabase.transactionDao.update(transaction)
         }
-        updateAllWidgets(getApplication())
+        updateAllWidgets(context)
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
         if (otherTransaction != null) {
             GlobalBus.post(DataChangeNotification("Transaction", otherTransaction))
@@ -1223,7 +1237,7 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun processSave() {
+    private fun processSave(context: Context) {
         val oldTransaction =
             if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
         val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
@@ -1232,7 +1246,7 @@ class TransactionEditViewModel @Inject constructor(
         val useLocation =
             mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
         if (mCategory != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
+            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             if (preferences.getBoolean("auto_correct_amount", true)) {
                 amount = if (mCategory!!.isIncome) {
                     mAmount!!.abs()
@@ -1242,7 +1256,7 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
         if (!mIsScheduledTransaction || mEditAndExecute) {
-            transactionId = saveTransaction()
+            transactionId = saveTransaction(context)
             saveSplits(transactionId)
         } else {
             transactionId = saveScheduledTransaction()
@@ -1378,58 +1392,48 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseReceiver() {
-        if (mReceiver != null) {
-            mReceiverTextData.postValue(mReceiver!!.name)
-        } else {
-            mReceiverTextData.postValue(getString(R.string.EmptyText))
+        viewModelScope.launch {
+            mReceiverFlow.emit(mReceiver)
         }
     }
 
-    private fun raiseCategory() {
-        when {
-            mCategory != null -> {
-                mCategoryTextData.postValue(mCategory!!.fullName)
+    private fun raiseCategory() = viewModelScope.launch {
+        mCategoryDataFlow.emit(
+            when {
+                mCategory != null -> CategoryData.Category(mCategory!!)
+                mOtherAccount != null -> CategoryData.Transfer(mOtherAccount!!)
+                mSplits.isNotEmpty() -> CategoryData.Splits()
+                else -> null
             }
-            mOtherAccount != null -> {
-                mCategoryTextData.postValue(String.format("[%s]", mOtherAccount!!.name))
-            }
-            mSplits.isNotEmpty() -> {
-                mCategoryTextData.postValue(getString(R.string.SplitText))
-            }
-            else -> {
-                mCategoryTextData.postValue(getString(R.string.EmptyText))
-            }
-        }
+        )
     }
 
-    private fun raiseProject() {
-        when {
-            mProject != null -> {
-                mProjectTextData.postValue(mProject!!.fullName)
+    private fun raiseProject() = viewModelScope.launch {
+        mProjectDataFlow.emit(
+            when {
+                mProject != null -> ProjectData.Project(mProject!!)
+                mSplits.isNotEmpty() -> ProjectData.Splits()
+                else -> null
             }
-            mSplits.isNotEmpty() -> {
-                mProjectTextData.postValue(getString(R.string.SplitText))
-            }
-            else -> {
-                mProjectTextData.postValue(getString(R.string.EmptyText))
-            }
-        }
+        )
     }
 
     private fun raiseAmount() {
-        mAmountTextData.postValue(mCurrency?.amountToText(mAmount))
+        viewModelScope.launch {
+            mAmountFlow.emit(mAmount)
+        }
     }
 
     private fun raiseAccount() {
         refreshCurrentCurrency()
-        mAccountTextData.postValue(mAccount!!.name)
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
             mDatabase.accountDao.update(mAccount!!)
         }
-        mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
-        mAccountBalanceTextData.postValue(mCurrency?.amountToText(mAccount!!.balance))
+        viewModelScope.launch {
+            mAccountFlow.emit(mAccount!!)
+        }
         raiseAmount()
     }
 
@@ -1485,8 +1489,8 @@ class TransactionEditViewModel @Inject constructor(
         return numberText
     }
 
-    private fun fillDataFromReceiver(receiver: Receiver?) {
-        if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+    private fun fillDataFromReceiver(receiver: Receiver?, context: Context) {
+        if (PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
             && mReceiver == null && mTransactionId.isEmpty() && !mIsScheduledTransaction
         ) {
@@ -1494,7 +1498,7 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.getLatestTransactionForReceiver(receiver!!.id)
             if (transaction != null) {
                 val helper = AutoFillingFieldsHelper(
-                    PreferenceManager.getDefaultSharedPreferences(getApplication())
+                    PreferenceManager.getDefaultSharedPreferences(context)
                         .getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
                 )
                 //Account
@@ -1518,8 +1522,8 @@ class TransactionEditViewModel @Inject constructor(
                         if (helper.allFields() || helper.category()) {
                             if (transaction.categoryId != null && mCategory == null) {
                                 val category = mDatabase.categoryDao[transaction.categoryId]
-                                this.category = category
-                                if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+                                setCategory(category, context)
+                                if (PreferenceManager.getDefaultSharedPreferences(context)
                                         .getBoolean("auto_correct_amount", true)
                                 ) {
                                     amount = if (category!!.isIncome) {
@@ -1763,9 +1767,6 @@ class TransactionEditViewModel @Inject constructor(
             mBusinessDaysOnly
         )
     }
-
-    private fun getString(resourceId: Int): String =
-        getApplication<Application>().getString(resourceId)
 
     private fun readImages(transactionId: UUID): MutableList<TransactionImage> {
         val images: MutableList<TransactionImage> = ArrayList()

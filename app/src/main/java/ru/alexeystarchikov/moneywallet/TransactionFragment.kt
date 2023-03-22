@@ -78,15 +78,24 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
             val schedule = requireArguments().getBoolean(ARG_SCHEDULE, false)
             val scheduleMode = requireArguments().getBoolean(ARG_SCHEDULE_FLAG, false)
             val editAndExecute = requireArguments().getBoolean(ARG_EDIT_AND_EXECUTE, false)
-            viewModel.init(
-                transactionId,
-                duplicate,
-                schedule,
-                scheduleMode,
-                editAndExecute,
-                requireArguments(),
-                PreferencesHelper.getAutogenerateTransactionNumber(requireContext())
-            )
+            try {
+                viewModel.init(
+                    transactionId,
+                    duplicate,
+                    schedule,
+                    scheduleMode,
+                    editAndExecute,
+                    requireArguments(),
+                    PreferencesHelper.getAutogenerateTransactionNumber(requireContext()),
+                    requireContext()
+                )
+            } catch (_: NoAccountsException) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.transaction_editor_no_accounts_title)
+                    .setMessage(R.string.transaction_editor_no_accounts_message)
+                    .setNeutralButton(R.string.dialog_ok) { _, _ -> requireActivity().onBackPressedDispatcher.onBackPressed() }
+                    .show()
+            }
             val extras = activity?.intent?.extras
             if (extras != null) {
                 if (extras.containsKey(TransactionActivity.EXTRA_RECEIPT_INFO)) {
@@ -385,7 +394,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun saveTransactionClick() {
         lifecycleScope.launch {
-            viewModel.save()
+            viewModel.save(requireActivity())
                 .filter { it }
                 .collect {
                     activity?.setResult(

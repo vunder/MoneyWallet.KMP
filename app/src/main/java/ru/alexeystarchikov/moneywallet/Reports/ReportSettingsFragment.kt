@@ -90,7 +90,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                             ViewModelProvider(
                                 requireActivity(),
                                 viewModelFactory
-                            )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!)
+                            )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!, requireContext())
                             updateMenu()
                         }
                 }
