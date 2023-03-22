@@ -493,28 +493,29 @@ class TransactionEditViewModel @Inject constructor(
             }
             return mCurrency
         }
-    var category: Category?
+    val category: Category?
         get() = mCategory
-        set(category) {
-            resetSplits()
-            if (mCategory?.id != category?.id) {
-                mOtherAccount = null
-                mCategory = category
-                raiseCategory()
-                raiseChanged()
-                if (category != null) {
-                    val preferences =
-                        PreferenceManager.getDefaultSharedPreferences(getApplication())
-                    if (preferences.getBoolean("auto_correct_amount", true)) {
-                        amount = if (category.isIncome) {
-                            mAmount!!.abs()
-                        } else {
-                            mAmount!!.abs().negate()
-                        }
+
+    fun setCategory(value: Category?, context: Context) {
+        resetSplits()
+        if (mCategory?.id != value?.id) {
+            mOtherAccount = null
+            mCategory = value
+            raiseCategory()
+            raiseChanged()
+            if (value != null) {
+                val preferences =
+                    PreferenceManager.getDefaultSharedPreferences(context)
+                if (preferences.getBoolean("auto_correct_amount", true)) {
+                    amount = if (value.isIncome) {
+                        mAmount!!.abs()
+                    } else {
+                        mAmount!!.abs().negate()
                     }
                 }
             }
         }
+    }
 
     var project: Project?
         get() = mProject
@@ -1523,7 +1524,7 @@ class TransactionEditViewModel @Inject constructor(
                         if (helper.allFields() || helper.category()) {
                             if (transaction.categoryId != null && mCategory == null) {
                                 val category = mDatabase.categoryDao[transaction.categoryId]
-                                this.category = category
+                                setCategory(category, context)
                                 if (PreferenceManager.getDefaultSharedPreferences(context)
                                         .getBoolean("auto_correct_amount", true)
                                 ) {

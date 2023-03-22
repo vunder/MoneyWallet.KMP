@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
@@ -551,7 +550,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.category = category
+                    viewModel.setCategory(category, requireContext())
                 }
 
                 override fun onAccountSelected(account: Account?) {

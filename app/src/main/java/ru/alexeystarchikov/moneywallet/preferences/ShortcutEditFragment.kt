@@ -464,7 +464,7 @@ class ShortcutEditFragment : FragmentBase() {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.category = category
+                    viewModel.setCategory(category, requireContext())
                 }
 
                 override fun onAccountSelected(account: Account?) {
