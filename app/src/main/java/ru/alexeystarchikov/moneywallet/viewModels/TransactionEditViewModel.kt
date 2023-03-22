@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.app.Application
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager
@@ -8,9 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,9 +41,8 @@ import kotlin.math.min
 
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
-    application: Application,
     private val mDatabase: MoneyWalletDatabase
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
     sealed class CategoryData {
         data class Category(val value: ru.alexeystarchikov.moneywallet.models.Category) :
@@ -885,7 +883,7 @@ class TransactionEditViewModel @Inject constructor(
             }
             if (!correct) {
                 Toast.makeText(
-                    getApplication(),
+                    context,
                     R.string.recurring_options_are_not_correct,
                     Toast.LENGTH_LONG
                 ).show()
