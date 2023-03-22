@@ -165,7 +165,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         binding.tilesView.adapter = TilesAdapter()
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.changes.collect {
                     mCurrency = it
                     val preferences =
