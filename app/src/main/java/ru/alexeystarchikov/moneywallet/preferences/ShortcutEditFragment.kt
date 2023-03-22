@@ -326,7 +326,7 @@ class ShortcutEditFragment : FragmentBase() {
     private fun receiverClick() {
         if (activity == null) return
         val fragment = ReceiverSelectionDialogFragment.newInstance(viewModel.receiver, true)
-        fragment.setOnReceiverSelectionDialogListener { viewModel.receiver = it }
+        fragment.setOnReceiverSelectionDialogListener { viewModel.setReceiver(it, requireContext()) }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 

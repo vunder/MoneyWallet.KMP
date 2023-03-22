@@ -460,8 +460,8 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             if (locateReceiver && location != null) location.latitude else null,
             if (locateReceiver && location != null) location.longitude else null
         )
-        fragment.setOnReceiverSelectionDialogListener { value: Receiver? ->
-            viewModel.receiver = value
+        fragment.setOnReceiverSelectionDialogListener {
+            viewModel.setReceiver(it, requireContext())
         }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }

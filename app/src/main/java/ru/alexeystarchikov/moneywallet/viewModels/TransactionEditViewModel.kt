@@ -24,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
@@ -516,6 +515,7 @@ class TransactionEditViewModel @Inject constructor(
                 }
             }
         }
+
     var project: Project?
         get() = mProject
         set(project) {
@@ -539,16 +539,18 @@ class TransactionEditViewModel @Inject constructor(
                 raiseChanged()
             }
         }
-    var receiver: Receiver?
+    val receiver: Receiver?
         get() = mReceiver
-        set(receiver) {
-            if (mReceiver?.id != receiver?.id) {
-                fillDataFromReceiver(receiver)
-                mReceiver = receiver
-                raiseReceiver()
-                raiseChanged()
-            }
+
+    fun setReceiver(value: Receiver?, context: Context) {
+        if (mReceiver?.id != value?.id) {
+            fillDataFromReceiver(value, context)
+            mReceiver = value
+            raiseReceiver()
+            raiseChanged()
         }
+    }
+
     var date: Date
         get() = mDate
         set(date) {
@@ -1488,8 +1490,8 @@ class TransactionEditViewModel @Inject constructor(
         return numberText
     }
 
-    private fun fillDataFromReceiver(receiver: Receiver?) {
-        if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+    private fun fillDataFromReceiver(receiver: Receiver?, context: Context) {
+        if (PreferenceManager.getDefaultSharedPreferences(context)
                 .getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
             && mReceiver == null && mTransactionId.isEmpty() && !mIsScheduledTransaction
         ) {
@@ -1497,7 +1499,7 @@ class TransactionEditViewModel @Inject constructor(
                 mDatabase.transactionDao.getLatestTransactionForReceiver(receiver!!.id)
             if (transaction != null) {
                 val helper = AutoFillingFieldsHelper(
-                    PreferenceManager.getDefaultSharedPreferences(getApplication())
+                    PreferenceManager.getDefaultSharedPreferences(context)
                         .getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
                 )
                 //Account
@@ -1522,7 +1524,7 @@ class TransactionEditViewModel @Inject constructor(
                             if (transaction.categoryId != null && mCategory == null) {
                                 val category = mDatabase.categoryDao[transaction.categoryId]
                                 this.category = category
-                                if (PreferenceManager.getDefaultSharedPreferences(getApplication())
+                                if (PreferenceManager.getDefaultSharedPreferences(context)
                                         .getBoolean("auto_correct_amount", true)
                                 ) {
                                     amount = if (category!!.isIncome) {
