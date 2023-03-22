@@ -309,8 +309,17 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                 }
             }
         }
-        viewModel.projectText()
-            .observe(viewLifecycleOwner) { binding.projectField.project.text = it }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.projectFlow.collect {
+                    binding.projectField.project.text = when (it) {
+                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
 
         viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText = binding.memoField.memo.text?.toString()

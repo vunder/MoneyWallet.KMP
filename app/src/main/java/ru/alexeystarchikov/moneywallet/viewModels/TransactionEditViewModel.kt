@@ -2,13 +2,11 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.app.Application
 import android.content.Context
-import android.content.DialogInterface
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -54,14 +52,22 @@ class TransactionEditViewModel @Inject constructor(
             CategoryData()
 
         data class Transfer(val account: Account) : CategoryData()
+
         data class Splits(val splits: Boolean = true) : CategoryData()
+    }
+
+    sealed class ProjectData {
+        data class Project(val value: ru.alexeystarchikov.moneywallet.models.Project) :
+            ProjectData()
+
+        data class Splits(val splits: Boolean = true) : ProjectData()
     }
 
     private val mEditModeData = MutableLiveData<Boolean>()
     private val mAccountFlow = MutableStateFlow<Account?>(null)
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryDataFlow = MutableStateFlow<CategoryData?>(null)
-    private val mProjectTextData = MutableLiveData<String?>()
+    private val mProjectDataFlow = MutableStateFlow<ProjectData?>(null)
     private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
     private val mMemoData = MutableLiveData<String?>()
     private val mNumberData = MutableLiveData<String?>()
@@ -131,6 +137,7 @@ class TransactionEditViewModel @Inject constructor(
     }
     val receiverFlow = mReceiverFlow.asStateFlow()
     val categoryFlow = mCategoryDataFlow.asStateFlow()
+    val projectFlow = mProjectDataFlow.asStateFlow()
     val amountFlow = mAmountFlow.asStateFlow()
 
     fun init(
@@ -436,8 +443,6 @@ class TransactionEditViewModel @Inject constructor(
                 raiseChanged()
             }
         }
-
-    fun projectText(): LiveData<String?> = mProjectTextData
 
     fun editMode(): LiveData<Boolean> = mEditModeData
 
@@ -1391,31 +1396,25 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun raiseCategory() {
-        viewModelScope.launch {
-            mCategoryDataFlow.emit(
-                when {
-                    mCategory != null -> CategoryData.Category(mCategory!!)
-                    mOtherAccount != null -> CategoryData.Transfer(mOtherAccount!!)
-                    mSplits.isNotEmpty() -> CategoryData.Splits()
-                    else -> null
-                }
-            )
-        }
+    private fun raiseCategory() = viewModelScope.launch {
+        mCategoryDataFlow.emit(
+            when {
+                mCategory != null -> CategoryData.Category(mCategory!!)
+                mOtherAccount != null -> CategoryData.Transfer(mOtherAccount!!)
+                mSplits.isNotEmpty() -> CategoryData.Splits()
+                else -> null
+            }
+        )
     }
 
-    private fun raiseProject() {
-        when {
-            mProject != null -> {
-                mProjectTextData.postValue(mProject!!.fullName)
+    private fun raiseProject() = viewModelScope.launch {
+        mProjectDataFlow.emit(
+            when {
+                mProject != null -> ProjectData.Project(mProject!!)
+                mSplits.isNotEmpty() -> ProjectData.Splits()
+                else -> null
             }
-            mSplits.isNotEmpty() -> {
-                mProjectTextData.postValue(getString(R.string.SplitText))
-            }
-            else -> {
-                mProjectTextData.postValue(getString(R.string.EmptyText))
-            }
-        }
+        )
     }
 
     private fun raiseAmount() {
@@ -1768,9 +1767,6 @@ class TransactionEditViewModel @Inject constructor(
             mBusinessDaysOnly
         )
     }
-
-    private fun getString(resourceId: Int): String =
-        getApplication<Application>().getString(resourceId)
 
     private fun readImages(transactionId: UUID): MutableList<TransactionImage> {
         val images: MutableList<TransactionImage> = ArrayList()

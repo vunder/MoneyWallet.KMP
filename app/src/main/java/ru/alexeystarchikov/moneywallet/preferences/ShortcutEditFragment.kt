@@ -258,10 +258,17 @@ class ShortcutEditFragment : FragmentBase() {
                 }
             }
         }
-        viewModel.projectText()
-            .observe(
-                viewLifecycleOwner
-            ) { text: String? -> binding.projectField.project.text = text }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.projectFlow.collect {
+                    binding.projectField.project.text = when (it) {
+                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
         viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
             val oldText =
                 if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
