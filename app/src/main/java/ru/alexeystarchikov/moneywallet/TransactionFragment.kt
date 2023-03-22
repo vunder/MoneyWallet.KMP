@@ -394,7 +394,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun saveTransactionClick() {
         lifecycleScope.launch {
-            viewModel.save()
+            viewModel.save(requireActivity())
                 .filter { it }
                 .collect {
                     activity?.setResult(

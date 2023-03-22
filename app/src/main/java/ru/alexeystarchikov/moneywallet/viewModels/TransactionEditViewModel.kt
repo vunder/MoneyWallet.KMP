@@ -823,9 +823,9 @@ class TransactionEditViewModel @Inject constructor(
         raiseChanged()
     }
 
-    fun save() = flow {
+    fun save(activity: FragmentActivity) = flow {
         //checking canSave
-        if (!canSave()) {
+        if (!canSave(activity)) {
             emit(false)
             return@flow
         }
@@ -835,7 +835,7 @@ class TransactionEditViewModel @Inject constructor(
             val otherCurrency = mDatabase.currencyDao[mOtherAccount!!.currencyId]
             if (mCurrency?.id != otherCurrency?.id) {
                 val newAmount = CurrencyTransferDialogFragment.transfer(
-                    ((getApplication<Application>() as App).activity as FragmentActivity?)!!.supportFragmentManager,
+                    activity.supportFragmentManager,
                     mAmount,
                     mCurrency!!.id,
                     otherCurrency!!.id
@@ -844,7 +844,7 @@ class TransactionEditViewModel @Inject constructor(
                 if (newAmount != null) {
                     setOtherAmount(newAmount)
                     if (newAmount != BigDecimal.ZERO) {
-                        processSave()
+                        processSave(activity)
                         emit(true)
                     } else {
                         emit(false)
@@ -855,11 +855,11 @@ class TransactionEditViewModel @Inject constructor(
                 return@flow
             }
         }
-        processSave()
+        processSave(activity)
         emit(true)
     }
 
-    private fun canSave(): Boolean {
+    private fun canSave(context: Context): Boolean {
         if (mAmount!!.compareTo(BigDecimal.ZERO) == 0) return false
 
         //Checking scheduled parameters
@@ -897,7 +897,7 @@ class TransactionEditViewModel @Inject constructor(
         }
         if (hasSplits() && splitsSum.compareTo(mAmount) != 0) {
             Toast.makeText(
-                getApplication(),
+                context,
                 R.string.split_sum_not_matches_transaction,
                 Toast.LENGTH_LONG
             ).show()
@@ -905,7 +905,7 @@ class TransactionEditViewModel @Inject constructor(
         return !hasSplits() || splitsSum.compareTo(mAmount) == 0
     }
 
-    private fun saveTransaction(): UUID {
+    private fun saveTransaction(context: Context): UUID {
         if (mMemo != null) {
             mMemo = mMemo!!.trim { it <= ' ' }
         }
@@ -1027,7 +1027,7 @@ class TransactionEditViewModel @Inject constructor(
             transaction.otherTransactionId = null
             mDatabase.transactionDao.update(transaction)
         }
-        updateAllWidgets(getApplication())
+        updateAllWidgets(context)
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
         if (otherTransaction != null) {
             GlobalBus.post(DataChangeNotification("Transaction", otherTransaction))
@@ -1236,7 +1236,7 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun processSave() {
+    private fun processSave(context: Context) {
         val oldTransaction =
             if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
         val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
@@ -1245,7 +1245,7 @@ class TransactionEditViewModel @Inject constructor(
         val useLocation =
             mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
         if (mCategory != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(getApplication())
+            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
             if (preferences.getBoolean("auto_correct_amount", true)) {
                 amount = if (mCategory!!.isIncome) {
                     mAmount!!.abs()
@@ -1255,7 +1255,7 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
         if (!mIsScheduledTransaction || mEditAndExecute) {
-            transactionId = saveTransaction()
+            transactionId = saveTransaction(context)
             saveSplits(transactionId)
         } else {
             transactionId = saveScheduledTransaction()
@@ -1433,7 +1433,6 @@ class TransactionEditViewModel @Inject constructor(
         viewModelScope.launch {
             mAccountFlow.emit(mAccount!!)
         }
-        mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(getApplication()))
         raiseAmount()
     }
 
