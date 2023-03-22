@@ -220,21 +220,37 @@ class ShortcutEditFragment : FragmentBase() {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(accountCurrency, viewModel.accountFlow.filterNotNull()) { currency, account ->
-                    binding.accountField.accountHeaderBalance.text = currency.amountToText(account.balance!!)
-                }.collectLatest {  }
+                combine(
+                    accountCurrency,
+                    viewModel.accountFlow.filterNotNull()
+                ) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text =
+                        currency.amountToText(account.balance!!)
+                }.collectLatest { }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
                     binding.amountField.amount.text = currency.amountToText(amount)
-                }.collectLatest {  }
+                }.collectLatest { }
             }
         }
-        viewModel.categoryText().observe(
-            viewLifecycleOwner
-        ) { text: String? -> binding.categoryField.category.text = text }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.categoryFlow.collect {
+                    binding.categoryField.category.text = when (it) {
+                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                            "[%s]",
+                            it.account.name
+                        )
+                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.receiverFlow.collect {

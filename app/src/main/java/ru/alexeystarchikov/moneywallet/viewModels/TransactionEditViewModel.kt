@@ -48,10 +48,19 @@ class TransactionEditViewModel @Inject constructor(
     application: Application,
     private val mDatabase: MoneyWalletDatabase
 ) : AndroidViewModel(application) {
+
+    sealed class CategoryData {
+        data class Category(val value: ru.alexeystarchikov.moneywallet.models.Category) :
+            CategoryData()
+
+        data class Transfer(val account: Account) : CategoryData()
+        data class Splits(val splits: Boolean = true) : CategoryData()
+    }
+
     private val mEditModeData = MutableLiveData<Boolean>()
     private val mAccountFlow = MutableStateFlow<Account?>(null)
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
-    private val mCategoryTextData = MutableLiveData<String?>()
+    private val mCategoryDataFlow = MutableStateFlow<CategoryData?>(null)
     private val mProjectTextData = MutableLiveData<String?>()
     private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
     private val mMemoData = MutableLiveData<String?>()
@@ -121,6 +130,7 @@ class TransactionEditViewModel @Inject constructor(
         mDatabase.currencyDao.getForAccount(it!!.id)
     }
     val receiverFlow = mReceiverFlow.asStateFlow()
+    val categoryFlow = mCategoryDataFlow.asStateFlow()
     val amountFlow = mAmountFlow.asStateFlow()
 
     fun init(
@@ -426,8 +436,6 @@ class TransactionEditViewModel @Inject constructor(
                 raiseChanged()
             }
         }
-
-    fun categoryText(): LiveData<String?> = mCategoryTextData
 
     fun projectText(): LiveData<String?> = mProjectTextData
 
@@ -1384,19 +1392,15 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseCategory() {
-        when {
-            mCategory != null -> {
-                mCategoryTextData.postValue(mCategory!!.fullName)
-            }
-            mOtherAccount != null -> {
-                mCategoryTextData.postValue(String.format("[%s]", mOtherAccount!!.name))
-            }
-            mSplits.isNotEmpty() -> {
-                mCategoryTextData.postValue(getString(R.string.SplitText))
-            }
-            else -> {
-                mCategoryTextData.postValue(getString(R.string.EmptyText))
-            }
+        viewModelScope.launch {
+            mCategoryDataFlow.emit(
+                when {
+                    mCategory != null -> CategoryData.Category(mCategory!!)
+                    mOtherAccount != null -> CategoryData.Transfer(mOtherAccount!!)
+                    mSplits.isNotEmpty() -> CategoryData.Splits()
+                    else -> null
+                }
+            )
         }
     }
 

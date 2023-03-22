@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
 import java.util.*
 
@@ -260,8 +261,21 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
-        viewModel.categoryText()
-            .observe(viewLifecycleOwner) { binding.categoryField.category.text = it }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.categoryFlow.collect {
+                    binding.categoryField.category.text = when (it) {
+                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                            "[%s]",
+                            it.account.name
+                        )
+                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                        else -> getString(R.string.EmptyText)
+                    }
+                }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
@@ -272,16 +286,20 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(accountCurrency, viewModel.accountFlow.filterNotNull()) { currency, account ->
-                    binding.accountField.accountHeaderBalance.text = currency.amountToText(account.balance!!)
-                }.collectLatest {  }
+                combine(
+                    accountCurrency,
+                    viewModel.accountFlow.filterNotNull()
+                ) { currency, account ->
+                    binding.accountField.accountHeaderBalance.text =
+                        currency.amountToText(account.balance!!)
+                }.collectLatest { }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
                     binding.amountField.amount.text = currency.amountToText(amount)
-                }.collectLatest {  }
+                }.collectLatest { }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
