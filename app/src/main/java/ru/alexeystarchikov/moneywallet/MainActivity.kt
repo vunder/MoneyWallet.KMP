@@ -12,7 +12,6 @@ import android.transition.Explode
 import android.view.*
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
