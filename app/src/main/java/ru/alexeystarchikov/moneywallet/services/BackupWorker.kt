@@ -172,11 +172,11 @@ class BackupWorker @AssistedInject constructor(
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
                             errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                            val properties = mutableMapOf(
-                                "Source" to "Send part timeout exception",
-                                "bytesTransferred" to e.bytesTransferred.toString()
-                            )
-                            CrashesHelper.logError(e, properties, null)
+//                            val properties = mutableMapOf(
+//                                "Source" to "Send part timeout exception",
+//                                "bytesTransferred" to e.bytesTransferred.toString()
+//                            )
+//                            CrashesHelper.logError(e, properties, null)
                             if (needDeleteFile) {
                                 file.delete()
                             }
