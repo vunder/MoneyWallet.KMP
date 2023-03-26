@@ -20,6 +20,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
@@ -68,7 +69,7 @@ class ExchangeRateService {
         val apiResult = try {
             service.getCurrencyRateAsync(dest, source)
         } catch (error: Exception) {
-            if (error !is CancellationException)
+            if (error !is CancellationException && error !is UnknownHostException)
                 CrashesHelper.logError(error, "ExchangeRateService.get")
             null
         }

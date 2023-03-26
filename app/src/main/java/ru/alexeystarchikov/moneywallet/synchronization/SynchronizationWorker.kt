@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrappe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
@@ -660,7 +661,8 @@ class SynchronizationWorker @AssistedInject constructor(
                         if (exception is HttpException && (exception.code() == 401 || exception.code() == 403)) {
                             authErrorNotification()
                         } else {
-                            CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+                            if (exception !is UnknownHostException)
+                                CrashesHelper.logError(exception, "SynchronizationWorker.sync")
                             if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                                     .setSmallIcon(R.drawable.ic_stat_tile)
