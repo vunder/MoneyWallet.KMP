@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet.synchronization
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
@@ -129,12 +132,18 @@ class SynchronizationWorker @AssistedInject constructor(
         //Creating notification
         createNotificationChannel()
 
-        createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_sync_title))
-            .setProgress(0, 0, true)
-            .build()
-            .let { notificationManager.notify(notificationId, it) }
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                .setSmallIcon(R.drawable.ic_stat_tile)
+                .setContentTitle(getString(R.string.notifications_sync_title))
+                .setProgress(0, 0, true)
+                .build()
+                .let { notificationManager.notify(notificationId, it) }
+        }
 
         var userId = this.inputData.getString(USER_ID)
         var authHeader = this.inputData.getString(AUTH_HEADER)
@@ -175,15 +184,19 @@ class SynchronizationWorker @AssistedInject constructor(
                 } else {
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
-                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_failed))
-                        .setStyle(
-                            Notification.BigTextStyle()
+                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_failed))
+                            .setStyle(
+                                Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                        )
-                    notificationManager.notify(notificationId, builder.build())
+                                    .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                            )
+                        notificationManager.notify(notificationId, builder.build())
+                    } else {
+                        notificationManager.cancel(notificationId)
+                    }
                 }
 
                 finishWithError(wdb, work, "signin", exception)
@@ -220,14 +233,18 @@ class SynchronizationWorker @AssistedInject constructor(
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
                     CrashesHelper.logError(exception, "SynchronizationWorker.license")
-                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_failed))
-                        .setStyle(
-                            Notification.BigTextStyle()
-                                .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                        )
-                    notificationManager.notify(notificationId, builder.build())
+                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_failed))
+                            .setStyle(
+                                Notification.BigTextStyle()
+                                    .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                            )
+                        notificationManager.notify(notificationId, builder.build())
+                    } else {
+                        notificationManager.cancel(notificationId)
+                    }
                 }
             }
 
@@ -274,15 +291,19 @@ class SynchronizationWorker @AssistedInject constructor(
             } catch (exception: Throwable) {
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
 
-                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_failed))
-                    .setStyle(
-                        Notification.BigTextStyle()
+                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_failed))
+                        .setStyle(
+                            Notification.BigTextStyle()
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                            .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                    )
-                notificationManager.notify(notificationId, builder.build())
+                                .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                        )
+                    notificationManager.notify(notificationId, builder.build())
+                } else {
+                    notificationManager.cancel(notificationId)
+                }
 
                 finishWithError(wdb, work, "getSyncScope", exception)
 
@@ -302,15 +323,19 @@ class SynchronizationWorker @AssistedInject constructor(
                                 exception,
                                 "SynchronizationWorker.SyncService.getUserData"
                             )
-                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                                .setSmallIcon(R.drawable.ic_stat_tile)
-                                .setContentTitle(getString(R.string.notifications_sync_title))
-                                .setStyle(
-                                    Notification.BigTextStyle()
-                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                        .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                                )
-                            notificationManager.notify(notificationId, builder.build())
+                            if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                                    .setSmallIcon(R.drawable.ic_stat_tile)
+                                    .setContentTitle(getString(R.string.notifications_sync_title))
+                                    .setStyle(
+                                        Notification.BigTextStyle()
+                                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                            .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                                    )
+                                notificationManager.notify(notificationId, builder.build())
+                            } else {
+                                notificationManager.cancel(notificationId)
+                            }
                         }
                     }
                 }
@@ -390,12 +415,16 @@ class SynchronizationWorker @AssistedInject constructor(
                         }
                     }
                 } catch (exception: Throwable) {
-                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_sync_title))
-                        .setSubText(getString(R.string.notifications_sync_failed))
-                        .setContentText("${exception.getCauseException().message ?: exception.message}")
-                    notificationManager.notify(notificationId, builder.build())
+                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_sync_title))
+                            .setSubText(getString(R.string.notifications_sync_failed))
+                            .setContentText("${exception.getCauseException().message ?: exception.message}")
+                        notificationManager.notify(notificationId, builder.build())
+                    } else {
+                        notificationManager.cancel(notificationId)
+                    }
 
                     finishWithError(wdb, work, "getData", exception)
 
@@ -411,76 +440,81 @@ class SynchronizationWorker @AssistedInject constructor(
                 // -replace server with local data
                 // -process sync (may take several minutes)
 
-                val replaceIntent =
-                    Intent(applicationContext, ActionReceiver::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SignInHandlerActivity.SCHEDULE_SYNC,
-                            SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                        )
-                        putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
-                val replaceDataFromServerIntent = PendingIntent.getBroadcast(
-                    applicationContext,
-                    1,
-                    replaceIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                    val replaceIntent =
+                        Intent(applicationContext, ActionReceiver::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                SignInHandlerActivity.SCHEDULE_SYNC,
+                                SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                            )
+                            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                HIDE_EMPTY_NOTIFICATION,
+                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                FORCE_HIDE_NOTIFICATION,
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
+                    val replaceDataFromServerIntent = PendingIntent.getBroadcast(
+                        applicationContext,
+                        1,
+                        replaceIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
 
-                val processIntent =
-                    Intent(applicationContext, ActionReceiver::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        putExtra(
-                            SignInHandlerActivity.SCHEDULE_SYNC,
-                            SignInHandlerActivity.SYNC_NORMAL
-                        )
-                        putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-                        putExtra(
-                            HIDE_EMPTY_NOTIFICATION,
-                            inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-                        )
-                        putExtra(
-                            FORCE_HIDE_NOTIFICATION,
-                            inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
-                        )
-                        putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-                    }
-                val processSyncPendingIntent = PendingIntent.getBroadcast(
-                    applicationContext,
-                    2,
-                    processIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                    .setContentTitle(getString(R.string.notifications_sync_title))
-                    .setContentText(getString(R.string.notifications_sync_data))
-                    .setSubText(getString(R.string.notifications_sync_data_conflict))
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_replace_data_from_server,
-                            replaceDataFromServerIntent
-                        )
+                    val processIntent =
+                        Intent(applicationContext, ActionReceiver::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra(
+                                SignInHandlerActivity.SCHEDULE_SYNC,
+                                SignInHandlerActivity.SYNC_NORMAL
+                            )
+                            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+                            putExtra(
+                                HIDE_EMPTY_NOTIFICATION,
+                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                            )
+                            putExtra(
+                                FORCE_HIDE_NOTIFICATION,
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                            )
+                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
+                        }
+                    val processSyncPendingIntent = PendingIntent.getBroadcast(
+                        applicationContext,
+                        2,
+                        processIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    .addAction(
-                        createNotificationAction(
-                            0,
-                            R.string.notifications_sync_data_normal_sync,
-                            processSyncPendingIntent
+                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                        .setSmallIcon(R.drawable.ic_stat_tile)
+                        .setContentTitle(getString(R.string.notifications_sync_title))
+                        .setContentText(getString(R.string.notifications_sync_data))
+                        .setSubText(getString(R.string.notifications_sync_data_conflict))
+                        .addAction(
+                            createNotificationAction(
+                                0,
+                                R.string.notifications_sync_data_replace_data_from_server,
+                                replaceDataFromServerIntent
+                            )
                         )
-                    )
-                    .setAutoCancel(false)
-                notificationManager.notify(notificationId, builder.build())
+                        .addAction(
+                            createNotificationAction(
+                                0,
+                                R.string.notifications_sync_data_normal_sync,
+                                processSyncPendingIntent
+                            )
+                        )
+                        .setAutoCancel(false)
+                    notificationManager.notify(notificationId, builder.build())
+                } else {
+                    notificationManager.cancel(notificationId)
+                }
+
                 finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
                 helper.close()
                 return Result.success()
@@ -627,15 +661,19 @@ class SynchronizationWorker @AssistedInject constructor(
                             authErrorNotification()
                         } else {
                             CrashesHelper.logError(exception, "SynchronizationWorker.sync")
-                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                                .setSmallIcon(R.drawable.ic_stat_tile)
-                                .setContentTitle(getString(R.string.notifications_sync_title))
-                                .setStyle(
-                                    Notification.BigTextStyle()
-                                        .setBigContentTitle(getString(R.string.notifications_sync_failed))
-                                        .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                                )
-                            notificationManager.notify(notificationId, builder.build())
+                            if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                                val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                                    .setSmallIcon(R.drawable.ic_stat_tile)
+                                    .setContentTitle(getString(R.string.notifications_sync_title))
+                                    .setStyle(
+                                        Notification.BigTextStyle()
+                                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+                                            .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                                    )
+                                notificationManager.notify(notificationId, builder.build())
+                            } else {
+                                notificationManager.cancel(notificationId)
+                            }
                         }
                     }
                 }
@@ -721,7 +759,11 @@ class SynchronizationWorker @AssistedInject constructor(
         ) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
-        } else {
+        } else if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
             val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                 .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
@@ -746,10 +788,21 @@ class SynchronizationWorker @AssistedInject constructor(
                 )
                 .setAutoCancel(true)
             notificationManager.notify(notificationId, builder.build())
+        } else {
+            notificationManager.cancel(notificationId)
         }
     }
 
     private fun authErrorNotification() {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, SignInHandlerActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -781,6 +834,15 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -812,6 +874,15 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun noLicenseErrorNotification(userId: String, error: String, hasLicense: Boolean) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -875,6 +946,15 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun networkErrorNotification(exception: Throwable) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
@@ -919,8 +999,6 @@ class SynchronizationWorker @AssistedInject constructor(
         private const val AUTH_HEADER = "AuthHeader"
         const val HIDE_EMPTY_NOTIFICATION = "HideEmptyNotification"
         const val FORCE_HIDE_NOTIFICATION = "ForceHideNotification"
-        const val SYNC_RESULT = "sync_result"
-//        private val TAG = SynchronizationWorker::class.java.simpleName
 
         fun launchOnce(
             context: Context,
