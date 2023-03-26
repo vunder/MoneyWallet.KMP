@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.*
@@ -232,23 +235,34 @@ class BackupWorker @AssistedInject constructor(
                     return Result.failure(resultData)
                 }
                 !is CancellationException -> {
-                    if (exception !is SocketTimeoutException)
+                    if (exception !is SocketTimeoutException && exception !is ConnectException)
                         CrashesHelper.logError(exception, "BackupWorker.exception")
-                    builder!!
-                        .setContentText("Unknown error: ${exception.message}")
-                        .setProgress(0, 0, false)
-                        .setOngoing(false)
-                        .setOnlyAlertOnce(false)
-                        .setAutoCancel(true)
-                    notificationManager!!.notify(notificationId, builder!!.build())
+
+                    if (ActivityCompat.checkSelfPermission(
+                            applicationContext,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        builder!!
+                            .setContentText("Unknown error: ${exception.message}")
+                            .setProgress(0, 0, false)
+                            .setOngoing(false)
+                            .setOnlyAlertOnce(false)
+                            .setAutoCancel(true)
+                        notificationManager!!.notify(notificationId, builder!!.build())
+                    } else {
+                        notificationManager?.cancel(notificationId)
+                    }
                 }
-                else -> {
+                else -> if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     builder!!
                         .setProgress(0, 0, false)
                         .setOngoing(false)
                         .setOnlyAlertOnce(false)
                         .setAutoCancel(true)
                     notificationManager!!.notify(notificationId, builder!!.build())
+                } else {
+                    notificationManager?.cancel(notificationId)
                 }
             }
             finishWithError(wdb, work, "backup", exception)
@@ -309,6 +323,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun updateNotification(messageId: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         builder!!
             .setContentText(getString(messageId))
             .setOngoing(true)
@@ -317,6 +340,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun progressNotification(progress: Int, max: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         builder!!
             .setProgress(max, progress, false)
             .setOngoing(true)
@@ -325,6 +357,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun finishNotification(filename: String, size: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         builder!!
             .setSubText(getString(R.string.notifications_backup_done))
             .setContentText(
@@ -342,6 +383,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun errorNotification(messageId: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         builder!!
             .setContentText(getString(messageId))
             .setProgress(0, 0, false)
@@ -352,6 +402,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun signInErrorNotification(messageId: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
             Date().time.toInt(),
@@ -385,6 +444,15 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun quotaReachedErrorNotification(required: Int, available: Long) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager?.cancel(notificationId)
+            return
+        }
+
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
             Date().time.toInt(),
