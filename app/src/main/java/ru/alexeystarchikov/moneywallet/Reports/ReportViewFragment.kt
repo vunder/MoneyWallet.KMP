@@ -107,7 +107,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     changeCurrentView(menuItem.itemId, true)
                 }
         }
-        viewModel!!.refreshIfChanged()
+        viewModel?.refreshIfChanged()
 
         return binding.root
     }
