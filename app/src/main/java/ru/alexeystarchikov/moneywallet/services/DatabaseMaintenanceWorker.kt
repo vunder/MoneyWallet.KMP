@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -154,23 +157,29 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
 
-                    val builder = createNotificationBuilder(CHANNEL_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
-                        .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                        .setAutoCancel(true)
-                        .setStyle(
-                            Notification.BigTextStyle()
-                                .setSummaryText(getString(R.string.notifications_database_check_splits_message))
-                                .bigText(
-                                    applicationContext.getString(
-                                        R.string.notifications_database_check_splits_message_details,
-                                        cursor.getDouble(0),
-                                        cursor.getDouble(1)
+                    if (ActivityCompat.checkSelfPermission(
+                            applicationContext,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        val builder = createNotificationBuilder(CHANNEL_ID)
+                            .setSmallIcon(R.drawable.ic_stat_tile)
+                            .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                            .setAutoCancel(true)
+                            .setStyle(
+                                Notification.BigTextStyle()
+                                    .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                                    .bigText(
+                                        applicationContext.getString(
+                                            R.string.notifications_database_check_splits_message_details,
+                                            cursor.getDouble(0),
+                                            cursor.getDouble(1)
+                                        )
                                     )
-                                )
-                        )
-                        .setContentIntent(contentIntent)
-                    notificationManager.notify(id.hashCode(), builder.build())
+                            )
+                            .setContentIntent(contentIntent)
+                        notificationManager.notify(id.hashCode(), builder.build())
+                    }
                     ++errorCount
                 }
             }
@@ -327,6 +336,12 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
         val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -362,6 +377,12 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifyWrongTransactionAccount(transaction: Transaction, digits: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
         val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -415,12 +436,21 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun notifySuccessCheck() {
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
         val builder = createNotificationBuilder(CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_database_check_channel_name))
             .setContentText(getString(R.string.notifications_database_check_no_error))
             .setAutoCancel(true)
-        val notificationManager = NotificationManagerCompat.from(applicationContext)
         notificationManager.notify(notificationId, builder.build())
     }
 
