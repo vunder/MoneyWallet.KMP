@@ -56,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.*
@@ -230,7 +231,7 @@ class SynchronizationWorker @AssistedInject constructor(
             }
         } catch (exception: Throwable) {
             when (exception) {
-                is SocketTimeoutException -> networkErrorNotification(exception)
+                is SocketTimeoutException, is SocketException -> networkErrorNotification(exception)
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
                     CrashesHelper.logError(exception, "SynchronizationWorker.license")
