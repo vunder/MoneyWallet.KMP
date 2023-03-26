@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.view.*
+import android.window.OnBackInvokedDispatcher
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -45,7 +47,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             viewModel!!.setPresenter(presenter, requireActivity())
         }
         if (viewModel == null) {
-            requireActivity().onBackPressed()
+            requireActivity().onBackPressedDispatcher.onBackPressed()
         }
         viewModel?.selectedChartItem()?.observe(this) {
             if (it.Id.isEmpty())
@@ -59,6 +61,14 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             binding.reportSelection.visibility = View.GONE
             requireActivity().removeMenuProvider(this)
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            requireActivity().onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_OVERLAY
+            ) {
+                backPressed()
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
     }
 
     override fun onCreateView(
@@ -218,22 +228,26 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     override fun onBackPressed(): Boolean {
+        backPressed()
+        return true
+    }
+
+    private fun backPressed() {
         val fragmentManager = childFragmentManager
         if (fragmentManager.backStackEntryCount < 2) {
             // When going back from non-transactions view, we need to remove report-view fragment.
             // Otherwise initial report-view set will not work since fragment would exists and
             // IsCurrentView would always return true
             fragmentManager.findFragmentByTag("reportView")?.let {
-                fragmentManager.commit { remove(it) }
+                fragmentManager.commit(true) { remove(it) }
             }
             viewModel?.cancelReport()
         } else {
-            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+//            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
             refreshNavigationBar()
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs.edit().clear().apply()
-        return true
     }
 
     companion object {
