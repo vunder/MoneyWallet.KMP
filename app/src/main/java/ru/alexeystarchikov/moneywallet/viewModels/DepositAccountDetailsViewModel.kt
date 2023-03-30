@@ -10,6 +10,7 @@ import java.math.BigDecimal
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.pow
 
 class DepositAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase,
@@ -56,7 +57,7 @@ class DepositAccountDetailsViewModel @Inject constructor(
             val multiplicator = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
             val interest = balance.multiply(multiplicator).subtract(balance)
 
-            if (interest != BigDecimal.ZERO) {
+            if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
                 result.add("possible_interest" to currency.amountToText(interest))
                 val daysDifference =
                     endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0

@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.pow
 
 class BankAccountAccountDetailsViewModel @Inject constructor(
     database: MoneyWalletDatabase
@@ -66,7 +67,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
 
                 calendarTo.add(Calendar.DATE, 1)
             }
-            if (interest > BigDecimal.ZERO)
+            if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))
         }
     }
