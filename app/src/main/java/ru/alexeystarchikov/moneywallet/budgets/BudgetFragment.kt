@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -71,7 +72,11 @@ class BudgetFragment : FragmentBase() {
         if (savedInstanceState != null) {
             mBudget!!.name = savedInstanceState.getString(FIELD_NAME, "")
             mBudget!!.type = BudgetTypeTypeConverter.toEnum(savedInstanceState.getInt(FIELD_TYPE))
-            mBudget!!.limit = (savedInstanceState.getSerializable(FIELD_LIMIT) as BigDecimal?)!!
+            mBudget!!.limit =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    savedInstanceState.getSerializable(FIELD_LIMIT, BigDecimal::class.java)!!
+                else
+                    savedInstanceState.getSerializable(FIELD_LIMIT) as BigDecimal
             if (context != null) {
                 //Categories
                 var ids = savedInstanceState.getString(FIELD_CATEGORIES, "")
@@ -128,11 +133,12 @@ class BudgetFragment : FragmentBase() {
         binding.budgetName.setText(mBudget!!.name)
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-            binding.budgetName.collectLatestChange { text ->
-                mBudget?.name = text
-                binding.budgetName.error = null
+                binding.budgetName.collectLatestChange { text ->
+                    mBudget?.name = text
+                    binding.budgetName.error = null
+                }
             }
-        }}
+        }
         if (context != null) {
             val adapter = ArrayAdapter(
                 requireContext(), android.R.layout.simple_list_item_1, arrayOf(

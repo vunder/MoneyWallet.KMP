@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutManager
+import android.os.Build
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -37,8 +38,14 @@ class TransactionActivity : SingleFragmentActivity() {
             val extras = intent.extras
             if (extras!!.containsKey(EXTRA_DATE) && extras.containsKey(EXTRA_AMOUNT)) {
                 return TransactionFragment.newInstance(
-                    extras.getSerializable(EXTRA_DATE) as Date?,
-                    extras.getSerializable(EXTRA_AMOUNT) as BigDecimal?,
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                        extras.getSerializable(EXTRA_DATE, Date::class.java)
+                    else
+                        extras.getSerializable(EXTRA_DATE) as? Date,
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                        extras.getSerializable(EXTRA_AMOUNT, BigDecimal::class.java)
+                    else
+                        extras.getSerializable(EXTRA_AMOUNT) as? BigDecimal,
                     extras.getString(EXTRA_RECEIPT_INFO, null)
                 )
             } else {
@@ -53,7 +60,10 @@ class TransactionActivity : SingleFragmentActivity() {
                 }
                 isExecute = extras.getBoolean(EXTRA_EDIT_AND_EXECUTE, false)
                 if (extras.containsKey(EXTRA_DATE)) date =
-                    extras.getSerializable(EXTRA_DATE) as Date?
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                        extras.getSerializable(EXTRA_DATE, Date::class.java)
+                    else
+                        extras.getSerializable(EXTRA_DATE) as? Date
             }
         }
         return TransactionFragment.newInstance(

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.appcompat.app.AlertDialog
@@ -144,7 +145,11 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
     private fun setupDialog(bundle: Bundle) {
         mCurrency = mDatabase
             .currencyDao[bundle.getUUID(ARG_CURRENCY_ID)]
-        var amount = bundle.getSerializable(ARG_AMOUNT) as BigDecimal?
+        var amount =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                bundle.getSerializable(ARG_AMOUNT, BigDecimal::class.java)
+            else
+                bundle.getSerializable(ARG_AMOUNT) as? BigDecimal
         if (amount == null) amount = BigDecimal.ZERO
         mSignUsage = NegativeSignUsage.values()[bundle.getInt(ARG_SIGN_USAGE, 0)]
         mIsNegative = bundle.getBoolean(ARG_IS_NEGATIVE, amount!! < BigDecimal.ZERO)

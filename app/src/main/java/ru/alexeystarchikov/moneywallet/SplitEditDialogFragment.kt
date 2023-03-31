@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
@@ -111,7 +112,10 @@ class SplitEditDialogFragment : DialogFragment() {
         }
         if (bundle.containsKey(ARG_AMOUNT)) {
             mSplit!!.amount =
-                (Objects.requireNonNull(bundle.getSerializable(ARG_AMOUNT)) as BigDecimal?)!!
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    bundle.getSerializable(ARG_AMOUNT, BigDecimal::class.java)!!
+                else
+                    bundle.getSerializable(ARG_AMOUNT) as BigDecimal
         }
         if (bundle.containsKey(ARG_MEMO)) {
             mSplit!!.memo = bundle.getString(ARG_MEMO)

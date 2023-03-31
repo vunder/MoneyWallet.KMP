@@ -294,16 +294,18 @@ class TransactionEditViewModel @Inject constructor(
             transaction.amount = BigDecimal.ZERO
             transaction.date = Calendar.getInstance(Locale.getDefault()).time
             if (arguments.containsKey(ARG_DATE)) {
-                val value: Any? = arguments.getSerializable(ARG_DATE)
-                if (value != null) {
-                    transaction.date = (value as Date?)!!
-                }
+                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    arguments.getSerializable(ARG_DATE, Date::class.java)
+                else
+                    arguments.getSerializable(ARG_DATE) as? Date
+                        )?.let { transaction.date = it }
             }
             if (arguments.containsKey(ARG_AMOUNT)) {
-                val value: Any? = arguments.getSerializable(ARG_AMOUNT)
-                if (value != null) {
-                    transaction.amount = (value as BigDecimal?)!!
-                }
+                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    arguments.getSerializable(ARG_AMOUNT, BigDecimal::class.java)
+                else
+                    arguments.getSerializable(ARG_AMOUNT) as? BigDecimal
+                        )?.let { transaction.amount = it }
             }
             if (arguments.containsKey(ARG_RECEIPT_INFO)) {
                 raiseChanged()

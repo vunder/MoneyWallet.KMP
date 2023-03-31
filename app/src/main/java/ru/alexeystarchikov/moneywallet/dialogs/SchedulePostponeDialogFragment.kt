@@ -2,19 +2,26 @@ package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.widget.CalendarView
 import android.widget.RadioGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogSchedulePostponeBinding
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.util.*
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SchedulePostponeDialogFragment : DialogFragment() {
     private var listener: ((Date) -> Unit)? = null
     private lateinit var selectedDate: Date
+
+    @Inject
+    lateinit var timeService: TimeService
 
     fun setListener(listener: ((Date) -> Unit)?) {
         this.listener = listener
@@ -52,8 +59,12 @@ class SchedulePostponeDialogFragment : DialogFragment() {
         binding: DialogSchedulePostponeBinding,
         bundle: Bundle?
     ) {
-        val currentDate = bundle?.getSerializable(ARG_DATE) as? Date
-            ?: Calendar.getInstance(Locale.getDefault()).time
+        val currentDate =
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                bundle?.getSerializable(ARG_DATE, Date::class.java)
+            else
+                bundle?.getSerializable(ARG_DATE) as? Date)
+                ?: timeService.getCurrent().time
         selectedDate = currentDate
         binding.radioGroup.clearCheck()
         binding.radioGroup.setOnCheckedChangeListener { group: RadioGroup, _: Int ->

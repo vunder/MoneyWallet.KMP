@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dialogs
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -51,7 +52,10 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
         if (savedInstanceState == null && arguments != null) {
             mViewModel.init(
-                requireArguments().getSerializable(ARG_AMOUNT) as BigDecimal?,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    requireArguments().getSerializable(ARG_AMOUNT, BigDecimal::class.java)
+                else
+                    requireArguments().getSerializable(ARG_AMOUNT) as? BigDecimal,
                 requireArguments().getUUID(ARG_SOURCE_CURRENCY),
                 requireArguments().getUUID(ARG_DEST_CURRENCY)
             )
