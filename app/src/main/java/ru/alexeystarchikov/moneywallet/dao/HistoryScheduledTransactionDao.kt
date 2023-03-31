@@ -39,6 +39,6 @@ abstract class HistoryScheduledTransactionDao {
     abstract fun getHistorySplits(historyScheduledTransactionId: UUID): List<HistoryScheduledSplit>
 
     //4 - ScheduleEditHistory.Postpone
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY HistoryScheduleID DESC LIMIT 1")
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistory(scheduledTransactionId: UUID): HistoryScheduledTransaction?
 }
