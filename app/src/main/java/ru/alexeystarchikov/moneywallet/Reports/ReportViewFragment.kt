@@ -53,7 +53,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             if (it.Id.isEmpty())
                 return@observe
 
-            childFragmentManager.commit {
+            requireActivity().supportFragmentManager.commit {
                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                 replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
                 addToBackStack("transactions")
@@ -204,7 +204,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
             else -> null
         }?.let {
-            childFragmentManager.apply {
+            requireActivity().supportFragmentManager.apply {
                 if (findFragmentByTag("reportView") is ReportViewTransactionsFragment)
                     popBackStack()
                 commit {
@@ -217,7 +217,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun isCurrentView(id: Int): Boolean {
         if (activity != null) {
-            val fragmentManager = childFragmentManager
+            val fragmentManager = requireActivity().supportFragmentManager
             val fragment = fragmentManager.findFragmentByTag("reportView")
             return id == R.id.report_view_list && fragment is ReportViewListFragment ||
                     id == R.id.report_view_line && fragment is ReportLineView ||
@@ -233,7 +233,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun backPressed() {
-        val fragmentManager = childFragmentManager
+        val fragmentManager = requireActivity().supportFragmentManager
         if (fragmentManager.backStackEntryCount < 2) {
             // When going back from non-transactions view, we need to remove report-view fragment.
             // Otherwise initial report-view set will not work since fragment would exists and
@@ -243,7 +243,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
             viewModel?.cancelReport()
         } else {
-//            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
             refreshNavigationBar()
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
