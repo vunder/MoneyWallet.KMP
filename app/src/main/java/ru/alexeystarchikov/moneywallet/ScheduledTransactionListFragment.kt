@@ -8,7 +8,6 @@ import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
@@ -87,7 +86,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mDatabase.currencyDao.mainCurrency()
                     .collect { mainCurrency ->
@@ -133,7 +132,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
                     mNotificationsFlow.emit(it.tableName)
             }
 
-        lifecycle.coroutineScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
                 merge(
