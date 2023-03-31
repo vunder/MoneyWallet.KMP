@@ -270,7 +270,7 @@ dependencies {
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     huaweiImplementation 'com.huawei.hms:location:6.9.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.9.0.300'
+    huaweiImplementation 'com.huawei.hms:maps:6.10.0.300'
     huaweiImplementation 'com.huawei.hms:iap:6.4.0.301'
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
