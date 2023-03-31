@@ -12,8 +12,10 @@ import android.transition.Explode
 import android.view.*
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -72,6 +74,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private var syncMenuItem: MenuItem? = null
     private val mEventsReceiver = EventsReceiver()
     private var mBillingHelper: BillingHelper? = null
+    private var notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -218,6 +222,10 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             }
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && !NotificationManagerCompat.from(this).areNotificationsEnabled()
+        )
+            notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)

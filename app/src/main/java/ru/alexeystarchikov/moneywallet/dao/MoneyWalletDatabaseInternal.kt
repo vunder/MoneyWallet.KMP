@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.room.Database
 import androidx.room.Room
@@ -17,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.File
@@ -167,8 +171,13 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     // Called createInstance from catch block
                     notificationBuilder
                         .setContentText(context.getString(R.string.notifications_db_error_load_again_message))
-                    NotificationManagerCompat.from(context)
-                        .notify(Random.nextInt(), notificationBuilder.build())
+                    if (ActivityCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    )
+                        NotificationManagerCompat.from(context)
+                            .notify(Random.nextInt(), notificationBuilder.build())
 
                     throw StackOverflowError("Cannot create database instance")
                 } else {
@@ -201,8 +210,13 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     notificationBuilder
                         .setContentText(context.getString(R.string.notifications_db_error_load_message))
                         .setContentIntent(contentIntent)
-                    NotificationManagerCompat.from(context)
-                        .notify(Random.nextInt(), notificationBuilder.build())
+                    if (ActivityCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    )
+                        NotificationManagerCompat.from(context)
+                            .notify(Random.nextInt(), notificationBuilder.build())
 
                     return createInstance(context, databaseName)
                 }

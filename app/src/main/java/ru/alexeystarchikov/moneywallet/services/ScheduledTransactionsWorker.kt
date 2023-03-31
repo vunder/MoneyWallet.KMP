@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
@@ -127,7 +130,13 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 )
             )
             .setContentIntent(contentIntent)
-        NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), builder.build())
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+            NotificationManagerCompat.from(applicationContext)
+                .notify(id.hashCode(), builder.build())
     }
 
     /**
@@ -137,6 +146,13 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         database: MoneyWalletDatabase,
         lastRun: Date
     ): Boolean {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            return false
+
         val calendar = Calendar.getInstance(Locale.getDefault())
         // Do not process when time is not good
         if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
