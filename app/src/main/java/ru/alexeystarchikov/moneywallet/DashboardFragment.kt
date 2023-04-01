@@ -187,12 +187,13 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.mainCurrency.collect { currency ->
                     currency.setPreserveDecimals(
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
-                    mAdapter.adapters.filterIsInstance<ScheduledTransactionAdapter>().forEach { mAdapter.removeAdapter(it) }
+                    mAdapter.adapters.filterIsInstance<ScheduledTransactionAdapter>()
+                        .forEach { mAdapter.removeAdapter(it) }
                     mScheduleAdapter = ScheduledTransactionAdapter(
                         currency,
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
@@ -202,13 +203,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.schedule
                     .onEach {
                         val preserveDecimals =
                             PreferencesHelper.getPreserveDecimals(requireContext())
                         it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
                     }
+                    .filter { ::mScheduleAdapter.isInitialized }
                     .collect {
                         mScheduleAdapter.setItems(it, false, requireContext())
                     }
