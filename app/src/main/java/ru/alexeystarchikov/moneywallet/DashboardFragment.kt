@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -192,13 +193,20 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     currency.setPreserveDecimals(
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
+                    mAdapter.adapters.filterIsInstance<TitleAdapter>()
+                        .filter { it.tag == "schedule" }
+                        .forEach { mAdapter.removeAdapter(it) }
                     mAdapter.adapters.filterIsInstance<ScheduledTransactionAdapter>()
                         .forEach { mAdapter.removeAdapter(it) }
+                    mAdapter.addAdapter(
+                        1,
+                        TitleAdapter("schedule", getString(R.string.title_schedule))
+                    )
                     mScheduleAdapter = ScheduledTransactionAdapter(
                         currency,
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
                         {})
-                    mAdapter.addAdapter(1, mScheduleAdapter)
+                    mAdapter.addAdapter(2, mScheduleAdapter)
                 }
             }
         }
