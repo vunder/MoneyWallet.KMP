@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -32,8 +33,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetListFragment : FragmentBase() {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
+    private val mViewModel: BudgetsViewModel by activityViewModels()
 
     private var mAdapter: BudgetAdapter? = null
 
@@ -51,7 +51,7 @@ class BudgetListFragment : FragmentBase() {
 
         binding.budgetRecyclerView.layoutManager = LinearLayoutManager(context)
         lifecycleScope.launch {
-            mDatabase.currencyDao.mainCurrency()
+            mViewModel.mainCurrency
                 .collect { mainCurrency ->
                     mainCurrency.setPreserveDecimals(
                         PreferencesHelper.getPreserveDecimals(
@@ -75,7 +75,7 @@ class BudgetListFragment : FragmentBase() {
                 }
         }
         binding.buttonAdd.setOnClickListener {
-            if (!mDatabase.accountDao.hasItems()) {
+            if (mViewModel.hasNoAccounts()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
@@ -101,13 +101,13 @@ class BudgetListFragment : FragmentBase() {
                     mNotificationsFlow.emit(it.tableName)
             }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 merge(
                     flowOf("Budget"),
                     mNotificationsFlow
                 )
-                    .flatMapLatest { mDatabase.budgetDao.allObservable }
+                    .flatMapLatest { mViewModel.budgets }
                     .collect { budgets ->
                         for (budget in budgets) {
                             val budgetTypeHelper = BudgetTypeHelper(
@@ -117,12 +117,7 @@ class BudgetListFragment : FragmentBase() {
                             )
                             if (budget.lastUpdate != null && budget.lastUpdate!! < budgetTypeHelper.dateStart) {
                                 withContext(Dispatchers.IO) {
-                                    val balance =
-                                        BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
-                                    budget.balance = balance
-                                    budget.lastUpdate =
-                                        Calendar.getInstance(Locale.getDefault()).time
-                                    mDatabase.budgetDao.update(budget)
+                                    mViewModel.updateBalance(budget)
                                 }
                                 return@collect
                             }
@@ -167,8 +162,7 @@ class BudgetListFragment : FragmentBase() {
             .setCancelable(true)
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.budget_delete_button_yes) { _, _ ->
-                mDatabase.budgetDao.remove(budget)
-                GlobalBus.post(DataChangeNotification("Budget", budget))
+                mViewModel.delete(budget)
             }
             .show()
     }
