@@ -21,6 +21,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.budgets.BudgetAdapter
+import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
@@ -32,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -39,6 +42,7 @@ import java.util.*
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
+    private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -48,6 +52,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mTilesAdapter: TilesAdapter = TilesAdapter()
     private lateinit var mScheduleTitleAdapter: TitleAdapter
     private lateinit var mScheduleAdapter: ScheduledTransactionAdapter
+    private lateinit var mBudgetsTitleAdapter: TitleAdapter
+    private lateinit var mBudgetsAdapter: BudgetAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
 
@@ -237,7 +243,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mScheduleViewModel.schedule
                     .map {
-                        val calendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+                        val calendar =
+                            Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
                         calendar.add(Calendar.DATE, 3)
                         it.filter { i -> i.transaction.nextPayDate < calendar.time }
                     }
@@ -250,6 +257,45 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     .collect {
                         mScheduleTitleAdapter.setItems(it.isNotEmpty())
                         mScheduleAdapter.setItems(it, false, requireContext())
+                    }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mBudgetsViewModel.mainCurrency
+                    .collect { mainCurrency ->
+                        mainCurrency.setPreserveDecimals(
+                            PreferencesHelper.getPreserveDecimals(
+                                requireContext()
+                            )
+                        )
+                        if (::mBudgetsTitleAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsTitleAdapter)
+                        if (::mBudgetsAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsAdapter)
+                        mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
+                        mAdapter.addAdapter(3, mBudgetsTitleAdapter)
+                        mBudgetsAdapter = BudgetAdapter(
+                            mainCurrency,
+                            PreferencesHelper.getTransactionDateFormat(requireContext()),
+                            { _, _ -> }
+                        )
+                        mAdapter.addAdapter(4, mBudgetsAdapter)
+                    }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mBudgetsViewModel.budgets
+                    .map {
+                        it.filter { b ->
+                            (b.balance ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(0.7)
+                        }
+                    }
+                    .filter { ::mBudgetsAdapter.isInitialized }
+                    .collect {
+                        mBudgetsTitleAdapter.setItems(it.isNotEmpty())
+                        mBudgetsAdapter.setData(it)
                     }
             }
         }
