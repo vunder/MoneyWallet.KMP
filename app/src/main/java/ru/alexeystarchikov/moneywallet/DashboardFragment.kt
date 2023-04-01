@@ -192,7 +192,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     currency.setPreserveDecimals(
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
-                    mAdapter.adapters.removeAll { it is ScheduledTransactionAdapter }
+                    mAdapter.adapters.filterIsInstance<ScheduledTransactionAdapter>().forEach { mAdapter.removeAdapter(it) }
                     mScheduleAdapter = ScheduledTransactionAdapter(
                         currency,
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
