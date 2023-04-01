@@ -5,6 +5,7 @@ import android.content.IntentSender
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.requestUpdateFlow
@@ -37,6 +38,9 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                     // Include a request code to later monitor this update request.
                     MY_REQUEST_CODE
                 )
+            }
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                appUpdateManager.completeUpdate()
             }
         }
 
