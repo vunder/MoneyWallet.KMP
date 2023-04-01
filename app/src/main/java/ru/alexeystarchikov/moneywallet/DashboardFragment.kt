@@ -43,6 +43,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
     private val mTilesAdapter: TilesAdapter = TilesAdapter()
+    private lateinit var mScheduleTitleAdapter: TitleAdapter
     private lateinit var mScheduleAdapter: ScheduledTransactionAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
 
@@ -193,15 +194,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     currency.setPreserveDecimals(
                         PreferencesHelper.getPreserveDecimals(requireContext())
                     )
-                    mAdapter.adapters.filterIsInstance<TitleAdapter>()
-                        .filter { it.tag == "schedule" }
-                        .forEach { mAdapter.removeAdapter(it) }
-                    mAdapter.adapters.filterIsInstance<ScheduledTransactionAdapter>()
-                        .forEach { mAdapter.removeAdapter(it) }
-                    mAdapter.addAdapter(
-                        1,
-                        TitleAdapter("schedule", getString(R.string.title_schedule))
-                    )
+                    if (::mScheduleTitleAdapter.isInitialized)
+                        mAdapter.removeAdapter(mScheduleTitleAdapter)
+                    if (::mScheduleAdapter.isInitialized)
+                        mAdapter.removeAdapter(mScheduleAdapter)
+                    mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
+                    mAdapter.addAdapter(1, mScheduleTitleAdapter)
                     mScheduleAdapter = ScheduledTransactionAdapter(
                         currency,
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
@@ -220,6 +218,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     }
                     .filter { ::mScheduleAdapter.isInitialized }
                     .collect {
+                        mScheduleTitleAdapter.setItems(it.isNotEmpty())
                         mScheduleAdapter.setItems(it, false, requireContext())
                     }
             }
