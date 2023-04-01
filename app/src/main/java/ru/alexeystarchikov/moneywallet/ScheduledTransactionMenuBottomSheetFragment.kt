@@ -31,12 +31,19 @@ class ScheduledTransactionMenuBottomSheetFragment private constructor(
     ): View {
         val binding = ScheduledTransactionItemMenuBinding.inflate(inflater, container, false)
 
+        binding.edit.visibility = if (onEdit != null) View.VISIBLE else View.GONE
         binding.edit.setOnClickListener { execute(onEdit) }
+        binding.execute.visibility = if (onExecute != null) View.VISIBLE else View.GONE
         binding.execute.setOnClickListener { execute(onExecute) }
+        binding.editAndExecute.visibility = if (onEditAndExecute != null) View.VISIBLE else View.GONE
         binding.editAndExecute.setOnClickListener { execute(onEditAndExecute) }
+        binding.skip.visibility = if (onSkip != null) View.VISIBLE else View.GONE
         binding.skip.setOnClickListener { execute(onSkip) }
+        binding.postpone.visibility = if (onPostpone != null) View.VISIBLE else View.GONE
         binding.postpone.setOnClickListener { execute(onPostpone) }
+        binding.delete.visibility = if (onDelete != null) View.VISIBLE else View.GONE
         binding.delete.setOnClickListener { execute(onDelete) }
+        binding.duplicate.visibility = if (onDuplicate != null) View.VISIBLE else View.GONE
         binding.duplicate.setOnClickListener { execute(onDuplicate) }
 
         return binding.root

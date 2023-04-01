@@ -203,7 +203,20 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     mScheduleAdapter = ScheduledTransactionAdapter(
                         currency,
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
-                        {})
+                        {},
+                        { details ->
+                            requireActivity().supportFragmentManager.let {
+                                ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                    .apply {
+//                                        onExecute = ::execute
+//                                        onEditAndExecute = ::editAndExecute
+//                                        onSkip = ::skip
+//                                        onPostpone = ::postpone
+                                        show(it, tag)
+                                    }
+                            }
+                        }
+                    )
                     mAdapter.addAdapter(2, mScheduleAdapter)
                 }
             }
