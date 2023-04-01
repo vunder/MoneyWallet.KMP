@@ -15,45 +15,45 @@ class ApplicationUpdateChecker : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
         val appUpdateManager = AppUpdateManagerFactory.create(activity)
 
-//        // Returns an intent object that you use to check for an update.
-//        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
-//
-//        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-//            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-//                // This example applies an immediate update. To apply a flexible update
-//                // instead, pass in AppUpdateType.FLEXIBLE
-//                && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-//            ) {
-//                // Request the update.
-//                appUpdateManager.startUpdateFlowForResult(
-//                    // Pass the intent that is returned by 'getAppUpdateInfo()'.
-//                    appUpdateInfo,
-//                    // Or 'AppUpdateType.FLEXIBLE' for flexible updates.
-//                    AppUpdateType.IMMEDIATE,
-//                    // The current activity making the update request.
-//                    activity,
-//                    // Include a request code to later monitor this update request.
-//                    MY_REQUEST_CODE
-//                )
-//            }
-//            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
-//                appUpdateManager.completeUpdate()
-//            }
-//        }
+        // Returns an intent object that you use to check for an update.
+        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
-        appUpdateManager.requestUpdateFlow()
-            .filterIsInstance<AppUpdateResult.Available>()
-            .collect {
-                if (!activity.isFinishing
-                    && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-                ) {
-                    try {
-                        it.startImmediateUpdate(activity, MY_REQUEST_CODE)
-                    } catch (e: IntentSender.SendIntentException) {
-//                                CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
-                    }
-                }
+        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                // This example applies an immediate update. To apply a flexible update
+                // instead, pass in AppUpdateType.FLEXIBLE
+                && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+            ) {
+                // Request the update.
+                appUpdateManager.startUpdateFlowForResult(
+                    // Pass the intent that is returned by 'getAppUpdateInfo()'.
+                    appUpdateInfo,
+                    // Or 'AppUpdateType.FLEXIBLE' for flexible updates.
+                    AppUpdateType.IMMEDIATE,
+                    // The current activity making the update request.
+                    activity,
+                    // Include a request code to later monitor this update request.
+                    MY_REQUEST_CODE
+                )
             }
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                appUpdateManager.completeUpdate()
+            }
+        }
+
+//        appUpdateManager.requestUpdateFlow()
+//            .filterIsInstance<AppUpdateResult.Available>()
+//            .collect {
+//                if (!activity.isFinishing
+//                    && it.updateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+//                ) {
+//                    try {
+//                        it.startImmediateUpdate(activity, MY_REQUEST_CODE)
+//                    } catch (e: IntentSender.SendIntentException) {
+////                                CrashesHelper.logError(e, "checkForUpdate.addOnSuccessListener");
+//                    }
+//                }
+//            }
     }
 
     companion object {
