@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
@@ -29,13 +28,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ScheduledTransactionListFragment : FragmentBase() {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
     private var _binding: FragmentScheduledTransactionsBinding? = null
     private val binding get() = _binding!!
     private var mAdapter: ScheduledTransactionAdapter? = null
@@ -65,7 +60,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
             }
         })
         binding.buttonAdd.setOnClickListener {
-            if (!mDatabase.accountDao.hasItems()) {
+            if (mViewModel.hasNoAccounts()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_create_title)
                     .setMessage(R.string.transaction_cannot_create_without_accounts)
@@ -87,7 +82,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mDatabase.currencyDao.mainCurrency()
+                mViewModel.mainCurrency
                     .collect { mainCurrency ->
                         val preserveDecimals =
                             PreferencesHelper.getPreserveDecimals(requireContext())
@@ -190,11 +185,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
                 }
                 .show()
         } else {
-            transaction.transaction.execute(
-                requireContext(),
-                mDatabase,
-                sync = true
-            )
+            mViewModel.execute(requireContext(), transaction)
         }
     }
 

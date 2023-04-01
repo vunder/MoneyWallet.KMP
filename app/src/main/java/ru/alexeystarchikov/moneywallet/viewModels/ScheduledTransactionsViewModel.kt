@@ -19,6 +19,7 @@ import javax.inject.Inject
 class ScheduledTransactionsViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
+    val mainCurrency = mDatabase.currencyDao.mainCurrency()
     val schedule = combine(
         mDatabase.scheduledTransactionDao.liveScheduleDetails(),
         mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
@@ -59,6 +60,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 }
             }
         }
+
+    fun hasNoAccounts() = !mDatabase.accountDao.hasItems()
 
     fun execute(context: Context, transaction: ScheduledTransactionDetails) {
         transaction.transaction.execute(
