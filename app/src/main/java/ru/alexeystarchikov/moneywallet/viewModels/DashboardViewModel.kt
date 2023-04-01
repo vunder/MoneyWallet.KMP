@@ -42,13 +42,6 @@ class DashboardViewModel @Inject constructor(
         mChangesFlow
     ) { currency, _ -> currency }
 
-    val schedule = mDatabase.liveScheduleDetails()
-        .map {
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-            calendar.add(Calendar.DATE, 3)
-            it.filter { i -> i.transaction.nextPayDate < calendar.time }
-        }
-
     private fun raiseChanges() = viewModelScope.launch {
         mChangesFlow.emit(++mInternalCounter)
     }

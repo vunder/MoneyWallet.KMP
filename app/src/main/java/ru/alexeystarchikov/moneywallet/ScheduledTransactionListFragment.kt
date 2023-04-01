@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -17,18 +18,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -46,6 +44,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
     private lateinit var sdf: SimpleDateFormat
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
+    private val mViewModel: ScheduledTransactionsViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -138,9 +137,10 @@ class ScheduledTransactionListFragment : FragmentBase() {
                     flowOf("ScheduledTransaction"),
                     mNotificationsFlow
                 )
-                    .flatMapLatest { mDatabase.liveScheduleDetails() }
+                    .flatMapLatest { mViewModel.schedule }
                     .onEach {
-                        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                        val preserveDecimals =
+                            PreferencesHelper.getPreserveDecimals(requireContext())
                         it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
                     }
                     .collect {
@@ -186,18 +186,14 @@ class ScheduledTransactionListFragment : FragmentBase() {
                 )
                 .setNegativeButton(R.string.dialog_no, null)
                 .setPositiveButton(R.string.schedule_execute) { _: DialogInterface?, _: Int ->
-                    executeScheduledTransaction(
-                        requireContext(),
-                        mDatabase,
-                        transaction.transaction
-                    )
+                    mViewModel.execute(requireContext(), transaction)
                 }
                 .show()
         } else {
-            executeScheduledTransaction(
+            transaction.transaction.execute(
                 requireContext(),
                 mDatabase,
-                transaction.transaction
+                sync = true
             )
         }
     }
@@ -223,31 +219,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
             )
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.schedule_skip) { _: DialogInterface?, _: Int ->
-                //Skipping item
-                val scheduledSplits =
-                    mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-                transaction.transaction.skip(mDatabase, transaction.otherTransaction)
-                //Updating history
-                transaction.transaction.updateHistory(
-                    mDatabase,
-                    transaction.otherTransaction,
-                    scheduledSplits,
-                    ScheduleEditHistory.Skip
-                )
-                if (transaction.transaction.isNothingToExecute()) {
-                    transaction.transaction.updateHistory(
-                        mDatabase,
-                        transaction.otherTransaction,
-                        scheduledSplits,
-                        ScheduleEditHistory.NothingToExecute
-                    )
-                }
-                GlobalBus.post(
-                    DataChangeNotification(
-                        "ScheduledTransaction",
-                        transaction.transaction
-                    )
-                )
+                mViewModel.skip(transaction)
             }
             .show()
     }
@@ -261,27 +233,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
                     .setMessage(R.string.schedule_postpone_wrong_date_message)
                     .show()
             } else {
-                //Postponing item
-                val scheduledSplits =
-                    mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-                postponeScheduledTransaction(
-                    transaction.transaction,
-                    transaction.otherTransaction,
-                    date
-                )
-                //Updating history
-                transaction.transaction.updateHistory(
-                    mDatabase,
-                    transaction.otherTransaction,
-                    scheduledSplits,
-                    ScheduleEditHistory.Postpone
-                )
-                GlobalBus.post(
-                    DataChangeNotification(
-                        "ScheduledTransaction",
-                        transaction.transaction
-                    )
-                )
+                mViewModel.postpone(transaction, date)
             }
         }
         dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
@@ -299,23 +251,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
             )
             .setNegativeButton(R.string.dialog_no, null)
             .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                //Removing items
-                val scheduledSplits =
-                    mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-                transaction.transaction.delete(mDatabase, transaction.otherTransaction)
-                //Updating history
-                transaction.transaction.updateHistory(
-                    mDatabase,
-                    transaction.otherTransaction,
-                    scheduledSplits,
-                    ScheduleEditHistory.Delete
-                )
-                GlobalBus.post(
-                    DataChangeNotification(
-                        "ScheduledTransaction",
-                        transaction.transaction
-                    )
-                )
+                mViewModel.delete(transaction)
             }
             .show()
     }
@@ -328,27 +264,6 @@ class ScheduledTransactionListFragment : FragmentBase() {
                 true
             )
         startActivity(scheduledTransactionIntent)
-    }
-
-    private fun executeScheduledTransaction(
-        context: Context,
-        database: MoneyWalletDatabase,
-        transaction: ScheduledTransaction
-    ) {
-        transaction.execute(context, database, true)
-    }
-
-    private fun postponeScheduledTransaction(
-        model: ScheduledTransaction,
-        otherModel: ScheduledTransaction?, nextPayDate: Date
-    ) {
-        val dao = mDatabase.scheduledTransactionDao
-        model.nextPayDate = nextPayDate
-        dao.update(model)
-        if (otherModel != null) {
-            otherModel.nextPayDate = nextPayDate
-            dao.update(otherModel)
-        }
     }
 
     inner class ScheduleEditActivityContract : ActivityResultContract<UUID, String?>() {
