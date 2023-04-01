@@ -13,6 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -39,6 +41,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
+    private val mTilesAdapter: TilesAdapter = TilesAdapter()
+    private lateinit var mScheduleAdapter: ScheduledTransactionAdapter
+    private val mAdapter = ConcatAdapter(mTilesAdapter)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,7 +96,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         )
         val monthly = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
 
-        (binding.tilesView.adapter as? TilesAdapter)?.setData(
+        mTilesAdapter.setData(
             mapOf(
                 TileType.DailyIncome to daily,
                 TileType.DailyExpense to daily,
@@ -162,12 +167,15 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
         updateTilesLayout(this.resources.configuration.orientation)
 
-        binding.tilesView.adapter = TilesAdapter()
+        binding.tilesView.adapter = mAdapter
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.changes.collect {
                     mCurrency = it
+                    mCurrency?.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
                     val preferences =
                         PreferenceManager.getDefaultSharedPreferences(requireContext())
                     mViewModel.updateValues(preferences)
@@ -178,11 +186,36 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.mainCurrency.collect { currency ->
+                    currency.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                    mAdapter.adapters.removeAll { it is ScheduledTransactionAdapter }
+                    mScheduleAdapter = ScheduledTransactionAdapter(
+                        currency,
+                        PreferencesHelper.getTransactionDateFormat(requireContext()),
+                        {})
+                    mAdapter.addAdapter(1, mScheduleAdapter)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.schedule.collect {
+                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                    it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                    mScheduleAdapter.setItems(it, false, requireContext())
+                }
+            }
+        }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_dashboard, menu)
-        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = PreferencesHelper.isQrCodeScanVisible(requireContext())
+        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible =
+            PreferencesHelper.isQrCodeScanVisible(requireContext())
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -211,7 +244,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         ).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
-                    if (position == 6)
+                    if (position >= 6)
                         return 2
                     return 1
                 }
