@@ -203,11 +203,15 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.schedule.collect {
-                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
-                    mScheduleAdapter.setItems(it, false, requireContext())
-                }
+                mViewModel.schedule
+                    .onEach {
+                        val preserveDecimals =
+                            PreferencesHelper.getPreserveDecimals(requireContext())
+                        it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                    }
+                    .collect {
+                        mScheduleAdapter.setItems(it, false, requireContext())
+                    }
             }
         }
     }

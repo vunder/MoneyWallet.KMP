@@ -84,19 +84,4 @@ abstract class ScheduledTransactionDao {
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
     abstract fun getSplit(splitId: UUID): ScheduledSplit?
-
-    /**
-     * Returns list of actual recurrences with details
-     */
-    @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)<=date(:date) ORDER BY NextPayDate")
-//    @TypeConverters(DateTypeConverter::class)
-    abstract fun latestScheduleDetails(date: String): Flow<List<ScheduledTransactionDetails>>
-
-    /**
-     * Returns list of actual transfer recurrences with details
-     */
-    @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID IN (SELECT OtherTransactionScheduleID FROM ScheduledTransaction WHERE Type<>0 AND OtherTransactionScheduleID IS NOT NULL AND date(NextPayDate)<=date(:date)) ORDER BY NextPayDate")
-    abstract fun latestScheduleTransferDetails(date: String): Flow<List<ScheduledTransactionDetails>>
 }

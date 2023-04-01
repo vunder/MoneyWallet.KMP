@@ -42,52 +42,12 @@ class DashboardViewModel @Inject constructor(
         mChangesFlow
     ) { currency, _ -> currency }
 
-    val schedule = flow {
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-        calendar.add(Calendar.DATE, 2)
-        emit(DateTypeConverter.toString(calendar.time))
-    }.flatMapLatest { date ->
-        combine(
-            mDatabase.scheduledTransactionDao.latestScheduleDetails(date),
-            mDatabase.scheduledTransactionDao.latestScheduleTransferDetails(date),
-            mDatabase.currencyDao.observeAll(),
-            mDatabase.currencyRateDao.latestRates()
-        ) { details, otherDetails, currencies, rates ->
-            details.filter { it.otherTransaction != null }
-                .forEach { item ->
-                    otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                        ?.let { otherItem ->
-                            item.otherAccount = otherItem.account
-                            item.otherReceiver = otherItem.receiver
-                            item.otherCategory = otherItem.category
-                            item.otherProject = otherItem.project
-                        }
-                }
-            val mainCurrency = currencies.first { it.isMain }
-            details.forEach { item ->
-                item.currency =
-                    currencies.firstOrNull { it.id == item.account?.currencyId }
-                        ?: mainCurrency
-                item.rate =
-                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                        ?: 1.0
-            }
-
-            details
+    val schedule = mDatabase.liveScheduleDetails()
+        .map {
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+            calendar.add(Calendar.DATE, 3)
+            it.filter { i -> i.transaction.nextPayDate < calendar.time }
         }
-            .onEach {
-                mDatabase.query(
-                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                    null
-                ).use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getUUID(0)
-                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                            cursor.getInt(1) > 0
-                    }
-                }
-            }
-    }
 
     private fun raiseChanges() = viewModelScope.launch {
         mChangesFlow.emit(++mInternalCounter)

@@ -134,53 +134,14 @@ class ScheduledTransactionListFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
                 merge(
                     flowOf("ScheduledTransaction"),
                     mNotificationsFlow
                 )
-                    .flatMapLatest {
-                        combine(
-                            mDatabase.scheduledTransactionDao.liveScheduleDetails(),
-                            mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
-                            mDatabase.currencyDao.observeAll(),
-                            mDatabase.currencyRateDao.latestRates()
-                        ) { details, otherDetails, currencies, rates ->
-                            details.filter { it.otherTransaction != null }
-                                .forEach { item ->
-                                    otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                                        ?.let { otherItem ->
-                                            item.otherAccount = otherItem.account
-                                            item.otherReceiver = otherItem.receiver
-                                            item.otherCategory = otherItem.category
-                                            item.otherProject = otherItem.project
-                                        }
-                                }
-                            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-                            val mainCurrency = currencies.first { it.isMain }
-                            details.forEach { item ->
-                                item.currency =
-                                    currencies.firstOrNull { it.id == item.account?.currencyId }
-                                        ?: mainCurrency
-                                item.rate =
-                                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                                        ?: 1.0
-                            }
-
-                            details
-                        }
-                            .onEach {
-                                mDatabase.query(
-                                    "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
-                                    null
-                                ).use { cursor ->
-                                    while (cursor.moveToNext()) {
-                                        val id = cursor.getUUID(0)
-                                        it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                                            cursor.getInt(1) > 0
-                                    }
-                                }
-                            }
+                    .flatMapLatest { mDatabase.liveScheduleDetails() }
+                    .onEach {
+                        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                        it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
                     }
                     .collect {
                         mAdapter?.setItems(it, requireContext())

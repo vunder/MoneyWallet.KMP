@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
@@ -197,3 +201,45 @@ fun ScheduledTransaction.isNothingToExecute(): Boolean {
     return this.type === ScheduleType.Once ||
             this.repeatCount != null && this.payedCount >= this.repeatCount!!
 }
+
+fun MoneyWalletDatabase.liveScheduleDetails(): Flow<List<ScheduledTransactionDetails>> =
+    combine(
+        scheduledTransactionDao.liveScheduleDetails(),
+        scheduledTransactionDao.liveScheduleTransferDetails(),
+        currencyDao.observeAll(),
+        currencyRateDao.latestRates()
+    ) { details, otherDetails, currencies, rates ->
+        details.filter { it.otherTransaction != null }
+            .forEach { item ->
+                otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
+                    ?.let { otherItem ->
+                        item.otherAccount = otherItem.account
+                        item.otherReceiver = otherItem.receiver
+                        item.otherCategory = otherItem.category
+                        item.otherProject = otherItem.project
+                    }
+            }
+        val mainCurrency = currencies.first { it.isMain }
+        details.forEach { item ->
+            item.currency =
+                currencies.firstOrNull { it.id == item.account?.currencyId }
+                    ?: mainCurrency
+            item.rate =
+                rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
+                    ?: 1.0
+        }
+
+        details
+    }
+        .onEach {
+            query(
+                "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+                null
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getUUID(0)
+                    it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
+                        cursor.getInt(1) > 0
+                }
+            }
+        }
