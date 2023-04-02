@@ -22,6 +22,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
 import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
@@ -47,7 +48,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private var mBillingHelper: BillingHelper? = null
     private val mTilesAdapter: TilesAdapter = TilesAdapter()
     private lateinit var mScheduleTitleAdapter: TitleAdapter
-    private lateinit var mScheduleAdapter: ScheduledTransactionAdapter
+    private lateinit var mScheduleAdapter: DashboardScheduleAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
 
@@ -212,23 +213,20 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         mAdapter.removeAdapter(mScheduleAdapter)
                     mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
                     mAdapter.addAdapter(1, mScheduleTitleAdapter)
-                    mScheduleAdapter = ScheduledTransactionAdapter(
-                        currency,
-                        PreferencesHelper.getTransactionDateFormat(requireContext()),
-                        {},
-                        { details ->
-                            requireActivity().supportFragmentManager.let {
-                                ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-                                    .apply {
-                                        onExecute = ::execute
-                                        onEditAndExecute = ::editAndExecute
-                                        onSkip = ::skip
-                                        onPostpone = ::postpone
-                                        show(it, tag)
-                                    }
-                            }
+                    mScheduleAdapter = DashboardScheduleAdapter(
+                        PreferencesHelper.getTransactionDateFormat(requireContext())
+                    ) { details ->
+                        requireActivity().supportFragmentManager.let {
+                            ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                .apply {
+                                    onExecute = ::execute
+                                    onEditAndExecute = ::editAndExecute
+                                    onSkip = ::skip
+                                    onPostpone = ::postpone
+                                    show(it, tag)
+                                }
                         }
-                    )
+                    }
                     mAdapter.addAdapter(2, mScheduleAdapter)
                 }
             }
@@ -237,7 +235,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mScheduleViewModel.schedule
                     .map {
-                        val calendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+                        val calendar =
+                            Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
                         calendar.add(Calendar.DATE, 3)
                         it.filter { i -> i.transaction.nextPayDate < calendar.time }
                     }
@@ -249,7 +248,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     .filter { ::mScheduleAdapter.isInitialized }
                     .collect {
                         mScheduleTitleAdapter.setItems(it.isNotEmpty())
-                        mScheduleAdapter.setItems(it, false, requireContext())
+                        mScheduleAdapter.submitList(it)
                     }
             }
         }
