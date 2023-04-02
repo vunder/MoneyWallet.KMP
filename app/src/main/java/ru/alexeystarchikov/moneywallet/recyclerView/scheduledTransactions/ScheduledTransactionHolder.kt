@@ -157,8 +157,7 @@ class ScheduledTransactionHolder(
             lp.marginEnd = px
         }
         itemView.setOnClickListener { clickListener(transaction.transaction.id) }
-            contextMenuListener?.let {
-                itemView.setOnCreateContextMenuListener { _, _, _ -> it(transaction) }
-            }
+        if (addMargins && contextMenuListener != null)
+            itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuListener(transaction) }
     }
 }

@@ -69,7 +69,8 @@ class ExchangeRateService {
         val apiResult = try {
             service.getCurrencyRateAsync(dest, source)
         } catch (error: Exception) {
-            if (error !is CancellationException && error !is UnknownHostException)
+            if (error !is CancellationException && error !is UnknownHostException
+                && error !is SocketTimeoutException)
                 CrashesHelper.logError(error, "ExchangeRateService.get")
             null
         }
