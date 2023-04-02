@@ -286,9 +286,12 @@ dependencies {
     googleImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     googleImplementation 'com.google.android.gms:play-services-basement:18.2.0'
     googleImplementation 'com.google.android.gms:play-services-location:21.0.1'
+    googleImplementation 'com.android.billingclient:billing:5.1.0'
     googleImplementation 'com.android.billingclient:billing-ktx:5.1.0'
     googleImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0'
+    googleImplementation 'com.google.android.play:app-update:2.0.1'
     googleImplementation 'com.google.android.play:app-update-ktx:2.0.1'
+    googleImplementation 'com.google.android.play:review:2.0.1'
     googleImplementation 'com.google.android.play:review-ktx:2.0.1'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
