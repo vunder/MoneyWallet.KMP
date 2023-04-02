@@ -52,10 +52,12 @@ class ScheduleHolder(
                 R.string.schedule_transfer_dest,
                 if (transaction.transaction.amount < BigDecimal.ZERO) transaction.otherAccount?.name else transaction.account?.name
             )
+            mBinding.scheduleReceiver.visibility = View.VISIBLE
             mBinding.scheduleCategory.text = itemView.context.getString(
                 R.string.schedule_transfer_source,
                 if (transaction.transaction.amount < BigDecimal.ZERO) transaction.account?.name else transaction.otherAccount?.name
             )
+            mBinding.scheduleCategory.visibility = View.VISIBLE
             if (transaction.project != null) {
                 mBinding.scheduleProject.text = transaction.project?.fullName
                 mBinding.scheduleProject.visibility = View.VISIBLE
