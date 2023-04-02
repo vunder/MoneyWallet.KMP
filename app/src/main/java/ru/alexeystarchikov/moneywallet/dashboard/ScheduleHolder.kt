@@ -6,14 +6,13 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemDashboardScheduleBinding
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
-import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 
 class ScheduleHolder(
     dateFormat: String,
@@ -26,6 +25,45 @@ class ScheduleHolder(
 
     fun bind(item: ScheduledTransactionDetails) {
         transaction = item
+
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+            time = transaction.transaction.nextPayDate
+            resetTime()
+        }
+        val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime()}
+
+        val days = TimeUnit.DAYS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt()
+        mBinding.highlight.setBackgroundColor(
+            ContextCompat.getColor(
+                itemView.context,
+                if (days < 0)
+                    R.color.amountNegative
+                else if (days == 0)
+                    R.color.today
+                else if (days <= 2)
+                    R.color.amountPositive
+                else
+                    R.color.transparent
+            )
+        )
+
+        mBinding.highlight.text = when {
+            days < -2 ->
+                // %d days expired
+                itemView.context.getString(R.string.notifications_schedule_reminder_days_ago, abs(days))
+            days == -2 ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_day_before_yesterday)
+            days == -1 ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_yesterday)
+            days == 0 ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_today)
+            days == 1 ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_tomorrow)
+            days == 2 ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_day_after_tomorrow)
+            else ->
+                itemView.context.getString(R.string.notifications_schedule_reminder_days_later, days)
+        }
 
         val once = transaction.transaction.type === ScheduleType.Once
         mBinding.scheduleIcon.setImageResource(if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp)

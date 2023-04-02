@@ -928,7 +928,12 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_reminder_today_count">%1$d dnes</string>
     <string name="notifications_schedule_reminder_execute_count">%1$d později</string>
     <string name="notifications_schedule_reminder_yesterday">Včera</string>
+    <string name="notifications_schedule_reminder_day_before_yesterday">Předevčírem</string>
+    <string name="notifications_schedule_reminder_days_ago">%1$d days ago</string>
     <string name="notifications_schedule_reminder_today">Dnes</string>
+    <string name="notifications_schedule_reminder_tomorrow">Zítra</string>
+    <string name="notifications_schedule_reminder_day_after_tomorrow">Pozítří</string>
+    <string name="notifications_schedule_reminder_days_later">%1$d dní později</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Database check</string>
