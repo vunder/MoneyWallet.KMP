@@ -21,7 +21,7 @@ class ScheduledTransactionHolder(
     addMargins: Boolean,
     dateFormat: String,
     clickListener: (UUID) -> Unit,
-    contextMenuListener: (ScheduledTransactionDetails) -> Unit
+    contextMenuListener: ((ScheduledTransactionDetails) -> Unit)?
 ) : RecyclerView.ViewHolder(
     inflater.inflate(
         R.layout.list_item_scheduled_transaction,
@@ -157,6 +157,7 @@ class ScheduledTransactionHolder(
             lp.marginEnd = px
         }
         itemView.setOnClickListener { clickListener(transaction.transaction.id) }
-        itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuListener(transaction) }
+        if (addMargins && contextMenuListener != null)
+            itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuListener(transaction) }
     }
 }

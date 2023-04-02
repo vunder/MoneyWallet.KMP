@@ -21,7 +21,7 @@ class ScheduledTransferHolder(
     addMargins: Boolean,
     dateFormat: String,
     clickListener: (UUID) -> Unit,
-    contextMenuListener: (ScheduledTransactionDetails) -> Unit
+    contextMenuListener: ((ScheduledTransactionDetails) -> Unit)?
 ) : RecyclerView.ViewHolder(
     inflater.inflate(
         R.layout.list_item_scheduled_transfer,
@@ -89,12 +89,12 @@ class ScheduledTransferHolder(
         mDateTextView.text = dateFormat.format(transaction.transaction.nextPayDate)
         mAmountTextView.text = transaction.currency?.amountToText(transaction.transaction.amount)
         mAccountTextView.text = transaction.account?.name
-        mDestTextView.text = String.format(
-            itemView.context.getString(R.string.schedule_transfer_dest),
+        mDestTextView.text = itemView.context.getString(
+            R.string.schedule_transfer_dest,
             if (transaction.transaction.amount < BigDecimal.ZERO) transaction.otherAccount?.name else transaction.account?.name
         )
-        mSourceTextView.text = String.format(
-            itemView.context.getString(R.string.schedule_transfer_source),
+        mSourceTextView.text = itemView.context.getString(
+            R.string.schedule_transfer_source,
             if (transaction.transaction.amount < BigDecimal.ZERO) transaction.account?.name else transaction.otherAccount?.name
         )
         if (transaction.project != null) {
@@ -124,8 +124,7 @@ class ScheduledTransferHolder(
             lp.marginEnd = px
         }
         itemView.setOnClickListener { clickListener(transaction.transaction.id) }
-        if (addMargins) {
+        if (addMargins && contextMenuListener != null)
             itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuListener(transaction) }
-        }
     }
 }
