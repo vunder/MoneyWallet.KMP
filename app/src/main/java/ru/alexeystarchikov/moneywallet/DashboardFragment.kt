@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -21,9 +22,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.budgets.BudgetAdapter
+import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dashboard.DashboardBudgetsAdapter
 import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
 import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
@@ -53,7 +55,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private lateinit var mScheduleTitleAdapter: TitleAdapter
     private lateinit var mScheduleAdapter: DashboardScheduleAdapter
     private lateinit var mBudgetsTitleAdapter: TitleAdapter
-    private lateinit var mBudgetsAdapter: BudgetAdapter
+    private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
 
@@ -208,10 +210,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mViewModel.mainCurrency.collect { currency ->
-                    currency.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
+                mViewModel.mainCurrency.collect {
                     if (::mScheduleTitleAdapter.isInitialized)
                         mAdapter.removeAdapter(mScheduleTitleAdapter)
                     if (::mScheduleAdapter.isInitialized)
@@ -272,11 +271,22 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             mAdapter.removeAdapter(mBudgetsAdapter)
                         mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
                         mAdapter.addAdapter(3, mBudgetsTitleAdapter)
-                        mBudgetsAdapter = BudgetAdapter(
+                        mBudgetsAdapter = DashboardBudgetsAdapter(
                             mainCurrency,
-                            PreferencesHelper.getTransactionDateFormat(requireContext()),
-                            { _, _ -> }
-                        )
+                        ) { view, budget ->
+                            val intent = BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+                            // defining transition animation
+                            val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                requireActivity(),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_period), "period"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_limit), "limit"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
+//            androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress")
+                            )
+                            startActivity(intent, activityOptions.toBundle())
+                        }
                         mAdapter.addAdapter(4, mBudgetsAdapter)
                     }
             }
@@ -286,13 +296,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 mBudgetsViewModel.budgets
                     .map {
                         it.filter { b ->
-                            (b.balance ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(0.7)
+                            (b.balance
+                                ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(0.7)
                         }
                     }
                     .filter { ::mBudgetsAdapter.isInitialized }
                     .collect {
                         mBudgetsTitleAdapter.setItems(it.isNotEmpty())
-                        mBudgetsAdapter.setData(it)
+                        mBudgetsAdapter.submitList(it)
                     }
             }
         }
