@@ -10,8 +10,7 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemDashboardScheduleBind
 class DashboardScheduleAdapter(
     private val mDateFormat: String,
     private val mContextMenuListener: (ScheduledTransactionDetails) -> Unit
-) :
-    ListAdapter<ScheduledTransactionDetails, ScheduleHolder>(callback) {
+) : ListAdapter<ScheduledTransactionDetails, ScheduleHolder>(callback) {
     companion object {
         val callback = object : DiffUtil.ItemCallback<ScheduledTransactionDetails>() {
             override fun areItemsTheSame(
