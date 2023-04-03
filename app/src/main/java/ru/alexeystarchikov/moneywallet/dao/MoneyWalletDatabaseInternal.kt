@@ -20,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.migrations.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.File
@@ -123,6 +122,13 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             var checkResult = db.query("PRAGMA integrity_check;").use { cursor ->
                                 cursor.moveToNext()
                                 cursor.getString(0)
+                            }
+                            if (checkResult.lowercase().contains("wrong # of entries in index")) {
+                                db.execSQL("REINDEX")
+                                checkResult = db.query("PRAGMA integrity_check;").use { cursor ->
+                                    cursor.moveToNext()
+                                    cursor.getString(0)
+                                }
                             }
                             if (checkResult.lowercase() == "ok")
                                 return
