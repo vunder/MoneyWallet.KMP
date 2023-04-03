@@ -279,11 +279,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
                                 requireActivity(),
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_period), "period"),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_limit), "limit"),
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
-//            androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress")
                             )
                             startActivity(intent, activityOptions.toBundle())
                         }
