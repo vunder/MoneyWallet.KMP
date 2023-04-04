@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.min
 
 @AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
@@ -282,22 +283,39 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         if (::mBudgetsAdapter.isInitialized)
                             mAdapter.removeAdapter(mBudgetsAdapter)
                         mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
-                        mAdapter.addAdapter(3, mBudgetsTitleAdapter)
+                        mAdapter.addAdapter(
+                            min(3, mAdapter.adapters.size),
+                            mBudgetsTitleAdapter
+                        )
                         mBudgetsAdapter = DashboardBudgetsAdapter(
                             mainCurrency,
                         ) { view, budget ->
-                            val intent = BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+                            val intent =
+                                BudgetDetailsActivity.newIntent(requireContext(), budget.id)
                             // defining transition animation
-                            val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                                requireActivity(),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
-                                androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress"),
-                            )
+                            val activityOptions =
+                                ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                    requireActivity(),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_name),
+                                        "name"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_balance),
+                                        "balance"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_percent),
+                                        "percent"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_progress),
+                                        "progress"
+                                    ),
+                                )
                             startActivity(intent, activityOptions.toBundle())
                         }
-                        mAdapter.addAdapter(4, mBudgetsAdapter)
+                        mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
                     }
             }
         }
