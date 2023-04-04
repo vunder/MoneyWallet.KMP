@@ -587,7 +587,7 @@ class BackupWorker @AssistedInject constructor(
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
                     PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.REPLACE,
+                    ExistingPeriodicWorkPolicy.UPDATE,
                     backupWorkRequest
                 )
         }

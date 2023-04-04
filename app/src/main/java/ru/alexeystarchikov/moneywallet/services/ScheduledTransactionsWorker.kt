@@ -399,12 +399,12 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                         return
                     }
                 } else {
-                    policy = ExistingPeriodicWorkPolicy.REPLACE
+                    policy = ExistingPeriodicWorkPolicy.UPDATE
                 }
             } catch (ignored: ExecutionException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
+                policy = ExistingPeriodicWorkPolicy.UPDATE
             } catch (ignored: InterruptedException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
+                policy = ExistingPeriodicWorkPolicy.UPDATE
             }
             val now = Calendar.getInstance(Locale.getDefault())
             val dueDate = Calendar.getInstance(Locale.getDefault()).apply {

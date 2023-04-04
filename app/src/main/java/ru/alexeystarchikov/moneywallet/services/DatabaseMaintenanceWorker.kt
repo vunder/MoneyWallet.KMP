@@ -470,9 +470,9 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     return
                 }
             } catch (ignored: ExecutionException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
+                policy = ExistingPeriodicWorkPolicy.UPDATE
             } catch (ignored: InterruptedException) {
-                policy = ExistingPeriodicWorkPolicy.REPLACE
+                policy = ExistingPeriodicWorkPolicy.UPDATE
             }
             val now = Calendar.getInstance(Locale.getDefault())
             val calendar = Calendar.getInstance(Locale.getDefault())
