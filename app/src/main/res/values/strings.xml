@@ -946,7 +946,12 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_reminder_today_count">%1$d today</string>
     <string name="notifications_schedule_reminder_execute_count">%1$d later</string>
     <string name="notifications_schedule_reminder_yesterday">Yesterday</string>
+    <string name="notifications_schedule_reminder_day_before_yesterday">The day before yesterday</string>
+    <string name="notifications_schedule_reminder_days_ago">%1$d days ago</string>
     <string name="notifications_schedule_reminder_today">Today</string>
+    <string name="notifications_schedule_reminder_tomorrow">Tomorrow</string>
+    <string name="notifications_schedule_reminder_day_after_tomorrow">The day after tomorrow</string>
+    <string name="notifications_schedule_reminder_days_later">%1$d days later</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Database check</string>

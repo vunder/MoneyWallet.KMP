@@ -36,8 +36,9 @@ class DashboardViewModel @Inject constructor(
     private var mInternalCounter = 0
     private val mChangesFlow = MutableStateFlow(mInternalCounter)
 
+    val mainCurrency = mDatabase.currencyDao.mainCurrency()
     val changes = combine(
-        mDatabase.currencyDao.mainCurrency(),
+        mainCurrency,
         mChangesFlow
     ) { currency, _ -> currency }
 

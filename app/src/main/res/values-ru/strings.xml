@@ -929,7 +929,12 @@
     <string name="notifications_schedule_reminder_today_count">%1$d сегодня</string>
     <string name="notifications_schedule_reminder_execute_count">%1$d позже</string>
     <string name="notifications_schedule_reminder_yesterday">Вчера</string>
+    <string name="notifications_schedule_reminder_day_before_yesterday">Позавчера</string>
+    <string name="notifications_schedule_reminder_days_ago">%1$d дней назад</string>
     <string name="notifications_schedule_reminder_today">Сегодня</string>
+    <string name="notifications_schedule_reminder_tomorrow">Завтра</string>
+    <string name="notifications_schedule_reminder_day_after_tomorrow">Послезавтра</string>
+    <string name="notifications_schedule_reminder_days_later">%1$d дней спустя</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Проверка базы данных</string>

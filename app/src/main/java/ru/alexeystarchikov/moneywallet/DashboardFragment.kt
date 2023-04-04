@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
@@ -13,32 +14,43 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
+import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
+import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
 @AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
     private val mViewModel: DashboardViewModel by activityViewModels()
+    private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
+    private val mTilesAdapter: TilesAdapter = TilesAdapter()
+    private lateinit var mScheduleTitleAdapter: TitleAdapter
+    private lateinit var mScheduleAdapter: DashboardScheduleAdapter
+    private val mAdapter = ConcatAdapter(mTilesAdapter)
+    private lateinit var sdf: SimpleDateFormat
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +83,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         mBillingHelper?.onActivityResult(requestCode, data)
     }
 
+    override fun onResume() {
+        super.onResume()
+        sdf = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
+        )
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         mPreferencesChannel.close()
@@ -91,7 +111,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         )
         val monthly = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
 
-        (binding.tilesView.adapter as? TilesAdapter)?.setData(
+        mTilesAdapter.setData(
             mapOf(
                 TileType.DailyIncome to daily,
                 TileType.DailyExpense to daily,
@@ -162,12 +182,15 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
         updateTilesLayout(this.resources.configuration.orientation)
 
-        binding.tilesView.adapter = TilesAdapter()
+        binding.tilesView.adapter = mAdapter
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.changes.collect {
                     mCurrency = it
+                    mCurrency?.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
                     val preferences =
                         PreferenceManager.getDefaultSharedPreferences(requireContext())
                     mViewModel.updateValues(preferences)
@@ -178,11 +201,63 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mViewModel.mainCurrency.collect { currency ->
+                    currency.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                    if (::mScheduleTitleAdapter.isInitialized)
+                        mAdapter.removeAdapter(mScheduleTitleAdapter)
+                    if (::mScheduleAdapter.isInitialized)
+                        mAdapter.removeAdapter(mScheduleAdapter)
+                    mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
+                    mAdapter.addAdapter(1, mScheduleTitleAdapter)
+                    mScheduleAdapter = DashboardScheduleAdapter(
+                        PreferencesHelper.getTransactionDateFormat(requireContext())
+                    ) { details ->
+                        requireActivity().supportFragmentManager.let {
+                            ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                .apply {
+                                    onExecute = ::execute
+                                    onEditAndExecute = ::editAndExecute
+                                    onSkip = ::skip
+                                    onPostpone = ::postpone
+                                    show(it, tag)
+                                }
+                        }
+                    }
+                    mAdapter.addAdapter(2, mScheduleAdapter)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mScheduleViewModel.schedule
+                    .map {
+                        val calendar =
+                            Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+                        calendar.add(Calendar.DATE, 3)
+                        it.filter { i -> i.transaction.nextPayDate < calendar.time }
+                    }
+                    .onEach {
+                        val preserveDecimals =
+                            PreferencesHelper.getPreserveDecimals(requireContext())
+                        it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                    }
+                    .filter { ::mScheduleAdapter.isInitialized }
+                    .collect {
+                        mScheduleTitleAdapter.setItems(it.isNotEmpty())
+                        mScheduleAdapter.submitList(it)
+                    }
+            }
+        }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_dashboard, menu)
-        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = PreferencesHelper.isQrCodeScanVisible(requireContext())
+        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible =
+            PreferencesHelper.isQrCodeScanVisible(requireContext())
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -211,7 +286,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         ).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
-                    if (position == 6)
+                    if (position >= 6)
                         return 2
                     return 1
                 }
@@ -250,6 +325,70 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         startScanQrCode(requireActivity())
 
         return true
+    }
+
+    private fun execute(transaction: ScheduledTransactionDetails) {
+        val confirmExecution = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, true)
+        if (confirmExecution) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.schedule_execute_title)
+                .setMessage(
+                    String.format(
+                        getString(R.string.schedule_execute_message),
+                        sdf.format(transaction.transaction.nextPayDate),
+                        transaction.currency?.amountToText(transaction.transaction.amount)
+                    )
+                )
+                .setNegativeButton(R.string.dialog_no, null)
+                .setPositiveButton(R.string.schedule_execute) { _: DialogInterface?, _: Int ->
+                    mScheduleViewModel.execute(requireContext(), transaction)
+                }
+                .show()
+        } else {
+            mScheduleViewModel.execute(requireContext(), transaction)
+        }
+    }
+
+    private fun editAndExecute(transaction: ScheduledTransactionDetails) {
+        val transactionIntent =
+            TransactionActivity.newScheduleExecuteIntent(
+                requireContext(),
+                transaction.transaction.id
+            )
+        startActivity(transactionIntent)
+    }
+
+    private fun skip(transaction: ScheduledTransactionDetails) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.schedule_skip_title)
+            .setMessage(
+                String.format(
+                    getString(R.string.schedule_skip_message),
+                    sdf.format(transaction.transaction.nextPayDate),
+                    transaction.currency?.amountToText(transaction.transaction.amount)
+                )
+            )
+            .setNegativeButton(R.string.dialog_no, null)
+            .setPositiveButton(R.string.schedule_skip) { _: DialogInterface?, _: Int ->
+                mScheduleViewModel.skip(transaction)
+            }
+            .show()
+    }
+
+    private fun postpone(transaction: ScheduledTransactionDetails) {
+        val dialog = SchedulePostponeDialogFragment.newInstance(transaction.transaction.nextPayDate)
+        dialog.setListener { date ->
+            if (date.before(transaction.transaction.nextPayDate)) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.schedule_postpone_wrong_date_title)
+                    .setMessage(R.string.schedule_postpone_wrong_date_message)
+                    .show()
+            } else {
+                mScheduleViewModel.postpone(transaction, date)
+            }
+        }
+        dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
     }
 
     companion object {
