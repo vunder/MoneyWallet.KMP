@@ -158,7 +158,7 @@ class BillingHelper(
                     listOf(
                         QueryProductDetailsParams.Product.newBuilder()
                             .setProductId(PreferencesHelper.PRO_VERSION)
-                            .setProductType(BillingClient.ProductType.SUBS)
+                            .setProductType(BillingClient.ProductType.INAPP)
                             .build()
                     )
                 )
