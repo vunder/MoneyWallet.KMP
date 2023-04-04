@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.view.*
 import androidx.appcompat.app.AlertDialog
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -16,12 +17,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
+import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dashboard.DashboardBudgetsAdapter
 import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
 import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
@@ -30,9 +35,9 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
-import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -40,6 +45,7 @@ import java.util.*
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
+    private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -49,6 +55,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mTilesAdapter: TilesAdapter = TilesAdapter()
     private lateinit var mScheduleTitleAdapter: TitleAdapter
     private lateinit var mScheduleAdapter: DashboardScheduleAdapter
+    private lateinit var mBudgetsTitleAdapter: TitleAdapter
+    private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
 
@@ -183,6 +191,17 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         updateTilesLayout(this.resources.configuration.orientation)
 
         binding.tilesView.adapter = mAdapter
+        binding.tilesView.addOnScrollListener(object :
+            RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonReviewAddTransaction.show()
+                super.onScrollStateChanged(recyclerView, newState)
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 || dy < 0 && _binding?.buttonReviewAddTransaction?.isShown == true) _binding?.buttonReviewAddTransaction?.hide()
+            }
+        })
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
@@ -203,10 +222,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mViewModel.mainCurrency.collect { currency ->
-                    currency.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
+                mViewModel.mainCurrency.collect {
                     if (::mScheduleTitleAdapter.isInitialized)
                         mAdapter.removeAdapter(mScheduleTitleAdapter)
                     if (::mScheduleAdapter.isInitialized)
@@ -249,6 +265,54 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     .collect {
                         mScheduleTitleAdapter.setItems(it.isNotEmpty())
                         mScheduleAdapter.submitList(it)
+                    }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mBudgetsViewModel.mainCurrency
+                    .collect { mainCurrency ->
+                        mainCurrency.setPreserveDecimals(
+                            PreferencesHelper.getPreserveDecimals(
+                                requireContext()
+                            )
+                        )
+                        if (::mBudgetsTitleAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsTitleAdapter)
+                        if (::mBudgetsAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsAdapter)
+                        mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
+                        mAdapter.addAdapter(3, mBudgetsTitleAdapter)
+                        mBudgetsAdapter = DashboardBudgetsAdapter(
+                            mainCurrency,
+                        ) { view, budget ->
+                            val intent = BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+                            // defining transition animation
+                            val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                requireActivity(),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
+                            )
+                            startActivity(intent, activityOptions.toBundle())
+                        }
+                        mAdapter.addAdapter(4, mBudgetsAdapter)
+                    }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mBudgetsViewModel.budgets
+                    .map {
+                        it.filter { b ->
+                            (b.balance
+                                ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(0.7)
+                        }
+                    }
+                    .filter { ::mBudgetsAdapter.isInitialized }
+                    .collect {
+                        mBudgetsTitleAdapter.setItems(it.isNotEmpty())
+                        mBudgetsAdapter.submitList(it)
                     }
             }
         }

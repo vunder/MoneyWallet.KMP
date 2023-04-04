@@ -12,7 +12,7 @@ internal class BudgetAdapter(
     private val mCurrency: Currency,
     private val dateFormat: String,
     private val clickHandler: (View, Budget) -> Unit,
-    private val contextMenuHandler: (Budget) -> Unit
+    private val contextMenuHandler: ((Budget) -> Unit)? = null
 ) : RecyclerView.Adapter<BudgetHolder>() {
     private var mBudgets = emptyList<Budget>()
 

@@ -22,7 +22,7 @@ internal class BudgetHolder(
     parent: ViewGroup?,
     private val dayMonthFormat: String,
     clickHandler: (View, Budget) -> Unit,
-    contextMenuHandler: (Budget) -> Unit
+    contextMenuHandler: ((Budget) -> Unit)?
 ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_budget, parent, false)) {
     private val mNameTextView: TextView = itemView.findViewById(R.id.budget_name)
     private val mPeriodTextView: TextView = itemView.findViewById(R.id.budget_period)
@@ -66,6 +66,6 @@ internal class BudgetHolder(
 
     init {
         itemView.setOnClickListener { clickHandler.invoke(itemView, mBudget) }
-        itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler(mBudget) }
+        itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuHandler?.invoke(mBudget) }
     }
 }
