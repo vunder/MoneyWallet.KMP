@@ -293,6 +293,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_name), "name"),
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_balance), "balance"),
                                 androidx.core.util.Pair(view.findViewById(R.id.budget_percent), "percent"),
+                                androidx.core.util.Pair(view.findViewById(R.id.budget_progress), "progress"),
                             )
                             startActivity(intent, activityOptions.toBundle())
                         }
