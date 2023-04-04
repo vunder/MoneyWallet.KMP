@@ -224,6 +224,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.mainCurrency.collect {
+                    // Schedule
                     if (::mScheduleTitleAdapter.isInitialized)
                         mAdapter.removeAdapter(mScheduleTitleAdapter)
                     if (::mScheduleAdapter.isInitialized)
@@ -245,6 +246,44 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                     }
                     mAdapter.addAdapter(2, mScheduleAdapter)
+
+                    // Budgets
+                    if (::mBudgetsTitleAdapter.isInitialized)
+                        mAdapter.removeAdapter(mBudgetsTitleAdapter)
+                    if (::mBudgetsAdapter.isInitialized)
+                        mAdapter.removeAdapter(mBudgetsAdapter)
+                    mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
+                    mAdapter.addAdapter(
+                        min(3, mAdapter.adapters.size),
+                        mBudgetsTitleAdapter
+                    )
+                    mBudgetsAdapter = DashboardBudgetsAdapter(it) { view, budget ->
+                        val intent =
+                            BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+                        // defining transition animation
+                        val activityOptions =
+                            ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                requireActivity(),
+                                androidx.core.util.Pair(
+                                    view.findViewById(R.id.budget_name),
+                                    "name"
+                                ),
+                                androidx.core.util.Pair(
+                                    view.findViewById(R.id.budget_balance),
+                                    "balance"
+                                ),
+                                androidx.core.util.Pair(
+                                    view.findViewById(R.id.budget_percent),
+                                    "percent"
+                                ),
+                                androidx.core.util.Pair(
+                                    view.findViewById(R.id.budget_progress),
+                                    "progress"
+                                ),
+                            )
+                        startActivity(intent, activityOptions.toBundle())
+                    }
+                    mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
                 }
             }
         }
@@ -266,56 +305,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     .collect {
                         mScheduleTitleAdapter.setItems(it.isNotEmpty())
                         mScheduleAdapter.submitList(it)
-                    }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mBudgetsViewModel.mainCurrency
-                    .collect { mainCurrency ->
-                        mainCurrency.setPreserveDecimals(
-                            PreferencesHelper.getPreserveDecimals(
-                                requireContext()
-                            )
-                        )
-                        if (::mBudgetsTitleAdapter.isInitialized)
-                            mAdapter.removeAdapter(mBudgetsTitleAdapter)
-                        if (::mBudgetsAdapter.isInitialized)
-                            mAdapter.removeAdapter(mBudgetsAdapter)
-                        mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
-                        mAdapter.addAdapter(
-                            min(3, mAdapter.adapters.size),
-                            mBudgetsTitleAdapter
-                        )
-                        mBudgetsAdapter = DashboardBudgetsAdapter(
-                            mainCurrency,
-                        ) { view, budget ->
-                            val intent =
-                                BudgetDetailsActivity.newIntent(requireContext(), budget.id)
-                            // defining transition animation
-                            val activityOptions =
-                                ActivityOptionsCompat.makeSceneTransitionAnimation(
-                                    requireActivity(),
-                                    androidx.core.util.Pair(
-                                        view.findViewById(R.id.budget_name),
-                                        "name"
-                                    ),
-                                    androidx.core.util.Pair(
-                                        view.findViewById(R.id.budget_balance),
-                                        "balance"
-                                    ),
-                                    androidx.core.util.Pair(
-                                        view.findViewById(R.id.budget_percent),
-                                        "percent"
-                                    ),
-                                    androidx.core.util.Pair(
-                                        view.findViewById(R.id.budget_progress),
-                                        "progress"
-                                    ),
-                                )
-                            startActivity(intent, activityOptions.toBundle())
-                        }
-                        mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
                     }
             }
         }
