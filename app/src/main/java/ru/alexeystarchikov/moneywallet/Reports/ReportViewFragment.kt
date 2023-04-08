@@ -243,7 +243,8 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
             viewModel?.cancelReport()
         } else {
-            requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+            if (this.view != null)
+                requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
             refreshNavigationBar()
         }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
