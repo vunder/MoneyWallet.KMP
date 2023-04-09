@@ -19,10 +19,7 @@ import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.math.BigDecimal
 import java.util.*
@@ -57,7 +54,11 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                 else
                     requireArguments().getSerializable(ARG_AMOUNT) as? BigDecimal,
                 requireArguments().getUUID(ARG_SOURCE_CURRENCY),
-                requireArguments().getUUID(ARG_DEST_CURRENCY)
+                requireArguments().getUUID(ARG_DEST_CURRENCY),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                    requireArguments().getSerializable(ARG_DEST_AMOUNT, BigDecimal::class.java)
+                else
+                    requireArguments().getSerializable(ARG_DEST_AMOUNT) as? BigDecimal,
             )
         }
     }
@@ -173,18 +174,22 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             CurrencyTransferDialogFragment::class.java.simpleName + ".SOURCE_CURRENCY"
         private val ARG_DEST_CURRENCY =
             CurrencyTransferDialogFragment::class.java.simpleName + ".DEST_CURRENCY"
+        private val ARG_DEST_AMOUNT =
+            CurrencyTransferDialogFragment::class.java.simpleName + ".DEST_AMOUNT"
 
         fun transfer(
             fragmentManager: FragmentManager,
             amount: BigDecimal?,
             sourceCurrencyId: UUID,
-            destCurrencyId: UUID
+            destCurrencyId: UUID,
+            destAmount: BigDecimal?
         ) = channelFlow {
             CurrencyTransferDialogFragment().apply {
                 arguments = Bundle().apply {
                     putSerializable(ARG_AMOUNT, amount)
                     putUUID(ARG_SOURCE_CURRENCY, sourceCurrencyId)
                     putUUID(ARG_DEST_CURRENCY, destCurrencyId)
+                    putSerializable(ARG_DEST_AMOUNT, destAmount)
                 }
                 setOnCurrencyTransferDialogListener { result ->
                     lifecycleScope.launch {

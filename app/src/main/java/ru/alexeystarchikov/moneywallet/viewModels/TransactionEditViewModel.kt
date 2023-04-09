@@ -331,13 +331,8 @@ class TransactionEditViewModel @Inject constructor(
         mConfirmed = transaction.isConfirmed
         mContact = transaction.contact
         mAmount = transaction.amount
-        mOtherAmount = if (transaction.otherTransactionId != null) {
-            val otherTransaction =
-                mDatabase.transactionDao.getOther(transaction.otherTransactionId!!)
-            otherTransaction?.amount ?: mAmount!!.negate()
-        } else {
-            mAmount!!.negate()
-        }
+        if (transaction.otherTransactionId != null)
+            mOtherAmount = mDatabase.transactionDao[transaction.otherTransactionId!!]?.amount
         if (mAutoGenerateNumber && (mTransactionId.isEmpty() || mEditAndExecute)) {
             mNumber = getNextNumber(mAccount?.id ?: emptyGuid())
         }
@@ -532,9 +527,6 @@ class TransactionEditViewModel @Inject constructor(
         set(amount) {
             if (mAmount != null && mAmount!!.compareTo(amount) != 0) {
                 mAmount = amount
-                if (mOtherAmount == null || mAmount!!.abs().compareTo(mOtherAmount!!.abs()) == 0) {
-                    mOtherAmount = amount.negate()
-                }
                 raiseAmount()
                 raiseSplitsSum()
                 raiseChanged()
@@ -841,7 +833,8 @@ class TransactionEditViewModel @Inject constructor(
                     activity.supportFragmentManager,
                     mAmount,
                     mCurrency!!.id,
-                    otherCurrency!!.id
+                    otherCurrency!!.id,
+                    mOtherAmount
                 )
                     .firstOrNull()
                 if (newAmount != null) {
@@ -975,7 +968,7 @@ class TransactionEditViewModel @Inject constructor(
             otherTransaction.date = mDate
             otherTransaction.accountId = mOtherAccount!!.id
             if (mOtherAccount!!.currencyId != mCurrency!!.id) {
-                mOtherAmount = mOtherAmount!!.abs()
+                mOtherAmount = (mOtherAmount ?: mAmount).abs()
                     .multiply(BigDecimal.valueOf(mAmount!!.negate().signum().toLong()))
                 otherTransaction.amount = mOtherAmount!!
             } else {
@@ -1112,7 +1105,7 @@ class TransactionEditViewModel @Inject constructor(
             val otherAccount = mDatabase.accountDao[mOtherAccount!!.id]
             if (otherAccount != null) {
                 if (otherAccount.currencyId != mCurrency!!.id) {
-                    mOtherAmount = mOtherAmount!!.abs()
+                    mOtherAmount = (mOtherAmount ?: mAmount).abs()
                         .multiply(BigDecimal.valueOf(mAmount!!.negate().signum().toLong()))
                     otherScheduledTransaction.amount = mOtherAmount!!
                 } else {

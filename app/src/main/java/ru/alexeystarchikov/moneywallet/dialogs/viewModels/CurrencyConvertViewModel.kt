@@ -17,9 +17,9 @@ import kotlin.math.abs
 class CurrencyConvertViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID) {
+    fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID, destAmount: BigDecimal?) {
         mSourceAmount = sourceAmount
-        mDestAmount = sourceAmount
+        mDestAmount = destAmount
         val dao = mDatabase.currencyDao
         val sourceCurrency = dao[sourceCurrencyId]
         mDestCurrency = dao[destCurrencyId]
@@ -51,12 +51,14 @@ class CurrencyConvertViewModel @Inject constructor(
                 mExchangeRate!!.toFloat()
             )
         )
-        mDestAmount =
-            if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
-                mExchangeRate,
-                MathContext.DECIMAL128
-            ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
-        mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
+        if (mDestAmount == null) {
+            mDestAmount =
+                if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
+                    mExchangeRate,
+                    MathContext.DECIMAL128
+                ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
+            mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
+        }
         mDestAmountText.postValue(
             String.format(
                 Locale.getDefault(),
