@@ -89,5 +89,4 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
             )
         }
     }
-
 }
