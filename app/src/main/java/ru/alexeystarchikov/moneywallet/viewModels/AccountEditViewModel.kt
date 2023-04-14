@@ -5,8 +5,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asFlow
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -46,7 +50,7 @@ class AccountEditViewModel @Inject constructor(
     private var preserveDecimals = false
     private val editModeData = MutableLiveData<Boolean>()
     private val nameData = MutableLiveData<String>()
-    private val currencyData = MutableLiveData<Currency?>()
+    private val currencyFlow = MutableStateFlow<Currency?>(null)
     private val initialBalanceTextData = MutableLiveData<String>()
     private val typeData = MutableLiveData<AccountType>()
     private val openedData = MutableLiveData<Boolean>()
@@ -71,10 +75,11 @@ class AccountEditViewModel @Inject constructor(
         } else {
             currency = database.currencyDao.mainCurrency
             if (currency == null) {
-                val currencies = database.currencyDao.all
-                if (currencies.isNotEmpty()) {
-                    currency = currencies[0]
-                }
+                throw Exception("No currency")
+//                val currencies = database.currencyDao.all
+//                if (currencies.isNotEmpty()) {
+//                    currency = currencies[0]
+//                }
             }
             if (currency == null) {
                 //No currencies, creating new one
@@ -102,7 +107,9 @@ class AccountEditViewModel @Inject constructor(
         currency!!.setPreserveDecimals(preserveDecimals)
         editModeData.postValue(accountId.isNotEmpty())
         nameData.postValue(name)
-        currencyData.postValue(currency)
+        viewModelScope.launch {
+            currencyFlow.emit(currency)
+        }
         typeData.postValue(type)
         initialBalanceTextData.postValue(currency!!.amountToText(initialBalance))
         openedData.postValue(opened)
@@ -150,9 +157,9 @@ class AccountEditViewModel @Inject constructor(
         return imageData
     }
 
-    fun currency(): LiveData<Currency?> {
-        return currencyData
-    }
+    fun allCurrencies(): Flow<List<Currency>> = database.currencyDao.observeAll()
+
+    fun currency() = currencyFlow.asStateFlow()
 
     fun getInitialBalance(): BigDecimal? {
         return initialBalance
@@ -234,7 +241,9 @@ class AccountEditViewModel @Inject constructor(
         if (currency != value) {
             currency = value
             currency!!.setPreserveDecimals(preserveDecimals)
-            currencyData.postValue(currency)
+            viewModelScope.launch {
+                currencyFlow.emit(currency!!)
+            }
             initialBalanceTextData.postValue(currency!!.amountToText(initialBalance))
             additionalInfoData.postValue(additionalInfo)
         }

@@ -171,14 +171,7 @@ class AccountEditFragment : FragmentBase() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
         binding.save.setOnClickListener { saveClick() }
-        currencies = database
-            .currencyDao
-            .all
-        val adapter = ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1)
-        for (currency in database.currencyDao.all) {
-            adapter.add("${currency.isoCode}, ${currency.suffix}")
-        }
-        binding.currency.adapter = adapter
+
         return binding.root
     }
 
@@ -228,11 +221,25 @@ class AccountEditFragment : FragmentBase() {
             }
         }
         viewModel.image().observe(viewLifecycleOwner) { updateAccountImage() }
-        viewModel.currency().observe(viewLifecycleOwner) { currency: Currency? ->
-            for (i in currencies!!.indices) {
-                if (currencies!![i] != null && currency!!.id == currencies!![i]!!.id) {
-                    binding.currency.setSelection(i)
-                    break
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(viewModel.allCurrencies(), viewModel.currency().filterNotNull()) { a, b ->
+                    Pair(a, b)
+                }.collect {
+                    currencies = it.first
+                    val adapter =
+                        ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1)
+                    for (currency in it.first) {
+                        adapter.add("${currency.isoCode}, ${currency.suffix}")
+                    }
+                    binding.currency.adapter = adapter
+
+                    for (i in currencies!!.indices) {
+                        if (currencies!![i] != null && it.second.id == currencies!![i]!!.id) {
+                            binding.currency.setSelection(i)
+                            break
+                        }
+                    }
                 }
             }
         }
@@ -294,7 +301,11 @@ class AccountEditFragment : FragmentBase() {
 
     private fun initialBalanceClick() {
         if (activity == null) return
-        val dialog = AmountDialogFragment.newInstance(viewModel.getInitialBalance()!!, viewModel.currency!!, false)
+        val dialog = AmountDialogFragment.newInstance(
+            viewModel.getInitialBalance()!!,
+            viewModel.currency!!,
+            false
+        )
         dialog.setAmountDialogListener { x: BigDecimal? ->
             viewModel.setInitialBalance(x)
         }
