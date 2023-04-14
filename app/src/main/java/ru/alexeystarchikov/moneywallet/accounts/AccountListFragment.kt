@@ -434,7 +434,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
     }
 
-    private fun deleteGroup(view: View, group: AccountsGroup) {
+    private fun deleteGroup(group: AccountsGroup) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.account_group_delete_title)
             .setMessage(

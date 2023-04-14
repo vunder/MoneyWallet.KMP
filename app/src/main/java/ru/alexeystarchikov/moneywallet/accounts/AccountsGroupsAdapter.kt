@@ -30,7 +30,7 @@ class AccountsGroupsAdapter internal constructor(
     private val accountClickHandler: (View, AccountWithCurrency) -> Unit,
     private val contextMenuHandler: (AccountWithCurrency) -> Unit,
     private val groupEditHandler: (View, AccountsGroup) -> Unit,
-    private val groupDeleteHandler: (View, AccountsGroup) -> Unit
+    private val groupDeleteHandler: (AccountsGroup) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
     private var mItems: MutableList<ListItem> = ArrayList()
     private lateinit var mainCurrency: Currency
@@ -192,7 +192,7 @@ class AccountsGroupsAdapter internal constructor(
                 groupEditHandler.invoke(itemView, mItem.Group)
             }
             itemView.findViewById<View>(R.id.accounts_group_delete).setOnClickListener {
-                groupDeleteHandler.invoke(itemView, mItem.Group)
+                groupDeleteHandler.invoke(mItem.Group)
             }
         }
     }
