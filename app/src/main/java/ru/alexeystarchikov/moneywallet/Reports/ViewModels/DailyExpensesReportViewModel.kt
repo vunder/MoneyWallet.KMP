@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -18,16 +18,12 @@ import java.util.*
 import javax.inject.Inject
 
 class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
-    override fun updateInternal() {
+    override fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
-        //Currency
-        val currencyId = configuration.currencyId
-        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
-        currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)

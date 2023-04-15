@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -90,7 +91,7 @@ open class CustomReportViewModel @Inject constructor(
         progressData.postValue(progress)
     }
 
-    open fun updateInternal() {}
+    open fun updateInternal(currency: Currency) {}
 
     fun updateTotalValueText(value: String) =
         totalValueTextData.postValue(value)
@@ -100,9 +101,14 @@ open class CustomReportViewModel @Inject constructor(
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
+                val currencyId = configuration.currencyId
+                val currency =
+                    if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency()
+                        .first()
+                currency!!.setPreserveDecimals(preserveDecimals)
                 progressData.postValue(0)
                 try {
-                    updateInternal()
+                    updateInternal(currency)
                 } finally {
                     reportJob = null
                     progressData.postValue(null)
@@ -247,11 +253,13 @@ open class CustomReportViewModel @Inject constructor(
                 }
                 calendar.add(Calendar.DATE, 7)
             }
+
             ReportFrequency.Month -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
                 calendar.add(Calendar.MONTH, 1)
             }
+
             ReportFrequency.Year -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)

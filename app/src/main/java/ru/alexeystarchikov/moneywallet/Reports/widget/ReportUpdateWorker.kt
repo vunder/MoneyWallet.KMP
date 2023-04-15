@@ -6,8 +6,12 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import androidx.work.Worker
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -24,9 +28,13 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.lang.reflect.InvocationTargetException
 
-class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
-    Worker(context, workerParams) {
-    override fun doWork(): Result {
+@HiltWorker
+class ReportUpdateWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    private val mDatabase: MoneyWalletDatabase
+) : CoroutineWorker(context, workerParams) {
+    override suspend fun doWork(): Result {
         val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         val name = inputData.getString("name")!!
@@ -46,7 +54,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
             val vm = ctor.newInstance(database)
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
-            vm.updateInternal()
+            vm.updateInternal(mDatabase.currencyDao.mainCurrency().first())
             chartItems = vm.getItems()
         } catch (e: IllegalAccessException) {
             return Result.failure()
@@ -59,7 +67,7 @@ class ReportUpdateWorker(context: Context, workerParams: WorkerParameters) :
         } finally {
             database.close()
         }
-        if (chartItems == null || chartItems.isEmpty()) return Result.failure()
+        if (chartItems.isNullOrEmpty()) return Result.failure()
         val renderClassName =
             className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
         val renderClazz: Class<*>? = try {
