@@ -519,12 +519,14 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 ReportSettings.ReportCurrency -> {
                     titleTextView.setText(R.string.report_settings_report_currency)
                     val currencyId = configuration.currencyId
-                    if (currencyId.isEmpty() || currencyId == database.currencyDao.mainCurrency!!.id) {
-                        valueTextView.setText(R.string.currency_maincurrency)
-                    } else {
-                        val currency = database.currencyDao[currencyId]
-                        valueTextView.text =
-                            String.format("%s, %s", currency!!.name, currency.suffix)
+                    lifecycleScope.launch {
+                        if (currencyId.isEmpty() || currencyId == database.currencyDao.mainCurrency().first().id) {
+                            valueTextView.setText(R.string.currency_maincurrency)
+                        } else {
+                            val currency = database.currencyDao[currencyId]
+                            valueTextView.text =
+                                String.format("%s, %s", currency!!.name, currency.suffix)
+                        }
                     }
                 }
 
