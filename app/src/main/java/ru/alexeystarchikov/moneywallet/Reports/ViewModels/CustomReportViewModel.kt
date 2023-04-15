@@ -292,7 +292,7 @@ open class CustomReportViewModel @Inject constructor(
     fun reportCurrency(): Flow<Currency> {
         val currencyId = configuration.currencyId
         val currencyFlow =
-            if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId).filterNotNull() else database.currencyDao.mainCurrency()
+            if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId).filterNotNull() else database.currencyRepo.mainCurrency(viewModelScope)
         return currencyFlow.onEach { it.setPreserveDecimals(preserveDecimals) }
     }
 

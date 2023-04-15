@@ -187,7 +187,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.ReportCurrency -> {
                 lifecycleScope.launch {
-                    val currencies = database.currencyDao.observeAll().first()
+                    val currencies = database.currencyRepo.observeAll(lifecycleScope).first()
                     val titles = currencies.map { String.format("%s, %s", it.name, it.suffix) }
                         .toTypedArray()
                     val currentId = configuration.currencyId

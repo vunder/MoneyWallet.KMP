@@ -129,7 +129,7 @@ class TransactionEditViewModel @Inject constructor(
     val accountFlow = mAccountFlow.asStateFlow()
     val currencyFlow = accountFlow.flatMapLatest {
         if (it == null)
-            mDatabase.currencyDao.mainCurrency()
+            mDatabase.currencyRepo.mainCurrency(viewModelScope)
         mDatabase.currencyDao.getForAccountFlow(it!!.id)
     }
     val receiverFlow = mReceiverFlow.asStateFlow()
@@ -1437,7 +1437,7 @@ class TransactionEditViewModel @Inject constructor(
             if (mAccount != null)
                 mCurrency = mDatabase.currencyDao.getForAccountFlow(mAccount!!.id).first()
             if (mCurrency == null) {
-                mCurrency = mDatabase.currencyDao.mainCurrency().first()
+                mCurrency = mDatabase.currencyRepo.mainCurrency(viewModelScope).first()
             }
         }
     }

@@ -32,7 +32,7 @@ class LoanCalculatorViewModel @Inject constructor(
     private val mPriceFlow = MutableStateFlow<BigDecimal?>(null)
     private val mChartFlow = MutableStateFlow<List<LoanData>>(emptyList())
 
-    val mainCurrency = database.currencyDao.mainCurrency()
+    val mainCurrency = database.currencyRepo.mainCurrency(viewModelScope)
     val payment = mPaymentFlow.asStateFlow()
     val price = mPriceFlow.asStateFlow()
     val chartData = mChartFlow.asStateFlow()

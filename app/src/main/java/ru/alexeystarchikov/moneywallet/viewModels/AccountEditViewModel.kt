@@ -74,7 +74,7 @@ class AccountEditViewModel @Inject constructor(
             additionalInfo = account.additionalInfo
             image = account.image
         } else {
-            currency = database.currencyDao.mainCurrency().first()
+            currency = database.currencyRepo.mainCurrency(viewModelScope).first()
             if (currency == null) {
                 throw Exception("No currency")
 //                val currencies = database.currencyDao.all
@@ -94,7 +94,7 @@ class AccountEditViewModel @Inject constructor(
                         main = true
                     )
                 )
-                currency = database.currencyDao.mainCurrency().first()
+                currency = database.currencyRepo.mainCurrency(viewModelScope).first()
             }
             name = ""
             type = accountType

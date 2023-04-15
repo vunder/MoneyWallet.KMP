@@ -49,7 +49,7 @@ class BudgetDetailsViewModel @Inject constructor(
     private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
     private val mLeftWithPeriodsValueFlow = MutableSharedFlow<BigDecimal?>()
 
-    val mainCurrency = database.currencyDao.mainCurrency()
+    val mainCurrency = database.currencyRepo.mainCurrency(viewModelScope)
     val budget = mBudgetFlow.asSharedFlow()
     val limit = mLimitFlow.asSharedFlow()
     val amountSpend = mAmountSpendFlow.asSharedFlow()
