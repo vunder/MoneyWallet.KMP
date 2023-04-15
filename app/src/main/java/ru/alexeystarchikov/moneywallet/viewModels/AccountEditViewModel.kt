@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -59,7 +60,7 @@ class AccountEditViewModel @Inject constructor(
     private val additionalInfoData = MutableLiveData<String?>()
     private val imageData = MutableLiveData<ByteArray?>()
 
-    fun init(context: Context, accountId: UUID, accountType: AccountType) {
+    suspend fun init(context: Context, accountId: UUID, accountType: AccountType) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO
         if (accountId.isNotEmpty()) {
@@ -73,7 +74,7 @@ class AccountEditViewModel @Inject constructor(
             additionalInfo = account.additionalInfo
             image = account.image
         } else {
-            currency = database.currencyDao.mainCurrency
+            currency = database.currencyDao.mainCurrency().first()
             if (currency == null) {
                 throw Exception("No currency")
 //                val currencies = database.currencyDao.all
@@ -93,7 +94,7 @@ class AccountEditViewModel @Inject constructor(
                         main = true
                     )
                 )
-                currency = database.currencyDao.mainCurrency
+                currency = database.currencyDao.mainCurrency().first()
             }
             name = ""
             type = accountType
@@ -107,9 +108,7 @@ class AccountEditViewModel @Inject constructor(
         currency!!.setPreserveDecimals(preserveDecimals)
         editModeData.postValue(accountId.isNotEmpty())
         nameData.postValue(name)
-        viewModelScope.launch {
-            currencyFlow.emit(currency)
-        }
+        currencyFlow.emit(currency)
         typeData.postValue(type)
         initialBalanceTextData.postValue(currency!!.amountToText(initialBalance))
         openedData.postValue(opened)

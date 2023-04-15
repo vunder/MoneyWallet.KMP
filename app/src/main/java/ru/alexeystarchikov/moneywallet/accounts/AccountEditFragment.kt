@@ -95,7 +95,9 @@ class AccountEditFragment : FragmentBase() {
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
 
-        viewModel.init(requireContext(), accountId, accountType)
+        lifecycleScope.launch {
+            viewModel.init(requireContext(), accountId, accountType)
+        }
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
 
