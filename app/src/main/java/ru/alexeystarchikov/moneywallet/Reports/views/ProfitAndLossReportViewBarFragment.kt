@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.github.mikephil.charting.charts.CombinedChart.DrawOrder
 import com.github.mikephil.charting.data.*
 import com.github.mikephil.charting.formatter.IFillFormatter
@@ -12,6 +13,9 @@ import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.github.mikephil.charting.interfaces.dataprovider.LineDataProvider
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -38,55 +42,60 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
-            reportList = list
-            binding.chart.clear()
-            val currency = viewModel.reportCurrency()
-            if (list.isNotEmpty()) {
-                val data = CombinedData()
-                val plEntries: MutableList<BarEntry> = ArrayList()
-                val dEntries: MutableList<Entry> = ArrayList()
-                for ((index, item) in list.withIndex()) {
-                    val plItem = item as ProfitAndLossChartItem
-                    plEntries.add(
-                        BarEntry(
-                            index.toFloat(),
-                            floatArrayOf(plItem.loss.toFloat(), plItem.profit.toFloat()),
-                            plItem.Date
+        lifecycleScope.launch {
+            combine(
+                viewModel.chartItems(),
+                viewModel.reportCurrency()
+            ) { list, currency ->
+                reportList = list
+                binding.chart.clear()
+                if (list.isNotEmpty()) {
+                    val data = CombinedData()
+                    val plEntries: MutableList<BarEntry> = ArrayList()
+                    val dEntries: MutableList<Entry> = ArrayList()
+                    for ((index, item) in list.withIndex()) {
+                        val plItem = item as ProfitAndLossChartItem
+                        plEntries.add(
+                            BarEntry(
+                                index.toFloat(),
+                                floatArrayOf(plItem.loss.toFloat(), plItem.profit.toFloat()),
+                                plItem.Date
+                            )
                         )
-                    )
-                    dEntries.add(Entry(index.toFloat(), plItem.Value.toFloat()))
-                }
+                        dEntries.add(Entry(index.toFloat(), plItem.Value.toFloat()))
+                    }
 
-                //Profit & Loss
-                val set = BarDataSet(plEntries, "Profit & Loss")
-                set.setColors(LOSS_COLOR, PROFIT_COLOR)
-                val barData = BarData(set)
-                barData.barWidth = 0.9f
-                data.setData(barData)
+                    //Profit & Loss
+                    val set = BarDataSet(plEntries, "Profit & Loss")
+                    set.setColors(LOSS_COLOR, PROFIT_COLOR)
+                    val barData = BarData(set)
+                    barData.barWidth = 0.9f
+                    data.setData(barData)
 
-                // Diff
-                val dSet = LineDataSet(dEntries, "Diff")
-                //                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-                dSet.color = DIFF_COLOR
-                dSet.fillColor = DIFF_COLOR
-                dSet.fillAlpha = DIFF_ALPHA
-                dSet.setDrawFilled(true)
-                dSet.fillFormatter = IFillFormatter { _: ILineDataSet?, _: LineDataProvider? -> 0f }
-                val lineData = LineData(dSet)
-                lineData.setValueTextColor(getTextColor())
-                data.setData(lineData)
+                    // Diff
+                    val dSet = LineDataSet(dEntries, "Diff")
+                    //                dSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+                    dSet.color = DIFF_COLOR
+                    dSet.fillColor = DIFF_COLOR
+                    dSet.fillAlpha = DIFF_ALPHA
+                    dSet.setDrawFilled(true)
+                    dSet.fillFormatter =
+                        IFillFormatter { _: ILineDataSet?, _: LineDataProvider? -> 0f }
+                    val lineData = LineData(dSet)
+                    lineData.setValueTextColor(getTextColor())
+                    data.setData(lineData)
 //                data.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
 //                    currency.amountToText(
 //                        BigDecimal.valueOf(value.toDouble())
 //                    )
 //                }
-                data.setValueFormatter(CurrencyValueFormatter(currency))
-                binding.chart.data = data
-                binding.chart.xAxis.axisMinimum = -0.5f
-                binding.chart.xAxis.axisMaximum = list.size - 0.5f
-                binding.chart.invalidate()
-            }
+                    data.setValueFormatter(CurrencyValueFormatter(currency))
+                    binding.chart.data = data
+                    binding.chart.xAxis.axisMinimum = -0.5f
+                    binding.chart.xAxis.axisMaximum = list.size - 0.5f
+                    binding.chart.invalidate()
+                }
+            }.collect()
         }
     }
 

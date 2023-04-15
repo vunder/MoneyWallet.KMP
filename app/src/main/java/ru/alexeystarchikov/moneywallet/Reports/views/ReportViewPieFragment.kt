@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.data.PieData
@@ -11,8 +12,11 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewPieBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -37,50 +41,56 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
-            binding.pieChart.clear()
-            if (list.isNotEmpty()) {
-                var total = BigDecimal.ZERO
-                for (item in list) {
-                    total = total.add(item.Value.abs())
-                }
-                var leftValue = BigDecimal.ZERO
-                val entries: MutableList<PieEntry> = ArrayList()
-                for (item in list) {
-                    if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
-                            .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
-                    )
-                        entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
-                    else
-                        leftValue = leftValue.add(item.Value.abs())
-                }
-                if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
-                    entries.add(
-                        PieEntry(
-                            leftValue.toFloat(),
-                            getString(R.string.report_view_pie_other)
+
+        lifecycleScope.launch {
+            combine(
+                viewModel.chartItems(),
+                viewModel.reportCurrency()
+            ) { list, currency ->
+                binding.pieChart.clear()
+                if (list.isNotEmpty()) {
+                    var total = BigDecimal.ZERO
+                    for (item in list) {
+                        total = total.add(item.Value.abs())
+                    }
+                    var leftValue = BigDecimal.ZERO
+                    val entries: MutableList<PieEntry> = ArrayList()
+                    for (item in list) {
+                        if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
+                                .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
                         )
-                    )
+                            entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
+                        else
+                            leftValue = leftValue.add(item.Value.abs())
+                    }
+                    if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
+                        entries.add(
+                            PieEntry(
+                                leftValue.toFloat(),
+                                getString(R.string.report_view_pie_other)
+                            )
+                        )
+                    }
+                    val dataSet = PieDataSet(entries, "")
+                    val colors = ColorTemplate.VORDIPLOM_COLORS +
+                            ColorTemplate.JOYFUL_COLORS +
+                            ColorTemplate.COLORFUL_COLORS +
+                            ColorTemplate.LIBERTY_COLORS +
+                            ColorTemplate.PASTEL_COLORS +
+                            ColorTemplate.getHoloBlue()
+                    dataSet.colors = colors.toList()
+                    dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                    dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                    dataSet.sliceSpace = 3f
+                    dataSet.selectionShift = 5f
+                    val pieData = PieData(dataSet)
+                    pieData.setValueTextColor(getTextColor())
+                    triggerPercents(showPercent, binding.pieChart, pieData, currency)
+                    binding.pieChart.data = pieData
+                    binding.pieChart.highlightValues(null)
+                    binding.pieChart.invalidate()
                 }
-                val dataSet = PieDataSet(entries, "")
-                val colors = ColorTemplate.VORDIPLOM_COLORS +
-                        ColorTemplate.JOYFUL_COLORS +
-                        ColorTemplate.COLORFUL_COLORS +
-                        ColorTemplate.LIBERTY_COLORS +
-                        ColorTemplate.PASTEL_COLORS +
-                        ColorTemplate.getHoloBlue()
-                dataSet.colors = colors.toList()
-                dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-                dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-                dataSet.sliceSpace = 3f
-                dataSet.selectionShift = 5f
-                val pieData = PieData(dataSet)
-                pieData.setValueTextColor(getTextColor())
-                triggerPercents(showPercent, binding.pieChart, pieData, viewModel.reportCurrency())
-                binding.pieChart.data = pieData
-                binding.pieChart.highlightValues(null)
-                binding.pieChart.invalidate()
-            }
+            }.collect()
         }
     }
 
@@ -91,13 +101,15 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
 
     private fun showPercentChecked(flag: Boolean) {
         showPercent = flag
-        triggerPercents(
-            showPercent,
-            binding.pieChart,
-            binding.pieChart.data,
-            viewModel.reportCurrency()
-        )
-        binding.pieChart.invalidate()
+        lifecycleScope.launch {
+            triggerPercents(
+                showPercent,
+                binding.pieChart,
+                binding.pieChart.data,
+                viewModel.reportCurrency().first()
+            )
+            binding.pieChart.invalidate()
+        }
     }
 
     private fun setupPieChart() {
