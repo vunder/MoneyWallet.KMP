@@ -33,11 +33,11 @@ class CurrencyRepository(private val mDao: CurrencyDao) : CurrencyDao() {
     override fun getForAccount(accountId: UUID): Currency =
         mDao.getForAccount(accountId)
 
+    override fun getForAccountFlow(accountId: UUID): Flow<Currency> =
+        mDao.getForAccountFlow(accountId)
+
     override fun hasItems(): Boolean =
         mDao.hasItems()
-
-    override val mainCurrency: Currency
-        get() = TODO("Not yet implemented")
 
     override fun mainCurrency(): Flow<Currency> {
         TODO("Not yet implemented")
