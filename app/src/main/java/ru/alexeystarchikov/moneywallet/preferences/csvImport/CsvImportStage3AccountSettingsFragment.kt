@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -49,10 +50,6 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
         _binding = FragmentCsvImportAccountSettingsBinding.inflate(inflater, container, false)
         binding.accountMappings.apply {
             layoutManager = LinearLayoutManager(context)
-            adapter = AccountsMappingAdapter(
-                mDatabase.currencyDao.all.sortedByDescending { it.isMain },
-                mDatabase.accountDao.all()
-            )
         }
         return binding.root
     }
@@ -65,6 +62,13 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                 mViewModel.accountsMapping.collect {
                     (binding.accountMappings.adapter as AccountsMappingAdapter).submitList(it)
                 }
+            }
+        }
+        lifecycleScope.launch {
+            combine(mDatabase.currencyDao.observeAll(), mDatabase.accountDao.all) { currencies, accounts ->
+                Pair(currencies, accounts)
+            }.collect {
+                binding.accountMappings.adapter = AccountsMappingAdapter(it.first, it.second)
             }
         }
     }
