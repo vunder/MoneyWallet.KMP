@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dialogs.viewModels
 
 import org.junit.jupiter.api.*
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import java.math.BigDecimal
@@ -12,6 +13,7 @@ class CurrencyConvertViewModelUnitTest {
     @BeforeEach
     fun setup() {
         val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
+        Mockito.`when`(internalMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
         mViewModel = CurrencyConvertViewModel(MoneyWalletDatabase(internalMock))
     }
 
