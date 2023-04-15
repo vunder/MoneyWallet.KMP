@@ -7,6 +7,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 
@@ -21,6 +22,7 @@ class CategoriesViewModelUnitTest {
         Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
         Mockito.`when`(daoMock.getAllFlow(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.categoryDao).thenReturn(daoMock)
+        Mockito.`when`(dbMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
         sut = CategoriesViewModel(MoneyWalletDatabase(dbMock))
     }
 
