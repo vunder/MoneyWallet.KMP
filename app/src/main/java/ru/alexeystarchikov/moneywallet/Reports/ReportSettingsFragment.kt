@@ -520,7 +520,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     titleTextView.setText(R.string.report_settings_report_currency)
                     val currencyId = configuration.currencyId
                     lifecycleScope.launch {
-                        if (currencyId.isEmpty() || currencyId == database.currencyDao.mainCurrency().first().id) {
+                        if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency(lifecycleScope).first().id) {
                             valueTextView.setText(R.string.currency_maincurrency)
                         } else {
                             val currency = database.currencyDao[currencyId]

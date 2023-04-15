@@ -24,7 +24,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
     val schedule = combine(
         mDatabase.scheduledTransactionDao.liveScheduleDetails(),
         mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
-        mDatabase.currencyDao.observeAll(),
+        mDatabase.currencyRepo.observeAll(viewModelScope),
         mDatabase.currencyRateDao.latestRates()
     ) { details, otherDetails, currencies, rates ->
         details.filter { it.otherTransaction != null }

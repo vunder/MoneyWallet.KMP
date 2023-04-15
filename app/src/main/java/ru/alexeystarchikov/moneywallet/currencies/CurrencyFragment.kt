@@ -202,7 +202,7 @@ class CurrencyFragment : FragmentBase() {
                     ?: 0)
             ) {
                 lifecycleScope.launch {
-                    val main = mDatabase.currencyDao.mainCurrency().first()
+                    val main = mDatabase.currencyRepo.mainCurrency(lifecycleScope).first()
                     val snackBar = Snackbar.make(
                         requireView(),
                         R.string.currency_refreshing_rate,

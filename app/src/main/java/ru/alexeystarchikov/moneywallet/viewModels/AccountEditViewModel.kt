@@ -156,7 +156,7 @@ class AccountEditViewModel @Inject constructor(
         return imageData
     }
 
-    fun allCurrencies(): Flow<List<Currency>> = database.currencyDao.observeAll()
+    fun allCurrencies(): Flow<List<Currency>> = database.currencyRepo.observeAll(viewModelScope)
 
     fun currency() = currencyFlow.asStateFlow()
 
