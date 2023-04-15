@@ -1,16 +1,19 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
-import org.junit.rules.TestRule
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.MainDispatcherRule
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -22,10 +25,15 @@ class LoanCalculatorViewModelUnitTest {
     private val mainCurrency = Currency()
 
     @get:Rule
-    var rule: TestRule = MainDispatcherRule()
+    var rule = InstantTaskExecutorRule()
+
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val testScope = TestScope(testDispatcher)
 
     @Before
     fun setup() {
+        Dispatchers.setMain(testDispatcher)
+
         val daoMock = Mockito.mock(CurrencyDao::class.java)
         Mockito.`when`(daoMock.mainCurrency()).thenReturn(flowOf(mainCurrency))
         val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)

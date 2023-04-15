@@ -63,10 +63,14 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
         account: Account,
         currency: Currency
     ) {
-        val mainCurrency = mDatabase.currencyRepo.mainCurrency(viewModelScope).first()
-        if (mainCurrency.id != currency.id) {
-            mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)?.let { latestRate ->
-                result.add("exchange_rate" to "1 ${currency.isoCode} = ${latestRate.rate} ${mainCurrency.isoCode}")
+        viewModelScope.launch {
+            mDatabase.currencyRepo.mainCurrency(viewModelScope).take(1).collect { mainCurrency ->
+                if (mainCurrency.id != currency.id) {
+                    mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
+                        ?.let { latestRate ->
+                            result.add("exchange_rate" to "1 ${currency.isoCode} = ${latestRate.rate} ${mainCurrency.isoCode}")
+                        }
+                }
             }
         }
     }
