@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
-import android.view.ContextMenu.ContextMenuInfo
-import android.view.View.OnCreateContextMenuListener
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -18,8 +16,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -41,7 +42,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    private var mAdapter = AccountAdapter()
+    private lateinit var mAdapter: AccountAdapter
     private var mGroupId = emptyGuid()
     private val mViewModel: AccountGroupEditViewModel by activityViewModels()
     private var _binding: FragmentAccountGroupEditBinding? = null
@@ -65,7 +66,6 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         _binding = FragmentAccountGroupEditBinding.inflate(inflater, container, false)
 
         binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
-        binding.accountGroupAccounts.adapter = mAdapter
         binding.accountGroupAddAccount.setOnClickListener { addAccount() }
         binding.accountGroupSave.setOnClickListener { saveGroup() }
 
@@ -82,7 +82,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
             } catch (e: Exception) {
                 return super.onContextItemSelected(item)
             }
-            val account = mAdapter.mAccounts[position]
+            val account = mAdapter.currentList[position]
             mViewModel.deleteAccount(account)
             return true
         }
@@ -103,7 +103,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
                     R.string.account_group_edit_confirm_cancel
                 ) { _: DialogInterface?, _: Int ->
                     mViewModel.discardChanges()
-                    activity?.onBackPressed()
+                    activity?.onBackPressedDispatcher?.onBackPressed()
                 }
                 .setNegativeButton(R.string.dialog_no, null)
                 .show()
@@ -113,13 +113,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     }
 
     private fun addAccount() {
-        val ids: MutableList<UUID> = ArrayList()
-        val accounts = mViewModel.accounts().value
-        if (accounts != null) {
-            for ((id) in accounts) {
-                ids.add(id)
-            }
-        }
+        val ids = mViewModel.accounts().value.map { it.id }
         lifecycleScope.launch {
             AccountSelectionDialogFragment.select(parentFragmentManager, ids)
                 .collect { mViewModel.addAccount(it) }
@@ -134,7 +128,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
             binding.accountGroupName.error = null
         }
         mViewModel.save()
-        activity?.onBackPressed()
+        activity?.onBackPressedDispatcher?.onBackPressed()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -150,16 +144,33 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
             if (text != name)
                 binding.accountGroupName.setText(text)
         }
-        mViewModel.accounts()
-            .observe(viewLifecycleOwner) { list ->
-                mAdapter.setItems(list)
-                _binding?.noAccounts?.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        lifecycleScope.launch {
+            combine(
+                mViewModel.currencies.onEach { list ->
+                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                    list.forEach { it.setPreserveDecimals(preserveDecimals) }
+                    mAdapter = AccountAdapter(list.associateBy { it.id }) { menu ->
+                        activity?.menuInflater?.inflate(
+                            R.menu.context_menu_group_edit_account_item,
+                            menu
+                        )
+                    }
+                    binding.accountGroupAccounts.adapter = mAdapter
+                },
+                mViewModel.accounts()
+            ) { _, accounts -> accounts }.collect {
+                mAdapter.submitList(it)
+                _binding?.noAccounts?.visibility =
+                    if (it.isEmpty()) View.VISIBLE else View.GONE
             }
+        }
     }
 
-    private open inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_account, parent, false)),
-        OnCreateContextMenuListener {
+    private open class AccountHolder(
+        onContextMenu: (ContextMenu?) -> Unit,
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_account, parent, false)) {
         private val mImageView = itemView.findViewById<ImageView>(R.id.account_image)
         private val mNameTextView = itemView.findViewById<TextView>(R.id.account_name)
         private val mTypeTextView = itemView.findViewById<TextView>(R.id.account_type)
@@ -190,9 +201,6 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
             }
             mStatusTextView.visibility = if (account.isOpen) View.GONE else View.VISIBLE
             mNameTextView.text = account.name
-            if (account.balance == null) {
-                account.balance = mDatabase.accountDao.getBalance(account.id)
-            }
             when (account.type) {
                 AccountType.BankAccount -> mTypeTextView.setText(R.string.account_type_bankaccount)
                 AccountType.Cash -> mTypeTextView.setText(R.string.account_type_cash)
@@ -205,42 +213,33 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
                 AccountType.Other -> mTypeTextView.setText(R.string.account_type_other)
             }
             mBalanceTextView.text = currency!!.amountToText(account.balance)
-            if (context != null) {
-                if (account.balance!! < BigDecimal.ZERO) {
-                    mBalanceTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            R.color.accountNegativeBalance
-                        )
+            if (account.balance!! < BigDecimal.ZERO) {
+                mBalanceTextView.setTextColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        R.color.accountNegativeBalance
                     )
-                } else {
-                    mBalanceTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            R.color.accountPositiveBalance
-                        )
+                )
+            } else {
+                mBalanceTextView.setTextColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        R.color.accountPositiveBalance
                     )
-                }
+                )
             }
         }
 
-        override fun onCreateContextMenu(
-            contextMenu: ContextMenu?, view: View?,
-            contextMenuInfo: ContextMenuInfo?
-        ) {
-            activity?.menuInflater?.inflate(
-                R.menu.context_menu_group_edit_account_item,
-                contextMenu
-            )
-        }
-
         init {
-            itemView.setOnCreateContextMenuListener(this)
+            itemView.setOnCreateContextMenuListener { menu, _, _ -> onContextMenu(menu) }
         }
     }
 
-    private inner class LoanAccountHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        AccountHolder(inflater, parent) {
+    private class LoanAccountHolder(
+        onContextMenu: (ContextMenu?) -> Unit,
+        inflater: LayoutInflater,
+        parent: ViewGroup?
+    ) : AccountHolder(onContextMenu, inflater, parent) {
         private val mBalanceCaption: TextView = itemView.findViewById(R.id.account_balance_caption)
 
         override fun bind(account: Account, currency: Currency?) {
@@ -252,9 +251,11 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
                 account.balance!! > BigDecimal.ZERO -> {
                     mBalanceCaption.setText(R.string.account_loan_owes_you)
                 }
+
                 account.balance!! < BigDecimal.ZERO -> {
                     mBalanceCaption.setText(R.string.account_loan_you_owe)
                 }
+
                 else -> {
                     mBalanceCaption.setText(R.string.dialog_ok)
                     mBalanceTextView.visibility = View.GONE
@@ -264,35 +265,47 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
 
     }
 
-    private inner class AccountAdapter : RecyclerView.Adapter<AccountHolder>() {
-        var mAccounts: List<Account> = ArrayList()
-        var position = 0
+    private class AccountAdapter(
+        private val mCurrencies: Map<UUID, Currency>,
+        private val onContextMenu: (ContextMenu?) -> Unit
+    ) : ListAdapter<Account, AccountHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Account>() {
+                override fun areItemsTheSame(
+                    oldItem: Account,
+                    newItem: Account
+                ) =
+                    oldItem.id == newItem.id
 
-        private val mCurrencies: Dictionary<UUID, Currency?> = Hashtable()
-
-        override fun getItemCount(): Int {
-            return mAccounts.size
+                override fun areContentsTheSame(
+                    oldItem: Account,
+                    newItem: Account
+                ) = oldItem.name == newItem.name
+                        && oldItem.type == newItem.type
+                        && oldItem.balance == newItem.balance
+                        && oldItem.description == newItem.description
+                        && oldItem.isOpen == newItem.isOpen
+                        && oldItem.isConsiderBalance == newItem.isConsiderBalance
+                        && oldItem.currencyId == newItem.currencyId
+                        && oldItem.additionalInfo == newItem.additionalInfo
+            }
         }
+
+        var position = 0
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
-            val account = mAccounts[position]
-            var currency = mCurrencies[account.currencyId]
-            if (currency == null) {
-                currency = mDatabase.currencyDao[account.currencyId]
-                    ?: mDatabase.currencyDao.mainCurrency
-                currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-                mCurrencies.put(account.currencyId, currency)
-            }
+            val account = getItem(position)
+            val currency = mCurrencies[account.currencyId]
             holder.bind(account, currency)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             val viewHolder: AccountHolder = if (AccountType.fromInt(viewType) == AccountType.Loan) {
-                LoanAccountHolder(layoutInflater, parent)
+                LoanAccountHolder(onContextMenu, layoutInflater, parent)
             } else {
-                AccountHolder(layoutInflater, parent)
+                AccountHolder(onContextMenu, layoutInflater, parent)
             }
             viewHolder.itemView.setOnLongClickListener {
                 position = viewHolder.bindingAdapterPosition
@@ -302,38 +315,7 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         }
 
         override fun getItemViewType(position: Int): Int {
-            return mAccounts[position].type.int
-        }
-
-        fun setItems(accounts: List<Account>) {
-            val diffResult = DiffUtil.calculateDiff(AccountGroupDiffCallback(mAccounts, accounts))
-            mAccounts = accounts.toList()
-            diffResult.dispatchUpdatesTo(this)
-        }
-
-        private inner class AccountGroupDiffCallback(
-            private val oldItems: List<Account>,
-            private val newItems: List<Account>
-        ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int = oldItems.size
-
-            override fun getNewListSize(): Int = newItems.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-                oldItems[oldItemPosition].id == newItems[newItemPosition].id
-
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldItem = oldItems[oldItemPosition]
-                val newItem = newItems[newItemPosition]
-                return oldItem.name == newItem.name
-                        && oldItem.description == newItem.description
-                        && oldItem.balance == newItem.balance
-                        && oldItem.isOpen == newItem.isOpen
-                        && oldItem.additionalInfo == newItem.additionalInfo
-                        && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(
-                    newItem.image
-                ))
-            }
+            return getItem(position).type.int
         }
     }
 
