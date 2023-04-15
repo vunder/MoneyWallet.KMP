@@ -15,6 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -211,10 +212,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkTransactionAccount(database: MoneyWalletDatabase): Int {
+    private suspend fun checkTransactionAccount(database: MoneyWalletDatabase): Int {
         var errorCount = 0
         val db = database.openHelper.readableDatabase
-        val mainCurrency = database.currencyDao.mainCurrency
+        val mainCurrency = database.currencyDao.mainCurrency().first()
         db.query(
             "SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
                     "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
@@ -225,7 +226,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 idColumn = cursor.getColumnIndex("tid")
                 do {
                     database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
-                        notifyWrongTransactionAccount(transaction, mainCurrency?.digits ?: 2)
+                        notifyWrongTransactionAccount(transaction, mainCurrency.digits)
                     }
                     ++errorCount
                 } while (cursor.moveToNext())
