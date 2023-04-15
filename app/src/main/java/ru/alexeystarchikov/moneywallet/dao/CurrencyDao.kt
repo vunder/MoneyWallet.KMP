@@ -25,9 +25,6 @@ abstract class CurrencyDao {
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun removeRates(currencyId: UUID)
 
-    @get:Query("SELECT * FROM Currency")
-    abstract val all: List<Currency>
-
     @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
     abstract fun observeAll(): Flow<List<Currency>>
 

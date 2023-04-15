@@ -24,13 +24,6 @@ class CurrencyRepository(private val mDatabase: MoneyWalletDatabase) : CurrencyD
         TODO("Not yet implemented")
     }
 
-    override val all: List<Currency>
-        get() = TODO("Not yet implemented")
-
-    override fun observeAll(): Flow<List<Currency>> {
-        TODO("Not yet implemented")
-    }
-
     override fun get(id: UUID): Currency? {
         TODO("Not yet implemented")
     }
