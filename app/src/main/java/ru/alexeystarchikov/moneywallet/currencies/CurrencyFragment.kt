@@ -67,24 +67,6 @@ class CurrencyFragment : FragmentBase() {
         // Inflate the layout for this fragment
         _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyName.textChangesFlow()
-                    .collectLatest { mCurrency?.name = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyIsoCode.textChangesFlow()
-                    .collectLatest { mCurrency?.isoCode = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencySuffix.textChangesFlow()
-                    .collectLatest { mCurrency?.suffix = it }
-            }
-        }
         binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
             suffixOrPrefixChanged(isChecked)
         }
@@ -101,11 +83,6 @@ class CurrencyFragment : FragmentBase() {
                 override fun onNothingSelected(parent: AdapterView<*>?) {
                 }
             }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
-            }
-        }
         binding.floatingActionButton.setOnClickListener { saveCurrency() }
         binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }
 
@@ -181,6 +158,34 @@ class CurrencyFragment : FragmentBase() {
         return binding.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyName.textChangesFlow()
+                    .collectLatest { mCurrency?.name = it }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyIsoCode.textChangesFlow()
+                    .collectLatest { mCurrency?.isoCode = it }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencySuffix.textChangesFlow()
+                    .collectLatest { mCurrency?.suffix = it }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
+            }
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -196,14 +201,14 @@ class CurrencyFragment : FragmentBase() {
             if (motionEvent.x >= binding.currencyExchangeRate.width - (drawables[DRAWABLE_RIGHT]?.bounds?.width()
                     ?: 0)
             ) {
-                val main = mDatabase.currencyDao.mainCurrency
                 lifecycleScope.launch {
+                    val main = mDatabase.currencyDao.mainCurrency().first()
                     val snackBar = Snackbar.make(
                         requireView(),
                         R.string.currency_refreshing_rate,
                         Snackbar.LENGTH_INDEFINITE
                     )
-                    currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main!!.isoCode)
+                    currencyInfoRepository.getCurrencyRate(mCurrency!!.isoCode, main.isoCode)
                         .catch {
                             CrashesHelper.logError(it, "CurrencyFragment.rateTouch")
                             withContext(Dispatchers.Main) {
@@ -300,7 +305,7 @@ class CurrencyFragment : FragmentBase() {
             }
             mDatabase.currencyDao.update(mCurrency!!)
         }
-        activity?.onBackPressed()
+        activity?.onBackPressedDispatcher?.onBackPressed()
     }
 
     companion object {
