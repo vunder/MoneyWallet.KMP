@@ -118,10 +118,10 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.menu_currencies_refresh_rates) {
-            val main = mDatabase.currencyDao.mainCurrency
 //            val today = Calendar.getInstance(Locale.getDefault())
 //            today.resetTime()
             lifecycleScope.launch {
+                val main = mDatabase.currencyDao.mainCurrency().first()
                 val list = mDatabase.currencyDao.observeAll().first().filter { !it.isMain }
                 val snackBar = Snackbar.make(
                     requireView(),
@@ -139,7 +139,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 //                        false
 //                    }
                     .map { it.isoCode }
-                    .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main!!.isoCode) }
+                    .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main.isoCode) }
                     .filter { it != null }
                     .catch { error ->
                         Log.e(TAG, "Update all currencies", error)
@@ -184,14 +184,14 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 //                if (calendar >= today)
 //                    return true
 
-        val main = mDatabase.currencyDao.mainCurrency
         lifecycleScope.launch {
             val snackBar = Snackbar.make(
                 requireView(),
                 R.string.currency_refreshing_rate,
                 Snackbar.LENGTH_INDEFINITE
             )
-            currencyInfoRepository.getCurrencyRate(currency.isoCode, main!!.isoCode)
+            val main = mDatabase.currencyDao.mainCurrency().first()
+            currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
                 .catch {
                     if (it !is CancellationException) {
                         CrashesHelper.logError(
@@ -238,28 +238,56 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun delete(currency: Currency) {
-        if (!currency.isMain || currency.id != mDatabase.currencyDao.mainCurrency?.id) {
-            //Cannot delete currency in case it present in accounts
-            val accounts = mDatabase.accountDao.getAccountsWithCurrency(currency.id)
+        lifecycleScope.launch {
+            if (!currency.isMain || currency.id != mDatabase.currencyDao.mainCurrency()
+                    .first().id
+            ) {
+                //Cannot delete currency in case it present in accounts
+                val accounts = mDatabase.accountDao.getAccountsWithCurrency(currency.id)
 
-            if (accounts.isNotEmpty()) {
-                val accountNames = accounts.joinToString(", ") { it.name }
-                AlertDialog.Builder(requireContext())
-                    .setTitle(
-                        String.format(
-                            getString(R.string.currency_delete_title),
-                            currency.name,
-                            currency.isoCode
+                if (accounts.isNotEmpty()) {
+                    val accountNames = accounts.joinToString(", ") { it.name }
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(
+                            String.format(
+                                getString(R.string.currency_delete_title),
+                                currency.name,
+                                currency.isoCode
+                            )
                         )
-                    )
-                    .setMessage(
-                        String.format(
-                            getString(R.string.currency_delete_cannot_delete_because_accounts),
-                            accountNames
+                        .setMessage(
+                            String.format(
+                                getString(R.string.currency_delete_cannot_delete_because_accounts),
+                                accountNames
+                            )
                         )
-                    )
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .show()
+                } else {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(
+                            String.format(
+                                getString(R.string.currency_delete_title),
+                                currency.name,
+                                currency.isoCode
+                            )
+                        )
+                        .setMessage(
+                            String.format(
+                                getString(R.string.currency_delete_title),
+                                currency.name,
+                                currency.isoCode
+                            )
+                        )
+                        .setNegativeButton(R.string.dialog_no, null)
+                        .setPositiveButton(R.string.currency_delete) { _: DialogInterface?, _: Int ->
+                            mDatabase.currencyRateDao.removeRates(currency.id)
+                            mDatabase.currencyDao.remove(currency)
+                            //Clearing "Review" data
+                            PreferencesHelper.resetDashboard(this@CurrencyListFragment)
+                        }
+                        .show()
+                }
             } else {
                 AlertDialog.Builder(requireContext())
                     .setTitle(
@@ -269,34 +297,10 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                             currency.isoCode
                         )
                     )
-                    .setMessage(
-                        String.format(
-                            getString(R.string.currency_delete_title),
-                            currency.name,
-                            currency.isoCode
-                        )
-                    )
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .setPositiveButton(R.string.currency_delete) { _: DialogInterface?, _: Int ->
-                        mDatabase.currencyRateDao.removeRates(currency.id)
-                        mDatabase.currencyDao.remove(currency)
-                        //Clearing "Review" data
-                        PreferencesHelper.resetDashboard(this)
-                    }
+                    .setMessage(R.string.currency_delete_cannot_delete_main)
+                    .setPositiveButton(R.string.dialog_ok, null)
                     .show()
             }
-        } else {
-            AlertDialog.Builder(requireContext())
-                .setTitle(
-                    String.format(
-                        getString(R.string.currency_delete_title),
-                        currency.name,
-                        currency.isoCode
-                    )
-                )
-                .setMessage(R.string.currency_delete_cannot_delete_main)
-                .setPositiveButton(R.string.dialog_ok, null)
-                .show()
         }
     }
 
@@ -309,8 +313,8 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                 lifecycleScope.launch {
                     val allCurrencies = mDatabase.currencyDao.observeAll().first()
                         .filter { !it.isMain && it.id != currency.id }
+                    val mainCurrency = mDatabase.currencyDao.mainCurrency().first()
                     mDatabase.runInTransaction {
-                        val mainCurrency = mDatabase.currencyDao.mainCurrency
                         //New rate for old currency
                         val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
                         var rate = CurrencyRate(
@@ -319,9 +323,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                             mainCurrency
                         )
                         mDatabase.currencyRateDao.delete(
-                            mDatabase.currencyRateDao.getForCurrency(
-                                mainCurrency!!.id
-                            )
+                            mDatabase.currencyRateDao.getForCurrency(mainCurrency.id)
                         )
                         mDatabase.currencyRateDao.add(rate)
                         //Adding new rates for all other currencies
