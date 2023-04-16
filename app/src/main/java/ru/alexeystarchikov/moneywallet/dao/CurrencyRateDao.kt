@@ -16,9 +16,6 @@ abstract class CurrencyRateDao {
     protected abstract fun addRate(rate: CurrencyRate)
 
     @Delete
-    abstract fun delete(rates: List<CurrencyRate>)
-
-    @Delete
     abstract fun remove(rate: CurrencyRate)
 
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
@@ -26,9 +23,6 @@ abstract class CurrencyRateDao {
 
     @Update
     abstract fun update(rate: CurrencyRate)
-
-    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
-    abstract fun getForCurrency(currencyId: UUID): List<CurrencyRate>
 
     @Query("SELECT * FROM CurrencyRate")
     abstract fun all(): Flow<List<CurrencyRate>>
@@ -40,9 +34,6 @@ abstract class CurrencyRateDao {
     // with DESC sort we're getting the oldest rates
     @Query("SELECT * FROM (SELECT * FROM CurrencyRate ORDER BY Date DESC) GROUP BY ParentCurrencyCurrencyID ORDER BY Date DESC")
     abstract fun latestRates(): Flow<List<CurrencyRate>>
-
-    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestCurrencyRate(currencyId: UUID): CurrencyRate?
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract operator fun get(currencyId: UUID): CurrencyRate?
