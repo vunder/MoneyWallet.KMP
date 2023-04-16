@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -15,7 +14,7 @@ import javax.inject.Inject
 class BudgetsViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    val mainCurrency = mDatabase.currencyRepo.mainCurrency(viewModelScope)
+    val mainCurrency = mDatabase.currencyRepo.mainCurrency
     val budgets = mDatabase.budgetDao.allObservable
 
     fun hasNoAccounts() = !mDatabase.accountDao.hasItems()

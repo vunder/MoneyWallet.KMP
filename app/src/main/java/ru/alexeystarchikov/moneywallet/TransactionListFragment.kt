@@ -518,7 +518,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         if (searchText.isNotBlank() || filter.isNotNone) {
             lifecycleScope.launch {
                 combine(
-                    mDatabase.currencyRepo.mainCurrency(lifecycleScope),
+                    mDatabase.currencyRepo.mainCurrency,
                     mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter),
                     mDatabase.transactionDao.getReviewCount(mReviewType!!, searchText, filter)
                 ) { currency, amount, count -> Triple(currency, amount, count) }
@@ -741,7 +741,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private fun updateSelectionMode() {
         lifecycleScope.launch {
-            val currency = mDatabase.currencyRepo.mainCurrency(lifecycleScope).first()
+            val currency = mDatabase.currencyRepo.mainCurrency.first()
             currency.setPreserveDecimals(
                 PreferencesHelper.getPreserveDecimals(
                     requireContext()

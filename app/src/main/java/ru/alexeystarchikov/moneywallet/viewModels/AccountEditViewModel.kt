@@ -74,7 +74,7 @@ class AccountEditViewModel @Inject constructor(
             additionalInfo = account.additionalInfo
             image = account.image
         } else {
-            currency = database.currencyRepo.mainCurrency(viewModelScope).first()
+            currency = database.currencyRepo.mainCurrency.first()
             if (currency == null) {
                 throw Exception("No currency")
 //                val currencies = database.currencyDao.all
@@ -94,7 +94,7 @@ class AccountEditViewModel @Inject constructor(
                         main = true
                     )
                 )
-                currency = database.currencyRepo.mainCurrency(viewModelScope).first()
+                currency = database.currencyRepo.mainCurrency.first()
             }
             name = ""
             type = accountType
@@ -156,7 +156,8 @@ class AccountEditViewModel @Inject constructor(
         return imageData
     }
 
-    fun allCurrencies(): Flow<List<Currency>> = database.currencyRepo.observeAll(viewModelScope)
+    fun allCurrencies(): Flow<List<Currency>> =
+        database.currencyRepo.observeAll
 
     fun currency() = currencyFlow.asStateFlow()
 

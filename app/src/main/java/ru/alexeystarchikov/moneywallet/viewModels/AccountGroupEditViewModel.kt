@@ -86,7 +86,7 @@ class AccountGroupEditViewModel @Inject constructor(
 
     fun accounts() = mAccountsFlow.asStateFlow()
 
-    val currencies = mDatabase.currencyRepo.observeAll(viewModelScope)
+    val currencies = mDatabase.currencyRepo.observeAll
 
     fun hadChanged(): Boolean {
         return mChanged

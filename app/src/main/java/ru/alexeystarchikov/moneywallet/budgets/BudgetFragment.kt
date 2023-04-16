@@ -257,7 +257,7 @@ class BudgetFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
 
         lifecycleScope.launch {
-            mDatabase.currencyRepo.mainCurrency(lifecycleScope).collect {
+            mDatabase.currencyRepo.mainCurrency.collect {
                 mCurrency = it
                 mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                 updateLimitText()

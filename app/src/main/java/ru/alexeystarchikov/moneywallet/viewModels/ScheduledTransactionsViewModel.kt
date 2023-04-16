@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
@@ -20,11 +19,11 @@ import javax.inject.Inject
 class ScheduledTransactionsViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    val mainCurrency = mDatabase.currencyRepo.mainCurrency(viewModelScope)
+    val mainCurrency = mDatabase.currencyRepo.mainCurrency
     val schedule = combine(
         mDatabase.scheduledTransactionDao.liveScheduleDetails(),
         mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
-        mDatabase.currencyRepo.observeAll(viewModelScope),
+        mDatabase.currencyRepo.observeAll,
         mDatabase.currencyRateDao.latestRates()
     ) { details, otherDetails, currencies, rates ->
         details.filter { it.otherTransaction != null }

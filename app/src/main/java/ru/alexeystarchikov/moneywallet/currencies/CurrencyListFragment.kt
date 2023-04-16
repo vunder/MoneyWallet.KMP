@@ -121,7 +121,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 //            val today = Calendar.getInstance(Locale.getDefault())
 //            today.resetTime()
             lifecycleScope.launch {
-                val main = mDatabase.currencyRepo.mainCurrency(lifecycleScope).first()
+                val main = mDatabase.currencyRepo.mainCurrency.first()
                 val list = mDatabase.currencyDao.observeAll().first().filter { !it.isMain }
                 val snackBar = Snackbar.make(
                     requireView(),
@@ -190,7 +190,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                 R.string.currency_refreshing_rate,
                 Snackbar.LENGTH_INDEFINITE
             )
-            val main = mDatabase.currencyRepo.mainCurrency(lifecycleScope).first()
+            val main = mDatabase.currencyRepo.mainCurrency.first()
             currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
                 .catch {
                     if (it !is CancellationException) {
@@ -239,9 +239,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
 
     private fun delete(currency: Currency) {
         lifecycleScope.launch {
-            if (!currency.isMain || currency.id != mDatabase.currencyRepo.mainCurrency(lifecycleScope)
-                    .first().id
-            ) {
+            if (!currency.isMain || currency.id != mDatabase.currencyRepo.mainCurrency.first().id) {
                 //Cannot delete currency in case it present in accounts
                 val accounts = mDatabase.accountDao.getAccountsWithCurrency(currency.id)
 
@@ -313,7 +311,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                 lifecycleScope.launch {
                     val allCurrencies = mDatabase.currencyDao.observeAll().first()
                         .filter { !it.isMain && it.id != currency.id }
-                    val mainCurrency = mDatabase.currencyRepo.mainCurrency(lifecycleScope).first()
+                    val mainCurrency = mDatabase.currencyRepo.mainCurrency.first()
                     mDatabase.runInTransaction {
                         //New rate for old currency
                         val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)

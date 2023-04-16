@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -23,8 +24,9 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun removeRates(currencyId: UUID) =
         mDao.removeRates(currencyId)
 
-    fun observeAll(scope: CoroutineScope) =
-        mDao.observeAll().shareIn(scope, SharingStarted.Lazily, 1)
+    val observeAll =
+        mDao.observeAll()
+            .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     fun get(id: UUID): Currency? =
         mDao.get(id)
@@ -41,8 +43,9 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun hasItems(): Boolean =
         mDao.hasItems()
 
-    fun mainCurrency(scope: CoroutineScope): Flow<Currency> =
-        observeAll(scope).map { it.first { i -> i.isMain } }
+    val mainCurrency =
+        observeAll
+            .map { it.first { i -> i.isMain } }
 
     fun getRates(currencyId: UUID): List<CurrencyRate> =
         mDao.getRates(currencyId)

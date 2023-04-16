@@ -187,7 +187,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.ReportCurrency -> {
                 lifecycleScope.launch {
-                    val currencies = database.currencyRepo.observeAll(lifecycleScope).first()
+                    val currencies = database.currencyRepo.observeAll.first()
                     val titles = currencies.map { String.format("%s, %s", it.name, it.suffix) }
                         .toTypedArray()
                     val currentId = configuration.currencyId
@@ -520,7 +520,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     titleTextView.setText(R.string.report_settings_report_currency)
                     val currencyId = configuration.currencyId
                     lifecycleScope.launch {
-                        if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency(lifecycleScope).first().id) {
+                        if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency.first().id) {
                             valueTextView.setText(R.string.currency_maincurrency)
                         } else {
                             val currency = database.currencyDao[currencyId]
