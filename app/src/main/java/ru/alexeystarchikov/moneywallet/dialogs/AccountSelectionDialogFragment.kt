@@ -73,7 +73,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge {
-                        mDatabase.accountDao.allWithCurrency()
+                        mDatabase.accountRepo.allWithCurrency
                             .map { a ->
                                 Pair(a.toMutableList(), it)
                             }
