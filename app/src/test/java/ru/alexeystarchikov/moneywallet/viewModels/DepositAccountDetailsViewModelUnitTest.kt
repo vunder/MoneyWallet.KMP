@@ -57,11 +57,6 @@ class DepositAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(accountWithCurrency))
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
-        Mockito.`when`(dbMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
-        Mockito.`when`(dbMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
-        Mockito.`when`(dbMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
-        Mockito.`when`(dbMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
-
         timeServiceMock = Mockito.mock(TimeService::class.java)
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(Calendar.getInstance())
 

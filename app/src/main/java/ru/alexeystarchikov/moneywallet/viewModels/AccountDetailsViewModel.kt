@@ -17,13 +17,13 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
     private val mTitleData = MutableLiveData<String>()
     private val mBalanceTextData = MutableLiveData<String>()
     private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
-    protected val mAccountDataFlow = mAccountIdFlow
+    private val mAccountDataFlow = mAccountIdFlow
         .filterNotNull()
         .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
 
     val additionalDetails = mAccountDataFlow
         .filterNotNull()
-        .mapLatest {
+        .map {
             val result = mutableListOf<Pair<String, String>>()
             mapAdditionalDetails(result, it.account, it.currency)
             if (!it.account.description.isNullOrBlank())

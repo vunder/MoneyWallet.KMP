@@ -28,7 +28,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     val categoryDao: CategoryDao
         get() = mDatabaseInternal.categoryDao
 
-    val projectRepo = ProjectRepository(mDatabaseInternal.projectDao)
+    val projectRepo by lazy { ProjectRepository(mDatabaseInternal.projectDao) }
 
     val projectDao: ProjectDao
         get() = mDatabaseInternal.projectDao

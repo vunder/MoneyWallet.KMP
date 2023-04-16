@@ -31,10 +31,6 @@ class TagEditViewModelUnitTest {
         tagDao = Mockito.mock(TagDao::class.java)
         val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(internalMock.tagDao).thenReturn(tagDao)
-        Mockito.`when`(internalMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
-        Mockito.`when`(internalMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
-        Mockito.`when`(internalMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
-        Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         val databaseMock = MoneyWalletDatabase(internalMock)
         viewModel = TagEditViewModel(databaseMock)
     }
