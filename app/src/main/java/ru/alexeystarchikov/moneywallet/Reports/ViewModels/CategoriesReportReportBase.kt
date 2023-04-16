@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase) :
     CustomReportViewModel(database), ReportItemTransaction {
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Categories

@@ -98,7 +98,7 @@ open class CustomReportViewModel @Inject constructor(
         progressData.postValue(progress)
     }
 
-    open fun updateInternal(currency: Currency) {}
+    open suspend fun updateInternal(currency: Currency) {}
 
     fun updateTotalValueText(value: String) =
         totalValueTextData.postValue(value)

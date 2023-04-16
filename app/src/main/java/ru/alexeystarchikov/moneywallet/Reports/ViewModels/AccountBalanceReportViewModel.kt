@@ -15,7 +15,7 @@ import javax.inject.Inject
 class AccountBalanceReportViewModel @Inject constructor(
     database: MoneyWalletDatabase
 ) : CustomReportViewModel(database) {
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range
@@ -23,7 +23,7 @@ class AccountBalanceReportViewModel @Inject constructor(
         getDateRange(dates)
         //Accounts
         val accounts = configuration.accounts
-                ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
+            ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty()) return
         //Currency
         val transactionsConditions = StringBuilder()

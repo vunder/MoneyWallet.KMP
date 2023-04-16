@@ -14,13 +14,13 @@ import java.util.*
 import javax.inject.Inject
 
 class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Categories
         val categories =
             configuration.categories?.mapNotNull { database.categoryDao[it] }
-                    ?: database.categoryDao.getTopFrequentCategories(5)
+                ?: database.categoryDao.getTopFrequentCategories(5)
 
         if (categories.isEmpty()) return
 

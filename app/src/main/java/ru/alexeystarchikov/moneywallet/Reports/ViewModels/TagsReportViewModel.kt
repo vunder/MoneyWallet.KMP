@@ -14,15 +14,16 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
-    override fun updateInternal(currency: Currency) {
+class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
+    CustomReportViewModel(database), ReportItemTransaction {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Tags
-        val tags =
-                (configuration.tags?.map { database.tagDao[it] }?.filterNotNull()
-                        ?: database.tagDao.all())
-                        .toMutableList()
+        val tags = (
+                configuration.tags?.mapNotNull { database.tagDao[it] }
+                    ?: database.tagDao.all()
+                ).toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
@@ -34,11 +35,14 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-                "(%s) / (%s)",
-                currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.asString()))
-        val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
-        val transactionsCountQuery = "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
+            "(%s) / (%s)",
+            currencyRateStatement,
+            getCurrencyRateStatementForCurrency(currency.id.asString())
+        )
+        val transactionsQuery =
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
+        val transactionsCountQuery =
+            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
         val items = ArrayList<ChartItem>()
         for (i in tags.indices) {
             val tag = tags[i]
@@ -47,7 +51,14 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
                 Id = tag.id,
                 Title = tag.name
             )
-            item.Value = database.query(transactionsQuery, arrayOf(tag.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.Value = database.query(
+                transactionsQuery,
+                arrayOf(
+                    tag.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 var sum = BigDecimal.ZERO
                 if (cursor.moveToNext()) {
                     sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
@@ -55,7 +66,14 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
                 sum
             }
             item.ValueText = currency.amountToText(item.Value)
-            item.count = database.query(transactionsCountQuery, arrayOf(tag.id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))).use { cursor ->
+            item.count = database.query(
+                transactionsCountQuery,
+                arrayOf(
+                    tag.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getInt(0)
                 else
@@ -85,10 +103,10 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
 
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
-                ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency
+            ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
+            ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
+            ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
+            ReportSettings.ReportCurrency
         )
     }
 
@@ -108,14 +126,19 @@ class TagsReportViewModel @Inject constructor(database: MoneyWalletDatabase) : C
         applyCategoriesFilter(transactionsConditions, "Transaction")
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
-        val transactionsQuery = "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions ORDER BY Date DESC"
+        val transactionsQuery =
+            "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions ORDER BY Date DESC"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
         return SimpleSQLiteQuery(
-                transactionsQuery,
-                arrayOf(chartItem.Id.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(dates[1]))
+            transactionsQuery,
+            arrayOf(
+                chartItem.Id.asString(),
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1])
+            )
         )
     }
 }

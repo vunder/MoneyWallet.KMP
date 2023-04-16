@@ -18,13 +18,14 @@ import java.util.*
 import javax.inject.Inject
 
 class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database), ReportItemTransaction {
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
-        val transactionsConditions = StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
+        val transactionsConditions =
+            StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)
         applyCategoriesFilter(transactionsConditions, "Transaction")

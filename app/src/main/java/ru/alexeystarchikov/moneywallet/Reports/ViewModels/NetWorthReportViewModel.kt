@@ -16,7 +16,7 @@ import java.util.*
 import javax.inject.Inject
 
 class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range

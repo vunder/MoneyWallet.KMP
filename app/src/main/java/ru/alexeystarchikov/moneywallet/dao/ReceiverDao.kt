@@ -30,9 +30,6 @@ abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     abstract operator fun get(id: UUID?): Receiver?
 
-    @Query("SELECT * FROM Receiver ORDER BY Name")
-    abstract fun all(): List<Receiver>
-
     @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
     abstract fun hasItems(): LiveData<Boolean>
 

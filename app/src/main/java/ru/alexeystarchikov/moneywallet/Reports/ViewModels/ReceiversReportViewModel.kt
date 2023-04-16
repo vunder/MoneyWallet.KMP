@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -24,14 +25,14 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
         )
     }
 
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Receivers
         val receivers =
-                (configuration.receivers?.map { database.receiverDao[it] }?.filterNotNull()
-                        ?: database.receiverDao.all())
-                        .toMutableList()
+            (configuration.receivers?.map { database.receiverDao[it] }?.filterNotNull()
+                ?: database.receiverDao.all.first())
+                .toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)

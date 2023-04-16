@@ -25,7 +25,7 @@ class ProfitAndLossReportViewModel @Inject constructor(database: MoneyWalletData
         )
     }
 
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range

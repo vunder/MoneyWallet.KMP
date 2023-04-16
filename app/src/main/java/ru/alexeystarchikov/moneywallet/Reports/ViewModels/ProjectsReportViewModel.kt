@@ -27,7 +27,7 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         )
     }
 
-    override fun updateInternal(currency: Currency) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Projects
