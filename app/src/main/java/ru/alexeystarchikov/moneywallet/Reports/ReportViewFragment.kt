@@ -62,13 +62,14 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             requireActivity().removeMenuProvider(this)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requireActivity().onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_OVERLAY
             ) {
                 backPressed()
-                requireActivity().onBackPressedDispatcher.onBackPressed()
+                activity?.onBackPressedDispatcher?.onBackPressed()
             }
+        }
     }
 
     override fun onCreateView(
@@ -233,7 +234,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun backPressed() {
-        val fragmentManager = requireActivity().supportFragmentManager
+        val fragmentManager = activity?.supportFragmentManager ?: return
         if (fragmentManager.backStackEntryCount < 2) {
             // When going back from non-transactions view, we need to remove report-view fragment.
             // Otherwise initial report-view set will not work since fragment would exists and
