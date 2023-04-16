@@ -526,7 +526,7 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         val text = getString(
                             R.string.transactions_filter_total_sum,
                             it.first.amountToText(it.second),
-                            it.second.toDouble()
+                            it.third
                         )
                         if (snackbar == null) {
                             snackbar =
