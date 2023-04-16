@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
@@ -32,8 +33,8 @@ class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase)
 
         //Projects
         val projects =
-            (configuration.projects?.map { database.projectDao[it] }?.filterNotNull()
-                ?: database.projectDao.all())
+            (configuration.projects?.mapNotNull { database.projectDao[it] }
+                ?: database.projectDao.all.first())
                 .toMutableList()
         val splitProjects = configuration.splitProjects()
         //Date range

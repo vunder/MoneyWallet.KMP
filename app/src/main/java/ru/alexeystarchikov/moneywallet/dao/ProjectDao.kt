@@ -25,9 +25,6 @@ abstract class ProjectDao {
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
     abstract operator fun get(id: UUID?): Project?
 
-    @Query("SELECT * FROM Project ORDER BY FullName")
-    abstract fun all(): List<Project>
-
     @get:Query("SELECT * FROM Project ORDER BY FullName")
     abstract val all: Flow<List<Project>>
 

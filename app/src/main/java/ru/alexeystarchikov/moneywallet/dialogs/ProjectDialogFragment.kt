@@ -21,6 +21,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import org.jetbrains.annotations.Contract
@@ -81,10 +82,12 @@ class ProjectDialogFragment : DialogFragment() {
                 dialogInterface.dismiss()
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val project = saveProject()
-                if (project != null) {
-                    raiseProject(project)
-                    dialogInterface.dismiss()
+                lifecycleScope.launch {
+                    val project = saveProject()
+                    if (project != null) {
+                        raiseProject(project)
+                        dialogInterface.dismiss()
+                    }
                 }
             }
         }
@@ -150,7 +153,7 @@ class ProjectDialogFragment : DialogFragment() {
     }
 
     @Contract(pure = true)
-    private fun saveProject(): Project? {
+    private suspend fun saveProject(): Project? {
         val name = binding.projectName.text?.toString()
         if (name.isNullOrBlank()) {
             binding.projectName.error = getString(R.string.project_name_empty_error)
@@ -174,7 +177,7 @@ class ProjectDialogFragment : DialogFragment() {
         }
         project!!.name = name
         if (parentProject != null) {
-            val allProjects = mDatabase.projectDao.all()
+            val allProjects = mDatabase.projectDao.all.first()
             project.fullName = getFullName(project, allProjects)
             project.parentId = parentProject.id
         } else {
