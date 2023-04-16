@@ -14,9 +14,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @ExperimentalCoroutinesApi
@@ -38,6 +41,9 @@ class LoanCalculatorViewModelUnitTest {
         Mockito.`when`(daoMock.mainCurrency()).thenReturn(flowOf(mainCurrency))
         val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(internalMock.currencyDao).thenReturn(daoMock)
+        Mockito.`when`(internalMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
+        Mockito.`when`(internalMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
+        Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         val databaseMock = MoneyWalletDatabase(internalMock)
 
         viewModel = LoanCalculatorViewModel(databaseMock)
