@@ -6,9 +6,12 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 
 class ReceiversViewModelUnitTest {
@@ -23,6 +26,9 @@ class ReceiversViewModelUnitTest {
         Mockito.`when`(daoMock.getAllFlow(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.receiverDao).thenReturn(daoMock)
         Mockito.`when`(dbMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
+        Mockito.`when`(dbMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
+        Mockito.`when`(dbMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
+        Mockito.`when`(dbMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         sut = ReceiversViewModel(MoneyWalletDatabase(dbMock))
     }
 

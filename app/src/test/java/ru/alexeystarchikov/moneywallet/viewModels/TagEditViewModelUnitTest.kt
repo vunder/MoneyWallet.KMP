@@ -2,14 +2,18 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
@@ -28,6 +32,9 @@ class TagEditViewModelUnitTest {
         val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(internalMock.tagDao).thenReturn(tagDao)
         Mockito.`when`(internalMock.currencyDao).thenReturn(Mockito.mock(CurrencyDao::class.java))
+        Mockito.`when`(internalMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
+        Mockito.`when`(internalMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
+        Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         val databaseMock = MoneyWalletDatabase(internalMock)
         viewModel = TagEditViewModel(databaseMock)
     }
