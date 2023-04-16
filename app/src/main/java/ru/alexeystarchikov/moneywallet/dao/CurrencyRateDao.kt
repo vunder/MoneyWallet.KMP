@@ -30,9 +30,6 @@ abstract class CurrencyRateDao {
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun getForCurrency(currencyId: UUID): List<CurrencyRate>
 
-    @get:Query("SELECT * FROM CurrencyRate")
-    abstract val all: List<CurrencyRate>
-
     @Query("SELECT * FROM CurrencyRate")
     abstract fun all(): Flow<List<CurrencyRate>>
 
