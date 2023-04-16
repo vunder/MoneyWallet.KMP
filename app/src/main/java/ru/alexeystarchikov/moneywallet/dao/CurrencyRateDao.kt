@@ -16,9 +16,6 @@ abstract class CurrencyRateDao {
     protected abstract fun addRate(rate: CurrencyRate)
 
     @Delete
-    abstract fun delete(rates: List<CurrencyRate>)
-
-    @Delete
     abstract fun remove(rate: CurrencyRate)
 
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
@@ -26,9 +23,6 @@ abstract class CurrencyRateDao {
 
     @Update
     abstract fun update(rate: CurrencyRate)
-
-    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
-    abstract fun getForCurrency(currencyId: UUID): List<CurrencyRate>
 
     @Query("SELECT * FROM CurrencyRate")
     abstract fun all(): Flow<List<CurrencyRate>>

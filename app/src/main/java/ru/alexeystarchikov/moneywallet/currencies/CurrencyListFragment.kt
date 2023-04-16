@@ -320,9 +320,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                             1.0 / currencyRate,
                             mainCurrency
                         )
-                        mDatabase.currencyRateDao.delete(
-                            mDatabase.currencyRateDao.getForCurrency(mainCurrency.id)
-                        )
+                        mDatabase.currencyRateDao.removeRates(mainCurrency.id)
                         mDatabase.currencyRateDao.add(rate)
                         //Adding new rates for all other currencies
                         for (c in allCurrencies) {
@@ -331,11 +329,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                                 mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
                                 c
                             )
-                            mDatabase.currencyRateDao.delete(
-                                mDatabase.currencyRateDao.getForCurrency(
-                                    c.id
-                                )
-                            )
+                            mDatabase.currencyRateDao.removeRates(c.id)
                             mDatabase.currencyRateDao.add(rate)
                         }
                         //New rate for new main currency
@@ -344,11 +338,7 @@ class CurrencyListFragment : FragmentBase(), MenuProvider {
                             1.0,
                             currency
                         )
-                        mDatabase.currencyRateDao.delete(
-                            mDatabase.currencyRateDao.getForCurrency(
-                                currency.id
-                            )
-                        )
+                        mDatabase.currencyRateDao.removeRates(currency.id)
                         mDatabase.currencyRateDao.add(rate)
                         mainCurrency.isMain = false
                         mDatabase.currencyDao.update(mainCurrency)
