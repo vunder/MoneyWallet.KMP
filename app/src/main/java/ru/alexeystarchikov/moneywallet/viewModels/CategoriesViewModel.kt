@@ -20,7 +20,7 @@ class CategoriesViewModel @Inject constructor(
         get() = query
             .flatMapLatest {
                 if (it.isBlank())
-                    mDatabase.categoryDao.all
+                    mDatabase.categoryRepo.all
                 else
                     mDatabase.categoryDao.getAllFlow(it)
             }

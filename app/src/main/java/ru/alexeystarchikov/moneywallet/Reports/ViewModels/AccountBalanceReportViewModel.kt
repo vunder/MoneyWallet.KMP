@@ -5,15 +5,17 @@ import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
-    override fun updateInternal() {
+class AccountBalanceReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase
+) : CustomReportViewModel(database) {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Date range
@@ -21,12 +23,9 @@ class AccountBalanceReportViewModel @Inject constructor(database: MoneyWalletDat
         getDateRange(dates)
         //Accounts
         val accounts = configuration.accounts
-                ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
+            ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty()) return
         //Currency
-        val currencyId = configuration.currencyId
-        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
-        currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder()
         val splitsConditions = StringBuilder()
         applyReceiversFilter(transactionsConditions)

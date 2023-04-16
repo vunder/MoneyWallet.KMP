@@ -132,7 +132,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.adapter = adapter
 
         lifecycleScope.launch {
-            database.projectDao.all
+            database.projectRepo.all
                 .collect { list ->
                     items = list
                     adapter.setItems(list)

@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -90,12 +91,16 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                             ViewModelProvider(
                                 requireActivity(),
                                 viewModelFactory
-                            )[ReportsViewModel::class.java].addCustomReport(viewModel!!.presenter!!, requireContext())
+                            )[ReportsViewModel::class.java].addCustomReport(
+                                viewModel!!.presenter!!,
+                                requireContext()
+                            )
                             updateMenu()
                         }
                 }
                 return true
             }
+
             R.id.replace_existing_report -> {
                 viewModel!!.saveCurrentConfiguration(requireContext())
                 updateMenu()
@@ -124,6 +129,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 dialog.setOnApply { refresh(reportSettings) }
                 dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
             }
+
             ReportSettings.Accounts, ReportSettings.SeveralAccounts -> lifecycleScope.launch {
                 AccountsSelectionDialogFragment.select(
                     requireActivity().supportFragmentManager,
@@ -131,6 +137,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
+
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
                 CategoriesSelectionDialogFragment.select(
                     requireActivity().supportFragmentManager,
@@ -139,6 +146,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
+
             ReportSettings.Projects, ReportSettings.AtLeastOneProject -> lifecycleScope.launch {
                 ProjectsSelectionDialogFragment.select(
                     requireActivity().supportFragmentManager,
@@ -146,6 +154,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
+
             ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> lifecycleScope.launch {
                 ReceiversSelectionDialogFragment.select(
                     requireActivity().supportFragmentManager,
@@ -153,6 +162,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
+
             ReportSettings.TransactionConfirmStatus -> {
                 val items = arrayOfNulls<CharSequence>(3)
                 items[0] =
@@ -174,33 +184,32 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
+
             ReportSettings.ReportCurrency -> {
-                val currencies = database.currencyDao.all
-                val titles = arrayOfNulls<String>(currencies.size)
-                var index = -1
-                val currentId = configuration.currencyId
-                var i = 0
-                while (i < currencies.size) {
-                    titles[i] =
-                        String.format("%s, %s", currencies[i].name, currencies[i].suffix)
-                    if (currencies[i].id == currentId || currentId.isEmpty() && currencies[i].isMain) {
-                        index = i
-                    }
-                    ++i
+                lifecycleScope.launch {
+                    val currencies = database.currencyRepo.observeAll.first()
+                    val titles = currencies.map { String.format("%s, %s", it.name, it.suffix) }
+                        .toTypedArray()
+                    val currentId = configuration.currencyId
+                    val index = if (currentId.isEmpty())
+                        currencies.indexOfFirst { it.isMain }
+                    else
+                        currencies.indexOfFirst { it.id == currentId }
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(title)
+                        .setSingleChoiceItems(
+                            titles,
+                            index
+                        ) { dialogInterface: DialogInterface, what: Int ->
+                            val (id) = currencies[what]
+                            configuration.currencyId = id
+                            dialogInterface.dismiss()
+                            refresh(reportSettings)
+                        }
+                        .show()
                 }
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        titles,
-                        index
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        val (id) = currencies[what]
-                        configuration.currencyId = id
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
             }
+
             ReportSettings.ReportFrequency -> {
                 val items = arrayOf(
                     getString(R.string.report_settings_report_frequency_day),
@@ -221,6 +230,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
+
             ReportSettings.SplitCategories -> {
                 val items = arrayOf(
                     getString(R.string.report_settings_split_categories_false),
@@ -239,6 +249,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
+
             ReportSettings.IncludeSubcategories -> {
                 val items = arrayOf(
                     getString(R.string.report_settings_include_subcategories_false),
@@ -257,6 +268,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
+
             ReportSettings.SplitProjects -> {
                 val items = arrayOf(
                     getString(R.string.report_settings_split_projects_false),
@@ -274,6 +286,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     }
                     .show()
             }
+
             ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
                 TagsSelectionDialogFragment.select(
                     requireActivity().supportFragmentManager,
@@ -281,6 +294,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                 )
                     .collect { refresh(reportSettings) }
             }
+
             else -> {
             }
         }
@@ -337,6 +351,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         }
                     }
                 }
+
                 ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
                     titleTextView.setText(R.string.report_settings_accounts)
                     var accounts = configuration.accounts
@@ -365,6 +380,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.Categories -> {
                     titleTextView.setText(R.string.report_settings_categories)
                     val categories = configuration.categories
@@ -390,6 +406,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.Projects -> {
                     titleTextView.setText(R.string.report_settings_projects)
                     val projects = configuration.projects
@@ -415,6 +432,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.Receivers -> {
                     titleTextView.setText(R.string.report_settings_receivers)
                     val receivers = configuration.receivers
@@ -440,6 +458,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.AtLeastOneProject -> {
                     titleTextView.setText(R.string.report_settings_at_least_one_project)
                     val projects = configuration.projects
@@ -455,6 +474,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.IncomeCategories -> {
                     titleTextView.setText(R.string.report_settings_income_categories)
                     val categories = configuration.categories
@@ -470,6 +490,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.ExpenseCategories -> {
                     titleTextView.setText(R.string.report_settings_expense_categories)
                     val categories = configuration.categories
@@ -485,6 +506,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.TransactionConfirmStatus -> {
                     titleTextView.setText(R.string.report_settings_transaction_confirmation_status)
                     when (configuration.confirmation()) {
@@ -493,17 +515,21 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ConfirmStatus.NotConfirmedTransactions -> valueTextView.setText(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
                     }
                 }
+
                 ReportSettings.ReportCurrency -> {
                     titleTextView.setText(R.string.report_settings_report_currency)
                     val currencyId = configuration.currencyId
-                    if (currencyId.isEmpty() || currencyId == database.currencyDao.mainCurrency!!.id) {
-                        valueTextView.setText(R.string.currency_maincurrency)
-                    } else {
-                        val currency = database.currencyDao[currencyId]
-                        valueTextView.text =
-                            String.format("%s, %s", currency!!.name, currency.suffix)
+                    lifecycleScope.launch {
+                        if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency.first().id) {
+                            valueTextView.setText(R.string.currency_maincurrency)
+                        } else {
+                            val currency = database.currencyDao[currencyId]
+                            valueTextView.text =
+                                String.format("%s, %s", currency!!.name, currency.suffix)
+                        }
                     }
                 }
+
                 ReportSettings.ReportFrequency -> {
                     titleTextView.setText(R.string.report_settings_report_frequency)
                     when (viewModel!!.frequency) {
@@ -513,6 +539,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ReportFrequency.Year -> valueTextView.setText(R.string.report_settings_report_frequency_year)
                     }
                 }
+
                 ReportSettings.AtLeastOneReceiver -> {
                     titleTextView.setText(R.string.report_settings_at_least_one_receiver)
                     val receivers = configuration.receivers
@@ -528,12 +555,14 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.SplitCategories -> {
                     titleTextView.setText(R.string.report_settings_split_categories)
                     valueTextView.setText(
                         if (configuration.splitCategories()) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false
                     )
                 }
+
                 ReportSettings.SeveralCategories -> {
                     titleTextView.setText(R.string.report_settings_several_categories)
                     var categories = configuration.categories
@@ -555,16 +584,19 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.IncludeSubcategories -> {
                     titleTextView.setText(R.string.report_settings_include_subcategories)
                     valueTextView.setText(if (viewModel!!.configuration.includeSubcategories()) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
                 }
+
                 ReportSettings.SplitProjects -> {
                     titleTextView.setText(R.string.report_settings_split_projects)
                     valueTextView.setText(
                         if (configuration.splitProjects()) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false
                     )
                 }
+
                 ReportSettings.Tags -> {
                     titleTextView.setText(R.string.transaction_editor_field_tags)
                     val tags = configuration.tags
@@ -588,6 +620,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 ReportSettings.AtLeastOneTag -> {
                     titleTextView.setText(R.string.transaction_editor_field_tags)
                     val tags = configuration.tags
@@ -604,6 +637,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         valueTextView.text = value
                     }
                 }
+
                 else -> {
                     titleTextView.setText(R.string.report_settings_unknown)
                     @SuppressLint("SetTextI18n")

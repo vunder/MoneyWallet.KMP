@@ -51,8 +51,6 @@ class BudgetFragment : FragmentBase() {
         activity?.setTitle(if (budgetId.isNotEmpty()) R.string.budget_edit_title else R.string.budget_create_title)
         if (context != null) {
             mBudget = if (budgetId.isNotEmpty()) mDatabase.budgetDao[budgetId] else Budget()
-            mCurrency = mDatabase.currencyDao.mainCurrency
-            mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
             if (budgetId.isNotEmpty()) {
                 mBudgetCategories = mDatabase.budgetDao.getCategories(budgetId).toMutableList()
                 mBudgetProjects = mDatabase.budgetDao.getProjects(budgetId).toMutableList()
@@ -67,7 +65,6 @@ class BudgetFragment : FragmentBase() {
             }
         } else {
             mBudget = Budget()
-            mCurrency = Currency()
         }
         if (savedInstanceState != null) {
             mBudget!!.name = savedInstanceState.getString(FIELD_NAME, "")
@@ -167,7 +164,6 @@ class BudgetFragment : FragmentBase() {
             override fun onNothingSelected(adapterView: AdapterView<*>?) {
             }
         }
-        updateLimitText()
         binding.budgetLimit.setOnClickListener {
             val dialog = AmountDialogFragment.newInstance(mBudget!!.limit, mCurrency!!, true)
             dialog.setAmountDialogListener {
@@ -255,6 +251,18 @@ class BudgetFragment : FragmentBase() {
         updateDateRange()
         binding.budgetSave.setOnClickListener { saveBudget() }
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        lifecycleScope.launch {
+            mDatabase.currencyRepo.mainCurrency.collect {
+                mCurrency = it
+                mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+                updateLimitText()
+            }
+        }
     }
 
     override fun onDestroyView() {

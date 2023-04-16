@@ -5,7 +5,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -14,22 +14,18 @@ import java.util.*
 import javax.inject.Inject
 
 class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
-    override fun updateInternal() {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Categories
         val categories =
             configuration.categories?.mapNotNull { database.categoryDao[it] }
-                    ?: database.categoryDao.getTopFrequentCategories(5)
+                ?: database.categoryDao.getTopFrequentCategories(5)
 
         if (categories.isEmpty()) return
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
-        //Currency
-        val currencyId = configuration.currencyId
-        val currency = if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
-        currency!!.setPreserveDecimals(preserveDecimals)
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
                 "(%s) / (%s)",
                 currencyRateStatement,

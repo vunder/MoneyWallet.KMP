@@ -5,11 +5,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.LargeValueFormatter
-import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewLineBinding
 import java.text.DateFormat
@@ -20,7 +23,11 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
     private var _binding: FragmentReportViewLineBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportViewLineBinding.inflate(inflater, container, false)
         setupLineChart()
         return binding.root
@@ -29,24 +36,28 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.chartItems().observe(viewLifecycleOwner) { list: List<ChartItem> ->
-            binding.lineChart.clear()
-            val currency = viewModel.reportCurrency()
-            if (list.isNotEmpty()) {
-                val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
-                val lineDataSet = LineDataSet(entries, viewModel.reportTitle().value)
-                lineDataSet.color = Color.rgb(107, 212, 224)
-                val lineData = LineData(lineDataSet)
+        lifecycleScope.launch {
+            combine(
+                viewModel.chartItems(),
+                viewModel.reportCurrency()
+            ) { list, currency ->
+                binding.lineChart.clear()
+                if (list.isNotEmpty()) {
+                    val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
+                    val lineDataSet = LineDataSet(entries, viewModel.reportTitle().value)
+                    lineDataSet.color = Color.rgb(107, 212, 224)
+                    val lineData = LineData(lineDataSet)
 //                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
 //                    currency.amountToText(
 //                        BigDecimal.valueOf(value.toDouble())
 //                    )
 //                }
-                lineData.setValueFormatter(CurrencyValueFormatter(currency))
-                lineData.setValueTextColor(getTextColor())
-                binding.lineChart.data = lineData
-                binding.lineChart.invalidate()
-            }
+                    lineData.setValueFormatter(CurrencyValueFormatter(currency))
+                    lineData.setValueTextColor(getTextColor())
+                    binding.lineChart.data = lineData
+                    binding.lineChart.invalidate()
+                }
+            }.collect()
         }
     }
 

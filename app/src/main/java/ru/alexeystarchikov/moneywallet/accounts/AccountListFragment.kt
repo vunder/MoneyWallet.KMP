@@ -242,7 +242,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 mNotificationsFlow
             )
                 .flatMapLatest {
-                    mDatabase.accountDao.allWithCurrency()
+                    mDatabase.accountRepo.allWithCurrency
                         .map { it.toMutableList() }
                 }
                 .collect {
@@ -258,7 +258,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             )
                 .flatMapLatest {
                     combine(
-                        mDatabase.accountDao.groupsWithDetails(),
+                        mDatabase.accountRepo.groupsWithDetails,
                         mDatabase.currencyDao.observeAll(),
                         mDatabase.currencyRateDao.latestRates()
                     ) { groups, currencies, rates ->
@@ -434,7 +434,7 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
     }
 
-    private fun deleteGroup(view: View, group: AccountsGroup) {
+    private fun deleteGroup(group: AccountsGroup) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.account_group_delete_title)
             .setMessage(

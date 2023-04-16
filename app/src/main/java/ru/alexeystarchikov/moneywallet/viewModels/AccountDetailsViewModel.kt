@@ -17,13 +17,13 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
     private val mTitleData = MutableLiveData<String>()
     private val mBalanceTextData = MutableLiveData<String>()
     private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
-    protected val mAccountDataFlow = mAccountIdFlow
+    private val mAccountDataFlow = mAccountIdFlow
         .filterNotNull()
         .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
 
     val additionalDetails = mAccountDataFlow
         .filterNotNull()
-        .mapLatest {
+        .map {
             val result = mutableListOf<Pair<String, String>>()
             mapAdditionalDetails(result, it.account, it.currency)
             if (!it.account.description.isNullOrBlank())
@@ -63,10 +63,13 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
         account: Account,
         currency: Currency
     ) {
-        mDatabase.currencyDao.mainCurrency?.let { mainCurrency ->
-            if (mainCurrency.id != currency.id) {
-                mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)?.let { latestRate ->
-                    result.add("exchange_rate" to "1 ${currency.isoCode} = ${latestRate.rate} ${mainCurrency.isoCode}")
+        viewModelScope.launch {
+            mDatabase.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
+                if (mainCurrency.id != currency.id) {
+                    mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
+                        ?.let { latestRate ->
+                            result.add("exchange_rate" to "1 ${currency.isoCode} = ${latestRate.rate} ${mainCurrency.isoCode}")
+                        }
                 }
             }
         }

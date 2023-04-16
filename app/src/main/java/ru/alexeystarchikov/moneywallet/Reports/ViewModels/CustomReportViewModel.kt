@@ -7,6 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -20,7 +26,7 @@ import javax.inject.Inject
 open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {
-    private lateinit var reportItemsData: MutableLiveData<List<ChartItem>>
+    private var reportItemsFlow = MutableStateFlow<List<ChartItem>>(emptyList())
     private val progressData = MutableLiveData<Int?>()
     lateinit var configuration: ReportConfiguration
         protected set
@@ -46,8 +52,8 @@ open class CustomReportViewModel @Inject constructor(
         if (resetSelected)
             selectedChartItemData.postValue(ChartItem(emptyGuid()))
 
-        if (!::reportItemsData.isInitialized || reCreate)
-            reportItemsData = MutableLiveData<List<ChartItem>>()
+        if (reCreate)
+            reportItemsFlow = MutableStateFlow(emptyList())
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         reportTitleData.postValue(presenter.Name)
@@ -69,7 +75,7 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun chartItems(): LiveData<List<ChartItem>> = reportItemsData
+    fun chartItems(): Flow<List<ChartItem>> = reportItemsFlow.asStateFlow()
 
     fun getItems(): List<ChartItem>? = reportItems
 
@@ -83,14 +89,16 @@ open class CustomReportViewModel @Inject constructor(
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results
-        reportItemsData.postValue(results)
+        viewModelScope.launch {
+            reportItemsFlow.emit(results)
+        }
     }
 
     protected fun setProgress(progress: Int?) {
         progressData.postValue(progress)
     }
 
-    open fun updateInternal() {}
+    open suspend fun updateInternal(currency: Currency) {}
 
     fun updateTotalValueText(value: String) =
         totalValueTextData.postValue(value)
@@ -102,7 +110,8 @@ open class CustomReportViewModel @Inject constructor(
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
                 progressData.postValue(0)
                 try {
-                    updateInternal()
+                    val currency = reportCurrency().first()
+                    updateInternal(currency)
                 } finally {
                     reportJob = null
                     progressData.postValue(null)
@@ -122,7 +131,7 @@ open class CustomReportViewModel @Inject constructor(
     //Filters
     fun applyAccountsFilter(query: StringBuilder) {
         val accounts = configuration.accounts
-        if (accounts != null && accounts.isNotEmpty()) {
+        if (!accounts.isNullOrEmpty()) {
             query
                 .append("AND (`Transaction`.AccountAccountID IN (")
                 .append(accounts.joinToString(",") { "'${it.asString()}'" })
@@ -164,11 +173,11 @@ open class CustomReportViewModel @Inject constructor(
         includeEmpty: Boolean,
         field: String
     ): Boolean {
-        if (includeEmpty && (ids == null || ids.isEmpty())) {
+        if (includeEmpty && ids.isNullOrEmpty()) {
             return false
         }
         query.append(" AND (")
-        if (ids != null && ids.isNotEmpty()) {
+        if (!ids.isNullOrEmpty()) {
             query
                 .append("(")
                 .append(field)
@@ -247,11 +256,13 @@ open class CustomReportViewModel @Inject constructor(
                 }
                 calendar.add(Calendar.DATE, 7)
             }
+
             ReportFrequency.Month -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
                 calendar.add(Calendar.MONTH, 1)
             }
+
             ReportFrequency.Year -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
@@ -278,12 +289,12 @@ open class CustomReportViewModel @Inject constructor(
     open fun getReportSettings(): Array<ReportSettings> =
         emptyArray()
 
-    fun reportCurrency(): Currency {
+    fun reportCurrency(): Flow<Currency> {
         val currencyId = configuration.currencyId
-        val currency =
-            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
-        currency!!.setPreserveDecimals(preserveDecimals)
-        return currency
+        val currencyFlow =
+            if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)
+                .filterNotNull() else database.currencyRepo.mainCurrency
+        return currencyFlow.onEach { it.setPreserveDecimals(preserveDecimals) }
     }
 
     fun saveNewReport(context: Context, presenter: ReportPresenter) {

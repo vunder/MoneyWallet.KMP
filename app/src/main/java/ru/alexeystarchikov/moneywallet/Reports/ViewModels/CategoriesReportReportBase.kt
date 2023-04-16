@@ -8,16 +8,18 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.util.*
+import java.util.Arrays
+import java.util.Date
+import java.util.UUID
 import javax.inject.Inject
 
 open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletDatabase) :
     CustomReportViewModel(database), ReportItemTransaction {
-    override fun updateInternal() {
+    override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
         //Categories
@@ -29,11 +31,6 @@ open class CategoriesReportReportBase @Inject constructor(database: MoneyWalletD
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
-        //Currency
-        val currencyId = configuration.currencyId
-        val currency =
-            if (currencyId.isNotEmpty()) database.currencyDao[currencyId] else database.currencyDao.mainCurrency
-        currency!!.setPreserveDecimals(preserveDecimals)
         val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID=?)")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")

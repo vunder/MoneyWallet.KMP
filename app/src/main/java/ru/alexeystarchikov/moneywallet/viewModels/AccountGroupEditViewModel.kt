@@ -3,7 +3,11 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -19,10 +23,10 @@ class AccountGroupEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mGroup: AccountsGroup? = null
-    private var mAccounts: MutableList<Account>? = null
+    private var mAccounts = mutableListOf<Account>()
     private var mChanged = false
     private val mNameData = MutableLiveData<String>()
-    private val mAccountsData = MutableLiveData<List<Account>>()
+    private val mAccountsFlow = MutableStateFlow<List<Account>>(emptyList())
 
     fun setGroupId(id: UUID) {
         if (mGroup == null || mGroup!!.id != id) {
@@ -44,7 +48,7 @@ class AccountGroupEditViewModel @Inject constructor(
         if (account == null) {
             return
         }
-        val localChanged = mAccounts?.add(account) ?: false
+        val localChanged = mAccounts.add(account)
         mChanged = mChanged || localChanged
         if (localChanged)
             raiseAccount(mAccounts)
@@ -54,15 +58,10 @@ class AccountGroupEditViewModel @Inject constructor(
         if (account == null) {
             return
         }
-        for (item in mAccounts!!) {
-            if (item.id == account.id) {
-                mChanged = true
-                mAccounts?.remove(item)
-                break
-            }
-        }
-        if (mChanged)
+        if (mAccounts.remove(account)) {
+            mChanged = true
             raiseAccount(mAccounts)
+        }
     }
 
     fun save() {
@@ -75,7 +74,7 @@ class AccountGroupEditViewModel @Inject constructor(
                 dao.add(mGroup!!)
             }
             dao.clearGroup(mGroup!!.id)
-            mAccounts?.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }
+            mAccounts.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }
             GlobalBus.post(DataChangeNotification("AccountsGroup", mGroup))
         }
         mChanged = false
@@ -85,9 +84,9 @@ class AccountGroupEditViewModel @Inject constructor(
         return mNameData
     }
 
-    fun accounts(): LiveData<List<Account>> {
-        return mAccountsData
-    }
+    fun accounts() = mAccountsFlow.asStateFlow()
+
+    val currencies = mDatabase.currencyRepo.observeAll
 
     fun hadChanged(): Boolean {
         return mChanged
@@ -102,7 +101,12 @@ class AccountGroupEditViewModel @Inject constructor(
         mNameData.postValue(value ?: "")
     }
 
-    private fun raiseAccount(accounts: List<Account>?) {
-        mAccountsData.postValue(accounts?.toMutableList())
+    private fun raiseAccount(accounts: List<Account>) {
+        viewModelScope.launch {
+            accounts.filter { it.balance == null }.forEach {
+                it.balance = mDatabase.accountDao.getBalance(it.id)
+            }
+            mAccountsFlow.emit(accounts)
+        }
     }
 }

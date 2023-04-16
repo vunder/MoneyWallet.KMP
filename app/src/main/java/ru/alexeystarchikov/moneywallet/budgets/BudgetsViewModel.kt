@@ -14,7 +14,7 @@ import javax.inject.Inject
 class BudgetsViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    val mainCurrency = mDatabase.currencyDao.mainCurrency()
+    val mainCurrency = mDatabase.currencyRepo.mainCurrency
     val budgets = mDatabase.budgetDao.allObservable
 
     fun hasNoAccounts() = !mDatabase.accountDao.hasItems()

@@ -201,7 +201,7 @@ class CalendarViewFragment : FragmentBase() {
         job = Job()
 
         if (scheduledTransactionAdapter == null)
-            database.currencyDao.mainCurrency()
+            database.currencyRepo.mainCurrency
                 .take(1)
                 .collect { mainCurrency ->
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())

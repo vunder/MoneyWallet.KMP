@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -52,7 +53,7 @@ class CsvColumnAnalyzer {
         return result
     }
 
-    fun analyzeAccounts(
+    suspend fun analyzeAccounts(
         inputStream: InputStream,
         separator: String,
         skipFirstRow: Boolean,
@@ -70,7 +71,7 @@ class CsvColumnAnalyzer {
 //        val dateField = fields.firstOrNull { it.field == DataField.Date }
 //            ?: throw Exception("Couldn't find information for \"Date\" field")
         val currencyField = fields.firstOrNull { it.field == DataField.Currency }
-        val mainCurrency = database.currencyDao.mainCurrency!!
+        val mainCurrency = database.currencyDao.mainCurrency().first()
         val hasAccounts = database.accountDao.hasItems()
         val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
         var rowsCount = 0

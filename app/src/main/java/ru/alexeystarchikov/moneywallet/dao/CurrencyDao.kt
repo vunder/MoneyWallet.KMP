@@ -25,9 +25,6 @@ abstract class CurrencyDao {
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun removeRates(currencyId: UUID)
 
-    @get:Query("SELECT * FROM Currency")
-    abstract val all: List<Currency>
-
     @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
     abstract fun observeAll(): Flow<List<Currency>>
 
@@ -40,11 +37,11 @@ abstract class CurrencyDao {
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     abstract fun getForAccount(accountId: UUID): Currency
 
+    @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
+    abstract fun getForAccountFlow(accountId: UUID): Flow<Currency>
+
     @Query("SELECT EXISTS(SELECT CurrencyID FROM Currency)")
     abstract fun hasItems(): Boolean
-
-    @get:Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
-    abstract val mainCurrency: Currency?
 
     @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     abstract fun mainCurrency(): Flow<Currency>

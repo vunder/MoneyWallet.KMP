@@ -71,7 +71,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         mAdapter = CategoryAdapter(ids)
         binding.recyclerView.adapter = mAdapter
         lifecycleScope.launch {
-            mDatabase.categoryDao
+            mDatabase.categoryRepo
                 .all
                 .collect { categories ->
                     if (ids.isEmpty()) {

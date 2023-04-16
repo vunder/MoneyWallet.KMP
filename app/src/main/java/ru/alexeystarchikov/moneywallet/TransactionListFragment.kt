@@ -516,17 +516,17 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         })
         adapter!!.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
-            val currency = mDatabase.currencyDao.mainCurrency
             lifecycleScope.launch {
                 combine(
+                    mDatabase.currencyRepo.mainCurrency,
                     mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter),
                     mDatabase.transactionDao.getReviewCount(mReviewType!!, searchText, filter)
-                ) { amount, count -> Pair(amount, count) }
+                ) { currency, amount, count -> Triple(currency, amount, count) }
                     .collectLatest {
                         val text = getString(
                             R.string.transactions_filter_total_sum,
-                            currency!!.amountToText(it.first),
-                            it.second
+                            it.first.amountToText(it.second),
+                            it.third
                         )
                         if (snackbar == null) {
                             snackbar =
@@ -740,23 +740,25 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun updateSelectionMode() {
-        (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
-            actionBar.title =
-                if (selectionMode) tracker!!.selection.size().toString() else title
-            if (selectionMode) {
-                val currency = mDatabase.currencyDao.mainCurrency
-                currency?.setPreserveDecimals(
-                    PreferencesHelper.getPreserveDecimals(
-                        requireContext()
-                    )
+        lifecycleScope.launch {
+            val currency = mDatabase.currencyRepo.mainCurrency.first()
+            currency.setPreserveDecimals(
+                PreferencesHelper.getPreserveDecimals(
+                    requireContext()
                 )
-                val selectedAmount =
-                    mDatabase.transactionDao.sumTransactions(tracker!!.selection.map { it.getId() })
-                actionBar.subtitle = currency?.amountToText(selectedAmount)
-            } else {
-                actionBar.subtitle = null
+            )
+            (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
+                actionBar.title =
+                    if (selectionMode) tracker!!.selection.size().toString() else title
+                if (selectionMode) {
+                    val selectedAmount =
+                        mDatabase.transactionDao.sumTransactions(tracker!!.selection.map { it.getId() })
+                    actionBar.subtitle = currency.amountToText(selectedAmount)
+                } else {
+                    actionBar.subtitle = null
+                }
+                actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
             }
-            actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         }
 
         optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode

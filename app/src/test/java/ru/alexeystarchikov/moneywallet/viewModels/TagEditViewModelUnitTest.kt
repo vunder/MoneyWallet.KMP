@@ -1,34 +1,35 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TestRule
-import org.junit.runner.RunWith
 import org.mockito.Mockito
-import org.mockito.Mockito.mock
-import org.powermock.modules.junit4.PowerMockRunner
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.*
 
-@RunWith(PowerMockRunner::class) //remove when using coroutines
+@ExperimentalCoroutinesApi
 class TagEditViewModelUnitTest {
     private lateinit var viewModel: TagEditViewModel
     private lateinit var tagDao: TagDao
 
-//    @get:Rule //for coroutines
-    @Rule
-    var rule: TestRule = InstantTaskExecutorRule()
+    @get:Rule
+    var rule = InstantTaskExecutorRule()
 
     @Before
     fun setup() {
-        tagDao = mock(TagDao::class.java)
-        val internalMock = mock(MoneyWalletDatabaseInternal::class.java)
+        tagDao = Mockito.mock(TagDao::class.java)
+        val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(internalMock.tagDao).thenReturn(tagDao)
         val databaseMock = MoneyWalletDatabase(internalMock)
         viewModel = TagEditViewModel(databaseMock)

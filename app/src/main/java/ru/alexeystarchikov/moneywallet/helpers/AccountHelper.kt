@@ -27,7 +27,7 @@ object AccountHelper {
                 valueToken as T
             }
             is Date? -> {
-                val stringText = valueToken.toString()
+                val stringText = valueToken.toString().replace("%20", " ").replace("%3A", ":")
                 DateTypeConverter.toDate(stringText) as T
             }
             else -> defaultValue

@@ -6,13 +6,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListBinding
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.*
 
 class ReportViewListFragment : ReportViewFragmentBase() {
@@ -34,9 +39,15 @@ class ReportViewListFragment : ReportViewFragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val adapter = binding.listView.adapter as ReportListAdapter?
-        if (adapter != null) {
-            viewModel.chartItems().observe(viewLifecycleOwner, adapter::setItems)
+
+        lifecycleScope.launch {
+            val adapter = binding.listView.adapter as ReportListAdapter?
+            if (adapter != null) {
+                combine(
+                    viewModel.chartItems(),
+                    viewModel.reportCurrency()
+                ) { list, currency -> adapter.setItems(list, currency) }.collect()
+            }
         }
         viewModel.totalValueText().observe(viewLifecycleOwner) { value: String? ->
             binding.totalValueTitle.visibility = View.VISIBLE
@@ -50,8 +61,11 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         _binding = null
     }
 
-    private inner class ReportLineHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)),
+    private inner class ReportLineHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        private val currency: Currency
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)),
         View.OnClickListener {
         private val mTitle: TextView = itemView.findViewById(R.id.report_line_title)
         private val mValue: TextView = itemView.findViewById(R.id.report_line_value)
@@ -67,12 +81,12 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                     mSecondaryValue.visibility = View.GONE
                 } else {
                     mSecondaryValue.visibility = View.VISIBLE
-                    mSecondaryValue.text = viewModel.reportCurrency().amountToText(value)
+                    mSecondaryValue.text = currency.amountToText(value)
                 }
             } else {
                 mSecondaryValue.visibility = View.GONE
             }
-            mValue.text = viewModel.reportCurrency().amountToText(item.Value)
+            mValue.text = currency.amountToText(item.Value)
         }
 
         override fun onClick(v: View) {
@@ -92,6 +106,8 @@ class ReportViewListFragment : ReportViewFragmentBase() {
 
     private inner class ReportListAdapter : RecyclerView.Adapter<ReportLineHolder>() {
         private var mItems: List<ChartItem> = ArrayList()
+        private lateinit var mCurrency: Currency
+
         override fun getItemCount(): Int {
             return mItems.size
         }
@@ -102,10 +118,13 @@ class ReportViewListFragment : ReportViewFragmentBase() {
 
         override fun onCreateViewHolder(viewGroup: ViewGroup, position: Int): ReportLineHolder {
             val layoutInflater = LayoutInflater.from(context)
-            return ReportLineHolder(layoutInflater, viewGroup)
+            return ReportLineHolder(layoutInflater, viewGroup, mCurrency)
         }
 
-        fun setItems(items: List<ChartItem>) {
+        fun setItems(items: List<ChartItem>, currency: Currency) {
+            if (::mCurrency.isInitialized && mCurrency.id != currency.id)
+                mItems = emptyList()
+            mCurrency = currency
             val diffResult = DiffUtil.calculateDiff(ChartItemDiffCallback(mItems, items))
             mItems = items.toList()
             diffResult.dispatchUpdatesTo(this)

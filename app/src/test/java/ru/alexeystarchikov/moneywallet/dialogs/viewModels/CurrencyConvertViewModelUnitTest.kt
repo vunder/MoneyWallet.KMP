@@ -2,8 +2,12 @@ package ru.alexeystarchikov.moneywallet.dialogs.viewModels
 
 import org.junit.jupiter.api.*
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import java.math.BigDecimal
 
 class CurrencyConvertViewModelUnitTest {
