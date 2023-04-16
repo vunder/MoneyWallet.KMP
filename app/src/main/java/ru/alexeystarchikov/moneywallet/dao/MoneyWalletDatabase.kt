@@ -5,7 +5,9 @@ import android.database.Cursor
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.ProjectRepository
 
 class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInternal) {
     val currencyRepo = CurrencyRepository(mDatabaseInternal.currencyDao)
@@ -21,8 +23,12 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     val accountDao: AccountDao
         get() = mDatabaseInternal.accountDao
 
+    val categoryRepo = CategoryRepository(mDatabaseInternal.categoryDao)
+
     val categoryDao: CategoryDao
         get() = mDatabaseInternal.categoryDao
+
+    val projectRepo = ProjectRepository(mDatabaseInternal.projectDao)
 
     val projectDao: ProjectDao
         get() = mDatabaseInternal.projectDao

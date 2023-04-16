@@ -70,7 +70,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         frequentAdapter.setCategories(topFrequentCategories)
 
         lifecycleScope.launch {
-            database.categoryDao.all
+            database.categoryRepo.all
                 .take(1)
                 .collect { categories: List<Category> ->
                     adapter.setCategories(categories, "")
@@ -163,7 +163,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         lifecycleScope.launch {
-            database.categoryDao.all
+            database.categoryRepo.all
                 .take(1)
                 .collect { categories: List<Category> ->
                     adapter.setCategories(categories, searchText)

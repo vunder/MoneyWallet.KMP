@@ -147,7 +147,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
         lifecycleScope.launch {
             database
-                .projectDao
+                .projectRepo
                 .all
                 .collectLatest { list ->
                     items = list

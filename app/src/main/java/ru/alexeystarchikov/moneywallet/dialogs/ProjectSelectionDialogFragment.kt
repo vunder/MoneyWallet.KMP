@@ -59,7 +59,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         lifecycleScope.launch {
             mDatabase
-                .projectDao
+                .projectRepo
                 .all
                 .collect { list ->
                     mAdapter?.setItems(list, "")
@@ -83,7 +83,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { mDatabase.projectDao.all.map { list -> Pair(list, it) } }
+                    .flatMapMerge { mDatabase.projectRepo.all.map { list -> Pair(list, it) } }
                     .collectLatest { mAdapter?.setItems(it.first, it.second) }
             }
         }

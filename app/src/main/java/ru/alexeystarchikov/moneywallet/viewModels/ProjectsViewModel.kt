@@ -23,7 +23,7 @@ class ProjectsViewModel @Inject constructor(
         get() = query
             .flatMapMerge {
                 if (it.isBlank())
-                    mDatabase.projectDao.all
+                    mDatabase.projectRepo.all
                 else
                     mDatabase.projectDao.getAllFlow(it)
             }
