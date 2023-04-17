@@ -79,7 +79,7 @@ android {
             }
         }
         resConfigs 'en', 'ru', 'cs'
-        resourceConfigurations += ['en', 'ru', 'csz']
+        resourceConfigurations += ['en', 'ru', 'cs']
     }
     signingConfigs {
         release {
