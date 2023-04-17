@@ -1,9 +1,61 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.rustore.sdk.appupdate.manager.factory.RuStoreAppUpdateManagerFactory
+import ru.rustore.sdk.appupdate.model.AppUpdateOptions
+import ru.rustore.sdk.appupdate.model.InstallStatus
+import ru.rustore.sdk.appupdate.model.UpdateAvailability
 
 class ApplicationUpdateChecker : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
-//        TODO("not implemented")
+        val updateManager = RuStoreAppUpdateManagerFactory.create(activity)
+        updateManager
+            .getAppUpdateInfo()
+            .addOnSuccessListener { info ->
+                if (info.updateAvailability == UpdateAvailability.UPDATE_AVAILABLE) {
+                    when (info.installStatus) {
+                        InstallStatus.PENDING -> {
+                            updateManager.registerListener { state ->
+                                if (state.installStatus == InstallStatus.DOWNLOADED) {
+                                    updateManager
+                                        .completeUpdate()
+                                        .addOnFailureListener { throwable ->
+                                            CrashesHelper.logError(throwable, "RuStore.completeUpdate(PENDING)")
+                                        }
+                                }
+                            }
+                            updateManager
+                                .startUpdateFlow(
+                                    info,
+                                    AppUpdateOptions.Builder().build()
+                                )
+                                .addOnSuccessListener { resultCode ->
+
+                                }
+                                .addOnFailureListener { throwable ->
+                                    CrashesHelper.logError(
+                                        throwable,
+                                        "RuStore.startUpdateFlow(PENDING)"
+                                    )
+                                }
+                        }
+
+                        InstallStatus.DOWNLOADED -> {
+                            updateManager
+                                .completeUpdate()
+                                .addOnFailureListener { throwable ->
+                                    CrashesHelper.logError(
+                                        throwable,
+                                        "RuStore.completeUpdate(DOWNLOADED)"
+                                    )
+                                }
+                        }
+                    }
+                }
+            }
+            .addOnFailureListener { throwable ->
+                CrashesHelper.logError(throwable, "RuStore.getAppUpdateInfo")
+            }
     }
 }
