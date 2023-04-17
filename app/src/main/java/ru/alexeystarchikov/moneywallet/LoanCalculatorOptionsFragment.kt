@@ -37,58 +37,52 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.loanAmount.textChangesFlow()
-                    .collectLatest { text ->
-                        try {
-                            viewModel.setLoadAmount(text.toDouble())
-                        } catch (exception: NumberFormatException) {
-                            //do nothing
+                launch {
+                    binding.loanAmount.textChangesFlow()
+                        .collectLatest { text ->
+                            try {
+                                viewModel.setLoadAmount(text.toDouble())
+                            } catch (exception: NumberFormatException) {
+                                //do nothing
+                            }
                         }
-                    }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.loanMonths.textChangesFlow()
-                    .collectLatest { text ->
-                        try {
-                            viewModel.setMonths(text.toInt())
-                        } catch (exception: NumberFormatException) {
-                            //do nothing
-                        }
-                    }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                binding.loanPercent.textChangesFlow()
-                    .collectLatest { text ->
-                        try {
-                            viewModel.setYearlyPercent(text.toDouble())
-                        } catch (exception: NumberFormatException) {
-                            //do nothing
-                        }
-                    }
-            }
-        }
+                }
 
-        viewLifecycleOwner.lifecycleScope.launch {
+                launch {
+                    binding.loanMonths.textChangesFlow()
+                        .collectLatest { text ->
+                            try {
+                                viewModel.setMonths(text.toInt())
+                            } catch (exception: NumberFormatException) {
+                                //do nothing
+                            }
+                        }
+                }
+
+                launch {
+                    binding.loanPercent.textChangesFlow()
+                        .collectLatest { text ->
+                            try {
+                                viewModel.setYearlyPercent(text.toDouble())
+                            } catch (exception: NumberFormatException) {
+                                //do nothing
+                            }
+                        }
+                }
+            }
+
             val currency = viewModel.mainCurrency.onEach {
                 it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
             }
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            launch {
                 combine(currency, viewModel.payment) { currency, payment ->
                     currency.amountToText(payment)
                 }.collect {
                     binding.loanPayment.text = it
                 }
             }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            val currency = viewModel.mainCurrency.onEach {
-                it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-            }
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+
+            launch {
                 combine(currency, viewModel.price) { currency, payment ->
                     currency.amountToText(payment)
                 }.collect {

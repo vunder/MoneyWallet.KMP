@@ -206,122 +206,123 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mViewModel.changes.collect {
-                    mCurrency = it
-                    mCurrency?.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
-                    val preferences =
-                        PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    mViewModel.updateValues(preferences)
-                    mViewModel.readValues(preferences)
-                    //Reassigning values to avoid animation at startup
-                    mViewModel.resetChanges()
-                    updateView()
-                }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mViewModel.mainCurrency.collect {
-                    // Schedule
-                    if (::mScheduleTitleAdapter.isInitialized)
-                        mAdapter.removeAdapter(mScheduleTitleAdapter)
-                    if (::mScheduleAdapter.isInitialized)
-                        mAdapter.removeAdapter(mScheduleAdapter)
-                    mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
-                    mAdapter.addAdapter(1, mScheduleTitleAdapter)
-                    mScheduleAdapter = DashboardScheduleAdapter(
-                        PreferencesHelper.getTransactionDateFormat(requireContext())
-                    ) { details ->
-                        requireActivity().supportFragmentManager.let {
-                            ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-                                .apply {
-                                    onExecute = ::execute
-                                    onEditAndExecute = ::editAndExecute
-                                    onSkip = ::skip
-                                    onPostpone = ::postpone
-                                    show(it, tag)
-                                }
-                        }
-                    }
-                    mAdapter.addAdapter(2, mScheduleAdapter)
-
-                    // Budgets
-                    if (::mBudgetsTitleAdapter.isInitialized)
-                        mAdapter.removeAdapter(mBudgetsTitleAdapter)
-                    if (::mBudgetsAdapter.isInitialized)
-                        mAdapter.removeAdapter(mBudgetsAdapter)
-                    mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
-                    mAdapter.addAdapter(
-                        min(3, mAdapter.adapters.size),
-                        mBudgetsTitleAdapter
-                    )
-                    mBudgetsAdapter = DashboardBudgetsAdapter(it) { view, budget ->
-                        val intent =
-                            BudgetDetailsActivity.newIntent(requireContext(), budget.id)
-                        // defining transition animation
-                        val activityOptions =
-                            ActivityOptionsCompat.makeSceneTransitionAnimation(
-                                requireActivity(),
-                                androidx.core.util.Pair(
-                                    view.findViewById(R.id.budget_name),
-                                    "name"
-                                ),
-                                androidx.core.util.Pair(
-                                    view.findViewById(R.id.budget_balance),
-                                    "balance"
-                                ),
-                                androidx.core.util.Pair(
-                                    view.findViewById(R.id.budget_percent),
-                                    "percent"
-                                ),
-                                androidx.core.util.Pair(
-                                    view.findViewById(R.id.budget_progress),
-                                    "progress"
-                                ),
-                            )
-                        startActivity(intent, activityOptions.toBundle())
-                    }
-                    mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
-                }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mScheduleViewModel.schedule
-                    .map {
-                        val calendar =
-                            Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-                        calendar.add(Calendar.DATE, 3)
-                        it.filter { i -> i.transaction.nextPayDate < calendar.time }
-                    }
-                    .onEach {
-                        val preserveDecimals =
+                launch {
+                    mViewModel.changes.collect {
+                        mCurrency = it
+                        mCurrency?.setPreserveDecimals(
                             PreferencesHelper.getPreserveDecimals(requireContext())
-                        it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                        )
+                        val preferences =
+                            PreferenceManager.getDefaultSharedPreferences(requireContext())
+                        mViewModel.updateValues(preferences)
+                        mViewModel.readValues(preferences)
+                        //Reassigning values to avoid animation at startup
+                        mViewModel.resetChanges()
+                        updateView()
                     }
-                    .filter { ::mScheduleAdapter.isInitialized }
-                    .collect {
-                        mScheduleTitleAdapter.setItems(it.isNotEmpty())
-                        mScheduleAdapter.submitList(it)
-                    }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mBudgetsViewModel.budgets
-                    .map {
-                        it.filter { b ->
-                            (b.balance
-                                ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(0.7)
+                }
+
+                launch {
+                    mViewModel.mainCurrency.collect {
+                        // Schedule
+                        if (::mScheduleTitleAdapter.isInitialized)
+                            mAdapter.removeAdapter(mScheduleTitleAdapter)
+                        if (::mScheduleAdapter.isInitialized)
+                            mAdapter.removeAdapter(mScheduleAdapter)
+                        mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
+                        mAdapter.addAdapter(1, mScheduleTitleAdapter)
+                        mScheduleAdapter = DashboardScheduleAdapter(
+                            PreferencesHelper.getTransactionDateFormat(requireContext())
+                        ) { details ->
+                            requireActivity().supportFragmentManager.let {
+                                ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                    .apply {
+                                        onExecute = ::execute
+                                        onEditAndExecute = ::editAndExecute
+                                        onSkip = ::skip
+                                        onPostpone = ::postpone
+                                        show(it, tag)
+                                    }
+                            }
                         }
+                        mAdapter.addAdapter(2, mScheduleAdapter)
+
+                        // Budgets
+                        if (::mBudgetsTitleAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsTitleAdapter)
+                        if (::mBudgetsAdapter.isInitialized)
+                            mAdapter.removeAdapter(mBudgetsAdapter)
+                        mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
+                        mAdapter.addAdapter(
+                            min(3, mAdapter.adapters.size),
+                            mBudgetsTitleAdapter
+                        )
+                        mBudgetsAdapter = DashboardBudgetsAdapter(it) { view, budget ->
+                            val intent =
+                                BudgetDetailsActivity.newIntent(requireContext(), budget.id)
+                            // defining transition animation
+                            val activityOptions =
+                                ActivityOptionsCompat.makeSceneTransitionAnimation(
+                                    requireActivity(),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_name),
+                                        "name"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_balance),
+                                        "balance"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_percent),
+                                        "percent"
+                                    ),
+                                    androidx.core.util.Pair(
+                                        view.findViewById(R.id.budget_progress),
+                                        "progress"
+                                    ),
+                                )
+                            startActivity(intent, activityOptions.toBundle())
+                        }
+                        mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
                     }
-                    .filter { ::mBudgetsAdapter.isInitialized }
-                    .collect {
-                        mBudgetsTitleAdapter.setItems(it.isNotEmpty())
-                        mBudgetsAdapter.submitList(it)
-                    }
+                }
+
+                launch {
+                    mScheduleViewModel.schedule
+                        .map {
+                            val calendar =
+                                Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+                            calendar.add(Calendar.DATE, 3)
+                            it.filter { i -> i.transaction.nextPayDate < calendar.time }
+                        }
+                        .onEach {
+                            val preserveDecimals =
+                                PreferencesHelper.getPreserveDecimals(requireContext())
+                            it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                        }
+                        .filter { ::mScheduleAdapter.isInitialized }
+                        .collect {
+                            mScheduleTitleAdapter.setItems(it.isNotEmpty())
+                            mScheduleAdapter.submitList(it)
+                        }
+                }
+
+                launch {
+                    mBudgetsViewModel.budgets
+                        .map {
+                            it.filter { b ->
+                                (b.balance
+                                    ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(
+                                    0.7
+                                )
+                            }
+                        }
+                        .filter { ::mBudgetsAdapter.isInitialized }
+                        .collect {
+                            mBudgetsTitleAdapter.setItems(it.isNotEmpty())
+                            mBudgetsAdapter.submitList(it)
+                        }
+                }
             }
         }
     }
