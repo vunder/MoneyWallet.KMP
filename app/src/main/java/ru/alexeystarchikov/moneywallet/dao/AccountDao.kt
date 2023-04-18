@@ -53,7 +53,7 @@ abstract class AccountDao {
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: Flow<List<Account>>
 
-    @Transaction
+//    @Transaction
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun allWithCurrency(): Flow<List<AccountWithCurrency>>
 
