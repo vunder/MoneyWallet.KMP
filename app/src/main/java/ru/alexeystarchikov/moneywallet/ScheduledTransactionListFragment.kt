@@ -81,41 +81,63 @@ class ScheduledTransactionListFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.mainCurrency
-                    .collect { mainCurrency ->
-                        val preserveDecimals =
-                            PreferencesHelper.getPreserveDecimals(requireContext())
-                        mainCurrency.setPreserveDecimals(preserveDecimals)
-                        mAdapter = ScheduledTransactionAdapter(
-                            mainCurrency,
-                            PreferencesHelper.getTransactionDateFormat(requireContext()),
-                            { id -> contract.launch(id) },
-                            { details ->
-                                requireActivity().supportFragmentManager.let {
-                                    ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-                                        .apply {
-                                            onEdit = ::edit
-                                            onExecute = ::execute
-                                            onEditAndExecute = ::editAndExecute
-                                            onSkip = ::skip
-                                            onPostpone = ::postpone
-                                            onDelete = ::delete
-                                            onDuplicate = ::duplicate
-                                            show(it, tag)
-                                        }
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    mViewModel.mainCurrency
+                        .collect { mainCurrency ->
+                            val preserveDecimals =
+                                PreferencesHelper.getPreserveDecimals(requireContext())
+                            mainCurrency.setPreserveDecimals(preserveDecimals)
+                            mAdapter = ScheduledTransactionAdapter(
+                                mainCurrency,
+                                PreferencesHelper.getTransactionDateFormat(requireContext()),
+                                { id -> contract.launch(id) },
+                                { details ->
+                                    requireActivity().supportFragmentManager.let {
+                                        ScheduledTransactionMenuBottomSheetFragment.newInstance(
+                                            details
+                                        )
+                                            .apply {
+                                                onEdit = ::edit
+                                                onExecute = ::execute
+                                                onEditAndExecute = ::editAndExecute
+                                                onSkip = ::skip
+                                                onPostpone = ::postpone
+                                                onDelete = ::delete
+                                                onDuplicate = ::duplicate
+                                                show(it, tag)
+                                            }
+                                    }
                                 }
+                            )
+                            binding.scheduledTransactionRecyclerView.apply {
+                                layoutManager =
+                                    StickyLayoutManager(
+                                        context,
+                                        mAdapter
+                                    ).apply { elevateHeaders(true) }
+                                adapter = mAdapter
                             }
-                        )
-                        binding.scheduledTransactionRecyclerView.apply {
-                            layoutManager =
-                                StickyLayoutManager(
-                                    context,
-                                    mAdapter
-                                ).apply { elevateHeaders(true) }
-                            adapter = mAdapter
                         }
-                    }
+                }
+
+                launch {
+                    merge(
+                        flowOf("ScheduledTransaction"),
+                        mNotificationsFlow
+                    )
+                        .flatMapLatest { mViewModel.schedule }
+                        .onEach {
+                            val preserveDecimals =
+                                PreferencesHelper.getPreserveDecimals(requireContext())
+                            it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
+                        }
+                        .collect {
+                            mAdapter?.setItems(it, requireContext())
+                            binding.noScheduledTransactions.visibility =
+                                if (it.isNotEmpty()) View.GONE else View.VISIBLE
+                        }
+                }
             }
         }
 
@@ -125,26 +147,6 @@ class ScheduledTransactionListFragment : FragmentBase() {
                 if (it.tableName == "ScheduledTransaction")
                     mNotificationsFlow.emit(it.tableName)
             }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                merge(
-                    flowOf("ScheduledTransaction"),
-                    mNotificationsFlow
-                )
-                    .flatMapLatest { mViewModel.schedule }
-                    .onEach {
-                        val preserveDecimals =
-                            PreferencesHelper.getPreserveDecimals(requireContext())
-                        it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
-                    }
-                    .collect {
-                        mAdapter?.setItems(it, requireContext())
-                        binding.noScheduledTransactions.visibility =
-                            if (it.isNotEmpty()) View.GONE else View.VISIBLE
-                    }
-            }
-        }
     }
 
     override fun onResume() {
