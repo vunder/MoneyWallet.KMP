@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallException
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
@@ -19,29 +22,43 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                 && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
             ) {
                 // Request the update.
-                    appUpdateManager.startUpdateFlow(
-                        // Pass the intent that is returned by 'getAppUpdateInfo()'.
-                        appUpdateInfo,
-                        activity,
-                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-                    ).addOnSuccessListener {
-                    }.addOnFailureListener {
-                        val updateInfoProps = mutableMapOf(
-                            "appUpdateInfo.availableVersionCode" to appUpdateInfo.availableVersionCode().toString(),
-                            "appUpdateInfo.bytesDownloaded" to appUpdateInfo.bytesDownloaded().toString(),
-                            "appUpdateInfo.clientVersionStalenessDays" to (appUpdateInfo.clientVersionStalenessDays()?.toString() ?: ""),
-                            "appUpdateInfo.installStatus" to appUpdateInfo.installStatus().toString(),
-                            "appUpdateInfo.packageName" to appUpdateInfo.packageName(),
-                            "appUpdateInfo.totalBytesToDownload" to appUpdateInfo.totalBytesToDownload().toString(),
-                            "appUpdateInfo.updateAvailability" to appUpdateInfo.updateAvailability().toString(),
-                            "appUpdateInfo.updatePriority" to appUpdateInfo.updatePriority().toString()
-                        )
-                        CrashesHelper.logError(it, "Start app update (Google)", updateInfoProps)
-                    }
+                appUpdateManager.startUpdateFlow(
+                    // Pass the intent that is returned by 'getAppUpdateInfo()'.
+                    appUpdateInfo,
+                    activity,
+                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                ).addOnSuccessListener {
+                }.addOnFailureListener {
+                    val updateInfoProps = mutableMapOf(
+                        "appUpdateInfo.availableVersionCode" to appUpdateInfo.availableVersionCode()
+                            .toString(),
+                        "appUpdateInfo.bytesDownloaded" to appUpdateInfo.bytesDownloaded()
+                            .toString(),
+                        "appUpdateInfo.clientVersionStalenessDays" to (appUpdateInfo.clientVersionStalenessDays()
+                            ?.toString() ?: ""),
+                        "appUpdateInfo.installStatus" to appUpdateInfo.installStatus().toString(),
+                        "appUpdateInfo.packageName" to appUpdateInfo.packageName(),
+                        "appUpdateInfo.totalBytesToDownload" to appUpdateInfo.totalBytesToDownload()
+                            .toString(),
+                        "appUpdateInfo.updateAvailability" to appUpdateInfo.updateAvailability()
+                            .toString(),
+                        "appUpdateInfo.updatePriority" to appUpdateInfo.updatePriority().toString()
+                    )
+                    CrashesHelper.logError(it, "Start app update (Google)", updateInfoProps)
+                }
             }
-       }.addOnFailureListener {
-            CrashesHelper.logError(it, "Check for app update (Google)")
+        }.addOnFailureListener {
+            if (it is InstallException && it.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED) {
+                Snackbar.make(
+                    activity.findViewById(android.R.id.content),
+                    "Application was not installed not from the Google Play store\nIt may affect some features",
+                    Snackbar.LENGTH_SHORT
+                )
+                    .show()
+            } else if (it.message != "Failed to bind to the service.")
+                CrashesHelper.logError(it, "Check for app update (Google)")
         }
+    }
 
 //        appUpdateManager.requestUpdateFlow()
 //            .filterIsInstance<AppUpdateResult.Available>()
@@ -56,7 +73,6 @@ class ApplicationUpdateChecker : AppUpdateCheck {
 //                    }
 //                }
 //            }
-    }
 
     companion object {
         const val MY_REQUEST_CODE = 12345
