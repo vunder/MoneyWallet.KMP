@@ -1587,8 +1587,12 @@ class TransactionEditViewModel @Inject constructor(
             val exceeded = (mAmount!! > BigDecimal.ZERO && extra < BigDecimal.ZERO
                     || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
             mSplitsExceededData.postValue(exceeded)
-            mSplitsHasExtraData.postValue(mSplits.isNotEmpty() && extra.compareTo(BigDecimal.ZERO) != 0)
-            mSplitsSplitAmount.postValue(mSplits.size > 1 && extra.compareTo(BigDecimal.ZERO) != 0)
+            mSplitsHasExtraData.postValue(
+                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(
+                    1e-6
+                )
+            )
+            mSplitsSplitAmount.postValue(mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6))
         }
     }
 
