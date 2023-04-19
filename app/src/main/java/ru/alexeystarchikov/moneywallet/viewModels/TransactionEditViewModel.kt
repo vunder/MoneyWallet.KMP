@@ -127,7 +127,7 @@ class TransactionEditViewModel @Inject constructor(
     private var mAutoGenerateNumber = false
 
     val accountFlow = mAccountFlow.asStateFlow()
-    val currencyFlow = accountFlow.flatMapLatest {
+    val currencyFlow = mAccountFlow.flatMapLatest {
         if (it == null)
             mDatabase.currencyRepo.mainCurrency
         mDatabase.currencyDao.getForAccountFlow(it!!.id)
