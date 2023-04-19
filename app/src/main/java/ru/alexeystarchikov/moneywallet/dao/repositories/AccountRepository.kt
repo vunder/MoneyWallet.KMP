@@ -14,5 +14,5 @@ class AccountRepository(dao: AccountDao) {
         .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     val groupsWithDetails = dao.groupsWithDetails()
-        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+//        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 }

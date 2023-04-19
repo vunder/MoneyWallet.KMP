@@ -8,6 +8,5 @@ import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 
 class CategoryRepository(dao: CategoryDao) {
     val all = dao.all
-        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
-
+//        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 }

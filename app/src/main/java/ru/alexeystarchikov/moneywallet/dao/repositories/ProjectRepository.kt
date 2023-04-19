@@ -8,5 +8,5 @@ import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 
 class ProjectRepository(dao: ProjectDao) {
     val all = dao.all
-        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+//        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 }
