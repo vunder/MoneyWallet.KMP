@@ -7,19 +7,19 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
-import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
-import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -41,7 +40,8 @@ import kotlin.random.Random
 class DatabaseMaintenanceWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    wdb: WorkDatabase
+    wdb: WorkDatabase,
+    private val mwdb: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private val notificationId = Random.nextInt()
 
@@ -56,36 +56,28 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
-        val hasError = DatabaseHelper.DbHelper(
-            applicationContext,
-            "moneywallet.sqlite",
-            null,
-            DB_VERSION
-        ).use { db ->
-            val helper = db.writableDatabase
-            var hasError: Boolean
-            helper.beginTransaction()
-            try {
-                checkCategoriesFullName(helper)
-                checkProjectsFullName(helper)
-                hasError = checkSplitsSum(helper) > 0
-                hasError = checkTransfers(helper) > 0 || hasError
-                hasError = checkTransactionAccount(helper) > 0 || hasError
-                checkBudgetCategoriesDuplicates(helper)
-                checkIdUpperCase(helper)
-                checkEmptyCurrencyRateDate(db.writableDatabase)
-                checkMainCurrencyRate(helper)
-                helper.setTransactionSuccessful()
-            } catch (e: Throwable) {
-                CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
-                hasError = true
-            } finally {
-                helper.endTransaction()
-            }
-            if (!hasError)
-                helper.execSQL("VACUUM;")
-            return@use hasError
+        val helper = mwdb.openHelper.writableDatabase
+        var hasError: Boolean
+        helper.beginTransaction()
+        try {
+            checkCategoriesFullName(helper)
+            checkProjectsFullName(helper)
+            hasError = checkSplitsSum(helper) > 0
+            hasError = checkTransfers(mwdb) > 0 || hasError
+            hasError = checkTransactionAccount(mwdb) > 0 || hasError
+            checkBudgetCategoriesDuplicates(helper)
+            checkIdUpperCase(helper)
+            checkEmptyCurrencyRateDate(helper)
+            checkMainCurrencyRate(helper)
+            helper.setTransactionSuccessful()
+        } catch (e: Throwable) {
+            CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
+            hasError = true
+        } finally {
+            helper.endTransaction()
         }
+        if (!hasError)
+            helper.execSQL("VACUUM;")
         finishWithSuccess(wdb, work, "db-maintenance", hasError.toString())
         if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
             notifySuccessCheck()
@@ -109,7 +101,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         }
     }
 
-    private fun checkCategoriesFullName(database: SQLiteDatabase) {
+    private fun checkCategoriesFullName(database: SupportSQLiteDatabase) {
         val sql = """WITH RECURSIVE
 category_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from Category WHERE ParentCategoryCategoryID is null
@@ -118,7 +110,7 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
       FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
-        database.rawQuery(sql, null).use { cursor ->
+        database.query(sql).use { cursor ->
             while (cursor.moveToNext()) {
                 database.execSQL(
                     "UPDATE Category SET FullName=? WHERE CategoryID=?",
@@ -128,7 +120,7 @@ select Id, FullName_calculated from category_tree where FullName_calculated!=Ful
         }
     }
 
-    private fun checkProjectsFullName(database: SQLiteDatabase) {
+    private fun checkProjectsFullName(database: SupportSQLiteDatabase) {
         val sql = """WITH RECURSIVE
 project_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null
@@ -137,7 +129,7 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
       FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
 )
 select Id, FullName_calculated from project_tree where FullName_calculated!=FullName"""
-        database.rawQuery(sql, null).use { cursor ->
+        database.query(sql).use { cursor ->
             while (cursor.moveToNext()) {
                 database.execSQL(
                     "UPDATE Project SET FullName=? WHERE ProjectID=?",
@@ -147,10 +139,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
-    private fun checkSplitsSum(database: SQLiteDatabase): Int {
+    private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        database.rawQuery("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.TransactionID, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6", null)
+        database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.TransactionID, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
             .use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getUUID(cursor.getColumnIndex("TransactionID"))!!
@@ -194,22 +186,22 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkTransfers(database: SQLiteDatabase): Int {
+    private fun checkTransfers(database: MoneyWalletDatabase): Int {
         var errorCount = 0
-        database.rawQuery(
+        val db = database.openHelper.readableDatabase
+        db.query(
             "SELECT t.TransactionID tid, t.OtherTransactionTransactionID otid FROM `Transaction` t " +
                     "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
-                    "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL",
-            null
+                    "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL"
         ).use { cursor ->
             val idColumn: Int
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
                 do {
-                    database.getTransaction(cursor.getUUID(idColumn)!!)?.let { transaction ->
+                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
                         notifyWrongTransfer(
                             transaction,
-                            database.getCurrencyForAccount(transaction.accountId)
+                            database.currencyDao.getForAccount(transaction.accountId)
                         )
                     }
                     ++errorCount
@@ -219,20 +211,20 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkTransactionAccount(database: SQLiteDatabase): Int {
+    private suspend fun checkTransactionAccount(database: MoneyWalletDatabase): Int {
         var errorCount = 0
-        val mainCurrency = database.getMainCurrency()
-        database.rawQuery(
+        val db = database.openHelper.readableDatabase
+        val mainCurrency = database.currencyDao.mainCurrency().first()
+        db.query(
             "SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
                     "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
-                    "WHERE aid IS NULL",
-            null
+                    "WHERE aid IS NULL"
         ).use { cursor ->
             val idColumn: Int
             if (cursor.moveToNext()) {
                 idColumn = cursor.getColumnIndex("tid")
                 do {
-                    database.getTransaction(cursor.getUUID(idColumn)!!)?.let { transaction ->
+                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
                         notifyWrongTransactionAccount(transaction, mainCurrency.digits)
                     }
                     ++errorCount
@@ -242,9 +234,9 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return errorCount
     }
 
-    private fun checkIdUpperCase(database: SQLiteDatabase) {
+    private fun checkIdUpperCase(database: SupportSQLiteDatabase) {
         val tablesNames =
-            database.rawQuery("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'", null)
+            database.query("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
                 .use { cursor ->
                     val list = ArrayList<String>()
                     while (cursor.moveToNext())
@@ -253,7 +245,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 }
         tablesNames
             .forEach { tableName ->
-                database.rawQuery("pragma table_info(`${tableName}`)", null).use { cursor ->
+                database.query("pragma table_info(`${tableName}`)").use { cursor ->
                     var columnName = ""
                     val nameIndex = cursor.getColumnIndex("name")
                     val typeIndex = cursor.getColumnIndex("type")
@@ -266,7 +258,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     }
                     if (columnName.isNotBlank()) {
                         val hasLowerIds =
-                            database.rawQuery("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER($columnName) != $columnName", null)
+                            database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER($columnName) != $columnName")
                                 .use { it.moveToNext() && it.getInt(0) > 0 }
                         if (hasLowerIds)
                             database.execSQL("UPDATE `${tableName}` SET $columnName=UPPER($columnName) WHERE UPPER($columnName) != $columnName")
@@ -275,9 +267,9 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             }
     }
 
-    private fun checkEmptyCurrencyRateDate(database: SQLiteDatabase) {
+    private fun checkEmptyCurrencyRateDate(database: SupportSQLiteDatabase) {
         val values = ArrayList<Pair<UUID, UUID>>()
-        database.rawQuery("SELECT RateID, ParentCurrencyCurrencyID FROM CurrencyRate WHERE Date='0001-01-01 00:00:00'", null)
+        database.query("SELECT RateID, ParentCurrencyCurrencyID FROM CurrencyRate WHERE Date='0001-01-01 00:00:00'")
             .use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getUUID(0) ?: continue
@@ -289,7 +281,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             // Getting latest currency rate
             val cal = Calendar.getInstance(Locale.getDefault())
             cal.add(Calendar.DATE, -1)
-            database.rawQuery(
+            database.query(
                 "SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1",
                 arrayOf(it.second.asString())
             ).use { cursor ->
@@ -309,8 +301,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
      * Main currency must have only rate with value "1.0"
      * Main currency must have only one value with "1.0"
      */
-    private fun checkMainCurrencyRate(database: SQLiteDatabase) {
-        val currencyId = database.rawQuery("SELECT CurrencyID FROM Currency WHERE IsMain=1", null)
+    private fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
+        val currencyId = database.query("SELECT CurrencyID FROM Currency WHERE IsMain=1")
             .use { cursor ->
                 if (cursor.moveToNext())
                     cursor.getString(0)
@@ -320,7 +312,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         if (!currencyId.isNullOrBlank()) {
             val wrongRates = mutableListOf<String>()
             val mainCurrencyRates = mutableListOf<String>()
-            database.rawQuery(
+            database.query(
                 "SELECT RateID, Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?",
                 arrayOf(currencyId.uppercase())
             )
@@ -428,10 +420,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         notificationManager.notify(transaction.id.hashCode(), builder.build())
     }
 
-    private fun checkBudgetCategoriesDuplicates(database: SQLiteDatabase) {
-        database.rawQuery(
-            "SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1",
-            null)
+    private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
+        database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
             .use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getUUID(cursor.getColumnIndex("ID"))!!
@@ -443,78 +433,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     )
                 }
             }
-    }
-
-    private fun SQLiteDatabase.getMainCurrency() =
-        this.rawQuery("SELECT CurrencyID, Name, IsoCode, Suffix, IsPrefix, Digits, IsMain FROM Currency WHERE IsMain=1", null).use {
-            it.moveToNext()
-            it.readCurrency()
-    }
-
-    private fun SQLiteDatabase.getCurrencyForAccount(accountId: UUID) =
-        this.rawQuery(
-            """ SELECT
-                    Currency.CurrencyID,
-                    Currency.Name,
-                    Currency.IsoCode,
-                    Currency.Suffix,
-                    Currency.IsPrefix,
-                    Currency.Digits,
-                    Currency.IsMain
-                FROM Currency
-                INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID
-                WHERE Account.AccountID=?""".trimMargin(),
-            arrayOf(accountId.asString())).use {
-            it.moveToNext()
-            it.readCurrency()
-    }
-
-    private fun Cursor.readCurrency() =
-        Currency(
-            getUUID(0) ?: emptyGuid(),
-            getString(1),
-            getString(2),
-            getString(3),
-            getInt(4) == 1,
-            getInt(5),
-            getInt(6) == 1
-        )
-
-    private fun SQLiteDatabase.getTransaction(id: UUID) =
-        this.rawQuery(
-            """ SELECT
-                TransactionID,
-                ReceiverReceiverID,
-                Date,
-                AccountAccountID,
-                Amount,
-                CategoryCategoryID,
-                ProjectProjectID,
-                IsConfirmed,
-                Number,
-                Memo,
-                Contact,
-                OtherTransactionTransactionID
-                FROM `Transaction`
-                WHERE
-                    TransactionId=?""".trimMargin(),
-            arrayOf(id.asString())).use {
-            if (!it.moveToNext())
-                return@use null
-            return@use Transaction(
-                it.getUUID(0) ?: emptyGuid(),
-                it.getUUID(1),
-                DateTypeConverter.toDate(it.getString(2)),
-                it.getUUID(3) ?: emptyGuid(),
-                BigDecimal.valueOf(it.getDouble(4)),
-                it.getUUID(5),
-                it.getUUID(6),
-                it.getInt(7) == 1,
-                it.getString(8),
-                it.getString(9),
-                it.getString(10),
-                it.getUUID(11)
-            )
     }
 
     private fun notifySuccessCheck() {
