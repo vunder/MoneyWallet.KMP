@@ -39,7 +39,8 @@ import kotlin.random.Random
 class ScheduledTransactionsWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    wdb: WorkDatabase
+    wdb: WorkDatabase,
+    private val database: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
 
     enum class State {
@@ -60,12 +61,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         setProgress(resultData)
         createNotificationChannel()
-        val database = MoneyWalletDatabase.createInstance(applicationContext)
         processAutoExecution(database)
         val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
         val notificationShowed =
             processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
-        database.close()
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(

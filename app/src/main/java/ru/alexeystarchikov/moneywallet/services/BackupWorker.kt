@@ -51,7 +51,8 @@ class BackupWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     @Named("OneDrive") private val authenticator: MSALWrapper,
-    wdb: WorkDatabase
+    wdb: WorkDatabase,
+    private val database: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
@@ -286,11 +287,9 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun prepareDatabaseBackup(outputFile: File): Boolean {
-        val database = MoneyWalletDatabase.createInstance(applicationContext)
         PreferencesHelper.check(applicationContext, database)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
         database.openHelper.writableDatabase.execSQL("VACUUM;")
-        database.close()
 
         val databaseCopyFile =
             File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)

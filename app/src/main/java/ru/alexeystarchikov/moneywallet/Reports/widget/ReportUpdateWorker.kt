@@ -48,10 +48,9 @@ class ReportUpdateWorker @AssistedInject constructor(
         } catch (e: ClassNotFoundException) {
             return Result.failure()
         }
-        val database = MoneyWalletDatabase.createInstance(applicationContext)
         try {
             val ctor = clazz.getConstructor(MoneyWalletDatabase::class.java)
-            val vm = ctor.newInstance(database)
+            val vm = ctor.newInstance(mDatabase)
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
@@ -64,8 +63,6 @@ class ReportUpdateWorker @AssistedInject constructor(
             return Result.failure()
         } catch (e: NoSuchMethodException) {
             return Result.failure()
-        } finally {
-            database.close()
         }
         if (chartItems.isNullOrEmpty()) return Result.failure()
         val renderClassName =
