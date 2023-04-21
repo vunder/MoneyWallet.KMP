@@ -365,13 +365,13 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             account.account.type
         )
         // defining transition animation
-        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
-            requireActivity(),
-            androidx.core.util.Pair(view.findViewById(R.id.account_image), "image"),
-            androidx.core.util.Pair(view.findViewById(R.id.account_name), "name"),
-            androidx.core.util.Pair(view.findViewById(R.id.account_balance), "balance"),
-        )
-        requireContext().startActivity(intent, activityOptions.toBundle())
+//        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+//            requireActivity(),
+//            androidx.core.util.Pair(view.findViewById(R.id.account_image), "image"),
+//            androidx.core.util.Pair(view.findViewById(R.id.account_name), "name"),
+//            androidx.core.util.Pair(view.findViewById(R.id.account_balance), "balance"),
+//        )
+        requireContext().startActivity(intent)//, activityOptions.toBundle())
     }
 
     private fun callAccountMenu(account: AccountWithCurrency) {
