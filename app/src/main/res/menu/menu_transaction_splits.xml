@@ -12,7 +12,7 @@
         android:id="@+id/menu_split_extra"
         android:icon="@drawable/ic_sum_black_24dp"
         android:title="@string/splits_remainder"
-        android:visible="true"
+        android:visible="false"
         app:showAsAction="always">
         <menu>
             <item
