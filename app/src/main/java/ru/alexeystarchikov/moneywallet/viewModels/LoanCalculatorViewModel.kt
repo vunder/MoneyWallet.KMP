@@ -52,6 +52,10 @@ class LoanCalculatorViewModel @Inject constructor(
         calculate()
     }
 
+    fun getAmount() = amount
+    fun getMonths() = months
+    fun getPercent() = percent
+
     private fun calculate() {
         var payment = 0.0
         var price = 0.0

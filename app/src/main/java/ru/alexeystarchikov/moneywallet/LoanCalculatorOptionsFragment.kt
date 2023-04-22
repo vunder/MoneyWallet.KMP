@@ -38,6 +38,13 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
 
         binding.loanAmount.addTextChangedListener(textChangedListener)
 
+        if (viewModel.getAmount() > 1e-6)
+            binding.loanAmount.setText(viewModel.getAmount().toString())
+        if (viewModel.getMonths() > 0)
+            binding.loanMonths.setText(viewModel.getMonths().toString())
+        if (viewModel.getPercent() > 0)
+            binding.loanPercent.setText(viewModel.getPercent().toString())
+
         return binding.root
     }
 
@@ -48,6 +55,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
                     binding.loanAmount.textChangesFlow()
+                        .filter { it.isNotEmpty() }
                         .collectLatest { text ->
                             try {
                                 viewModel.setLoadAmount(text.trimValue().toDouble())
@@ -59,6 +67,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
 
                 launch {
                     binding.loanMonths.textChangesFlow()
+                        .filter { it.isNotEmpty() }
                         .collectLatest { text ->
                             try {
                                 viewModel.setMonths(text.toInt())
@@ -70,6 +79,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
 
                 launch {
                     binding.loanPercent.textChangesFlow()
+                        .filter { it.isNotEmpty() }
                         .collectLatest { text ->
                             try {
                                 viewModel.setYearlyPercent(text.toDouble())
