@@ -9,13 +9,12 @@ import dagger.hilt.android.AndroidEntryPoint
 class LoanCalculatorActivity : FragmentActivityBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_loan_calculator)
         supportFragmentManager.beginTransaction()
-                .add(R.id.loan_options, LoanCalculatorOptionsFragment())
-                .commit()
-        supportFragmentManager.beginTransaction()
-                .add(R.id.loan_chart, LoanCalculatorChartFragment())
-                .commit()
+            .replace(R.id.loan_options, LoanCalculatorOptionsFragment())
+            .replace(R.id.loan_chart, LoanCalculatorChartFragment())
+            .commit()
     }
 
     companion object {
