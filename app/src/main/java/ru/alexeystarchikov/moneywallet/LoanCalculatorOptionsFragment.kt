@@ -69,24 +69,24 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
                             }
                         }
                 }
-            }
 
-            val currency = viewModel.mainCurrency.onEach {
-                it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-            }
-            launch {
-                combine(currency, viewModel.payment) { currency, payment ->
-                    currency.amountToText(payment)
-                }.collect {
-                    binding.loanPayment.text = it
+                val currency = viewModel.mainCurrency.onEach {
+                    it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                 }
-            }
+                launch {
+                    combine(currency, viewModel.payment) { currency, payment ->
+                        currency.amountToText(payment)
+                    }.collect {
+                        binding.loanPayment.text = it
+                    }
+                }
 
-            launch {
-                combine(currency, viewModel.price) { currency, payment ->
-                    currency.amountToText(payment)
-                }.collect {
-                    binding.loanPrice.text = it
+                launch {
+                    combine(currency, viewModel.price) { currency, payment ->
+                        currency.amountToText(payment)
+                    }.collect {
+                        binding.loanPrice.text = it
+                    }
                 }
             }
         }
