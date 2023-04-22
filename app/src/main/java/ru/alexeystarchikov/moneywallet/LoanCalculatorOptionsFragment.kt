@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,10 +13,14 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
+import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.util.Locale
+
 
 @AndroidEntryPoint
 class LoanCalculatorOptionsFragment : FragmentBase() {
@@ -28,6 +34,8 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentLoanCalculatorOptionsBinding.inflate(inflater, container, false)
+
+        binding.loanAmount.addTextChangedListener(textChangedListener)
 
         return binding.root
     }
@@ -95,5 +103,40 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private val textChangedListener = object : TextWatcher {
+        val formatter = NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat
+
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+        }
+
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+        }
+
+        override fun afterTextChanged(s: Editable?) {
+            binding.loanAmount.removeTextChangedListener(this)
+
+            try {
+                val originalString = s.toString()
+                    .replace(",".toRegex(), "")
+                    .replace(" ".toRegex(), "")
+                    .replace(" ".toRegex(), "")
+                val value = originalString.toDouble()
+                val formattedString: String = formatter.format(value)
+
+                //setting text after format to EditText
+                binding.loanAmount.setText(formattedString)
+                binding.loanAmount.setSelection(binding.loanAmount.text?.length ?: 0)
+            } catch (nfe: java.lang.NumberFormatException) {
+                nfe.printStackTrace()
+            }
+
+            binding.loanAmount.addTextChangedListener(this)
+        }
+
+        init {
+            formatter.applyPattern("#,###.##")
+        }
     }
 }
