@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -44,14 +45,14 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
                     binding.loanAmount.textChangesFlow()
                         .collectLatest { text ->
                             try {
-                                viewModel.setLoadAmount(text.toDouble())
+                                viewModel.setLoadAmount(text.trimValue().toDouble())
                             } catch (exception: NumberFormatException) {
-                                //do nothing
+                                exception.printStackTrace()
                             }
                         }
                 }
@@ -62,7 +63,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
                             try {
                                 viewModel.setMonths(text.toInt())
                             } catch (exception: NumberFormatException) {
-                                //do nothing
+                                exception.printStackTrace()
                             }
                         }
                 }
@@ -73,7 +74,7 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
                             try {
                                 viewModel.setYearlyPercent(text.toDouble())
                             } catch (exception: NumberFormatException) {
-                                //do nothing
+                                exception.printStackTrace()
                             }
                         }
                 }
@@ -118,12 +119,9 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             binding.loanAmount.removeTextChangedListener(this)
 
             try {
-                val originalString = s.toString()
-                    .replace(",".toRegex(), "")
-                    .replace(" ".toRegex(), "")
-                    .replace(" ".toRegex(), "")
+                val originalString = s.toString().trimValue()
                 val value = originalString.toDouble()
-                val formattedString: String = formatter.format(value)
+                val formattedString = formatter.format(value)
 
                 //setting text after format to EditText
                 binding.loanAmount.setText(formattedString)
@@ -139,4 +137,10 @@ class LoanCalculatorOptionsFragment : FragmentBase() {
             formatter.applyPattern("#,###.##")
         }
     }
+
+    private fun String.trimValue() = this
+        .replace(",".toRegex(), "")
+        .replace(" ".toRegex(), "")
+        .replace(" ".toRegex(), "")
+
 }
