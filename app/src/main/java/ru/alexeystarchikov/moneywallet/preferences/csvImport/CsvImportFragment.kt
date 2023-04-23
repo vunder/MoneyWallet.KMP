@@ -98,7 +98,6 @@ class CsvImportFragment : FragmentBase() {
                         )
                         .setOnDismissListener {
                             requireActivity().onBackPressedDispatcher.onBackPressed()
-//                                    requireActivity().finish()
                         }
                         .setPositiveButton(R.string.dialog_ok, null)
                         .setCancelable(false)
@@ -114,7 +113,6 @@ class CsvImportFragment : FragmentBase() {
                         .setMessage(getString(R.string.prefs_database_import_from_csv_error, it))
                         .setOnDismissListener {
                             requireActivity().onBackPressedDispatcher.onBackPressed()
-//                                    requireActivity().finish()
                         }
                         .setPositiveButton(R.string.dialog_ok, null)
                         .setCancelable(false)
