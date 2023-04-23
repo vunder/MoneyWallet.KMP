@@ -277,7 +277,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     backpressToast?.cancel()
                     lastPress = 0
                     this.remove()
-                    onBackPressed()
+                    onBackPressedDispatcher.onBackPressed()
                     onBackPressedDispatcher.addCallback(this)
                 } else {
                     backpressToast = Toast.makeText(
@@ -388,29 +388,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
         syncMenuItem?.isEnabled = msalWrapper.currentState == AuthState.SignedIn
         (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            // https://stackoverflow.com/a/59281069/3859542
-            val fragmentName = "f" + viewPager.currentItem
-            var fragment = supportFragmentManager.findFragmentByTag(fragmentName)
-            if (fragment is OnBackPressed) {
-                if (!fragment.onBackPressed()) return true
-            }
-            for (fmFragment in supportFragmentManager.fragments) {
-                if (fmFragment.isInLayout) {
-                    if (fmFragment is OnBackPressed) {
-                        if (!fmFragment.onBackPressed()) return true
-                    }
-                }
-            }
-            fragment = supportFragmentManager.findFragmentById(R.id.fragment_container_main)
-            if (fragment is OnBackPressed) {
-                if (!fragment.onBackPressed()) return true
-            }
-        }
-        return super.onKeyDown(keyCode, event)
     }
 
     private var lastPress: Long = 0
