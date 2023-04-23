@@ -34,17 +34,6 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
         }
     }
 
-    override fun onBackPressed() {
-        val fragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
-        if (fragment is OnBackPressed) {
-            if ((fragment as OnBackPressed).onBackPressed()) {
-                super.onBackPressed()
-            }
-        } else {
-            super.onBackPressed()
-        }
-    }
-
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         ActivityNewIntentHelper.onNewIntent(intent)
