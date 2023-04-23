@@ -7,6 +7,7 @@ import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.*
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.core.app.ActivityOptionsCompat
@@ -26,7 +27,6 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -42,7 +42,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class AccountListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -60,6 +60,19 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
         mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (binding.accountListReorderApply.visibility == View.VISIBLE) {
+                reorderAccount(false)
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
     }
 
     override fun onCreateView(
@@ -343,14 +356,6 @@ class AccountListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         binding.accountListReorderApply.visibility = View.GONE
         binding.buttonAdd.visibility = View.VISIBLE
         updateList()
-    }
-
-    override fun onBackPressed(): Boolean {
-        if (binding.accountListReorderApply.visibility == View.VISIBLE) {
-            reorderAccount(false)
-            return false
-        }
-        return true
     }
 
     private fun accountClick(view: View, account: AccountWithCurrency) {
