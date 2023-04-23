@@ -1,14 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
-import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -52,15 +50,7 @@ class ReportsActivity : FragmentActivityBase() {
                         .beginTransaction()
                         .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                         .replace(R.id.report_title_layout, ReportsSimpleListFragment.newInstance())
-                        .commit()
-                    supportFragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                         .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                        .commit()
-                    supportFragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                         .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
                         .commit()
                 }
@@ -97,36 +87,5 @@ class ReportsActivity : FragmentActivityBase() {
             return true
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private var backPressed: Boolean = false
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (!canGoBack()) {
-                backPressed = true
-                return true
-            }
-        }
-        return super.onKeyDown(keyCode, event)
-    }
-
-    override fun onBackPressed() {
-        val fm = supportFragmentManager
-        val fragment = fm.findFragmentById(R.id.fragment_container)
-        if (!backPressed && fragment is OnBackPressed) {
-            if (fragment.onBackPressed()) {
-                super.onBackPressed()
-            }
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-    private fun canGoBack(): Boolean {
-        val fragment = supportFragmentManager.fragments.first()
-        return if (fragment is OnBackPressed) {
-            (fragment as OnBackPressed).onBackPressed()
-        } else true
     }
 }

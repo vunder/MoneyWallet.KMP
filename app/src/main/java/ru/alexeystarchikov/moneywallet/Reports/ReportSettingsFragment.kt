@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
@@ -524,8 +526,18 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                             valueTextView.setText(R.string.currency_maincurrency)
                         } else {
                             val currency = database.currencyDao[currencyId]
+                                ?: database.currencyRepo.mainCurrency.firstOrNull()
+                                ?: database.currencyRepo.observeAll.first().firstOrNull()
+                                ?: Currency(
+                                    "<empty currency>",
+                                    "<>",
+                                    2,
+                                    "?",
+                                    prefix = false,
+                                    main = true
+                                )
                             valueTextView.text =
-                                String.format("%s, %s", currency!!.name, currency.suffix)
+                                String.format("%s, %s", currency.name, currency.suffix)
                         }
                     }
                 }

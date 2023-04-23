@@ -11,7 +11,7 @@ import android.os.Handler
 import android.transition.Explode
 import android.view.*
 import android.widget.Toast
-import android.window.OnBackInvokedDispatcher
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -92,14 +92,17 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 viewPager.currentItem = 0
                 return true
             }
+
             R.id.main_navigation_accounts -> {
                 viewPager.currentItem = 1
                 return true
             }
+
             R.id.main_navigation_schedule -> {
                 viewPager.currentItem = 2
                 return true
             }
+
             R.id.main_navigation_budgets -> {
                 viewPager.currentItem = 3
                 return true
@@ -268,27 +271,25 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY) {
-                if (PreferencesHelper.getAppExitConfirmation(this@MainActivity)) {
-                    val currentTime = System.currentTimeMillis()
-                    if (currentTime - lastPress > 5000) {
-                        backpressToast = Toast.makeText(
-                            baseContext,
-                            R.string.prefs_confirmations_app_exit_toast,
-                            Toast.LENGTH_LONG
-                        )
-                        backpressToast?.show()
-                        lastPress = currentTime
-                    } else {
-                        backpressToast?.cancel()
-                        lastPress = 0
-                        onBackPressedDispatcher.onBackPressed()
-                    }
-                } else {
+        onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (shouldFinish()) {
+                    backpressToast?.cancel()
+                    lastPress = 0
+                    this.remove()
                     onBackPressedDispatcher.onBackPressed()
+                    onBackPressedDispatcher.addCallback(this)
+                } else {
+                    backpressToast = Toast.makeText(
+                        baseContext,
+                        R.string.prefs_confirmations_app_exit_toast,
+                        Toast.LENGTH_LONG
+                    )
+                    backpressToast?.show()
+                    lastPress = System.currentTimeMillis()
                 }
             }
+        })
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -328,41 +329,49 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
                 true
             }
+
             R.id.main_top_menu_calendar -> {
                 val calendarIntent = Intent(this, CalendarViewActivity::class.java)
                 startActivity(calendarIntent)
                 true
             }
+
             R.id.main_top_menu_catalogs -> {
                 val catalogsIntent = Intent(this, CatalogsActivity::class.java)
                 startActivity(catalogsIntent)
                 true
             }
+
             R.id.main_top_menu_reports -> {
                 val reportsIntent = Intent(this, ReportsActivity::class.java)
                 startActivity(reportsIntent)
                 true
             }
+
             R.id.main_top_menu_currencies -> {
                 val currenciesIntent = Intent(this, CurrencyListActivity::class.java)
                 startActivity(currenciesIntent)
                 true
             }
+
             R.id.main_top_menu_settings -> {
                 val settingsIntent = Intent(this, SettingsActivity::class.java)
                 startActivity(settingsIntent)
                 true
             }
+
             R.id.main_top_menu_loan_calculator -> {
                 val loanCalculatorIntent = LoanCalculatorActivity.newIntent(this)
                 startActivity(loanCalculatorIntent)
                 true
             }
+
             R.id.main_top_menu_about -> {
                 val appAboutActivity = newIntent(this)
                 startActivity(appAboutActivity)
                 true
             }
+
             else -> false
         }
     }
@@ -381,52 +390,14 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            // https://stackoverflow.com/a/59281069/3859542
-            val fragmentName = "f" + viewPager.currentItem
-            var fragment = supportFragmentManager.findFragmentByTag(fragmentName)
-            if (fragment is OnBackPressed) {
-                if (!fragment.onBackPressed()) return true
-            }
-            for (fmFragment in supportFragmentManager.fragments) {
-                if (fmFragment.isInLayout) {
-                    if (fmFragment is OnBackPressed) {
-                        if (!fmFragment.onBackPressed()) return true
-                    }
-                }
-            }
-            fragment = supportFragmentManager.findFragmentById(R.id.fragment_container_main)
-            if (fragment is OnBackPressed) {
-                if (!fragment.onBackPressed()) return true
-            }
-        }
-        return super.onKeyDown(keyCode, event)
-    }
-
     private var lastPress: Long = 0
     private var backpressToast: Toast? = null
 
-    override fun onBackPressed() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-            && PreferencesHelper.getAppExitConfirmation(this)
-        ) {
-            val currentTime = System.currentTimeMillis()
-            if (currentTime - lastPress > 5000) {
-                backpressToast = Toast.makeText(
-                    baseContext,
-                    R.string.prefs_confirmations_app_exit_toast,
-                    Toast.LENGTH_LONG
-                )
-                backpressToast?.show()
-                lastPress = currentTime
-            } else {
-                backpressToast?.cancel()
-                super.onBackPressed()
-            }
-        } else {
-            super.onBackPressed()
-        }
+    private fun shouldFinish(): Boolean {
+        if (!PreferencesHelper.getAppExitConfirmation(this))
+            return false
+        val currentTime = System.currentTimeMillis()
+        return (currentTime - lastPress) <= 5000
     }
 
     private var sending = false

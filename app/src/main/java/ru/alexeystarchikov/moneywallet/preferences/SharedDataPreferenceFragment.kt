@@ -75,11 +75,11 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
                     activity?.intent?.apply {
                         putExtra("navigateTo", "sync_preferences")
                     }
-                    activity?.onBackPressed()
+                    activity?.onBackPressedDispatcher?.onBackPressed()
                 }
                 .setNegativeButton(R.string.prefs_shared_data_sync_warning_go_back) { _, _ ->
                     PreferencesHelper.setSharedDataEnabled(requireContext(), false)
-                    activity?.onBackPressed()
+                    activity?.onBackPressedDispatcher?.onBackPressed()
                 }
                 .setNeutralButton(R.string.prefs_shared_data_sync_warning_leave, null)
                 .setCancelable(false)

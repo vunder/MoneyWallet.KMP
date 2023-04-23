@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -42,7 +44,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class TransactionFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -53,7 +55,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
     private var optionsMenu: Menu? = null
     private var hasChanged = false
-    private var forceClosure = false
     private val locationPermissionObserver =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
         { allow ->
@@ -71,7 +72,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        forceClosure = false
         if (arguments != null && savedInstanceState == null) {
             val transactionId = requireArguments().getUUID(ARG_TRANSACTION_ID)
             val duplicate = requireArguments().getBoolean(ARG_DUPLICATE, false)
@@ -108,6 +108,37 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         ShortcutsHelper.bundleToTags(extras)
                     )
                 }
+            }
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            val confirmCancellation =
+                PreferenceManager.getDefaultSharedPreferences(requireActivity())
+                    .getBoolean(
+                        PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
+                        true
+                    )
+            if (hasChanged && confirmCancellation) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.transaction_editor_has_changed)
+                    .setMessage(R.string.transaction_editor_cancel_changes)
+                    .setPositiveButton(
+                        R.string.transaction_editor_confirm_cancel
+                    ) { _: DialogInterface?, _: Int ->
+                        requireActivity().apply {
+                            setResult(Activity.RESULT_OK)
+                            finish()
+                        }
+                    }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
             }
         }
     }
@@ -228,6 +259,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.menu_transaction_location, R.id.set_location_for_existing_transaction -> {
                 val dialog = LocationSelectionDialogFragmentBase.newInstance(
                     viewModel.location?.latitude,
@@ -242,6 +274,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     "LocationSelectionDialog"
                 )
             }
+
             R.id.menu_transaction_remove_location -> if (activity != null) {
                 AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.transaction_remove_location)
@@ -250,6 +283,7 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int -> viewModel.removeLocation() }
                     .show()
             }
+
             R.id.menu_transaction_scan_qr -> {
                 if (PreferencesHelper.isProVersion(requireContext())) {
                     startScanQrCode(requireActivity())
@@ -362,34 +396,6 @@ class TransactionFragment : FragmentBase(), OnBackPressed, MenuProvider {
     private fun stopLocation() {
         locationObserver.removeObservers(viewLifecycleOwner)
         viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
-    }
-
-    override fun onBackPressed(): Boolean {
-        if (forceClosure) return true
-
-        val confirmCancellation = PreferenceManager.getDefaultSharedPreferences(requireActivity())
-            .getBoolean(
-                PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
-                true
-            )
-        if (hasChanged && confirmCancellation) {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.transaction_editor_has_changed)
-                .setMessage(R.string.transaction_editor_cancel_changes)
-                .setPositiveButton(
-                    R.string.transaction_editor_confirm_cancel
-                ) { _: DialogInterface?, _: Int ->
-                    forceClosure = true
-                    requireActivity().apply {
-                        setResult(Activity.RESULT_OK)
-                        finish()
-                    }
-                }
-                .setNegativeButton(R.string.dialog_no, null)
-                .show()
-            return false
-        }
-        return true
     }
 
     private fun saveTransactionClick() {

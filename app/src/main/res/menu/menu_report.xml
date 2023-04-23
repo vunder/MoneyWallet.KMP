@@ -5,7 +5,7 @@
     <item
         android:id="@+id/menu_report_settings"
         android:icon="@drawable/ic_settings_black_24dp"
-        android:title="@string/transaction_set_location"
+        android:title="@string/prefs_activity_title"
         app:showAsAction="ifRoom|collapseActionView"/>
 
 </menu>

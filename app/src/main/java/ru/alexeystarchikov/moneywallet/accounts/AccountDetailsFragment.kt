@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.TypedValue
 import android.view.*
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -62,7 +63,7 @@ import javax.inject.Inject
 import kotlin.math.max
 
 @AndroidEntryPoint
-class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -120,6 +121,20 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
         mCurrency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
 
         mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (selectionMode) {
+                selectionMode = false
+                tracker!!.clearSelection()
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -243,12 +258,10 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             updateUI(query, filter)
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                    mViewModel.additionalDetails.collect {
-                        mDetails = it
-                    }
+                mViewModel.additionalDetails.collect {
+                    mDetails = it
                 }
             }
         }
@@ -300,31 +313,37 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                         ?.setIcon(R.drawable.ic_filter_none_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.NotConfirmedOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.ConfirmedOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.ExcludeTransfers -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.TransfersOnly -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.Incomes -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_arrow_income_24dp)
                     optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
                 }
+
                 TransactionFilterModeEnum.Expenses -> {
                     optionsMenu?.findItem(R.id.list_transaction_menu_filter)
                         ?.setIcon(R.drawable.ic_arrow_expense_24dp)
@@ -425,12 +444,14 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .show()
                 return true
             }
+
             R.id.account_details_menu_edit -> {
                 val accountEditIntent =
                     AccountEditActivity.newIntent(context, mAccount!!.id, mAccount!!.type)
                 startActivity(accountEditIntent)
                 return true
             }
+
             R.id.account_details_menu_delete -> {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.account_delete_title)
@@ -465,34 +486,42 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .show()
                 return true
             }
+
             R.id.menu_filter_none -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.None)
                 return true
             }
+
             R.id.menu_filter_not_confirmed -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
                 return true
             }
+
             R.id.menu_filter_confirmed -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
                 return true
             }
+
             R.id.menu_filter_no_transfers -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
                 return true
             }
+
             R.id.menu_filter_transfers_only -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
                 return true
             }
+
             R.id.menu_filter_incomes -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.Incomes)
                 return true
             }
+
             R.id.menu_filter_expenses -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.Expenses)
                 return true
             }
+
             R.id.delete_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
                     AlertDialog.Builder(requireContext())
@@ -524,6 +553,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.confirm_transaction -> {
                 if (tracker!!.hasSelection()) {
                     AlertDialog.Builder(requireContext())
@@ -547,6 +577,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.duplicate_transaction -> {
                 if (!tracker!!.selection.isEmpty) {
                     val transactionIntent = TransactionActivity.newIntent(
@@ -559,6 +590,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.schedule_transaction -> {
                 val transactionIntent =
                     TransactionActivity.newIntent(
@@ -570,6 +602,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 tracker!!.clearSelection()
                 return true
             }
+
             R.id.change_receiver -> {
                 val activity = activity as AppCompatActivity?
                 if (activity != null) {
@@ -600,6 +633,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.change_category -> {
                 if (activity != null) {
                     val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
@@ -639,6 +673,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                 }
                 return true
             }
+
             R.id.change_project -> {
                 val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
                 fragment.setOnProjectSelectionDialogListener { project: Project ->
@@ -666,6 +701,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
 
                 return true
             }
+
             R.id.remove_location -> {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transactions_remove_location_title)
@@ -685,6 +721,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     .show()
                 return true
             }
+
             R.id.show_details -> showAccountDetails()
         }
         return false
@@ -887,15 +924,6 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
             ) View.VISIBLE else View.GONE
     }
 
-    override fun onBackPressed(): Boolean {
-        if (selectionMode) {
-            selectionMode = false
-            tracker!!.clearSelection()
-            return false
-        }
-        return true
-    }
-
     private fun deleteTransaction(transaction: Transaction): Int {
         val transactionDao = mDatabase.transactionDao
         val oldTransactionNotification = toNotification(mDatabase, transaction)
@@ -1048,6 +1076,7 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     tracker!!.selection.map { it.getId() }
                 )
             )
+
             else -> balanceText
         }
         binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
@@ -1079,9 +1108,11 @@ class AccountDetailsFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     balance > BigDecimal.ZERO -> {
                         getString(R.string.account_loan_owes_you) + " " + amountText
                     }
+
                     balance < BigDecimal.ZERO -> {
                         getString(R.string.account_loan_you_owe) + " " + amountText
                     }
+
                     else -> {
                         getString(R.string.dialog_ok)
                     }
