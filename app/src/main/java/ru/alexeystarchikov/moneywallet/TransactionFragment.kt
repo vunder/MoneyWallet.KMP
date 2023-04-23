@@ -111,10 +111,10 @@ class TransactionFragment : FragmentBase(), MenuProvider {
             }
         }
 
-        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedHandler)
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
 
-    private val onBackPressedHandler = object : OnBackPressedCallback(true) {
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             val confirmCancellation =
                 PreferenceManager.getDefaultSharedPreferences(requireActivity())

@@ -17,6 +17,7 @@ import android.provider.MediaStore
 import android.util.Log
 import android.view.*
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
@@ -54,7 +55,7 @@ import java.io.IOException
 import java.util.*
 
 @AndroidEntryPoint
-class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class TransactionImagesFragment : FragmentBase(), MenuProvider {
     private val viewModel: TransactionEditViewModel by activityViewModels()
 
     private var adapter: ImagesAdapter? = null
@@ -86,6 +87,28 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
         super.onCreate(savedInstanceState)
 
         activity?.setTitle(R.string.transaction_editor_images)
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (selectionMode) {
+                val positions = IntArray(tracker!!.selection.size())
+                var i = 0
+                for (pos in tracker!!.selection) {
+                    positions[i++] = pos.toInt()
+                }
+                selectionMode = false
+                tracker!!.clearSelection()
+                for (pos in positions) {
+                    adapter!!.notifyItemChanged(pos)
+                }
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
     }
 
     override fun onCreateView(
@@ -225,23 +248,6 @@ class TransactionImagesFragment : FragmentBase(), OnBackPressed, MenuProvider {
             }
         }
         return false
-    }
-
-    override fun onBackPressed(): Boolean {
-        if (selectionMode) {
-            val positions = IntArray(tracker!!.selection.size())
-            var i = 0
-            for (pos in tracker!!.selection) {
-                positions[i++] = pos.toInt()
-            }
-            selectionMode = false
-            tracker!!.clearSelection()
-            for (pos in positions) {
-                adapter!!.notifyItemChanged(pos)
-            }
-            return false
-        }
-        return true
     }
 
     override fun onDestroy() {
