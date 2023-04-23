@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
-import android.os.Build
 import android.os.Bundle
 import android.view.*
-import android.window.OnBackInvokedDispatcher
+import androidx.activity.addCallback
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -14,7 +13,6 @@ import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
@@ -24,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class ReportViewFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -62,13 +60,11 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             requireActivity().removeMenuProvider(this)
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requireActivity().onBackInvokedDispatcher.registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_OVERLAY
-            ) {
-                backPressed()
-                activity?.onBackPressedDispatcher?.onBackPressed()
-            }
+        requireActivity().onBackPressedDispatcher.addCallback(this) {
+            this.isEnabled = false
+            backPressed()
+            activity?.onBackPressedDispatcher?.onBackPressed()
+            this.isEnabled = true
         }
     }
 
@@ -116,8 +112,9 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (activity?.findViewById<View?>(R.id.fragment_container) != null)
+        if (activity?.findViewById<View?>(R.id.fragment_container) != null) {
             requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        }
 
         viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
             if (progress != null) {
@@ -166,9 +163,8 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
     }
 
     private fun changeCurrentView(id: Int, override: Boolean = false) {
-        if (!override && isCurrentView(id)) {
+        if (!override && isCurrentView(id))
             return
-        }
         val prefs = requireContext().getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs.edit().putInt("id", id).apply()
         val prefix = viewModel!!.javaClass.name
@@ -182,6 +178,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             } catch (e: Exception) {
                 ReportViewLineFragment()
             }
+
             R.id.report_view_bar -> try {
                 val klass = Class.forName(prefix + ReportViewBarFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
@@ -189,6 +186,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             } catch (e: Exception) {
                 ReportViewBarFragment()
             }
+
             R.id.report_view_pie -> try {
                 val klass = Class.forName(prefix + ReportViewPieFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
@@ -196,6 +194,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             } catch (e: Exception) {
                 ReportViewPieFragment()
             }
+
             R.id.report_view_list -> try {
                 val klass = Class.forName(prefix + ReportViewListFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
@@ -203,6 +202,7 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
             } catch (e: Exception) {
                 ReportViewListFragment()
             }
+
             else -> null
         }?.let {
             requireActivity().supportFragmentManager.apply {
@@ -225,11 +225,6 @@ class ReportViewFragment : FragmentBase(), OnBackPressed, MenuProvider {
                     id == R.id.report_view_bar && fragment is ReportBarView ||
                     id == R.id.report_view_pie && fragment is ReportViewPieFragment
         }
-        return true
-    }
-
-    override fun onBackPressed(): Boolean {
-        backPressed()
         return true
     }
 
