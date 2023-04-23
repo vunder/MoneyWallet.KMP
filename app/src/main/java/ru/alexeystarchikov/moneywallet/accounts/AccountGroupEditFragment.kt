@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
@@ -25,7 +26,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.OnBackPressed
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
@@ -38,7 +38,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
+class AccountGroupEditFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -56,6 +56,30 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
         activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
 
         mViewModel.setGroupId(mGroupId)
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (mViewModel.hadChanged()) {
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.account_group_edit_has_changed)
+                    .setMessage(R.string.account_group_edit_cancel_changes)
+                    .setPositiveButton(
+                        R.string.account_group_edit_confirm_cancel
+                    ) { _: DialogInterface?, _: Int ->
+                        mViewModel.discardChanges()
+                        this.remove()
+                        activity?.onBackPressedDispatcher?.onBackPressed()
+                    }
+                    .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
     }
 
     override fun onCreateView(
@@ -92,24 +116,6 @@ class AccountGroupEditFragment : FragmentBase(), OnBackPressed {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onBackPressed(): Boolean {
-        if (mViewModel.hadChanged()) {
-            AlertDialog.Builder(requireActivity())
-                .setTitle(R.string.account_group_edit_has_changed)
-                .setMessage(R.string.account_group_edit_cancel_changes)
-                .setPositiveButton(
-                    R.string.account_group_edit_confirm_cancel
-                ) { _: DialogInterface?, _: Int ->
-                    mViewModel.discardChanges()
-                    activity?.onBackPressedDispatcher?.onBackPressed()
-                }
-                .setNegativeButton(R.string.dialog_no, null)
-                .show()
-            return false
-        }
-        return true
     }
 
     private fun addAccount() {
