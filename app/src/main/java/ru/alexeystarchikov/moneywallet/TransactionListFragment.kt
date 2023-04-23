@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.*
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.MenuProvider
@@ -45,7 +46,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
+class TransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -69,6 +70,20 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
             ?: ReviewType.MonthExpense.ordinal]
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
         mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
+
+        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (selectionMode) {
+                selectionMode = false
+                tracker!!.clearSelection()
+            } else {
+                this.remove()
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -576,15 +591,6 @@ class TransactionListFragment : FragmentBase(), OnBackPressed, MenuProvider {
         } else {
             snackbar?.dismiss()
         }
-    }
-
-    override fun onBackPressed(): Boolean {
-        if (selectionMode) {
-            selectionMode = false
-            tracker!!.clearSelection()
-            return false
-        }
-        return true
     }
 
     private val loadStateListener = { loadState: CombinedLoadStates ->
