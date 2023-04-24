@@ -14,6 +14,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,6 +22,7 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
@@ -54,6 +56,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private val binding get() = _binding!!
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>()
+    private var mDataJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,7 +92,13 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
         }
 
-        mGroupsAdapter = AccountsGroupsAdapter(mDatabase, ::accountClick, ::callAccountMenu, ::editGroup, ::deleteGroup)
+        mGroupsAdapter = AccountsGroupsAdapter(
+            mDatabase,
+            ::accountClick,
+            ::callAccountMenu,
+            ::editGroup,
+            ::deleteGroup
+        )
         if (mViewGroups) {
             val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
             layoutManager.elevateHeaders(true)
@@ -208,6 +217,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 }
                 return true
             }
+
             R.id.menu_account_list_show_all -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = true
@@ -218,6 +228,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 updateList()
                 return true
             }
+
             R.id.menu_account_list_show_only_open -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = false
@@ -228,6 +239,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 updateList()
                 return true
             }
+
             R.id.menu_account_list_reorder -> {
                 mAdapter?.reorderMode = true
                 menuItem.isEnabled = false
@@ -249,48 +261,49 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private fun updateList() {
         if (context == null) return
 
-        lifecycleScope.launch {
-            merge(
-                flowOf("Account"),
-                mNotificationsFlow
-            )
-                .flatMapLatest {
-                    mDatabase.accountRepo.allWithCurrency
-                        .map { it.toMutableList() }
+        mDataJob?.cancel()
+        mDataJob = lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    merge(flowOf("Account"), mNotificationsFlow)
+                        .flatMapLatest {
+                            mDatabase.accountRepo.allWithCurrency
+                                .map { it.toMutableList() }
+                        }
+                        .collect {
+                            PreferencesHelper.reorderAccountList(it, requireContext())
+                            mAdapter?.setItems(it)
+                        }
                 }
-                .collect {
-                    PreferencesHelper.reorderAccountList(it, requireContext())
-                    mAdapter?.setItems(it)
-                }
-        }
-        lifecycleScope.launch {
-            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            merge(
-                flowOf("Account"),
-                mNotificationsFlow
-            )
-                .flatMapLatest {
-                    combine(
-                        mDatabase.accountRepo.groupsWithDetails,
-                        mDatabase.currencyDao.observeAll(),
-                        mDatabase.currencyRateDao.latestRates()
-                    ) { groups, currencies, rates ->
-                        val currenciesWithDetails = currencies.map {
-                            it.setPreserveDecimals(preserveDecimals)
-                            CurrencyWithRate().apply {
-                                currency = it
-                                rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+
+                launch {
+                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
+                    merge(flowOf("Account"), mNotificationsFlow)
+                        .flatMapLatest {
+                            combine(
+                                mDatabase.accountRepo.groupsWithDetails,
+                                mDatabase.currencyDao.observeAll(),
+                                mDatabase.currencyRateDao.latestRates()
+                            ) { groups, currencies, rates ->
+                                val currenciesWithDetails = currencies.map {
+                                    it.setPreserveDecimals(preserveDecimals)
+                                    CurrencyWithRate().apply {
+                                        currency = it
+                                        rate =
+                                            rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+                                    }
+                                }
+
+                                Pair(groups, currenciesWithDetails)
                             }
                         }
-
-                        Pair(groups, currenciesWithDetails)
-                    }
+                        .collect { pair ->
+                            mGroupsAdapter?.setItems(pair.first, pair.second)
+                            binding.noAccountGroups.visibility =
+                                if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
+                        }
                 }
-                .collect { pair ->
-                    mGroupsAdapter?.setItems(pair.first, pair.second)
-                    binding.noAccountGroups.visibility =
-                        if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
-                }
+            }
         }
     }
 
