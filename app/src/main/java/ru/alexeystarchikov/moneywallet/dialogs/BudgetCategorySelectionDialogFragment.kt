@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Lifecycle
@@ -15,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -78,7 +78,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                         ids.addAll(categories.map { it.id })
                     }
                     mCategories = categories
-                    mAdapter!!.setItems(mCategories)
+                    mAdapter?.submitList(mCategories)
                 }
         }
         lifecycleScope.launch {
@@ -94,7 +94,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
         binding.uncheckAll.setOnClickListener {
             mAdapter?.selected?.clear()
-            mAdapter?.setItems(mCategories)
+            mAdapter?.submitList(mCategories)
             mAdapter?.notifyItemRangeChanged(0, mCategories.size)
         }
     }
@@ -103,7 +103,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         mDatabase
             .categoryDao
             .getAll(searchText)
-            .observe(this) { mAdapter!!.setItems(it) }
+            .observe(this) { mAdapter?.submitList(it) }
     }
 
     private interface CategoryListener {
@@ -111,7 +111,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         fun onUncheckCategory(item: Category)
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
+    private class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
         RecyclerView.ViewHolder(
             ListItemSelectableCategoryBinding.inflate(
                 inflater,
@@ -121,7 +121,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         ), View.OnClickListener {
         lateinit var category: Category
         private var selected = false
-        private val mNameTextView: TextView = itemView.findViewById(R.id.name)
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.selector)
         private var mListener: CategoryListener? = null
 
@@ -129,8 +128,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             category = item
             this.selected = selected
             mListener = listener
-            mNameTextView.text = item.fullName
-            mNameTextView.setOnClickListener(this)
+            mCheckBox.text = item.fullName
             mCheckBox.isChecked = selected
             mCheckBox.setOnClickListener(this)
             itemView.setOnClickListener {
@@ -144,7 +142,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
         fun unbind() {
             itemView.setOnClickListener(null)
-            mNameTextView.setOnClickListener(null)
             mCheckBox.setOnClickListener(null)
         }
 
@@ -155,14 +152,24 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class CategoryAdapter(private val selectedItems: MutableList<UUID>) :
-        RecyclerView.Adapter<CategoryHolder>() {
-        private var categories: List<Category> = ArrayList()
+    private class CategoryAdapter(
+        private val selectedItems: MutableList<UUID>
+    ) : ListAdapter<Category, CategoryHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Category>() {
+                override fun areItemsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem.id == newItem.id
 
-        override fun getItemCount(): Int = categories.size
+                override fun areContentsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem.isIncome == newItem.isIncome
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+                            && oldItem.parentId == newItem.parentId
+            }
+        }
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val category = categories[position]
+            val category = getItem(position)
             holder.bind(
                 category,
                 selectedItems.contains(category.id),
@@ -187,40 +194,12 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             return CategoryHolder(layoutInflater, parent)
-        }
-
-        fun setItems(items: List<Category>) {
-            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(categories, items))
-            categories = items.toList()
-            diffResult.dispatchUpdatesTo(this)
         }
 
         val selected: MutableList<UUID>
             get() = selectedItems
-
-        inner class CategoryDiffCallback(
-            val oldItems: List<Category>,
-            var newItems: List<Category>
-        ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int = oldItems.size
-
-            override fun getNewListSize(): Int = newItems.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-                oldItems[oldItemPosition].id == newItems[newItemPosition].id
-
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldCategory = oldItems[oldItemPosition]
-                val newCategory = newItems[newItemPosition]
-                return oldCategory.name == newCategory.name
-                        && oldCategory.isIncome == newCategory.isIncome
-                        && oldCategory.description == newCategory.description
-                        && oldCategory.fullName == newCategory.fullName
-                        && oldCategory.parentId == newCategory.parentId
-            }
-        }
     }
 
     companion object {
@@ -230,7 +209,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         fun newInstance(categories: List<Category>?): BudgetCategorySelectionDialogFragment {
             val fragment = BudgetCategorySelectionDialogFragment()
             val args = Bundle()
-            if (categories != null && categories.isNotEmpty()) {
+            if (!categories.isNullOrEmpty()) {
                 args.putStringArray(
                     ARG_CATEGORIES,
                     categories.map { UUIDTypeConverter.fromUUID(it.id) }.toTypedArray()
