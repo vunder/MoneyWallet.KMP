@@ -241,7 +241,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             return AccountHolder(layoutInflater, parent)
         }
 
