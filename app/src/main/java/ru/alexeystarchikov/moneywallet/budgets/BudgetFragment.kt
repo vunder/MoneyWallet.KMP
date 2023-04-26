@@ -176,16 +176,16 @@ class BudgetFragment : FragmentBase() {
         //Categories
         updateCategories()
         binding.budgetCategories.setOnClickListener {
-            val fragment = BudgetCategorySelectionDialogFragment.newInstance(mBudgetCategories)
-            fragment.setOnBudgetCategorySelectionDialogListener { categories ->
-                mBudgetCategories.clear()
-                mBudgetCategories.addAll(categories)
-                updateCategories()
+            lifecycleScope.launch {
+                BudgetCategorySelectionDialogFragment.select(
+                    requireActivity().supportFragmentManager,
+                    mBudgetCategories
+                ).collect {
+                    mBudgetCategories.clear()
+                    mBudgetCategories.addAll(it)
+                    updateCategories()
+                }
             }
-            fragment.show(
-                requireActivity().supportFragmentManager,
-                "BudgetCategoriesSelectionDialog"
-            )
         }
         //Projects
         updateProjects()
