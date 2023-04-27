@@ -281,7 +281,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             canHasEmptyReceiver: Boolean
         ) = channelFlow {
             BudgetReceiverSelectionDialogFragment().apply {
-                okListener = { channel.trySend(getSelectedReceivers()) }
+                okListener = { lifecycleScope.launch { channel.send(getSelectedReceivers()) } }
                 cancelListener = { channel.close() }
                 val args = Bundle().apply {
                     putBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
