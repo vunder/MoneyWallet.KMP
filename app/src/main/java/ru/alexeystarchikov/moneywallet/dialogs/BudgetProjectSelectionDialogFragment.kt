@@ -33,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
 import javax.inject.Inject
 import kotlin.collections.ArrayList
@@ -153,7 +152,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 mIgnoreRecursiveSelection = true
                 val localIds: MutableList<String> = ArrayList()
                 val queue: MutableList<Project> = ArrayList()
-                val id = UUIDTypeConverter.toUUID(key)
+                val id = key.toUUID()
                 for (item in mProjects) {
                     if (item.id == id) {
                         queue.add(item)
@@ -213,7 +212,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             visibility = if (mCanHasEmptyProject) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            mTracker.setItemsSelected(mProjects.map { UUIDTypeConverter.fromUUID(it.id) }, true)
+            mTracker.setItemsSelected(mProjects.map { it.id.asString() }, true)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
@@ -224,9 +223,11 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
     private fun getSelectedProjects(): List<Project?> {
         val selected = mutableListOf<Project?>()
-        if (mIncludeEmptyProject)
-            selected.add(null)
-        selected.addAll(mProjects.filter { mTracker.selection.contains(it.id.asString()) })
+        if (!mIncludeEmptyProject || mProjects.any { !mTracker.selection.contains(it.id.asString()) }) {
+            if (mIncludeEmptyProject)
+                selected.add(null)
+            selected.addAll(mProjects.filter { mTracker.selection.contains(it.id.asString()) })
+        }
         return selected
     }
 
@@ -240,6 +241,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         lateinit var mProject: Project
 
         fun bind(project: Project, level: Int, isActivated: Boolean) {
+            mCheckBox.setOnCheckedChangeListener(null)
             mProject = project
             mCheckBox.text = String.format(
                 "%s%s",
@@ -247,19 +249,12 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 project.name
             )
             mCheckBox.isChecked = isActivated
-        }
-
-        fun unbind() {
-            mCheckBox.setOnCheckedChangeListener(null)
+            mCheckBox.setOnCheckedChangeListener(this)
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
             val key = mProject.id.asString()
             if (isChecked) mTracker.select(key) else mTracker.deselect(key)
-        }
-
-        init {
-            mCheckBox.setOnCheckedChangeListener(this)
         }
     }
 
@@ -301,11 +296,6 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return ProjectHolder(mTracker, layoutInflater, parent)
-        }
-
-        override fun onViewRecycled(holder: ProjectHolder) {
-            holder.unbind()
-            super.onViewRecycled(holder)
         }
 
         fun setItems(projects: List<Project>) {
