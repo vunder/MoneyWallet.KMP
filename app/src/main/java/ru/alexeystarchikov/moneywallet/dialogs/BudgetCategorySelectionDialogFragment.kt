@@ -112,7 +112,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                                     vh.bindingAdapterPosition
 
                                 override fun getSelectionKey(): String =
-                                    vh.category.id.asString()
+                                    vh.mCategory.id.asString()
                             }
                         }
                     }
@@ -121,14 +121,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             },
             StorageStrategy.createStringStorage()
         )
-            .withSelectionPredicate(object : SelectionTracker.SelectionPredicate<String>() {
-                override fun canSetStateForKey(key: String, nextState: Boolean): Boolean = true
-
-                override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
-                    true
-
-                override fun canSelectMultiple(): Boolean = true
-            })
             .build()
         ids.forEach { mTracker.select(it.asString()) }
         mTracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
@@ -190,7 +182,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         mCategories.filter { mTracker.selection.contains(it.id.asString()) }
 
     private class CategoryHolder(
-        private val tracker: SelectionTracker<String>,
+        private val mTracker: SelectionTracker<String>,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -200,15 +192,15 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             false
         ).root
     ), CompoundButton.OnCheckedChangeListener {
-        lateinit var category: Category
+        lateinit var mCategory: Category
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.selector)
 
         fun bind(item: Category, level: Int, isActivated: Boolean) {
-            category = item
+            mCategory = item
             mCheckBox.text = String.format(
                 "%s%s",
                 String(CharArray(level * 5)).replace('\u0000', ' '),
-                category.name
+                mCategory.name
             )
             mCheckBox.isChecked = isActivated
         }
@@ -218,8 +210,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = category.id.asString()
-            if (isChecked) tracker.select(key) else tracker.deselect(key)
+            val key = mCategory.id.asString()
+            if (isChecked) mTracker.select(key) else mTracker.deselect(key)
         }
 
         init {
@@ -227,8 +219,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private class CategoryAdapter(
-    ) : ListAdapter<CategoryAdapter.CategoryItem, CategoryHolder>(callback) {
+    private class CategoryAdapter :
+        ListAdapter<CategoryAdapter.CategoryItem, CategoryHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
                 override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
@@ -242,10 +234,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
-        private lateinit var tracker: SelectionTracker<String>
+        private lateinit var mTracker: SelectionTracker<String>
 
         fun setTracker(tracker: SelectionTracker<String>) {
-            this.tracker = tracker
+            this.mTracker = tracker
         }
 
         class CategoryItem(var category: Category, var level: Int)
@@ -258,13 +250,13 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             holder.bind(
                 category.category,
                 category.level,
-                tracker.isSelected(category.category.id.asString())
+                mTracker.isSelected(category.category.id.asString())
             )
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return CategoryHolder(tracker, layoutInflater, parent)
+            return CategoryHolder(mTracker, layoutInflater, parent)
         }
 
         override fun onViewRecycled(holder: CategoryHolder) {
