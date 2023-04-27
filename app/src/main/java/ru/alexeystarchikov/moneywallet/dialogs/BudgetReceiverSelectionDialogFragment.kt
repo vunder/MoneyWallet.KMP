@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemReportReceiverBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.*
 import javax.inject.Inject
 
@@ -190,9 +189,11 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
     private fun getSelectedReceivers(): List<Receiver?> {
         val selected = mutableListOf<Receiver?>()
-        if (mIncludeEmptyReceiver)
-            selected.add(null)
-        selected.addAll(mReceivers.filter { mTracker.selection.contains(it.id.asString()) })
+        if (!mIncludeEmptyReceiver || mReceivers.any { !mTracker.selection.contains(it.id.asString()) }) {
+            if (mIncludeEmptyReceiver)
+                selected.add(null)
+            selected.addAll(mReceivers.filter { mTracker.selection.contains(it.id.asString()) })
+        }
         return selected
     }
 
@@ -254,7 +255,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             val receiver = getItem(position)
             holder.bind(
                 receiver,
-                mTracker.isSelected(UUIDTypeConverter.fromUUID(receiver.id))
+                mTracker.isSelected(receiver.id.asString())
             )
         }
 
