@@ -12,82 +12,60 @@ import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportReceiverSelectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemReportReceiverBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import ru.alexeystarchikov.moneywallet.recyclerView.diffCallbacks.ReceiverDiffCallback
-import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetReceiverSelectionDialogFragment : DialogFragment() {
-    private var canHasEmptyReceiver = false
-    private var includeEmptyReceiver = false
-    private var tracker: SelectionTracker<String>? = null
-    private var items: List<Receiver>? = null
-    private var okListener: ((List<Receiver?>) -> Unit)? = null
-    private var cancelListener: (() -> Unit)? = null
+    private var mCanHasEmptyReceiver = false
+    private var mIncludeEmptyReceiver = false
+    private lateinit var mTracker: SelectionTracker<String>
+    private var mReceivers: List<Receiver> = emptyList()
     private var _binding: DialogReportReceiverSelectionBinding? = null
     private val binding get() = _binding!!
-    private val adapter = ReceiverAdapter()
+    private val mAdapter = ReceiverAdapter()
 
     @Inject
     lateinit var database: MoneyWalletDatabase
 
+    private var okListener: (() -> Unit)? = null
+    private var cancelListener: (() -> Unit)? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        canHasEmptyReceiver = arguments?.getBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, false) ?: false
+        mCanHasEmptyReceiver = arguments?.getBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, false) ?: false
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogReportReceiverSelectionBinding.inflate(layoutInflater)
-        setupDialog((savedInstanceState ?: arguments)!!)
+        setupDialog(savedInstanceState ?: arguments ?: Bundle())
         val dialog = AlertDialog.Builder(requireContext())
             .setCancelable(true)
             .setView(binding.root)
-            .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                val receivers: MutableList<Receiver?> = ArrayList()
-
-                if (tracker != null && (tracker!!.selection.size() != items!!.size || !includeEmptyReceiver)) {
-                    receivers.addAll(items!!.filter {
-                        tracker!!.selection.contains(
-                            UUIDTypeConverter.fromUUID(
-                                it.id
-                            )
-                        )
-                    })
-                }
-                if (includeEmptyReceiver && (tracker == null || tracker!!.selection.size() != items!!.size)) {
-                    receivers.add(null)
-                }
-
-                okListener?.invoke(receivers)
-                dialogInterface.dismiss()
-            }
-            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int ->
-                cancelListener?.invoke()
-                dialogInterface.cancel()
-            }
+            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
+            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
             .create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
@@ -99,194 +77,195 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     private fun includeEmptyReceiverChecked(checked: Boolean) {
-        includeEmptyReceiver = checked
+        mIncludeEmptyReceiver = checked
         raiseNoneSelected()
     }
 
     private fun raiseNoneSelected() {
-        val none =
-            (!canHasEmptyReceiver || !includeEmptyReceiver) && (tracker == null || !tracker!!.hasSelection())
+        val somethingSelected =
+            (mCanHasEmptyReceiver && mIncludeEmptyReceiver) || mTracker.hasSelection()
         if (dialog != null) {
-            val button = (dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
+            val button = (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE)
             if (button != null) {
-                button.isEnabled = !none
+                button.isEnabled = somethingSelected
             }
         }
     }
 
     private fun setupDialog(bundle: Bundle) {
-        val ids: MutableList<String?> = ArrayList()
+        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        binding.recyclerView.adapter = mAdapter
+
+        val ids = ArrayList<UUID?>()
         if (bundle.containsKey(ARG_RECEIVERS)) {
             bundle.getStringArray(ARG_RECEIVERS)
                 ?.filter { it.isNotBlank() }
-                ?.forEach { ids.add(if (it == "null") null else it) }
+                ?.forEach { ids.add(if (it == "null") null else it.toUUID()) }
         }
 
-        includeEmptyReceiver = ids.contains(null) || ids.isEmpty()
+        mIncludeEmptyReceiver = ids.contains(null) || ids.isEmpty()
 
-        binding.includeEmptyReceiver.apply {
-            setOnCheckedChangeListener { _, isChecked -> includeEmptyReceiverChecked(isChecked) }
-            isChecked = includeEmptyReceiver
-            visibility = if (canHasEmptyReceiver) View.VISIBLE else View.GONE
-        }
-        binding.checkAll.setOnClickListener {
-            tracker?.setItemsSelected(items!!.map { UUIDTypeConverter.fromUUID(it.id) }, true)
-            raiseNoneSelected()
-        }
-        binding.uncheckAll.setOnClickListener {
-            tracker?.clearSelection()
-            raiseNoneSelected()
-        }
-        binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        binding.recyclerView.adapter = adapter
-        binding.searchView.setOnQueryTextFocusChangeListener { _, _ -> buttonsCaption() }
+        mTracker = SelectionTracker.Builder(
+            "BudgetReceiversSelector",
+            binding.recyclerView,
+            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                override fun getKey(position: Int): String =
+                    mReceivers[position].id.asString()
+
+                override fun getPosition(key: String): Int {
+                    val id = key.toUUID()
+                    return mReceivers.indexOfFirst { it.id == id }
+                }
+            },
+            object : ItemDetailsLookup<String>() {
+                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
+                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                    if (view != null) {
+                        val vh = binding.recyclerView.getChildViewHolder(view)
+                        if (vh is ReceiverHolder) {
+                            return object : ItemDetails<String>() {
+                                override fun getPosition(): Int =
+                                    vh.bindingAdapterPosition
+
+                                override fun getSelectionKey(): String =
+                                    vh.mReceiver.id.asString()
+                            }
+                        }
+                    }
+                    return null
+                }
+            },
+            StorageStrategy.createStringStorage()
+        )
+            .build()
+        mTracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+            override fun onItemStateChanged(key: String, selected: Boolean) {}
+
+            override fun onSelectionChanged() = raiseNoneSelected()
+        })
+        mAdapter.setTracker(mTracker)
 
         lifecycleScope.launch {
             database
                 .receiverDao
                 .all
-                .collectLatest { list ->
-                    items = list
-                    adapter.setItems(list)
-
-                    if (list.isNotEmpty()) {
-                        tracker = SelectionTracker.Builder(
-                            "mySelection",
-                            binding.recyclerView,
-                            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                                override fun getKey(position: Int): String =
-                                    binding.recyclerView.adapter!!.getItemId(position).toString()
-
-                                override fun getPosition(key: String): Int {
-                                    val viewHolder =
-                                        binding.recyclerView.findViewHolderForItemId(
-                                            UUID.fromString(
-                                                key
-                                            )
-                                                .let { it.mostSignificantBits xor it.leastSignificantBits })
-                                    return viewHolder?.layoutPosition ?: RecyclerView.NO_POSITION
-                                }
-                            },
-                            object : ItemDetailsLookup<String>() {
-                                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                                    if (view != null) {
-                                        val vh = binding.recyclerView.getChildViewHolder(view)
-                                        if (vh is ReceiverHolder) {
-                                            return object : ItemDetails<String>() {
-                                                override fun getPosition(): Int =
-                                                    vh.bindingAdapterPosition
-
-                                                override fun getSelectionKey(): String =
-                                                    vh.receiver!!.id.asString()
-                                            }
-                                        }
-                                    }
-                                    return null
-                                }
-                            },
-                            StorageStrategy.createStringStorage()
-                        )
-                            .build()
-
-                        if (ids.isNotEmpty()) {
-                            ids.filterNotNull().forEach { tracker?.select(it) }
-                        } else {
-                            list.forEach { tracker?.select(it.id.asString()) }
-                        }
-                        tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
-                            override fun onItemStateChanged(key: String, selected: Boolean) {}
-
-                            override fun onSelectionChanged() {
-                                raiseNoneSelected()
-                            }
-                        })
-                        adapter.setTracker(tracker)
-                    }
+                .collect { list ->
+                    mReceivers = list
+                    if (ids.isEmpty())
+                        mTracker.setItemsSelected(mReceivers.map { it.id.asString() }, true)
+                    else
+                        ids.filterNotNull().forEach { mTracker.select(it.asString()) }
+                    mAdapter.submitList(list)
                     raiseNoneSelected()
                 }
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.searchView.queryTextChangeFlow()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .flatMapMerge {
-                        buttonsCaption()
-                        database.receiverDao.getAllFlow(it)
-                    }
-                    .collectLatest(adapter::setItems)
-            }
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                binding.searchView.queryTextChangeFlow()
+//                    .debounce(Settings.SEARCH_DELAY)
+//                    .distinctUntilChanged()
+//                    .flatMapMerge {
+//                        buttonsCaption()
+//                        database.receiverDao.getAllFlow(it)
+//                    }
+//                    .collectLatest(mAdapter::setItems)
+//            }
+//        }
+//        binding.searchView.setOnQueryTextFocusChangeListener { _, _ -> buttonsCaption() }
+
+        binding.includeEmptyReceiver.apply {
+            setOnCheckedChangeListener { _, isChecked -> includeEmptyReceiverChecked(isChecked) }
+            isChecked = mIncludeEmptyReceiver
+            visibility = if (mCanHasEmptyReceiver) View.VISIBLE else View.GONE
+        }
+        binding.checkAll.setOnClickListener {
+            mTracker.setItemsSelected(mReceivers.map { it.id.asString() }, true)
+            raiseNoneSelected()
+        }
+        binding.uncheckAll.setOnClickListener {
+            mTracker.clearSelection()
+            raiseNoneSelected()
         }
     }
 
-    private fun buttonsCaption() {
-
+    private fun getSelectedReceivers(): List<Receiver?> {
+        val selected = mutableListOf<Receiver?>()
+        if (mIncludeEmptyReceiver)
+            selected.add(null)
+        selected.addAll(mReceivers.filter { mTracker.selection.contains(it.id.asString()) })
+        return selected
     }
 
-    private inner class ReceiverHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_report_receiver,
-                parent,
-                false
-            )
-        ), CompoundButton.OnCheckedChangeListener {
-        private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        var receiver: Receiver? = null
+    private class ReceiverHolder(
+        private val mTracker: SelectionTracker<String>,
+        inflater: LayoutInflater,
+        parent: ViewGroup
+    ) : RecyclerView.ViewHolder(
+        ListItemReportReceiverBinding.inflate(
+            inflater,
+            parent,
+            false
+        ).root
+    ), CompoundButton.OnCheckedChangeListener {
+        private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
+        lateinit var mReceiver: Receiver
 
-        fun bind(receiver: Receiver?, selected: Boolean) {
-            this.receiver = receiver
-            checkBox.text = receiver?.name ?: getString(R.string.budget_receivers_empty)
-            checkBox.isChecked = selected
+        fun bind(receiver: Receiver, selected: Boolean) {
+            this.mReceiver = receiver
+            mCheckBox.text = receiver.name
+            mCheckBox.isChecked = selected
+        }
+
+        fun unbind() {
+            mCheckBox.setOnCheckedChangeListener(null)
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = receiver!!.id.asString()
-            if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
+            val key = mReceiver.id.asString()
+            if (isChecked) mTracker.select(key) else mTracker.deselect(key)
         }
 
         init {
-            checkBox.setOnCheckedChangeListener(this)
+            mCheckBox.setOnCheckedChangeListener(this)
         }
     }
 
-    private inner class ReceiverAdapter : RecyclerView.Adapter<ReceiverHolder>() {
-        private var mReceivers: List<Receiver> = ArrayList()
+    private class ReceiverAdapter : ListAdapter<Receiver, ReceiverHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Receiver>() {
+                override fun areItemsTheSame(oldItem: Receiver, newItem: Receiver) =
+                    oldItem.id == newItem.id
 
-        private var mTracker: SelectionTracker<String>? = null
+                override fun areContentsTheSame(oldItem: Receiver, newItem: Receiver) =
+                    oldItem.name == newItem.name && oldItem.description == newItem.description
+            }
+        }
 
-        fun setTracker(tracker: SelectionTracker<String>?) {
+        private lateinit var mTracker: SelectionTracker<String>
+
+        fun setTracker(tracker: SelectionTracker<String>) {
             mTracker = tracker
         }
 
-        override fun getItemCount(): Int = mReceivers.size
+        override fun getItemId(position: Int): Long =
+            getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
-            val receiver = mReceivers[position]
-            if (mTracker != null)
-                holder.bind(
-                    receiver,
-                    mTracker!!.isSelected(UUIDTypeConverter.fromUUID(receiver.id))
-                )
+            val receiver = getItem(position)
+            holder.bind(
+                receiver,
+                mTracker.isSelected(UUIDTypeConverter.fromUUID(receiver.id))
+            )
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReceiverHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ReceiverHolder(layoutInflater, parent)
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return ReceiverHolder(mTracker, layoutInflater, parent)
         }
 
-        fun setItems(receivers: List<Receiver>) {
-            val diffResult = DiffUtil.calculateDiff(ReceiverDiffCallback(mReceivers, receivers))
-            mReceivers = receivers.toList()
-            diffResult.dispatchUpdatesTo(this)
-        }
-
-        override fun getItemId(position: Int): Long =
-            mReceivers[position].run { id.mostSignificantBits xor id.leastSignificantBits }
-
-        init {
-            setHasStableIds(true)
+        override fun onViewRecycled(holder: ReceiverHolder) {
+            holder.unbind()
+            super.onViewRecycled(holder)
         }
     }
 
@@ -300,18 +279,18 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             fragmentManager: FragmentManager,
             receivers: List<Receiver?>,
             canHasEmptyReceiver: Boolean
-        ): Flow<List<Receiver?>> {
-            val channel = Channel<List<Receiver?>>()
+        ) = channelFlow {
             BudgetReceiverSelectionDialogFragment().apply {
-                okListener = { channel.trySend(it) }
+                okListener = { channel.trySend(getSelectedReceivers()) }
                 cancelListener = { channel.close() }
                 val args = Bundle().apply {
                     putBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
                 }
                 if (receivers.isNotEmpty()) {
-                    args.putString(ARG_RECEIVERS, receivers.joinToString(",") {
-                        it?.id?.asString() ?: "null"
-                    })
+                    args.putStringArray(
+                        ARG_RECEIVERS,
+                        receivers.map { it?.id?.asString() ?: "null" }.toTypedArray()
+                    )
                 }
                 arguments = args
                 show(
@@ -319,7 +298,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                     BudgetReceiverSelectionDialogFragment::class.java.name
                 )
             }
-            return channel.receiveAsFlow()
+            awaitClose()
         }
     }
 }
