@@ -39,7 +39,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     private var mSelected = mutableSetOf<UUID>()
     private var _binding: DialogReportAccountSelectionBinding? = null
     private val binding get() = _binding!!
-    private val mAdapter = AccountAdapter(mSelected)
+    private val mAdapter = AccountAdapter(::select, ::deselect, ::isSelected)
 
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -127,8 +127,22 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         return mAccounts.filter { mSelected.contains(it.id) }
     }
 
+    private fun select(id: UUID) {
+        mSelected.add(id)
+        raiseNoneSelected()
+    }
+
+    private fun deselect(id: UUID) {
+        mSelected.remove(id)
+        raiseNoneSelected()
+    }
+
+    private fun isSelected(id: UUID): Boolean =
+        mSelected.contains(id)
+
     private class AccountHolder(
-        private val mSelected: MutableSet<UUID>,
+        private val mSelect: (UUID) -> Unit,
+        private val mDeselect: (UUID) -> Unit,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -150,12 +164,14 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) mSelected.add(mAccount.id) else mSelected.remove(mAccount.id)
+            if (isChecked) mSelect(mAccount.id) else mDeselect(mAccount.id)
         }
     }
 
     private class AccountAdapter(
-        private val mSelected: MutableSet<UUID>
+        private val mSelect: (UUID) -> Unit,
+        private val mDeselect: (UUID) -> Unit,
+        private val mIsSelected: (UUID) -> Boolean
     ) : ListAdapter<Account, AccountHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<Account>() {
@@ -179,12 +195,12 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
 
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = getItem(position)
-            holder.bind(account, mSelected.contains(account.id))
+            holder.bind(account, mIsSelected(account.id))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return AccountHolder(mSelected, layoutInflater, parent)
+            return AccountHolder(mSelect, mDeselect, layoutInflater, parent)
         }
     }
 

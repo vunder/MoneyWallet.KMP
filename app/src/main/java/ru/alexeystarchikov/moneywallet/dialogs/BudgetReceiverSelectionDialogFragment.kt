@@ -45,7 +45,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     private val mSelected = mutableSetOf<UUID>()
     private var _binding: DialogReportReceiverSelectionBinding? = null
     private val binding get() = _binding!!
-    private val mAdapter = ReceiverAdapter(mSelected)
+    private val mAdapter = ReceiverAdapter(::select, ::deselect, ::isSelected)
 
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -160,8 +160,22 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         return selected
     }
 
+    private fun select(id: UUID) {
+        mSelected.add(id)
+        raiseNoneSelected()
+    }
+
+    private fun deselect(id: UUID) {
+        mSelected.remove(id)
+        raiseNoneSelected()
+    }
+
+    private fun isSelected(id: UUID): Boolean =
+        mSelected.contains(id)
+
     private class ReceiverHolder(
-        private var mSelected: MutableSet<UUID>,
+        private val mSelect: (UUID) -> Unit,
+        private val mDeselect: (UUID) -> Unit,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -183,12 +197,14 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) mSelected.add(mReceiver.id) else mSelected.remove(mReceiver.id)
+            if (isChecked) mSelect(mReceiver.id) else mDeselect(mReceiver.id)
         }
     }
 
     private class ReceiverAdapter(
-        private var mSelected: MutableSet<UUID>
+        private val mSelect: (UUID) -> Unit,
+        private val mDeselect: (UUID) -> Unit,
+        private val mIsSelected: (UUID) -> Boolean
     ) : ListAdapter<Receiver, ReceiverHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<Receiver>() {
@@ -205,12 +221,12 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
             val receiver = getItem(position)
-            holder.bind(receiver, mSelected.contains(receiver.id))
+            holder.bind(receiver, mIsSelected(receiver.id))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReceiverHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return ReceiverHolder(mSelected, layoutInflater, parent)
+            return ReceiverHolder(mSelect, mDeselect, layoutInflater, parent)
         }
     }
 
