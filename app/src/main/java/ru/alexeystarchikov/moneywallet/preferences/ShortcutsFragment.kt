@@ -1,14 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -45,7 +48,49 @@ class ShortcutsFragment : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentShortcutsBinding.inflate(inflater, container, false)
-        shortcutsAdapter = ShortcutsAdapter()
+        shortcutsAdapter = ShortcutsAdapter(
+            database,
+            { id, shortText, longText, transaction, tags ->
+                val intent = Intent(context, ShortcutEditActivity::class.java)
+                ShortcutsHelper.setData(intent, transaction, tags)
+                ShortcutsHelper.setId(intent, id)
+                ShortcutsHelper.setShortTitle(intent, shortText)
+                ShortcutsHelper.setLongTitle(intent, longText)
+                startActivity(intent)
+            },
+            { id, shortText, longText, transaction, tags ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val info = ShortcutsHelper.transactionToShortcut(
+                        requireContext(),
+                        id,
+                        shortText,
+                        longText,
+                        transaction,
+                        tags
+                    )
+                    val shortcutManager =
+                        requireContext().getSystemService(ShortcutManager::class.java)
+                    pinShortcut(shortcutManager, info)
+                }
+            },
+            { id, shortText ->
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return@ShortcutsAdapter
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.prefs_shortcuts_remove_title)
+                    .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                        val shortcutManager =
+                            requireContext().getSystemService(ShortcutManager::class.java)
+                                ?: return@setPositiveButton
+                        shortcutManager.removeDynamicShortcuts(listOf(id))
+                        if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
+                            shortcutManager.disableShortcuts(listOf(id))
+                        refreshList()
+                    }
+                    .show()
+            }
+        )
         binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(activity)
             adapter = shortcutsAdapter
@@ -54,6 +99,21 @@ class ShortcutsFragment : FragmentBase() {
         binding.addShortcut.setOnClickListener { addShortcutClick() }
 
         return binding.root
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun pinShortcut(shortcutManager: ShortcutManager, info: ShortcutInfo) {
+        if (!shortcutManager.isRequestPinShortcutSupported)
+            return
+        val pinnedShortcutCallbackIntent = shortcutManager.createShortcutResultIntent(info)
+        val successCallback =
+            PendingIntent.getBroadcast(
+                context,
+                11111,
+                pinnedShortcutCallbackIntent,
+                PendingIntent.FLAG_IMMUTABLE
+            )
+        shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }
 
     override fun onDestroyView() {
@@ -114,8 +174,12 @@ class ShortcutsFragment : FragmentBase() {
         binding.addShortcut.visibility = View.VISIBLE
     }
 
-    internal inner class ShortcutViewHolder(private val binding: ListItemShortcutBinding) :
-        RecyclerView.ViewHolder(binding.root), View.OnClickListener {
+    internal class ShortcutViewHolder(
+        private val binding: ListItemShortcutBinding,
+        private val click: (String, String, String, Transaction, List<String>?) -> Unit,
+        private val longClick: (String, String, String, Transaction, List<String>?) -> Unit,
+        private val deleteClick: (String, String) -> Unit
+    ) : RecyclerView.ViewHolder(binding.root) {
         private var id: String = ""
         private var shortText: String = ""
         private var longText: String = ""
@@ -127,7 +191,8 @@ class ShortcutsFragment : FragmentBase() {
             shortText: String,
             longText: String,
             transaction: Transaction,
-            tags: List<String>?
+            tags: List<String>?,
+            database: MoneyWalletDatabase
         ) {
             this.id = id
             this.shortText = shortText
@@ -140,9 +205,11 @@ class ShortcutsFragment : FragmentBase() {
                 transaction.otherTransactionId != null -> {
                     binding.iconType.setImageResource(R.drawable.ic_arrow_transfer_24dp)
                 }
+
                 transaction.amount > BigDecimal.ZERO -> {
                     binding.iconType.setImageResource(R.drawable.ic_arrow_income_24dp)
                 }
+
                 else -> {
                     binding.iconType.setImageResource(R.drawable.ic_arrow_expense_24dp)
                 }
@@ -185,47 +252,36 @@ class ShortcutsFragment : FragmentBase() {
             }
         }
 
-        override fun onClick(v: View) {
-            val intent = Intent(context, ShortcutEditActivity::class.java)
-            ShortcutsHelper.setData(intent, transaction!!, tags)
-            ShortcutsHelper.setId(intent, id)
-            ShortcutsHelper.setShortTitle(intent, shortText)
-            ShortcutsHelper.setLongTitle(intent, longText)
-            startActivity(intent)
-        }
-
         init {
-            binding.cardView.setOnClickListener(this)
-            binding.shortcutDelete.setOnClickListener {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return@setOnClickListener
-                val activity = activity ?: return@setOnClickListener
-                AlertDialog.Builder(activity)
-                    .setTitle(R.string.prefs_shortcuts_remove_title)
-                    .setMessage(getString(R.string.prefs_shortcuts_remove_message, shortText))
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                        val shortcutManager = activity.getSystemService(ShortcutManager::class.java)
-                            ?: return@setPositiveButton
-                        shortcutManager.removeDynamicShortcuts(listOf(id))
-                        if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
-                            shortcutManager.disableShortcuts(listOf(id))
-                        refreshList()
-                    }
-                    .show()
+            binding.cardView.setOnClickListener {
+                click(id, shortText, longText, transaction!!, tags)
             }
+            binding.cardView.setOnLongClickListener {
+                longClick(id, shortText, longText, transaction!!, tags)
+                return@setOnLongClickListener true
+            }
+            binding.shortcutDelete.setOnClickListener { deleteClick(id, shortText) }
         }
     }
 
-    private inner class ShortcutsAdapter : RecyclerView.Adapter<ShortcutViewHolder>() {
+    private class ShortcutsAdapter(
+        private val database: MoneyWalletDatabase,
+        private val click: (String, String, String, Transaction, List<String>?) -> Unit,
+        private val longClick: (String, String, String, Transaction, List<String>?) -> Unit,
+        private val deleteClick: (String, String) -> Unit
+    ) : RecyclerView.Adapter<ShortcutViewHolder>() {
         private var items: List<ShortcutsInfo> = emptyList()
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ShortcutViewHolder {
-            val layoutInflater = LayoutInflater.from(context)
+            val layoutInflater = LayoutInflater.from(parent.context)
             return ShortcutViewHolder(
                 ListItemShortcutBinding.inflate(
                     layoutInflater,
                     parent,
                     false
-                )
+                ),
+                click,
+                longClick,
+                deleteClick
             )
         }
 
@@ -236,7 +292,8 @@ class ShortcutsFragment : FragmentBase() {
                 shortcutsInfo.shortText,
                 shortcutsInfo.longText,
                 shortcutsInfo.transaction,
-                shortcutsInfo.tags
+                shortcutsInfo.tags,
+                database
             )
         }
 
