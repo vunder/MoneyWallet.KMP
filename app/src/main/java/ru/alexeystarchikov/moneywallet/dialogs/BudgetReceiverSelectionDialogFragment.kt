@@ -253,10 +253,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
             val receiver = getItem(position)
-            holder.bind(
-                receiver,
-                mTracker.isSelected(receiver.id.asString())
-            )
+            holder.bind(receiver, mTracker.isSelected(receiver.id.asString()))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReceiverHolder {
