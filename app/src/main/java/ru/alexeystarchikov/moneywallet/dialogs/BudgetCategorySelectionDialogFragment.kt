@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.CompoundButton
@@ -14,10 +13,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.selection.ItemDetailsLookup
-import androidx.recyclerview.selection.ItemKeyProvider
-import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -25,27 +20,31 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogBudgetCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetCategorySelectionDialogFragment : DialogFragment() {
-    private var mAdapter: CategoryAdapter? = null
     private var mCategories = emptyList<Category>()
-    private lateinit var mTracker: SelectionTracker<String>
-    private var ignoreRecursiveSelection = false
+    private var mSelected = mutableSetOf<UUID>()
     private var _binding: DialogBudgetCategorySelectionBinding? = null
     private val binding get() = _binding!!
+    private val mAdapter = CategoryAdapter(::select, ::deselect, ::isSelected)
 
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
@@ -71,118 +70,100 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog(binding: DialogBudgetCategorySelectionBinding, bundle: Bundle) {
-        binding.checkAll.setOnClickListener {
-            ignoreRecursiveSelection = true
-            mTracker.setItemsSelected(mCategories.map { it.id.asString() }, true)
-            ignoreRecursiveSelection = false
-        }
-        binding.uncheckAll.setOnClickListener {
-            mTracker.clearSelection()
-        }
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        mAdapter = CategoryAdapter()
         binding.recyclerView.adapter = mAdapter
+
         val ids = ArrayList<UUID>()
         if (bundle.containsKey(ARG_CATEGORIES)) {
             ids.addAll(
                 bundle.getStringArray(ARG_CATEGORIES)?.map { it.toUUID() }
                     ?: emptyList())
         }
-        mTracker = SelectionTracker.Builder(
-            "BudgetCategoriesSelector",
-            binding.recyclerView,
-            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                override fun getKey(position: Int): String {
-                    return mCategories[position].id.asString()
-                }
 
-                override fun getPosition(key: String): Int {
-                    val id = key.toUUID()
-                    return mCategories.indexOfFirst { it.id == id }
-                }
-            },
-            object : ItemDetailsLookup<String>() {
-                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                    if (view != null) {
-                        val vh = binding.recyclerView.getChildViewHolder(view)
-                        if (vh is CategoryHolder) {
-                            return object : ItemDetails<String>() {
-                                override fun getPosition(): Int =
-                                    vh.bindingAdapterPosition
-
-                                override fun getSelectionKey(): String =
-                                    vh.mCategory.id.asString()
-                            }
-                        }
-                    }
-                    return null
-                }
-            },
-            StorageStrategy.createStringStorage()
-        )
-            .build()
-        ids.forEach { mTracker.select(it.asString()) }
-        mTracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
-            override fun onItemStateChanged(key: String, selected: Boolean) {
-                if (ignoreRecursiveSelection) return
-                ignoreRecursiveSelection = true
-                val localIds: MutableList<String> = ArrayList()
-                val queue: MutableList<Category> = ArrayList()
-                val id = key.toUUID()
-                for (item in mCategories) {
-                    if (item.id == id) {
-                        queue.add(item)
-                        break
-                    }
-                }
-                var selectedCount = mTracker.selection.size()
-                while (queue.isNotEmpty()) {
-                    val (id1) = queue[0]
-                    queue.removeAt(0)
-                    for (i in mCategories.indices) {
-                        if (mCategories[i].parentId == id1) {
-                            queue.add(mCategories[i])
-                            localIds.add(mCategories[i].id.asString())
-                            ++selectedCount
-                        }
-                    }
-                }
-                if (localIds.isNotEmpty()) mTracker.setItemsSelected(localIds, selected)
-                ignoreRecursiveSelection = false
-            }
-
-            override fun onSelectionChanged() {
-            }
-        })
-        mAdapter?.setTracker(mTracker)
         lifecycleScope.launch {
             mDatabase.categoryRepo
                 .all
                 .collect { categories ->
                     mCategories = categories
-                    mAdapter?.setItems(mCategories)
+                    if (ids.isEmpty()) {
+                        mSelected.addAll(mCategories.map { it.id })
+                    } else {
+                        mSelected.addAll(ids)
+                    }
+                    mAdapter.setItems(mCategories)
                 }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.searchView.collectLatestChange(::queryCategories)
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { mDatabase.categoryDao.getAllFlow(it) }
+                    .collectLatest(mAdapter::setItems)
             }
+        }
+
+        binding.checkAll.setOnClickListener {
+            mSelected.addAll(mAdapter.currentList.map { it.category.id })
+            mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
+        }
+        binding.uncheckAll.setOnClickListener {
+            mSelected.removeAll(mAdapter.currentList.map { it.category.id }.toSet())
+            mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
         }
     }
 
-    private fun queryCategories(searchText: String) {
-//        mDatabase
-//            .categoryDao
-//            .getAll(searchText)
-//            .observe(this) { mAdapter?.submitList(it) }
+    private fun getSelectedCategories(): List<Category> =
+        mCategories.filter { mSelected.contains(it.id) }
+
+    private fun select(id: UUID, position: Int) {
+        mSelected.add(id)
+
+        val localIds = getAllChildren(id)
+        if (localIds.isNotEmpty()) {
+            mSelected.addAll(localIds)
+            mAdapter.notifyItemRangeChanged(position, localIds.size)
+        }
     }
 
-    private fun getSelectedCategories(): List<Category> =
-        mCategories.filter { mTracker.selection.contains(it.id.asString()) }
+    private fun deselect(id: UUID, position: Int) {
+        mSelected.remove(id)
+
+        val localIds = getAllChildren(id)
+        if (localIds.isNotEmpty()) {
+            mSelected.removeAll(localIds)
+            mAdapter.notifyItemRangeChanged(position, localIds.size)
+        }
+    }
+
+    private fun getAllChildren(id: UUID): Set<UUID> {
+        val localIds = mutableSetOf(id)
+        val queue: MutableList<Category> = ArrayList()
+        for (item in mCategories) {
+            if (item.id == id) {
+                queue.add(item)
+                break
+            }
+        }
+        while (queue.isNotEmpty()) {
+            val (id1) = queue[0]
+            queue.removeAt(0)
+            for (i in mCategories.indices) {
+                if (mCategories[i].parentId == id1) {
+                    queue.add(mCategories[i])
+                    localIds.add(mCategories[i].id)
+                }
+            }
+        }
+        return localIds
+    }
+
+    private fun isSelected(id: UUID): Boolean =
+        mSelected.contains(id)
 
     private class CategoryHolder(
-        private val mTracker: SelectionTracker<String>,
+        private val mSelect: (UUID, Int) -> Unit,
+        private val mDeselect: (UUID, Int) -> Unit,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -196,6 +177,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.selector)
 
         fun bind(item: Category, level: Int, isActivated: Boolean) {
+            mCheckBox.setOnCheckedChangeListener(null)
             mCategory = item
             mCheckBox.text = String.format(
                 "%s%s",
@@ -203,24 +185,19 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 mCategory.name
             )
             mCheckBox.isChecked = isActivated
-        }
-
-        fun unbind() {
-            mCheckBox.setOnCheckedChangeListener(null)
+            mCheckBox.setOnCheckedChangeListener(this)
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = mCategory.id.asString()
-            if (isChecked) mTracker.select(key) else mTracker.deselect(key)
-        }
-
-        init {
-            mCheckBox.setOnCheckedChangeListener(this)
+            if (isChecked) mSelect(mCategory.id, bindingAdapterPosition) else mDeselect(mCategory.id, bindingAdapterPosition)
         }
     }
 
-    private class CategoryAdapter :
-        ListAdapter<CategoryAdapter.CategoryItem, CategoryHolder>(callback) {
+    private class CategoryAdapter(
+        private val mSelect: (UUID, Int) -> Unit,
+        private val mDeselect: (UUID, Int) -> Unit,
+        private val mIsSelected: (UUID) -> Boolean
+    ) : ListAdapter<CategoryAdapter.CategoryItem, CategoryHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
                 override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
@@ -234,12 +211,6 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
-        private lateinit var mTracker: SelectionTracker<String>
-
-        fun setTracker(tracker: SelectionTracker<String>) {
-            this.mTracker = tracker
-        }
-
         class CategoryItem(var category: Category, var level: Int)
 
         override fun getItemId(position: Int): Long =
@@ -250,18 +221,13 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             holder.bind(
                 category.category,
                 category.level,
-                mTracker.isSelected(category.category.id.asString())
+                mIsSelected(category.category.id)
             )
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return CategoryHolder(mTracker, layoutInflater, parent)
-        }
-
-        override fun onViewRecycled(holder: CategoryHolder) {
-            holder.unbind()
-            super.onViewRecycled(holder)
+            return CategoryHolder(mSelect, mDeselect, layoutInflater, parent)
         }
 
         fun setItems(categories: List<Category>) {
