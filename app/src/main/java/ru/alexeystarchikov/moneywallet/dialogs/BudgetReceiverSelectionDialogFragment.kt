@@ -42,7 +42,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
     private var mCanHasEmptyReceiver = false
     private var mIncludeEmptyReceiver = false
     private var mReceivers: List<Receiver> = emptyList()
-    private val mSelected = mutableSetOf<Receiver>()
+    private val mSelected = mutableSetOf<UUID>()
     private var _binding: DialogReportReceiverSelectionBinding? = null
     private val binding get() = _binding!!
     private val mAdapter = ReceiverAdapter(mSelected)
@@ -113,9 +113,9 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                 .collect { list ->
                     mReceivers = list
                     if (ids.isEmpty()) {
-                        mSelected.addAll(mReceivers)
+                        mSelected.addAll(mReceivers.map { it.id })
                     } else {
-                        mSelected.addAll(mReceivers.filter { ids.contains(it.id) })
+                        mSelected.addAll(ids.filterNotNull())
                     }
                     mAdapter.submitList(list)
                     raiseNoneSelected()
@@ -139,12 +139,12 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             visibility = if (mCanHasEmptyReceiver) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            mSelected.addAll(mAdapter.currentList)
+            mSelected.addAll(mAdapter.currentList.map { it.id })
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
-            mSelected.removeAll(mAdapter.currentList.toSet())
+            mSelected.removeAll(mAdapter.currentList.map { it.id }.toSet())
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
@@ -155,13 +155,13 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         if (!mIncludeEmptyReceiver || mSelected.size != mReceivers.size) {
             if (mIncludeEmptyReceiver)
                 selected.add(null)
-            selected.addAll(mSelected)
+            selected.addAll(mReceivers.filter { mSelected.contains(it.id) })
         }
         return selected
     }
 
     private class ReceiverHolder(
-        private var mSelected: MutableSet<Receiver>,
+        private var mSelected: MutableSet<UUID>,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -175,22 +175,20 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
         lateinit var mReceiver: Receiver
 
         fun bind(receiver: Receiver, selected: Boolean) {
+            mCheckBox.setOnCheckedChangeListener(null)
             this.mReceiver = receiver
             mCheckBox.text = receiver.name
             mCheckBox.isChecked = selected
+            mCheckBox.setOnCheckedChangeListener(this)
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) mSelected.add(mReceiver) else mSelected.remove(mReceiver)
-        }
-
-        init {
-            mCheckBox.setOnCheckedChangeListener(this)
+            if (isChecked) mSelected.add(mReceiver.id) else mSelected.remove(mReceiver.id)
         }
     }
 
     private class ReceiverAdapter(
-        private var mSelected: MutableSet<Receiver>
+        private var mSelected: MutableSet<UUID>
     ) : ListAdapter<Receiver, ReceiverHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<Receiver>() {
@@ -207,7 +205,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
 
         override fun onBindViewHolder(holder: ReceiverHolder, position: Int) {
             val receiver = getItem(position)
-            holder.bind(receiver, mSelected.contains(receiver))
+            holder.bind(receiver, mSelected.contains(receiver.id))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReceiverHolder {

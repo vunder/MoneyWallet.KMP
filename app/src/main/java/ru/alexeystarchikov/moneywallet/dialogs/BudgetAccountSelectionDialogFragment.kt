@@ -4,18 +4,15 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.selection.ItemDetailsLookup
-import androidx.recyclerview.selection.ItemKeyProvider
-import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.StorageStrategy
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -25,22 +22,24 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableAccountBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetAccountSelectionDialogFragment : DialogFragment() {
-    private lateinit var mTracker: SelectionTracker<String>
     private var mAccounts: List<Account> = emptyList()
+    private var mSelected = mutableSetOf<UUID>()
     private var _binding: DialogReportAccountSelectionBinding? = null
     private val binding get() = _binding!!
-    private val mAdapter = AccountAdapter()
+    private val mAdapter = AccountAdapter(mSelected)
 
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -70,7 +69,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         if (dialog != null) {
             val button = (dialog as AlertDialog?)!!.getButton(AlertDialog.BUTTON_POSITIVE)
             if (button != null) {
-                button.isEnabled = mTracker.hasSelection()
+                button.isEnabled = mSelected.isNotEmpty()
             }
         }
     }
@@ -86,44 +85,6 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                 ?.forEach { ids.add(it.toUUID()) }
         }
 
-        mTracker = SelectionTracker.Builder(
-            "BudgetAccountsSelector",
-            binding.recyclerView,
-            object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                override fun getKey(position: Int): String =
-                    mAccounts[position].id.asString()
-
-                override fun getPosition(key: String): Int {
-                    val id = key.toUUID()
-                    return mAccounts.indexOfFirst { it.id == id }
-                }
-            },
-            object : ItemDetailsLookup<String>() {
-                override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                    if (view != null) {
-                        val vh = binding.recyclerView.getChildViewHolder(view)
-                        if (vh is AccountHolder) {
-                            return object : ItemDetails<String>() {
-                                override fun getPosition(): Int = vh.bindingAdapterPosition
-
-                                override fun getSelectionKey(): String = vh.mAccount.id.asString()
-                            }
-                        }
-                    }
-                    return null
-                }
-            },
-            StorageStrategy.createStringStorage()
-        )
-            .build()
-        mTracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
-            override fun onItemStateChanged(key: String, selected: Boolean) {}
-
-            override fun onSelectionChanged() = raiseNoneSelected()
-        })
-        mAdapter.setTracker(mTracker)
-
         lifecycleScope.launch {
             database
                 .accountRepo
@@ -131,41 +92,43 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
                 .collect { list ->
                     mAccounts = list
                     if (ids.isEmpty())
-                        mTracker.setItemsSelected(mAccounts.map { it.id.asString() }, true)
+                        mSelected.addAll(mAccounts.map { it.id })
                     else
-                        ids.forEach { mTracker.select(it.asString()) }
+                        mSelected.addAll(ids)
                     mAdapter.submitList(list)
                     raiseNoneSelected()
                 }
         }
-//        lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.STARTED) {
-//                binding.searchView.queryTextChangeFlow()
-//                    .debounce(Settings.SEARCH_DELAY)
-//                    .distinctUntilChanged()
-//                    .flatMapMerge { database.accountDao.query(it) }
-//                    .collectLatest(mAdapter::submitList)
-//            }
-//        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.searchView.queryTextChangeFlow()
+                    .debounce(Settings.SEARCH_DELAY)
+                    .distinctUntilChanged()
+                    .flatMapMerge { database.accountDao.query(it) }
+                    .collect(mAdapter::submitList)
+            }
+        }
+
         binding.checkAll.setOnClickListener {
-            mTracker.setItemsSelected(mAccounts.map { it.id.asString() }, true)
+            mSelected.addAll(mAdapter.currentList.map { it.id })
+            mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
-            mTracker.clearSelection()
+            mSelected.removeAll(mAdapter.currentList.map { it.id }.toSet())
+            mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
     }
 
     private fun getSelectedAccounts(): List<Account> {
-        val selected = mutableListOf<Account>()
-        if (mAccounts.any { !mTracker.selection.contains(it.id.asString()) })
-            selected.addAll(mAccounts.filter { mTracker.selection.contains(it.id.asString()) })
-        return selected
+        if (mSelected.size == mAccounts.size)
+            return emptyList()
+        return mAccounts.filter { mSelected.contains(it.id) }
     }
 
     private class AccountHolder(
-        private val mTracker: SelectionTracker<String>,
+        private val mSelected: MutableSet<UUID>,
         inflater: LayoutInflater,
         parent: ViewGroup
     ) : RecyclerView.ViewHolder(
@@ -179,22 +142,21 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         lateinit var mAccount: Account
 
         fun bind(account: Account, selected: Boolean) {
+            mCheckBox.setOnCheckedChangeListener(null)
             mAccount = account
             mCheckBox.text = account.name
             mCheckBox.isChecked = selected
+            mCheckBox.setOnCheckedChangeListener(this)
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = mAccount.id.asString()
-            if (isChecked) mTracker.select(key) else mTracker.deselect(key)
-        }
-
-        init {
-            mCheckBox.setOnCheckedChangeListener(this)
+            if (isChecked) mSelected.add(mAccount.id) else mSelected.remove(mAccount.id)
         }
     }
 
-    private class AccountAdapter : ListAdapter<Account, AccountHolder>(callback) {
+    private class AccountAdapter(
+        private val mSelected: MutableSet<UUID>
+    ) : ListAdapter<Account, AccountHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<Account>() {
                 override fun areItemsTheSame(oldItem: Account, newItem: Account) =
@@ -212,23 +174,17 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             }
         }
 
-        private lateinit var mTracker: SelectionTracker<String>
-
-        fun setTracker(tracker: SelectionTracker<String>) {
-            mTracker = tracker
-        }
-
         override fun getItemId(position: Int): Long =
             getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = getItem(position)
-            holder.bind(account, mTracker.isSelected(account.id.asString()))
+            holder.bind(account, mSelected.contains(account.id))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return AccountHolder(mTracker, layoutInflater, parent)
+            return AccountHolder(mSelected, layoutInflater, parent)
         }
     }
 
