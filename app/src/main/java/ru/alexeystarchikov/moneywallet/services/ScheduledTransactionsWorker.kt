@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -173,9 +172,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         ) // Shifting to two days ahead to get rid of time o day comparison
         val futureDate = calendar.time
 
-        calendar.add(Calendar.DATE, -4) // Shifting four days to get "yesterday"
-        val yesterday = calendar.time
-
         val schedules =
             database.scheduledTransactionDao.schedule.filter { it.nextPayDate.before(futureDate) }
         var expiredCount = 0
@@ -183,7 +179,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         var todayCount = 0
         val messages = HashMap<String, MutableList<String>>()
         val titles = mutableListOf<String>()
-        val sdf = SimpleDateFormat("dd.MM", Locale.getDefault())
         for (schedule in schedules) {
             val state = when {
                 schedule.nextPayDate.after(tomorrow) -> State.Execute
@@ -195,20 +190,49 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 State.Expired ->
                     // Expired transaction
                     ++expiredCount
+
                 State.Today ->
                     // Today's transaction
                     ++todayCount
+
                 State.Execute ->
                     ++executeCount
             }
 
             val currency = database.currencyDao.getForAccount(schedule.accountId)
+            //
+            val nextPayDateCalendar = Calendar.getInstance(Locale.getDefault()).apply {
+                time = schedule.nextPayDate
+                resetTime()
+            }
+            val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+            val days = TimeUnit.DAYS.convert(
+                nextPayDateCalendar.timeInMillis - todayCalendar.timeInMillis,
+                TimeUnit.MILLISECONDS
+            ).toInt()
+            //
             val title = when {
-                (yesterday.before(schedule.nextPayDate) && today.after(schedule.nextPayDate)) ->
+                days < -2 ->
+                    // %d days expired
+                    getString(R.string.notifications_schedule_reminder_days_ago, abs(days))
+
+                days == -2 ->
+                    getString(R.string.notifications_schedule_reminder_day_before_yesterday)
+
+                days == -1 ->
                     getString(R.string.notifications_schedule_reminder_yesterday)
-                (today.before(schedule.nextPayDate) && tomorrow.after(schedule.nextPayDate)) ->
+
+                days == 0 ->
                     getString(R.string.notifications_schedule_reminder_today)
-                else -> sdf.format(schedule.nextPayDate)
+
+                days == 1 ->
+                    getString(R.string.notifications_schedule_reminder_tomorrow)
+
+                days == 2 ->
+                    getString(R.string.notifications_schedule_reminder_day_after_tomorrow)
+
+                else ->
+                    getString(R.string.notifications_schedule_reminder_days_later, days)
             }
             val amount = currency.amountToText(schedule.amount)
             var list = messages[title]
