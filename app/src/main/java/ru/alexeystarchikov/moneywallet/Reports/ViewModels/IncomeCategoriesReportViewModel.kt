@@ -5,13 +5,15 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.models.Category
 import javax.inject.Inject
 
-class IncomeCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CategoriesReportReportBase(database) {
+class IncomeCategoriesReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase
+) : CategoriesReportReportBase(database), ReportItemTransaction {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
-                ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
+            ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
+            ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
+            ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
+            ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
         )
     }
 

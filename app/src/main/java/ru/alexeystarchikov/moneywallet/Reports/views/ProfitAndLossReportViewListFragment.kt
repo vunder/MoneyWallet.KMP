@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListProfitLossBinding
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import java.math.BigDecimal
 
 class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
@@ -76,7 +77,10 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                     tableRow.layoutParams = TableLayout.LayoutParams(
                         TableLayout.LayoutParams.MATCH_PARENT,
                         TableLayout.LayoutParams.WRAP_CONTENT
-                    )
+                    ).apply {
+                        topMargin = requireContext().getPixels(4)
+                        bottomMargin = requireContext().getPixels(4)
+                    }
                     tv = TextView(context)
                     tv.text = plItem.Title
                     tableRow.addView(tv, 0)
@@ -89,6 +93,7 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                     tv = TextView(context)
                     tv.text = plItem.ValueText
                     tableRow.addView(tv, 3)
+                    tableRow.setOnClickListener { viewModel.setChartItem(item) }
                     binding.table.addView(tableRow, row++)
                     totalProfit = totalProfit.add(plItem.profit)
                     totalLoss = totalLoss.add(plItem.loss)
