@@ -1013,6 +1013,7 @@
         <item>Декабрь</item>
     </array>
 
+    <!-- Transactions on map -->
     <string name="transactions_on_map">Платежи на карте</string>
 
     <!--Mobile services-->

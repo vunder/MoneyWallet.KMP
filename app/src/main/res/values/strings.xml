@@ -1030,6 +1030,7 @@ Or you can restore all data from server</string>
         <item>December</item>
     </array>
 
+    <!-- Transactions on map -->
     <string name="transactions_on_map">Transactions on Map</string>
 
     <!--Mobile services-->
