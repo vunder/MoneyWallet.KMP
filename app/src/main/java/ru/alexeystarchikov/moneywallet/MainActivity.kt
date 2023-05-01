@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
+import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -307,6 +308,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         lastPress = 0
         backpressToast?.cancel()
         return when (menuItem.itemId) {
+            R.id.map -> {
+                startActivity(Intent(this, MapViewActivity::class.java))
+                true
+            }
+
             R.id.synchronize -> {
                 try {
                     val info = SynchronizationWorker.getWorkInfos(this)
