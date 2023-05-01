@@ -12,12 +12,12 @@
                     android:id="@+id/map_view_markers"
                     android:checked="true"
                     android:icon="@drawable/ic_location_on_black_24dp"
-                    android:title="markers" />
+                    android:title="@string/transactions_on_map_markers" />
 
                 <item
                     android:id="@+id/map_view_heat"
                     android:icon="@drawable/ic_my_location_black_24dp"
-                    android:title="heat" />
+                    android:title="@string/transactions_on_map_heatmap" />
             </group>
         </menu>
     </item>

@@ -1015,6 +1015,8 @@
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Платежи на карте</string>
+    <string name="transactions_on_map_markers">Маркеры</string>
+    <string name="transactions_on_map_heatmap">Тепловая карта</string>
 
     <!--Mobile services-->
     <string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>

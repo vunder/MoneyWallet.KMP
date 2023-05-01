@@ -1015,6 +1015,8 @@ Or you can restore all data from server</string>
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Transactions on Map</string>
+    <string name="transactions_on_map_markers">Markery</string>
+    <string name="transactions_on_map_heatmap">Teplotní mapa</string>
 
     <!--Mobile services-->
     <string name="no_mobile_services_found">No Mobile Services Found</string>
