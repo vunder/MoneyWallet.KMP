@@ -32,7 +32,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
+import java.util.UUID
 
 @AndroidEntryPoint
 class MapViewFragment : FragmentBase(), OnMapReadyCallback {
@@ -73,6 +75,12 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
 
         val boundariesListener = BoundariesListener(map)
         val clusterManager = ClusterManager<MapMarker>(requireContext(), map)
+        clusterManager.setOnClusterItemClickListener {
+            false
+        }
+        clusterManager.setOnClusterItemInfoWindowClickListener {
+            requireContext().startActivity(TransactionActivity.newIntent(requireContext(), it.id))
+        }
 //        val mapRenderer = MapMarkersRenderer(
 //            context = this,
 //            callback = this,
@@ -107,7 +115,11 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
 //                                    .position(it.first)
 //                                    .title("${it.second.date}: ${it.second.amount}")
 //                            )
-                            MapMarker("${it.second.date}: ${it.second.amount}", it.first)
+                            MapMarker(
+                                it.second.id,
+                                "${it.second.date}: ${it.second.amount}",
+                                it.first
+                            )
                         }
                     clusterManager.clearItems()
                     clusterManager.addItems(markers)
@@ -137,6 +149,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
     }
 
     data class MapMarker(
+        val id: UUID,
         val titleText: String,
         val location: LatLng,
     ) : ClusterItem {
