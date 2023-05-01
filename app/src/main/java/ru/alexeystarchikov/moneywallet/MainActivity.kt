@@ -308,11 +308,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         lastPress = 0
         backpressToast?.cancel()
         return when (menuItem.itemId) {
-            R.id.map -> {
-                startActivity(Intent(this, MapViewActivity::class.java))
-                true
-            }
-
             R.id.synchronize -> {
                 try {
                     val info = SynchronizationWorker.getWorkInfos(this)
@@ -369,6 +364,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             R.id.main_top_menu_loan_calculator -> {
                 val loanCalculatorIntent = LoanCalculatorActivity.newIntent(this)
                 startActivity(loanCalculatorIntent)
+                true
+            }
+
+            R.id.main_top_menu_map -> {
+                startActivity(Intent(this, MapViewActivity::class.java))
                 true
             }
 

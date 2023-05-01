@@ -1013,6 +1013,8 @@
         <item>Декабрь</item>
     </array>
 
+    <string name="transactions_on_map">Платежи на карте</string>
+
     <!--Mobile services-->
     <string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>
     <string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%1$s)</string>

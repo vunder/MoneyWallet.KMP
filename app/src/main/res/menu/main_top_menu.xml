@@ -3,11 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/map"
-        android:title="Map"
-        android:icon="@drawable/ic_location_on_black_24dp"
-        app:showAsAction="always" />
-    <item
         android:id="@+id/synchronize"
         android:title="@string/prefs_sync_button"
         android:icon="@drawable/ic_sync_animated"
@@ -31,6 +26,9 @@
     <item
         android:id="@+id/main_top_menu_calendar"
         android:title="@string/calendar_view_title"/>
+    <item
+        android:id="@+id/main_top_menu_map"
+        android:title="@string/transactions_on_map" />
     <item
         android:id="@+id/main_top_menu_about"
         android:title="@string/prefs_about" />
