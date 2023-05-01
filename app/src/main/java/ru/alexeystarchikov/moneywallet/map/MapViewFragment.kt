@@ -26,6 +26,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -75,6 +78,8 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
         }
 
         lifecycleScope.launch {
+            val dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext())
+            val formatter = SimpleDateFormat(dateFormat, Locale.getDefault())
             boundariesListener.boundariesFlow
                 .flatMapLatest { bounds ->
                     mViewModel.get(
@@ -90,13 +95,17 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
                             LatLng(
                                 it.location.latitude,
                                 it.location.longitude
-                            ) to it.transaction
+                            ) to it
                         }
                         .filter { bounds.contains(it.first) }
                         .map {
                             MapMarker(
-                                it.second.id,
-                                "${it.second.date}: ${it.second.amount}",
+                                it.second.transaction.id,
+                                "${formatter.format(it.second.transaction.date)}: ${
+                                    it.second.currency.amountToText(
+                                        it.second.transaction.amount
+                                    )
+                                }",
                                 it.first
                             )
                         }

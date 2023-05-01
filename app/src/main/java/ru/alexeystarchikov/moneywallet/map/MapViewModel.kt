@@ -2,12 +2,10 @@ package ru.alexeystarchikov.moneywallet.map
 
 import androidx.lifecycle.ViewModel
 import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,12 +17,13 @@ class MapViewModel @Inject constructor(
         topLeftLon: Double,
         bottomRightLat: Double,
         bottomRightLon: Double
-    ): Flow<List<TransactionWithLocation>> {
+    ): Flow<List<TransactionInfo>> {
         val query =
             """
                 SELECT
                     *
                 FROM `Transaction`
+                INNER JOIN Account ON AccountAccountID=AccountID
                 INNER JOIN TransactionLocation ON ParentTransactionTransactionID=TransactionID
                 WHERE
                     TransactionLocation.Latitude>=?
@@ -32,11 +31,17 @@ class MapViewModel @Inject constructor(
                     AND TransactionLocation.Longitude>=?
                     AND TransactionLocation.Longitude<=?
                 """.trimIndent()
-        return mDatabase.transactionDao.getList(
-            SimpleSQLiteQuery(
-                query,
-                arrayOf(bottomRightLat, topLeftLat, bottomRightLon, topLeftLon),
-            )
-        )
+        return mDatabase.transactionDao
+            .getList(
+                SimpleSQLiteQuery(
+                    query,
+                    arrayOf(bottomRightLat, topLeftLat, bottomRightLon, topLeftLon),
+                )
+            ).combine(mDatabase.accountRepo.allWithCurrency) { list, accounts ->
+                val map = accounts.associate { it.account.id to it.currency }
+                return@combine list.map {
+                    TransactionInfo(it.transaction, map[it.transaction.accountId]!!, it.location)
+                }
+            }
     }
 }
