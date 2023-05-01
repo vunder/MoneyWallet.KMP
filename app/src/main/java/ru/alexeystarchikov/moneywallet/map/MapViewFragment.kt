@@ -44,6 +44,7 @@ import java.util.UUID
 class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
     private var gMap: GoogleMap? = null
     private val mViewModel: MapViewModel by activityViewModels()
+    private var mMapItem: MenuItem? = null
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
@@ -165,13 +166,23 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_mapview, menu)
+        mMapItem = menu.findItem(R.id.map)
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         menuItem.isChecked = true
         when (menuItem.itemId) {
-            R.id.map_view_markers -> mViewModel.viewMarkers()
-            R.id.map_view_heat -> mViewModel.viewHeatmap()
+            R.id.map_view_markers -> {
+                mMapItem?.setTitle(R.string.transactions_on_map_markers)
+                mMapItem?.setIcon(R.drawable.baseline_map_24)
+                mViewModel.viewMarkers()
+            }
+
+            R.id.map_view_heat -> {
+                mMapItem?.setTitle(R.string.transactions_on_map_heatmap)
+                mMapItem?.setIcon(R.drawable.ic_map_markers_black_24dp)
+                mViewModel.viewHeatmap()
+            }
         }
         return true
     }
