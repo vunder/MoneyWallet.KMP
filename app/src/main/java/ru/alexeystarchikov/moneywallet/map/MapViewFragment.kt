@@ -4,10 +4,15 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -27,12 +32,16 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.UUID
 
 @AndroidEntryPoint
-class MapViewFragment : FragmentBase(), OnMapReadyCallback {
+class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
     private var gMap: GoogleMap? = null
     private val mViewModel: MapViewModel by activityViewModels()
 
@@ -80,70 +89,90 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback {
             requireContext().startActivity(TransactionActivity.newIntent(requireContext(), it.id))
         }
 
-//        lifecycleScope.launch {
-//            val dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext())
-//            val formatter = SimpleDateFormat(dateFormat, Locale.getDefault())
-//            boundariesListener.boundariesFlow
-//                .flatMapLatest { bounds ->
-//                    mViewModel.get(
-//                        bounds.northeast.latitude,
-//                        bounds.northeast.longitude,
-//                        bounds.southwest.latitude,
-//                        bounds.southwest.longitude
-//                    ).map { bounds to it }
-//                }
-//                .collect { (bounds, transactions) ->
-//                    val markers = transactions
-//                        .map {
-//                            LatLng(
-//                                it.location.latitude,
-//                                it.location.longitude
-//                            ) to it
-//                        }
-//                        .filter { bounds.contains(it.first) }
-//                        .map {
-//                            MapMarker(
-//                                it.second.transaction.id,
-//                                "${formatter.format(it.second.transaction.date)}: ${
-//                                    it.second.currency.amountToText(
-//                                        it.second.transaction.amount
-//                                    )
-//                                }",
-//                                it.first
-//                            )
-//                        }
-//                    clusterManager.clearItems()
-//                    clusterManager.addItems(markers)
-//                    clusterManager.cluster()
-//                }
-//        }
         lifecycleScope.launch {
+            val dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext())
+            val formatter = SimpleDateFormat(dateFormat, Locale.getDefault())
             boundariesListener.boundariesFlow
-                .flatMapLatest { bounds ->
+                .flatMapLatest {
+                    mViewModel.mode().map { mode ->
+                        if (mode == 0) {
+                            overlay?.remove()
+                            provider = null
+                        } else {
+                            clusterManager.clearItems()
+                            clusterManager.cluster()
+                        }
+                        mode to it
+                    }
+                }
+                .flatMapLatest { data ->
+                    val mode = data.first
+                    val bounds = data.second
                     mViewModel.get(
                         bounds.northeast.latitude,
                         bounds.northeast.longitude,
                         bounds.southwest.latitude,
                         bounds.southwest.longitude
-                    ).map { bounds to it }
+                    )
+                        .map { bounds to it }
+                        .map { mode to it }
                 }
-                .collect { (bounds, transactions) ->
-                    val markers = transactions
-                        .map { LatLng(it.location.latitude, it.location.longitude) }
-                        .filter { bounds.contains(it) }
-                    if (provider == null && markers.isNotEmpty()) {
-                        provider = HeatmapTileProvider.Builder()
-                            .radius(30)
-                            .data(markers)
-                            .build()
-                        overlay = map.addTileOverlay(TileOverlayOptions().tileProvider(provider!!))
-                    } else {
-                        overlay?.clearTileCache()
-                        if (markers.isNotEmpty())
-                            provider?.setData(markers)
+                .collect { (mode, data) ->
+                    val bounds = data.first
+                    val transactions = data.second
+                    val points = transactions
+                        .map { LatLng(it.location.latitude, it.location.longitude) to it }
+                        .filter { bounds.contains(it.first) }
+                    if (mode == 0) {
+                        val markers = points.map {
+                            MapMarker(
+                                it.second.transaction.id,
+                                "${formatter.format(it.second.transaction.date)}: ${
+                                    it.second.currency.amountToText(
+                                        it.second.transaction.amount
+                                    )
+                                }",
+                                it.first
+                            )
+                        }
+                        clusterManager.clearItems()
+                        clusterManager.addItems(markers)
+                        clusterManager.cluster()
+                    } else if (mode == 1) {
+                        val heatPoints = points.map { it.first }
+                        if (provider == null && points.isNotEmpty()) {
+                            provider = HeatmapTileProvider.Builder()
+                                .radius(30)
+                                .data(heatPoints)
+                                .build()
+                            overlay =
+                                map.addTileOverlay(TileOverlayOptions().tileProvider(provider!!))
+                        } else {
+                            overlay?.clearTileCache()
+                            if (heatPoints.isNotEmpty())
+                                provider?.setData(heatPoints)
+                        }
                     }
                 }
         }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_mapview, menu)
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
+            R.id.a1 -> mViewModel.viewMarkers()
+            R.id.a2 -> mViewModel.viewHeatmap()
+        }
+        return true
     }
 
     internal class BoundariesListener(
