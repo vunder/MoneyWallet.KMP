@@ -3,19 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/map_view_markers"
-        android:title="markers"
         android:icon="@drawable/ic_location_on_black_24dp"
-        android:checked="true"
-        android:checkable="true"
-        app:showAsAction="always" />
+        android:title="foo"
+        app:showAsAction="ifRoom">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/map_view_markers"
+                    android:checked="true"
+                    android:icon="@drawable/ic_location_on_black_24dp"
+                    android:title="markers" />
 
-    <item
-        android:id="@+id/map_view_heat"
-        android:title="heat"
-        android:icon="@drawable/ic_my_location_black_24dp"
-        android:checked="false"
-        android:checkable="true"
-        app:showAsAction="always" />
+                <item
+                    android:id="@+id/map_view_heat"
+                    android:icon="@drawable/ic_my_location_black_24dp"
+                    android:title="heat" />
+            </group>
+        </menu>
+    </item>
 
 </menu>

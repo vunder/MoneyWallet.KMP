@@ -168,6 +168,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        menuItem.isChecked = true
         when (menuItem.itemId) {
             R.id.map_view_markers -> mViewModel.viewMarkers()
             R.id.map_view_heat -> mViewModel.viewHeatmap()
