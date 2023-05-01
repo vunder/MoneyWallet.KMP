@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/a1"
+        android:id="@+id/map_view_markers"
         android:title="markers"
         android:icon="@drawable/ic_location_on_black_24dp"
         android:checked="true"
@@ -11,7 +11,7 @@
         app:showAsAction="always" />
 
     <item
-        android:id="@+id/a2"
+        android:id="@+id/map_view_heat"
         android:title="heat"
         android:icon="@drawable/ic_my_location_black_24dp"
         android:checked="false"
