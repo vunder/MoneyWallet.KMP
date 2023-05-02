@@ -31,7 +31,6 @@ class MapViewModel @Inject constructor(
                 SELECT
                     *
                 FROM `Transaction`
-                INNER JOIN Account ON AccountAccountID=AccountID
                 INNER JOIN TransactionLocation ON ParentTransactionTransactionID=TransactionID
                 WHERE
                     TransactionLocation.Latitude>=?

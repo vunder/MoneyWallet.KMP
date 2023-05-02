@@ -123,7 +123,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                     val transactions = data.second
                     val points = transactions
                         .map { LatLng(it.location.latitude, it.location.longitude) to it }
-                        .filter { bounds.contains(it.first) }
+//                        .filter { bounds.contains(it.first) }
                     if (mode == 0) {
                         val markers = points.map {
                             MapMarker(
@@ -173,13 +173,13 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
         menuItem.isChecked = true
         when (menuItem.itemId) {
             R.id.map_view_markers -> {
-                mMapItem?.setTitle(R.string.transactions_on_map_markers)
+                mMapItem?.setTitle(R.string.transactions_on_map_heatmap)
                 mMapItem?.setIcon(R.drawable.baseline_map_24)
                 mViewModel.viewMarkers()
             }
 
             R.id.map_view_heat -> {
-                mMapItem?.setTitle(R.string.transactions_on_map_heatmap)
+                mMapItem?.setTitle(R.string.transactions_on_map_markers)
                 mMapItem?.setIcon(R.drawable.ic_map_markers_black_24dp)
                 mViewModel.viewHeatmap()
             }
