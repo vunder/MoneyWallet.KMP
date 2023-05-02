@@ -168,7 +168,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
         when (menuItem.itemId) {
             R.id.map_view_markers -> {
                 mMapItem?.setTitle(R.string.transactions_on_map_heatmap)
-                mMapItem?.setIcon(R.drawable.baseline_map_24)
+                mMapItem?.setIcon(R.drawable.ic_map_heatmap_24)
                 mViewModel.viewMarkers()
             }
 
