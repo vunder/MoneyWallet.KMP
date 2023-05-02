@@ -106,24 +106,18 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                         mode to it
                     }
                 }
-                .flatMapLatest { data ->
-                    val mode = data.first
-                    val bounds = data.second
+                .flatMapLatest { (mode, bounds) ->
                     mViewModel.get(
                         bounds.northeast.latitude,
                         bounds.northeast.longitude,
                         bounds.southwest.latitude,
                         bounds.southwest.longitude
                     )
-                        .map { bounds to it }
                         .map { mode to it }
                 }
-                .collect { (mode, data) ->
-                    val bounds = data.first
-                    val transactions = data.second
+                .collect { (mode, transactions) ->
                     val points = transactions
                         .map { LatLng(it.location.latitude, it.location.longitude) to it }
-//                        .filter { bounds.contains(it.first) }
                     if (mode == 0) {
                         val markers = points.map {
                             MapMarker(
