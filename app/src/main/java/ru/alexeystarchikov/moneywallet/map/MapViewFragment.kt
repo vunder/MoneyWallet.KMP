@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.map
 
 import android.Manifest
+import android.content.DialogInterface
 import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -9,10 +11,13 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -34,11 +39,13 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
@@ -48,6 +55,45 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
+    private val mLocationPermissionObserver =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
+        { allow ->
+            if (allow.values.all { it }) {
+                lookupForLocation()
+            }
+        }
+
+    private val mLocationObserverOwner: Observer<Location?> =
+        Observer {
+            if (it == null)
+                return@Observer
+
+            mCurrentLocation = it
+            if (mNeedMoveCamera) {
+                mLatitude = it.latitude
+                mLongitude = it.longitude
+                moveCameraTo(it.latitude, it.longitude)
+            }
+
+            mLocationObserver.removeObservers(requireActivity())
+            lifecycle.removeObserver(mLocationObserver)
+        }
+
+    protected var mNeedMoveCamera = true
+    protected var mCurrentLocation: Location? = null
+    protected var mLatitude: Double? = null
+    protected var mLongitude: Double? = null
+
+    @Inject
+    lateinit var mLocationObserver: LocationObserver
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        lifecycle.addObserver(mLocationObserver)
+        mLocationObserver.observe(requireActivity(), mLocationObserverOwner)
+        lookupForLocation()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -75,11 +121,20 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                 requireContext(),
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
-        )
+        ) {
             map.isMyLocationEnabled = true
+            map.setOnMyLocationButtonClickListener {
+                if (mLatitude != null && mLongitude != null) {
+                    mNeedMoveCamera = true
+                    moveCameraTo(mLatitude!!, mLongitude!!)
+                    return@setOnMyLocationButtonClickListener true
+                }
+                return@setOnMyLocationButtonClickListener false
+            }
+        }
 
-        val gLatLng = LatLng(50.053415364048966, 14.431938417255878)
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(gLatLng, 17f))
+        if (mLatitude != null && mLongitude != null)
+            moveCameraTo(mLatitude!!, mLongitude!!)
 
         val boundariesListener = BoundariesListener(map)
         val clusterManager = ClusterManager<MapMarker>(requireContext(), map)
@@ -179,6 +234,68 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
             }
         }
         return true
+    }
+
+    override fun onDestroyView() {
+        lifecycle.removeObserver(mLocationObserver)
+        mLocationObserver.removeObservers(requireActivity())
+
+        super.onDestroyView()
+
+        _binding = null
+    }
+
+    protected fun moveCameraTo(lat: Double, lon: Double) {
+        if (gMap != null && mNeedMoveCamera) {
+            gMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 17f))
+            mNeedMoveCamera = false
+        }
+    }
+
+    private fun lookupForLocation() {
+        if (ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED
+            && ActivityCompat.checkSelfPermission(
+                requireActivity(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED
+        ) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(
+                    requireActivity(),
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                )
+                || ActivityCompat.shouldShowRequestPermissionRationale(
+                    requireActivity(),
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            ) {
+                AlertDialog.Builder(requireActivity())
+                    .setTitle(R.string.dialog_permissions_location_request_title)
+                    .setMessage(R.string.dialog_permissions_location_request_message)
+                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
+                        mLocationPermissionObserver.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    }
+                    .setNegativeButton(R.string.dialog_permissions_deny, null)
+                    .show()
+            } else {
+                mLocationPermissionObserver.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            }
+            return
+        }
+
+        mLocationObserver.enable()
     }
 
     internal class BoundariesListener(
