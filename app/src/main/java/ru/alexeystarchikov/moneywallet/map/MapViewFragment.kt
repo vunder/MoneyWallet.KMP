@@ -168,7 +168,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                 .flatMapLatest { mode -> mViewModel.data.map { mode to it } }
                 .collect { (mode, transactions) ->
                     val points = transactions
-                        .map { LatLng(it.location.latitude, it.location.longitude) to it }
+                        .map { GeoPos(it.location.latitude, it.location.longitude) to it }
                     if (mode == MapMode.Markers) {
                         val markers = points.map {
                             MapMarker(
@@ -178,14 +178,14 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                                         it.second.transaction.amount
                                     )
                                 }",
-                                it.first
+                                LatLng(it.first.lat, it.first.lon)
                             )
                         }
                         clusterManager.clearItems()
                         clusterManager.addItems(markers)
                         clusterManager.cluster()
                     } else if (mode == MapMode.Heatmap) {
-                        val heatPoints = points.map { it.first }
+                        val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
                         if (provider == null && points.isNotEmpty()) {
                             provider = HeatmapTileProvider.Builder()
                                 .radius(30)
