@@ -4,10 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
@@ -16,11 +23,23 @@ import javax.inject.Inject
 class MapViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    private val mViewMode = MutableStateFlow(0)
+    private val mViewMode = MutableStateFlow(MapMode.Markers)
+    private val mBoundariesFlow = MutableSharedFlow<GeoBounds>(
+        replay = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
 
-    fun mode() = mViewMode.asStateFlow()
+    val mode = mViewMode.asStateFlow()
+    val data = mBoundariesFlow.flatMapLatest {
+        getTransactions(
+            it.northEast.lat,
+            it.northEast.lon,
+            it.southWest.lat,
+            it.southWest.lon
+        )
+    }.shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
-    fun get(
+    private fun getTransactions(
         topLeftLat: Double,
         topLeftLon: Double,
         bottomRightLat: Double,
@@ -52,9 +71,12 @@ class MapViewModel @Inject constructor(
             }
     }
 
+    fun setBounds(bounds: GeoBounds) =
+        viewModelScope.launch { mBoundariesFlow.emit(bounds) }
+
     fun viewMarkers() =
-        viewModelScope.launch { mViewMode.emit(0) }
+        viewModelScope.launch { mViewMode.emit(MapMode.Markers) }
 
     fun viewHeatmap() =
-        viewModelScope.launch { mViewMode.emit(1) }
+        viewModelScope.launch { mViewMode.emit(MapMode.Heatmap) }
 }
