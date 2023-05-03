@@ -70,8 +70,6 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
 
             mCurrentLocation = it
             if (mNeedMoveCamera) {
-                mLatitude = it.latitude
-                mLongitude = it.longitude
                 moveCameraTo(it.latitude, it.longitude)
             }
 
@@ -81,8 +79,6 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
 
     protected var mNeedMoveCamera = true
     protected var mCurrentLocation: Location? = null
-    protected var mLatitude: Double? = null
-    protected var mLongitude: Double? = null
 
     @Inject
     lateinit var mLocationObserver: LocationObserver
@@ -124,17 +120,17 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
         ) {
             map.isMyLocationEnabled = true
             map.setOnMyLocationButtonClickListener {
-                if (mLatitude != null && mLongitude != null) {
+                if (mCurrentLocation != null) {
                     mNeedMoveCamera = true
-                    moveCameraTo(mLatitude!!, mLongitude!!)
+                    moveCameraTo(mCurrentLocation!!.latitude, mCurrentLocation!!.longitude)
                     return@setOnMyLocationButtonClickListener true
                 }
                 return@setOnMyLocationButtonClickListener false
             }
         }
 
-        if (mLatitude != null && mLongitude != null)
-            moveCameraTo(mLatitude!!, mLongitude!!)
+        if (mCurrentLocation != null)
+            moveCameraTo(mCurrentLocation!!.latitude, mCurrentLocation!!.longitude)
 
         val boundariesListener = BoundariesListener(map)
         val clusterManager = ClusterManager<MapMarker>(requireContext(), map)
