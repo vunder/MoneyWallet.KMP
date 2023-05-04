@@ -121,6 +121,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     override fun onMapModeChanged(mode: MapMode) {
         if (mode == MapMode.Markers) {
             mTileOverlay?.remove()
+            mTileOverlay = null
             mHeatmapTileProvider = null
         } else {
             mClusterManager?.clearItems()
