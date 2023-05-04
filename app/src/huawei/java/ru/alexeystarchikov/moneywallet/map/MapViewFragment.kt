@@ -14,8 +14,10 @@ import com.huawei.hms.maps.model.HeatMap
 import com.huawei.hms.maps.model.HeatMapOptions
 import com.huawei.hms.maps.model.LatLng
 import com.huawei.hms.maps.model.MarkerOptions
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 
 @AndroidEntryPoint
 class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
@@ -109,6 +111,10 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
                 )
             )
         }
+        map?.setOnMarkerClickListener {
+            markerClicked(it.snippet.toUUID())
+            return@setOnMarkerClickListener true
+        }
 
         observeMapData()
     }
@@ -127,6 +133,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         points.forEach {
             hMap?.addMarker(
                 MarkerOptions()
+//                    .clickable(true)
                     .position(LatLng(it.first.lat, it.first.lon))
                     .clusterable(true)
                     .title(
