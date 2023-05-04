@@ -72,7 +72,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
             false
         }
         mClusterManager?.setOnClusterItemInfoWindowClickListener {
-            requireContext().startActivity(TransactionActivity.newIntent(requireContext(), it.id))
+            markerClicked(it.id)
         }
 
         observeMapData()

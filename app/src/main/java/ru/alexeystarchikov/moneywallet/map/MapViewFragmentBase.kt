@@ -23,10 +23,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
@@ -130,6 +132,8 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
     protected abstract fun onMapModeChanged(mode: MapMode)
     protected abstract fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>)
     protected abstract fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>)
+    protected fun markerClicked(id: UUID) =
+        requireContext().startActivity(TransactionActivity.newIntent(requireContext(), id))
 
     private fun lookupForLocation() {
         if (ActivityCompat.checkSelfPermission(

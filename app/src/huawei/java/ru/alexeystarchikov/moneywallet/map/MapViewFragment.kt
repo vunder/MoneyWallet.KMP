@@ -17,10 +17,10 @@ import com.huawei.hms.maps.model.MarkerOptions
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 
+@AndroidEntryPoint
 class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     private var hMap: HuaweiMap? = null
     private var _heatMap: HeatMap? = null
-    private var _heatMapOptions: HeatMapOptions? = null
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!

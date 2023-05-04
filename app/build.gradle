@@ -302,7 +302,7 @@ dependencies {
     rustoreImplementation 'ru.rustore.sdk:pushclient:0.1.3'
     rustoreImplementation 'ru.rustore.sdk:review:0.1.4'
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0'
-    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.298'
+    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.299'
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.0'
 
     implementation 'com.microsoft.identity.client:msal:2.2.1'
