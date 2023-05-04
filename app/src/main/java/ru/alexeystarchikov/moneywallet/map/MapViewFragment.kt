@@ -1,24 +1,12 @@
 package ru.alexeystarchikov.moneywallet.map
 
 import android.Manifest
-import android.content.DialogInterface
 import android.content.pm.PackageManager
-import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
-import androidx.core.view.MenuProvider
-import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.Observer
-import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -29,64 +17,19 @@ import com.google.maps.android.clustering.ClusterItem
 import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.heatmaps.HeatmapTileProvider
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import java.text.SimpleDateFormat
-import java.util.Locale
 import java.util.UUID
-import javax.inject.Inject
 
 @AndroidEntryPoint
-class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
+class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     private var gMap: GoogleMap? = null
-    private val mViewModel: MapViewModel by activityViewModels()
-    private var mMapItem: MenuItem? = null
+    private var mClusterManager: ClusterManager<MapMarker>? = null
+    private var mHeatmapTileProvider: HeatmapTileProvider? = null
+    private var mTileOverlay: TileOverlay? = null
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
-    private val mLocationPermissionObserver =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
-        { allow ->
-            if (allow.values.all { it }) {
-                lookupForLocation()
-            }
-        }
-
-    private val mLocationObserverOwner: Observer<Location?> =
-        Observer {
-            if (it == null)
-                return@Observer
-
-            mCurrentLocation = it
-            if (mNeedMoveCamera) {
-                moveCameraTo(it.latitude, it.longitude)
-            }
-
-            mLocationObserver.removeObservers(requireActivity())
-            lifecycle.removeObserver(mLocationObserver)
-        }
-
-    protected var mNeedMoveCamera = true
-    protected var mCurrentLocation: Location? = null
-
-    @Inject
-    lateinit var mLocationObserver: LocationObserver
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        lifecycle.addObserver(mLocationObserver)
-        mLocationObserver.observe(requireActivity(), mLocationObserverOwner)
-        lookupForLocation()
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -98,9 +41,6 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
         binding.gMap.getMapAsync(this)
         return binding.root
     }
-
-    private var provider: HeatmapTileProvider? = null
-    private var overlay: TileOverlay? = null
 
     override fun onMapReady(map: GoogleMap) {
         gMap = map
@@ -116,18 +56,7 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             map.isMyLocationEnabled = true
-            map.setOnMyLocationButtonClickListener {
-                if (mCurrentLocation != null) {
-                    mNeedMoveCamera = true
-                    moveCameraTo(mCurrentLocation!!.latitude, mCurrentLocation!!.longitude)
-                    return@setOnMyLocationButtonClickListener true
-                }
-                return@setOnMyLocationButtonClickListener false
-            }
         }
-
-        if (mCurrentLocation != null)
-            moveCameraTo(mCurrentLocation!!.latitude, mCurrentLocation!!.longitude)
 
         map.setOnCameraIdleListener {
             val bounds = map.projection.visibleRegion.latLngBounds
@@ -140,154 +69,99 @@ class MapViewFragment : FragmentBase(), OnMapReadyCallback, MenuProvider {
                 )
             )
         }
-        val clusterManager = ClusterManager<MapMarker>(requireContext(), map)
-        clusterManager.setOnClusterItemClickListener {
+        mClusterManager = ClusterManager<MapMarker>(requireContext(), map)
+        mClusterManager?.setOnClusterItemClickListener {
             false
         }
-        clusterManager.setOnClusterItemInfoWindowClickListener {
+        mClusterManager?.setOnClusterItemInfoWindowClickListener {
             requireContext().startActivity(TransactionActivity.newIntent(requireContext(), it.id))
         }
 
-        lifecycleScope.launch {
-            val dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext())
-            val formatter = SimpleDateFormat(dateFormat, Locale.getDefault())
-            mViewModel.mode
-                .onEach { mode ->
-                    if (mode == MapMode.Markers) {
-                        overlay?.remove()
-                        provider = null
-                    } else {
-                        clusterManager.clearItems()
-                        clusterManager.cluster()
-                    }
-                }
-                .flatMapLatest { mode -> mViewModel.data.map { mode to it } }
-                .collect { (mode, transactions) ->
-                    val points = transactions
-                        .map { GeoPos(it.location.latitude, it.location.longitude) to it }
-                    if (mode == MapMode.Markers) {
-                        val markers = points.map {
-                            MapMarker(
-                                it.second.transaction.id,
-                                "${formatter.format(it.second.transaction.date)}: ${
-                                    it.second.currency.amountToText(
-                                        it.second.transaction.amount
-                                    )
-                                }",
-                                LatLng(it.first.lat, it.first.lon)
-                            )
-                        }
-                        clusterManager.clearItems()
-                        clusterManager.addItems(markers)
-                        clusterManager.cluster()
-                    } else if (mode == MapMode.Heatmap) {
-                        val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
-                        if (provider == null && points.isNotEmpty()) {
-                            provider = HeatmapTileProvider.Builder()
-                                .radius(30)
-                                .data(heatPoints)
-                                .build()
-                            overlay =
-                                map.addTileOverlay(TileOverlayOptions().tileProvider(provider!!))
-                        } else {
-                            overlay?.clearTileCache()
-                            if (heatPoints.isNotEmpty())
-                                provider?.setData(heatPoints)
-                        }
-                    }
-                }
-        }
+        observeMapData()
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    override fun onStart() {
+        super.onStart()
+        _binding?.gMap?.onStart()
     }
 
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_mapview, menu)
-        mMapItem = menu.findItem(R.id.map)
+    override fun onResume() {
+        super.onResume()
+        _binding?.gMap?.onResume()
     }
 
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        menuItem.isChecked = true
-        when (menuItem.itemId) {
-            R.id.map_view_markers -> {
-                mMapItem?.setTitle(R.string.transactions_on_map_heatmap)
-                mMapItem?.setIcon(R.drawable.ic_map_heatmap_24)
-                mViewModel.viewMarkers()
-            }
+    override fun onLowMemory() {
+        super.onLowMemory()
+        _binding?.gMap?.onLowMemory()
+    }
 
-            R.id.map_view_heat -> {
-                mMapItem?.setTitle(R.string.transactions_on_map_markers)
-                mMapItem?.setIcon(R.drawable.ic_map_markers_black_24dp)
-                mViewModel.viewHeatmap()
-            }
-        }
-        return true
+    override fun onPause() {
+        super.onPause()
+        _binding?.gMap?.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        _binding?.gMap?.onSaveInstanceState(outState)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        _binding?.gMap?.onStop()
     }
 
     override fun onDestroyView() {
-        lifecycle.removeObserver(mLocationObserver)
-        mLocationObserver.removeObservers(requireActivity())
-
         super.onDestroyView()
 
+        gMap = null
         _binding = null
     }
 
-    protected fun moveCameraTo(lat: Double, lon: Double) {
-        if (gMap != null && mNeedMoveCamera) {
-            gMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 17f))
-            mNeedMoveCamera = false
+    override fun doMoveMapCamera(lat: Double, lon: Double) {
+        gMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 17f))
+    }
+
+    override fun onMapModeChanged(mode: MapMode) {
+        if (mode == MapMode.Markers) {
+            mTileOverlay?.remove()
+            mHeatmapTileProvider = null
+        } else {
+            mClusterManager?.clearItems()
+            mClusterManager?.cluster()
         }
     }
 
-    private fun lookupForLocation() {
-        if (ActivityCompat.checkSelfPermission(
-                requireActivity(),
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_DENIED
-            && ActivityCompat.checkSelfPermission(
-                requireActivity(),
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_DENIED
-        ) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(
-                    requireActivity(),
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                )
-                || ActivityCompat.shouldShowRequestPermissionRationale(
-                    requireActivity(),
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            ) {
-                AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.dialog_permissions_location_request_title)
-                    .setMessage(R.string.dialog_permissions_location_request_message)
-                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int ->
-                        mLocationPermissionObserver.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
-                        )
-                    }
-                    .setNegativeButton(R.string.dialog_permissions_deny, null)
-                    .show()
-            } else {
-                mLocationPermissionObserver.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION
+    override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
+        val markers = points.map {
+            MapMarker(
+                it.second.transaction.id,
+                "${mFormatter?.format(it.second.transaction.date)}: ${
+                    it.second.currency.amountToText(
+                        it.second.transaction.amount
                     )
-                )
-            }
-            return
+                }",
+                LatLng(it.first.lat, it.first.lon)
+            )
         }
+        mClusterManager?.clearItems()
+        mClusterManager?.addItems(markers)
+        mClusterManager?.cluster()
+    }
 
-        mLocationObserver.enable()
+    override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
+        val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
+        if (mTileOverlay == null && points.isNotEmpty()) {
+            mHeatmapTileProvider = HeatmapTileProvider.Builder()
+                .radius(30)
+                .data(heatPoints)
+                .build()
+            mTileOverlay =
+                gMap?.addTileOverlay(TileOverlayOptions().tileProvider(mHeatmapTileProvider!!))
+        } else {
+            mTileOverlay?.clearTileCache()
+            if (heatPoints.isNotEmpty())
+                mHeatmapTileProvider?.setData(heatPoints)
+        }
     }
 
     data class MapMarker(
