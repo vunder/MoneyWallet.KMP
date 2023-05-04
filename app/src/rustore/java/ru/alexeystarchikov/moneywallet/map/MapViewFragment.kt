@@ -7,14 +7,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.rustore.geo.data.LatLon
+import ru.rustore.geo.data.MapCameraOptions
 import ru.rustore.geo.data.MapLocation
 import ru.rustore.geo.data.MarkerEntity
 import ru.rustore.geo.data.MarkerImage
+import ru.rustore.geo.data.PresetSrc
 
 @AndroidEntryPoint
 class MapViewFragment : MapViewFragmentBase() {
@@ -29,6 +34,7 @@ class MapViewFragment : MapViewFragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentMapviewBinding.inflate(inflater, container, false)
+
         binding.map.getMapAsync { map ->
             _map = map
             if (ActivityCompat.checkSelfPermission(
@@ -74,6 +80,7 @@ class MapViewFragment : MapViewFragmentBase() {
 
             observeMapData()
         }
+
         return binding.root
     }
 
@@ -84,7 +91,12 @@ class MapViewFragment : MapViewFragmentBase() {
     }
 
     override fun doMoveMapCamera(lat: Double, lon: Double) {
-        _map?.flyTo(LatLon(lat, lon), false)
+        if (_map == null)
+            return
+        lifecycleScope.launch {
+            delay(100)
+            _map?.flyTo(LatLon(lat, lon), false, 100, MapCameraOptions(zoom = 12f))
+        }
     }
 
     override fun onMapModeChanged(mode: MapMode) {
@@ -100,7 +112,7 @@ class MapViewFragment : MapViewFragmentBase() {
             MarkerEntity(
                 it.second.transaction.id.asString(),
                 MapLocation(it.first.lat, it.first.lon),
-                ru.rustore.geo.data.PresetSrc(MarkerImage.Pin)
+                PresetSrc(MarkerImage.Pin)
             )
         }
         _map?.addMarkers(markers)

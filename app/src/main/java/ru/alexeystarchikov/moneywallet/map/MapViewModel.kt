@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
@@ -30,14 +31,17 @@ class MapViewModel @Inject constructor(
     )
 
     val mode = mViewMode.asStateFlow()
-    val data = mBoundariesFlow.flatMapLatest {
-        getTransactions(
-            it.northEast.lat,
-            it.northEast.lon,
-            it.southWest.lat,
-            it.southWest.lon
-        )
-    }.shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+    val data = mBoundariesFlow
+        .distinctUntilChanged()
+        .flatMapLatest {
+            getTransactions(
+                it.northEast.lat,
+                it.northEast.lon,
+                it.southWest.lat,
+                it.southWest.lon
+            )
+        }
+        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     private fun getTransactions(
         topLeftLat: Double,
