@@ -62,10 +62,8 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
             val bounds = map.projection.visibleRegion.latLngBounds
             mViewModel.setBounds(
                 GeoBounds(
-                    GeoPos(
-                        bounds.southwest.latitude,
-                        bounds.southwest.longitude
-                    ), GeoPos(bounds.northeast.latitude, bounds.northeast.longitude)
+                    bounds.southwest.latitude, bounds.southwest.longitude,
+                    bounds.northeast.latitude, bounds.northeast.longitude
                 )
             )
         }
