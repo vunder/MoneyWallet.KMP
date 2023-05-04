@@ -10,6 +10,8 @@ import androidx.core.app.ActivityCompat
 import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
 import com.huawei.hms.maps.OnMapReadyCallback
+import com.huawei.hms.maps.model.HeatMap
+import com.huawei.hms.maps.model.HeatMapOptions
 import com.huawei.hms.maps.model.LatLng
 import com.huawei.hms.maps.model.MarkerOptions
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
@@ -17,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 
 class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     private var hMap: HuaweiMap? = null
+    private var _heatMap: HeatMap? = null
+    private var _heatMapOptions: HeatMapOptions? = null
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
@@ -110,8 +114,13 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     }
 
     override fun onMapModeChanged(mode: MapMode) {
-        hMap?.clear()
-        hMap?.setMarkersClustering(mode == MapMode.Markers)
+        if (mode == MapMode.Markers) {
+            _heatMap?.remove()
+            _heatMap = null
+        } else {
+            hMap?.clear()
+            hMap?.setMarkersClustering(true)
+        }
     }
 
     override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
@@ -133,8 +142,14 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     }
 
     override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
-
-//        TODO("Not yet implemented")
+        if (_heatMap == null) {
+            val heatMapOptions = HeatMapOptions()
+            heatMapOptions.intensity(2f)
+//            heatMapOptions.dataSet()
+            _heatMap = hMap?.addHeatMap("heatmap", heatMapOptions)
+        } else {
+//            _heatMap?.changeDataSet()
+        }
     }
 
     companion object {
