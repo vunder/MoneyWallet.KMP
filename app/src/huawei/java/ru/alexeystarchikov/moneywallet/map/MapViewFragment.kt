@@ -11,10 +11,12 @@ import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
 import com.huawei.hms.maps.OnMapReadyCallback
 import com.huawei.hms.maps.model.HeatMap
-import com.huawei.hms.maps.model.HeatMapOptions
 import com.huawei.hms.maps.model.LatLng
 import com.huawei.hms.maps.model.MarkerOptions
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -149,13 +151,41 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     }
 
     override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
+        val features = points.map {
+            JsonObject(
+                mapOf(
+                    "type" to JsonPrimitive("Feature"),
+                    "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.second.transaction.id.asString()))),
+                    "geometry" to JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("Point"),
+                            "coordinates" to JsonArray(
+                                listOf(JsonPrimitive(it.first.lon), JsonPrimitive(it.first.lat))
+                            )
+                        )
+                    )
+                )
+            )
+        }
+        val geoJson = JsonObject(
+            mapOf(
+                "type" to JsonPrimitive("FeatureCollection"),
+                "crs" to JsonObject(
+                    mapOf(
+                        "type" to JsonPrimitive("name"),
+                        "FeatureCollection" to JsonObject(mapOf("name" to JsonPrimitive("urn:ogc:def:crs:OGC:1.3:CRS84")))
+                    )
+                ),
+                "features" to JsonArray(features)
+            )
+        )
         if (_heatMap == null) {
             val heatMapOptions = HeatMapOptions()
             heatMapOptions.intensity(2f)
-//            heatMapOptions.dataSet()
+            heatMapOptions.dataSet(geoJson.toString())
             _heatMap = hMap?.addHeatMap("heatmap", heatMapOptions)
         } else {
-//            _heatMap?.changeDataSet()
+            _heatMap?.changeDataSet(geoJson.toString())
         }
     }
 

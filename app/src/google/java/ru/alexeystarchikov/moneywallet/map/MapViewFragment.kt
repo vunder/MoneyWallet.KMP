@@ -17,7 +17,6 @@ import com.google.maps.android.clustering.ClusterItem
 import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.heatmaps.HeatmapTileProvider
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import java.util.UUID
 
