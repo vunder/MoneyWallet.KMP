@@ -114,7 +114,7 @@
             android:label="@string/calendar_view_title" />
         <activity
             android:name=".map.MapViewActivity"
-            android:label="map"
+            android:label="@string/transactions_on_map"
             android:exported="false" />
 
         <!--Intent filter to capture authorization code response from the default browser on the device calling back to our app after interactive sign in -->
