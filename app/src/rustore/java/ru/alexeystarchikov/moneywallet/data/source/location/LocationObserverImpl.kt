@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import androidx.core.app.ActivityCompat
@@ -86,9 +87,21 @@ class LocationObserverImpl(
             }
     }
 
-    private val networkLocationListener: LocationListener =
-        LocationListener { location -> checkForBetterPosition(location, true) }
+    private val networkLocationListener: LocationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            checkForBetterPosition(location, true)
+        }
 
-    private val gpsLocationListener: LocationListener =
-        LocationListener { location -> checkForBetterPosition(location, true) }
+        override fun onProviderDisabled(provider: String) {
+        }
+    }
+
+    private val gpsLocationListener: LocationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            checkForBetterPosition(location, true)
+        }
+
+        override fun onProviderDisabled(provider: String) {
+        }
+    }
 }
