@@ -11,6 +11,9 @@ import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -20,6 +23,7 @@ import ru.rustore.geo.data.MapLocation
 import ru.rustore.geo.data.MarkerEntity
 import ru.rustore.geo.data.MarkerImage
 import ru.rustore.geo.data.PresetSrc
+import ru.rustore.geo.data.layers.GeojsonSource
 
 @AndroidEntryPoint
 class MapViewFragment : MapViewFragmentBase() {
@@ -95,12 +99,13 @@ class MapViewFragment : MapViewFragmentBase() {
             return
         lifecycleScope.launch {
             delay(100)
-            _map?.flyTo(LatLon(lat, lon), false, 100, MapCameraOptions(zoom = 12f))
+            _map?.flyTo(LatLon(lat, lon), false, 0, MapCameraOptions(zoom = 16f))
         }
     }
 
     override fun onMapModeChanged(mode: MapMode) {
         if (mode == MapMode.Markers) {
+            _map?.removeSource("heatmap")
         } else {
             _map?.removeAllMarkers()
         }
@@ -119,7 +124,30 @@ class MapViewFragment : MapViewFragmentBase() {
     }
 
     override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
-//        TODO("Not yet implemented")
+        val features = points.map {
+            JsonObject(
+                mapOf(
+                    "type" to JsonPrimitive("Feature"),
+                    "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.second.transaction.id.asString()))),
+                    "geometry" to JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("Point"),
+                            "coordinates" to JsonArray(
+                                listOf(JsonPrimitive(it.first.lon), JsonPrimitive(it.first.lat))
+                            )
+                        )
+                    )
+                )
+            )
+        }
+        val geoJson = JsonObject(
+            mapOf(
+                "type" to JsonPrimitive("FeatureCollection"),
+                "features" to JsonArray(features)
+            )
+        )
+        _map?.removeSource("heatmap")
+        _map?.addMapDataSource(GeojsonSource("heatmap", geoJson.toString().toByteArray()))
     }
 
     companion object {
