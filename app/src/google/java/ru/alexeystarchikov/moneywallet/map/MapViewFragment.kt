@@ -67,9 +67,6 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
             )
         }
         mClusterManager = ClusterManager<MapMarker>(requireContext(), map)
-        mClusterManager?.setOnClusterItemClickListener {
-            false
-        }
         mClusterManager?.setOnClusterItemInfoWindowClickListener {
             markerClicked(it.id)
         }
