@@ -11,6 +11,7 @@ import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
 import com.huawei.hms.maps.OnMapReadyCallback
 import com.huawei.hms.maps.model.HeatMap
+import com.huawei.hms.maps.model.HeatMapOptions
 import com.huawei.hms.maps.model.LatLng
 import com.huawei.hms.maps.model.MarkerOptions
 import dagger.hilt.android.AndroidEntryPoint
@@ -85,11 +86,28 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     }
 
     override fun doMoveMapCamera(lat: Double, lon: Double) {
-        hMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 17f))
+        hMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 18f))
     }
 
     override fun onMapReady(map: HuaweiMap?) {
         hMap = map
+        map?.setOnMapLoadedCallback {
+            map.setOnCameraIdleListener {
+                val bounds = map.projection.visibleRegion.latLngBounds
+                mViewModel.setBounds(
+                    GeoBounds(
+                        bounds.southwest.latitude, bounds.southwest.longitude,
+                        bounds.northeast.latitude, bounds.northeast.longitude
+                    )
+                )
+            }
+            map.setOnMarkerClickListener {
+                markerClicked(it.snippet.toUUID())
+                return@setOnMarkerClickListener true
+            }
+
+            observeMapData()
+        }
         map?.uiSettings?.isZoomControlsEnabled = true
         map?.uiSettings?.isMyLocationButtonEnabled = true
         if (ActivityCompat.checkSelfPermission(
@@ -103,31 +121,16 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         ) {
             map?.isMyLocationEnabled = true
         }
-
-        map?.setOnCameraIdleListener {
-            val bounds = map.projection.visibleRegion.latLngBounds
-            mViewModel.setBounds(
-                GeoBounds(
-                    bounds.southwest.latitude, bounds.southwest.longitude,
-                    bounds.northeast.latitude, bounds.northeast.longitude
-                )
-            )
-        }
-        map?.setOnMarkerClickListener {
-            markerClicked(it.snippet.toUUID())
-            return@setOnMarkerClickListener true
-        }
-
-        observeMapData()
     }
 
     override fun onMapModeChanged(mode: MapMode) {
         if (mode == MapMode.Markers) {
             _heatMap?.remove()
             _heatMap = null
+            hMap?.setMarkersClustering(true)
         } else {
             hMap?.clear()
-            hMap?.setMarkersClustering(true)
+            hMap?.setMarkersClustering(false)
         }
     }
 
@@ -181,7 +184,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         )
         if (_heatMap == null) {
             val heatMapOptions = HeatMapOptions()
-            heatMapOptions.intensity(2f)
+            heatMapOptions.radius(15f)
             heatMapOptions.dataSet(geoJson.toString())
             _heatMap = hMap?.addHeatMap("heatmap", heatMapOptions)
         } else {
