@@ -20,12 +20,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import java.util.UUID
 
 @AndroidEntryPoint
 class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
     private var hMap: HuaweiMap? = null
     private var _heatMap: HeatMap? = null
+    private val _markers = mutableMapOf<String, UUID>()
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
@@ -101,8 +102,10 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
                     )
                 )
             }
-            map.setOnInfoWindowClickListener {
-                markerClicked(it.snippet.toUUID())
+            map.setOnInfoWindowClickListener { marker ->
+                _markers[marker.id]?.let {
+                    markerClicked(it)
+                }
             }
 
             observeMapData()
@@ -128,16 +131,17 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
             _heatMap = null
         } else {
             hMap?.clear()
+            _markers.clear()
         }
     }
 
     override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
         hMap?.clear()
         hMap?.setMarkersClustering(true)
+        _markers.clear()
         points.forEach {
-            hMap?.addMarker(
+            val marker = hMap?.addMarker(
                 MarkerOptions()
-//                    .clickable(true)
                     .position(LatLng(it.first.lat, it.first.lon))
                     .clusterable(true)
                     .title(
@@ -147,8 +151,9 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
                             )
                         }"
                     )
-                    .snippet(it.second.transaction.id.asString())
             )
+            if (marker != null)
+                _markers[marker.id] = it.second.transaction.id
         }
     }
 
