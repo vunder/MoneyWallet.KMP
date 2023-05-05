@@ -124,6 +124,9 @@ class MapViewFragment : MapViewFragmentBase() {
     }
 
     override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
+        _map?.removeSource("heatmap")
+        if (points.isEmpty())
+            return
         val features = points.map {
             JsonObject(
                 mapOf(
@@ -143,10 +146,15 @@ class MapViewFragment : MapViewFragmentBase() {
         val geoJson = JsonObject(
             mapOf(
                 "type" to JsonPrimitive("FeatureCollection"),
+                "crs" to JsonObject(
+                    mapOf(
+                        "type" to JsonPrimitive("name"),
+                        "FeatureCollection" to JsonObject(mapOf("name" to JsonPrimitive("urn:ogc:def:crs:OGC:1.3:CRS84")))
+                    )
+                ),
                 "features" to JsonArray(features)
             )
         )
-        _map?.removeSource("heatmap")
         _map?.addMapDataSource(GeojsonSource("heatmap", geoJson.toString().toByteArray()))
     }
 
