@@ -184,6 +184,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         )
         if (_heatMap == null) {
             val heatMapOptions = HeatMapOptions()
+            heatMapOptions.intensity(1f)
             heatMapOptions.radius(15f)
             heatMapOptions.dataSet(geoJson.toString())
             _heatMap = hMap?.addHeatMap("heatmap", heatMapOptions)
