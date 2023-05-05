@@ -147,7 +147,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
         if (mTileOverlay == null && points.isNotEmpty()) {
             mHeatmapTileProvider = HeatmapTileProvider.Builder()
-                .radius(15)
+                .radius(20)
                 .maxIntensity(1.0)
                 .data(heatPoints)
                 .build()
