@@ -101,9 +101,8 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
                     )
                 )
             }
-            map.setOnMarkerClickListener {
+            map.setOnInfoWindowClickListener {
                 markerClicked(it.snippet.toUUID())
-                return@setOnMarkerClickListener true
             }
 
             observeMapData()
@@ -127,14 +126,14 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         if (mode == MapMode.Markers) {
             _heatMap?.remove()
             _heatMap = null
-            hMap?.setMarkersClustering(true)
         } else {
             hMap?.clear()
-            hMap?.setMarkersClustering(false)
         }
     }
 
     override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
+        hMap?.clear()
+        hMap?.setMarkersClustering(true)
         points.forEach {
             hMap?.addMarker(
                 MarkerOptions()
