@@ -5,6 +5,7 @@ import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -446,4 +447,7 @@ abstract class TransactionDao {
 
     @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
     abstract fun getTransactions(date: String?): List<Transaction>
+
+    @RawQuery(observedEntities = [TransactionWithLocation::class])
+    abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
 }

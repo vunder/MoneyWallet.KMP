@@ -1233,149 +1233,153 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun processSave(context: Context) {
-        val oldTransaction =
-            if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
-        val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
-        val transactionId: UUID
-        val flag = transactionLocationData.value != null && transactionLocationData.value!!
-        val useLocation =
-            mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
-        if (mCategory != null) {
-            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-            if (preferences.getBoolean("auto_correct_amount", true)) {
-                amount = if (mCategory!!.isIncome) {
-                    mAmount!!.abs()
-                } else {
-                    mAmount!!.abs().negate()
+        mDatabase.runInTransaction {
+            val oldTransaction =
+                if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
+            val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
+            val transactionId: UUID
+            val flag = transactionLocationData.value != null && transactionLocationData.value!!
+            val useLocation =
+                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
+            if (mCategory != null) {
+                val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+                if (preferences.getBoolean("auto_correct_amount", true)) {
+                    amount = if (mCategory!!.isIncome) {
+                        mAmount!!.abs()
+                    } else {
+                        mAmount!!.abs().negate()
+                    }
                 }
             }
-        }
-        if (!mIsScheduledTransaction || mEditAndExecute) {
-            transactionId = saveTransaction(context)
-            saveSplits(transactionId)
-        } else {
-            transactionId = saveScheduledTransaction()
-            saveScheduledSplits(transactionId)
-        }
-        if (!mIsScheduledTransaction || mEditAndExecute) {
-            val transaction = mDatabase.transactionDao[transactionId]
-            //updating location
-            if (mTransactionLocation != null) {
-                if (mTransactionLocation!!.id.isNotEmpty()) {
-                    //updating existing location
-                    mDatabase.transactionDao.update(mTransactionLocation!!)
-                    if (transaction!!.otherTransactionId != null) {
-                        mDatabase.transactionDao.getLocation(transaction.id)?.let { location ->
-                            val otherLocation =
-                                mDatabase.transactionDao.getLocation(transaction.otherTransactionId!!)
-                            if (otherLocation != null) {
-                                // Update location for other transaction by changing ids
-                                location.id = otherLocation.id
-                                location.transactionId = otherLocation.transactionId
-                                mDatabase.transactionDao.update(location)
-                            } else {
-                                // Add location to other transaction by changing ids
-                                location.id = emptyGuid()
-                                location.transactionId = transaction.otherTransactionId!!
-                                mDatabase.transactionDao.add(location)
+            if (!mIsScheduledTransaction || mEditAndExecute) {
+                transactionId = saveTransaction(context)
+                saveSplits(transactionId)
+            } else {
+                transactionId = saveScheduledTransaction()
+                saveScheduledSplits(transactionId)
+            }
+            if (!mIsScheduledTransaction || mEditAndExecute) {
+                val transaction = mDatabase.transactionDao[transactionId]
+                //updating location
+                if (mTransactionLocation != null) {
+                    if (mTransactionLocation!!.id.isNotEmpty()) {
+                        //updating existing location
+                        mDatabase.transactionDao.update(mTransactionLocation!!)
+                        if (transaction!!.otherTransactionId != null) {
+                            mDatabase.transactionDao.getLocation(transaction.id)?.let { location ->
+                                val otherLocation =
+                                    mDatabase.transactionDao.getLocation(transaction.otherTransactionId!!)
+                                if (otherLocation != null) {
+                                    // Update location for other transaction by changing ids
+                                    location.id = otherLocation.id
+                                    location.transactionId = otherLocation.transactionId
+                                    mDatabase.transactionDao.update(location)
+                                } else {
+                                    // Add location to other transaction by changing ids
+                                    location.id = emptyGuid()
+                                    location.transactionId = transaction.otherTransactionId!!
+                                    mDatabase.transactionDao.add(location)
+                                }
+                            }
+                        }
+                    } else {
+                        //there was no location before
+                        mTransactionLocation!!.transactionId = transactionId
+                        mDatabase.transactionDao.add(mTransactionLocation!!)
+                        if (transaction!!.otherTransactionId != null) {
+                            val otherLocation = mDatabase.transactionDao.getLocation(transactionId)
+                            otherLocation!!.id = emptyGuid()
+                            otherLocation.transactionId = transaction.otherTransactionId!!
+                            mDatabase.transactionDao.add(otherLocation)
+                        }
+                    }
+                } else if (useLocation && mLocation != null && !shouldRemoveLocation) {
+                    mTransactionLocation = TransactionLocation()
+                    mTransactionLocation!!.transactionId = transactionId
+                    mTransactionLocation!!.latitude = mLocation!!.latitude
+                    mTransactionLocation!!.longitude = mLocation!!.longitude
+                    mTransactionLocation!!.accuracy = mLocation!!.accuracy.toDouble()
+                    if (mLocation!!.hasAltitude()) {
+                        mTransactionLocation!!.altitude = mLocation!!.altitude
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            if (mLocation!!.hasVerticalAccuracy()) {
+                                mTransactionLocation!!.altitudeAccuracy =
+                                    mLocation!!.verticalAccuracyMeters.toDouble()
                             }
                         }
                     }
-                } else {
-                    //there was no location before
-                    mTransactionLocation!!.transactionId = transactionId
+                    mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
+                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
+                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
+                        "fused" -> LocationSourceEnum.Unknown
+                        else -> LocationSourceEnum.Unknown
+                    }
                     mDatabase.transactionDao.add(mTransactionLocation!!)
                     if (transaction!!.otherTransactionId != null) {
-                        val otherLocation = mDatabase.transactionDao.getLocation(transactionId)
-                        otherLocation!!.id = emptyGuid()
-                        otherLocation.transactionId = transaction.otherTransactionId!!
-                        mDatabase.transactionDao.add(otherLocation)
+                        mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
+                        mDatabase.transactionDao.add(mTransactionLocation!!)
                     }
+                } else if (shouldRemoveLocation) {
+                    mDatabase.transactionDao.removeLocation(mTransactionId)
                 }
-            } else if (useLocation && mLocation != null && !shouldRemoveLocation) {
-                mTransactionLocation = TransactionLocation()
-                mTransactionLocation!!.transactionId = transactionId
-                mTransactionLocation!!.latitude = mLocation!!.latitude
-                mTransactionLocation!!.longitude = mLocation!!.longitude
-                mTransactionLocation!!.accuracy = mLocation!!.accuracy.toDouble()
-                if (mLocation!!.hasAltitude()) {
-                    mTransactionLocation!!.altitude = mLocation!!.altitude
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        if (mLocation!!.hasVerticalAccuracy()) {
-                            mTransactionLocation!!.altitudeAccuracy =
-                                mLocation!!.verticalAccuracyMeters.toDouble()
-                        }
-                    }
-                }
-                mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
-                    LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
-                    LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
-                    "fused" -> LocationSourceEnum.Unknown
-                    else -> LocationSourceEnum.Unknown
-                }
-                mDatabase.transactionDao.add(mTransactionLocation!!)
-                if (transaction!!.otherTransactionId != null) {
-                    mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
-                    mDatabase.transactionDao.add(mTransactionLocation!!)
-                }
-            } else if (shouldRemoveLocation) {
-                mDatabase.transactionDao.removeLocation(mTransactionId)
-            }
 
-            //Updating images
-            saveImages(transaction!!.id)
-            if (transaction.otherTransactionId != null) {
-                saveImages(transaction.otherTransactionId!!)
-            }
-            val newTransactionNotification = toNotification(mDatabase, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
+                //Updating images
+                saveImages(transaction!!.id)
+                if (transaction.otherTransactionId != null) {
+                    saveImages(transaction.otherTransactionId!!)
+                }
+                val newTransactionNotification = toNotification(mDatabase, transaction)
+                GlobalBus.post(
+                    TransactionNotificationPair(
+                        oldTransactionNotification,
+                        newTransactionNotification
+                    )
                 )
-            )
-        }
-        if (mIsScheduledTransaction) {
-            val id = if (mEditAndExecute) mTransactionId else transactionId
-            val scheduledTransaction = mDatabase.scheduledTransactionDao[id] ?: return
-            val otherScheduledTransaction = mDatabase.scheduledTransactionDao.getOther(id)
-            var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
-            if (mEditAndExecute) {
-                for ((_, amount1, projectId, categoryId, memo) in mDatabase.transactionDao.getSplits(
-                    transactionId
-                )) {
-                    val scheduledSplit = ScheduledSplit()
-                    scheduledSplit.amount = amount1
-                    scheduledSplit.categoryId = categoryId
-                    scheduledSplit.projectId = projectId
-                    scheduledSplit.memo = memo
-                    scheduledSplit.transactionId = mTransactionId
-                    scheduledSplits.add(scheduledSplit)
-                }
-                scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
-            } else {
-                scheduledSplits = mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
             }
+            if (mIsScheduledTransaction) {
+                val id = if (mEditAndExecute) mTransactionId else transactionId
+                val scheduledTransaction =
+                    mDatabase.scheduledTransactionDao[id] ?: return@runInTransaction
+                val otherScheduledTransaction = mDatabase.scheduledTransactionDao.getOther(id)
+                var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
+                if (mEditAndExecute) {
+                    for ((_, amount1, projectId, categoryId, memo) in mDatabase.transactionDao.getSplits(
+                        transactionId
+                    )) {
+                        val scheduledSplit = ScheduledSplit()
+                        scheduledSplit.amount = amount1
+                        scheduledSplit.categoryId = categoryId
+                        scheduledSplit.projectId = projectId
+                        scheduledSplit.memo = memo
+                        scheduledSplit.transactionId = mTransactionId
+                        scheduledSplits.add(scheduledSplit)
+                    }
+                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
+                } else {
+                    scheduledSplits =
+                        mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
+                }
 
-            //Updating history
-            val editMode =
-                if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
-            scheduledTransaction.updateHistory(
-                mDatabase,
-                otherScheduledTransaction,
-                scheduledSplits,
-                editMode
-            )
-            if (scheduledTransaction.isNothingToExecute()) {
+                //Updating history
+                val editMode =
+                    if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
                 scheduledTransaction.updateHistory(
                     mDatabase,
                     otherScheduledTransaction,
                     scheduledSplits,
-                    ScheduleEditHistory.NothingToExecute
+                    editMode
                 )
+                if (scheduledTransaction.isNothingToExecute()) {
+                    scheduledTransaction.updateHistory(
+                        mDatabase,
+                        otherScheduledTransaction,
+                        scheduledSplits,
+                        ScheduleEditHistory.NothingToExecute
+                    )
+                }
             }
+            //        mHasChangedData.setValue(false);
         }
-        //        mHasChangedData.setValue(false);
     }
 
     private fun raiseChanged() {

@@ -7,10 +7,10 @@
         android:title="@string/prefs_sync_button"
         android:icon="@drawable/ic_sync_animated"
         app:showAsAction="always"
-        android:visible="false"/>
+        android:visible="false" />
     <item
         android:id="@+id/main_top_menu_reports"
-        android:title="@string/title_activity_reports"/>
+        android:title="@string/title_activity_reports" />
     <item
         android:id="@+id/main_top_menu_currencies"
         android:title="@string/title_activity_currencies"/>
@@ -26,6 +26,9 @@
     <item
         android:id="@+id/main_top_menu_calendar"
         android:title="@string/calendar_view_title"/>
+    <item
+        android:id="@+id/main_top_menu_map"
+        android:title="@string/transactions_on_map" />
     <item
         android:id="@+id/main_top_menu_about"
         android:title="@string/prefs_about" />

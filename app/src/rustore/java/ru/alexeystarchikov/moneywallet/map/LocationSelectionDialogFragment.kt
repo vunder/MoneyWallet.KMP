@@ -59,7 +59,7 @@ class LocationSelectionDialogFragment : LocationSelectionDialogFragmentBase() {
     }
 
     override fun moveCameraTo(lat: Double, lon: Double) {
-        ruMap?.setCenter(MapLocation(lat, lon), false)
+        ruMap?.flyTo(LatLon(lat, lon), false)
     }
 
     override fun onDestroyView() {

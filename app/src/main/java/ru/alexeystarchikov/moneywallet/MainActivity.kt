@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
+import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -363,6 +364,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             R.id.main_top_menu_loan_calculator -> {
                 val loanCalculatorIntent = LoanCalculatorActivity.newIntent(this)
                 startActivity(loanCalculatorIntent)
+                true
+            }
+
+            R.id.main_top_menu_map -> {
+                startActivity(Intent(this, MapViewActivity::class.java))
                 true
             }
 
