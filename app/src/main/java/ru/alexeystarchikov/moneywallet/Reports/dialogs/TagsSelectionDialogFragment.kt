@@ -199,11 +199,12 @@ class TagsSelectionDialogFragment : DialogFragment() {
 
     private fun saveState() {
         if (tracker != null) {
-            if (tracker!!.selection.size() != items!!.size) {
+            if (tracker!!.selection.isEmpty && withoutTags) {
+                // No tags
+                viewModel.configuration.tags = emptyList()
+            } else if (tracker!!.selection.size() != items!!.size) {
                 //Selected some tags
                 viewModel.configuration.tags = tracker!!.selection.map { it.toUUID() }
-            } else if (tracker!!.selection.isEmpty) {
-                viewModel.configuration.tags = emptyList()
             } else {
                 //Selected all tags
                 viewModel.configuration.tags = null
