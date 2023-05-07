@@ -217,19 +217,40 @@ open class CustomReportViewModel @Inject constructor(
     fun applyTagsFilter(query: StringBuilder) {
         val without = configuration.withoutTags()
         val ids = configuration.tags
-        if (!without || !ids.isNullOrEmpty()) {
-            query.append(" AND (")
-            query.append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
-            if (ids.isNullOrEmpty()) {
+        if ((without && ids == null) || (!without && ids != null && ids.isEmpty()))
+            return
+
+        when {
+            !without && ids == null -> {
+                // Transactions only with any tag
                 query
-                    .append("AND (TagTransaction.TagId IN (")
-                    .append(ids!!.joinToString(",") { "'${it.asString()}'" })
-                    .append("))")
+                    .append(" AND (")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append(") > 0)")
             }
-            query
-                .append(")")
-                .append(if (without) ">=" else ">")
-                .append("0)")
+            !without && ids!!.isNotEmpty() -> {
+                // Transaction with some tags only
+                query
+                    .append(" AND (")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append(" AND (TagTransaction.TagId IN (")
+                    .append(ids.joinToString(",") { "'${it.asString()}'" })
+                    .append("))")
+                    .append(") > 0)")
+            }
+            without && ids!!.isNotEmpty() -> {
+                // Transaction with some tags or without tags
+                query
+                    .append(" AND (")
+                    .append("((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append(" AND (TagTransaction.TagId IN (")
+                    .append(ids.joinToString(",") { "'${it.asString()}'" })
+                    .append("))")
+                    .append(") > 0))")
+                    .append(" OR (")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append(") > 0))")
+            }
         }
     }
 
