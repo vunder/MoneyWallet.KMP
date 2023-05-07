@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-
+<!--
     <ru.rustore.geo.views.MapView
         android:id="@+id/map"
         android:layout_width="match_parent"
@@ -24,5 +24,5 @@
         android:layout_marginStart="6dp"
         android:layout_marginTop="6dp"
         custom:mapView="@id/map" />
-
+-->
 </RelativeLayout>

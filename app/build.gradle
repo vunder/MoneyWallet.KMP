@@ -307,6 +307,7 @@ dependencies {
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0'
     rustoreImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     rustoreImplementation 'com.google.maps.android:android-maps-utils:2.3.0'
+    rustoreImplementation 'com.google.android.gms:play-services-location:21.0.1'
 //    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.299'
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.0'
 
