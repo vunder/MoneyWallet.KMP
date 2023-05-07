@@ -202,6 +202,8 @@ class TagsSelectionDialogFragment : DialogFragment() {
             if (tracker!!.selection.size() != items!!.size) {
                 //Selected some tags
                 viewModel.configuration.tags = tracker!!.selection.map { it.toUUID() }
+            } else if (tracker!!.selection.isEmpty) {
+                viewModel.configuration.tags = emptyList()
             } else {
                 //Selected all tags
                 viewModel.configuration.tags = null
