@@ -7,27 +7,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.TileOverlay
+import com.google.android.gms.maps.model.TileOverlayOptions
+import com.google.maps.android.clustering.ClusterItem
+import com.google.maps.android.clustering.ClusterManager
+import com.google.maps.android.heatmaps.HeatmapTileProvider
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.rustore.geo.data.LatLon
-import ru.rustore.geo.data.MapCameraOptions
-import ru.rustore.geo.data.MapLocation
-import ru.rustore.geo.data.MarkerEntity
-import ru.rustore.geo.data.MarkerImage
-import ru.rustore.geo.data.PresetSrc
-import ru.rustore.geo.data.layers.GeojsonSource
+import java.util.UUID
 
 @AndroidEntryPoint
-class MapViewFragment : MapViewFragmentBase() {
-    private var _map: ru.rustore.geo.Map? = null
+class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
+    private var gMap: GoogleMap? = null
+    private var mClusterManager: ClusterManager<MapMarker>? = null
+    private var mHeatmapTileProvider: HeatmapTileProvider? = null
+    private var mTileOverlay: TileOverlay? = null
 
     private var _binding: FragmentMapviewBinding? = null
     private val binding get() = _binding!!
@@ -38,124 +36,138 @@ class MapViewFragment : MapViewFragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentMapviewBinding.inflate(inflater, container, false)
+        binding.gMap.onCreate(savedInstanceState)
+        binding.gMap.getMapAsync(this)
+        return binding.root
+    }
 
-        binding.map.getMapAsync { map ->
-            _map = map
-            if (ActivityCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-                || ActivityCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-            ) {
-//                map.setLocationSource(object : LocationSource{
-//                    override fun activate() {
-//                        TODO("Not yet implemented")
-//                    }
-//
-//                    override fun activate(listener: (mapLocation: MapLocation) -> Unit) {
-//                        TODO("Not yet implemented")
-//                    }
-//
-//                    override fun deactivate() {
-//                        TODO("Not yet implemented")
-//                    }
-//
-//                    override fun setMapErrorListener(onMapError: (MapError) -> Unit) {
-//                        TODO("Not yet implemented")
-//                    }
-//                })
-            }
-            map.setOnMapMoveListener { _, _, mapBounds ->
-                mViewModel.setBounds(
-                    GeoBounds(
-                        mapBounds.southwest.latitude!!,
-                        mapBounds.southwest.longitude!!,
-                        mapBounds.northeast.latitude!!,
-                        mapBounds.northeast.longitude!!
-                    )
-                )
-            }
-            map.setOnMarkerClickListener { id, _ ->
-                markerClicked(id.toUUID())
-            }
-
-            observeMapData()
+    override fun onMapReady(map: GoogleMap) {
+        gMap = map
+        map.uiSettings.isZoomControlsEnabled = true
+        map.uiSettings.isMyLocationButtonEnabled = true
+        if (ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            map.isMyLocationEnabled = true
         }
 
-        return binding.root
+        map.setOnCameraIdleListener {
+            val bounds = map.projection.visibleRegion.latLngBounds
+            mViewModel.setBounds(
+                GeoBounds(
+                    bounds.southwest.latitude, bounds.southwest.longitude,
+                    bounds.northeast.latitude, bounds.northeast.longitude
+                )
+            )
+        }
+        mClusterManager = ClusterManager<MapMarker>(requireContext(), map)
+        mClusterManager?.setOnClusterItemInfoWindowClickListener {
+            markerClicked(it.id)
+        }
+
+        observeMapData()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        _binding?.gMap?.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        _binding?.gMap?.onResume()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        _binding?.gMap?.onLowMemory()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        _binding?.gMap?.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        _binding?.gMap?.onSaveInstanceState(outState)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        _binding?.gMap?.onStop()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        _map = null
+
+        gMap = null
         _binding = null
     }
 
     override fun doMoveMapCamera(lat: Double, lon: Double) {
-        if (_map == null)
-            return
-        lifecycleScope.launch {
-            delay(100)
-            _map?.flyTo(LatLon(lat, lon), false, 0, MapCameraOptions(zoom = 16f))
-        }
+        gMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), 17f))
     }
 
     override fun onMapModeChanged(mode: MapMode) {
         if (mode == MapMode.Markers) {
-            _map?.removeSource("heatmap")
+            mTileOverlay?.remove()
+            mTileOverlay = null
+            mHeatmapTileProvider = null
         } else {
-            _map?.removeAllMarkers()
+            mClusterManager?.clearItems()
+            mClusterManager?.cluster()
         }
     }
 
     override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
-        _map?.removeAllMarkers()
         val markers = points.map {
-            MarkerEntity(
-                it.second.transaction.id.asString(),
-                MapLocation(it.first.lat, it.first.lon),
-                PresetSrc(MarkerImage.Pin)
+            MapMarker(
+                it.second.transaction.id,
+                "${mFormatter?.format(it.second.transaction.date)}: ${
+                    it.second.currency.amountToText(
+                        it.second.transaction.amount
+                    )
+                }",
+                LatLng(it.first.lat, it.first.lon)
             )
         }
-        _map?.addMarkers(markers)
+        mClusterManager?.clearItems()
+        mClusterManager?.addItems(markers)
+        mClusterManager?.cluster()
     }
 
     override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
-        _map?.removeSource("heatmap")
-        if (points.isEmpty())
-            return
-        val features = points.map {
-            JsonObject(
-                mapOf(
-                    "type" to JsonPrimitive("Feature"),
-                    "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.second.transaction.id.asString()))),
-                    "geometry" to JsonObject(
-                        mapOf(
-                            "type" to JsonPrimitive("Point"),
-                            "coordinates" to JsonArray(
-                                listOf(JsonPrimitive(it.first.lon), JsonPrimitive(it.first.lat))
-                            )
-                        )
-                    )
-                )
-            )
+        val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
+        if (mTileOverlay == null && points.isNotEmpty()) {
+            mHeatmapTileProvider = HeatmapTileProvider.Builder()
+                .radius(20)
+                .maxIntensity(1.0)
+                .data(heatPoints)
+                .build()
+            mTileOverlay =
+                gMap?.addTileOverlay(TileOverlayOptions().tileProvider(mHeatmapTileProvider!!))
+        } else {
+            mTileOverlay?.clearTileCache()
+            if (heatPoints.isNotEmpty())
+                mHeatmapTileProvider?.setData(heatPoints)
         }
-        val geoJson = JsonObject(
-            mapOf(
-                "type" to JsonPrimitive("FeatureCollection"),
-                "crs" to JsonObject(
-                    mapOf(
-                        "type" to JsonPrimitive("name"),
-                        "FeatureCollection" to JsonObject(mapOf("name" to JsonPrimitive("urn:ogc:def:crs:OGC:1.3:CRS84")))
-                    )
-                ),
-                "features" to JsonArray(features)
-            )
-        )
-        _map?.addMapDataSource(GeojsonSource("heatmap", geoJson.toString().toByteArray()))
+    }
+
+    data class MapMarker(
+        val id: UUID,
+        val titleText: String,
+        val location: LatLng,
+    ) : ClusterItem {
+        override fun getPosition(): LatLng = location
+        override fun getTitle(): String = titleText
+        override fun getSnippet(): String? = null
     }
 
     companion object {
