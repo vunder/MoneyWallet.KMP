@@ -246,7 +246,7 @@ open class CustomReportViewModel @Inject constructor(
                     .append(" AND (TagTransaction.TagId IN (")
                     .append(ids.joinToString(",") { "'${it.asString()}'" })
                     .append("))")
-                    .append(") > 0))")
+                    .append(") > 0)")
                     .append(" OR (")
                     .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
                     .append(") > 0))")
