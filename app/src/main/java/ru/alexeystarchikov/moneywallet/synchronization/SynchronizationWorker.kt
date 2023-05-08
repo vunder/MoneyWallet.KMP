@@ -912,7 +912,7 @@ class SynchronizationWorker @AssistedInject constructor(
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
         // Get the PendingIntent containing the entire back stack
         val purchasePendingIntent =
-            purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT)!!
+            purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)!!
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
