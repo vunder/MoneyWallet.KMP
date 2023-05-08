@@ -217,10 +217,17 @@ open class CustomReportViewModel @Inject constructor(
     fun applyTagsFilter(query: StringBuilder) {
         val without = configuration.withoutTags()
         val ids = configuration.tags
-        if ((without && ids == null) || (!without && ids != null && ids.isEmpty()))
+        if (without && ids == null)
             return
 
         when {
+            !without && ids != null && ids.isEmpty() -> {
+                // Transaction without any tag
+                query
+                    .append(" AND (")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append(") = 0)")
+            }
             !without && ids == null -> {
                 // Transactions only with any tag
                 query
