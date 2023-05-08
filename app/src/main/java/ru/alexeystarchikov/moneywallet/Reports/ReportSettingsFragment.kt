@@ -623,7 +623,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                             tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
                         }
                         tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                        var idx = min(3, tagNames.size - if (withoutTags) 1 else 0)
+                        var idx = min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
                         idx = max(0, idx)
                         var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {

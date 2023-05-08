@@ -81,14 +81,10 @@ class TagsSelectionDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setTitle(R.string.report_settings_tags)
             .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int ->
-                cancelListener?.onClick(
-                    null
-                )
+                cancelListener?.onClick(null)
             }
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                okListener?.onClick(
-                    null
-                )
+                okListener?.onClick(null)
             }
         val dialog = builder.create()
         dialog.setOnShowListener { raiseNoneSelected() }
@@ -112,9 +108,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog(binding: DialogReportTagSelectionBinding) {
         binding.withoutTags.setOnCheckedChangeListener { _, isChecked ->
-            withoutTagsChecked(
-                isChecked
-            )
+            withoutTagsChecked(isChecked)
         }
         binding.checkAll.setOnClickListener {
             tracker?.setItemsSelected(items!!.map { it.id.asString() }, true)
@@ -177,9 +171,7 @@ class TagsSelectionDialogFragment : DialogFragment() {
                         }
                         tracker!!.addObserver(object :
                             SelectionTracker.SelectionObserver<String?>() {
-                            override fun onSelectionChanged() {
-                                raiseNoneSelected()
-                            }
+                            override fun onSelectionChanged() = raiseNoneSelected()
                         })
                         adapter.setTracker(tracker)
                     }

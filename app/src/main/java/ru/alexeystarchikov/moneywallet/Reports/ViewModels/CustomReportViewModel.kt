@@ -221,7 +221,7 @@ open class CustomReportViewModel @Inject constructor(
             return
 
         when {
-            !without && ids != null && ids.isEmpty() -> {
+            without && ids != null && ids.isEmpty() -> {
                 // Transaction without any tag
                 query
                     .append(" AND (")

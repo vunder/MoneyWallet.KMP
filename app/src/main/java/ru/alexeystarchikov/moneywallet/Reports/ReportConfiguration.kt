@@ -177,7 +177,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     private fun setList(name: String, value: List<UUID>?) {
-        if (value == null || value.isEmpty()) {
+        if (value == null) {
             preferences.edit().remove(name).apply()
         } else {
             preferences.edit().putString(name, value.joinToString(",") { it.asString() }).apply()
