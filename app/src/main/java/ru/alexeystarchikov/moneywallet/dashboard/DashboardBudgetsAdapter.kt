@@ -26,7 +26,6 @@ class DashboardBudgetsAdapter(
                 newItem: Budget
             ) = oldItem.name == newItem.name
                     && oldItem.type == newItem.type
-                    && oldItem.name == newItem.name
                     && oldItem.limit == newItem.limit
                     && oldItem.balance == newItem.balance
                     && oldItem.lastUpdate == newItem.lastUpdate
