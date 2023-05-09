@@ -269,6 +269,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                             "[%s]",
                             it.account.name
                         )
+
                         is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
                         else -> getString(R.string.EmptyText)
                     }
@@ -442,9 +443,13 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         } else {
             amount < BigDecimal.ZERO
         }
-        val dialog = AmountDialogFragment.newInstance(amount, viewModel.currency!!, negative)
-        dialog.setAmountDialogListener { viewModel.amount = it }
-        dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+        lifecycleScope.launch {
+            viewModel.currencyFlow.take(1).collect { currency ->
+                val dialog = AmountDialogFragment.newInstance(amount, currency, negative)
+                dialog.setAmountDialogListener { viewModel.amount = it }
+                dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+            }
+        }
     }
 
     private fun receiverClick() {

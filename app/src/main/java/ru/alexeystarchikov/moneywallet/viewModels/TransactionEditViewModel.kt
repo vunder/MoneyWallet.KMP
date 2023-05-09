@@ -481,13 +481,6 @@ class TransactionEditViewModel @Inject constructor(
 
     fun tags(): LiveData<List<String>> = tagsData
 
-    val currency: Currency?
-        get() {
-            if (mCurrency == null) {
-                refreshCurrentCurrency()
-            }
-            return mCurrency
-        }
     val category: Category?
         get() = mCategory
 
@@ -1424,7 +1417,9 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseAccount() {
-        refreshCurrentCurrency()
+        viewModelScope.launch {
+            refreshCurrentCurrency()
+        }
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
@@ -1436,13 +1431,11 @@ class TransactionEditViewModel @Inject constructor(
         raiseAmount()
     }
 
-    private fun refreshCurrentCurrency() {
-        viewModelScope.launch {
-            if (mAccount != null)
-                mCurrency = mDatabase.currencyDao.getForAccountFlow(mAccount!!.id).first()
-            if (mCurrency == null) {
-                mCurrency = mDatabase.currencyRepo.mainCurrency.first()
-            }
+    private suspend fun refreshCurrentCurrency() {
+        if (mAccount != null)
+            mCurrency = mDatabase.currencyDao.getForAccountFlow(mAccount!!.id).first()
+        if (mCurrency == null) {
+            mCurrency = mDatabase.currencyRepo.mainCurrency.first()
         }
     }
 
