@@ -16,14 +16,23 @@ class DashboardScheduleAdapter(
             override fun areItemsTheSame(
                 oldItem: ScheduledTransactionDetails,
                 newItem: ScheduledTransactionDetails
-            ) =
-                oldItem == newItem
+            ) = oldItem.transaction.id == newItem.transaction.id
 
             override fun areContentsTheSame(
                 oldItem: ScheduledTransactionDetails,
                 newItem: ScheduledTransactionDetails
             ) =
-                oldItem.transaction.id == newItem.transaction.id
+                oldItem.transaction.amount.subtract(newItem.transaction.amount).abs().toDouble() > 1e-6
+                        && oldItem.transaction.receiverId == newItem.transaction.receiverId
+                        && oldItem.transaction.categoryId == newItem.transaction.categoryId
+                        && oldItem.transaction.projectId == newItem.transaction.projectId
+                        && oldItem.transaction.otherTransactionId == newItem.transaction.otherTransactionId
+                        && oldItem.transaction.date == newItem.transaction.date
+                        && oldItem.transaction.memo == newItem.transaction.memo
+                        && oldItem.transaction.type == newItem.transaction.type
+                        && oldItem.transaction.nextPayDate == newItem.transaction.nextPayDate
+                        && oldItem.transaction.repeatPeriod == newItem.transaction.repeatPeriod
+                        && oldItem.transaction.repeatPeriod == newItem.transaction.repeatCount
         }
     }
 
