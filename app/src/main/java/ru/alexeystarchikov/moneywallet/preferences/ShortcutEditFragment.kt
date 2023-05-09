@@ -32,9 +32,9 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
-import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.Companion.newInstance
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Settings
@@ -245,6 +245,7 @@ class ShortcutEditFragment : FragmentBase() {
                             "[%s]",
                             it.account.name
                         )
+
                         is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
                         else -> getString(R.string.EmptyText)
                     }
@@ -309,7 +310,6 @@ class ShortcutEditFragment : FragmentBase() {
     }
 
     private fun amountClick() {
-        if (activity == null) return
         val category = viewModel.category
         val negative: Boolean
         val amount = viewModel.amount
@@ -318,15 +318,30 @@ class ShortcutEditFragment : FragmentBase() {
         } else {
             amount < BigDecimal.ZERO
         }
-        val dialog = newInstance(amount, viewModel.currency!!, negative)
-        dialog.setAmountDialogListener { viewModel.amount = it }
-        dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+        lifecycleScope.launch {
+            viewModel.currencyFlow
+                .take(1)
+                .collect { currency ->
+                    currency.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                    val dialog =
+                        AmountDialogFragment.newInstance(amount, currency, negative)
+                    dialog.setAmountDialogListener { viewModel.amount = it }
+                    dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+                }
+        }
     }
 
     private fun receiverClick() {
         if (activity == null) return
         val fragment = ReceiverSelectionDialogFragment.newInstance(viewModel.receiver, true)
-        fragment.setOnReceiverSelectionDialogListener { viewModel.setReceiver(it, requireContext()) }
+        fragment.setOnReceiverSelectionDialogListener {
+            viewModel.setReceiver(
+                it,
+                requireContext()
+            )
+        }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
 
@@ -457,12 +472,13 @@ class ShortcutEditFragment : FragmentBase() {
 
     private fun selectCategory() {
         if (activity != null) {
-            val fragment = newInstance(
+            val fragment = CategorySelectionDialogFragment.newInstance(
                 viewModel.category,
                 viewModel.otherAccount,
                 true
             )
-            fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
+            fragment.setOnCategorySelectionDialogListener(object :
+                CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
                     viewModel.setCategory(category, requireContext())
                 }

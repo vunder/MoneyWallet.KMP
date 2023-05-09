@@ -444,11 +444,16 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             amount < BigDecimal.ZERO
         }
         lifecycleScope.launch {
-            viewModel.currencyFlow.take(1).collect { currency ->
-                val dialog = AmountDialogFragment.newInstance(amount, currency, negative)
-                dialog.setAmountDialogListener { viewModel.amount = it }
-                dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
-            }
+            viewModel.currencyFlow
+                .take(1)
+                .collect { currency ->
+                    currency.setPreserveDecimals(
+                        PreferencesHelper.getPreserveDecimals(requireContext())
+                    )
+                    val dialog = AmountDialogFragment.newInstance(amount, currency, negative)
+                    dialog.setAmountDialogListener { viewModel.amount = it }
+                    dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+                }
         }
     }
 
