@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
@@ -89,9 +90,7 @@ open class CustomReportViewModel @Inject constructor(
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results
-        viewModelScope.launch {
-            reportItemsFlow.emit(results)
-        }
+        reportItemsFlow.update { results }
     }
 
     protected fun setProgress(progress: Int?) {

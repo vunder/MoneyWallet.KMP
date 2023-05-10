@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
@@ -19,17 +20,17 @@ class DepositExtrasEditViewModel @Inject constructor() : AccountExtraEditViewMod
     val startDateValue = _startDateFlow.asStateFlow()
     val endDateValue = _endDateFlow.asStateFlow()
 
-    override suspend fun refresh(info: String?) {
+    override fun refresh(info: String?) {
         val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-        _interestRateFlow.emit(interestRate)
+        _interestRateFlow.update { interestRate }
 
         val savingStartDate =
             AccountHelper.getValue(info, Account.SAVING_ACCOUNT_START_DATE, Date())
-        _startDateFlow.emit(savingStartDate)
+        _startDateFlow.update { savingStartDate }
 
         val savingEndDate =
             AccountHelper.getValue(info, Account.SAVING_ACCOUNT_END_DATE, Date())
-        _endDateFlow.emit(savingEndDate)
+        _endDateFlow.update { savingEndDate }
     }
 
     var interestRate: Double

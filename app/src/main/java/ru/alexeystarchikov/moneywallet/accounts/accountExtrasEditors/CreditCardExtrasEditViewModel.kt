@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -37,41 +38,41 @@ class CreditCardExtrasEditViewModel @Inject constructor() : AccountExtraEditView
     val gracePeriodError = mGracePeriodErrorFlow.asStateFlow()
     val gracePeriodDayError = mGracePeriodDayErrorFlow.asStateFlow()
 
-    override suspend fun refresh(info: String?) {
+    override fun refresh(info: String?) {
         val creditLimit =
             AccountHelper.getValue(info, Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO)
-        _creditLimitFlow.emit(creditLimit)
+        _creditLimitFlow.update { creditLimit }
 
         val gracePeriod =
             AccountHelper.getValue(info, Account.GRACE_PERIOD, 0)
-        _gracePeriodFlow.emit(gracePeriod)
+        _gracePeriodFlow.update { gracePeriod }
 
         val gracePeriodDay =
             AccountHelper.getValue(info, Account.GRACE_PERIOD_DAY, 1)
-        _gracePeriodDayFlow.emit(gracePeriodDay)
+        _gracePeriodDayFlow.update { gracePeriodDay }
     }
 
-    fun setGracePeriodText(text: String) = viewModelScope.launch {
+    fun setGracePeriodText(text: String) {
         text.toIntOrNull()?.let { value ->
             if (value < 0)
-                mGracePeriodErrorFlow.emit(GracePeriodErrorType.WrongPeriodValue)
+                mGracePeriodErrorFlow.update { GracePeriodErrorType.WrongPeriodValue }
             else
-                mGracePeriodErrorFlow.emit(GracePeriodErrorType.NoError)
+                mGracePeriodErrorFlow.update { GracePeriodErrorType.NoError }
             setAdditionalValue(Account.GRACE_PERIOD, value)
         } ?: run {
-            mGracePeriodErrorFlow.emit(GracePeriodErrorType.WrongNumber)
+            mGracePeriodErrorFlow.update { GracePeriodErrorType.WrongNumber }
         }
     }
 
-    fun setGracePeriodDayText(text: String) = viewModelScope.launch {
+    fun setGracePeriodDayText(text: String) {
         text.toIntOrNull()?.let { value ->
             if (value < 1 || value > 31)
-                mGracePeriodDayErrorFlow.emit(GracePeriodDayErrorType.WrongDayValue)
+                mGracePeriodDayErrorFlow.update { GracePeriodDayErrorType.WrongDayValue }
             else
-                mGracePeriodDayErrorFlow.emit(GracePeriodDayErrorType.NoError)
+                mGracePeriodDayErrorFlow.update { GracePeriodDayErrorType.NoError }
             setAdditionalValue(Account.GRACE_PERIOD_DAY, value)
         } ?: run {
-            mGracePeriodDayErrorFlow.emit(GracePeriodDayErrorType.WrongNumber)
+            mGracePeriodDayErrorFlow.update { GracePeriodDayErrorType.WrongNumber }
         }
     }
 
