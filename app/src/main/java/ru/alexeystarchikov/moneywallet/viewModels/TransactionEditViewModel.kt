@@ -85,7 +85,7 @@ class TransactionEditViewModel @Inject constructor(
     private val mDateData = MutableLiveData<Date>()
     private val mIsConfirmedData = MutableLiveData<Boolean>()
     private val mHasChangedData = MutableLiveData<Boolean>()
-    private val _splitsFlow = MutableStateFlow(emptyList<Split>())
+    private val _splitsFlow = MutableSharedFlow<List<Split>>()
     private val mImagesData = MutableLiveData<List<TransactionImage>?>()
     private val tagsData = MutableLiveData<List<String>>()
     private val mSplitsSumData = MutableLiveData<String>()
@@ -1457,7 +1457,7 @@ class TransactionEditViewModel @Inject constructor(
 
     private fun raiseSplits() {
         viewModelScope.launch {
-            _splitsFlow.emit(mSplits)
+            _splitsFlow.emit(mSplits.toList())
         }
         raiseSplitsSum()
     }
