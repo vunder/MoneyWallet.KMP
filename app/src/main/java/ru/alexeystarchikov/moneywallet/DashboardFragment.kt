@@ -23,6 +23,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
@@ -35,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
@@ -47,6 +50,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
+    private val _eventsReceiver = EventsReceiver()
+    private val _notificationsFlow = MutableStateFlow("")
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -288,7 +293,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
 
                 launch {
-                    mScheduleViewModel.schedule
+                    merge(
+                        flowOf("ScheduledTransaction"),
+                        _notificationsFlow.filter { it == "ScheduledTransaction" }
+                    )
+                        .flatMapLatest { mScheduleViewModel.schedule }
                         .map {
                             val calendar =
                                 Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
@@ -308,7 +317,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
 
                 launch {
-                    mBudgetsViewModel.budgets
+                    merge(
+                        flowOf("Budget"),
+                        _notificationsFlow.filter { it == "Budget" }
+                    )
+                        .flatMapLatest { mBudgetsViewModel.budgets }
                         .map {
                             it.filter { b ->
                                 (b.balance
@@ -325,6 +338,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
             }
         }
+
+        _eventsReceiver
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> { notification ->
+                _notificationsFlow.update { notification.tableName }
+            }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
