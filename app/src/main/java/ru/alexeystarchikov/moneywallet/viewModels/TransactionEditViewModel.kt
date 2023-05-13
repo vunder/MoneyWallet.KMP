@@ -80,7 +80,7 @@ class TransactionEditViewModel @Inject constructor(
     private val _hasLocationFlow = MutableStateFlow(false)
 
     //Able to change location manually
-    private val canChangeLocationData = MutableLiveData<Boolean?>()
+    private val _canChangeLocationFlow = MutableStateFlow(false)
     private val changeLocationExistingTransactionData = MutableLiveData<Boolean?>()
     private val _dateFlow = MutableStateFlow<Date>(Calendar.getInstance(Locale.getDefault()).time)
     private val _isConfirmedFlow = MutableStateFlow(false)
@@ -369,7 +369,7 @@ class TransactionEditViewModel @Inject constructor(
         _transactionLocationFlow.update { useLocationByDefault }
         val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
         _hasLocationFlow.update { isEditMode && hasLocation }
-        canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
+        _canChangeLocationFlow.update { !isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation) }
         changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
     }
 
@@ -448,7 +448,7 @@ class TransactionEditViewModel @Inject constructor(
     fun hasChanged() = _hasChangedFlow.asStateFlow()
     fun transactionLocation() = _transactionLocationFlow.asStateFlow()
     fun hasLocation() = _hasLocationFlow.asStateFlow()
-    fun canChangeLocation(): LiveData<Boolean?> = canChangeLocationData
+    fun canChangeLocation() = _canChangeLocationFlow.asStateFlow()
     fun changeLocationExistingTransaction(): LiveData<Boolean?> =
         changeLocationExistingTransactionData
 
@@ -615,7 +615,7 @@ class TransactionEditViewModel @Inject constructor(
             _transactionLocationFlow.update { useLocation }
             _canTrackLocationFlow.update { !isEditMode && useLocation }
             if (!isEditMode) {
-                canChangeLocationData.postValue(useLocation)
+                _canChangeLocationFlow.update { useLocation }
             }
             changeLocationExistingTransactionData.postValue(false)
         }
@@ -646,7 +646,7 @@ class TransactionEditViewModel @Inject constructor(
         mTransactionLocation!!.longitude = longitude
         mTransactionLocation!!.locationSource = LocationSourceEnum.Manual
         _hasLocationFlow.update { true }
-        canChangeLocationData.postValue(true)
+        _canChangeLocationFlow.update { true }
         changeLocationExistingTransactionData.postValue(false)
         raiseChanged()
     }
@@ -669,12 +669,8 @@ class TransactionEditViewModel @Inject constructor(
             return mLocation
         }
         set(location) {
-            if (canChangeLocationData.value == null)
-                return
-
-            if (mLocation == null && location != null) canChangeLocationData.postValue(
-                canChangeLocationData.value
-            )
+            if (mLocation == null && location != null)
+                _canChangeLocationFlow.tryEmit(_canChangeLocationFlow.value)
             mLocation = location
         }
 
@@ -682,7 +678,7 @@ class TransactionEditViewModel @Inject constructor(
         shouldRemoveLocation = true
         mTransactionLocation = null
         _hasLocationFlow.update { false }
-        canChangeLocationData.postValue(false)
+        _canChangeLocationFlow.update { false }
         changeLocationExistingTransactionData.postValue(!isScheduledMode)
         raiseChanged()
     }
