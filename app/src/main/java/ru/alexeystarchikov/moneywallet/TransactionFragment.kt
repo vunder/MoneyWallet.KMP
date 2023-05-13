@@ -218,24 +218,27 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.hasLocation().collect {
-                    optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = it
+                launch {
+                    viewModel.hasLocation().collect {
+                        optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = it
+                    }
+                }
+                launch {
+                    viewModel.canChangeLocation().collect {
+                        optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = it
+                                && (
+                                ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                        || ActivityCompat.checkSelfPermission(
+                                    requireContext(),
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                )
+                    }
                 }
             }
-        }
-        viewModel.canChangeLocation().removeObservers(viewLifecycleOwner)
-        viewModel.canChangeLocation().observe(viewLifecycleOwner) { flag: Boolean? ->
-            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
-                    && (
-                    ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                            || ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                    )
         }
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible = !viewModel.isScheduledMode
 
