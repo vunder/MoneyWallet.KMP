@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.*
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -19,6 +18,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
@@ -181,15 +181,25 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        viewModel.editMode().observe(viewLifecycleOwner) {
-            activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
-        }
-        viewModel.hasChanged().observe(viewLifecycleOwner) { flag: Boolean -> hasChanged = flag }
-        viewModel.canTrackLocation().observe(viewLifecycleOwner) { trackLocation: Boolean ->
-            if (trackLocation) {
-                lookupForLocation()
-            } else {
-                stopLocation()
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel.editMode().collect {
+                        activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
+                    }
+                }
+                launch {
+                    viewModel.hasChanged().collect { hasChanged = it }
+                }
+                launch {
+                    viewModel.canTrackLocation().collect {
+                        if (it) {
+                            lookupForLocation()
+                        } else {
+                            stopLocation()
+                        }
+                    }
+                }
             }
         }
         locationObserver.observe(viewLifecycleOwner) { location ->
@@ -205,12 +215,13 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible =
             PreferencesHelper.isQrCodeScanVisible(requireContext())
         optionsMenu = menu
-        viewModel.hasLocation().removeObservers(viewLifecycleOwner)
-        viewModel.hasLocation().observe(
-            viewLifecycleOwner
-        ) { flag: Boolean? ->
-            if (flag != null)
-                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.hasLocation().collect {
+                    optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = it
+                }
+            }
         }
         viewModel.canChangeLocation().removeObservers(viewLifecycleOwner)
         viewModel.canChangeLocation().observe(viewLifecycleOwner) { flag: Boolean? ->

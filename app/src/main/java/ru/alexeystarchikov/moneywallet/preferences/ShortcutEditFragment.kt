@@ -210,90 +210,89 @@ class ShortcutEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
-            }
-        }
         val accountCurrency = viewModel.currencyFlow.onEach {
             it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(
-                    accountCurrency,
-                    viewModel.accountFlow.filterNotNull()
-                ) { currency, account ->
-                    binding.accountField.accountHeaderBalance.text =
-                        currency.amountToText(account.balance!!)
-                }.collectLatest { }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
-                    binding.amountField.amount.text = currency.amountToText(amount)
-                }.collectLatest { }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.categoryFlow.collect {
-                    binding.categoryField.category.text = when (it) {
-                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
-                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
-                            "[%s]",
-                            it.account.name
-                        )
+                launch {
+                    viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+                }
+                launch {
+                    combine(
+                        accountCurrency,
+                        viewModel.accountFlow.filterNotNull()
+                    ) { currency, account ->
+                        binding.accountField.accountHeaderBalance.text =
+                            currency.amountToText(account.balance!!)
+                    }.collectLatest { }
+                }
+                launch {
+                    combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                        binding.amountField.amount.text = currency.amountToText(amount)
+                    }.collectLatest { }
+                }
+                launch {
+                    viewModel.categoryFlow.collect {
+                        binding.categoryField.category.text = when (it) {
+                            is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                            is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                                "[%s]",
+                                it.account.name
+                            )
 
-                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
-                        else -> getString(R.string.EmptyText)
+                            is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                            else -> getString(R.string.EmptyText)
+                        }
                     }
                 }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.receiverFlow.collect {
-                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
-                }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.projectFlow.collect {
-                    binding.projectField.project.text = when (it) {
-                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
-                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
-                        else -> getString(R.string.EmptyText)
+                launch {
+                    viewModel.receiverFlow.collect {
+                        binding.receiverField.receiver.text =
+                            it?.name ?: getString(R.string.EmptyText)
                     }
                 }
-            }
-        }
-        viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
-            val oldText =
-                if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
-            if (text != oldText) {
-                binding.memoField.memo.setText(text)
-            }
-        }
-        viewModel.confirmed().observe(
-            viewLifecycleOwner
-        ) { checked: Boolean? ->
-            binding.confirmationAndLocationField.confirmation.isChecked = checked!!
-        }
-        viewModel.contact().observe(viewLifecycleOwner) { text: String? ->
-            val oldText =
-                if (binding.contactField.contact.text != null) binding.contactField.contact.text.toString() else null
-            if (text != oldText) {
-                binding.contactField.contact.setText(text)
-            }
-        }
-        viewModel.tags().observe(viewLifecycleOwner) { tags ->
-            if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
-                    .contentEquals(tags.toTypedArray())
-            ) {
-                binding.tagsField.tagsTextView.setText(tags)
+                launch {
+                    viewModel.projectFlow.collect {
+                        binding.projectField.project.text = when (it) {
+                            is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                            is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                            else -> getString(R.string.EmptyText)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.memo().collect { text ->
+                        val oldText =
+                            if (binding.memoField.memo.text != null) binding.memoField.memo.text.toString() else null
+                        if (text != oldText) {
+                            binding.memoField.memo.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.confirmed().collect {
+                        binding.confirmationAndLocationField.confirmation.isChecked = it
+                    }
+                }
+                launch {
+                    viewModel.contact().collect { text ->
+                        val oldText =
+                            if (binding.contactField.contact.text != null) binding.contactField.contact.text.toString() else null
+                        if (text != oldText) {
+                            binding.contactField.contact.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.tags().collect { tags ->
+                        if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
+                                .contentEquals(tags.toTypedArray())
+                        ) {
+                            binding.tagsField.tagsTextView.setText(tags)
+                        }
+                    }
+                }
             }
         }
     }

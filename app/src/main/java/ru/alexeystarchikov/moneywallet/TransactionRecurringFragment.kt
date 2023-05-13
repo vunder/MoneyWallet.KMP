@@ -132,46 +132,48 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
         }
         binding.singleDayOfWeek.adapter = singleDayOfWeekAdapter
 
-        //Repeat count
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.repeatCount.collectLatestChange { text ->
-                    var count = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            count = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
-                    }
-                    viewModel.setRepeatCount(if (count > 0) count else null)
-                }
-            }
-        }
-
-        //Repeat period
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.period.collectLatestChange { text ->
-                    var period = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            period = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
-                    }
-                    viewModel.repeatPeriod = if (period > 0) period else null
-                }
-            }
-        }
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(
-            viewLifecycleOwner
-        ) { binding.date.text = DateFormat.getDateInstance().format(it) }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                //Repeat count
+                launch {
+                    binding.repeatCount.collectLatestChange { text ->
+                        var count = 0
+                        if (text.isNotEmpty()) {
+                            try {
+                                count = abs(text.toInt())
+                            } catch (ignored: NumberFormatException) {
+                            }
+                        }
+                        viewModel.setRepeatCount(if (count > 0) count else null)
+                    }
+                }
+                //Repeat period
+                launch {
+                    binding.period.collectLatestChange { text ->
+                        var period = 0
+                        if (text.isNotEmpty()) {
+                            try {
+                                period = abs(text.toInt())
+                            } catch (ignored: NumberFormatException) {
+                            }
+                        }
+                        viewModel.repeatPeriod = if (period > 0) period else null
+                    }
+                }
+                launch {
+                    viewModel.date().collect {
+                        binding.date.text = DateFormat.getDateInstance().format(it)
+                    }
+                }
+            }
+        }
+
         //Shifting back for 1 to match ScheduleType to position
         viewModel.scheduleType()
             .observe(viewLifecycleOwner) { binding.template.setSelection(it.getInt() - 1) }

@@ -60,34 +60,34 @@ class TransactionEditViewModel @Inject constructor(
         data class Splits(val splits: Boolean = true) : ProjectData()
     }
 
-    private val mEditModeData = MutableLiveData<Boolean>()
+    private val _editModeFlow = MutableStateFlow(false)
     private val mAccountFlow = MutableStateFlow<Account?>(null)
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryDataFlow = MutableStateFlow<CategoryData?>(null)
     private val mProjectDataFlow = MutableStateFlow<ProjectData?>(null)
     private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
-    private val mMemoData = MutableLiveData<String?>()
-    private val mNumberData = MutableLiveData<String?>()
-    private val mContactData = MutableLiveData<String?>()
+    private val _memoFlow = MutableStateFlow<String?>(null)
+    private val _numberFlow = MutableStateFlow<String?>(null)
+    private val _contactFlow = MutableStateFlow<String?>(null)
 
     //Should start GPS tracking
-    private val canTrackLocationData = MutableLiveData<Boolean>()
+    private val _canTrackLocationFlow = MutableStateFlow(false)
 
     //Transaction location switch state
-    private val transactionLocationData = MutableLiveData<Boolean?>()
+    private val _transactionLocationFlow = MutableStateFlow(false)
 
     //Does transaction have location data or not
-    private val hasLocationData = MutableLiveData<Boolean>()
+    private val _hasLocationFlow = MutableStateFlow(false)
 
     //Able to change location manually
     private val canChangeLocationData = MutableLiveData<Boolean?>()
     private val changeLocationExistingTransactionData = MutableLiveData<Boolean?>()
-    private val mDateData = MutableLiveData<Date>()
-    private val mIsConfirmedData = MutableLiveData<Boolean>()
-    private val mHasChangedData = MutableLiveData<Boolean>()
+    private val _dateFlow = MutableStateFlow<Date>(Calendar.getInstance(Locale.getDefault()).time)
+    private val _isConfirmedFlow = MutableStateFlow(false)
+    private val _hasChangedFlow = MutableStateFlow(false)
     private val _splitsFlow = MutableSharedFlow<List<Split>>(1)
-    private val mImagesData = MutableLiveData<List<TransactionImage>?>()
-    private val tagsData = MutableLiveData<List<String>>()
+    private val _imagesFlow = MutableSharedFlow<List<TransactionImage>>(1)
+    private val _tagsFlow = MutableSharedFlow<List<String>>(1)
     private val mSplitsSumData = MutableLiveData<String>()
     private val mSplitsExtraData = MutableLiveData<String>()
     private val mSplitsExceededData = MutableLiveData<Boolean>()
@@ -149,14 +149,14 @@ class TransactionEditViewModel @Inject constructor(
     ) {
         mLocation = null
         shouldRemoveLocation = false
-        mHasChangedData.postValue(false)
+        _hasChangedFlow.update { false }
         mAccountChanged = false
         mTransactionId = transactionId
         mIsScheduledTransaction = isScheduledTransaction
         mIsDuplicate = isDuplicate
         mEditAndExecute = editAndExecute
         isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute && !schedule
-        mEditModeData.postValue(isEditMode)
+        _editModeFlow.update { isEditMode }
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
         mSplitsToDelete.clear()
@@ -365,10 +365,10 @@ class TransactionEditViewModel @Inject constructor(
         }
         val useLocationByDefault =
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
-        canTrackLocationData.postValue(useLocationByDefault && !isEditMode && !isScheduledMode)
-        transactionLocationData.postValue(useLocationByDefault)
+        _canTrackLocationFlow.update { useLocationByDefault && !isEditMode && !isScheduledMode }
+        _transactionLocationFlow.update { useLocationByDefault }
         val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
-        hasLocationData.postValue(isEditMode && hasLocation)
+        _hasLocationFlow.update { isEditMode && hasLocation }
         canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
         changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
     }
@@ -438,48 +438,31 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
 
-    fun editMode(): LiveData<Boolean> = mEditModeData
-
-    fun date(): LiveData<Date> = mDateData
+    fun editMode() = _editModeFlow.asStateFlow()
+    fun date() = _dateFlow.asStateFlow()
 
     fun hasSplits(): Boolean = mSplits.isNotEmpty()
 
-    fun contact(): LiveData<String?> = mContactData
-
-    fun canTrackLocation(): LiveData<Boolean> = canTrackLocationData
-
-    fun hasChanged(): LiveData<Boolean> = mHasChangedData
-
-    fun transactionLocation(): LiveData<Boolean?> = transactionLocationData
-
-    fun hasLocation(): LiveData<Boolean> = hasLocationData
-
+    fun contact() = _contactFlow.asStateFlow()
+    fun canTrackLocation() = _canTrackLocationFlow.asStateFlow()
+    fun hasChanged() = _hasChangedFlow.asStateFlow()
+    fun transactionLocation() = _transactionLocationFlow.asStateFlow()
+    fun hasLocation() = _hasLocationFlow.asStateFlow()
     fun canChangeLocation(): LiveData<Boolean?> = canChangeLocationData
-
     fun changeLocationExistingTransaction(): LiveData<Boolean?> =
         changeLocationExistingTransactionData
 
-    fun memo(): LiveData<String?> = mMemoData
-
-    fun number(): LiveData<String?> = mNumberData
-
-    fun confirmed(): LiveData<Boolean> = mIsConfirmedData
-
+    fun memo() = _memoFlow.asStateFlow()
+    fun number() = _numberFlow.asStateFlow()
+    fun confirmed() = _isConfirmedFlow.asStateFlow()
     fun splitsSum(): LiveData<String> = mSplitsSumData
-
     fun splitsExtra(): LiveData<String> = mSplitsExtraData
-
     fun splitsHasExtra(): LiveData<Boolean> = mSplitsHasExtraData
-
     fun splitsSplitAmount(): LiveData<Boolean> = mSplitsSplitAmount
-
     fun splitsExceeded(): LiveData<Boolean> = mSplitsExceededData
-
     fun splits() = _splitsFlow.asSharedFlow()
-
-    fun images(): LiveData<List<TransactionImage>?> = mImagesData
-
-    fun tags(): LiveData<List<String>> = tagsData
+    fun images() = _imagesFlow.asSharedFlow()
+    fun tags() = _tagsFlow.asSharedFlow()
 
     val category: Category?
         get() = mCategory
@@ -627,10 +610,10 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun setTransactionLocation(useLocation: Boolean) {
-        val prevValue = transactionLocationData.value != null && transactionLocationData.value!!
+        val prevValue = _transactionLocationFlow.value
         if (prevValue != useLocation) {
-            transactionLocationData.postValue(useLocation)
-            canTrackLocationData.postValue(!isEditMode && useLocation)
+            _transactionLocationFlow.update { useLocation }
+            _canTrackLocationFlow.update { !isEditMode && useLocation }
             if (!isEditMode) {
                 canChangeLocationData.postValue(useLocation)
             }
@@ -662,7 +645,7 @@ class TransactionEditViewModel @Inject constructor(
         mTransactionLocation!!.latitude = latitude
         mTransactionLocation!!.longitude = longitude
         mTransactionLocation!!.locationSource = LocationSourceEnum.Manual
-        hasLocationData.postValue(true)
+        _hasLocationFlow.update { true }
         canChangeLocationData.postValue(true)
         changeLocationExistingTransactionData.postValue(false)
         raiseChanged()
@@ -698,7 +681,7 @@ class TransactionEditViewModel @Inject constructor(
     fun removeLocation() {
         shouldRemoveLocation = true
         mTransactionLocation = null
-        hasLocationData.postValue(false)
+        _hasLocationFlow.update { false }
         canChangeLocationData.postValue(false)
         changeLocationExistingTransactionData.postValue(!isScheduledMode)
         raiseChanged()
@@ -1231,9 +1214,9 @@ class TransactionEditViewModel @Inject constructor(
                 if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
             val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
             val transactionId: UUID
-            val flag = transactionLocationData.value != null && transactionLocationData.value!!
+            val flag = _transactionLocationFlow.value
             val useLocation =
-                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
+                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || _editModeFlow.value)
             if (mCategory != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
                 if (preferences.getBoolean("auto_correct_amount", true)) {
@@ -1376,11 +1359,13 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseChanged() {
-        mHasChangedData.postValue(true)
+        _hasChangedFlow.update { true }
     }
 
     private fun raiseDate() {
-        mDateData.postValue(mDate)
+        viewModelScope.launch {
+            _dateFlow.emit(mDate)
+        }
     }
 
     private fun raiseReceiver() {
@@ -1440,19 +1425,27 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseMemo() {
-        mMemoData.postValue(mMemo.removeLineBreaks())
+        viewModelScope.launch {
+            _memoFlow.emit(mMemo.removeLineBreaks())
+        }
     }
 
     private fun raiseNumber() {
-        mNumberData.postValue(mNumber)
+        viewModelScope.launch {
+            _numberFlow.emit(mNumber)
+        }
     }
 
     private fun raiseConfirmed() {
-        mIsConfirmedData.postValue(mConfirmed)
+        viewModelScope.launch {
+            _isConfirmedFlow.emit(mConfirmed)
+        }
     }
 
     private fun raiseContact() {
-        mContactData.postValue(mContact)
+        viewModelScope.launch {
+            _contactFlow.emit(mContact)
+        }
     }
 
     private fun raiseSplits() {
@@ -1463,11 +1456,15 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseImages() {
-        mImagesData.postValue(images)
+        viewModelScope.launch {
+            _imagesFlow.emit(images)
+        }
     }
 
     private fun raiseTags() {
-        tagsData.postValue(tagsList)
+        viewModelScope.launch {
+            _tagsFlow.emit(tagsList.toList())
+        }
     }
 
     fun generateNextNumber() {
