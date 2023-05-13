@@ -62,11 +62,14 @@ object DatabaseHelper {
                         "source" to "DatabaseHelper.checkDatabase.getting_version",
                         "databaseName" to databaseName
                     ),
-                    ErrorAttachmentLog.attachmentWithBinary(
-                        File(databaseName).readBytes(),
-                        databaseName,
-                        "application/octet-stream"
-                    )
+                    if (File(databaseName).exists())
+                        ErrorAttachmentLog.attachmentWithBinary(
+                            File(databaseName).readBytes(),
+                            databaseName,
+                            "application/octet-stream"
+                        )
+                    else
+                        null
                 )
             }
         }
