@@ -1640,35 +1640,19 @@ class TransactionEditViewModel @Inject constructor(
     private var mBusinessDaysOnly = false
     private var mExecuteAutomatically = false
     private var mGenerateNumber = false
-    private val mScheduleTypeData = MutableLiveData<ScheduleType>()
-    private val mRepeatCountData = MutableLiveData<String>()
-    private val mRepeatPeriodData = MutableLiveData<String>()
-    private val mBusinessDaysOnlyData = MutableLiveData<Boolean>()
-    private val mExecuteAutomaticallyData = MutableLiveData<Boolean>()
-    private val mGenerateNumberData = MutableLiveData<Boolean>()
-    fun scheduleType(): LiveData<ScheduleType> {
-        return mScheduleTypeData
-    }
+    private val _scheduleTypeFlow = MutableStateFlow(ScheduleType.None)
+    private val _repeatCountFlow = MutableStateFlow("")
+    private val _repeatPeriodFlow = MutableStateFlow("")
+    private val _businessDaysOnlyFlow = MutableStateFlow(false)
+    private val _executeAutomaticallyFlow = MutableStateFlow(false)
+    private val _generateNumberFlow = MutableStateFlow(false)
 
-    fun repeatCount(): LiveData<String> {
-        return mRepeatCountData
-    }
-
-    fun repeatPeriod(): LiveData<String> {
-        return mRepeatPeriodData
-    }
-
-    fun businessDaysOnly(): LiveData<Boolean> {
-        return mBusinessDaysOnlyData
-    }
-
-    fun executeAutomatically(): LiveData<Boolean> {
-        return mExecuteAutomaticallyData
-    }
-
-    fun generateNumber(): LiveData<Boolean> {
-        return mGenerateNumberData
-    }
+    fun scheduleType() = _scheduleTypeFlow.asStateFlow()
+    fun repeatCount() = _repeatCountFlow.asStateFlow()
+    fun repeatPeriod() = _repeatPeriodFlow.asStateFlow()
+    fun businessDaysOnly() = _businessDaysOnlyFlow.asStateFlow()
+    fun executeAutomatically() = _executeAutomaticallyFlow.asStateFlow()
+    fun generateNumber() = _generateNumberFlow.asStateFlow()
 
     var repeatPeriod: Int?
         get() = mRepeatPeriod
@@ -1728,27 +1712,27 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseScheduleType() {
-        mScheduleTypeData.postValue(mScheduleType)
+        _scheduleTypeFlow.update { mScheduleType }
     }
 
     private fun raiseRepeatCount() {
-        mRepeatCountData.postValue(mRepeatCount?.toString() ?: "")
+        _repeatCountFlow.update { mRepeatCount?.toString() ?: "" }
     }
 
     private fun raiseRepeatPeriod() {
-        mRepeatPeriodData.postValue(mRepeatPeriod?.toString() ?: "")
+        _repeatPeriodFlow.update { mRepeatPeriod?.toString() ?: "" }
     }
 
     private fun raiseBusinessDaysOnly() {
-        mBusinessDaysOnlyData.postValue(mBusinessDaysOnly)
+        _businessDaysOnlyFlow.update { mBusinessDaysOnly }
     }
 
     private fun raiseExecuteAutomatically() {
-        mExecuteAutomaticallyData.postValue(mExecuteAutomatically)
+        _executeAutomaticallyFlow.update { mExecuteAutomatically }
     }
 
     private fun raiseGenerateNumber() {
-        mGenerateNumberData.postValue(mGenerateNumber)
+        _generateNumberFlow.update { mGenerateNumber }
     }
 
     private fun updateNextPayDate() {
