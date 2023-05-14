@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
@@ -32,10 +33,15 @@ class AmountViewModel @Inject constructor() : ViewModel() {
     private var signUsage: NegativeSignUsage = NegativeSignUsage.DontCare
 
     //RxJava sources
-    private val mCurrentNumberSubject = MutableLiveData<String>()
-    private val mHistorySubject = MutableLiveData<String>()
+    private val _currentNumberSubjectFlow = MutableStateFlow("")
+    private val _historySubjectFlow = MutableStateFlow("")
 
-    fun setup(amount: BigDecimal, currency: Currency, isNegative: Boolean, signUsage: NegativeSignUsage) {
+    fun setup(
+        amount: BigDecimal,
+        currency: Currency,
+        isNegative: Boolean,
+        signUsage: NegativeSignUsage
+    ) {
         mAmount = null
         mCurrency = currency
         this.signUsage = signUsage
@@ -73,7 +79,10 @@ class AmountViewModel @Inject constructor() : ViewModel() {
         }
         if (mDigits > 0 || number != 0) ++mDigits
         if (number != 0) {
-            currentNumber = if (mIsNegative) currentNumber.subtract(BigDecimal.valueOf(number.toLong())) else currentNumber.add(BigDecimal.valueOf(number.toLong()))
+            currentNumber =
+                if (mIsNegative) currentNumber.subtract(BigDecimal.valueOf(number.toLong())) else currentNumber.add(
+                    BigDecimal.valueOf(number.toLong())
+                )
         }
         if (mHasFraction) {
             ++mFraction
@@ -103,7 +112,10 @@ class AmountViewModel @Inject constructor() : ViewModel() {
             --mDigits
             if (mHasFraction) {
                 if (mFraction > 0) {
-                    currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN), --mFraction)
+                    currentNumber = BigDecimal(
+                        currentNumber.unscaledValue().divide(BigInteger.TEN),
+                        --mFraction
+                    )
                 } else {
                     currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN))
                     mHasFraction = false
@@ -216,21 +228,17 @@ class AmountViewModel @Inject constructor() : ViewModel() {
     }
 
     private fun raiseHistory() {
-        mHistorySubject.postValue(mHistory.toString())
+        _historySubjectFlow.update { mHistory.toString() }
     }
 
-    fun history(): LiveData<String> {
-        return mHistorySubject
-    }
+    fun history() = _historySubjectFlow.asStateFlow()
 
     val history: String
         get() = mHistory.toString()
 
     private fun raiseCurrentNumber() {
-        mCurrentNumberSubject.postValue(currentNumber.toString())
+        _currentNumberSubjectFlow.update { currentNumber.toString() }
     }
 
-    fun currentNumber(): LiveData<String> {
-        return mCurrentNumberSubject
-    }
+    fun currentNumber() = _currentNumberSubjectFlow.asStateFlow()
 }
