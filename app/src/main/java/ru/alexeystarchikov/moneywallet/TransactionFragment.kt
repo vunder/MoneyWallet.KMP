@@ -60,7 +60,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         { allow ->
             if (allow.values.all { it }) {
                 val value = viewModel.canTrackLocation().value
-                if (value == true) {
+                if (value) {
                     lookupForLocation()
                 }
             }
@@ -238,27 +238,26 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                                 )
                     }
                 }
+                launch {
+                    viewModel.changeLocationExistingTransaction()
+                        .collect {
+                            optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
+                                it
+                                        && (
+                                        ActivityCompat.checkSelfPermission(
+                                            requireContext(),
+                                            Manifest.permission.ACCESS_FINE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                                || ActivityCompat.checkSelfPermission(
+                                            requireContext(),
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        )
+                        }
+                }
             }
         }
         optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible = !viewModel.isScheduledMode
-
-        viewModel.changeLocationExistingTransaction().removeObservers(viewLifecycleOwner)
-        viewModel.changeLocationExistingTransaction()
-            .observe(viewLifecycleOwner) { flag: Boolean? ->
-                if (flag != null)
-                    optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
-                        flag
-                                && (
-                                ActivityCompat.checkSelfPermission(
-                                    requireContext(),
-                                    Manifest.permission.ACCESS_FINE_LOCATION
-                                ) == PackageManager.PERMISSION_GRANTED
-                                        || ActivityCompat.checkSelfPermission(
-                                    requireContext(),
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                ) == PackageManager.PERMISSION_GRANTED
-                                )
-            }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
