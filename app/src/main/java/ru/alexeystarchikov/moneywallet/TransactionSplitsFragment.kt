@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapMerge
@@ -55,30 +55,42 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                accountCurrency
-                    .onEach(_splitsAdapter::setCurrency)
-                    .flatMapMerge { viewModel.splits() }
-                    .filter { it.isNotEmpty() }
-                    .collectLatest(_splitsAdapter::submitList)
+                launch {
+                    accountCurrency
+                        .onEach(_splitsAdapter::setCurrency)
+                        .flatMapMerge { viewModel.splits() }
+                        .filter { it.isNotEmpty() }
+                        .collect(_splitsAdapter::submitList)
+                }
+                launch {
+                    combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                        binding.amountValue.text = currency.amountToText(amount)
+                    }.collect()
+                }
+                launch {
+                    combine(accountCurrency, viewModel.splitsExtra()) { currency, amount ->
+                        binding.extraValue.text = currency.amountToText(amount)
+                    }.collect()
+                }
+                launch {
+                    combine(accountCurrency, viewModel.splitsSum()) { currency, amount ->
+                        binding.sumValue.text = currency.amountToText(amount)
+                    }.collect()
+                }
+                launch {
+                    viewModel.splitsHasExtra().collect {
+                        val value = if (it) View.VISIBLE else View.GONE
+                        binding.extraHeadersLayout.visibility = value
+                        binding.extraValuesLayout.visibility = value
+                    }
+                }
+                launch {
+                    viewModel.splitsExceeded()
+                        .collect { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) }
+                }
+                launch { }
             }
         }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
-                    binding.amountValue.text = currency.amountToText(amount)
-                }.collectLatest { }
-            }
-        }
-
-        viewModel.splitsExtra().observe(viewLifecycleOwner) { binding.extraValue.text = it }
-        viewModel.splitsSum().observe(viewLifecycleOwner) { binding.sumValue.text = it }
-        viewModel.splitsHasExtra().observe(viewLifecycleOwner) {
-            val value = if (it) View.VISIBLE else View.GONE
-            binding.extraHeadersLayout.visibility = value
-            binding.extraValuesLayout.visibility = value
-        }
-        viewModel.splitsExceeded()
-            .observe(viewLifecycleOwner) { binding.extraHeader.setText(if (it) R.string.splits_above_amount else R.string.splits_not_assigned_amount) }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         requireActivity().supportFragmentManager.addOnBackStackChangedListener {
@@ -116,8 +128,13 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction_splits, menu)
-        viewModel.splitsSplitAmount()
-            .observe(viewLifecycleOwner) { menu.findItem(R.id.menu_split_extra)?.isVisible = it }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.splitsSplitAmount()
+                    .collect { menu.findItem(R.id.menu_split_extra)?.isVisible = it }
+            }
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

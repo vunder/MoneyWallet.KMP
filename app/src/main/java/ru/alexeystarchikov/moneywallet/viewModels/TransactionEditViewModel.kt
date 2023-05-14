@@ -7,8 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
@@ -88,11 +86,11 @@ class TransactionEditViewModel @Inject constructor(
     private val _splitsFlow = MutableSharedFlow<List<Split>>(1)
     private val _imagesFlow = MutableSharedFlow<List<TransactionImage>>(1)
     private val _tagsFlow = MutableSharedFlow<List<String>>(1)
-    private val mSplitsSumData = MutableLiveData<String>()
-    private val mSplitsExtraData = MutableLiveData<String>()
-    private val mSplitsExceededData = MutableLiveData<Boolean>()
-    private val mSplitsHasExtraData = MutableLiveData<Boolean>()
-    private val mSplitsSplitAmount = MutableLiveData<Boolean>()
+    private val _splitsSumFlow = MutableStateFlow(BigDecimal.ZERO)
+    private val _splitsExtraFlow = MutableStateFlow(BigDecimal.ZERO)
+    private val _splitsExceededFlow = MutableStateFlow(false)
+    private val _splitsHasExtraFlow = MutableStateFlow(false)
+    private val _splitsSplitAmountFlow = MutableStateFlow(false)
     var isEditMode = false
         private set
     private var mTransactionId: UUID = emptyGuid()
@@ -454,11 +452,11 @@ class TransactionEditViewModel @Inject constructor(
     fun memo() = _memoFlow.asStateFlow()
     fun number() = _numberFlow.asStateFlow()
     fun confirmed() = _isConfirmedFlow.asStateFlow()
-    fun splitsSum(): LiveData<String> = mSplitsSumData
-    fun splitsExtra(): LiveData<String> = mSplitsExtraData
-    fun splitsHasExtra(): LiveData<Boolean> = mSplitsHasExtraData
-    fun splitsSplitAmount(): LiveData<Boolean> = mSplitsSplitAmount
-    fun splitsExceeded(): LiveData<Boolean> = mSplitsExceededData
+    fun splitsSum() = _splitsSumFlow.asStateFlow()
+    fun splitsExtra() = _splitsExtraFlow.asStateFlow()
+    fun splitsHasExtra() = _splitsHasExtraFlow.asStateFlow()
+    fun splitsSplitAmount() = _splitsSplitAmountFlow.asStateFlow()
+    fun splitsExceeded() = _splitsExceededFlow.asStateFlow()
     fun splits() = _splitsFlow.asSharedFlow()
     fun images() = _imagesFlow.asSharedFlow()
     fun tags() = _tagsFlow.asSharedFlow()
@@ -1571,19 +1569,19 @@ class TransactionEditViewModel @Inject constructor(
             sum = sum.add(amount1)
         }
         if (mCurrency != null) {
-            mSplitsSumData.postValue(mCurrency!!.amountToText(sum))
+            _splitsSumFlow.update { sum }
             //Calculating extra
             val extra = mAmount!!.subtract(sum)
-            mSplitsExtraData.postValue(mCurrency!!.amountToText(extra.abs()))
+            _splitsExtraFlow.update { extra.abs() }
             val exceeded = (mAmount!! > BigDecimal.ZERO && extra < BigDecimal.ZERO
                     || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
-            mSplitsExceededData.postValue(exceeded)
-            mSplitsHasExtraData.postValue(
-                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(
-                    1e-6
-                )
-            )
-            mSplitsSplitAmount.postValue(mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6))
+            _splitsExceededFlow.update { exceeded }
+            _splitsHasExtraFlow.update {
+                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(1e-6)
+            }
+            _splitsSplitAmountFlow.update {
+                mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
+            }
         }
     }
 
