@@ -249,19 +249,20 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             }
         }
 
-        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
-            var query = ""
-            optionsMenu?.findItem(R.id.account_details_menu_search)?.let { item ->
-                val searchView = item.actionView as? SearchView
-                query = searchView?.query?.toString() ?: ""
-            }
-            updateUI(query, filter)
-        }
-
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.additionalDetails.collect {
-                    mDetails = it
+                launch {
+                    mViewModel.filter().collect { filter ->
+                        var query = ""
+                        optionsMenu?.findItem(R.id.account_details_menu_search)?.let { item ->
+                            val searchView = item.actionView as? SearchView
+                            query = searchView?.query?.toString() ?: ""
+                        }
+                        updateUI(query, filter)
+                    }
+                }
+                launch {
+                    mViewModel.additionalDetails.collect { mDetails = it }
                 }
             }
         }
@@ -296,58 +297,62 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             searchMenuItem.expandActionView()
         }
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
                     searchView?.collectLatestChange { searchText: String ->
                         val filterMode = mViewModel.filter().value
-                        updateUI(searchText, filterMode ?: TransactionFilterModeEnum.None)
+                        updateUI(searchText, filterMode)
                     }
                 }
-            }
-        }
-        mViewModel.filter().removeObservers(this)
-        mViewModel.filter().observe(this) { filter: TransactionFilterModeEnum ->
-            when (filter) {
-                TransactionFilterModeEnum.None -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_none_black_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
-                }
+                launch {
+                    mViewModel.filter().collect {
+                        when (it) {
+                            TransactionFilterModeEnum.None -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+                            }
 
-                TransactionFilterModeEnum.NotConfirmedOnly -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked = true
-                }
+                            TransactionFilterModeEnum.NotConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
+                                    true
+                            }
 
-                TransactionFilterModeEnum.ConfirmedOnly -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
-                }
+                            TransactionFilterModeEnum.ConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
+                            }
 
-                TransactionFilterModeEnum.ExcludeTransfers -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
-                }
+                            TransactionFilterModeEnum.ExcludeTransfers -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
+                                    true
+                            }
 
-                TransactionFilterModeEnum.TransfersOnly -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
-                }
+                            TransactionFilterModeEnum.TransfersOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
+                                    true
+                            }
 
-                TransactionFilterModeEnum.Incomes -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_arrow_income_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
-                }
+                            TransactionFilterModeEnum.Incomes -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
+                            }
 
-                TransactionFilterModeEnum.Expenses -> {
-                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                        ?.setIcon(R.drawable.ic_arrow_expense_24dp)
-                    optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
+                            TransactionFilterModeEnum.Expenses -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
+                            }
+                        }
+                    }
                 }
             }
         }

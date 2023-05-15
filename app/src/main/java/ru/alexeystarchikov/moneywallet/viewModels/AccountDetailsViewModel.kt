@@ -12,16 +12,16 @@ import javax.inject.Inject
 
 open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: MoneyWalletDatabase) :
     ViewModel() {
-    private val mFilterLiveData = MutableLiveData<TransactionFilterModeEnum>()
+    private val _filterFlow = MutableStateFlow(TransactionFilterModeEnum.None)
     private val mAccount: Account? = null
-    private val mTitleData = MutableLiveData<String>()
-    private val mBalanceTextData = MutableLiveData<String>()
+    private val _titleFlow = MutableStateFlow("")
+    private val _balanceTextFlow = MutableStateFlow("")
     private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
-    private val mAccountDataFlow = mAccountIdFlow
+    private val _accountFlow = mAccountIdFlow
         .filterNotNull()
         .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
 
-    val additionalDetails = mAccountDataFlow
+    val additionalDetails = _accountFlow
         .filterNotNull()
         .map {
             val result = mutableListOf<Pair<String, String>>()
@@ -51,12 +51,10 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
     }
 
     fun setFilter(value: TransactionFilterModeEnum) {
-        mFilterLiveData.postValue(value)
+        _filterFlow.update { value }
     }
 
-    fun filter(): LiveData<TransactionFilterModeEnum> {
-        return mFilterLiveData
-    }
+    fun filter() = _filterFlow.asStateFlow()
 
     protected open suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
@@ -71,9 +69,5 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
                 }
             }
         }
-    }
-
-    init {
-        mFilterLiveData.value = TransactionFilterModeEnum.None
     }
 }
