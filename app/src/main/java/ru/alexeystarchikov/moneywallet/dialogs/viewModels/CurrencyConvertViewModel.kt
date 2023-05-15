@@ -1,10 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dialogs.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.MathContext
@@ -16,87 +22,77 @@ import kotlin.math.abs
 class CurrencyConvertViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
-    fun init(sourceAmount: BigDecimal?, sourceCurrencyId: UUID, destCurrencyId: UUID, destAmount: BigDecimal?) {
+    private var _sourceCurrencyIdFlow = MutableStateFlow(emptyGuid())
+    private var _destCurrencyIdFlow = MutableStateFlow(emptyGuid())
+
+    private var mSourceAmount: BigDecimal? = null
+    private var mExchangeRate: BigDecimal? = null
+    private var mRevertRate = false
+
+    private var mDestCurrency: Currency? = null
+
+    //Left currency info
+    private val _currencyCodeFlow = MutableStateFlow("")
+
+    //Right currency info
+    private val _exchangeRateTextFlow = MutableStateFlow("")
+    private val _exchangeCodeFlow = MutableStateFlow("")
+
+    //Source amount info
+    private val _sourceAmountFlow = MutableStateFlow(BigDecimal.ZERO)
+
+    //Result amount info
+    private val _destAmountFlow = MutableStateFlow(BigDecimal.ZERO)
+
+    fun init(
+        sourceAmount: BigDecimal,
+        sourceCurrencyId: UUID,
+        destCurrencyId: UUID,
+        destAmount: BigDecimal?
+    ) {
+        _sourceAmountFlow.update { sourceAmount }
+        _sourceCurrencyIdFlow.update { sourceCurrencyId }
+        _destCurrencyIdFlow.update { destCurrencyId }
         mSourceAmount = sourceAmount
-        mDestAmount = destAmount
         val dao = mDatabase.currencyDao
-        val sourceCurrency = dao[sourceCurrencyId]
-        mDestCurrency = dao[destCurrencyId]
-        mSourceCurrencyTitle.postValue(sourceCurrency!!.name + ", " + sourceCurrency.suffix)
-        mDestCurrencyTitle.postValue(mDestCurrency!!.name + ", " + mDestCurrency!!.suffix)
-        mSourceAmountText.postValue(mSourceAmount!!.abs().toString())
-        mSourceCode.postValue(sourceCurrency.isoCode)
-        mDestCode.postValue(mDestCurrency!!.isoCode)
+        val sourceCurrency = dao[sourceCurrencyId]!!
+        mDestCurrency = dao[destCurrencyId]!!
+        _sourceAmountFlow.update { mSourceAmount!!.abs() }
         val rate1 = mDatabase.currencyRateDao.getRateForCurrency(sourceCurrencyId)
         val rate2 = mDatabase.currencyRateDao.getRateForCurrency(destCurrencyId)
         val digits =
             2 * if (!sourceCurrency.isMain) sourceCurrency.digits else mDestCurrency!!.digits
         if (sourceCurrency.isMain || mDestCurrency!!.isMain) {
-            mCurrencyCode.postValue(if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode)
-            mExchangeCode.postValue(if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode)
+            _currencyCodeFlow.update { if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode }
+            _exchangeCodeFlow.update { if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode }
             mExchangeRate = BigDecimal.valueOf(if (!sourceCurrency.isMain) rate1 else rate2)
             mRevertRate = sourceCurrency.isMain
         } else {
-            mCurrencyCode.postValue(sourceCurrency.isoCode)
-            mExchangeCode.postValue(mDestCurrency!!.isoCode)
+            _currencyCodeFlow.update { sourceCurrency.isoCode }
+            _exchangeCodeFlow.update { mDestCurrency!!.isoCode }
             mExchangeRate = BigDecimal.valueOf(rate1 / rate2)
             mRevertRate = false
         }
-        mExchangeRate = round(mExchangeRate, digits)
-        mExchangeRateText.postValue(
+        mExchangeRate = round(mExchangeRate!!, digits)
+        _exchangeRateTextFlow.update {
             String.format(
                 Locale.getDefault(),
                 "%." + mDestCurrency!!.digits * 2 + "f",
                 mExchangeRate!!.toFloat()
             )
-        )
-        if (mDestAmount == null) {
-            mDestAmount =
+        }
+        var destinationAmount = destAmount
+        if (destinationAmount == null) {
+            destinationAmount =
                 if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
                     mExchangeRate,
                     MathContext.DECIMAL128
                 ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
-            mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
+            destinationAmount = round(destinationAmount!!, mDestCurrency!!.digits)
         }
-        mDestAmountText.postValue(
-            String.format(
-                Locale.getDefault(),
-                "%." + mDestCurrency!!.digits + "f",
-                mDestAmount!!.abs().toFloat()
-            )
-        )
-        mDestAmountLiveData.postValue(mDestAmount)
+        _destAmountFlow.update { destinationAmount }
     }
 
-    private var mSourceAmount: BigDecimal? = null
-    private var mDestAmount: BigDecimal? = null
-    private var mExchangeRate: BigDecimal? = null
-    private var mRevertRate = false
-
-    //    private int mSourceId;
-    //    private int mDestId;
-    //    private Currency mSourceCurrency;
-    private var mDestCurrency: Currency? = null
-
-    //Brief info
-    private val mSourceCurrencyTitle = MutableLiveData<String>()
-    private val mDestCurrencyTitle = MutableLiveData<String>()
-
-    //Left currency info
-    private val mCurrencyCode = MutableLiveData<String>()
-
-    //Right currency info
-    private val mExchangeRateText = MutableLiveData<String>()
-    private val mExchangeCode = MutableLiveData<String>()
-
-    //Source amount info
-    private val mSourceAmountText = MutableLiveData<String>()
-    private val mSourceCode = MutableLiveData<String>()
-
-    //Result amount info
-    private val mDestAmountLiveData = MutableLiveData<BigDecimal?>()
-    private val mDestAmountText = MutableLiveData<String>()
-    private val mDestCode = MutableLiveData<String>()
     fun updateRate(value: String) {
         val rate = parseDouble(value)
         updateRate(rate, false)
@@ -130,30 +126,23 @@ class CurrencyConvertViewModel @Inject constructor(
     private fun updateRate(rate: Double, raiseRate: Boolean) {
         if (abs(rate - mExchangeRate!!.toDouble()) > 1e-6) {
             mExchangeRate = BigDecimal.valueOf(rate)
-            mExchangeRate = round(mExchangeRate, mDestCurrency!!.digits * 2)
+            mExchangeRate = round(mExchangeRate!!, mDestCurrency!!.digits * 2)
             if (raiseRate) {
-                mExchangeRateText.postValue(
+                _exchangeRateTextFlow.update {
                     String.format(
                         Locale.getDefault(),
                         "%." + mDestCurrency!!.digits * 2 + "f",
                         mExchangeRate!!.toFloat()
                     )
-                )
+                }
             }
-            mDestAmount =
+            var destAmount =
                 if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
                     mExchangeRate,
                     MathContext.DECIMAL128
                 ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
-            mDestAmount = round(mDestAmount, mDestCurrency!!.digits)
-            mDestAmountText.postValue(
-                String.format(
-                    Locale.getDefault(),
-                    "%." + mDestCurrency!!.digits + "f",
-                    mDestAmount!!.abs().toFloat()
-                )
-            )
-            mDestAmountLiveData.postValue(mDestAmount)
+            destAmount = round(destAmount!!, mDestCurrency!!.digits)
+            _destAmountFlow.update { destAmount }
         }
     }
 
@@ -175,74 +164,53 @@ class CurrencyConvertViewModel @Inject constructor(
                 }
             }
         }
-        if (abs(amount - mDestAmount!!.abs().toDouble()) > 1e-6) {
-            mDestAmount = BigDecimal.valueOf(amount)
+        var destAmount = _destAmountFlow.value
+        if (abs(amount - destAmount.abs().toDouble()) > 1e-6) {
+            destAmount = BigDecimal.valueOf(amount)
             if (mSourceAmount!! < BigDecimal.ZERO) {
-                mDestAmount = mDestAmount!!.negate()
+                destAmount = destAmount.negate()
             }
             //            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
-            mDestAmountLiveData.postValue(mDestAmount)
+            _destAmountFlow.update { destAmount }
             mExchangeRate =
-                if (mRevertRate) if (mDestAmount!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
-                    mDestAmount,
+                if (mRevertRate) if (destAmount.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
+                    destAmount,
                     MathContext.DECIMAL128
-                ) else mSourceAmount else mDestAmount!!.divide(
+                ) else mSourceAmount else destAmount.divide(
                     mSourceAmount,
                     MathContext.DECIMAL128
                 ).abs()
-            mExchangeRate = round(mExchangeRate, mDestCurrency!!.digits * 2)
-            mExchangeRateText.postValue(
+            mExchangeRate = round(mExchangeRate!!, mDestCurrency!!.digits * 2)
+            _exchangeRateTextFlow.update {
                 String.format(
                     Locale.getDefault(),
                     "%." + mDestCurrency!!.digits * 2 + "f",
                     mExchangeRate!!.toFloat()
                 )
-            )
+            }
         }
     }
 
-    fun sourceCurrencyTitle(): LiveData<String> {
-        return mSourceCurrencyTitle
+    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toString() }
+    val sourceCurrency = _sourceCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
+    fun currencyCode() = _currencyCodeFlow.asStateFlow()
+    fun rateText() = _exchangeRateTextFlow.asStateFlow()
+    fun rateCode() = _exchangeCodeFlow.asStateFlow()
+    fun destAmount() = _destAmountFlow.asStateFlow()
+    fun destAmountText() = combine(
+        _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! },
+        _destAmountFlow
+    ) { currency, amount ->
+        String.format(
+            Locale.getDefault(),
+            "%." + currency.digits + "f",
+            amount.abs().toFloat()
+        )
     }
+    val destCurrency = _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
 
-    fun destCurrencyTitle(): LiveData<String> {
-        return mDestCurrencyTitle
-    }
-
-    fun sourceAmountText(): LiveData<String> {
-        return mSourceAmountText
-    }
-
-    fun sourceCode(): LiveData<String> {
-        return mSourceCode
-    }
-
-    fun currencyCode(): LiveData<String> {
-        return mCurrencyCode
-    }
-
-    fun rateText(): LiveData<String> {
-        return mExchangeRateText
-    }
-
-    fun rateCode(): LiveData<String> {
-        return mExchangeCode
-    }
-
-    fun destAmount(): LiveData<BigDecimal?> {
-        return mDestAmountLiveData
-    }
-
-    fun destAmountText(): LiveData<String> {
-        return mDestAmountText
-    }
-
-    fun destCode(): LiveData<String> {
-        return mDestCode
-    }
-
-    fun round(value: BigDecimal?, decimalPoints: Int): BigDecimal {
-        val scaled = value!!.scaleByPowerOfTen(decimalPoints).toLong()
+    fun round(value: BigDecimal, decimalPoints: Int): BigDecimal {
+        val scaled = value.scaleByPowerOfTen(decimalPoints).toLong()
         return BigDecimal.valueOf(scaled).scaleByPowerOfTen(-decimalPoints).stripTrailingZeros()
     }
 }
