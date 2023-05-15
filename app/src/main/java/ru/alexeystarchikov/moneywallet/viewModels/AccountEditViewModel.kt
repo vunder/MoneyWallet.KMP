@@ -1,16 +1,17 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -49,16 +50,16 @@ class AccountEditViewModel @Inject constructor(
     var image: ByteArray? = null
         private set
     private var preserveDecimals = false
-    private val editModeData = MutableLiveData<Boolean>()
-    private val nameData = MutableLiveData<String>()
-    private val currencyFlow = MutableStateFlow<Currency?>(null)
-    private val initialBalanceTextData = MutableLiveData<String>()
-    private val typeData = MutableLiveData<AccountType>()
-    private val openedData = MutableLiveData<Boolean>()
-    private val consideredData = MutableLiveData<Boolean>()
-    private val descriptionData = MutableLiveData<String?>()
-    private val additionalInfoData = MutableLiveData<String?>()
-    private val imageData = MutableLiveData<ByteArray?>()
+    private val _editModeFlow = MutableStateFlow(false)
+    private val _nameFlow = MutableStateFlow("")
+    private val _currencyFlow = MutableStateFlow<Currency?>(null)
+    private val _initialBalanceFlow = MutableStateFlow(BigDecimal.ZERO)
+    private val _typeFlow = MutableStateFlow(AccountType.Cash)
+    private val _openedFlow = MutableStateFlow(true)
+    private val _consideredFlow = MutableStateFlow(true)
+    private val _descriptionFlow = MutableStateFlow<String?>(null)
+    private val _additionalInfoFlow = MutableSharedFlow<String?>(1)
+    private val _imageFlow = MutableStateFlow<ByteArray?>(null)
 
     suspend fun init(context: Context, accountId: UUID, accountType: AccountType) {
         this.accountId = accountId
@@ -106,60 +107,32 @@ class AccountEditViewModel @Inject constructor(
         }
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         currency!!.setPreserveDecimals(preserveDecimals)
-        editModeData.postValue(accountId.isNotEmpty())
-        nameData.postValue(name)
-        currencyFlow.emit(currency)
-        typeData.postValue(type)
-        initialBalanceTextData.postValue(currency!!.amountToText(initialBalance))
-        openedData.postValue(opened)
-        consideredData.postValue(considered)
-        descriptionData.postValue(description)
-        additionalInfoData.postValue(additionalInfo)
-        imageData.postValue(image)
+        _editModeFlow.emit(accountId.isNotEmpty())
+        _nameFlow.emit(name!!)
+        _currencyFlow.emit(currency)
+        _typeFlow.emit(type!!)
+        _initialBalanceFlow.emit(initialBalance)
+        _openedFlow.emit(opened)
+        _consideredFlow.emit(considered)
+        _descriptionFlow.emit(description)
+        _additionalInfoFlow.emit(additionalInfo)
+        _imageFlow.emit(image)
     }
 
-    fun editMode(): LiveData<Boolean> {
-        return editModeData
-    }
-
-    fun name(): LiveData<String> {
-        return nameData
-    }
-
-    fun type(): LiveData<AccountType> {
-        return typeData
-    }
-
-    fun initialBalanceText(): LiveData<String> {
-        return initialBalanceTextData
-    }
-
-    fun opened(): LiveData<Boolean> {
-        return openedData
-    }
-
-    fun considered(): LiveData<Boolean> {
-        return consideredData
-    }
-
-    fun description(): LiveData<String?> {
-        return descriptionData
-    }
-
-    fun additionalInfo(): LiveData<String?> {
-        return additionalInfoData
-    }
-
-    fun additionalInfoFlow(): Flow<String?> = additionalInfoData.asFlow()
-
-    fun image(): LiveData<ByteArray?> {
-        return imageData
-    }
-
-    fun allCurrencies(): Flow<List<Currency>> =
-        database.currencyRepo.observeAll
-
-    fun currency() = currencyFlow.asStateFlow()
+    fun editMode() = _editModeFlow.asStateFlow()
+    fun name() = _nameFlow.asStateFlow()
+    fun type() = _typeFlow.asStateFlow()
+    fun initialBalanceText() =
+        combine(_currencyFlow.filterNotNull(), _initialBalanceFlow) { currency, amount ->
+            currency.amountToText(amount)
+        }
+    fun opened() = _openedFlow.asStateFlow()
+    fun considered() = _consideredFlow.asStateFlow()
+    fun description() = _descriptionFlow.asStateFlow()
+    fun additionalInfo() = _additionalInfoFlow.asSharedFlow()
+    fun image() = _imageFlow.asStateFlow()
+    fun allCurrencies() = database.currencyRepo.observeAll
+    fun currency() = _currencyFlow.asStateFlow()
 
     fun getInitialBalance(): BigDecimal? {
         return initialBalance
@@ -168,53 +141,57 @@ class AccountEditViewModel @Inject constructor(
     fun setName(value: String) {
         if (name != value) {
             name = value
-            nameData.postValue(value)
+            _nameFlow.update { value }
         }
     }
 
     fun setType(value: AccountType) {
         if (type != value) {
             type = value
-            typeData.postValue(value)
+            _typeFlow.update { value }
             if (!additionalInfo.isNullOrBlank()) {
                 additionalInfo = null
-                additionalInfoData.postValue(additionalInfo)
+                viewModelScope.launch {
+                    _additionalInfoFlow.emit(additionalInfo)
+                }
             }
         }
     }
 
-    fun setInitialBalance(value: BigDecimal?) {
-        if (initialBalance!!.compareTo(value) != 0) {
+    fun setInitialBalance(value: BigDecimal) {
+        if (initialBalance!!.subtract(value).abs().toDouble() > 1e-6) {
             initialBalance = value
-            initialBalanceTextData.postValue(currency!!.amountToText(value))
+            _initialBalanceFlow.update { value }
         }
     }
 
     fun setOpened(value: Boolean) {
         if (opened != value) {
             opened = value
-            openedData.postValue(value)
+            _openedFlow.update { value }
         }
     }
 
     fun setConsidered(value: Boolean) {
         if (considered != value) {
             considered = value
-            consideredData.postValue(value)
+            _consideredFlow.update { value }
         }
     }
 
     fun setDescription(value: String?) {
         if (description != value) {
             description = value
-            descriptionData.postValue(value)
+            _descriptionFlow.update { value }
         }
     }
 
     fun setAdditionalInfo(value: String?) {
         if (additionalInfo != value) {
             additionalInfo = value
-            additionalInfoData.postValue(value)
+            viewModelScope.launch {
+                _additionalInfoFlow.emit(additionalInfo)
+            }
         }
     }
 
@@ -226,14 +203,16 @@ class AccountEditViewModel @Inject constructor(
         val info = AccountHelper.setValue(additionalInfo, name, value)
         if (info != additionalInfo) {
             additionalInfo = info
-            additionalInfoData.postValue(info)
+            viewModelScope.launch {
+                _additionalInfoFlow.emit(additionalInfo)
+            }
         }
     }
 
     fun setImage(value: ByteArray?) {
         if (image != value) {
             image = value
-            imageData.postValue(value)
+            _imageFlow.update { value }
         }
     }
 
@@ -241,11 +220,10 @@ class AccountEditViewModel @Inject constructor(
         if (currency != value) {
             currency = value
             currency!!.setPreserveDecimals(preserveDecimals)
+            _currencyFlow.update { currency!! }
             viewModelScope.launch {
-                currencyFlow.emit(currency!!)
+                _additionalInfoFlow.emit(additionalInfo)
             }
-            initialBalanceTextData.postValue(currency!!.amountToText(initialBalance))
-            additionalInfoData.postValue(additionalInfo)
         }
     }
 

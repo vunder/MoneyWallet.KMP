@@ -57,39 +57,32 @@ class DepositEditFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _mainViewModel.additionalInfoFlow().collectLatest(_viewModel::setAdditionalInfo)
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.interestRateValue.collectLatest {
-                    binding.accountInterestRate.text = String.format(
-                        Locale.getDefault(),
-                        "%.${_mainViewModel.currency!!.digits}f%%",
-                        it
-                    )
+                launch {
+                    _mainViewModel.additionalInfo().collectLatest(_viewModel::setAdditionalInfo)
                 }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.startDateValue.collectLatest {
-                    val dateFormat = DateFormat.getDateFormat(requireContext())
-                    binding.startDate.text = dateFormat.format(it)
+                launch {
+                    _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
                 }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.endDateValue.collectLatest {
-                    val dateFormat = DateFormat.getDateFormat(requireContext())
-                    binding.endDate.text = dateFormat.format(it)
+                launch {
+                    _viewModel.interestRateValue.collectLatest {
+                        binding.accountInterestRate.text = String.format(
+                            Locale.getDefault(),
+                            "%.${_mainViewModel.currency!!.digits}f%%",
+                            it
+                        )
+                    }
+                }
+                launch {
+                    _viewModel.startDateValue.collectLatest {
+                        val dateFormat = DateFormat.getDateFormat(requireContext())
+                        binding.startDate.text = dateFormat.format(it)
+                    }
+                }
+                launch {
+                    _viewModel.endDateValue.collectLatest {
+                        val dateFormat = DateFormat.getDateFormat(requireContext())
+                        binding.endDate.text = dateFormat.format(it)
+                    }
                 }
             }
         }
