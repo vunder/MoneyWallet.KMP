@@ -14,7 +14,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
-import androidx.lifecycle.LiveData
+import androidx.lifecycle.asFlow
 import androidx.preference.PreferenceManager
 import androidx.work.*
 import kotlinx.coroutines.*
@@ -40,6 +40,7 @@ import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -1056,8 +1057,8 @@ class SynchronizationWorker @AssistedInject constructor(
         fun getWorkInfos(context: Context): List<WorkInfo> =
             WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
-        fun getWorkInfosLiveData(context: Context): LiveData<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
+        fun getWorkInfosFlow(context: Context): Flow<List<WorkInfo>> =
+            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME).asFlow()
 
         fun launchPeriodically(
             context: Context,

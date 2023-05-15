@@ -99,14 +99,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         hideProgress()
                         findPreference<Preference>("sign_in")?.isEnabled = true
                     }
+
                     (it > AuthState.WaitingToStart && it < AuthState.NeedToSignIn) || it == AuthState.SigningIn -> {
                         findPreference<Preference>("sign_in")?.isEnabled = false
                         showProgress(getString(R.string.prefs_sync_signing_in))
                     }
+
                     it == AuthState.SigningOut -> {
                         findPreference<Preference>("sign_out")?.isEnabled = false
                         showProgress(getString(R.string.prefs_sync_signing_out))
                     }
+
                     it == AuthState.SignedIn -> {
                         signedInState()
                         hideProgress()
@@ -121,6 +124,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             licenseService.refreshLicenceStatus(requireContext())
                         freeMonthDialog()
                     }
+
                     it == AuthState.SignedOut -> {
                         signedOutState()
                         updateLicenseStatus()
@@ -136,12 +140,15 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense -> {
                         showProgress(getString(R.string.prefs_sync_license_getting_data))
                     }
+
                     LicenseCheckState.Done -> {
                         hideProgress()
                     }
+
                     LicenseCheckState.NothingToDo -> {
                         msalWrapper.initialize(requireActivity(), false)
                     }
+
                     else -> {
                         hasLicense = false
                     }
@@ -183,16 +190,17 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        SynchronizationWorker.getWorkInfosLiveData(requireContext())
-            .observe(viewLifecycleOwner) {
-                updateSyncButtonStatus(it)
-            }
-
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
-                    .filterNotNull()
-                    .collect(::refreshSyncStatusWithWork)
+                launch {
+                    SynchronizationWorker.getWorkInfosFlow(requireContext())
+                        .collect(::updateSyncButtonStatus)
+                }
+                launch {
+                    wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
+                        .filterNotNull()
+                        .collect(::refreshSyncStatusWithWork)
+                }
             }
         }
     }
@@ -218,6 +226,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 msalWrapper.initialize(requireActivity(), true)
                 return true
             }
+
             "sign_out" -> {
                 lifecycleScope.launch {
                     licenseService.resetSavedLicense(requireContext())
@@ -227,6 +236,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 licenseData = null
                 return true
             }
+
             "purchase_subscription" -> {
                 subscriptionHelper?.close()
                 subscriptionHelper = SubscriptionHelper(
@@ -244,6 +254,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 subscriptionHelper?.launchBilling(requireActivity(), requireView())
                 return true
             }
+
             "license_status" -> {
                 if ((preference.summary ?: "").contains("401")) {
                     lifecycleScope.launch {
@@ -256,6 +267,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 }
             }
+
             "support_request" -> {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                     type = "plain/text"
@@ -276,6 +288,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }
+
             PreferencesHelper.SYNC_ENABLED -> {
                 val checked = (preference as? SwitchPreference)?.isChecked == true
                 if (checked && licenseData?.isValid == true) {
@@ -324,6 +337,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 findPreference<Preference>("sync_button")?.isVisible = checked
                 findPreference<Preference>("sync_status")?.isVisible = checked
             }
+
             PreferencesHelper.AUTO_SYNC -> {
                 if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
                     findPreference<Preference>("auto_sync_period")?.isEnabled = true
@@ -331,6 +345,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 }
 
             }
+
             "sync_button" -> {
                 try {
                     val info = SynchronizationWorker.getWorkInfos(requireContext())
@@ -349,6 +364,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     wifiOnly = false
                 )
             }
+
             "last_sync_status" -> {
                 lifecycleScope.launch {
                     wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
@@ -507,10 +523,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     when {
                         licenseData!!.validity == Validity.NotChecked ->
                             R.string.prefs_sync_license_not_approved
+
                         Calendar.getInstance(Locale.getDefault()).timeInMillis > licenseData!!.expiresOn.time ->
                             R.string.prefs_sync_license_expired
+
                         !licenseData!!.isActive ->
                             R.string.prefs_sync_license_not_active
+
                         else ->
                             R.string.prefs_sync_license_invalid
                     }
