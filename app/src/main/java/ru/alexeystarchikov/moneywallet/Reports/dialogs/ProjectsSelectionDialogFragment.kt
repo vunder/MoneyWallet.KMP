@@ -221,7 +221,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { database.projectDao.getAllFlow(it) }
+                    .flatMapMerge { database.projectDao.getAll(it) }
                     .collect(adapter::setItems)
             }
         }

@@ -22,7 +22,7 @@ class CategoriesViewModel @Inject constructor(
                 if (it.isBlank())
                     mDatabase.categoryRepo.all
                 else
-                    mDatabase.categoryDao.getAllFlow(it)
+                    mDatabase.categoryDao.getAll(it)
             }
 
     val categoriesTree: Flow<List<Category>>

@@ -177,24 +177,24 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
             adapterClosest!!.setLocation(latitude!!, longitude!!)
             adapterClosest!!.setItems(receivers)
         }
-        database
-            .receiverDao
-            .getAll(searchText)
-            .observe(this) { list ->
-                adapter!!.setItems(list)
-                val id = arguments?.getUUID(ARG_RECEIVER_ID)
-                if (id?.isNotEmpty() == true) {
-                    for (i in list.indices) {
-                        if (list[i].id == id) {
-                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                i + shift,
-                                20
-                            )
-                            break
+        lifecycleScope.launch {
+            database.receiverDao.getAll(searchText)
+                .collect { list ->
+                    adapter!!.setItems(list)
+                    val id = arguments?.getUUID(ARG_RECEIVER_ID)
+                    if (id?.isNotEmpty() == true) {
+                        for (i in list.indices) {
+                            if (list[i].id == id) {
+                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                    i + shift,
+                                    20
+                                )
+                                break
+                            }
                         }
                     }
                 }
-            }
+        }
     }
 
     private fun setSelectedReceiver(receiver: Receiver) {

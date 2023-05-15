@@ -32,10 +32,7 @@ abstract class ProjectDao {
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
-    abstract fun getAll(query: String): LiveData<List<Project>>
-
-    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
-    abstract fun getAllFlow(query: String): Flow<List<Project>>
+    abstract fun getAll(query: String): Flow<List<Project>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String): Project?

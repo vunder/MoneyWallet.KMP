@@ -126,9 +126,7 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge {
-                        database.receiverDao.getAllFlow(it)
-                    }
+                    .flatMapMerge { database.receiverDao.getAll(it) }
                     .collect(mAdapter::submitList)
             }
         }

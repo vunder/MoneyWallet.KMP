@@ -21,7 +21,7 @@ class ReceiversViewModel @Inject constructor(
                 if (it.isBlank())
                     mDatabase.receiverDao.all
                 else
-                    mDatabase.receiverDao.getAllFlow(it)
+                    mDatabase.receiverDao.getAll(it)
             }
 
     suspend fun setQuery(text: String) {
