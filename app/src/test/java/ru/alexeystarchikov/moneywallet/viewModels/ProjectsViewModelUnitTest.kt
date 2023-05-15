@@ -6,9 +6,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
@@ -22,7 +19,7 @@ class ProjectsViewModelUnitTest {
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(ProjectDao::class.java)
         Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(daoMock.getAllFlow(Mockito.anyString())).thenReturn(flowOf(emptyList()))
+        Mockito.`when`(daoMock.getAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.projectDao).thenReturn(daoMock)
         sut = ProjectsViewModel(MoneyWalletDatabase(dbMock))
     }
@@ -43,7 +40,7 @@ class ProjectsViewModelUnitTest {
             sut.projects.firstOrNull()
         }
         Mockito.verify(daoMock, Mockito.never()).all
-        Mockito.verify(daoMock, Mockito.only()).getAllFlow("foo")
+        Mockito.verify(daoMock, Mockito.only()).getAll("foo")
         Mockito.verifyNoMoreInteractions(daoMock)
     }
 
