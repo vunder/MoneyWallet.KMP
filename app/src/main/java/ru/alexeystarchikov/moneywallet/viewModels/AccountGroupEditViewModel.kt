@@ -1,12 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -25,8 +24,8 @@ class AccountGroupEditViewModel @Inject constructor(
     private var mGroup: AccountsGroup? = null
     private var mAccounts = mutableListOf<Account>()
     private var mChanged = false
-    private val mNameData = MutableLiveData<String>()
-    private val mAccountsFlow = MutableStateFlow<List<Account>>(emptyList())
+    private val _nameFlow = MutableStateFlow("")
+    private val _accountsFlow = MutableStateFlow<List<Account>>(emptyList())
 
     fun setGroupId(id: UUID) {
         if (mGroup == null || mGroup!!.id != id) {
@@ -67,7 +66,7 @@ class AccountGroupEditViewModel @Inject constructor(
     fun save() {
         if (mChanged && mGroup != null) {
             val dao = mDatabase.accountDao
-            mGroup!!.name = mNameData.value!!
+            mGroup!!.name = _nameFlow.value
             if (mGroup!!.id.isNotEmpty()) {
                 dao.update(mGroup!!)
             } else {
@@ -80,12 +79,8 @@ class AccountGroupEditViewModel @Inject constructor(
         mChanged = false
     }
 
-    fun name(): LiveData<String> {
-        return mNameData
-    }
-
-    fun accounts() = mAccountsFlow.asStateFlow()
-
+    fun name() = _nameFlow.asStateFlow()
+    fun accounts() = _accountsFlow.asStateFlow()
     val currencies = mDatabase.currencyRepo.observeAll
 
     fun hadChanged(): Boolean {
@@ -97,8 +92,8 @@ class AccountGroupEditViewModel @Inject constructor(
     }
 
     fun raiseName(value: String?) {
-        mChanged = mChanged || (mNameData.value ?: "") != (value ?: "")
-        mNameData.postValue(value ?: "")
+        mChanged = mChanged || _nameFlow.value != (value ?: "")
+        _nameFlow.update { value ?: "" }
     }
 
     private fun raiseAccount(accounts: List<Account>) {
@@ -106,7 +101,7 @@ class AccountGroupEditViewModel @Inject constructor(
             accounts.filter { it.balance == null }.forEach {
                 it.balance = mDatabase.accountDao.getBalance(it.id)
             }
-            mAccountsFlow.emit(accounts)
+            _accountsFlow.emit(accounts)
         }
     }
 }
