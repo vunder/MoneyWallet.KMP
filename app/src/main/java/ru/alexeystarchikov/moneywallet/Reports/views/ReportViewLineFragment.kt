@@ -39,12 +39,13 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
         lifecycleScope.launch {
             combine(
                 viewModel.chartItems(),
-                viewModel.reportCurrency()
-            ) { list, currency ->
+                viewModel.reportCurrency(),
+                viewModel.reportTitle()
+            ) { list, currency, title ->
                 binding.lineChart.clear()
                 if (list.isNotEmpty()) {
                     val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
-                    val lineDataSet = LineDataSet(entries, viewModel.reportTitle().value)
+                    val lineDataSet = LineDataSet(entries, title)
                     lineDataSet.color = Color.rgb(107, 212, 224)
                     val lineData = LineData(lineDataSet)
 //                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->

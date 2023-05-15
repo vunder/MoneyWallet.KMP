@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -27,16 +27,16 @@ import javax.inject.Inject
 open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {
-    private var reportItemsFlow = MutableStateFlow<List<ChartItem>>(emptyList())
-    private val progressData = MutableLiveData<Int?>()
+    private var _reportItemsFlow = MutableStateFlow<List<ChartItem>>(emptyList())
+    private val _progressFlow = MutableSharedFlow<Int?>(1)
     lateinit var configuration: ReportConfiguration
         protected set
     protected var preserveDecimals = false
     var presenter: ReportPresenter? = null
         private set
-    private val reportTitleData = MutableLiveData<String>()
-    private val totalValueTextData = MutableLiveData<String>()
-    private val selectedChartItemData = MutableLiveData<ChartItem>()
+    private val _reportTitleFlow = MutableSharedFlow<String>(1)
+    private val _totalValueTextFlow = MutableSharedFlow<String>(1)
+    private val _selectedChartItemFlow = MutableSharedFlow<ChartItem>(1)
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
     private var reportJob: Job? = null
@@ -51,13 +51,17 @@ open class CustomReportViewModel @Inject constructor(
         resetSelected: Boolean = false
     ) {
         if (resetSelected)
-            selectedChartItemData.postValue(ChartItem(emptyGuid()))
+            viewModelScope.launch {
+                _selectedChartItemFlow.emit(ChartItem(emptyGuid()))
+            }
 
         if (reCreate)
-            reportItemsFlow = MutableStateFlow(emptyList())
+            _reportItemsFlow = MutableStateFlow(emptyList())
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        reportTitleData.postValue(presenter.Name)
+        viewModelScope.launch {
+            _reportTitleFlow.emit(presenter.Name)
+        }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
                 fromSharedPreferences(
@@ -76,44 +80,46 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun chartItems(): Flow<List<ChartItem>> = reportItemsFlow.asStateFlow()
+    fun chartItems(): Flow<List<ChartItem>> = _reportItemsFlow.asStateFlow()
 
     fun getItems(): List<ChartItem>? = reportItems
 
-    fun totalValueText(): LiveData<String> = totalValueTextData
+    fun totalValueText() = _totalValueTextFlow.asSharedFlow()
+    fun reportTitle() = _reportTitleFlow.asSharedFlow()
+    fun progress() = _progressFlow.asSharedFlow()
 
-    fun reportTitle(): LiveData<String> = reportTitleData
-
-    fun progress(): LiveData<Int?> = progressData
-
-    fun selectedChartItem(): LiveData<ChartItem> = selectedChartItemData
+    fun selectedChartItem() = _selectedChartItemFlow.asSharedFlow()
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results
-        reportItemsFlow.update { results }
+        _reportItemsFlow.update { results }
     }
 
     protected fun setProgress(progress: Int?) {
-        progressData.postValue(progress)
+        viewModelScope.launch {
+            _progressFlow.emit(progress)
+        }
     }
 
     open suspend fun updateInternal(currency: Currency) {}
 
     fun updateTotalValueText(value: String) =
-        totalValueTextData.postValue(value)
+        viewModelScope.launch {
+            _totalValueTextFlow.emit(value)
+        }
 
     fun refreshIfChanged() {
         if (configurationChanged) {
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
-                progressData.postValue(0)
+                _progressFlow.emit(0)
                 try {
                     val currency = reportCurrency().first()
                     updateInternal(currency)
                 } finally {
                     reportJob = null
-                    progressData.postValue(null)
+                    _progressFlow.emit(null)
                 }
             }
         }
@@ -227,6 +233,7 @@ open class CustomReportViewModel @Inject constructor(
                     .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
                     .append(") = 0)")
             }
+
             !without && ids == null -> {
                 // Transactions only with any tag
                 query
@@ -234,6 +241,7 @@ open class CustomReportViewModel @Inject constructor(
                     .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
                     .append(") > 0)")
             }
+
             !without && ids!!.isNotEmpty() -> {
                 // Transaction with some tags only
                 query
@@ -244,6 +252,7 @@ open class CustomReportViewModel @Inject constructor(
                     .append("))")
                     .append(") > 0)")
             }
+
             without && ids!!.isNotEmpty() -> {
                 // Transaction with some tags or without tags
                 query
@@ -370,7 +379,9 @@ open class CustomReportViewModel @Inject constructor(
 
     fun setChartItem(chartItem: ChartItem) {
         if (this is ReportItemTransaction) {
-            selectedChartItemData.postValue(chartItem)
+            viewModelScope.launch {
+                _selectedChartItemFlow.emit(chartItem)
+            }
         }
     }
 

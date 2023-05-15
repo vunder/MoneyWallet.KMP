@@ -4,8 +4,12 @@ import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import androidx.fragment.app.FragmentTransaction
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -36,7 +40,11 @@ class ReportsActivity : FragmentActivityBase() {
             vm.setPresenter(presenter, this, !recreate, resetSelected = true)
             if (!recreate) {
                 if (findViewById<View?>(R.id.fragment_container) != null) {
-                    vm.reportTitle().observe(this) { title = it }
+                    lifecycleScope.launch {
+                        repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                            vm.reportTitle().collect { title = it }
+                        }
+                    }
                     for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
                         supportFragmentManager.popBackStackImmediate()
                     supportFragmentManager

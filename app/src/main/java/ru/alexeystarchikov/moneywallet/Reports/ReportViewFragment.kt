@@ -10,7 +10,11 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -18,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.views.*
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -46,18 +50,6 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
         }
         if (viewModel == null) {
             requireActivity().onBackPressedDispatcher.onBackPressed()
-        }
-        viewModel?.selectedChartItem()?.observe(this) {
-            if (it.Id.isEmpty())
-                return@observe
-
-            requireActivity().supportFragmentManager.commit {
-                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                replace(R.id.report_view_container, ReportViewTransactionsFragment(), "reportView")
-                addToBackStack("transactions")
-            }
-            binding.reportSelection.visibility = View.GONE
-            requireActivity().removeMenuProvider(this)
         }
 
         requireActivity().onBackPressedDispatcher.addCallback(this) {
@@ -116,12 +108,35 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
             requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         }
 
-        viewModel!!.progress().observe(viewLifecycleOwner) { progress ->
-            if (progress != null) {
-                binding.progressBar.visibility = View.VISIBLE
-                binding.progressBar.progress = progress
-            } else {
-                binding.progressBar.visibility = View.INVISIBLE
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel?.selectedChartItem()
+                        ?.filter { it.Id.isNotEmpty() }
+                        ?.collect {
+                            requireActivity().supportFragmentManager.commit {
+                                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                replace(
+                                    R.id.report_view_container,
+                                    ReportViewTransactionsFragment(),
+                                    "reportView"
+                                )
+                                addToBackStack("transactions")
+                            }
+                            binding.reportSelection.visibility = View.GONE
+                            requireActivity().removeMenuProvider(this@ReportViewFragment)
+                        }
+                }
+                launch {
+                    viewModel!!.progress().collect { progress ->
+                        if (progress != null) {
+                            binding.progressBar.visibility = View.VISIBLE
+                            binding.progressBar.progress = progress
+                        } else {
+                            binding.progressBar.visibility = View.INVISIBLE
+                        }
+                    }
+                }
             }
         }
     }
@@ -137,11 +152,6 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        viewModel?.selectedChartItem()?.removeObservers(this)
     }
 
     private fun refreshNavigationBar() {

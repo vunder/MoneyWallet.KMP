@@ -6,7 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -40,19 +42,25 @@ class ReportViewListFragment : ReportViewFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
-            val adapter = binding.listView.adapter as ReportListAdapter?
-            if (adapter != null) {
-                combine(
-                    viewModel.chartItems(),
-                    viewModel.reportCurrency()
-                ) { list, currency -> adapter.setItems(list, currency) }.collect()
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    val adapter = binding.listView.adapter as ReportListAdapter?
+                    if (adapter != null) {
+                        combine(
+                            viewModel.chartItems(),
+                            viewModel.reportCurrency()
+                        ) { list, currency -> adapter.setItems(list, currency) }.collect()
+                    }
+                }
+                launch {
+                    viewModel.totalValueText().collect {
+                        binding.totalValueTitle.visibility = View.VISIBLE
+                        binding.totalValue.visibility = View.VISIBLE
+                        binding.totalValue.text = it
+                    }
+                }
             }
-        }
-        viewModel.totalValueText().observe(viewLifecycleOwner) { value: String? ->
-            binding.totalValueTitle.visibility = View.VISIBLE
-            binding.totalValue.visibility = View.VISIBLE
-            binding.totalValue.text = value
         }
     }
 
