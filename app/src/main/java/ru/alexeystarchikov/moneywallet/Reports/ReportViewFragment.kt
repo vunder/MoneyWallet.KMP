@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.activity.addCallback
+import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
@@ -19,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.views.*
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -40,9 +42,10 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel: ReportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
-        val presenter = reportsViewModel.selectedReport.value
+        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arguments?.getSerializable("presenter", ReportPresenter::class.java)
+        else
+            arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
             viewModel =
                 ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -118,7 +121,7 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
                                 setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                                 replace(
                                     R.id.report_view_container,
-                                    ReportViewTransactionsFragment(),
+                                    ReportViewTransactionsFragment().apply { arguments = bundleOf("presenter" to viewModel!!.presenter!!) },
                                     "reportView"
                                 )
                                 addToBackStack("transactions")
@@ -180,37 +183,38 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
         val prefix = viewModel!!.javaClass.name
             .replace("ReportViewModel", "")
             .replace(".ViewModels.", ".views.")
+            val args = bundleOf("presenter" to viewModel!!.presenter!!)
         when (id) {
             R.id.report_view_line -> try {
                 val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
-                klass.newInstance()
+                klass.newInstance().apply { arguments = args }
             } catch (e: Exception) {
-                ReportViewLineFragment()
+                ReportViewLineFragment().apply { arguments = args }
             }
 
             R.id.report_view_bar -> try {
                 val klass = Class.forName(prefix + ReportViewBarFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
-                klass.newInstance()
+                klass.newInstance().apply { arguments = args }
             } catch (e: Exception) {
-                ReportViewBarFragment()
+                ReportViewBarFragment().apply { arguments = args }
             }
 
             R.id.report_view_pie -> try {
                 val klass = Class.forName(prefix + ReportViewPieFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
-                klass.newInstance()
+                klass.newInstance().apply { arguments = args }
             } catch (e: Exception) {
-                ReportViewPieFragment()
+                ReportViewPieFragment().apply { arguments = args }
             }
 
             R.id.report_view_list -> try {
                 val klass = Class.forName(prefix + ReportViewListFragment::class.java.simpleName)
                     .asSubclass(Fragment::class.java)
-                klass.newInstance()
+                klass.newInstance().apply { arguments = args }
             } catch (e: Exception) {
-                ReportViewListFragment()
+                ReportViewListFragment().apply { arguments = args }
             }
 
             else -> null
@@ -260,9 +264,9 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
     companion object {
         private const val PrefsName = "ReportPrefs"
 
-        fun newInstance(): ReportViewFragment =
+        fun newInstance(presenter: ReportPresenter): ReportViewFragment =
             ReportViewFragment().apply {
-                arguments = Bundle()
+                arguments = bundleOf("presenter" to presenter)
             }
     }
 }
