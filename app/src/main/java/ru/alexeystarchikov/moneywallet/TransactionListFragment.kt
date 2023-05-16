@@ -123,7 +123,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.filter().collect { filter ->
                     var query = ""
                     if (optionsMenu != null) {
@@ -154,7 +154,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
                     val filterMode = mViewModel.filter().value
                     updateUI(text, filterMode)
@@ -164,7 +164,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 mViewModel.filter()
                     .collect { filter ->
                         when (filter) {
