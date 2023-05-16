@@ -90,6 +90,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
 //        mLastFilterState = ""
+        tracker?.onSaveInstanceState(outState)
     }
 
     override fun onCreateView(
@@ -133,7 +134,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             query = searchView?.query?.toString() ?: ""
                         }
                     }
-                    updateUI(query, filter)
+                    updateUI(query, filter, savedInstanceState)
                 }
             }
         }
@@ -457,7 +458,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         _binding = null
     }
 
-    private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
+    private fun updateUI(
+        searchText: String,
+        filter: TransactionFilterModeEnum,
+        bundle: Bundle? = null
+    ) {
         val filterState = filter.toString() + "_" + searchText
         if (mLastFilterState == filterState)
             return
@@ -541,19 +546,15 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             },
             StorageStrategy.createStringStorage()
         ).withSelectionPredicate(object : SelectionPredicate<String>() {
-            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean {
-                return selectionMode
-            }
+            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean = selectionMode
 
-            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
-                return selectionMode
-            }
+            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
+                selectionMode
 
-            override fun canSelectMultiple(): Boolean {
-                return true
-            }
+            override fun canSelectMultiple(): Boolean = true
         }).build()
-        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+        tracker?.onRestoreInstanceState(bundle)
+        tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
             override fun onItemStateChanged(key: String, selected: Boolean) {
                 if (!tracker!!.hasSelection()) {
                     selectionMode = false
@@ -561,7 +562,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 updateSelectionMode()
             }
         })
-        adapter!!.setTracker(tracker)
+        adapter?.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
             lifecycleScope.launch {
                 combine(
