@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import java.io.Serializable
 
-class ReportPresenter {
+class ReportPresenter : Serializable {
     var ReportType: Class<out CustomReportViewModel>
     var Name: String
     var Description: String? = null

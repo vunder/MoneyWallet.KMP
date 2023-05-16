@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
@@ -320,9 +321,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             BudgetProjectSelectionDialogFragment().apply {
                 okListener = { lifecycleScope.launch { channel.send(getSelectedProjects()) } }
                 cancelListener = { channel.close() }
-                val args = Bundle().apply {
-                    putBoolean(ARG_CAN_HAS_EMPTY_PROJECT, canHasEmptyProject)
-                }
+                val args = bundleOf(ARG_CAN_HAS_EMPTY_PROJECT to canHasEmptyProject)
                 if (projects.isNotEmpty()) {
                     args.putStringArray(
                         ARG_PROJECTS,

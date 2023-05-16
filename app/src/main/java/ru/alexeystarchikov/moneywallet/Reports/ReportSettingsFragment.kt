@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.annotation.SuppressLint
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -49,9 +51,10 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
-        val presenter = reportsViewModel.selectedReport.value
+        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arguments?.getSerializable("presenter", ReportPresenter::class.java)
+        else
+            arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
         }
@@ -87,7 +90,11 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
         when (menuItem.itemId) {
             R.id.save_new_report -> {
                 lifecycleScope.launch {
-                    NewCustomReportDialogFragment.createCustomReport(requireActivity().supportFragmentManager)
+                    val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                        arguments?.getSerializable("presenter", ReportPresenter::class.java)
+                    else
+                        arguments?.getSerializable("presenter") as? ReportPresenter
+                    NewCustomReportDialogFragment.createCustomReport(presenter!!, requireActivity().supportFragmentManager)
                         .collect {
                             viewModel?.saveNewReport(requireActivity(), it)
                             ViewModelProvider(
@@ -127,13 +134,16 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
         val configuration = viewModel!!.configuration
         when (reportSettings) {
             ReportSettings.Dates -> {
-                val dialog = ReportDateRangeDialogFragment()
+                val dialog = ReportDateRangeDialogFragment().apply {
+                    arguments = bundleOf("presenter" to viewModel!!.presenter!!)
+                }
                 dialog.setOnApply { refresh(reportSettings) }
                 dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
             }
 
             ReportSettings.Accounts, ReportSettings.SeveralAccounts -> lifecycleScope.launch {
                 AccountsSelectionDialogFragment.select(
+                    viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.SeveralAccounts
                 )
@@ -142,6 +152,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
                 CategoriesSelectionDialogFragment.select(
+                    viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings,
                     /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
@@ -151,6 +162,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.Projects, ReportSettings.AtLeastOneProject -> lifecycleScope.launch {
                 ProjectsSelectionDialogFragment.select(
+                    viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.Projects
                 )
@@ -159,6 +171,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> lifecycleScope.launch {
                 ReceiversSelectionDialogFragment.select(
+                    viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.Receivers
                 )
@@ -291,6 +304,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
 
             ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
                 TagsSelectionDialogFragment.select(
+                    viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.Tags
                 )
@@ -623,7 +637,8 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                             tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
                         }
                         tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                        var idx = min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
+                        var idx =
+                            min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
                         idx = max(0, idx)
                         var value = tagNames.subList(0, idx).joinToString(", ")
                         if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
@@ -685,9 +700,9 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     }
 
     companion object {
-        fun newInstance(): ReportSettingsFragment =
+        fun newInstance(presenter: ReportPresenter): ReportSettingsFragment =
             ReportSettingsFragment().apply {
-                arguments = Bundle()
+                arguments = bundleOf("presenter" to viewModel!!.presenter!!)
             }
     }
 }

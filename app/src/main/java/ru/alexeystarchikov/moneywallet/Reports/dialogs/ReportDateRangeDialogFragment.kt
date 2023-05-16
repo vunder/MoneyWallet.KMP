@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.dialogs
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportsDateRangeBinding
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.text.DateFormat
@@ -42,8 +44,10 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel = ViewModelProvider(requireActivity(), mViewModelFactory)[ReportsViewModel::class.java]
-        val presenter = reportsViewModel.selectedReport.value
+        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arguments?.getSerializable("presenter", ReportPresenter::class.java)
+        else
+            arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
             mViewModel =
                 ViewModelProvider(requireActivity(), mViewModelFactory)[presenter.ReportType]

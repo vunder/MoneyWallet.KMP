@@ -95,11 +95,8 @@ open class CustomReportViewModel @Inject constructor(
         _reportItemsFlow.update { results }
     }
 
-    protected fun setProgress(progress: Int?) {
-        viewModelScope.launch {
-            _progressFlow.emit(progress)
-        }
-    }
+    protected suspend fun setProgress(progress: Int?) =
+        _progressFlow.emit(progress)
 
     open suspend fun updateInternal(currency: Currency) {}
 
@@ -113,13 +110,13 @@ open class CustomReportViewModel @Inject constructor(
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
-                _progressFlow.emit(0)
+                setProgress(0)
                 try {
                     val currency = reportCurrency().first()
                     updateInternal(currency)
                 } finally {
                     reportJob = null
-                    _progressFlow.emit(null)
+                    setProgress(null)
                 }
             }
         }

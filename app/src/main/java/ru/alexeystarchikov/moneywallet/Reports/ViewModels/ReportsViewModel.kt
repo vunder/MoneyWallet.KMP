@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -13,17 +15,18 @@ import java.util.*
 import javax.inject.Inject
 
 class ReportsViewModel @Inject constructor() : ViewModel() {
-    private val mReportsData = MutableLiveData<List<ReportPresenter>>()
-    private val mSelectedReport = MutableLiveData<ReportPresenter>()
-    private val mReports: MutableList<ReportPresenter> = ArrayList()
-    private val mCustomReports: MutableList<ReportPresenter> = ArrayList()
-    val reports: LiveData<List<ReportPresenter>>
-        get() = mReportsData
-    val selectedReport: LiveData<ReportPresenter>
-        get() = mSelectedReport
+    private val _reportsFlow = MutableSharedFlow<List<ReportPresenter>>(1)
+    private val _selectedReportFlow = MutableSharedFlow<ReportPresenter>(1)
+    private val _reports: MutableList<ReportPresenter> = ArrayList()
+    private val _customReports: MutableList<ReportPresenter> = ArrayList()
+
+    val reports = _reportsFlow.asSharedFlow()
+    val selectedReport = _selectedReportFlow.asSharedFlow()
 
     fun selectReport(selected: ReportPresenter) {
-        mSelectedReport.postValue(selected)
+        viewModelScope.launch {
+            _selectedReportFlow.emit(selected)
+        }
     }
 
     fun addCustomReport(presenter: ReportPresenter, context: Context) {
@@ -40,10 +43,12 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
             .putInt("Count", oldCount + 1)
             .apply()
         selectReport(presenter)
-        mReports.removeAll(mCustomReports)
-        mCustomReports.add(presenter)
-        mReports.addAll(mCustomReports.sortedBy { it.Name })
-        mReportsData.postValue(mReports)
+        _reports.removeAll(_customReports)
+        _customReports.add(presenter)
+        _reports.addAll(_customReports.sortedBy { it.Name })
+        viewModelScope.launch {
+            _reportsFlow.emit(_reports)
+        }
     }
 
     fun deleteCustomReport(presenter: ReportPresenter, context: Context) {
@@ -51,10 +56,10 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
             PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
             Context.MODE_PRIVATE
         )
-        mCustomReports.remove(presenter)
-        mReports.remove(presenter)
-        for (i in mCustomReports.indices) {
-            val p = mCustomReports[i]
+        _customReports.remove(presenter)
+        _reports.remove(presenter)
+        for (i in _customReports.indices) {
+            val p = _customReports[i]
             preferences.edit()
                 .putString("Class$i", p.ReportType.name)
                 .putString("Name$i", p.Name)
@@ -63,12 +68,12 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
                 .apply()
         }
         preferences.edit()
-            .remove("Class${mCustomReports.size}")
-            .remove("Name${mCustomReports.size}")
-            .remove("Description${mCustomReports.size}")
-            .remove("ConfigName${mCustomReports.size}")
+            .remove("Class${_customReports.size}")
+            .remove("Name${_customReports.size}")
+            .remove("Description${_customReports.size}")
+            .remove("ConfigName${_customReports.size}")
             .apply()
-        preferences.edit().putInt("Count", mCustomReports.size).apply()
+        preferences.edit().putInt("Count", _customReports.size).apply()
         val pn = String.format(
             "Report_%s_%s",
             presenter.ReportType.name,
@@ -84,90 +89,94 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
                 }
             }
         }
-        mReportsData.postValue(mReports)
+        viewModelScope.launch {
+            _reportsFlow.emit(_reports)
+        }
     }
 
     fun initialize(context: Context) {
-            val standardPresenters = listOf(
-                ReportPresenter(
-                    NetWorthReportViewModel::class.java,
-                    context.getString(R.string.report_net_worth),
-                    context.getString(R.string.report_net_worth_description)
-                ),
-                ReportPresenter(
-                    AccountBalanceReportViewModel::class.java,
-                    context.getString(R.string.report_account_balance),
-                    context.getString(R.string.report_account_balance_description)
-                ),
-                ReportPresenter(
-                    ProfitAndLossReportViewModel::class.java,
-                    context.getString(R.string.report_profit_and_loss),
-                    context.getString(R.string.report_profit_and_loss_description)
-                ),
-                ReportPresenter(
-                    ProjectsReportViewModel::class.java,
-                    context.getString(R.string.report_projects),
-                    context.getString(R.string.report_projects_description)
-                ),
-                ReportPresenter(
-                    IncomeCategoriesReportViewModel::class.java,
-                    context.getString(R.string.report_income_categories),
-                    context.getString(R.string.report_income_categories_description)
-                ),
-                ReportPresenter(
-                    ExpenseCategoriesReportViewModel::class.java,
-                    context.getString(R.string.report_expense_categories),
-                    context.getString(R.string.report_expense_categories_description)
-                ),
-                ReportPresenter(
-                    DynamicsInCategoriesReportViewModel::class.java,
-                    context.getString(R.string.report_dynamics_in_categories),
-                    context.getString(R.string.report_dynamics_in_categories_description)
-                ),
-                ReportPresenter(
-                    DailyExpensesReportViewModel::class.java,
-                    context.getString(R.string.report_daily_expenses),
-                    context.getString(R.string.report_daily_expenses_description)
-                ),
-                ReportPresenter(
-                    ReceiversReportViewModel::class.java,
-                    context.getString(R.string.report_receivers),
-                    context.getString(R.string.report_receivers_description)
-                ),
-                ReportPresenter(
-                    TagsReportViewModel::class.java,
-                    context.getString(R.string.report_tags),
-                    context.getString(R.string.report_tags_description)
+        val standardPresenters = listOf(
+            ReportPresenter(
+                NetWorthReportViewModel::class.java,
+                context.getString(R.string.report_net_worth),
+                context.getString(R.string.report_net_worth_description)
+            ),
+            ReportPresenter(
+                AccountBalanceReportViewModel::class.java,
+                context.getString(R.string.report_account_balance),
+                context.getString(R.string.report_account_balance_description)
+            ),
+            ReportPresenter(
+                ProfitAndLossReportViewModel::class.java,
+                context.getString(R.string.report_profit_and_loss),
+                context.getString(R.string.report_profit_and_loss_description)
+            ),
+            ReportPresenter(
+                ProjectsReportViewModel::class.java,
+                context.getString(R.string.report_projects),
+                context.getString(R.string.report_projects_description)
+            ),
+            ReportPresenter(
+                IncomeCategoriesReportViewModel::class.java,
+                context.getString(R.string.report_income_categories),
+                context.getString(R.string.report_income_categories_description)
+            ),
+            ReportPresenter(
+                ExpenseCategoriesReportViewModel::class.java,
+                context.getString(R.string.report_expense_categories),
+                context.getString(R.string.report_expense_categories_description)
+            ),
+            ReportPresenter(
+                DynamicsInCategoriesReportViewModel::class.java,
+                context.getString(R.string.report_dynamics_in_categories),
+                context.getString(R.string.report_dynamics_in_categories_description)
+            ),
+            ReportPresenter(
+                DailyExpensesReportViewModel::class.java,
+                context.getString(R.string.report_daily_expenses),
+                context.getString(R.string.report_daily_expenses_description)
+            ),
+            ReportPresenter(
+                ReceiversReportViewModel::class.java,
+                context.getString(R.string.report_receivers),
+                context.getString(R.string.report_receivers_description)
+            ),
+            ReportPresenter(
+                TagsReportViewModel::class.java,
+                context.getString(R.string.report_tags),
+                context.getString(R.string.report_tags_description)
+            )
+        )
+        val preferences = context.getSharedPreferences(
+            PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
+            Context.MODE_PRIVATE
+        )
+        for (i in 0 until preferences.getInt("Count", 0)) {
+            try {
+                _customReports.add(
+                    ReportPresenter(
+                        Class.forName(preferences.getString("Class$i", "")!!)
+                            .asSubclass(CustomReportViewModel::class.java),
+                        preferences.getString("Name$i", "")!!,
+                        preferences.getString("Description$i", ""),
+                        preferences.getString("ConfigName$i", null)
+                    )
                 )
-            )
-            val preferences = context.getSharedPreferences(
-                PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
-                Context.MODE_PRIVATE
-            )
-            for (i in 0 until preferences.getInt("Count", 0)) {
-                try {
-                    mCustomReports.add(
-                        ReportPresenter(
-                            Class.forName(preferences.getString("Class$i", "")!!)
-                                .asSubclass(CustomReportViewModel::class.java),
-                            preferences.getString("Name$i", "")!!,
-                            preferences.getString("Description$i", ""),
-                            preferences.getString("ConfigName$i", null)
-                        )
-                    )
-                } catch (e: ClassNotFoundException) {
-                    val properties = mutableMapOf(
-                        "Source" to "ReportsViewModel.ctor",
-                        "Class" to (preferences.getString("Class$i", "") ?: ""),
-                        "Name" to (preferences.getString("Name$i", null) ?: ""),
-                        "Description" to (preferences.getString("Description$i", null) ?: ""),
-                        "Config" to (preferences.getString("ConfigName$i", null) ?: "")
-                    )
-                    CrashesHelper.logError(e, properties)
-                }
+            } catch (e: ClassNotFoundException) {
+                val properties = mutableMapOf(
+                    "Source" to "ReportsViewModel.ctor",
+                    "Class" to (preferences.getString("Class$i", "") ?: ""),
+                    "Name" to (preferences.getString("Name$i", null) ?: ""),
+                    "Description" to (preferences.getString("Description$i", null) ?: ""),
+                    "Config" to (preferences.getString("ConfigName$i", null) ?: "")
+                )
+                CrashesHelper.logError(e, properties)
             }
-            mReports.addAll(standardPresenters)
-            mReports.addAll(mCustomReports.sortedBy { it.Name })
-            mReportsData.postValue(mReports)
+        }
+        _reports.addAll(standardPresenters)
+        _reports.addAll(_customReports.sortedBy { it.Name })
+        viewModelScope.launch {
+            _reportsFlow.emit(_reports)
+        }
     }
 }

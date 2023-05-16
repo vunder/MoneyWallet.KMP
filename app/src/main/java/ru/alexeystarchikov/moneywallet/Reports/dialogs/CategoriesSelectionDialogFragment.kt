@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.dialogs
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -12,6 +13,7 @@ import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ViewModelProvider
@@ -33,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -66,9 +69,10 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
-        val presenter = reportsViewModel.selectedReport.value
+        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arguments?.getSerializable("presenter", ReportPresenter::class.java)
+        else
+            arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
             viewModel?.setPresenter(presenter, requireActivity())
@@ -419,12 +423,13 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
 
         @JvmStatic
         fun select(
+            presenter: ReportPresenter,
             fm: FragmentManager,
             settings: ReportSettings,
             maxCount: Int? = null
         ) = channelFlow {
             val dialog = CategoriesSelectionDialogFragment()
-            val args = Bundle()
+            val args = bundleOf("presenter" to presenter)
             args.putInt(ARG_TYPE, settings.getInt())
             if (maxCount != null && maxCount > 0) {
                 args.putInt(ARG_MAX_COUNT, maxCount)

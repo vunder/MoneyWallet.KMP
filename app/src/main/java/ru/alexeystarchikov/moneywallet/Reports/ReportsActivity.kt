@@ -9,10 +9,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentActivityBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import javax.inject.Inject
@@ -34,36 +35,60 @@ class ReportsActivity : FragmentActivityBase() {
         val viewModel: ReportsViewModel =
             ViewModelProvider(this, mViewModelFactory)[ReportsViewModel::class.java]
         viewModel.initialize(this)
-        viewModel.selectedReport.observe(this) { presenter: ReportPresenter ->
-            val vm: CustomReportViewModel =
-                ViewModelProvider(this, mViewModelFactory)[presenter.ReportType]
-            vm.setPresenter(presenter, this, !recreate, resetSelected = true)
-            if (!recreate) {
-                if (findViewById<View?>(R.id.fragment_container) != null) {
-                    lifecycleScope.launch {
-                        repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                            vm.reportTitle().collect { title = it }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.selectedReport.collect { presenter ->
+                    val vm: CustomReportViewModel =
+                        ViewModelProvider(
+                            this@ReportsActivity,
+                            mViewModelFactory
+                        )[presenter.ReportType]
+                    vm.setPresenter(
+                        presenter,
+                        this@ReportsActivity,
+                        !recreate,
+                        resetSelected = true
+                    )
+                    if (!recreate) {
+                        if (findViewById<View?>(R.id.fragment_container) != null) {
+                            lifecycleScope.launch {
+                                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                    vm.reportTitle().collect { title = it }
+                                }
+                            }
+                            for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
+                                supportFragmentManager.popBackStackImmediate()
+                            supportFragmentManager
+                                .beginTransaction()
+                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                .replace(
+                                    R.id.fragment_container,
+                                    ReportViewFragment.newInstance(presenter)
+                                )
+                                .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                                .commit()
+                        } else {
+                            supportFragmentManager
+                                .beginTransaction()
+                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                .replace(
+                                    R.id.report_title_layout,
+                                    ReportsSimpleListFragment.newInstance()
+                                )
+                                .replace(
+                                    R.id.report_settings_layout,
+                                    ReportSettingsFragment.newInstance(presenter)
+                                )
+                                .replace(
+                                    R.id.report_chart_layout,
+                                    ReportViewFragment.newInstance(presenter)
+                                )
+                                .commit()
                         }
                     }
-                    for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
-                        supportFragmentManager.popBackStackImmediate()
-                    supportFragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.fragment_container, ReportViewFragment.newInstance())
-                        .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
-                        .commit()
-                } else {
-                    supportFragmentManager
-                        .beginTransaction()
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .replace(R.id.report_title_layout, ReportsSimpleListFragment.newInstance())
-                        .replace(R.id.report_settings_layout, ReportSettingsFragment.newInstance())
-                        .replace(R.id.report_chart_layout, ReportViewFragment.newInstance())
-                        .commit()
+                    recreate = false
                 }
             }
-            recreate = false
         }
         supportFragmentManager.addOnBackStackChangedListener {
             val fragments = supportFragmentManager.fragments
@@ -79,19 +104,31 @@ class ReportsActivity : FragmentActivityBase() {
                     .replace(R.id.fragment_container, ReportsListFragment.newInstance())
                     .commit()
             } else {
-                viewModel.reports.observe(this) { reports -> viewModel.selectReport(reports.first()) }
+                lifecycleScope.launch {
+                    viewModel.reports.filterNotNull().collect { viewModel.selectReport(it.first()) }
+                }
             }
         }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.menu_report_settings) {
-            supportFragmentManager
-                .beginTransaction()
-                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                .replace(R.id.fragment_container, ReportSettingsFragment.newInstance())
-                .addToBackStack("reportSettings")
-                .commit()
+            lifecycleScope.launch {
+                val viewModel =
+                    ViewModelProvider(
+                        this@ReportsActivity,
+                        mViewModelFactory
+                    )[ReportsViewModel::class.java]
+                supportFragmentManager
+                    .beginTransaction()
+                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                    .replace(
+                        R.id.fragment_container,
+                        ReportSettingsFragment.newInstance(viewModel.selectedReport.first())
+                    )
+                    .addToBackStack("reportSettings")
+                    .commit()
+            }
             return true
         }
         return super.onOptionsItemSelected(item)
