@@ -702,7 +702,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
     companion object {
         fun newInstance(presenter: ReportPresenter): ReportSettingsFragment =
             ReportSettingsFragment().apply {
-                arguments = bundleOf("presenter" to viewModel!!.presenter!!)
+                arguments = bundleOf("presenter" to presenter)
             }
     }
 }

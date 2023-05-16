@@ -36,7 +36,7 @@ open class ReportViewFragmentBase : FragmentBase() {
             _viewModel?.setPresenter(presenter, requireActivity())
         }
         if (_viewModel == null) {
-            activity?.onBackPressed()
+            activity?.onBackPressedDispatcher?.onBackPressed()
         }
     }
 
