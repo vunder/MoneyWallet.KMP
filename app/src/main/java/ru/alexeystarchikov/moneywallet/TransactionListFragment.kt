@@ -123,7 +123,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.filter().collect { filter ->
                     var query = ""
                     if (optionsMenu != null) {
@@ -154,7 +154,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
                     val filterMode = mViewModel.filter().value
                     updateUI(text, filterMode)
@@ -164,53 +164,53 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
         viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
                 mViewModel.filter()
                     .collect { filter ->
                         when (filter) {
                             TransactionFilterModeEnum.None -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_filter_none_black_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_none).isChecked = true
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
                             }
 
                             TransactionFilterModeEnum.NotConfirmedOnly -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_not_confirmed).isChecked =
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
                                     true
                             }
 
                             TransactionFilterModeEnum.ConfirmedOnly -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_confirmed).isChecked = true
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
                             }
 
                             TransactionFilterModeEnum.ExcludeTransfers -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked =
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
                                     true
                             }
 
                             TransactionFilterModeEnum.TransfersOnly -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_transfers_only).isChecked =
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
                                     true
                             }
 
                             TransactionFilterModeEnum.Incomes -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_arrow_income_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_incomes).isChecked = true
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
                             }
 
                             TransactionFilterModeEnum.Expenses -> {
-                                optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                                    .setIcon(R.drawable.ic_arrow_expense_24dp)
-                                optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
                             }
                         }
                     }
