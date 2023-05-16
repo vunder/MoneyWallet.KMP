@@ -98,7 +98,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { mDatabase.categoryDao.getAllFlow(it) }
+                    .flatMapMerge { mDatabase.categoryDao.getAll(it) }
                     .collectLatest(mAdapter::setItems)
             }
         }

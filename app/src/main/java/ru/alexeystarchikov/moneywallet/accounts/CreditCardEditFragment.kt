@@ -43,7 +43,7 @@ class CreditCardEditFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _mainViewModel.additionalInfoFlow().collectLatest {
+                _mainViewModel.additionalInfo().collectLatest {
                     _viewModel.setAdditionalInfo(it)
                 }
             }

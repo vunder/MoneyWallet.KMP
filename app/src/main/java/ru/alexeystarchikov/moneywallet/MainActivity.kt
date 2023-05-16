@@ -18,7 +18,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
@@ -234,18 +236,23 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 
-        SynchronizationWorker.getWorkInfosLiveData(this)
-            .observe(this) {
-                val hasRunning = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
+                    .collect {
+                        val hasRunning =
+                            it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
 
-                (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                    if (hasRunning && !iconDrawable.isRunning)
-                        iconDrawable.start()
-                    else if (!hasRunning && iconDrawable.isRunning)
-                        iconDrawable.stop()
-                }
-                syncMenuItem?.isEnabled = !hasRunning
+                        (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                            if (hasRunning && !iconDrawable.isRunning)
+                                iconDrawable.start()
+                            else if (!hasRunning && iconDrawable.isRunning)
+                                iconDrawable.stop()
+                        }
+                        syncMenuItem?.isEnabled = !hasRunning
+                    }
             }
+        }
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
 //            putExtra("navigateTo", "database_preferences")

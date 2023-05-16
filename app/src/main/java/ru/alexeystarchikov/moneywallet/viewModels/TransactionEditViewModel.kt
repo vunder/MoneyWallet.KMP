@@ -7,8 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
@@ -60,39 +58,39 @@ class TransactionEditViewModel @Inject constructor(
         data class Splits(val splits: Boolean = true) : ProjectData()
     }
 
-    private val mEditModeData = MutableLiveData<Boolean>()
+    private val _editModeFlow = MutableStateFlow(false)
     private val mAccountFlow = MutableStateFlow<Account?>(null)
     private val mReceiverFlow = MutableStateFlow<Receiver?>(null)
     private val mCategoryDataFlow = MutableStateFlow<CategoryData?>(null)
     private val mProjectDataFlow = MutableStateFlow<ProjectData?>(null)
     private val mAmountFlow = MutableStateFlow<BigDecimal>(BigDecimal.ZERO)
-    private val mMemoData = MutableLiveData<String?>()
-    private val mNumberData = MutableLiveData<String?>()
-    private val mContactData = MutableLiveData<String?>()
+    private val _memoFlow = MutableStateFlow<String?>(null)
+    private val _numberFlow = MutableStateFlow<String?>(null)
+    private val _contactFlow = MutableStateFlow<String?>(null)
 
     //Should start GPS tracking
-    private val canTrackLocationData = MutableLiveData<Boolean>()
+    private val _canTrackLocationFlow = MutableStateFlow(false)
 
     //Transaction location switch state
-    private val transactionLocationData = MutableLiveData<Boolean?>()
+    private val _transactionLocationFlow = MutableStateFlow(false)
 
     //Does transaction have location data or not
-    private val hasLocationData = MutableLiveData<Boolean>()
+    private val _hasLocationFlow = MutableStateFlow(false)
 
     //Able to change location manually
-    private val canChangeLocationData = MutableLiveData<Boolean?>()
-    private val changeLocationExistingTransactionData = MutableLiveData<Boolean?>()
-    private val mDateData = MutableLiveData<Date>()
-    private val mIsConfirmedData = MutableLiveData<Boolean>()
-    private val mHasChangedData = MutableLiveData<Boolean>()
+    private val _canChangeLocationFlow = MutableStateFlow(false)
+    private val _changeLocationExistingTransactionFlow = MutableStateFlow(false)
+    private val _dateFlow = MutableStateFlow<Date>(Calendar.getInstance(Locale.getDefault()).time)
+    private val _isConfirmedFlow = MutableStateFlow(false)
+    private val _hasChangedFlow = MutableStateFlow(false)
     private val _splitsFlow = MutableSharedFlow<List<Split>>(1)
-    private val mImagesData = MutableLiveData<List<TransactionImage>?>()
-    private val tagsData = MutableLiveData<List<String>>()
-    private val mSplitsSumData = MutableLiveData<String>()
-    private val mSplitsExtraData = MutableLiveData<String>()
-    private val mSplitsExceededData = MutableLiveData<Boolean>()
-    private val mSplitsHasExtraData = MutableLiveData<Boolean>()
-    private val mSplitsSplitAmount = MutableLiveData<Boolean>()
+    private val _imagesFlow = MutableSharedFlow<List<TransactionImage>>(1)
+    private val _tagsFlow = MutableSharedFlow<List<String>>(1)
+    private val _splitsSumFlow = MutableStateFlow(BigDecimal.ZERO)
+    private val _splitsExtraFlow = MutableStateFlow(BigDecimal.ZERO)
+    private val _splitsExceededFlow = MutableStateFlow(false)
+    private val _splitsHasExtraFlow = MutableStateFlow(false)
+    private val _splitsSplitAmountFlow = MutableStateFlow(false)
     var isEditMode = false
         private set
     private var mTransactionId: UUID = emptyGuid()
@@ -149,14 +147,14 @@ class TransactionEditViewModel @Inject constructor(
     ) {
         mLocation = null
         shouldRemoveLocation = false
-        mHasChangedData.postValue(false)
+        _hasChangedFlow.update { false }
         mAccountChanged = false
         mTransactionId = transactionId
         mIsScheduledTransaction = isScheduledTransaction
         mIsDuplicate = isDuplicate
         mEditAndExecute = editAndExecute
         isEditMode = transactionId.isNotEmpty() && !isDuplicate && !editAndExecute && !schedule
-        mEditModeData.postValue(isEditMode)
+        _editModeFlow.update { isEditMode }
         mSplitsToAdd.clear()
         mSplitsToEdit.clear()
         mSplitsToDelete.clear()
@@ -365,12 +363,12 @@ class TransactionEditViewModel @Inject constructor(
         }
         val useLocationByDefault =
             preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
-        canTrackLocationData.postValue(useLocationByDefault && !isEditMode && !isScheduledMode)
-        transactionLocationData.postValue(useLocationByDefault)
+        _canTrackLocationFlow.update { useLocationByDefault && !isEditMode && !isScheduledMode }
+        _transactionLocationFlow.update { useLocationByDefault }
         val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
-        hasLocationData.postValue(isEditMode && hasLocation)
-        canChangeLocationData.postValue(!isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation))
-        changeLocationExistingTransactionData.postValue(!isScheduledMode && isEditMode && !hasLocation)
+        _hasLocationFlow.update { isEditMode && hasLocation }
+        _canChangeLocationFlow.update { !isScheduledMode && (!isEditMode && useLocationByDefault || isEditMode && hasLocation) }
+        _changeLocationExistingTransactionFlow.update { !isScheduledMode && isEditMode && !hasLocation }
     }
 
     fun initFromTransaction(transaction: Transaction, tags: List<String>?) {
@@ -438,48 +436,30 @@ class TransactionEditViewModel @Inject constructor(
             }
         }
 
-    fun editMode(): LiveData<Boolean> = mEditModeData
-
-    fun date(): LiveData<Date> = mDateData
+    fun editMode() = _editModeFlow.asStateFlow()
+    fun date() = _dateFlow.asStateFlow()
 
     fun hasSplits(): Boolean = mSplits.isNotEmpty()
 
-    fun contact(): LiveData<String?> = mContactData
+    fun contact() = _contactFlow.asStateFlow()
+    fun canTrackLocation() = _canTrackLocationFlow.asStateFlow()
+    fun hasChanged() = _hasChangedFlow.asStateFlow()
+    fun transactionLocation() = _transactionLocationFlow.asStateFlow()
+    fun hasLocation() = _hasLocationFlow.asStateFlow()
+    fun canChangeLocation() = _canChangeLocationFlow.asStateFlow()
+    fun changeLocationExistingTransaction() = _changeLocationExistingTransactionFlow.asStateFlow()
 
-    fun canTrackLocation(): LiveData<Boolean> = canTrackLocationData
-
-    fun hasChanged(): LiveData<Boolean> = mHasChangedData
-
-    fun transactionLocation(): LiveData<Boolean?> = transactionLocationData
-
-    fun hasLocation(): LiveData<Boolean> = hasLocationData
-
-    fun canChangeLocation(): LiveData<Boolean?> = canChangeLocationData
-
-    fun changeLocationExistingTransaction(): LiveData<Boolean?> =
-        changeLocationExistingTransactionData
-
-    fun memo(): LiveData<String?> = mMemoData
-
-    fun number(): LiveData<String?> = mNumberData
-
-    fun confirmed(): LiveData<Boolean> = mIsConfirmedData
-
-    fun splitsSum(): LiveData<String> = mSplitsSumData
-
-    fun splitsExtra(): LiveData<String> = mSplitsExtraData
-
-    fun splitsHasExtra(): LiveData<Boolean> = mSplitsHasExtraData
-
-    fun splitsSplitAmount(): LiveData<Boolean> = mSplitsSplitAmount
-
-    fun splitsExceeded(): LiveData<Boolean> = mSplitsExceededData
-
+    fun memo() = _memoFlow.asStateFlow()
+    fun number() = _numberFlow.asStateFlow()
+    fun confirmed() = _isConfirmedFlow.asStateFlow()
+    fun splitsSum() = _splitsSumFlow.asStateFlow()
+    fun splitsExtra() = _splitsExtraFlow.asStateFlow()
+    fun splitsHasExtra() = _splitsHasExtraFlow.asStateFlow()
+    fun splitsSplitAmount() = _splitsSplitAmountFlow.asStateFlow()
+    fun splitsExceeded() = _splitsExceededFlow.asStateFlow()
     fun splits() = _splitsFlow.asSharedFlow()
-
-    fun images(): LiveData<List<TransactionImage>?> = mImagesData
-
-    fun tags(): LiveData<List<String>> = tagsData
+    fun images() = _imagesFlow.asSharedFlow()
+    fun tags() = _tagsFlow.asSharedFlow()
 
     val category: Category?
         get() = mCategory
@@ -627,14 +607,14 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun setTransactionLocation(useLocation: Boolean) {
-        val prevValue = transactionLocationData.value != null && transactionLocationData.value!!
+        val prevValue = _transactionLocationFlow.value
         if (prevValue != useLocation) {
-            transactionLocationData.postValue(useLocation)
-            canTrackLocationData.postValue(!isEditMode && useLocation)
+            _transactionLocationFlow.update { useLocation }
+            _canTrackLocationFlow.update { !isEditMode && useLocation }
             if (!isEditMode) {
-                canChangeLocationData.postValue(useLocation)
+                _canChangeLocationFlow.update { useLocation }
             }
-            changeLocationExistingTransactionData.postValue(false)
+            _changeLocationExistingTransactionFlow.update { false }
         }
     }
 
@@ -662,9 +642,9 @@ class TransactionEditViewModel @Inject constructor(
         mTransactionLocation!!.latitude = latitude
         mTransactionLocation!!.longitude = longitude
         mTransactionLocation!!.locationSource = LocationSourceEnum.Manual
-        hasLocationData.postValue(true)
-        canChangeLocationData.postValue(true)
-        changeLocationExistingTransactionData.postValue(false)
+        _hasLocationFlow.update { true }
+        _canChangeLocationFlow.update { true }
+        _changeLocationExistingTransactionFlow.update { false }
         raiseChanged()
     }
 
@@ -686,21 +666,17 @@ class TransactionEditViewModel @Inject constructor(
             return mLocation
         }
         set(location) {
-            if (canChangeLocationData.value == null)
-                return
-
-            if (mLocation == null && location != null) canChangeLocationData.postValue(
-                canChangeLocationData.value
-            )
+            if (mLocation == null && location != null)
+                _canChangeLocationFlow.tryEmit(_canChangeLocationFlow.value)
             mLocation = location
         }
 
     fun removeLocation() {
         shouldRemoveLocation = true
         mTransactionLocation = null
-        hasLocationData.postValue(false)
-        canChangeLocationData.postValue(false)
-        changeLocationExistingTransactionData.postValue(!isScheduledMode)
+        _hasLocationFlow.update { false }
+        _canChangeLocationFlow.update { false }
+        _changeLocationExistingTransactionFlow.update { !isScheduledMode }
         raiseChanged()
     }
 
@@ -1231,9 +1207,9 @@ class TransactionEditViewModel @Inject constructor(
                 if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) mDatabase.transactionDao[mTransactionId] else null
             val oldTransactionNotification = toNotification(mDatabase, oldTransaction)
             val transactionId: UUID
-            val flag = transactionLocationData.value != null && transactionLocationData.value!!
+            val flag = _transactionLocationFlow.value
             val useLocation =
-                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || mEditModeData.value != null && mEditModeData.value!!)
+                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || _editModeFlow.value)
             if (mCategory != null) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(context)
                 if (preferences.getBoolean("auto_correct_amount", true)) {
@@ -1376,11 +1352,13 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseChanged() {
-        mHasChangedData.postValue(true)
+        _hasChangedFlow.update { true }
     }
 
     private fun raiseDate() {
-        mDateData.postValue(mDate)
+        viewModelScope.launch {
+            _dateFlow.emit(mDate)
+        }
     }
 
     private fun raiseReceiver() {
@@ -1440,19 +1418,27 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseMemo() {
-        mMemoData.postValue(mMemo.removeLineBreaks())
+        viewModelScope.launch {
+            _memoFlow.emit(mMemo.removeLineBreaks())
+        }
     }
 
     private fun raiseNumber() {
-        mNumberData.postValue(mNumber)
+        viewModelScope.launch {
+            _numberFlow.emit(mNumber)
+        }
     }
 
     private fun raiseConfirmed() {
-        mIsConfirmedData.postValue(mConfirmed)
+        viewModelScope.launch {
+            _isConfirmedFlow.emit(mConfirmed)
+        }
     }
 
     private fun raiseContact() {
-        mContactData.postValue(mContact)
+        viewModelScope.launch {
+            _contactFlow.emit(mContact)
+        }
     }
 
     private fun raiseSplits() {
@@ -1463,11 +1449,15 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseImages() {
-        mImagesData.postValue(images)
+        viewModelScope.launch {
+            _imagesFlow.emit(images)
+        }
     }
 
     private fun raiseTags() {
-        tagsData.postValue(tagsList)
+        viewModelScope.launch {
+            _tagsFlow.emit(tagsList.toList())
+        }
     }
 
     fun generateNextNumber() {
@@ -1579,19 +1569,19 @@ class TransactionEditViewModel @Inject constructor(
             sum = sum.add(amount1)
         }
         if (mCurrency != null) {
-            mSplitsSumData.postValue(mCurrency!!.amountToText(sum))
+            _splitsSumFlow.update { sum }
             //Calculating extra
             val extra = mAmount!!.subtract(sum)
-            mSplitsExtraData.postValue(mCurrency!!.amountToText(extra.abs()))
+            _splitsExtraFlow.update { extra.abs() }
             val exceeded = (mAmount!! > BigDecimal.ZERO && extra < BigDecimal.ZERO
                     || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
-            mSplitsExceededData.postValue(exceeded)
-            mSplitsHasExtraData.postValue(
-                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(
-                    1e-6
-                )
-            )
-            mSplitsSplitAmount.postValue(mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6))
+            _splitsExceededFlow.update { exceeded }
+            _splitsHasExtraFlow.update {
+                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(1e-6)
+            }
+            _splitsSplitAmountFlow.update {
+                mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
+            }
         }
     }
 
@@ -1648,35 +1638,19 @@ class TransactionEditViewModel @Inject constructor(
     private var mBusinessDaysOnly = false
     private var mExecuteAutomatically = false
     private var mGenerateNumber = false
-    private val mScheduleTypeData = MutableLiveData<ScheduleType>()
-    private val mRepeatCountData = MutableLiveData<String>()
-    private val mRepeatPeriodData = MutableLiveData<String>()
-    private val mBusinessDaysOnlyData = MutableLiveData<Boolean>()
-    private val mExecuteAutomaticallyData = MutableLiveData<Boolean>()
-    private val mGenerateNumberData = MutableLiveData<Boolean>()
-    fun scheduleType(): LiveData<ScheduleType> {
-        return mScheduleTypeData
-    }
+    private val _scheduleTypeFlow = MutableStateFlow(ScheduleType.None)
+    private val _repeatCountFlow = MutableStateFlow("")
+    private val _repeatPeriodFlow = MutableStateFlow("")
+    private val _businessDaysOnlyFlow = MutableStateFlow(false)
+    private val _executeAutomaticallyFlow = MutableStateFlow(false)
+    private val _generateNumberFlow = MutableStateFlow(false)
 
-    fun repeatCount(): LiveData<String> {
-        return mRepeatCountData
-    }
-
-    fun repeatPeriod(): LiveData<String> {
-        return mRepeatPeriodData
-    }
-
-    fun businessDaysOnly(): LiveData<Boolean> {
-        return mBusinessDaysOnlyData
-    }
-
-    fun executeAutomatically(): LiveData<Boolean> {
-        return mExecuteAutomaticallyData
-    }
-
-    fun generateNumber(): LiveData<Boolean> {
-        return mGenerateNumberData
-    }
+    fun scheduleType() = _scheduleTypeFlow.asStateFlow()
+    fun repeatCount() = _repeatCountFlow.asStateFlow()
+    fun repeatPeriod() = _repeatPeriodFlow.asStateFlow()
+    fun businessDaysOnly() = _businessDaysOnlyFlow.asStateFlow()
+    fun executeAutomatically() = _executeAutomaticallyFlow.asStateFlow()
+    fun generateNumber() = _generateNumberFlow.asStateFlow()
 
     var repeatPeriod: Int?
         get() = mRepeatPeriod
@@ -1736,27 +1710,27 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseScheduleType() {
-        mScheduleTypeData.postValue(mScheduleType)
+        _scheduleTypeFlow.update { mScheduleType }
     }
 
     private fun raiseRepeatCount() {
-        mRepeatCountData.postValue(mRepeatCount?.toString() ?: "")
+        _repeatCountFlow.update { mRepeatCount?.toString() ?: "" }
     }
 
     private fun raiseRepeatPeriod() {
-        mRepeatPeriodData.postValue(mRepeatPeriod?.toString() ?: "")
+        _repeatPeriodFlow.update { mRepeatPeriod?.toString() ?: "" }
     }
 
     private fun raiseBusinessDaysOnly() {
-        mBusinessDaysOnlyData.postValue(mBusinessDaysOnly)
+        _businessDaysOnlyFlow.update { mBusinessDaysOnly }
     }
 
     private fun raiseExecuteAutomatically() {
-        mExecuteAutomaticallyData.postValue(mExecuteAutomatically)
+        _executeAutomaticallyFlow.update { mExecuteAutomatically }
     }
 
     private fun raiseGenerateNumber() {
-        mGenerateNumberData.postValue(mGenerateNumber)
+        _generateNumberFlow.update { mGenerateNumber }
     }
 
     private fun updateNextPayDate() {

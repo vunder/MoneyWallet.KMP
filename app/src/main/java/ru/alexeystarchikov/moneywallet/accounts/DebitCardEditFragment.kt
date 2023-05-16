@@ -5,7 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
@@ -32,9 +36,15 @@ class DebitCardEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
-            val overdraft = AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-            binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.additionalInfo().collect { info ->
+                    val overdraft =
+                        AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+                    binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
+                }
+            }
         }
     }
 

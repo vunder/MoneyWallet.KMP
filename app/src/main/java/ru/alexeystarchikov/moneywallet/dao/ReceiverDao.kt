@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
@@ -31,16 +30,13 @@ abstract class ReceiverDao {
     abstract operator fun get(id: UUID?): Receiver?
 
     @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
-    abstract fun hasItems(): LiveData<Boolean>
+    abstract fun hasItems(): Flow<Boolean>
 
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
     abstract val all: Flow<List<Receiver>>
 
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun getAll(query: String): LiveData<List<Receiver>>
-
-    @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun getAllFlow(query: String): Flow<List<Receiver>>
+    abstract fun getAll(query: String): Flow<List<Receiver>>
 
     @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
     abstract fun findExact(name: String?): Receiver?

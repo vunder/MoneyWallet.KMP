@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.dialogs
 
 import android.app.Dialog
 import android.content.DialogInterface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -32,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -61,9 +62,10 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reportsViewModel: ReportsViewModel =
-            ViewModelProvider(requireActivity(), viewModelFactory)[ReportsViewModel::class.java]
-        val presenter = reportsViewModel.selectedReport.value
+        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arguments?.getSerializable("presenter", ReportPresenter::class.java)
+        else
+            arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
             viewModel =
                 ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
@@ -274,9 +276,9 @@ class AccountsSelectionDialogFragment : DialogFragment() {
     companion object {
         private const val ARG_SEVERAL_ACCOUNTS = "SEVERAL_ACCOUNTS"
 
-        fun select(fragmentManager: FragmentManager, severalAccounts: Boolean) = channelFlow {
+        fun select(presenter: ReportPresenter, fragmentManager: FragmentManager, severalAccounts: Boolean) = channelFlow {
             val dialog = AccountsSelectionDialogFragment()
-            dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts)
+            dialog.arguments = bundleOf(ARG_SEVERAL_ACCOUNTS to severalAccounts, "presenter" to presenter)
             dialog.mOkListener = View.OnClickListener {
                 dialog.saveState()
                 dialog.lifecycleScope.launch {

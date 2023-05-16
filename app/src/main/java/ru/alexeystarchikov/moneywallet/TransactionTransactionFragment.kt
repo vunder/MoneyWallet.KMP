@@ -48,8 +48,6 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
 
     override fun onResume() {
         super.onResume()
-        viewModel.transactionLocation().removeObservers(viewLifecycleOwner)
-        viewModel.editMode().removeObservers(viewLifecycleOwner)
 
         if (ActivityCompat.checkSelfPermission(
                 requireContext(),
@@ -60,16 +58,16 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
         ) {
-            viewModel.transactionLocation().observe(
-                viewLifecycleOwner
-            ) { checked: Boolean? ->
-                binding.confirmationAndLocationField.useLocation.isChecked = checked!!
+            lifecycleScope.launch {
+                viewModel.transactionLocation().collect {
+                    binding.confirmationAndLocationField.useLocation.isChecked = it
+                }
             }
-            viewModel.editMode().observe(
-                viewLifecycleOwner
-            ) { x: Boolean ->
-                binding.confirmationAndLocationField.useLocation.visibility =
-                    if (x || viewModel.isScheduledMode) View.GONE else View.VISIBLE
+            lifecycleScope.launch {
+                viewModel.editMode().collect {
+                    binding.confirmationAndLocationField.useLocation.visibility =
+                        if (it || viewModel.isScheduledMode) View.GONE else View.VISIBLE
+                }
             }
         } else {
             binding.confirmationAndLocationField.useLocation.visibility = View.GONE
@@ -259,96 +257,98 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             }
         }
 
-        viewModel.date().observe(viewLifecycleOwner) { updateDateTime(it) }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.categoryFlow.collect {
-                    binding.categoryField.category.text = when (it) {
-                        is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
-                        is TransactionEditViewModel.CategoryData.Transfer -> String.format(
-                            "[%s]",
-                            it.account.name
-                        )
-
-                        is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
-                        else -> getString(R.string.EmptyText)
-                    }
-                }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
-            }
-        }
         val accountCurrency = viewModel.currencyFlow.onEach {
             it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(
-                    accountCurrency,
-                    viewModel.accountFlow.filterNotNull()
-                ) { currency, account ->
-                    binding.accountField.accountHeaderBalance.text =
-                        currency.amountToText(account.balance!!)
-                }.collectLatest { }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
-                    binding.amountField.amount.text = currency.amountToText(amount)
-                }.collectLatest { }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.receiverFlow.collect {
-                    binding.receiverField.receiver.text = it?.name ?: getString(R.string.EmptyText)
+                launch {
+                    viewModel.date().collect(::updateDateTime)
                 }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.projectFlow.collect {
-                    binding.projectField.project.text = when (it) {
-                        is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
-                        is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
-                        else -> getString(R.string.EmptyText)
+                launch {
+                    viewModel.categoryFlow.collect {
+                        binding.categoryField.category.text = when (it) {
+                            is TransactionEditViewModel.CategoryData.Category -> it.value.fullName
+                            is TransactionEditViewModel.CategoryData.Transfer -> String.format(
+                                "[%s]",
+                                it.account.name
+                            )
+
+                            is TransactionEditViewModel.CategoryData.Splits -> getString(R.string.SplitText)
+                            else -> getString(R.string.EmptyText)
+                        }
                     }
                 }
-            }
-        }
-
-        viewModel.memo().observe(viewLifecycleOwner) { text: String? ->
-            val oldText = binding.memoField.memo.text?.toString()
-            if (text != oldText) {
-                binding.memoField.memo.setText(text)
-            }
-        }
-        viewModel.number().observe(viewLifecycleOwner) { text: String? ->
-            val oldText = binding.numberField.number.text?.toString()
-            if (text != oldText) {
-                binding.numberField.number.setText(text)
-            }
-        }
-        viewModel.confirmed().observe(
-            viewLifecycleOwner
-        ) { checked: Boolean? ->
-            binding.confirmationAndLocationField.confirmation.isChecked = checked!!
-        }
-        viewModel.contact().observe(viewLifecycleOwner) { text: String? ->
-            val oldText = binding.contactField.contact.text?.toString()
-            if (text != oldText) {
-                binding.contactField.contact.setText(text)
-            }
-        }
-        viewModel.tags().observe(viewLifecycleOwner) { tags: List<String?> ->
-            if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
-                    .contentEquals(tags.toTypedArray())
-            ) {
-                binding.tagsField.tagsTextView.setText(tags)
+                launch {
+                    viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+                }
+                launch {
+                    combine(
+                        accountCurrency,
+                        viewModel.accountFlow.filterNotNull()
+                    ) { currency, account ->
+                        binding.accountField.accountHeaderBalance.text =
+                            currency.amountToText(account.balance!!)
+                    }.collectLatest { }
+                }
+                launch {
+                    combine(accountCurrency, viewModel.amountFlow) { currency, amount ->
+                        binding.amountField.amount.text = currency.amountToText(amount)
+                    }.collectLatest { }
+                }
+                launch {
+                    viewModel.receiverFlow.collect {
+                        binding.receiverField.receiver.text =
+                            it?.name ?: getString(R.string.EmptyText)
+                    }
+                }
+                launch {
+                    viewModel.projectFlow.collect {
+                        binding.projectField.project.text = when (it) {
+                            is TransactionEditViewModel.ProjectData.Project -> it.value.fullName
+                            is TransactionEditViewModel.ProjectData.Splits -> getString(R.string.SplitText)
+                            else -> getString(R.string.EmptyText)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.memo().collect { text ->
+                        val oldText = binding.memoField.memo.text?.toString()
+                        if (text != oldText) {
+                            binding.memoField.memo.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.number().collect { text ->
+                        val oldText = binding.numberField.number.text?.toString()
+                        if (text != oldText) {
+                            binding.numberField.number.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.confirmed().collect {
+                        binding.confirmationAndLocationField.confirmation.isChecked = it
+                    }
+                }
+                launch {
+                    viewModel.contact().collect { text ->
+                        val oldText = binding.contactField.contact.text?.toString()
+                        if (text != oldText) {
+                            binding.contactField.contact.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.tags().collect { tags ->
+                        if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
+                                .contentEquals(tags.toTypedArray())
+                        ) {
+                            binding.tagsField.tagsTextView.setText(tags)
+                        }
+                    }
+                }
             }
         }
     }
@@ -461,7 +461,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         val receiver = viewModel.receiver
         val location = viewModel.location
         val useLocationData = viewModel.transactionLocation()
-        val useLocation = useLocationData.value != null && useLocationData.value!!
+        val useLocation = useLocationData.value
         val locateReceiver = !viewModel.isEditMode && useLocation
         val fragment = ReceiverSelectionDialogFragment.newInstance(
             receiver,

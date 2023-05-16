@@ -8,8 +8,13 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -30,10 +35,15 @@ class ReportsSimpleListFragment : FragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel = ViewModelProvider(requireActivity(), mViewModelFactory)[ReportsViewModel::class.java]
+        viewModel =
+            ViewModelProvider(requireActivity(), mViewModelFactory)[ReportsViewModel::class.java]
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentReportListReportsSimpleBinding.inflate(inflater, container, false)
 
         return binding.root
@@ -42,28 +52,44 @@ class ReportsSimpleListFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel?.reports?.observe(viewLifecycleOwner) {
-            reportList = it.sortedBy { x -> x.ConfigName.isNullOrBlank() }
-            binding.reportSpinner.adapter = ReportAdapter(requireContext(), reportList!!)
-            binding.reportSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                var check = 0
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel?.reports?.filterNotNull()?.collect {
+                        reportList = it.sortedBy { x -> x.ConfigName.isNullOrBlank() }
+                        binding.reportSpinner.adapter =
+                            ReportAdapter(requireContext(), reportList!!)
+                        binding.reportSpinner.onItemSelectedListener =
+                            object : AdapterView.OnItemSelectedListener {
+                                var check = 0
 
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    if (check++ > 0) {
-                        val item = binding.reportSpinner.adapter.getItem(position) as ReportPresenter
-                        viewModel?.selectReport(item)
+                                override fun onItemSelected(
+                                    parent: AdapterView<*>?,
+                                    view: View?,
+                                    position: Int,
+                                    id: Long
+                                ) {
+                                    if (check++ > 0) {
+                                        val item =
+                                            binding.reportSpinner.adapter.getItem(position) as ReportPresenter
+                                        viewModel?.selectReport(item)
+                                    }
+                                }
+
+                                override fun onNothingSelected(parent: AdapterView<*>?) {
+                                    TODO("Not yet implemented")
+                                }
+                            }
                     }
                 }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {
-                    TODO("Not yet implemented")
+                launch {
+                    viewModel?.selectedReport?.collect {
+                        val index = reportList?.indexOf(it) ?: -1
+                        if (index >= 0)
+                            binding.reportSpinner.setSelection(index)
+                    }
                 }
             }
-        }
-        viewModel?.selectedReport?.observe(viewLifecycleOwner) {
-            val index = reportList?.indexOf(it) ?: -1
-            if (index >= 0)
-                binding.reportSpinner.setSelection(index)
         }
     }
 
@@ -74,7 +100,12 @@ class ReportsSimpleListFragment : FragmentBase() {
 
     private class ReportAdapter(
         context: Context, list: List<ReportPresenter>
-    ) : ArrayAdapter<ReportPresenter>(context, R.layout.list_item_report_simple, R.id.report_name, list) {
+    ) : ArrayAdapter<ReportPresenter>(
+        context,
+        R.layout.list_item_report_simple,
+        R.id.report_name,
+        list
+    ) {
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
             getRowView(position, convertView, parent, false)
@@ -82,7 +113,12 @@ class ReportsSimpleListFragment : FragmentBase() {
         override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
             getRowView(position, convertView, parent, true)
 
-        private fun getRowView(position: Int, convertView: View?, parent: ViewGroup, fullName: Boolean): View {
+        private fun getRowView(
+            position: Int,
+            convertView: View?,
+            parent: ViewGroup,
+            fullName: Boolean
+        ): View {
             val holder: Holder
             var rowView = convertView
             if (rowView == null) {

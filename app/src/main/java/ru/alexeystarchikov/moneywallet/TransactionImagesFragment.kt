@@ -30,6 +30,7 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
@@ -199,9 +200,14 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.images().observe(
-            viewLifecycleOwner
-        ) { images: List<TransactionImage>? -> adapter!!.setItems(images) }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.images().collect {
+                    adapter?.setItems(it)
+                }
+            }
+        }
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 

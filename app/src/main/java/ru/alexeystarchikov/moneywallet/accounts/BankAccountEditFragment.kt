@@ -5,7 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBankAccountBinding
@@ -35,13 +39,17 @@ class BankAccountEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mViewModel.additionalInfo().observe(viewLifecycleOwner) { info: String? ->
-            val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-            binding.accountInterestRate.text = String.format(
-                Locale.getDefault(),
-                "%.${mViewModel.currency!!.digits}f%%",
-                interestRate
-            )
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.additionalInfo().collect { info: String? ->
+                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
+                    binding.accountInterestRate.text = String.format(
+                        Locale.getDefault(),
+                        "%.${mViewModel.currency!!.digits}f%%",
+                        interestRate
+                    )
+                }
+            }
         }
     }
 

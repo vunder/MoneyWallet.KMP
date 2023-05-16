@@ -132,108 +132,121 @@ class TransactionRecurringFragment : TransactionFragmentBase() {
         }
         binding.singleDayOfWeek.adapter = singleDayOfWeekAdapter
 
-        //Repeat count
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.repeatCount.collectLatestChange { text ->
-                    var count = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            count = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
-                    }
-                    viewModel.setRepeatCount(if (count > 0) count else null)
-                }
-            }
-        }
-
-        //Repeat period
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.period.collectLatestChange { text ->
-                    var period = 0
-                    if (text.isNotEmpty()) {
-                        try {
-                            period = abs(text.toInt())
-                        } catch (ignored: NumberFormatException) {
-                        }
-                    }
-                    viewModel.repeatPeriod = if (period > 0) period else null
-                }
-            }
-        }
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.date().observe(
-            viewLifecycleOwner
-        ) { binding.date.text = DateFormat.getDateInstance().format(it) }
-        //Shifting back for 1 to match ScheduleType to position
-        viewModel.scheduleType()
-            .observe(viewLifecycleOwner) { binding.template.setSelection(it.getInt() - 1) }
-        viewModel.scheduleType().observe(viewLifecycleOwner) { scheduleType ->
-            val isPeriodical =
-                scheduleType === ScheduleType.EveryNDays || scheduleType === ScheduleType.EveryNWeeks || scheduleType === ScheduleType.EveryNMonths
-            val isRepeatable = scheduleType !== ScheduleType.Once
-            binding.periodLayout.visibility = if (isPeriodical) View.VISIBLE else View.GONE
-            binding.daysOfWeekTitle.visibility =
-                if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
-            binding.daysOfWeek.visibility =
-                if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
 
-            //EverySomeDayOfWeekOfMonth
-            val everySomeDayOfWeekOfMonth =
-                if (scheduleType === ScheduleType.EverySomeDayOfWeekOfMonth) View.VISIBLE else View.GONE
-            binding.singleDayOfWeekTitle.visibility = everySomeDayOfWeekOfMonth
-            binding.singleDayOfWeek.visibility = everySomeDayOfWeekOfMonth
-            binding.weekOfMonthTitle.visibility = everySomeDayOfWeekOfMonth
-            binding.weekOfMonth.visibility = everySomeDayOfWeekOfMonth
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                //Repeat count
+                launch {
+                    binding.repeatCount.collectLatestChange { text ->
+                        var count = 0
+                        if (text.isNotEmpty()) {
+                            try {
+                                count = abs(text.toInt())
+                            } catch (ignored: NumberFormatException) {
+                            }
+                        }
+                        viewModel.setRepeatCount(if (count > 0) count else null)
+                    }
+                }
+                //Repeat period
+                launch {
+                    binding.period.collectLatestChange { text ->
+                        var period = 0
+                        if (text.isNotEmpty()) {
+                            try {
+                                period = abs(text.toInt())
+                            } catch (ignored: NumberFormatException) {
+                            }
+                        }
+                        viewModel.repeatPeriod = if (period > 0) period else null
+                    }
+                }
+                launch {
+                    viewModel.date().collect {
+                        binding.date.text = DateFormat.getDateInstance().format(it)
+                    }
+                }
+                launch {
+                    //Shifting back for 1 to match ScheduleType to position
+                    viewModel.scheduleType()
+                        .collect { binding.template.setSelection(it.getInt() - 1) }
+                }
+                launch {
+                    viewModel.scheduleType().collect { scheduleType ->
+                        val isPeriodical =
+                            scheduleType === ScheduleType.EveryNDays || scheduleType === ScheduleType.EveryNWeeks || scheduleType === ScheduleType.EveryNMonths
+                        val isRepeatable = scheduleType !== ScheduleType.Once
+                        binding.periodLayout.visibility =
+                            if (isPeriodical) View.VISIBLE else View.GONE
+                        binding.daysOfWeekTitle.visibility =
+                            if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
+                        binding.daysOfWeek.visibility =
+                            if (scheduleType === ScheduleType.EveryDaysOfWeek) View.VISIBLE else View.GONE
 
-            //isRepeatable
-            binding.repeatCountLayout.visibility = if (isRepeatable) View.VISIBLE else View.GONE
-            binding.businessDaysOnly.visibility =
-                if (scheduleType === ScheduleType.EveryFirstBankingDayOfMonth || scheduleType === ScheduleType.EveryLastBankingDayOfMonth || scheduleType === ScheduleType.Once) View.GONE else View.VISIBLE
-        }
-        viewModel.repeatCount().observe(viewLifecycleOwner) { text ->
-            val oldText = binding.repeatCount.text?.toString()
-            if (text != oldText) {
-                binding.repeatCount.setText(text)
-            }
-        }
-        viewModel.repeatPeriod().observe(viewLifecycleOwner) { text ->
-            val oldText = binding.period.text?.toString()
-            if (text != oldText) {
-                binding.period.setText(text)
-                val period = viewModel.repeatPeriod
-                if (period != null) {
-                    binding.daysOfWeek.setSelection(
-                        (0..6).map {
-                            val shift = 1 shl it
-                            if (viewModel.repeatPeriod!! and shift != 0)
-                                this.weekDaysNames[it]
-                            else
-                                ""
-                        }.filter { it.isNotBlank() })
-                    val dayOfWeek = (period and 0xFF) % 7
-                    val weekPosition = period shr 8 and 0xFF
-                    binding.singleDayOfWeek.setSelection(dayOfWeek)
-                    binding.weekOfMonth.setSelection(weekPosition)
+                        //EverySomeDayOfWeekOfMonth
+                        val everySomeDayOfWeekOfMonth =
+                            if (scheduleType === ScheduleType.EverySomeDayOfWeekOfMonth) View.VISIBLE else View.GONE
+                        binding.singleDayOfWeekTitle.visibility = everySomeDayOfWeekOfMonth
+                        binding.singleDayOfWeek.visibility = everySomeDayOfWeekOfMonth
+                        binding.weekOfMonthTitle.visibility = everySomeDayOfWeekOfMonth
+                        binding.weekOfMonth.visibility = everySomeDayOfWeekOfMonth
+
+                        //isRepeatable
+                        binding.repeatCountLayout.visibility =
+                            if (isRepeatable) View.VISIBLE else View.GONE
+                        binding.businessDaysOnly.visibility =
+                            if (scheduleType === ScheduleType.EveryFirstBankingDayOfMonth || scheduleType === ScheduleType.EveryLastBankingDayOfMonth || scheduleType === ScheduleType.Once) View.GONE else View.VISIBLE
+                    }
+                }
+                launch {
+                    viewModel.repeatCount().collect { text ->
+                        val oldText = binding.repeatCount.text?.toString()
+                        if (text != oldText) {
+                            binding.repeatCount.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.repeatPeriod().collect { text ->
+                        val oldText = binding.period.text?.toString()
+                        if (text != oldText) {
+                            binding.period.setText(text)
+                            val period = viewModel.repeatPeriod
+                            if (period != null) {
+                                binding.daysOfWeek.setSelection(
+                                    (0..6).map {
+                                        val shift = 1 shl it
+                                        if (viewModel.repeatPeriod!! and shift != 0)
+                                            this@TransactionRecurringFragment.weekDaysNames[it]
+                                        else
+                                            ""
+                                    }.filter { it.isNotBlank() })
+                                val dayOfWeek = (period and 0xFF) % 7
+                                val weekPosition = period shr 8 and 0xFF
+                                binding.singleDayOfWeek.setSelection(dayOfWeek)
+                                binding.weekOfMonth.setSelection(weekPosition)
+                            }
+                        }
+                    }
+                }
+                launch {
+                    viewModel.businessDaysOnly().collect { binding.businessDaysOnly.isChecked = it }
+                }
+                launch {
+                    viewModel.executeAutomatically()
+                        .collect { binding.executeAutomatically.isChecked = it }
+
+                }
+                launch {
+                    viewModel.generateNumber().collect { binding.generateNumber.isChecked = it }
                 }
             }
         }
-        viewModel.businessDaysOnly().observe(
-            viewLifecycleOwner
-        ) { checked: Boolean? -> binding.businessDaysOnly.isChecked = checked!! }
-        viewModel.executeAutomatically().observe(
-            viewLifecycleOwner
-        ) { checked: Boolean? -> binding.executeAutomatically.isChecked = checked!! }
-        viewModel.generateNumber().observe(
-            viewLifecycleOwner
-        ) { checked: Boolean? -> binding.generateNumber.isChecked = checked!! }
     }
 
     override fun onDestroyView() {

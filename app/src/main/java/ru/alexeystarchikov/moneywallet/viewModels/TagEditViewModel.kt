@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -18,13 +24,11 @@ class TagEditViewModel @Inject internal constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private lateinit var tag: Tag
-    private val _tagData = MutableLiveData<Tag>()
-    private val _canSave = MutableLiveData<Boolean>()
+    private val _tagFlow = MutableStateFlow<Tag?>(null)
+    private val _canSaveFlow = MutableStateFlow(false)
 
-    val tagData: LiveData<Tag>
-        get() = _tagData
-    val canSave: LiveData<Boolean>
-        get() = _canSave
+    val tagData = _tagFlow.asStateFlow()
+    val canSave = _canSaveFlow.asStateFlow()
 
     fun edit(id: UUID? = null) {
         id?.let {
@@ -32,7 +36,9 @@ class TagEditViewModel @Inject internal constructor(
         } ?: run {
             tag = Tag()
         }
-        _tagData.postValue(tag)
+        viewModelScope.launch {
+            _tagFlow.emit(tag)
+        }
         raiseCanSave()
     }
 
@@ -55,10 +61,10 @@ class TagEditViewModel @Inject internal constructor(
     }
 
     private fun raiseCanSave() {
-        _canSave.postValue(
+        _canSaveFlow.update {
             tag.id.isEmpty() && tag.name.isNotBlank() || tag.id.isNotEmpty() && !database.tagDao.hasTag(
                 tag.name
             )
-        )
+        }
     }
 }

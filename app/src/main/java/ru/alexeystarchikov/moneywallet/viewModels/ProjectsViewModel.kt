@@ -25,7 +25,7 @@ class ProjectsViewModel @Inject constructor(
                 if (it.isBlank())
                     mDatabase.projectRepo.all
                 else
-                    mDatabase.projectDao.getAllFlow(it)
+                    mDatabase.projectDao.getAll(it)
             }
 
     val projectsTree: Flow<List<Project>>

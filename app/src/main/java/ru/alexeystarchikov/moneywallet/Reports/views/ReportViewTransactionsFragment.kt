@@ -4,14 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewTransactionsBinding
@@ -41,32 +42,37 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.selectedChartItem().observe(viewLifecycleOwner) { chartItem: ChartItem ->
-            val query = (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
-            binding.listTransactions.visibility = View.VISIBLE
-            if (::job.isInitialized)
-                job.cancel()
-            job = Job()
-            if (adapter == null) {
-                adapter = TransactionAdapter(
-                    requireContext(),
-                    database,
-                    database.transactionDao.getTransactions(query),
-                    { id -> editTransactionObserver.launch(id) },
-                    null
-                ).apply {
-                    addLoadStateListener { loadState ->
-                        _binding?.noTransactions?.visibility =
-                            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.selectedChartItem().collect { chartItem ->
+                    val query =
+                        (viewModel as ReportItemTransaction).createTransactionsQuery(chartItem)
+                    binding.listTransactions.visibility = View.VISIBLE
+                    if (::job.isInitialized)
+                        job.cancel()
+                    job = Job()
+                    if (adapter == null) {
+                        adapter = TransactionAdapter(
+                            requireContext(),
+                            database,
+                            database.transactionDao.getTransactions(query),
+                            { id -> editTransactionObserver.launch(id) },
+                            null
+                        ).apply {
+                            addLoadStateListener { loadState ->
+                                _binding?.noTransactions?.visibility =
+                                    if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && this.itemCount < 1)) View.VISIBLE else View.GONE
+                            }
+                        }
+                        binding.listTransactions.adapter = adapter
+                    } else {
+                        adapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
                     }
-                }
-                binding.listTransactions.adapter = adapter
-            } else {
-                adapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
-            }
-            viewLifecycleOwner.lifecycleScope.launch(job) {
-                adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
-                    adapter?.submitData(pagingData)
+                    viewLifecycleOwner.lifecycleScope.launch(job) {
+                        adapter?.transactionsPager?.flow?.collectLatest { pagingData ->
+                            adapter?.submitData(pagingData)
+                        }
+                    }
                 }
             }
         }

@@ -1,24 +1,19 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import javax.inject.Inject
 
 @HiltViewModel
 class TransactionsListViewModel @Inject constructor() : ViewModel() {
-    private val mFilterLiveData = MutableLiveData<TransactionFilterModeEnum>()
+    private val _filterFlow = MutableStateFlow(TransactionFilterModeEnum.None)
     fun setFilter(value: TransactionFilterModeEnum) {
-        mFilterLiveData.postValue(value)
+        _filterFlow.update { value}
     }
 
-    fun filter(): LiveData<TransactionFilterModeEnum> {
-        return mFilterLiveData
-    }
-
-    init {
-        mFilterLiveData.value = TransactionFilterModeEnum.None
-    }
+    fun filter() = _filterFlow.asStateFlow()
 }

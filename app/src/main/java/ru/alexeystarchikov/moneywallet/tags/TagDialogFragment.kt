@@ -46,20 +46,30 @@ class TagDialogFragment : DialogFragment() {
             .create()
 
         viewModel.edit(id)
-        viewModel.tagData.observe(requireActivity()) {
-            binding.name.setText(it?.name)
-        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.name.textChangesFlow()
-                    .collectLatest { viewModel.setTagName(it) }
+                launch {
+                    binding.name.textChangesFlow()
+                        .collectLatest { viewModel.setTagName(it) }
+                }
+                launch {
+                    viewModel.tagData.collect {
+                        binding.name.setText(it?.name)
+                    }
+                }
             }
         }
 
         dialog.setOnShowListener { dialogInterface: DialogInterface ->
-            viewModel.canSave.observe(requireActivity()) {
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = it
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    launch {
+                        viewModel.canSave.collect {
+                            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = it
+                        }
+                    }
+                }
             }
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
                 dialogInterface.dismiss()

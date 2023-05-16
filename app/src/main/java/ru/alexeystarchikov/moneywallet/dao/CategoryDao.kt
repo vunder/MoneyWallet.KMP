@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
@@ -38,10 +37,7 @@ abstract class CategoryDao {
     abstract val all: Flow<List<Category>>
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
-    abstract fun getAll(query: String): LiveData<List<Category>>
-
-    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
-    abstract fun getAllFlow(query: String): Flow<List<Category>>
+    abstract fun getAll(query: String): Flow<List<Category>>
 
     @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
     abstract fun hasItems(): Boolean

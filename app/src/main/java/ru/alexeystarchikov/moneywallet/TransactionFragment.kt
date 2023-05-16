@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.*
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -19,6 +18,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
@@ -60,7 +60,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         { allow ->
             if (allow.values.all { it }) {
                 val value = viewModel.canTrackLocation().value
-                if (value == true) {
+                if (value) {
                     lookupForLocation()
                 }
             }
@@ -181,15 +181,25 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        viewModel.editMode().observe(viewLifecycleOwner) {
-            activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
-        }
-        viewModel.hasChanged().observe(viewLifecycleOwner) { flag: Boolean -> hasChanged = flag }
-        viewModel.canTrackLocation().observe(viewLifecycleOwner) { trackLocation: Boolean ->
-            if (trackLocation) {
-                lookupForLocation()
-            } else {
-                stopLocation()
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel.editMode().collect {
+                        activity?.setTitle(if (it) R.string.transaction_edit_title else R.string.transaction_create_title)
+                    }
+                }
+                launch {
+                    viewModel.hasChanged().collect { hasChanged = it }
+                }
+                launch {
+                    viewModel.canTrackLocation().collect {
+                        if (it) {
+                            lookupForLocation()
+                        } else {
+                            stopLocation()
+                        }
+                    }
+                }
             }
         }
         locationObserver.observe(viewLifecycleOwner) { location ->
@@ -205,35 +215,17 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible =
             PreferencesHelper.isQrCodeScanVisible(requireContext())
         optionsMenu = menu
-        viewModel.hasLocation().removeObservers(viewLifecycleOwner)
-        viewModel.hasLocation().observe(
-            viewLifecycleOwner
-        ) { flag: Boolean? ->
-            if (flag != null)
-                optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = flag
-        }
-        viewModel.canChangeLocation().removeObservers(viewLifecycleOwner)
-        viewModel.canChangeLocation().observe(viewLifecycleOwner) { flag: Boolean? ->
-            optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = flag == true
-                    && (
-                    ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_FINE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                            || ActivityCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.ACCESS_COARSE_LOCATION
-                    ) == PackageManager.PERMISSION_GRANTED
-                    )
-        }
-        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible = !viewModel.isScheduledMode
 
-        viewModel.changeLocationExistingTransaction().removeObservers(viewLifecycleOwner)
-        viewModel.changeLocationExistingTransaction()
-            .observe(viewLifecycleOwner) { flag: Boolean? ->
-                if (flag != null)
-                    optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
-                        flag
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel.hasLocation().collect {
+                        optionsMenu?.findItem(R.id.menu_transaction_remove_location)?.isVisible = it
+                    }
+                }
+                launch {
+                    viewModel.canChangeLocation().collect {
+                        optionsMenu?.findItem(R.id.menu_transaction_location)?.isVisible = it
                                 && (
                                 ActivityCompat.checkSelfPermission(
                                     requireContext(),
@@ -244,7 +236,28 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                                     Manifest.permission.ACCESS_COARSE_LOCATION
                                 ) == PackageManager.PERMISSION_GRANTED
                                 )
+                    }
+                }
+                launch {
+                    viewModel.changeLocationExistingTransaction()
+                        .collect {
+                            optionsMenu?.findItem(R.id.set_location_for_existing_transaction)?.isVisible =
+                                it
+                                        && (
+                                        ActivityCompat.checkSelfPermission(
+                                            requireContext(),
+                                            Manifest.permission.ACCESS_FINE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                                || ActivityCompat.checkSelfPermission(
+                                            requireContext(),
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        )
+                        }
+                }
             }
+        }
+        optionsMenu?.findItem(R.id.menu_transaction_images)?.isVisible = !viewModel.isScheduledMode
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

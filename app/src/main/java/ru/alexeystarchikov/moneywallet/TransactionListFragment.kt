@@ -90,6 +90,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
 //        mLastFilterState = ""
+        tracker?.onSaveInstanceState(outState)
     }
 
     override fun onCreateView(
@@ -122,16 +123,20 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
-            var query = ""
-            if (optionsMenu != null) {
-                val item = optionsMenu!!.findItem(R.id.list_transaction_menu_search)
-                if (item != null) {
-                    val searchView = item.actionView as? SearchView
-                    query = searchView?.query?.toString() ?: ""
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.filter().collect { filter ->
+                    var query = ""
+                    if (optionsMenu != null) {
+                        val item = optionsMenu?.findItem(R.id.list_transaction_menu_search)
+                        if (item != null) {
+                            val searchView = item.actionView as? SearchView
+                            query = searchView?.query?.toString() ?: ""
+                        }
+                    }
+                    updateUI(query, filter, savedInstanceState)
                 }
             }
-            updateUI(query, filter)
         }
     }
 
@@ -153,49 +158,63 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
                     val filterMode = mViewModel.filter().value
-                    updateUI(text, filterMode ?: TransactionFilterModeEnum.None)
+                    updateUI(text, filterMode)
                 }
             }
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        mViewModel.filter().observe(viewLifecycleOwner) { filter: TransactionFilterModeEnum ->
-            when (filter) {
-                TransactionFilterModeEnum.None -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_none_black_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_none).isChecked = true
-                }
-                TransactionFilterModeEnum.NotConfirmedOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_not_confirmed).isChecked = true
-                }
-                TransactionFilterModeEnum.ConfirmedOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_confirmed).isChecked = true
-                }
-                TransactionFilterModeEnum.ExcludeTransfers -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_no_transfers).isChecked = true
-                }
-                TransactionFilterModeEnum.TransfersOnly -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_transfers_only).isChecked = true
-                }
-                TransactionFilterModeEnum.Incomes -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_arrow_income_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_incomes).isChecked = true
-                }
-                TransactionFilterModeEnum.Expenses -> {
-                    optionsMenu!!.findItem(R.id.list_transaction_menu_filter)
-                        .setIcon(R.drawable.ic_arrow_expense_24dp)
-                    optionsMenu!!.findItem(R.id.menu_filter_expenses).isChecked = true
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mViewModel.filter()
+                    .collect { filter ->
+                        when (filter) {
+                            TransactionFilterModeEnum.None -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+                            }
+
+                            TransactionFilterModeEnum.NotConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
+                                    true
+                            }
+
+                            TransactionFilterModeEnum.ConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
+                            }
+
+                            TransactionFilterModeEnum.ExcludeTransfers -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
+                                    true
+                            }
+
+                            TransactionFilterModeEnum.TransfersOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
+                                    true
+                            }
+
+                            TransactionFilterModeEnum.Incomes -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
+                            }
+
+                            TransactionFilterModeEnum.Expenses -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
+                            }
+                        }
+                    }
             }
         }
     }
@@ -206,30 +225,37 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 mViewModel.setFilter(TransactionFilterModeEnum.None)
                 return true
             }
+
             R.id.menu_filter_not_confirmed -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
                 return true
             }
+
             R.id.menu_filter_confirmed -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
                 return true
             }
+
             R.id.menu_filter_no_transfers -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
                 return true
             }
+
             R.id.menu_filter_transfers_only -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
                 return true
             }
+
             R.id.menu_filter_incomes -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.Incomes)
                 return true
             }
+
             R.id.menu_filter_expenses -> {
                 mViewModel.setFilter(TransactionFilterModeEnum.Expenses)
                 return true
             }
+
             R.id.delete_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
                     AlertDialog.Builder(requireContext())
@@ -257,6 +283,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
                 return true
             }
+
             R.id.confirm_transaction -> {
                 if (tracker!!.hasSelection() && context != null) {
                     AlertDialog.Builder(requireContext())
@@ -282,6 +309,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
                 return true
             }
+
             R.id.duplicate_transaction -> {
                 val transactionIntent =
                     TransactionActivity.newIntent(
@@ -293,6 +321,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 tracker!!.clearSelection()
                 return true
             }
+
             R.id.schedule_transaction -> {
                 val transactionIntent =
                     TransactionActivity.newIntent(
@@ -304,6 +333,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 tracker!!.clearSelection()
                 return true
             }
+
             R.id.change_receiver -> {
                 val fragment = ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
                 fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
@@ -331,6 +361,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
                 return true
             }
+
             R.id.change_category -> {
                 val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
                 fragment.setOnCategorySelectionDialogListener(
@@ -369,6 +400,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
                 return true
             }
+
             R.id.change_project -> {
                 val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
                 fragment.setOnProjectSelectionDialogListener { project: Project ->
@@ -396,6 +428,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
                 return true
             }
+
             R.id.remove_location -> {
                 AlertDialog.Builder(requireActivity())
                     .setTitle(R.string.transactions_remove_location_title)
@@ -425,7 +458,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         _binding = null
     }
 
-    private fun updateUI(searchText: String, filter: TransactionFilterModeEnum) {
+    private fun updateUI(
+        searchText: String,
+        filter: TransactionFilterModeEnum,
+        bundle: Bundle? = null
+    ) {
         val filterState = filter.toString() + "_" + searchText
         if (mLastFilterState == filterState)
             return
@@ -509,19 +546,15 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             },
             StorageStrategy.createStringStorage()
         ).withSelectionPredicate(object : SelectionPredicate<String>() {
-            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean {
-                return selectionMode
-            }
+            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean = selectionMode
 
-            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
-                return selectionMode
-            }
+            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
+                selectionMode
 
-            override fun canSelectMultiple(): Boolean {
-                return true
-            }
+            override fun canSelectMultiple(): Boolean = true
         }).build()
-        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+        tracker?.onRestoreInstanceState(bundle)
+        tracker?.addObserver(object : SelectionTracker.SelectionObserver<String>() {
             override fun onItemStateChanged(key: String, selected: Boolean) {
                 if (!tracker!!.hasSelection()) {
                     selectionMode = false
@@ -529,7 +562,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 updateSelectionMode()
             }
         })
-        adapter!!.setTracker(tracker)
+        adapter?.setTracker(tracker)
         if (searchText.isNotBlank() || filter.isNotNone) {
             lifecycleScope.launch {
                 combine(
@@ -664,17 +697,17 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun changeReceiverTransaction(transaction: Transaction, receiver: Receiver) {
 //        if (transaction.otherTransactionId == null) {
-            val oldTransactionNotification = toNotification(mDatabase, transaction)
-            transaction.receiverId = receiver.id
-            mDatabase.transactionDao.update(transaction)
-            val newTransactionNotification = toNotification(mDatabase, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
-                )
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        transaction.receiverId = receiver.id
+        mDatabase.transactionDao.update(transaction)
+        val newTransactionNotification = toNotification(mDatabase, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
             )
-            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
 //        }
     }
 
@@ -705,26 +738,26 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     private fun changeProjectTransaction(transaction: Transaction, project: Project) {
 //        if (transaction.otherTransactionId == null) {
-            val oldTransactionNotification = toNotification(mDatabase, transaction)
-            val dao = mDatabase.transactionDao
-            if (dao.hasSplits(transaction.id)) {
-                //Updating split's project
-                for (split in dao.getSplits(transaction.id)) {
-                    split.projectId = project.id
-                    dao.update(split)
-                }
-            } else {
-                transaction.projectId = project.id
-                dao.update(transaction)
+        val oldTransactionNotification = toNotification(mDatabase, transaction)
+        val dao = mDatabase.transactionDao
+        if (dao.hasSplits(transaction.id)) {
+            //Updating split's project
+            for (split in dao.getSplits(transaction.id)) {
+                split.projectId = project.id
+                dao.update(split)
             }
-            val newTransactionNotification = toNotification(mDatabase, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
-                )
+        } else {
+            transaction.projectId = project.id
+            dao.update(transaction)
+        }
+        val newTransactionNotification = toNotification(mDatabase, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
             )
-            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
 //        }
     }
 

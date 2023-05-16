@@ -179,58 +179,84 @@ class AccountEditFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.editMode().observe(viewLifecycleOwner) { editMode: Boolean ->
-            binding.initialBalance.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding.initialBalanceTitle.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding.type.visibility = if (editMode) View.GONE else View.VISIBLE
-            binding.typeTitle.visibility = if (editMode) View.GONE else View.VISIBLE
-            if (!editMode) {
-                binding.statusTitle.visibility = View.GONE
-                binding.status.visibility = View.GONE
-                binding.statusValue.visibility = View.GONE
-            }
-        }
-        viewModel.name().observe(viewLifecycleOwner) { text: String? ->
-            val oldText = if (binding.name.text != null) binding.name.text.toString() else null
-            if (text != oldText) {
-                binding.name.setText(text)
-                if (!text.isNullOrBlank()) {
-                    binding.nameLayout.error = null
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    viewModel.editMode().collect { editMode ->
+                        binding.initialBalance.visibility =
+                            if (editMode) View.GONE else View.VISIBLE
+                        binding.initialBalanceTitle.visibility =
+                            if (editMode) View.GONE else View.VISIBLE
+                        binding.type.visibility = if (editMode) View.GONE else View.VISIBLE
+                        binding.typeTitle.visibility = if (editMode) View.GONE else View.VISIBLE
+                        if (!editMode) {
+                            binding.statusTitle.visibility = View.GONE
+                            binding.status.visibility = View.GONE
+                            binding.statusValue.visibility = View.GONE
+                        }
+                    }
+                }
+                launch {
+                    viewModel.name().collect { text ->
+                        val oldText =
+                            if (binding.name.text != null) binding.name.text.toString() else null
+                        if (text != oldText) {
+                            binding.name.setText(text)
+                            if (text.isNotBlank()) {
+                                binding.nameLayout.error = null
+                            }
+                        }
+                    }
+                }
+                launch {
+                    viewModel.type().collect { type ->
+                        binding.type.setSelection(type.ordinal)
+                        updateAccountTypeView()
+                        updateAccountImage(viewModel.image)
+                    }
+                }
+                launch {
+                    viewModel.initialBalanceText()
+                        .collect { binding.initialBalance.text = it }
+                }
+                launch {
+                    viewModel.opened().collect {
+                        binding.status.isChecked = it
+                        binding.statusValue.setText(
+                            if (it) R.string.account_edit_state_open else R.string.account_edit_state_closed
+                        )
+                        binding.statusTitle.visibility = View.GONE
+                    }
+                }
+                launch {
+                    viewModel.considered().collect { binding.consider.isChecked = it }
+                }
+                launch {
+                    viewModel.description().collect { text ->
+                        val oldText = binding.description.text.toString()
+                        if (text != oldText) {
+                            binding.description.setText(text)
+                        }
+                    }
+                }
+                launch {
+                    viewModel.image().collect(::updateAccountImage)
                 }
             }
-        }
-        viewModel.type().observe(viewLifecycleOwner) { type: AccountType ->
-            binding.type.setSelection(type.ordinal)
-            updateAccountTypeView()
-            updateAccountImage()
-        }
-        viewModel.initialBalanceText()
-            .observe(viewLifecycleOwner) { text: String? -> binding.initialBalance.text = text }
-        viewModel.opened().observe(viewLifecycleOwner) { flag: Boolean ->
-            binding.status.isChecked = flag
-            binding.statusValue.setText(
-                if (flag) R.string.account_edit_state_open else R.string.account_edit_state_closed
-            )
-            binding.statusTitle.visibility = View.GONE
-        }
-        viewModel.considered().observe(viewLifecycleOwner) { checked: Boolean? ->
-            binding.consider.isChecked = checked!!
-        }
-        viewModel.description().observe(viewLifecycleOwner) { text: String? ->
-            val oldText = binding.description.text.toString()
-            if (text != oldText) {
-                binding.description.setText(text)
-            }
-        }
-        viewModel.image().observe(viewLifecycleOwner) { updateAccountImage() }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(viewModel.allCurrencies(), viewModel.currency().filterNotNull()) { a, b ->
+            launch {
+                combine(
+                    viewModel.allCurrencies(),
+                    viewModel.currency().filterNotNull()
+                ) { a, b ->
                     Pair(a, b)
                 }.collect {
                     currencies = it.first
                     val adapter =
-                        ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1)
+                        ArrayAdapter<String>(
+                            requireContext(),
+                            android.R.layout.simple_list_item_1
+                        )
                     for (currency in it.first) {
                         adapter.add("${currency.isoCode}, ${currency.suffix}")
                     }
@@ -308,9 +334,7 @@ class AccountEditFragment : FragmentBase() {
             viewModel.currency!!,
             false
         )
-        dialog.setAmountDialogListener { x: BigDecimal? ->
-            viewModel.setInitialBalance(x)
-        }
+        dialog.setAmountDialogListener { viewModel.setInitialBalance(it) }
         dialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
     }
 
@@ -428,11 +452,11 @@ class AccountEditFragment : FragmentBase() {
         }
     }
 
-    private fun updateAccountImage() {
-        if (viewModel.image != null) {
+    private fun updateAccountImage(data: ByteArray?) {
+        if (data != null) {
 //            val bitmap = BitmapFactory.decodeByteArray(viewModel.image, 0, viewModel.image!!.size)
             try {
-                val bitmap = decodeSampledBitmapFromResource(viewModel.image!!, 100, 100)
+                val bitmap = decodeSampledBitmapFromResource(data, 100, 100)
                 binding.image.setImageBitmap(bitmap)
                 binding.clearImageButton.visibility = View.VISIBLE
             } catch (exception: Throwable) {
@@ -440,11 +464,11 @@ class AccountEditFragment : FragmentBase() {
 //                properties["Source"] = "AccountEditFragment AccountHolder.bind"
 //                properties["Image size"] = viewModel.image!!.size.toString()
 //                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel.image!!, "image.dat", "application/octet-stream")))
-                binding.image.setImageResource(viewModel.type.getImageResource())
+                binding.image.setImageResource(viewModel.type().value.getImageResource())
             }
         } else {
             binding.clearImageButton.visibility = View.GONE
-            binding.image.setImageResource(viewModel.type.getImageResource())
+            binding.image.setImageResource(viewModel.type().value.getImageResource())
         }
     }
 

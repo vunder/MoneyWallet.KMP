@@ -51,8 +51,10 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             mViewModel.init(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
                     requireArguments().getSerializable(ARG_AMOUNT, BigDecimal::class.java)
+                        ?: BigDecimal.ZERO
                 else
-                    requireArguments().getSerializable(ARG_AMOUNT) as? BigDecimal,
+                    requireArguments().getSerializable(ARG_AMOUNT) as? BigDecimal
+                        ?: BigDecimal.ZERO,
                 requireArguments().getUUID(ARG_SOURCE_CURRENCY),
                 requireArguments().getUUID(ARG_DEST_CURRENCY),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
@@ -87,37 +89,6 @@ class CurrencyTransferDialogFragment : DialogFragment() {
             }
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-
-        mViewModel.sourceCurrencyTitle()
-            .observe(requireActivity()) { x: String? -> binding.currencyFrom.text = x }
-        mViewModel.destCurrencyTitle()
-            .observe(requireActivity()) { x: String? -> binding.currencyDest.text = x }
-        mViewModel.currencyCode()
-            .observe(requireActivity()) { x: String? -> binding.destCurrencyOne.text = x }
-        mViewModel.rateText().observe(requireActivity()) { text: String? ->
-            val oldText = binding.destAmountSourceCurrency.text?.toString()
-            if (text != oldText) {
-                binding.destAmountSourceCurrency.setText(text)
-            }
-        }
-        mViewModel.rateCode()
-            .observe(requireActivity()) { x: String? -> binding.sourceCurrencyMany.text = x }
-        mViewModel.sourceAmountText()
-            .observe(requireActivity()) { x: String? -> binding.sourceAmountSourceCurrency.setText(x) }
-        mViewModel.sourceCode()
-            .observe(requireActivity()) { x: String? -> binding.sourceCurrencyOne.text = x }
-        mViewModel.destAmountText().observe(requireActivity()) { text: String? ->
-            val oldText = binding.destAmountDestCurrency.text?.toString()
-            if (text != oldText) {
-                binding.destAmountDestCurrency.setText(text)
-            }
-        }
-        mViewModel.destCode()
-            .observe(requireActivity()) { x: String? -> binding.destCurrencyMany.text = x }
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -125,44 +96,86 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
     private fun refreshRate() {
         lifecycleScope.launch {
-            currencyInfoRepository.getCurrencyRate(
-                mViewModel.sourceCode().value ?: "",
-                mViewModel.destCode().value ?: ""
-            )
-                .catch {
-                    CrashesHelper.logError(it, "CurrencyTransferDialogFragment.refreshRate")
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(
-                            context,
-                            "Error while getting rate for ${mViewModel.sourceCode().value}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-                .collect {
-                    if (it == null || it.code.isBlank())
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(
-                                context,
-                                "Rate for ${mViewModel.sourceCode().value} not found",
-                                Toast.LENGTH_LONG
-                            ).show()
+            combine(mViewModel.sourceCurrency, mViewModel.destCurrency) { source, dest ->
+                source to dest
+            }
+                .take(1)
+                .onEach { (source, dest) ->
+                    currencyInfoRepository.getCurrencyRate(source.isoCode, dest.isoCode)
+                        .catch {
+                            CrashesHelper.logError(it, "CurrencyTransferDialogFragment.refreshRate")
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(
+                                    context,
+                                    "Error while getting rate for ${source.isoCode}",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
-                    else
-                        mViewModel.updateRate(it.rate)
+                        .collect {
+                            if (it == null || it.code.isBlank())
+                                withContext(Dispatchers.Main) {
+                                    Toast.makeText(
+                                        context,
+                                        "Rate for ${source.isoCode} not found",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            else
+                                mViewModel.updateRate(it.rate)
+                        }
                 }
+                .collect()
         }
     }
 
     private fun setupView() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.destAmountSourceCurrency.collectLatestChange { mViewModel.updateRate(it) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.destAmountDestCurrency.collectLatestChange { mViewModel.updateAmount(it) }
+                launch {
+                    binding.destAmountSourceCurrency.collectLatestChange { mViewModel.updateRate(it) }
+                }
+                launch {
+                    binding.destAmountDestCurrency.collectLatestChange { mViewModel.updateAmount(it) }
+                }
+                launch {
+                    mViewModel.currencyCode().collect { binding.destCurrencyOne.text = it }
+                }
+                launch {
+                    mViewModel.rateText().collect {
+                        val oldText = binding.destAmountSourceCurrency.text?.toString()
+                        if (it != oldText) {
+                            binding.destAmountSourceCurrency.setText(it)
+                        }
+                    }
+                }
+                launch {
+                    mViewModel.rateCode().collect { binding.sourceCurrencyMany.text = it }
+                }
+                launch {
+                    mViewModel.sourceAmountText()
+                        .collect { binding.sourceAmountSourceCurrency.setText(it) }
+                }
+                launch {
+                    mViewModel.sourceCurrency.collect {
+                        binding.currencyFrom.text = "${it.name}, ${it.suffix}"
+                        binding.sourceCurrencyOne.text = it.isoCode
+                    }
+                }
+                launch {
+                    mViewModel.destAmountText().collect {
+                        val oldText = binding.destAmountDestCurrency.text?.toString()
+                        if (it != oldText) {
+                            binding.destAmountDestCurrency.setText(it)
+                        }
+                    }
+                }
+                launch {
+                    mViewModel.destCurrency.collect {
+                        binding.currencyDest.text = "${it.name}, ${it.suffix}"
+                        binding.destCurrencyMany.text = it.isoCode
+                    }
+                }
             }
         }
         binding.refreshButton.setOnClickListener { refreshRate() }
@@ -179,7 +192,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
 
         fun transfer(
             fragmentManager: FragmentManager,
-            amount: BigDecimal?,
+            amount: BigDecimal,
             sourceCurrencyId: UUID,
             destCurrencyId: UUID,
             destAmount: BigDecimal?

@@ -8,7 +8,11 @@ import android.view.KeyEvent
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -104,35 +108,48 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         when {
             keyCode == KeyEvent.KEYCODE_8 && event.isShiftPressed ->
                 mViewModel.multiply()
+
             keyCode == KeyEvent.KEYCODE_EQUALS && event.isShiftPressed ->
                 mViewModel.plus()
+
             else ->
                 when (keyCode) {
                     in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
                         mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_0).toString())
+
                     in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
                         mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
+
                     KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
                         mViewModel.equals()
+
                     KeyEvent.KEYCODE_PLUS ->
                         mViewModel.plus()
+
                     KeyEvent.KEYCODE_MINUS ->
                         mViewModel.minus()
+
                     KeyEvent.KEYCODE_NUMPAD_MULTIPLY ->
                         mViewModel.multiply()
+
                     KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE ->
                         mViewModel.divide()
+
                     KeyEvent.KEYCODE_NUMPAD_DOT, KeyEvent.KEYCODE_NUMPAD_COMMA, KeyEvent.KEYCODE_COMMA ->
                         mViewModel.separator()
+
                     KeyEvent.KEYCODE_DEL ->
                         mViewModel.back()
+
                     KeyEvent.KEYCODE_ESCAPE ->
                         dialog.dismiss()
+
                     KeyEvent.KEYCODE_ENTER -> {
                         mViewModel.equals()
                         mAmountDialogListener?.invoke(mViewModel.currentNumber)
                         dialog.dismiss()
                     }
+
                     else -> return false
                 }
         }
@@ -159,14 +176,19 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorSeparator.isEnabled = mCurrency != null && mCurrency!!.digits > 0
 
         //dialogView.findViewById(R.id.dialog_calculator_change_sign).setEnabled();
-        mViewModel.currentNumber().removeObservers(this)
-        val numberFormat = NumberFormat.getNumberInstance()
-        mViewModel.currentNumber().observe(this) {
-            binding.dialogCalculatorAmount.text = numberFormat.format(it.toDouble())
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    val numberFormat = NumberFormat.getNumberInstance()
+                    mViewModel.currentNumber().collect {
+                        binding.dialogCalculatorAmount.text = numberFormat.format(it.toDouble())
+                    }
+                }
+                launch {
+                    mViewModel.history().collect { binding.dialogCalculatorHistory.text = it }
+                }
+            }
         }
-        mViewModel.history().removeObservers(this)
-        mViewModel.history()
-            .observe(this) { text: String? -> binding.dialogCalculatorHistory.text = text }
         if (!mInitialized) {
             mViewModel.setup(amount, mCurrency!!, mIsNegative, mSignUsage!!)
             binding.dialogCalculatorChangeSign.isEnabled = mViewModel.canChangeSign

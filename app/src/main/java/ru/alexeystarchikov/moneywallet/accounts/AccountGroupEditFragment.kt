@@ -127,7 +127,7 @@ class AccountGroupEditFragment : FragmentBase() {
     }
 
     private fun saveGroup() {
-        if (mViewModel.name().value.isNullOrBlank()) {
+        if (mViewModel.name().value.isBlank()) {
             binding.accountGroupName.error = getString(R.string.account_group_edit_name_empty_error)
             return
         } else {
@@ -140,34 +140,39 @@ class AccountGroupEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
-            }
-        }
-        mViewModel.name().observe(viewLifecycleOwner) { text: String? ->
-            val name = binding.accountGroupName.text?.toString() ?: ""
-            if (text != name)
-                binding.accountGroupName.setText(text)
-        }
-        lifecycleScope.launch {
-            combine(
-                mViewModel.currencies.onEach { list ->
-                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    list.forEach { it.setPreserveDecimals(preserveDecimals) }
-                    mAdapter = AccountAdapter(list.associateBy { it.id }) { menu ->
-                        activity?.menuInflater?.inflate(
-                            R.menu.context_menu_group_edit_account_item,
-                            menu
-                        )
+                launch {
+                    binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
+                }
+                launch {
+                    mViewModel.name().collect { text ->
+                        val name = binding.accountGroupName.text?.toString() ?: ""
+                        if (text != name)
+                            binding.accountGroupName.setText(text)
                     }
-                    binding.accountGroupAccounts.adapter = mAdapter
-                },
-                mViewModel.accounts()
-            ) { _, accounts -> accounts }.collect {
-                mAdapter.submitList(it)
-                _binding?.noAccounts?.visibility =
-                    if (it.isEmpty()) View.VISIBLE else View.GONE
+                }
+                launch {
+                    combine(
+                        mViewModel.currencies.onEach { list ->
+                            val preserveDecimals =
+                                PreferencesHelper.getPreserveDecimals(requireContext())
+                            list.forEach { it.setPreserveDecimals(preserveDecimals) }
+                            mAdapter = AccountAdapter(list.associateBy { it.id }) { menu ->
+                                activity?.menuInflater?.inflate(
+                                    R.menu.context_menu_group_edit_account_item,
+                                    menu
+                                )
+                            }
+                            binding.accountGroupAccounts.adapter = mAdapter
+                        },
+                        mViewModel.accounts()
+                    ) { _, accounts -> accounts }.collect {
+                        mAdapter.submitList(it)
+                        _binding?.noAccounts?.visibility =
+                            if (it.isEmpty()) View.VISIBLE else View.GONE
+                    }
+                }
             }
         }
     }
