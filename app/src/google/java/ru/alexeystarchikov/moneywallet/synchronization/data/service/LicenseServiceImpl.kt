@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -315,7 +314,7 @@ class LicenseServiceImpl(
 
     private fun Purchase.toGooglePurchaseModel() =
         GooglePurchaseModel(
-            this.orderId,
+            this.orderId!!,
             this.isAutoRenewing,
             this.purchaseToken,
             this.signature,

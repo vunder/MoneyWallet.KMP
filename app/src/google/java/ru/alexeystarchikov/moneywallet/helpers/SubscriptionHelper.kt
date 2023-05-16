@@ -65,7 +65,7 @@ class SubscriptionHelper(
                             if (it.responseCode == BillingClient.BillingResponseCode.OK)
                                 googlePayComplete(
                                     activity,
-                                    subscriptionPurchase!!.orderId,
+                                    subscriptionPurchase!!.orderId!!,
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
                                     subscriptionPurchase!!.signature,
@@ -79,7 +79,7 @@ class SubscriptionHelper(
                     } else
                         googlePayComplete(
                             activity,
-                            subscriptionPurchase.orderId,
+                            subscriptionPurchase.orderId!!,
                             subscriptionPurchase.isAutoRenewing,
                             subscriptionPurchase.purchaseToken,
                             subscriptionPurchase.signature,
@@ -120,7 +120,7 @@ class SubscriptionHelper(
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
                                         googlePayComplete(
                                             activity,
-                                            subscriptionPurchase!!.orderId,
+                                            subscriptionPurchase!!.orderId!!,
                                             subscriptionPurchase!!.isAutoRenewing,
                                             subscriptionPurchase!!.purchaseToken,
                                             subscriptionPurchase!!.signature,
@@ -134,7 +134,7 @@ class SubscriptionHelper(
                             } else
                                 googlePayComplete(
                                     activity,
-                                    subscriptionPurchase!!.orderId,
+                                    subscriptionPurchase!!.orderId!!,
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
                                     subscriptionPurchase!!.signature,
