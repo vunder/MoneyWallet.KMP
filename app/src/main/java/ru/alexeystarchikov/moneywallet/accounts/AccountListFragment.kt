@@ -55,7 +55,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
     private val mEventsReceiver = EventsReceiver()
-    private val mNotificationsFlow = MutableSharedFlow<String>()
+    private val mNotificationsFlow = MutableSharedFlow<String>(1)
     private var mDataJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
