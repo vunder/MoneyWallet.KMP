@@ -57,7 +57,7 @@ class LoanCalculatorChartFragment : FragmentBase() {
                     barData.barWidth = barWidth // set the width of each bar
                     binding.chart.data = barData
                     if (list.isNotEmpty()) {
-                        if (list.size > 1)
+                        if (barData.dataSets.size > 1)
                             binding.chart.groupBars(
                                 list[0].Period.toFloat(),
                                 groupSpace,

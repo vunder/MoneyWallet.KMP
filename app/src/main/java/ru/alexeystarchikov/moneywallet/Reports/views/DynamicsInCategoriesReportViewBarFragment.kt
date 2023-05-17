@@ -91,7 +91,7 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
                         }
                     })
                     binding.chart.data = barData
-                    if (list.size > 1) {
+                    if (barData.dataSets.size > 1) {
                         binding.chart.groupBars(0f, 0.2f, 0f)
                     }
                     binding.chart.xAxis.axisMinimum = 0f
