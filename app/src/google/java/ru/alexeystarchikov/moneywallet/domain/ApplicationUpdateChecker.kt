@@ -48,13 +48,14 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                 }
             }
         }.addOnFailureListener {
-            if (it is InstallException && it.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED) {
+            if (it is InstallException
+                && (it.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED || it.errorCode == InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND)
+            ) {
                 Snackbar.make(
                     activity.findViewById(android.R.id.content),
                     "Application was not installed not from the Google Play store\nIt may affect some features",
                     Snackbar.LENGTH_SHORT
-                )
-                    .show()
+                ).show()
             } else if (it.message != "Failed to bind to the service.")
                 CrashesHelper.logError(it, "Check for app update (Google)")
         }
