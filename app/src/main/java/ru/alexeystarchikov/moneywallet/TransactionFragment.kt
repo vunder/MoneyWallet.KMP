@@ -25,7 +25,9 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -65,6 +67,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 }
             }
         }
+    private var _locationJob: Job? = null
     private var _binding: FragmentTransactionBinding? = null
     private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
@@ -202,12 +205,6 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 }
             }
         }
-        locationObserver.observe(viewLifecycleOwner) { location ->
-            location?.let {
-                viewModel.location = it
-            }
-        }
-        viewLifecycleOwner.lifecycle.addObserver(locationObserver)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -329,7 +326,6 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     override fun onDestroyView() {
         stopLocation()
-        viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
         _binding = null
         optionsMenu = null
         super.onDestroyView()
@@ -403,12 +399,16 @@ class TransactionFragment : FragmentBase(), MenuProvider {
             return
         }
 
-        locationObserver.enable()
+        _locationJob?.cancel()
+        _locationJob = viewLifecycleOwner.lifecycleScope.launch {
+            locationObserver.locations.filterNotNull().collect {
+                viewModel.location = it
+            }
+        }
     }
 
     private fun stopLocation() {
-        locationObserver.removeObservers(viewLifecycleOwner)
-        viewLifecycleOwner.lifecycle.removeObserver(locationObserver)
+        _locationJob?.cancel()
     }
 
     private fun saveTransactionClick() {
