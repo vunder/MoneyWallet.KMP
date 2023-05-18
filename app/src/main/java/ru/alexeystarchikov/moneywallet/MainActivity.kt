@@ -122,11 +122,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         )
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        ActivityNewIntentHelper.onNewIntent(intent)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -303,6 +298,11 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        mBillingHelper?.onNewIntent(intent)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {

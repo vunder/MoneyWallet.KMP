@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
+import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentFinishCode
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
@@ -30,7 +31,7 @@ class SubscriptionHelper(
     private val msalWrapper: MSALWrapper,
     private val scope: CoroutineScope
 ) : Closeable {
-    //    private var rustoreBillingClient: BillingClient? = null
+    private var _client: RuStoreBillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
@@ -47,23 +48,29 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, view: View) {
+    fun launchBilling(activity: Activity, view: View) =
         createRuStoreBilling(activity, view)
-    }
 
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-    }
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
 
-    override fun close() {
-    }
+    fun onNewIntent(intent: Intent?) = _client?.onNewIntent(intent)
+
+    override fun close() {}
 
     private fun createRuStoreBilling(
         activity: Activity,
         view: View,
         launchPurchase: Boolean = true
     ) {
-        RuStoreBillingClient.purchases.getPurchases()
-            .addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
+        _client = RuStoreBillingClientFactory.create(
+            activity,
+            "278490047",
+            "mwapp",
+            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_SubscriptionHelper") },
+            debugLogs = true
+        )
+        _client?.purchases?.getPurchases()
+            ?.addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
                 override fun onSuccess(result: PurchasesResponse) {
                     if (result.errors?.isEmpty() != true) {
                         // No error
@@ -129,13 +136,13 @@ class SubscriptionHelper(
     }
 
     private fun launchRuStoreBilling(activity: Activity, view: View) {
-        RuStoreBillingClient.purchases.purchaseProduct(
+        _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
             orderId = UUID.randomUUID().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123'}"
         )
-            .addOnCompleteListener(object : OnCompleteListener<PaymentResult> {
+            ?.addOnCompleteListener(object : OnCompleteListener<PaymentResult> {
                 override fun onSuccess(result: PaymentResult) {
                     when (result) {
                         is PaymentResult.InvoiceResult -> {
@@ -155,9 +162,11 @@ class SubscriptionHelper(
 //                            )
 //                        }
                         }
+
                         is PaymentResult.InvalidInvoice ->
                             // оплата завершилась без указания счета на оплату товаров или услуг
                             error(view, "Invalid invoice with id=${result.invoiceId}")
+
                         is PaymentResult.PurchaseResult -> {
                             //результат успешного завершения покупки цифрового товара
                             if (result.productId == SyncInfo.SUBSCRIPTION_ID) {
@@ -183,9 +192,11 @@ class SubscriptionHelper(
                                 }
                             }
                         }
+
                         is PaymentResult.InvalidPurchase ->
                             // при оплате цифрового товара оплата завершилась с ошибкой
                             error(view, "Invalid purchase with error code ${result.errorCode}")
+
                         is PaymentResult.InvalidPaymentState ->
                             // при завершении оплаты отсутствует состояние
                             error(view, "Unknown payment state")
@@ -206,7 +217,7 @@ class SubscriptionHelper(
 
 
         try {
-            RuStoreBillingClient.purchases.purchaseProduct(
+            _client?.purchases?.purchaseProduct(
                 productId = PreferencesHelper.PRO_VERSION,
                 orderId = UUID.randomUUID().toString(),
                 quantity = 1,

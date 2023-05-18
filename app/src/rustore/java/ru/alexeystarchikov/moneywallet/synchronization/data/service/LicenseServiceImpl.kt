@@ -17,6 +17,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStat
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
+import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
@@ -45,6 +47,7 @@ class LicenseServiceImpl(
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
     private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>()
+    private var _client: RuStoreBillingClient? = null
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -78,8 +81,15 @@ class LicenseServiceImpl(
         productId: String
     ): RuStorePurchaseModel? {
         val channel = Channel<RuStorePurchaseModel?>()
-        RuStoreBillingClient.purchases.getPurchases()
-            .addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
+        _client = RuStoreBillingClientFactory.create(
+            context,
+            "278490047",
+            "mwapp",
+            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_LicenseServiceImpl") },
+            debugLogs = true
+        )
+        _client?.purchases?.getPurchases()
+            ?.addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
                 override fun onSuccess(result: PurchasesResponse) {
                     if (result.errors?.isEmpty() != true) {
                         // No error
