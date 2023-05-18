@@ -26,6 +26,7 @@
 
     <uses-feature android:name="android.hardware.location.gps" />
     <uses-feature android:name="android.hardware.location.network" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".dagger.App"

@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera" />
     <uses-feature android:name="android.hardware.camera.autofocus" />
 
-    <application tools:ignore="AllowBackup">
+    <application tools:replace="android:allowBackup" android:allowBackup="true">
 
         <meta-data
             android:name="AppGallery"
