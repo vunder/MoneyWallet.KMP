@@ -22,7 +22,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -94,8 +93,6 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
     }
 
     override fun onDestroy() {
-        lifecycle.removeObserver(locationObserver)
-        locationObserver.removeObservers(this)
         _binding = null
         receiverSelectionDialogListener = null
         super.onDestroy()
@@ -106,13 +103,8 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
         adapter = ReceiverAdapter()
         adapterClosest = ClosestReceiverAdapter()
         binding.recyclerView.adapter = ConcatAdapter(adapterClosest, adapter)
-        val locationChannel = Channel<Location>()
         if (locateReceiver) {
             locationObserver.checkLastKnowLocation = latitude == null || longitude == null
-            lifecycle.addObserver(locationObserver)
-            locationObserver.observe(this) { t ->
-                t?.let { lifecycleScope.launch { locationChannel.send(it) } }
-            }
         }
         val initialLocation = Location("NULL")
         if (latitude != null && longitude != null) {
@@ -131,7 +123,7 @@ class ReceiverSelectionDialogFragment : DialogFragment() {
                     ),
                     merge(
                         flowOf(initialLocation),
-                        locationChannel.receiveAsFlow()
+                        locationObserver.locations.filterNotNull()
                             .distinctUntilChanged { old, new ->
                                 old.latitude == new.latitude &&
                                         old.longitude == new.longitude &&
