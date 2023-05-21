@@ -54,7 +54,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     private var _binding: FragmentTransactionListBinding? = null
     private val binding get() = _binding!!
     private var snackbar: Snackbar? = null
-    private var mReviewType: ReviewType? = null
     private lateinit var adapter: TransactionAdapter
     private var optionsMenu: Menu? = null
     private lateinit var tracker: SelectionTracker<String>
@@ -64,11 +63,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         super.onCreate(savedInstanceState)
         Log.d("filter", "oncreate")
 
-        mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
+        val reviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
-        mViewModel.setReviewType(mReviewType!!)
+        mViewModel.setReviewType(reviewType)
         selectionMode = savedInstanceState?.getBoolean("selectionMode", false) ?: false
-        (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
+        (activity as? SingleFragmentActivity)?.supportActionBar?.title = getTitle(reviewType)
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
 
@@ -183,7 +182,10 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         tracker.onRestoreInstanceState(savedInstanceState)
         tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
             override fun onItemStateChanged(key: String, selected: Boolean) {
-                Log.d("filter", "onItemStateChanged key=$key selected=$selected selectCount=${tracker.selection.size()} hasSelection=${tracker.hasSelection()}")
+                Log.d(
+                    "filter",
+                    "onItemStateChanged key=$key selected=$selected selectCount=${tracker.selection.size()} hasSelection=${tracker.hasSelection()}"
+                )
                 if (!tracker.hasSelection()) {
                     selectionMode = false
                 }
@@ -305,11 +307,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         val menuItem = menu.findItem(R.id.list_transaction_menu_search)
         val searchView = menuItem.actionView as SearchView
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                searchView.collectLatestChange {
-                    mViewModel.setSearchPattern(it)
-                }
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            searchView.collectLatestChange {
+                mViewModel.setSearchPattern(it)
             }
+//            }
         }
         if (mViewModel.hasSearchPattern()) {
             searchView.isIconified = true
@@ -319,8 +321,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             menuItem.expandActionView()
         }
 
-        menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
-        menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
+        lifecycleScope.launch {
+            val reviewType = mViewModel.reviewType.first()
+            menu.findItem(R.id.menu_filter_incomes).isVisible = reviewType == ReviewType.Total
+            menu.findItem(R.id.menu_filter_expenses).isVisible = reviewType == ReviewType.Total
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -570,8 +575,8 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 View.GONE
     }
 
-    private val title: String?
-        get() = when (mReviewType) {
+    private fun getTitle(reviewType: ReviewType): String =
+        when (reviewType) {
             ReviewType.DayIncome -> getString(R.string.review_title_day_incomes)
             ReviewType.DayExpense -> getString(R.string.review_title_day_expenses)
             ReviewType.WeekIncome -> getString(R.string.review_title_week_incomes)
@@ -579,7 +584,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             ReviewType.MonthIncome -> getString(R.string.review_title_month_incomes)
             ReviewType.MonthExpense -> getString(R.string.review_title_month_expenses)
             ReviewType.Total -> getString(R.string.review_title_all_transactions)
-            else -> null
         }
 
     private fun editTransaction(id: UUID) {
@@ -725,7 +729,10 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             )
             (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
                 actionBar.title =
-                    if (selectionMode) tracker.selection.size().toString() else title
+                    if (selectionMode)
+                        tracker.selection.size().toString()
+                    else
+                        getTitle(mViewModel.reviewType.first())
                 if (selectionMode) {
                     val selectedAmount =
                         mDatabase.transactionDao.sumTransactions(tracker.selection.map { it.getId() })

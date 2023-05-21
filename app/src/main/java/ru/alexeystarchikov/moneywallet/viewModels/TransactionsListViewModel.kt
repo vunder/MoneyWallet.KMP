@@ -7,10 +7,10 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -25,6 +25,7 @@ class TransactionsListViewModel @Inject constructor(
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
 
+    val reviewType = _reviewTypeFlow.asSharedFlow()
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
     val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
         filter.isNone && pattern.isBlank()
@@ -48,7 +49,7 @@ class TransactionsListViewModel @Inject constructor(
 
     fun getFilterPanelText() = getCommonParameters()
         .filter { it.second.isNotBlank() || it.third.isNotNone }
-        .flatMapMerge {
+        .flatMapLatest {
             combine(
                 database.currencyRepo.mainCurrency,
                 database.transactionDao.getReviewSum(it.first, it.second, it.third),
