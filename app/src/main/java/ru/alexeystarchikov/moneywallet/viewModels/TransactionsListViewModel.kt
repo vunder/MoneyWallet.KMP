@@ -1,19 +1,89 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import javax.inject.Inject
 
 @HiltViewModel
-class TransactionsListViewModel @Inject constructor() : ViewModel() {
-    private val _filterFlow = MutableStateFlow(TransactionFilterModeEnum.None)
-    fun setFilter(value: TransactionFilterModeEnum) {
-        _filterFlow.update { value}
+class TransactionsListViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
+    private val _searchPattern = savedStateHandle.getStateFlow("search", "")
+
+    val reviewType = _reviewTypeFlow.asSharedFlow()
+    val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
+    val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
+        filter.isNone && pattern.isBlank()
     }
 
-    fun filter() = _filterFlow.asStateFlow()
+    fun getTransactions() = getCommonParameters()
+        .flatMapLatest {
+            val factory = database.transactionDao.getReviewTransactions(
+                it.first,
+                it.second,
+                it.third
+            )
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+        }
+
+    fun getFilterPanelText() = getCommonParameters()
+        .filter { it.second.isNotBlank() || it.third.isNotNone }
+        .flatMapLatest {
+            combine(
+                database.currencyRepo.mainCurrency,
+                database.transactionDao.getReviewSum(it.first, it.second, it.third),
+                database.transactionDao.getReviewCount(it.first, it.second, it.third)
+            ) { currency, amount, count ->
+                currency.amountToText(amount) to count
+            }
+        }
+
+    fun setReviewType(value: ReviewType) = viewModelScope.launch {
+        _reviewTypeFlow.emit(value)
+        savedStateHandle["review"] = value
+    }
+
+    fun setSearchPattern(value: String) {
+        savedStateHandle["search"] = value
+    }
+
+    fun setFilter(value: TransactionFilterModeEnum) {
+        savedStateHandle["filter"] = value
+    }
+
+    fun resetFilters() {
+        setSearchPattern("")
+        setFilter(TransactionFilterModeEnum.None)
+    }
+
+    fun hasSearchPattern() = _searchPattern.value.isNotBlank()
+    fun getSearchPattern() = _searchPattern.value
+    fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
+
+    private fun getCommonParameters() = combine(
+        _reviewTypeFlow,
+        _searchPattern,
+        filter
+    ) { reviewType, pattern, filter -> Triple(reviewType, pattern, filter) }
 }
