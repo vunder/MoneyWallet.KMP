@@ -215,6 +215,15 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         .filter { it }
                         .collect { snackbar?.dismiss() }
                 }
+                launch {
+                    mViewModel.getTransactions()
+                        .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
+                        .collectLatest {
+                            selectionMode = false
+                            updateSelectionMode()
+                            adapter?.submitData(it)
+                        }
+                }
             }
         }
     }
@@ -521,23 +530,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 addLoadStateListener(loadStateListener)
             }
             binding.recyclerView.adapter = adapter
-        } else {
-            adapter?.setDataSourceFactory(
-                mDatabase.transactionDao.getReviewTransactions(
-                    mReviewType!!,
-                    searchText,
-                    filter
-                )
-            )
-        }
-        viewLifecycleOwner.lifecycleScope.launch(job) {
-            adapter!!.transactionsPager.flow
-                .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
-                .collectLatest { pagingData ->
-                    selectionMode = false
-                    updateSelectionMode()
-                    adapter!!.submitData(pagingData)
-                }
         }
         tracker = SelectionTracker.Builder(
             "mySelection",

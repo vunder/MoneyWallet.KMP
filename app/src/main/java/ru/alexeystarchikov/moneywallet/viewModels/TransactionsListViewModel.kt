@@ -3,14 +3,14 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flatMapMerge
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -31,12 +31,19 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun getTransactions() = getCommonParameters()
-        .map {
-            database.transactionDao.getReviewTransactions(
+        .flatMapLatest {
+            val factory = database.transactionDao.getReviewTransactions(
                 it.first,
                 it.second,
                 it.third
             )
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
 
     fun getFilterPanelText() = getCommonParameters()
