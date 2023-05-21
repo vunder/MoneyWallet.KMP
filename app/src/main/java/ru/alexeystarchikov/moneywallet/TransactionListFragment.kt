@@ -307,11 +307,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         val menuItem = menu.findItem(R.id.list_transaction_menu_search)
         val searchView = menuItem.actionView as SearchView
         lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            searchView.collectLatestChange {
-                mViewModel.setSearchPattern(it)
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                searchView.collectLatestChange {
+                    mViewModel.setSearchPattern(it)
+                }
             }
-//            }
         }
         if (mViewModel.hasSearchPattern()) {
             searchView.isIconified = true
