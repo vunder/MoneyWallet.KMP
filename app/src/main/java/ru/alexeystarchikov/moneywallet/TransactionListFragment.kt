@@ -142,58 +142,57 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                     }
                 }
                 launch {
-                    mViewModel.filter
-                        .collect {
-                            when (it) {
-                                TransactionFilterModeEnum.None -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_filter_none_black_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
-                                }
+                    mViewModel.filter.collect {
+                        when (it) {
+                            TransactionFilterModeEnum.None -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+                            }
 
-                                TransactionFilterModeEnum.NotConfirmedOnly -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.NotConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
+                                    true
+                            }
 
-                                TransactionFilterModeEnum.ConfirmedOnly -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.ConfirmedOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked =
+                                    true
+                            }
 
-                                TransactionFilterModeEnum.ExcludeTransfers -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.ExcludeTransfers -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
+                                    true
+                            }
 
-                                TransactionFilterModeEnum.TransfersOnly -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.TransfersOnly -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
+                                    true
+                            }
 
-                                TransactionFilterModeEnum.Incomes -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_arrow_income_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.Incomes -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked =
+                                    true
+                            }
 
-                                TransactionFilterModeEnum.Expenses -> {
-                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                        ?.setIcon(R.drawable.ic_arrow_expense_24dp)
-                                    optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked =
-                                        true
-                                }
+                            TransactionFilterModeEnum.Expenses -> {
+                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked =
+                                    true
                             }
                         }
+                    }
                 }
                 launch {
                     mViewModel.getFilterPanelText().collect { (amountText, count) ->
@@ -203,44 +202,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             count
                         )
                         if (snackbar == null) {
-                            snackbar =
-                                Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
-                                    .setAction(R.string.transactions_filter_hide_total_sum) {
-                                        mViewModel.setSearchPattern("")
-                                        mViewModel.setFilter(TransactionFilterModeEnum.None)
-                                        optionsMenu?.findItem(R.id.list_transaction_menu_search)
-                                            ?.collapseActionView()
-                                    }
-                                    .addCallback(object : Snackbar.Callback() {
-                                        private var paddingBottom = 0
-
-                                        override fun onShown(sb: Snackbar) {
-                                            if (_binding != null) {
-                                                paddingBottom = binding.recyclerView.paddingBottom
-                                                val offset = sb.view.height
-                                                binding.recyclerView.setPadding(
-                                                    binding.recyclerView.paddingLeft,
-                                                    binding.recyclerView.paddingTop,
-                                                    binding.recyclerView.paddingRight,
-                                                    offset
-                                                )
-                                            }
-                                        }
-
-                                        override fun onDismissed(
-                                            transientBottomBar: Snackbar,
-                                            event: Int
-                                        ) {
-                                            if (_binding != null) {
-                                                binding.recyclerView.setPadding(
-                                                    binding.recyclerView.paddingLeft,
-                                                    binding.recyclerView.paddingTop,
-                                                    binding.recyclerView.paddingRight,
-                                                    paddingBottom
-                                                )
-                                            }
-                                        }
-                                    })
+                            snackbar = createSnackBar(text)
                         } else {
                             snackbar?.setText(text)
                         }
@@ -249,10 +211,9 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
                 launch {
                     // Hiding filter panel if no filter
-                    combine(mViewModel.filter, mViewModel.searchPattern) { filter, pattern ->
-                        if (filter.isNone && pattern.isBlank())
-                            snackbar?.dismiss()
-                    }.collect()
+                    mViewModel.hasFiltering
+                        .filter { it }
+                        .collect { snackbar?.dismiss() }
                 }
             }
         }
@@ -822,6 +783,45 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
     }
+
+    private fun createSnackBar(text: String) =
+        Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
+            .setAction(R.string.transactions_filter_hide_total_sum) {
+                mViewModel.setSearchPattern("")
+                mViewModel.setFilter(TransactionFilterModeEnum.None)
+                optionsMenu?.findItem(R.id.list_transaction_menu_search)
+                    ?.collapseActionView()
+            }
+            .addCallback(object : Snackbar.Callback() {
+                private var paddingBottom = 0
+
+                override fun onShown(sb: Snackbar) {
+                    if (_binding != null) {
+                        paddingBottom = binding.recyclerView.paddingBottom
+                        val offset = sb.view.height
+                        binding.recyclerView.setPadding(
+                            binding.recyclerView.paddingLeft,
+                            binding.recyclerView.paddingTop,
+                            binding.recyclerView.paddingRight,
+                            offset
+                        )
+                    }
+                }
+
+                override fun onDismissed(
+                    transientBottomBar: Snackbar,
+                    event: Int
+                ) {
+                    if (_binding != null) {
+                        binding.recyclerView.setPadding(
+                            binding.recyclerView.paddingLeft,
+                            binding.recyclerView.paddingTop,
+                            binding.recyclerView.paddingRight,
+                            paddingBottom
+                        )
+                    }
+                }
+            })
 
     companion object {
         private val ARG_REVIEW_TYPE = TransactionListFragment::class.java.name + ".REVIEW_TYPE"

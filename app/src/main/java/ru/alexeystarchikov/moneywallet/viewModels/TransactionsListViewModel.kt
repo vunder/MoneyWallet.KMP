@@ -23,11 +23,12 @@ class TransactionsListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
-    private val _searchPatternFlow = MutableStateFlow("")
-    private val _filterFlow = MutableStateFlow(TransactionFilterModeEnum.None)
 
     val searchPattern = savedStateHandle.getStateFlow("search", "")
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
+    val hasFiltering = combine(filter, searchPattern) { filter, pattern ->
+        filter.isNone && pattern.isBlank()
+    }
 
     fun getTransactions() = getCommonParameters()
         .map {
@@ -56,12 +57,10 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun setSearchPattern(value: String) {
-        _searchPatternFlow.update { value }
         savedStateHandle["search"] = value
     }
 
     fun setFilter(value: TransactionFilterModeEnum) {
-        _filterFlow.update { value }
         savedStateHandle["filter"] = value
     }
 
@@ -70,11 +69,11 @@ class TransactionsListViewModel @Inject constructor(
         setFilter(TransactionFilterModeEnum.None)
     }
 
-    fun hasAnyFilter() = _searchPatternFlow.value.isNotBlank() || _filterFlow.value.isNotNone
+    fun hasAnyFilter() = searchPattern.value.isNotBlank() || filter.value.isNotNone
 
     private fun getCommonParameters() = combine(
         _reviewTypeFlow,
-        _searchPatternFlow,
-        _filterFlow
+        searchPattern,
+        filter
     ) { reviewType, pattern, filter -> Triple(reviewType, pattern, filter) }
 }
