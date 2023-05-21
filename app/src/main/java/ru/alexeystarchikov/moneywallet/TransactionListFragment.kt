@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.DialogInterface
 import android.os.Bundle
-import android.util.Log
 import android.view.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
@@ -61,7 +60,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("filter", "oncreate")
 
         val reviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
@@ -78,13 +76,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 ReviewType.Total, "", TransactionFilterModeEnum.None
             ),
             {
-                Log.d("filter", "click selectionMode=$selectionMode")
                 if (!selectionMode) {
                     editTransaction(it)
                 }
             }
         ) { id, pos ->
-            Log.d("filter", "long-click selectionMode=$selectionMode")
             if (!selectionMode) {
                 selectionMode = true
                 tracker.select(createSelectionKey(pos, id))
@@ -118,7 +114,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        Log.d("filter", "onCreteView")
         _binding = FragmentTransactionListBinding.inflate(inflater, container, false)
 
         binding.recyclerView.adapter = adapter
@@ -182,10 +177,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         tracker.onRestoreInstanceState(savedInstanceState)
         tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
             override fun onItemStateChanged(key: String, selected: Boolean) {
-                Log.d(
-                    "filter",
-                    "onItemStateChanged key=$key selected=$selected selectCount=${tracker.selection.size()} hasSelection=${tracker.hasSelection()}"
-                )
                 if (!tracker.hasSelection()) {
                     selectionMode = false
                 }
@@ -282,7 +273,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                     mViewModel.getTransactions()
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
-                            Log.d("filter", it.toString())
+                            adapter.submitData(it)
                             adapter.submitData(it)
                         }
                 }
