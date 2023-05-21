@@ -279,17 +279,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                     }
                 }
                 launch {
-                    // Hiding filter panel if no filter
-                    mViewModel.hasAnyFiltering
-                        .onEach { updateSelectionMode() }
-                        .distinctUntilChanged()
-                        .collect {
-                            tracker.clearSelection()
-                            if (it)
-                                snackbar?.dismiss()
-                        }
-                }
-                launch {
                     mViewModel.getTransactions()
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
@@ -297,6 +286,18 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             adapter.submitData(it)
                         }
                 }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                // Hiding filter panel if no filter
+                mViewModel.hasAnyFiltering
+                    .onEach { updateSelectionMode() }
+                    .onEach { tracker.clearSelection() }
+                    .collect {
+                        if (it)
+                            snackbar?.dismiss()
+                    }
             }
         }
     }
