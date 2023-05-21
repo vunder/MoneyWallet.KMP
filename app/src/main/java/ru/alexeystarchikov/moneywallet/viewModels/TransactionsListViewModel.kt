@@ -70,7 +70,7 @@ class TransactionsListViewModel @Inject constructor(
         setFilter(TransactionFilterModeEnum.None)
     }
 
-    fun hasAnyFilter() = _searchPatternFlow.value.isNotBlank() || _filterFlow.value.isNone
+    fun hasAnyFilter() = _searchPatternFlow.value.isNotBlank() || _filterFlow.value.isNotNone
 
     private fun getCommonParameters() = combine(
         _reviewTypeFlow,

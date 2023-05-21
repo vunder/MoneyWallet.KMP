@@ -247,6 +247,13 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         snackbar?.show()
                     }
                 }
+                launch {
+                    // Hiding filter panel if no filter
+                    combine(mViewModel.filter, mViewModel.searchPattern) { filter, pattern ->
+                        if (filter.isNone && pattern.isBlank())
+                            snackbar?.dismiss()
+                    }.collect()
+                }
             }
         }
     }
@@ -626,24 +633,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             }
         })
         adapter?.setTracker(tracker)
-        if (searchText.isNotBlank() || filter.isNotNone) {
-            lifecycleScope.launch {
-                combine(
-                    mDatabase.currencyRepo.mainCurrency,
-                    mDatabase.transactionDao.getReviewSum(mReviewType!!, searchText, filter),
-                    mDatabase.transactionDao.getReviewCount(mReviewType!!, searchText, filter)
-                ) { currency, amount, count -> Triple(currency, amount, count) }
-                    .collectLatest {
-                        val text = getString(
-                            R.string.transactions_filter_total_sum,
-                            it.first.amountToText(it.second),
-                            it.third
-                        )
-                    }
-            }
-        } else {
-            snackbar?.dismiss()
-        }
     }
 
     private val loadStateListener = { loadState: CombinedLoadStates ->
