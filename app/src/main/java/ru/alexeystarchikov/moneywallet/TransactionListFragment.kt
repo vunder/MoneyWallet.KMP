@@ -211,7 +211,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
                 launch {
                     // Hiding filter panel if no filter
-                    mViewModel.hasFiltering
+                    mViewModel.hasAnyFiltering
                         .filter { it }
                         .collect { snackbar?.dismiss() }
                 }
@@ -234,27 +234,20 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         val menuItem = menu.findItem(R.id.list_transaction_menu_search)
         val searchView = menuItem.actionView as SearchView
         lifecycleScope.launch {
-            searchView.collectLatestChange {
-                mViewModel.setSearchPattern(it)
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                searchView.collectLatestChange {
+                    mViewModel.setSearchPattern(it)
+                }
             }
         }
-        val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
-        if (mLastFilterState != null && query.isNotBlank()) {
+        if (mViewModel.hasSearchPattern()) {
             searchView.isIconified = true
             searchView.onActionViewExpanded()
-            searchView.setQuery(query, false)
+            searchView.setQuery(mViewModel.getSearchPattern(), false)
             searchView.isFocusable = true
             menuItem.expandActionView()
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
-                    val filterMode = mViewModel.filter.value
-                    updateUI(text, filterMode)
-                }
-            }
-        }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
     }
