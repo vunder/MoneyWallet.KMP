@@ -68,6 +68,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
         mReviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
+        mViewModel.setReviewType(mReviewType!!)
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = title
         mLastFilterState = savedInstanceState?.getString("searchState") ?: ""
 
@@ -78,7 +79,9 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         override fun handleOnBackPressed() {
             if (selectionMode) {
                 selectionMode = false
-                tracker!!.clearSelection()
+                tracker?.clearSelection()
+            } else if (mViewModel.hasAnyFilter()) {
+                mViewModel.resetFilters()
             } else {
                 this.remove()
                 activity?.onBackPressedDispatcher?.onBackPressed()
@@ -87,9 +90,9 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString("searchState", mLastFilterState)
         super.onSaveInstanceState(outState)
 //        mLastFilterState = ""
+        outState.putString("searchState", mLastFilterState)
         tracker?.onSaveInstanceState(outState)
     }
 
@@ -125,16 +128,124 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.filter().collect { filter ->
-                    var query = ""
-                    if (optionsMenu != null) {
-                        val item = optionsMenu?.findItem(R.id.list_transaction_menu_search)
-                        if (item != null) {
-                            val searchView = item.actionView as? SearchView
-                            query = searchView?.query?.toString() ?: ""
+                launch {
+                    mViewModel.filter.collect { filter ->
+                        var query = ""
+                        if (optionsMenu != null) {
+                            val item = optionsMenu?.findItem(R.id.list_transaction_menu_search)
+                            if (item != null) {
+                                val searchView = item.actionView as? SearchView
+                                query = searchView?.query?.toString() ?: ""
+                            }
                         }
+                        updateUI(query, filter, savedInstanceState)
                     }
-                    updateUI(query, filter, savedInstanceState)
+                }
+                launch {
+                    mViewModel.filter
+                        .collect {
+                            when (it) {
+                                TransactionFilterModeEnum.None -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+                                }
+
+                                TransactionFilterModeEnum.NotConfirmedOnly -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
+                                        true
+                                }
+
+                                TransactionFilterModeEnum.ConfirmedOnly -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked =
+                                        true
+                                }
+
+                                TransactionFilterModeEnum.ExcludeTransfers -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
+                                        true
+                                }
+
+                                TransactionFilterModeEnum.TransfersOnly -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
+                                        true
+                                }
+
+                                TransactionFilterModeEnum.Incomes -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked =
+                                        true
+                                }
+
+                                TransactionFilterModeEnum.Expenses -> {
+                                    optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                        ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                                    optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked =
+                                        true
+                                }
+                            }
+                        }
+                }
+                launch {
+                    mViewModel.getFilterPanelText().collect { (amountText, count) ->
+                        val text = getString(
+                            R.string.transactions_filter_total_sum,
+                            amountText,
+                            count
+                        )
+                        if (snackbar == null) {
+                            snackbar =
+                                Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
+                                    .setAction(R.string.transactions_filter_hide_total_sum) {
+                                        mViewModel.setSearchPattern("")
+                                        mViewModel.setFilter(TransactionFilterModeEnum.None)
+                                        optionsMenu?.findItem(R.id.list_transaction_menu_search)
+                                            ?.collapseActionView()
+                                    }
+                                    .addCallback(object : Snackbar.Callback() {
+                                        private var paddingBottom = 0
+
+                                        override fun onShown(sb: Snackbar) {
+                                            if (_binding != null) {
+                                                paddingBottom = binding.recyclerView.paddingBottom
+                                                val offset = sb.view.height
+                                                binding.recyclerView.setPadding(
+                                                    binding.recyclerView.paddingLeft,
+                                                    binding.recyclerView.paddingTop,
+                                                    binding.recyclerView.paddingRight,
+                                                    offset
+                                                )
+                                            }
+                                        }
+
+                                        override fun onDismissed(
+                                            transientBottomBar: Snackbar,
+                                            event: Int
+                                        ) {
+                                            if (_binding != null) {
+                                                binding.recyclerView.setPadding(
+                                                    binding.recyclerView.paddingLeft,
+                                                    binding.recyclerView.paddingTop,
+                                                    binding.recyclerView.paddingRight,
+                                                    paddingBottom
+                                                )
+                                            }
+                                        }
+                                    })
+                        } else {
+                            snackbar?.setText(text)
+                        }
+                        snackbar?.show()
+                    }
                 }
             }
         }
@@ -145,6 +256,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         optionsMenu = menu
         val menuItem = menu.findItem(R.id.list_transaction_menu_search)
         val searchView = menuItem.actionView as SearchView
+        lifecycleScope.launch {
+            searchView.collectLatestChange {
+                mViewModel.setSearchPattern(it)
+            }
+        }
         val query = mLastFilterState!!.substring(mLastFilterState!!.indexOf("_") + 1)
         if (mLastFilterState != null && query.isNotBlank()) {
             searchView.isIconified = true
@@ -157,66 +273,13 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 (menuItem.actionView as? SearchView)?.collectLatestChange { text ->
-                    val filterMode = mViewModel.filter().value
+                    val filterMode = mViewModel.filter.value
                     updateUI(text, filterMode)
                 }
             }
         }
         menu.findItem(R.id.menu_filter_incomes).isVisible = mReviewType === ReviewType.Total
         menu.findItem(R.id.menu_filter_expenses).isVisible = mReviewType === ReviewType.Total
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.filter()
-                    .collect { filter ->
-                        when (filter) {
-                            TransactionFilterModeEnum.None -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.NotConfirmedOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.ConfirmedOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.ExcludeTransfers -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.TransfersOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.Incomes -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.Expenses -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
-                            }
-                        }
-                    }
-            }
-        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -576,49 +639,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             it.first.amountToText(it.second),
                             it.third
                         )
-                        if (snackbar == null) {
-                            snackbar =
-                                Snackbar.make(requireView(), text, Snackbar.LENGTH_INDEFINITE)
-                                    .setAction(R.string.transactions_filter_hide_total_sum) {
-                                        mViewModel.setFilter(TransactionFilterModeEnum.None)
-                                        val menuItem =
-                                            optionsMenu!!.findItem(R.id.list_transaction_menu_search)
-                                        menuItem.collapseActionView()
-                                    }
-                                    .addCallback(object : Snackbar.Callback() {
-                                        private var paddingBottom = 0
-
-                                        override fun onShown(sb: Snackbar) {
-                                            if (_binding != null) {
-                                                paddingBottom = binding.recyclerView.paddingBottom
-                                                val offset = sb.view.height
-                                                binding.recyclerView.setPadding(
-                                                    binding.recyclerView.paddingLeft,
-                                                    binding.recyclerView.paddingTop,
-                                                    binding.recyclerView.paddingRight,
-                                                    offset
-                                                )
-                                            }
-                                        }
-
-                                        override fun onDismissed(
-                                            transientBottomBar: Snackbar,
-                                            event: Int
-                                        ) {
-                                            if (_binding != null) {
-                                                binding.recyclerView.setPadding(
-                                                    binding.recyclerView.paddingLeft,
-                                                    binding.recyclerView.paddingTop,
-                                                    binding.recyclerView.paddingRight,
-                                                    paddingBottom
-                                                )
-                                            }
-                                        }
-                                    })
-                        } else {
-                            snackbar?.setText(text)
-                        }
-                        snackbar?.show()
                     }
             }
         } else {
