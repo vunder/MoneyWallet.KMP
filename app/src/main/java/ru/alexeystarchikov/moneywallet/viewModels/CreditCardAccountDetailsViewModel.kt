@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.text.format.DateUtils
+import androidx.lifecycle.SavedStateHandle
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
@@ -12,10 +14,12 @@ import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
 
+@HiltViewModel
 class CreditCardAccountDetailsViewModel @Inject constructor(
+    private val timeService: TimeService,
     database: MoneyWalletDatabase,
-    private val timeService: TimeService
-) : AccountDetailsViewModel(database) {
+    savedStateHandle: SavedStateHandle
+) : AccountDetailsViewModel(database,savedStateHandle) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -23,7 +27,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
     ) {
         super.mapAdditionalDetails(result, account, currency)
 
-        val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
+        val confirmedBalance = database.accountDao.getConfirmedBalance(account.id).first()
         result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
 
         val creditLimit = AccountHelper.getValue(
@@ -52,7 +56,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                         DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
             )
             val statementBalance =
-                mDatabase.accountDao.getBalanceBeforeDate(account.id, statementDate)
+                database.accountDao.getBalanceBeforeDate(account.id, statementDate)
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
                 result.add("statement_date_balance" to currency.amountToText(statementBalance))
@@ -82,7 +86,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                             DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
                 )
 
-                val incomeAfterStatement = mDatabase.accountDao.getIncomesBetween(
+                val incomeAfterStatement = database.accountDao.getIncomesBetween(
                     account.id,
                     statementDate,
                     timeService.getCurrent().time

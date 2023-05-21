@@ -73,33 +73,33 @@ abstract class ViewModelModule {
     @ViewModelKey(TagsReportViewModel::class)
     abstract fun bindTagsViewModelReportViewModel(viewModel: TagsReportViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(AccountDetailsViewModel::class)
-    abstract fun bindAccountDetailsViewModel(viewModel: AccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(AccountDetailsViewModel::class)
+//    abstract fun bindAccountDetailsViewModel(viewModel: AccountDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CreditCardAccountDetailsViewModel::class)
-    abstract fun bindCreditCardAccountDetailsViewModel(viewModel: CreditCardAccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CreditCardAccountDetailsViewModel::class)
+//    abstract fun bindCreditCardAccountDetailsViewModel(viewModel: CreditCardAccountDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(DepositAccountDetailsViewModel::class)
-    abstract fun bindDepositAccountDetailsViewModel(viewModel: DepositAccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(DepositAccountDetailsViewModel::class)
+//    abstract fun bindDepositAccountDetailsViewModel(viewModel: DepositAccountDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(DebitCardAccountDetailsViewModel::class)
-    abstract fun bindDebitCardAccountDetailsViewModel(viewModel: DebitCardAccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(DebitCardAccountDetailsViewModel::class)
+//    abstract fun bindDebitCardAccountDetailsViewModel(viewModel: DebitCardAccountDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(BankAccountAccountDetailsViewModel::class)
-    abstract fun bindBankAccountAccountDetailsViewModel(viewModel: BankAccountAccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(BankAccountAccountDetailsViewModel::class)
+//    abstract fun bindBankAccountAccountDetailsViewModel(viewModel: BankAccountAccountDetailsViewModel): ViewModel
 
-    @Binds
-    @IntoMap
-    @ViewModelKey(CashAccountDetailsViewModel::class)
-    abstract fun bindCashAccountDetailsViewModel(viewModel: CashAccountDetailsViewModel): ViewModel
+//    @Binds
+//    @IntoMap
+//    @ViewModelKey(CashAccountDetailsViewModel::class)
+//    abstract fun bindCashAccountDetailsViewModel(viewModel: CashAccountDetailsViewModel): ViewModel
 }

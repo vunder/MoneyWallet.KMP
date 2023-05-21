@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.sqlite.db.SimpleSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
@@ -14,9 +16,11 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
 
+@HiltViewModel
 class BankAccountAccountDetailsViewModel @Inject constructor(
-    database: MoneyWalletDatabase
-) : AccountDetailsViewModel(database) {
+    database: MoneyWalletDatabase,
+    savedStateHandle: SavedStateHandle
+) : AccountDetailsViewModel(database, savedStateHandle) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -24,7 +28,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
     ) {
         super.mapAdditionalDetails(result, account, currency)
 
-        val confirmedBalance = mDatabase.accountDao.getConfirmedBalance(account.id).first()
+        val confirmedBalance = database.accountDao.getConfirmedBalance(account.id).first()
         result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
 
         val interestRate =
@@ -36,7 +40,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
             }
             val startDateString = DateTypeConverter.toString(calendarFrom.time)
 
-            val startBalance = mDatabase.transactionDao.sumTransactions(
+            val startBalance = database.transactionDao.sumTransactions(
                 SimpleSQLiteQuery(
                     "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date<?",
                     arrayOf(account.id.asString(), startDateString)
@@ -53,7 +57,7 @@ class BankAccountAccountDetailsViewModel @Inject constructor(
                 "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
             val dailyRate = BigDecimal.valueOf(interestRate / 100.0 / 365.0)
             while (calendarTo.time < endDate) {
-                val dayChanges = mDatabase.transactionDao.sumTransactions(
+                val dayChanges = database.transactionDao.sumTransactions(
                     SimpleSQLiteQuery(
                         sql,
                         arrayOf(

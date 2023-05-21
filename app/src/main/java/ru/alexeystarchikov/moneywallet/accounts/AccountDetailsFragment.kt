@@ -252,7 +252,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch {
-                    mViewModel.filter().collect { filter ->
+                    mViewModel.filter.collect { filter ->
                         var query = ""
                         optionsMenu?.findItem(R.id.account_details_menu_search)?.let { item ->
                             val searchView = item.actionView as? SearchView
@@ -300,12 +300,12 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch {
                     searchView?.collectLatestChange { searchText: String ->
-                        val filterMode = mViewModel.filter().value
+                        val filterMode = mViewModel.filter.value
                         updateUI(searchText, filterMode)
                     }
                 }
                 launch {
-                    mViewModel.filter().collect {
+                    mViewModel.filter.collect {
                         when (it) {
                             TransactionFilterModeEnum.None -> {
                                 optionsMenu?.findItem(R.id.list_transaction_menu_filter)

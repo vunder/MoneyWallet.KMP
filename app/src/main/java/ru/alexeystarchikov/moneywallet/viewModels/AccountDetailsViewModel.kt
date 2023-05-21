@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.*
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -10,16 +12,14 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.util.*
 import javax.inject.Inject
 
-open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: MoneyWalletDatabase) :
-    ViewModel() {
-    private val _filterFlow = MutableStateFlow(TransactionFilterModeEnum.None)
-    private val mAccount: Account? = null
-    private val _titleFlow = MutableStateFlow("")
-    private val _balanceTextFlow = MutableStateFlow("")
-    private val mAccountIdFlow = MutableStateFlow<UUID?>(null)
-    private val _accountFlow = mAccountIdFlow
-        .filterNotNull()
-        .flatMapLatest(mDatabase.accountDao::getWithCurrencyFlow)
+open class AccountDetailsViewModel @Inject constructor(
+    protected val database: MoneyWalletDatabase,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    private val _accountIdFlow = MutableSharedFlow<UUID>(1)
+    private val _accountFlow = _accountIdFlow
+        .flatMapLatest(database.accountDao::getWithCurrencyFlow)
+    private val _searchPattern = savedStateHandle.getStateFlow("search", "")
 
     val additionalDetails = _accountFlow
         .filterNotNull()
@@ -31,9 +31,67 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
 
             result
         }
+    val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
+    val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
+        filter.isNone && pattern.isBlank()
+    }
+
+    fun getTransactions() = getCommonParameters()
+        .flatMapLatest {
+            val factory = database.transactionDao.getForAccount(
+                it.first,
+                it.second,
+                it.third
+            )
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+        }
+
+    fun getFilterPanelText() = getCommonParameters()
+        .filter { it.second.isNotBlank() || it.third.isNotNone }
+        .flatMapLatest {
+            combine(
+                database.currencyRepo.mainCurrency,
+                database.transactionDao.getSumForAccount(it.first, it.second, it.third),
+                database.transactionDao.getCountForAccount(it.first, it.second, it.third)
+            ) { currency, amount, count ->
+                currency.amountToText(amount) to count
+            }
+        }
+
+    fun setSearchPattern(value: String) {
+        savedStateHandle["search"] = value
+    }
+
+    fun setFilter(value: TransactionFilterModeEnum) {
+        savedStateHandle["filter"] = value
+    }
+
+    fun resetFilters() {
+        setSearchPattern("")
+        setFilter(TransactionFilterModeEnum.None)
+    }
+
+    fun hasSearchPattern() = _searchPattern.value.isNotBlank()
+    fun getSearchPattern() = _searchPattern.value
+    fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
+
+    private fun getCommonParameters() = combine(
+        _accountIdFlow,
+        _searchPattern,
+        filter
+    ) { id, pattern, filter -> Triple(id, pattern, filter) }
+
 
     fun setAccountId(accountId: UUID) {
-        viewModelScope.launch { mAccountIdFlow.emit(accountId) }
+        viewModelScope.launch {
+            _accountIdFlow.emit(accountId)
+        }
 //        val accountLive = mDatabase.accountDao.getLive(accountId)
         //        Transformations.switchMap(accountLive, account -> {
 //            mAccount = account;
@@ -50,21 +108,15 @@ open class AccountDetailsViewModel @Inject constructor(protected val mDatabase: 
 //        });
     }
 
-    fun setFilter(value: TransactionFilterModeEnum) {
-        _filterFlow.update { value }
-    }
-
-    fun filter() = _filterFlow.asStateFlow()
-
     protected open suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
         currency: Currency
     ) {
         viewModelScope.launch {
-            mDatabase.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
+            database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
                 if (mainCurrency.id != currency.id) {
-                    val rate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
+                    val rate = database.currencyRateDao.getRateForCurrency(currency.id)
                     result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
                 }
             }
