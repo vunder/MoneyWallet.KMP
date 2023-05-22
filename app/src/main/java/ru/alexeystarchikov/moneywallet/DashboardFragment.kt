@@ -51,7 +51,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
     private val _eventsReceiver = EventsReceiver()
-    private val _notificationsFlow = MutableStateFlow("")
+    private val _notificationsFlow = MutableSharedFlow<String>(2)
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -338,7 +338,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         _eventsReceiver
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> { notification ->
-                _notificationsFlow.update { notification.tableName }
+                _notificationsFlow.emit(notification.tableName)
             }
     }
 
