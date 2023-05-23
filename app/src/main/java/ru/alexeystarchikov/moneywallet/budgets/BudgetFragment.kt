@@ -399,11 +399,11 @@ class BudgetFragment : FragmentBase() {
         if (mBudget!!.id.isEmpty()) {
             mDatabase.budgetDao.add(mBudget!!)
             for (category in mBudgetCategories) {
-                val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
+                val budgetCategory = BudgetCategory(categoryId = category.id, budgetId = mBudget!!.id)
                 mDatabase.budgetDao.add(budgetCategory)
             }
             for (account in mBudgetAccounts) {
-                val budgetAccount = BudgetAccount(account.id, mBudget!!.id)
+                val budgetAccount = BudgetAccount(accountId = account.id, budgetId = mBudget!!.id)
                 mDatabase.budgetDao.add(budgetAccount)
             }
             for (project in mBudgetProjects) {
@@ -441,7 +441,7 @@ class BudgetFragment : FragmentBase() {
             currentBudgetCategories = mDatabase.budgetDao.getCategories(mBudget!!.id)
             for (category in mBudgetCategories) {
                 if (!currentBudgetCategories.contains(category)) {
-                    val budgetCategory = BudgetCategory(category.id, mBudget!!.id)
+                    val budgetCategory = BudgetCategory(categoryId = category.id, budgetId = mBudget!!.id)
                     mDatabase.budgetDao.add(budgetCategory)
                     needsUpdate = true
                 }
@@ -459,7 +459,7 @@ class BudgetFragment : FragmentBase() {
             //Checking accounts to add
             for (account in mBudgetAccounts) {
                 if (!currentBudgetAccounts.contains(account)) {
-                    val budgetAccount = BudgetAccount(account.id, mBudget!!.id)
+                    val budgetAccount = BudgetAccount(accountId = account.id, budgetId = mBudget!!.id)
                     mDatabase.budgetDao.add(budgetAccount)
                     needsUpdate = true
                 }
@@ -485,7 +485,7 @@ class BudgetFragment : FragmentBase() {
             for (project in mBudgetProjects) {
                 if (!currentBudgetProjects.contains(project)) {
                     if (project != null) {
-                        val budgetProject = BudgetProject(project.id, mBudget!!.id)
+                        val budgetProject = BudgetProject(projectId = project.id, budgetId = mBudget!!.id)
                         mDatabase.budgetDao.add(budgetProject)
                     } else {
                         mDatabase.budgetDao.add(BudgetProject(budgetId = mBudget!!.id))

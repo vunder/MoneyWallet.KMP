@@ -22,7 +22,4 @@ data class BudgetCategory(
 
     @ColumnInfo(name = "CategoryCategoryID")
     var categoryId: UUID// = 0
-) : SyncModel() {
-    @Ignore
-    constructor(categoryId: UUID, budgetId: UUID) : this(emptyGuid(), budgetId, categoryId)
-}
+) : SyncModel()
