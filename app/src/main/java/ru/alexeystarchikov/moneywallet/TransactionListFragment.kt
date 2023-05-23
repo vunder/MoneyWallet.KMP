@@ -274,7 +274,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
                             adapter.submitData(it)
-                            adapter.submitData(it)
                         }
                 }
             }
