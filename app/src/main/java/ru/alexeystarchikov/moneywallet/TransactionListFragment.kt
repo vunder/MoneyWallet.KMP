@@ -274,7 +274,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
                             adapter.submitData(it)
-                            adapter.submitData(it)
                         }
                 }
             }
@@ -283,8 +282,13 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 // Hiding filter panel if no filter
                 mViewModel.hasAnyFiltering
-                    .onEach { updateSelectionMode() }
-                    .onEach { tracker.clearSelection() }
+                    .onEach {
+                        // Clearing current selection
+                        if (!tracker.clearSelection())
+                            // If nothing to clear - just refresh UI state
+                            // Otherwise UI update will be triggered by selection change
+                            updateSelectionMode()
+                    }
                     .collect {
                         if (it)
                             snackbar?.dismiss()
