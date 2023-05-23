@@ -790,7 +790,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
         viewLifecycleOwner.lifecycleScope.launch(job) {
             adapter!!.transactionsPager.flow
-                .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
+//                .onCompletion { adapter?.removeLoadStateListener(loadStateListener) }
                 .collectLatest { pagingData ->
                     selectionMode = false
                     updateSelectionMode()
