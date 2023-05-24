@@ -410,7 +410,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         if (!PreferencesHelper.getAppExitConfirmation(this))
             return false
         val currentTime = System.currentTimeMillis()
-        return (currentTime - lastPress) <= 5000
+        return (currentTime - lastPress) <= 3000
     }
 
     private var sending = false
