@@ -56,7 +56,7 @@ open class AccountDetailsViewModel @Inject constructor(
         .filter { it.second.isNotBlank() || it.third.isNotNone }
         .flatMapLatest {
             combine(
-                database.currencyRepo.mainCurrency,
+                _accountFlow.filterNotNull().map { account -> account.currency },
                 database.transactionDao.getSumForAccount(it.first, it.second, it.third),
                 database.transactionDao.getCountForAccount(it.first, it.second, it.third)
             ) { currency, amount, count ->

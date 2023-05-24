@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.paging.*
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -14,11 +12,9 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.lang.ref.WeakReference
 import java.math.BigDecimal
 import java.util.*
 import kotlin.math.max
@@ -26,10 +22,10 @@ import kotlin.math.min
 
 @OptIn(ExperimentalPagingApi::class)
 class TransactionAdapter(
-    context: Context,
+    private val preserveDecimals: Boolean,
+    private val dateFormat: String,
+    private val showTime: Boolean,
     private val database: MoneyWalletDatabase,
-    searchText: String?,
-    filter: TransactionFilterModeEnum,
     private val clickListener: ((UUID) -> Unit)?,
     private val longClickListener: ((UUID, Int) -> Unit)?,
     private var account: Account
@@ -40,13 +36,11 @@ class TransactionAdapter(
         oldUser.id == newUser.id
 
     override fun areContentsTheSame(oldUser: Transaction, newUser: Transaction): Boolean =
-        // NOTE: if you use equals, your object must properly override Object#equals()
+    // NOTE: if you use equals, your object must properly override Object#equals()
         // Incorrectly returning false here will result in too many animations.
         oldUser == newUser
 }) {
     private val mTransactionsDao: TransactionDao
-    private val preserveDecimals: Boolean
-    private val dateFormat: String
     private val mCurrencies: Dictionary<UUID?, Currency> = Hashtable()
     private val mAccounts: Dictionary<UUID?, Account> = Hashtable()
     private val mReceivers: Dictionary<UUID?, String?> = Hashtable()
@@ -54,14 +48,11 @@ class TransactionAdapter(
     private val mProjects: Dictionary<UUID?, String?> = Hashtable()
     private val mBalanceList: MutableList<BalanceItem> = ArrayList()
     private var mNewList = true
-    private val showTime: Boolean
     private var tracker: SelectionTracker<String>? = null
     private var waitingForData = false
     private var _refresh = false
     private var firstItemsToUpdate = 0
-    private val hasSearch: Boolean
-    private val hasFilter: Boolean
-    private val contextWeakReference: WeakReference<Context?> = WeakReference(context)
+    private var hasSearchOrFilter = false
     private var _transactionsPager: Pager<Int, Transaction>? = null
     val transactionsPager: Pager<Int, Transaction>
         get() = _transactionsPager!!
@@ -104,7 +95,7 @@ class TransactionAdapter(
     )
 
     private fun getBalance(db: MoneyWalletDatabase, position: Int, id: UUID): BigDecimal? {
-        if (hasSearch || hasFilter || waitingForData) {
+        if (hasSearchOrFilter || waitingForData) {
             mNewList = false
             return null
         }
@@ -402,7 +393,7 @@ class TransactionAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val transaction = getItem(position)
-        if (transaction == null || contextWeakReference.get() == null) return
+        if (transaction == null) return
         var otherTransaction: Transaction? = null
         var hasSplits = false
         val hasLocation = mTransactionsDao.hasLocation(transaction.id)
@@ -461,7 +452,7 @@ class TransactionAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val layoutInflater = LayoutInflater.from(contextWeakReference.get())
+        val layoutInflater = LayoutInflater.from(parent.context)
         return if (viewType == 1) {
             TransferHolder(
                 ListItemTransactionTransferBinding.inflate(
@@ -486,10 +477,11 @@ class TransactionAdapter(
         return if (transaction?.otherTransactionId != null) 1 else 0
     }
 
+    fun setHasSearchOrFilter(value: Boolean) {
+        hasSearchOrFilter = value
+    }
+
     init {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        dateFormat = PreferencesHelper.getTransactionDateFormat(sharedPreferences)
         mTransactionsDao = database.transactionDao
         val config = PagingConfig(
             enablePlaceholders = true,
@@ -497,14 +489,12 @@ class TransactionAdapter(
             pageSize = 25,
             initialLoadSize = 50
         )
-        hasSearch = !searchText.isNullOrBlank()
-        hasFilter = filter != TransactionFilterModeEnum.None
         _transactionsPager = Pager(
             config,
             pagingSourceFactory = mTransactionsDao.getForAccount(
                 this.account.id,
-                searchText!!,
-                filter
+                "",
+                TransactionFilterModeEnum.None
             ).asPagingSourceFactory(),
             remoteMediator = object : RemoteMediator<Int, Transaction>() {
                 override suspend fun load(
@@ -536,6 +526,7 @@ class TransactionAdapter(
                                 }
                             }
                         }
+
                         LoadType.APPEND -> {
                         }
                     }
@@ -543,6 +534,5 @@ class TransactionAdapter(
                     return MediatorResult.Success(state.isEmpty())
                 }
             })
-        showTime = sharedPreferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 }
