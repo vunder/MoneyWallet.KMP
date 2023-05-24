@@ -562,6 +562,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        snackbar = null
         _binding = null
     }
 
