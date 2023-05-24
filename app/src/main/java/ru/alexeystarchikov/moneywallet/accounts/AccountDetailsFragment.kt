@@ -18,6 +18,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.AbstractSavedStateViewModelFactory
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.dagger.modules.DetailsFragmentQualifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
@@ -67,8 +69,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
+    @DetailsFragmentQualifier
     @Inject
-    lateinit var mViewModelFactory: ViewModelProvider.Factory
+    lateinit var factory: AbstractSavedStateViewModelFactory
 
     private var _binding: FragmentAccountDetailsBinding? = null
     private val binding get() = _binding!!
@@ -108,7 +111,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             klass = AccountDetailsViewModel::class.java
         mViewModel = ViewModelProvider(
             requireActivity(),
-            mViewModelFactory
+            factory
         )[klass as Class<ViewModel>] as AccountDetailsViewModel
 
         mViewModel.setAccountId(accountId)
