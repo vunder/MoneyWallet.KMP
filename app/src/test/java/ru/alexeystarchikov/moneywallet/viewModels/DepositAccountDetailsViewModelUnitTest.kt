@@ -57,9 +57,7 @@ class DepositAccountDetailsViewModelUnitTest {
         timeServiceMock = Mockito.mock(TimeService::class.java)
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(Calendar.getInstance())
 
-        val savedStateHandleMock = Mockito.mock(SavedStateHandle::class.java)
-
-        sut = DepositAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), savedStateHandleMock)
+        sut = DepositAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), SavedStateHandle())
     }
 
     @Test

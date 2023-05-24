@@ -55,9 +55,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
-        val savedStateHandleMock = Mockito.mock(SavedStateHandle::class.java)
 
-        sut = CreditCardAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), savedStateHandleMock)
+        sut = CreditCardAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), SavedStateHandle())
     }
 
     @Test
