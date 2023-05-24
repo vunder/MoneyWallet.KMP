@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -54,8 +55,9 @@ class CreditCardAccountDetailsViewModelUnitTest {
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
+        val savedStateHandleMock = Mockito.mock(SavedStateHandle::class.java)
 
-        sut = CreditCardAccountDetailsViewModel(MoneyWalletDatabase(dbMock), timeServiceMock)
+        sut = CreditCardAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), savedStateHandleMock)
     }
 
     @Test

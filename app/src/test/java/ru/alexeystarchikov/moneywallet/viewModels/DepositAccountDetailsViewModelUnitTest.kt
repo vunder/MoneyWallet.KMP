@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -15,11 +15,8 @@ import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -60,7 +57,9 @@ class DepositAccountDetailsViewModelUnitTest {
         timeServiceMock = Mockito.mock(TimeService::class.java)
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(Calendar.getInstance())
 
-        sut = DepositAccountDetailsViewModel(MoneyWalletDatabase(dbMock), timeServiceMock)
+        val savedStateHandleMock = Mockito.mock(SavedStateHandle::class.java)
+
+        sut = DepositAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), savedStateHandleMock)
     }
 
     @Test
