@@ -285,8 +285,8 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                     .onEach {
                         // Clearing current selection
                         if (!tracker.clearSelection())
-                            // If nothing to clear - just refresh UI state
-                            // Otherwise UI update will be triggered by selection change
+                        // If nothing to clear - just refresh UI state
+                        // Otherwise UI update will be triggered by selection change
                             updateSelectionMode()
                     }
                     .collect {
@@ -318,6 +318,8 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
+            // Show income/expense filters in total only
+            // They do not need in other sections
             val reviewType = mViewModel.reviewType.first()
             menu.findItem(R.id.menu_filter_incomes).isVisible = reviewType == ReviewType.Total
             menu.findItem(R.id.menu_filter_expenses).isVisible = reviewType == ReviewType.Total
