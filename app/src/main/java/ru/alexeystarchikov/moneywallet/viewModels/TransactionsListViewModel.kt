@@ -28,7 +28,7 @@ class TransactionsListViewModel @Inject constructor(
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
     val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
-        filter.isNone && pattern.isBlank()
+        filter.isNotNone || pattern.isNotBlank()
     }
 
     fun getTransactions() = getCommonParameters()

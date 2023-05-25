@@ -287,7 +287,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                                 updateSelectionMode()
                         }
                         .collect {
-                            if (it)
+                            if (!it)
                                 snackbar?.dismiss()
                         }
                 }
