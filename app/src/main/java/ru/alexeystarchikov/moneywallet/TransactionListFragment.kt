@@ -276,23 +276,21 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             adapter.submitData(it)
                         }
                 }
-            }
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                // Hiding filter panel if no filter
-                mViewModel.hasAnyFiltering
-                    .onEach {
-                        // Clearing current selection
-                        if (!tracker.clearSelection())
-                        // If nothing to clear - just refresh UI state
-                        // Otherwise UI update will be triggered by selection change
-                            updateSelectionMode()
-                    }
-                    .collect {
-                        if (it)
-                            snackbar?.dismiss()
-                    }
+                launch {
+                    // Hiding filter panel if no filter
+                    mViewModel.hasAnyFiltering
+                        .onEach {
+                            // Clearing current selection
+                            if (!tracker.clearSelection())
+                            // If nothing to clear - just refresh UI state
+                            // Otherwise UI update will be triggered by selection change
+                                updateSelectionMode()
+                        }
+                        .collect {
+                            if (it)
+                                snackbar?.dismiss()
+                        }
+                }
             }
         }
     }
