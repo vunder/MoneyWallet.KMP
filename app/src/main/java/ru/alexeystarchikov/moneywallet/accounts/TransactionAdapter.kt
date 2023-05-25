@@ -392,8 +392,7 @@ class TransactionAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val transaction = getItem(position)
-        if (transaction == null) return
+        val transaction = getItem(position) ?: return
         var otherTransaction: Transaction? = null
         var hasSplits = false
         val hasLocation = mTransactionsDao.hasLocation(transaction.id)
@@ -479,6 +478,8 @@ class TransactionAdapter(
 
     fun setHasSearchOrFilter(value: Boolean) {
         hasSearchOrFilter = value
+        if (value)
+            mBalanceList.clear()
     }
 
     init {

@@ -33,7 +33,7 @@ open class AccountDetailsViewModel @Inject constructor(
         }
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
     val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
-        filter.isNone && pattern.isBlank()
+        filter.isNotNone || pattern.isNotBlank()
     }
 
     fun getTransactions() = getCommonParameters()
