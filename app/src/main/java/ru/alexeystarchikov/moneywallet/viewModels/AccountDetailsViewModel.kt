@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import android.util.Log
 import androidx.lifecycle.*
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -18,11 +19,28 @@ open class AccountDetailsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _accountIdFlow = MutableSharedFlow<UUID>(1)
     private val _accountFlow = _accountIdFlow
+        .onEach { Log.d("details", "new id $it") }
         .flatMapLatest(database.accountDao::getWithCurrencyFlow)
+        .onEach { Log.d("details", "account with currency ${it?.account} ${it?.currency}") }
+        .filterNotNull()
+        .onEach {
+            Log.d("details", "_accountFlow onEach balance=${it.account.balance}")
+            val balance = database.accountDao.getBalance(it.account.id)
+            if (it.account.balance == null || it.account.balance!!.subtract(balance).abs()
+                    .toDouble() > 1e-6
+            ) {
+                Log.d("details", "_accountFlow onEach updating balance to $balance")
+                it.account.balance = balance
+                database.accountDao.update(it.account)
+                it.account.balance = null
+            }
+        }
+        .filter { it.account.balance != null }
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
 
+    val accountFlow = _accountFlow
     val additionalDetails = _accountFlow
-        .filterNotNull()
         .map {
             val result = mutableListOf<Pair<String, String>>()
             mapAdditionalDetails(result, it.account, it.currency)
@@ -32,7 +50,7 @@ open class AccountDetailsViewModel @Inject constructor(
             result
         }
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
-    val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
+    val hasAnyFiltering = combine(_accountFlow, filter, _searchPattern) { _, filter, pattern ->
         filter.isNotNone || pattern.isNotBlank()
     }
 
@@ -56,7 +74,7 @@ open class AccountDetailsViewModel @Inject constructor(
         .filter { it.second.isNotBlank() || it.third.isNotNone }
         .flatMapLatest {
             combine(
-                _accountFlow.filterNotNull().map { account -> account.currency },
+                _accountFlow.map { account -> account.currency },
                 database.transactionDao.getSumForAccount(it.first, it.second, it.third),
                 database.transactionDao.getCountForAccount(it.first, it.second, it.third)
             ) { currency, amount, count ->
@@ -82,30 +100,14 @@ open class AccountDetailsViewModel @Inject constructor(
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     private fun getCommonParameters() = combine(
-        _accountIdFlow,
+        _accountFlow,
         _searchPattern,
         filter
-    ) { id, pattern, filter -> Triple(id, pattern, filter) }
+    ) { account, pattern, filter -> Triple(account.account.id, pattern, filter) }
 
 
     fun setAccountId(accountId: UUID) {
-        viewModelScope.launch {
-            _accountIdFlow.emit(accountId)
-        }
-//        val accountLive = mDatabase.accountDao.getLive(accountId)
-        //        Transformations.switchMap(accountLive, account -> {
-//            mAccount = account;
-//            mTitleData.postValue(mAccount.getName());
-//                    if (mAccount.getType() == AccountType.BankAccount ||
-//                            mAccount.getType() == AccountType.CreditCard ||
-//                            mAccount.getType() == AccountType.DebitCard) {
-//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).removeObservers(this);
-//                        mDatabase.getAccountDao().getConfirmedBalance(account.getId()).observe(this, balance -> confirmedBalanceTextView.setText(mCurrency.amountToText(BigDecimal.valueOf(balance))));
-//                    } else {
-//                        confirmedBalanceLayout.setVisibility(View.GONE);
-//                    }
-//            return null;
-//        });
+        _accountIdFlow.tryEmit(accountId)
     }
 
     protected open suspend fun mapAdditionalDetails(
