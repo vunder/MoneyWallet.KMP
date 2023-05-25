@@ -29,7 +29,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
     private lateinit var sut: CreditCardAccountDetailsViewModel
-    private val account = Account()
+    private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
         Currency(suffix = "$", isPrefix = true).apply { setPreserveDecimals(false) }
     private val accountWithCurrency = AccountWithCurrency().apply {
@@ -52,6 +52,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(accountWithCurrency))
         Mockito.`when`(daoMock.getConfirmedBalance(any(UUID::class.java)))
             .thenReturn(flowOf(BigDecimal.ZERO))
+        Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
+            .thenReturn(BigDecimal.ZERO)
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)

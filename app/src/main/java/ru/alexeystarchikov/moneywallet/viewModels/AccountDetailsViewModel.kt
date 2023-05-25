@@ -23,6 +23,7 @@ open class AccountDetailsViewModel @Inject constructor(
         .flatMapLatest(database.accountDao::getWithCurrencyFlow)
         .onEach { Log.d("details", "account with currency ${it?.account} ${it?.currency}") }
         .filterNotNull()
+        .distinctUntilChanged { old, new -> old.account != new.account || old.account.balance != new.account.balance  }
         .onEach {
             Log.d("details", "_accountFlow onEach balance=${it.account.balance}")
             val balance = database.accountDao.getBalance(it.account.id)
@@ -36,7 +37,7 @@ open class AccountDetailsViewModel @Inject constructor(
             }
         }
         .filter { it.account.balance != null }
-        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
+//        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
 
     val accountFlow = _accountFlow

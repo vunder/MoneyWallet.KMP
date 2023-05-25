@@ -80,10 +80,6 @@ class TransactionAdapter(
 //        notifyDataSetChanged()
     }
 
-    fun setAccount(value: Account) {
-        account = value
-    }
-
     private class BalanceItem(
         var Id: UUID = emptyGuid(),
         var Balance: BigDecimal? = BigDecimal.ZERO,
