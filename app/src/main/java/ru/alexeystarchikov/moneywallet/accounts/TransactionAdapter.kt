@@ -9,7 +9,6 @@ import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -20,7 +19,6 @@ import java.util.*
 import kotlin.math.max
 import kotlin.math.min
 
-@OptIn(ExperimentalPagingApi::class)
 class TransactionAdapter(
     private val preserveDecimals: Boolean,
     private val dateFormat: String,
@@ -40,7 +38,7 @@ class TransactionAdapter(
         // Incorrectly returning false here will result in too many animations.
         oldUser == newUser
 }) {
-    private val mTransactionsDao: TransactionDao
+    private val mTransactionsDao = database.transactionDao
     private val mCurrencies: Dictionary<UUID?, Currency> = Hashtable()
     private val mAccounts: Dictionary<UUID?, Account> = Hashtable()
     private val mReceivers: Dictionary<UUID?, String?> = Hashtable()
@@ -54,8 +52,6 @@ class TransactionAdapter(
     private var firstItemsToUpdate = 0
     private var hasSearchOrFilter = false
     private var _transactionsPager: Pager<Int, Transaction>? = null
-    val transactionsPager: Pager<Int, Transaction>
-        get() = _transactionsPager!!
 
     fun setTracker(tracker: SelectionTracker<String>?) {
         this.tracker = tracker
@@ -483,57 +479,56 @@ class TransactionAdapter(
     }
 
     init {
-        mTransactionsDao = database.transactionDao
-        val config = PagingConfig(
-            enablePlaceholders = true,
-            prefetchDistance = 50,
-            pageSize = 25,
-            initialLoadSize = 50
-        )
-        _transactionsPager = Pager(
-            config,
-            pagingSourceFactory = mTransactionsDao.getForAccount(
-                this.account.id,
-                "",
-                TransactionFilterModeEnum.None
-            ).asPagingSourceFactory(),
-            remoteMediator = object : RemoteMediator<Int, Transaction>() {
-                override suspend fun load(
-                    loadType: LoadType,
-                    state: PagingState<Int, Transaction>
-                ): MediatorResult {
-                    when (loadType) {
-                        LoadType.REFRESH -> mBalanceList.clear()
-                        LoadType.PREPEND -> {
-                            for (i in mBalanceList.indices) {
-                                val itemAtFront = state.firstItemOrNull()
-                                if (mBalanceList[i].Id == itemAtFront?.id) {
-                                    //Edited existing item
-                                    var balance = this@TransactionAdapter.account.balance
-                                    if (balance == null) {
-                                        balance =
-                                            database.accountDao.getBalance(this@TransactionAdapter.account.id)
-                                        this@TransactionAdapter.account.balance = balance
-                                    }
-                                    val position = min(i + 1, mBalanceList.size - 1)
-                                    for (j in 0..position) {
-                                        mBalanceList[j].Balance = balance
-                                        balance = balance!!.subtract(mBalanceList[j].Amount)
-                                    }
-                                    Handler(Looper.getMainLooper()).postDelayed(
-                                        { notifyItemRangeChanged(0, position + 1) },
-                                        100
-                                    )
-                                }
-                            }
-                        }
-
-                        LoadType.APPEND -> {
-                        }
-                    }
-
-                    return MediatorResult.Success(state.isEmpty())
-                }
-            })
+//        val config = PagingConfig(
+//            enablePlaceholders = true,
+//            prefetchDistance = 50,
+//            pageSize = 25,
+//            initialLoadSize = 50
+//        )
+//        _transactionsPager = Pager(
+//            config,
+//            pagingSourceFactory = mTransactionsDao.getForAccount(
+//                this.account.id,
+//                "",
+//                TransactionFilterModeEnum.None
+//            ).asPagingSourceFactory(),
+//            remoteMediator = object : RemoteMediator<Int, Transaction>() {
+//                override suspend fun load(
+//                    loadType: LoadType,
+//                    state: PagingState<Int, Transaction>
+//                ): MediatorResult {
+//                    when (loadType) {
+//                        LoadType.REFRESH -> mBalanceList.clear()
+//                        LoadType.PREPEND -> {
+//                            for (i in mBalanceList.indices) {
+//                                val itemAtFront = state.firstItemOrNull()
+//                                if (mBalanceList[i].Id == itemAtFront?.id) {
+//                                    //Edited existing item
+//                                    var balance = this@TransactionAdapter.account.balance
+//                                    if (balance == null) {
+//                                        balance =
+//                                            database.accountDao.getBalance(this@TransactionAdapter.account.id)
+//                                        this@TransactionAdapter.account.balance = balance
+//                                    }
+//                                    val position = min(i + 1, mBalanceList.size - 1)
+//                                    for (j in 0..position) {
+//                                        mBalanceList[j].Balance = balance
+//                                        balance = balance!!.subtract(mBalanceList[j].Amount)
+//                                    }
+//                                    Handler(Looper.getMainLooper()).postDelayed(
+//                                        { notifyItemRangeChanged(0, position + 1) },
+//                                        100
+//                                    )
+//                                }
+//                            }
+//                        }
+//
+//                        LoadType.APPEND -> {
+//                        }
+//                    }
+//
+//                    return MediatorResult.Success(state.isEmpty())
+//                }
+//            })
     }
 }
