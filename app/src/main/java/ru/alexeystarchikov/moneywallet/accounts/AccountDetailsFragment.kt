@@ -221,7 +221,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     object : ItemKeyProvider<String>(SCOPE_MAPPED) {
                         override fun getKey(position: Int): String {
                             val viewHolder =
-                                binding.transactionRecyclerView.findViewHolderForAdapterPosition(position) as IdHolder
+                                binding.transactionRecyclerView.findViewHolderForAdapterPosition(
+                                    position
+                                ) as IdHolder
                             return createSelectionKey(position, viewHolder.id)
                         }
 
@@ -230,7 +232,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     },
                     object : ItemDetailsLookup<String>() {
                         override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                            val view = _binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
+                            val view =
+                                _binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
                             if (view != null) {
                                 val vh = binding.transactionRecyclerView.getChildViewHolder(view)
                                 if (vh != null) {
@@ -249,7 +252,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     },
                     StorageStrategy.createStringStorage()
                 ).withSelectionPredicate(object : SelectionPredicate<String>() {
-                    override fun canSetStateForKey(key: String, nextState: Boolean): Boolean = selectionMode
+                    override fun canSetStateForKey(key: String, nextState: Boolean): Boolean =
+                        selectionMode
 
                     override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
                         selectionMode
