@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
-import android.util.Log
 import android.util.TypedValue
 import android.view.*
 import androidx.activity.OnBackPressedCallback
@@ -90,6 +89,62 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             if (changed) adapter.clearBalance()
         }
 
+    private val _searchModeFlow = MutableSharedFlow<Boolean>(1)
+    private val _selectionModeFlow = MutableSharedFlow<Boolean>(1)
+    private val _selectedCountFlow = MutableSharedFlow<Int>(1)
+
+    private fun accountSelectAndSearchFlow() = combine(
+        _searchModeFlow,
+        _selectionModeFlow,
+        mViewModel.accountFlow
+    ) { search, select, accountInfo -> Triple(search, select, accountInfo) }
+
+    private fun accountNameFlow() =
+        combine(
+            accountSelectAndSearchFlow(),
+            _selectedCountFlow
+        ) { (search, select, accountInfo), count ->
+            when {
+                search -> null
+                select -> count.toString()
+                else -> accountInfo.account.name
+            }
+        }
+
+    private fun balanceTextFlow() =
+        accountSelectAndSearchFlow().flatMapLatest { (search, select, accountInfo) ->
+            if (search)
+                return@flatMapLatest flowOf(null)
+
+            if (select)
+                accountInfo.currency.amountToText(
+                    mDatabase.transactionDao.sumTransactionsForAccount(
+                        tracker.selection.map { it.getId() }
+                    )
+                )
+
+            val balance = accountInfo.account.balance ?: BigDecimal.ZERO
+            val absAmountText = accountInfo.currency.amountToText(balance.abs())
+            val text = if (accountInfo.account.type == AccountType.Loan) {
+                when {
+                    balance > BigDecimal.ZERO -> {
+                        getString(R.string.account_loan_owes_you) + " " + absAmountText
+                    }
+
+                    balance < BigDecimal.ZERO -> {
+                        getString(R.string.account_loan_you_owe) + " " + absAmountText
+                    }
+
+                    else -> {
+                        getString(R.string.dialog_ok)
+                    }
+                }
+            } else {
+                accountInfo.currency.amountToText(balance)
+            }
+            return@flatMapLatest flowOf(text)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -118,14 +173,16 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
         mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
         selectionMode = savedInstanceState?.getBoolean("selectionMode", false) ?: false
+        _searchModeFlow.tryEmit(selectionMode)
         searchActive = savedInstanceState?.getBoolean("searchActive", false) ?: false
+        _searchModeFlow.tryEmit(searchActive)
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (selectionMode) {
+            if (tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
                 mViewModel.resetFilters()
@@ -207,6 +264,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         if (!selectionMode) {
                             selectionMode = true
                             tracker.select(createSelectionKey(pos, id))
+                            _selectionModeFlow.tryEmit(true)
                         }
                     },
                     account.account
@@ -261,26 +319,18 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     override fun canSelectMultiple(): Boolean = true
                 }).build()
                 tracker.onRestoreInstanceState(savedInstanceState)
+                _selectedCountFlow.tryEmit(tracker.selection.size())
                 tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                     override fun onItemStateChanged(key: String, selected: Boolean) {
                         if (!tracker.hasSelection()) {
                             selectionMode = false
+                            _selectionModeFlow.tryEmit(false)
                         }
+                        _selectedCountFlow.tryEmit(tracker.selection.size())
                         updateSelectionMode()
                     }
                 })
                 adapter.setTracker(tracker)
-
-
-                viewLifecycleOwner.lifecycleScope.launch {
-                    repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                        launch {
-                            adapter.loadStateFlow.collect {
-                                Log.d("details", "loadStateFlow $it")
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -301,51 +351,60 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 //                    }
 //                }
                 launch {
-                    mViewModel.accountFlow.map { it.account }.collect { account ->
-                        if (account.hasImage() && account.image != null) {
-                            try {
-                                val bmp =
-                                    decodeSampledBitmapFromResource(
-                                        account.image!!,
-                                        100,
-                                        100
-                                    )
-                                binding.image.setImageBitmap(bmp)
-                            } catch (e: Exception) {
+                    mViewModel.accountFlow
+                        .onEach {
+                            it.currency.setPreserveDecimals(
+                                PreferencesHelper.getPreserveDecimals(requireContext())
+                            )
+                        }
+                        .map { it.account }
+                        .collect { account ->
+                            if (account.hasImage() && account.image != null) {
+                                try {
+                                    val bmp =
+                                        decodeSampledBitmapFromResource(account.image!!, 100, 100)
+                                    binding.image.setImageBitmap(bmp)
+                                } catch (e: Exception) {
+                                    binding.image.setImageResource(account.type.getImageResource())
+                                }
+                            } else {
                                 binding.image.setImageResource(account.type.getImageResource())
                             }
-                        } else {
-                            binding.image.setImageResource(account.type.getImageResource())
-                        }
-                        val searchView =
-                            optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                        searchActive = searchView?.isIconified == false
-                        binding.image.isVisible = !searchActive && !selectionMode
+                            val searchView =
+                                optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                            searchActive = searchView?.isIconified == false
+                            _searchModeFlow.tryEmit(searchActive)
+                            binding.image.isVisible = !searchActive && !selectionMode
 
-                        val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            val windowMetrics =
-                                requireActivity().windowManager.currentWindowMetrics
-                            val insets = windowMetrics.windowInsets
-                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
-                            windowMetrics.bounds.width() - insets.left - insets.right
-                        } else {
-                            val displayMetrics = DisplayMetrics()
-                            requireActivity().windowManager.defaultDisplay.getMetrics(
-                                displayMetrics
-                            )
-                            displayMetrics.widthPixels
-                        }
+                            val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                val windowMetrics =
+                                    requireActivity().windowManager.currentWindowMetrics
+                                val insets = windowMetrics.windowInsets
+                                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                                windowMetrics.bounds.width() - insets.left - insets.right
+                            } else {
+                                val displayMetrics = DisplayMetrics()
+                                requireActivity().windowManager.defaultDisplay.getMetrics(
+                                    displayMetrics
+                                )
+                                displayMetrics.widthPixels
+                            }
 
-                        val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
-                        binding.name.apply {
-                            maxWidth = screenWidth - px
-                            text = if (searchActive) null else account.name
+                            val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
+                            binding.name.apply {
+                                maxWidth = screenWidth - px
+                                text = if (searchActive) null else account.name
+                            }
+                            if (account.balance == null) {
+                                account.balance = mDatabase.accountDao.getBalance(account.id)
+                            }
                         }
-                        if (account.balance == null) {
-                            account.balance = mDatabase.accountDao.getBalance(account.id)
-                        }
-                        binding.balance.text = if (searchActive) null else balanceText
-                    }
+                }
+                launch {
+                    balanceTextFlow().collect { binding.balance.text = it }
+                }
+                launch {
+                    accountNameFlow().collect { binding.name.text = it }
                 }
                 launch {
                     mViewModel.filter.collect {
@@ -417,6 +476,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
                             selectionMode = false
+                            _selectionModeFlow.tryEmit(false)
                             updateSelectionMode()
                             adapter.setPagedList(it)
                         }
@@ -461,12 +521,14 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                     searchActive = true
                     updateSelectionMode()
+                    _searchModeFlow.tryEmit(searchActive)
                     return true
                 }
 
                 override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
                     searchActive = false
                     updateSelectionMode()
+                    _searchModeFlow.tryEmit(searchActive)
                     return true
                 }
             })
@@ -1033,21 +1095,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             return
 
         binding.image.isVisible = !searchActive && !selectionMode
-        binding.name.text = when {
-            searchActive -> null
-            selectionMode -> tracker.selection.size().toString()
-            else -> mAccount!!.name
-        }
-        binding.balance.text = when {
-            searchActive -> null
-            selectionMode -> mCurrency!!.amountToText(
-                mDatabase.transactionDao.sumTransactionsForAccount(
-                    tracker.selection.map { it.getId() }
-                )
-            )
-
-            else -> balanceText
-        }
         binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
         optionsMenu?.findItem(R.id.account_details_menu_search)?.isVisible = !selectionMode
@@ -1066,31 +1113,26 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
     }
 
-    private val balanceText: String
-        get() {
-            var amountText: String
-            var balance = mAccount!!.balance
-            if (balance == null) balance = BigDecimal.ZERO
-            if (mAccount!!.type == AccountType.Loan) {
-                amountText = mCurrency!!.amountToText(balance!!.abs())
-                amountText = when {
-                    balance > BigDecimal.ZERO -> {
-                        getString(R.string.account_loan_owes_you) + " " + amountText
-                    }
-
-                    balance < BigDecimal.ZERO -> {
-                        getString(R.string.account_loan_you_owe) + " " + amountText
-                    }
-
-                    else -> {
-                        getString(R.string.dialog_ok)
-                    }
+    private fun getBalance(account: Account, balance: BigDecimal, currency: Currency): String {
+        val absAmountText = currency.amountToText(balance.abs())
+        return if (account.type == AccountType.Loan) {
+            when {
+                balance > BigDecimal.ZERO -> {
+                    getString(R.string.account_loan_owes_you) + " " + absAmountText
                 }
-            } else {
-                amountText = mCurrency!!.amountToText(balance)
+
+                balance < BigDecimal.ZERO -> {
+                    getString(R.string.account_loan_you_owe) + " " + absAmountText
+                }
+
+                else -> {
+                    getString(R.string.dialog_ok)
+                }
             }
-            return amountText
+        } else {
+            currency.amountToText(balance)
         }
+    }
 
     private fun createSnackBar(text: String) =
         Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
