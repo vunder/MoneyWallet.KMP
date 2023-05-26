@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.text.format.DateUtils
+import androidx.lifecycle.SavedStateHandle
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -12,10 +14,12 @@ import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
 
+@HiltViewModel
 class DepositAccountDetailsViewModel @Inject constructor(
+    private val timeService: TimeService,
     database: MoneyWalletDatabase,
-    private val timeService: TimeService
-) : AccountDetailsViewModel(database) {
+    savedStateHandle: SavedStateHandle
+) : AccountDetailsViewModel(database,savedStateHandle) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -53,7 +57,7 @@ class DepositAccountDetailsViewModel @Inject constructor(
                 calendar.add(Calendar.MONTH, 1)
             }
 
-            val balance = account.balance ?: mDatabase.accountDao.getBalance(account.id)
+            val balance = account.balance ?: database.accountDao.getBalance(account.id)
             val multiplicator = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
             val interest = balance.multiply(multiplicator).subtract(balance)
 

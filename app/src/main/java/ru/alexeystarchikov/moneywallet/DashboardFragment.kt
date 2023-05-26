@@ -51,7 +51,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
     private val _eventsReceiver = EventsReceiver()
-    private val _notificationsFlow = MutableStateFlow("")
+    private val _notificationsFlow = MutableSharedFlow<String>(2)
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -251,6 +251,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             }
                         }
                         mAdapter.addAdapter(2, mScheduleAdapter)
+                        _notificationsFlow.emit("ScheduledTransaction")
 
                         // Budgets
                         if (::mBudgetsTitleAdapter.isInitialized)
@@ -289,14 +290,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             startActivity(intent, activityOptions.toBundle())
                         }
                         mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
+                        _notificationsFlow.emit("Budget")
                     }
                 }
 
                 launch {
-                    merge(
-                        flowOf("ScheduledTransaction"),
-                        _notificationsFlow.filter { it == "ScheduledTransaction" }
-                    )
+                    _notificationsFlow.filter { it == "ScheduledTransaction" }
                         .flatMapLatest { mScheduleViewModel.schedule }
                         .map {
                             val calendar =
@@ -317,10 +316,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 }
 
                 launch {
-                    merge(
-                        flowOf("Budget"),
-                        _notificationsFlow.filter { it == "Budget" }
-                    )
+                    _notificationsFlow.filter { it == "Budget" }
                         .flatMapLatest { mBudgetsViewModel.budgets }
                         .map {
                             it.filter { b ->
@@ -342,7 +338,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         _eventsReceiver
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> { notification ->
-                _notificationsFlow.update { notification.tableName }
+                _notificationsFlow.emit(notification.tableName)
             }
     }
 

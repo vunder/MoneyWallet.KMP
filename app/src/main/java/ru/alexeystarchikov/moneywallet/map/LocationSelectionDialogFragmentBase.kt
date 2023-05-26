@@ -7,29 +7,17 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import javax.inject.Inject
 
 @AndroidEntryPoint
 abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
-    private val locationObserverOwner: Observer<Location?> =
-        Observer {
-            if (it == null)
-                return@Observer
-
-            currentLocation = it
-            if (needMoveCamera) {
-                moveCameraTo(it.latitude, it.longitude)
-                needMoveCamera = false
-            }
-
-            locationObserver.removeObservers(this)
-            lifecycle.removeObserver(locationObserver)
-        }
-
     private var locationSelectionDialogListener: ((latitude: Double, longitude: Double) -> Unit)? =
         null
     private var mChanged = false
@@ -59,8 +47,18 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         if (savedInstanceState?.containsKey(ARG_LATITUDE) != true) {
-            lifecycle.addObserver(locationObserver)
-            locationObserver.observe(this, locationObserverOwner)
+            lifecycleScope.launch {
+                locationObserver.locations
+                    .filterNotNull()
+                    .take(1)
+                    .collect {
+                        currentLocation = it
+                        if (needMoveCamera) {
+                            moveCameraTo(it.latitude, it.longitude)
+                            needMoveCamera = false
+                        }
+                    }
+            }
         }
 
         return AlertDialog.Builder(requireContext())
@@ -81,12 +79,6 @@ abstract class LocationSelectionDialogFragmentBase : DialogFragment() {
         super.onActivityCreated(savedInstanceState)
 
         setupDialog(savedInstanceState ?: arguments)
-    }
-
-    override fun onDestroy() {
-        lifecycle.removeObserver(locationObserver)
-        locationObserver.removeObservers(this)
-        super.onDestroy()
     }
 
     protected open fun setupDialog(bundle: Bundle?) {

@@ -123,6 +123,12 @@ class AccountsWidgetServiceFactory internal constructor(
         val db = MoneyWalletDatabase.createInstance(context)
         AccountsBalanceWidgetConfigureActivity.loadAccounts(context, appWidgetId)
             .mapNotNull { db.accountDao[it] }
+            .onEach {
+                if (it.balance == null) {
+                    it.balance = db.accountDao.getBalance(it.id)
+                    db.accountDao.update(it)
+                }
+            }
             .forEach {
                 accounts.add(it)
                 currencies[it.currencyId] = db.currencyDao[it.currencyId]!!

@@ -148,7 +148,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             database.tagDao.allTags
         )
         binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
-        //            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
+//            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
 //                    getContext(),
 //                    new ChipSpanChipCreator() {
 //                        @Override

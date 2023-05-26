@@ -22,7 +22,4 @@ data class BudgetProject(
 
     @ColumnInfo(name = "ProjectProjectID")
     var projectId: UUID? = null
-) : SyncModel() {
-    @Ignore
-    constructor(projectId: UUID?, budgetId: UUID) : this(emptyGuid(), budgetId, projectId)
-}
+) : SyncModel()

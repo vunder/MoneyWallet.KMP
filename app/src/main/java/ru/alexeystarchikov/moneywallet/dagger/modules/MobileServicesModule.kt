@@ -21,8 +21,7 @@ class MobileServicesModule {
 //        LocationObserverLocationManager(
         LocationObserverImpl(
             (application as App).activity!!,
-            true,
-            (application as App).activity!!.lifecycle
+            true
         )
 
     @Provides

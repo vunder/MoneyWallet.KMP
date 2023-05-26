@@ -4,14 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
 import android.os.Looper
-import androidx.lifecycle.Lifecycle
 import com.google.android.gms.location.*
 
 class LocationObserverImpl(
     context: Context,
-    checkLastKnowLocation: Boolean = true,
-    lifecycle: Lifecycle
-) : LocationObserver(context, checkLastKnowLocation, lifecycle) {
+    checkLastKnowLocation: Boolean = true
+) : LocationObserver(context, checkLastKnowLocation) {
     private val locationProvider = LocationServices.getFusedLocationProviderClient(context)
 
     @SuppressLint("MissingPermission")

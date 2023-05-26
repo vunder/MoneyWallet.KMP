@@ -6,42 +6,35 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LiveData
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onSubscription
 import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
-    var checkLastKnowLocation: Boolean,
-    private val lifecycle: Lifecycle
-) : LiveData<Location?>(), DefaultLifecycleObserver {
+    var checkLastKnowLocation: Boolean
+) {
     private var location: Location? = null
     private var temporaryValue = false
     private val tracking = AtomicBoolean(false)
+    private val _locationFlow = MutableSharedFlow<Location?>(1)
+    private var _subscribers = 0
 
-    override fun onActive() {
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-            trackLocation()
-    }
-
-    override fun onResume(owner: LifecycleOwner) {
-        trackLocation()
-    }
-
-    override fun onPause(owner: LifecycleOwner) {
-        unTrackLocation()
-    }
-
-    override fun onInactive() {
-        unTrackLocation()
-    }
-
-    fun enable() {
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-            trackLocation()
-    }
+    val locations = _locationFlow
+//        .asSharedFlow()
+        .onSubscription {
+            if (_subscribers == 0) {
+                trackLocation()
+            }
+            ++_subscribers
+        }
+        .onCompletion {
+            --_subscribers
+            if (_subscribers == 0) {
+                unTrackLocation()
+            }
+        }
 
     protected abstract fun updateFromLastKnowLocation()
     protected abstract fun startLocationTracking()
@@ -56,7 +49,7 @@ abstract class LocationObserver(
                         if ((sourceType shl 4) == 1) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
             }
             this.location = newLocation
-            postValue(this.location!!)
+            _locationFlow.tryEmit(this.location!!)
         }
     }
 
@@ -86,7 +79,7 @@ abstract class LocationObserver(
             return
 
         stopLocationTracking()
-        this.postValue(null)
+        _locationFlow.tryEmit(null)
     }
 
     /**

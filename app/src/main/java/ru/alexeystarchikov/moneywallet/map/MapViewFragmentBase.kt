@@ -15,11 +15,13 @@ import androidx.core.app.ActivityCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -44,20 +46,6 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
             }
         }
 
-    private val mLocationObserverOwner: Observer<Location?> =
-        Observer {
-            if (it == null)
-                return@Observer
-
-            mCurrentLocation = it
-            if (mNeedMoveCamera) {
-                moveCameraToCurrentLocation()
-            }
-
-            mLocationObserver.removeObservers(requireActivity())
-            lifecycle.removeObserver(mLocationObserver)
-        }
-
     private var mNeedMoveCamera = true
     private var mCurrentLocation: Location? = null
 
@@ -67,8 +55,6 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        lifecycle.addObserver(mLocationObserver)
-        mLocationObserver.observe(requireActivity(), mLocationObserverOwner)
         lookupForLocation()
     }
 
@@ -76,6 +62,16 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                mLocationObserver.locations.filterNotNull().take(1).collect {
+                    mCurrentLocation = it
+                    if (mNeedMoveCamera) {
+                        moveCameraToCurrentLocation()
+                    }
+                }
+            }
+        }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -99,13 +95,6 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
             }
         }
         return true
-    }
-
-    override fun onDestroyView() {
-        lifecycle.removeObserver(mLocationObserver)
-        mLocationObserver.removeObservers(requireActivity())
-
-        super.onDestroyView()
     }
 
     protected fun observeMapData() {
@@ -177,8 +166,6 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
             }
             return
         }
-
-        mLocationObserver.enable()
     }
 
     private fun moveCameraToCurrentLocation() {
