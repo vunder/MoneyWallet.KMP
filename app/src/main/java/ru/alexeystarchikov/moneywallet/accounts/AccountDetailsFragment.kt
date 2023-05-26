@@ -270,6 +270,17 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     }
                 })
                 adapter.setTracker(tracker)
+
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                    repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        launch {
+                            adapter.loadStateFlow.collect {
+                                Log.d("details", "loadStateFlow $it")
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -291,7 +302,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 //                }
                 launch {
                     mViewModel.accountFlow.map { it.account }.collect { account ->
-                        Log.d("details", "onViewCreated accountFlow collect")
                         if (account.hasImage() && account.image != null) {
                             try {
                                 val bmp =
