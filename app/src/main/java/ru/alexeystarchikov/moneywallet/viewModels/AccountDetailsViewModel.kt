@@ -77,7 +77,7 @@ open class AccountDetailsViewModel @Inject constructor(
                         loadType: LoadType,
                         state: PagingState<Int, Transaction>
                     ): MediatorResult {
-                        Log.d("details", "mediator $loadType")
+                        Log.d("details", "mediator $loadType $state")
                         return MediatorResult.Success(state.isEmpty())
                     }
                 }
