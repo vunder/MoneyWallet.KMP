@@ -91,6 +91,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         }
     }
 
+    fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 

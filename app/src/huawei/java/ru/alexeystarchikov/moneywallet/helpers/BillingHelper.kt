@@ -21,6 +21,8 @@ class BillingHelper(
         return this
     }
 
+    fun onNewIntent(intent: Intent?) {}
+
     fun checkPurchase() {
         createHuaweiBilling(false)
     }
@@ -49,6 +51,7 @@ class BillingHelper(
 //                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
 //                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
                 }
+
                 else -> {
                     raiseListener(false)
                 }
@@ -93,15 +96,21 @@ class BillingHelper(
             }
             .addOnFailureListener { e ->
                 when (e) {
-                    is ResolvableApiException -> e.startResolutionForResult(activity, if (startPurchase) 111 else 110)
+                    is ResolvableApiException -> e.startResolutionForResult(
+                        activity,
+                        if (startPurchase) 111 else 110
+                    )
+
                     is IapApiException -> {
                         when (e.status.statusCode) {
                             OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
                                 error("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
                             }
+
                             OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
                                 error("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
                             }
+
                             else -> {
                                 error("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                 val properties = hashMapOf(
@@ -115,11 +124,16 @@ class BillingHelper(
                             }
                         }
                     }
+
                     else -> {
                         error("Cannot access AppGallery (${e.message})")
                         val properties =
                             hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                        CrashesHelper.logError(e, "BillingHelper.getIapClient.isEnvReady", properties)
+                        CrashesHelper.logError(
+                            e,
+                            "BillingHelper.getIapClient.isEnvReady",
+                            properties
+                        )
                     }
                 }
             }

@@ -23,6 +23,8 @@ class BillingHelper(
         return this
     }
 
+    fun onNewIntent(intent: Intent?) {}
+
     fun checkPurchase() {
         createGoogleBilling(false)
     }
@@ -89,9 +91,11 @@ class BillingHelper(
                             purchased -> {
                                 payComplete()
                             }
+
                             startPurchase -> {
                                 querySkuDetails()
                             }
+
                             else -> {
                                 raiseListener(false)
                                 destroyGoogleBillingClient()

@@ -56,6 +56,13 @@ class SettingsActivity : SingleFragmentActivity(),
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+
+        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? SettingsFragment)
+            ?.onNewIntent(intent)
+    }
+
     override fun createFragment(): Fragment {
         return SettingsFragment()
     }

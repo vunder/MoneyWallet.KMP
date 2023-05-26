@@ -12,9 +12,8 @@ class AppAboutActivity : SingleFragmentActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
 
-        (supportFragmentManager.fragments.first() as? AppAboutFragment)?.let {
-            onNewIntent(intent)
-        }
+        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? AppAboutFragment)
+            ?.onNewIntent(intent)
     }
 
     companion object {

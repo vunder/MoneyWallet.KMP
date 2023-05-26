@@ -38,6 +38,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private var billingHelper: BillingHelper? = null
 
+    fun onNewIntent(intent: Intent?) = billingHelper?.onNewIntent(intent)
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.app_preferences, rootKey)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {

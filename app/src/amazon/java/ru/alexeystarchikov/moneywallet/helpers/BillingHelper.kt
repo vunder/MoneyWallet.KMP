@@ -21,6 +21,8 @@ class BillingHelper(
         return this
     }
 
+    fun onNewIntent(intent: Intent?) {}
+
     fun checkPurchase() {
         createAmazonBilling(startPurchase = false)
     }
@@ -42,7 +44,10 @@ class BillingHelper(
             UserDataResponse.RequestStatus.SUCCESSFUL -> PurchasingService.getPurchaseUpdates(false)
             UserDataResponse.RequestStatus.NOT_SUPPORTED -> showError("Amazon Appstore is not supported")
             UserDataResponse.RequestStatus.FAILED -> showError("Error while trying to get purchase status from Amazon Appstore")
-            else -> CrashesHelper.d("BillingHelper.onUserDataResponse", "Unknown user data response status ${response?.requestStatus}")
+            else -> CrashesHelper.d(
+                "BillingHelper.onUserDataResponse",
+                "Unknown user data response status ${response?.requestStatus}"
+            )
         }
     }
 

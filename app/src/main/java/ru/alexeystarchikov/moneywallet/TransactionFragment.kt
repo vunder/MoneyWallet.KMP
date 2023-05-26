@@ -117,6 +117,8 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
 
+    fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
+
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             val confirmCancellation =
