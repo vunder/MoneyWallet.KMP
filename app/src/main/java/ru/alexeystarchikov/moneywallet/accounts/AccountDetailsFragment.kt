@@ -29,8 +29,8 @@ import androidx.paging.LoadState
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
+import androidx.recyclerview.selection.SelectionPredicates
 import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -82,7 +82,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     private var optionsMenu: Menu? = null
     private lateinit var mViewModel: AccountDetailsViewModel
     private lateinit var tracker: SelectionTracker<String>
-    private var selectionMode = false
     private var searchActive = false
     private val transactionEditObserver =
         registerForActivityResult(TransactionEditContract()) { changed ->
@@ -90,12 +89,11 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
 
     private val _searchModeFlow = MutableSharedFlow<Boolean>(1)
-    private val _selectionModeFlow = MutableSharedFlow<Boolean>(1)
     private val _selectedCountFlow = MutableSharedFlow<Int>(1)
 
     private fun accountSelectAndSearchFlow() = combine(
         _searchModeFlow,
-        _selectionModeFlow,
+        _selectedCountFlow.map { it > 0 },
         mViewModel.accountFlow
     ) { search, select, accountInfo -> Triple(search, select, accountInfo) }
 
@@ -172,8 +170,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         requireActivity().title = null
 
         mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
-        selectionMode = savedInstanceState?.getBoolean("selectionMode", false) ?: false
-        _searchModeFlow.tryEmit(selectionMode)
         searchActive = savedInstanceState?.getBoolean("searchActive", false) ?: false
         _searchModeFlow.tryEmit(searchActive)
 
@@ -196,7 +192,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putBoolean("selectionMode", selectionMode)
         outState.putBoolean("searchActive", searchActive)
         tracker.onSaveInstanceState(outState)
     }
@@ -239,7 +234,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
         binding.newTransaction.setOnClickListener { newTransactionClick() }
 
-        binding.accountImageAndName.setOnClickListener { if (!selectionMode && !searchActive) showAccountDetails() }
+        binding.accountImageAndName.setOnClickListener { if (!tracker.hasSelection() && !searchActive) showAccountDetails() }
 
         lifecycleScope.launch {
             mViewModel.accountFlow.collect { account ->
@@ -256,15 +251,13 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false),
                     mDatabase,
                     { id: UUID ->
-                        if (!selectionMode) {
+                        if (!tracker.hasSelection()) {
                             transactionEditObserver.launch(id)
                         }
                     },
                     { id: UUID, pos: Int ->
-                        if (!selectionMode) {
-                            selectionMode = true
+                        if (!tracker.hasSelection()) {
                             tracker.select(createSelectionKey(pos, id))
-                            _selectionModeFlow.tryEmit(true)
                         }
                     },
                     account.account
@@ -309,23 +302,11 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         }
                     },
                     StorageStrategy.createStringStorage()
-                ).withSelectionPredicate(object : SelectionPredicate<String>() {
-                    override fun canSetStateForKey(key: String, nextState: Boolean): Boolean =
-                        selectionMode
-
-                    override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
-                        selectionMode
-
-                    override fun canSelectMultiple(): Boolean = true
-                }).build()
+                ).withSelectionPredicate(SelectionPredicates.createSelectAnything()).build()
                 tracker.onRestoreInstanceState(savedInstanceState)
                 _selectedCountFlow.tryEmit(tracker.selection.size())
                 tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                     override fun onItemStateChanged(key: String, selected: Boolean) {
-                        if (!tracker.hasSelection()) {
-                            selectionMode = false
-                            _selectionModeFlow.tryEmit(false)
-                        }
                         _selectedCountFlow.tryEmit(tracker.selection.size())
                         updateSelectionMode()
                     }
@@ -374,7 +355,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                 optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
                             searchActive = searchView?.isIconified == false
                             _searchModeFlow.tryEmit(searchActive)
-                            binding.image.isVisible = !searchActive && !selectionMode
+                            binding.image.isVisible = !searchActive && !tracker.hasSelection()
 
                             val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                                 val windowMetrics =
@@ -475,8 +456,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     mViewModel.getTransactions()
                         .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                         .collectLatest {
-                            selectionMode = false
-                            _selectionModeFlow.tryEmit(false)
+                            _selectedCountFlow.tryEmit(0)
                             updateSelectionMode()
                             adapter.setPagedList(it)
                         }
@@ -1094,6 +1074,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         if (_binding == null)
             return
 
+        val selectionMode = tracker.hasSelection()
         binding.image.isVisible = !searchActive && !selectionMode
         binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode

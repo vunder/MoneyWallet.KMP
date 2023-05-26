@@ -16,8 +16,8 @@ import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
+import androidx.recyclerview.selection.SelectionPredicates
 import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -56,7 +56,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     private lateinit var adapter: TransactionAdapter
     private var optionsMenu: Menu? = null
     private lateinit var tracker: SelectionTracker<String>
-    private var selectionMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +63,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         val reviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
         mViewModel.setReviewType(reviewType)
-        selectionMode = savedInstanceState?.getBoolean("selectionMode", false) ?: false
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = getTitle(reviewType)
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
@@ -76,13 +74,12 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 ReviewType.Total, "", TransactionFilterModeEnum.None
             ),
             {
-                if (!selectionMode) {
+                if (!tracker.hasSelection()) {
                     editTransaction(it)
                 }
             }
         ) { id, pos ->
-            if (!selectionMode) {
-                selectionMode = true
+            if (!tracker.hasSelection()) {
                 tracker.select(createSelectionKey(pos, id))
             }
         }.apply {
@@ -92,7 +89,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (selectionMode) {
+            if (tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
                 mViewModel.resetFilters()
@@ -106,7 +103,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putBoolean("selectionMode", selectionMode)
         tracker.onSaveInstanceState(outState)
     }
 
@@ -166,20 +162,10 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
             },
             StorageStrategy.createStringStorage()
-        ).withSelectionPredicate(object : SelectionPredicate<String>() {
-            override fun canSetStateForKey(key: String, nextState: Boolean): Boolean = selectionMode
-
-            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean =
-                selectionMode
-
-            override fun canSelectMultiple(): Boolean = true
-        }).build()
+        ).withSelectionPredicate(SelectionPredicates.createSelectAnything()).build()
         tracker.onRestoreInstanceState(savedInstanceState)
         tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
             override fun onItemStateChanged(key: String, selected: Boolean) {
-                if (!tracker.hasSelection()) {
-                    selectionMode = false
-                }
                 updateSelectionMode()
             }
         })
@@ -717,13 +703,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun updateSelectionMode() {
+        val selectionMode = tracker.hasSelection()
+
         lifecycleScope.launch {
             val currency = mDatabase.currencyRepo.mainCurrency.first()
-            currency.setPreserveDecimals(
-                PreferencesHelper.getPreserveDecimals(
-                    requireContext()
-                )
-            )
+            currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
             (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
                 actionBar.title =
                     if (selectionMode)
