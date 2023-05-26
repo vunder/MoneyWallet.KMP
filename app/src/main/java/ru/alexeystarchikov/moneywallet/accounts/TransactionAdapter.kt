@@ -51,7 +51,6 @@ class TransactionAdapter(
     private var _refresh = false
     private var firstItemsToUpdate = 0
     private var hasSearchOrFilter = false
-    private var _transactionsPager: Pager<Int, Transaction>? = null
 
     fun setTracker(tracker: SelectionTracker<String>?) {
         this.tracker = tracker
@@ -257,7 +256,7 @@ class TransactionAdapter(
                     }
                 } else {
                     val balanceItemPrev = mBalanceList[position - 1]
-                    if (transaction != null && transaction.id != balanceItemPrev.Id && position <= mBalanceList.size) {
+                    if (transaction != null && transaction.id != balanceItemPrev.Id) {
                         if (mNewList) {
                             mBalanceList.add(
                                 BalanceItem(
