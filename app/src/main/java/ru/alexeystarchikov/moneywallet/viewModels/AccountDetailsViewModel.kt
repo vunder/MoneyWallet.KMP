@@ -2,13 +2,18 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.util.Log
 import androidx.lifecycle.*
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.LoadType
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingState
+import androidx.paging.RemoteMediator
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.util.*
 import javax.inject.Inject
@@ -19,17 +24,13 @@ open class AccountDetailsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _accountIdFlow = MutableSharedFlow<UUID>(1)
     private val _accountFlow = _accountIdFlow
-        .onEach { Log.d("details", "new id $it") }
         .flatMapLatest(database.accountDao::getWithCurrencyFlow)
-        .onEach { Log.d("details", "account with currency ${it?.account} ${it?.currency}") }
         .filterNotNull()
         .onEach {
-            Log.d("details", "_accountFlow onEach balance=${it.account.balance}")
             val balance = database.accountDao.getBalance(it.account.id)
             if (it.account.balance == null || it.account.balance!!.subtract(balance).abs()
                     .toDouble() > 1e-6
             ) {
-                Log.d("details", "_accountFlow onEach updating balance to $balance")
                 it.account.balance = balance
                 database.accountDao.update(it.account)
                 it.account.balance = null
@@ -54,6 +55,7 @@ open class AccountDetailsViewModel @Inject constructor(
         filter.isNotNone || pattern.isNotBlank()
     }
 
+    @OptIn(ExperimentalPagingApi::class)
     fun getTransactions() = getCommonParameters()
         .flatMapLatest {
             val factory = database.transactionDao.getForAccount(
@@ -67,7 +69,19 @@ open class AccountDetailsViewModel @Inject constructor(
                 pageSize = 25,
                 initialLoadSize = 50
             )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+            Pager(
+                config,
+                pagingSourceFactory = factory.asPagingSourceFactory(),
+                remoteMediator = object : RemoteMediator<Int, Transaction>() {
+                    override suspend fun load(
+                        loadType: LoadType,
+                        state: PagingState<Int, Transaction>
+                    ): MediatorResult {
+                        Log.d("details", "mediator $loadType")
+                        return MediatorResult.Success(state.isEmpty())
+                    }
+                }
+            ).flow
         }
 
     fun getFilterPanelText() = getCommonParameters()
