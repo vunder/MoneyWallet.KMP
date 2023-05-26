@@ -9,6 +9,13 @@ class AppAboutActivity : SingleFragmentActivity() {
         return AppAboutFragment.newInstance()
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+
+        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? AppAboutFragment)
+            ?.onNewIntent(intent)
+    }
+
     companion object {
         fun newIntent(packageContext: Context?): Intent {
             return Intent(packageContext, AppAboutActivity::class.java)

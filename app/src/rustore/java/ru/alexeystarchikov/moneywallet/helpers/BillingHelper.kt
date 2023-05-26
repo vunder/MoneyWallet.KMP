@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.*
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
+import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentFinishCode
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
@@ -19,6 +19,7 @@ import java.util.*
 class BillingHelper(
     private val activity: Activity
 ) {
+    private var _client: RuStoreBillingClient? = null
     private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
 
     fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
@@ -26,20 +27,24 @@ class BillingHelper(
         return this
     }
 
-    fun checkPurchase() {
-        createRuStoreBilling(false)
-    }
+    fun checkPurchase() = createRuStoreBilling(false)
 
-    fun purchaseProVersion() {
-        createRuStoreBilling()
-    }
+    fun purchaseProVersion() = createRuStoreBilling()
 
-    fun onActivityResult(requestCode: Int, data: Intent?) {
-    }
+    fun onActivityResult(requestCode: Int, data: Intent?) {}
+
+    fun onNewIntent(intent: Intent?) = _client?.onNewIntent(intent)
 
     private fun createRuStoreBilling(startPurchase: Boolean = true) {
-        RuStoreBillingClient.purchases.getPurchases()
-            .addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
+        _client = RuStoreBillingClientFactory.create(
+            activity,
+            "278490047",
+            "mwapp",
+            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_BillingHelper") },
+            debugLogs = true
+        )
+        _client?.purchases?.getPurchases()
+            ?.addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
                 override fun onSuccess(result: PurchasesResponse) {
                     if (result.errors?.isEmpty() != true) {
                         // No error
@@ -100,36 +105,38 @@ class BillingHelper(
             })
     }
 
-    private fun launchRuStoreBilling() {
-        RuStoreBillingClient.purchases.purchaseProduct(
+    private fun launchRuStoreBilling() =
+        _client?.purchases?.purchaseProduct(
             productId = PreferencesHelper.PRO_VERSION,
             orderId = UUID.randomUUID().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123'}"
         )
-            .addOnCompleteListener(object : OnCompleteListener<PaymentResult> {
+            ?.addOnCompleteListener(object : OnCompleteListener<PaymentResult> {
                 override fun onSuccess(result: PaymentResult) {
                     when (result) {
                         is PaymentResult.InvoiceResult -> {
                             // оплата завершилась с результатом
-//                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-//                            payComplete()
-//                        } else {
-//                            val properties =
-//                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-//                            properties["invoiceId"] = result.invoiceId
-//                            properties["finishCode"] = result.finishCode.toString()
-//                            CrashesHelper.logError(
-//                                Throwable(),
-//                                "RuStore InvoiceResult purchase error",
-//                                properties
-//                            )
-//                        }
-                            error("Payment complete")
+                            if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
+                                payComplete()
+                            } else {
+                                val properties =
+                                    hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                                properties["invoiceId"] = result.invoiceId
+                                properties["finishCode"] = result.finishCode.toString()
+                                CrashesHelper.logError(
+                                    Throwable(),
+                                    "RuStore InvoiceResult purchase error",
+                                    properties
+                                )
+                                error("Payment complete: $result")
+                            }
                         }
+
                         is PaymentResult.InvalidInvoice ->
                             // оплата завершилась без указания счета на оплату товаров или услуг
                             error("Invalid invoice with id=${result.invoiceId}")
+
                         is PaymentResult.PurchaseResult -> {
                             if (result.productId == PreferencesHelper.PRO_VERSION) {
                                 //результат успешного завершения покупки цифрового товара
@@ -154,9 +161,11 @@ class BillingHelper(
                                 }
                             }
                         }
+
                         is PaymentResult.InvalidPurchase ->
                             // при оплате цифрового товара оплата завершилась с ошибкой
                             error("Invalid purchase with error code ${result.errorCode}")
+
                         is PaymentResult.InvalidPaymentState ->
                             // при завершении оплаты отсутствует состояние
                             error("Unknown payment state")
@@ -174,11 +183,8 @@ class BillingHelper(
                         throwable.resolveForBilling(activity)
                 }
             })
-    }
 
-    private fun payComplete() {
-        raiseListener(true)
-    }
+    private fun payComplete() = raiseListener(true)
 
     private fun error(message: String) {
         Snackbar.make(
@@ -189,7 +195,5 @@ class BillingHelper(
         raiseListener(false)
     }
 
-    private fun raiseListener(purchased: Boolean) {
-        purchaseListener?.invoke(purchased)
-    }
+    private fun raiseListener(purchased: Boolean) = purchaseListener?.invoke(purchased)
 }

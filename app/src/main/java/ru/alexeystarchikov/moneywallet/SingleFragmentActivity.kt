@@ -6,7 +6,6 @@ import android.transition.Explode
 import android.view.View
 import android.view.Window
 import androidx.fragment.app.Fragment
-import ru.alexeystarchikov.moneywallet.helpers.ActivityNewIntentHelper
 
 abstract class SingleFragmentActivity : FragmentActivityBase() {
     protected abstract fun createFragment(): Fragment
@@ -32,11 +31,6 @@ abstract class SingleFragmentActivity : FragmentActivityBase() {
                     .add(R.id.fragment_container, fragment)
                     .commit()
         }
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        ActivityNewIntentHelper.onNewIntent(intent)
     }
 
     @Deprecated("Deprecated in Java")

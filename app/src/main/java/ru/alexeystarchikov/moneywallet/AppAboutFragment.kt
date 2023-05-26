@@ -32,6 +32,10 @@ class AppAboutFragment : FragmentBase() {
         return binding.root
     }
 
+    fun onNewIntent(intent: Intent?) {
+        billingHelper?.onNewIntent(intent)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if (Locale.getDefault().language != "ru") {

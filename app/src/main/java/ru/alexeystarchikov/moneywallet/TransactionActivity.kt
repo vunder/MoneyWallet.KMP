@@ -88,7 +88,10 @@ class TransactionActivity : SingleFragmentActivity() {
         super.onNewIntent(intent)
 
         (supportFragmentManager.findFragmentById(R.id.fragment_container) as? TransactionFragment)
-            ?.processQRCodeScanResult(intent?.extras?.getString(EXTRA_RECEIPT_INFO) ?: "")
+            ?.let {
+                it.onNewIntent(intent)
+                it.processQRCodeScanResult(intent?.extras?.getString(EXTRA_RECEIPT_INFO) ?: "")
+            }
     }
 
     companion object {
