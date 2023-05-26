@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        mBillingHelper?.onNewIntent(intent)
+//        mBillingHelper?.onNewIntent(intent)
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
