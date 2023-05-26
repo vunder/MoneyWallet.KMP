@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -15,11 +15,8 @@ import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -34,7 +31,7 @@ class DepositAccountDetailsViewModelUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
     private lateinit var sut: DepositAccountDetailsViewModel
-    private val account = Account()
+    private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
         Currency(suffix = "$", isPrefix = true).apply { setPreserveDecimals(false) }
     private val accountWithCurrency = AccountWithCurrency().apply {
@@ -55,12 +52,14 @@ class DepositAccountDetailsViewModelUnitTest {
         daoMock = Mockito.mock(AccountDao::class.java)
         Mockito.`when`(daoMock.getWithCurrencyFlow(any(UUID::class.java)))
             .thenReturn(flowOf(accountWithCurrency))
+        Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
+            .thenReturn(BigDecimal.ZERO)
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(Calendar.getInstance())
 
-        sut = DepositAccountDetailsViewModel(MoneyWalletDatabase(dbMock), timeServiceMock)
+        sut = DepositAccountDetailsViewModel(timeServiceMock, MoneyWalletDatabase(dbMock), SavedStateHandle())
     }
 
     @Test
@@ -72,6 +71,8 @@ class DepositAccountDetailsViewModelUnitTest {
         account.additionalInfo =
             "${Account.INTEREST_RATE_INFO}=10&${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
         account.balance = BigDecimal.valueOf(5000)
+        Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
+            .thenReturn(account.balance)
 
         sut.setAccountId(emptyGuid())
         val details = sut.additionalDetails.first()
