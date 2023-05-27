@@ -3,13 +3,13 @@ package ru.alexeystarchikov.moneywallet.Reports.views
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import javax.inject.Inject
 
@@ -21,8 +21,7 @@ open class ReportViewFragmentBase : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    private var _viewModel: CustomReportViewModel? = null
-    protected val viewModel get() = _viewModel!!
+    protected lateinit var viewModel: CustomReportViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,10 +31,11 @@ open class ReportViewFragmentBase : FragmentBase() {
         else
             arguments?.getSerializable("presenter") as? ReportPresenter
         if (presenter != null) {
-            _viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
-            _viewModel?.setPresenter(presenter, requireActivity())
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
+            viewModel.setPresenter(presenter, requireActivity())
         }
-        if (_viewModel == null) {
+        if (!::viewModel.isInitialized) {
+            Toast.makeText(requireContext(), "Viewmodel was not created", Toast.LENGTH_SHORT).show()
             activity?.onBackPressedDispatcher?.onBackPressed()
         }
     }

@@ -70,9 +70,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         adapter = TransactionAdapter(
             requireContext(),
             mDatabase,
-            mDatabase.transactionDao.getReviewTransactions(
-                ReviewType.Total, "", TransactionFilterModeEnum.None
-            ),
             {
                 if (!tracker.hasSelection()) {
                     editTransaction(it)

@@ -10,7 +10,8 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -45,7 +46,7 @@ class CalendarViewFragment : FragmentBase() {
     private val viewModel: CalendarViewModel by activityViewModels()
     private var _binding: FragmentCalendarViewBinding? = null
     private val binding get() = _binding!!
-    private var transactionAdapter: TransactionAdapter? = null
+    private lateinit var transactionAdapter: TransactionAdapter
     private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
@@ -65,10 +66,10 @@ class CalendarViewFragment : FragmentBase() {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
         val pageListener = object : OnCalendarPageChangeListener {
             override fun onChange() {
-                lifecycleScope.launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     refreshEvents()
                 }
-                lifecycleScope.launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
                 }
             }
@@ -78,7 +79,7 @@ class CalendarViewFragment : FragmentBase() {
         binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
             override fun onDayClick(eventDay: EventDay) {
                 if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
-                    lifecycleScope.launch {
+                    CoroutineScope(Dispatchers.IO).launch {
                         showTransactionsForDay(eventDay.calendar.time)
                     }
                     val day = CalendarDay(eventDay.calendar)
@@ -87,6 +88,12 @@ class CalendarViewFragment : FragmentBase() {
             }
         })
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        transactionAdapter = TransactionAdapter(
+            requireContext(),
+            database,
+            { editTransactionObserver.launch(it) },
+            null
+        )
         binding.addButton.setOnClickListener {
             if (!database.accountDao.hasItems()) {
                 if (context != null) {
@@ -108,10 +115,10 @@ class CalendarViewFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             refreshEvents()
         }
-        lifecycleScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
@@ -130,10 +137,10 @@ class CalendarViewFragment : FragmentBase() {
     }
 
     private fun refreshCalendar() {
-        lifecycleScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             refreshEvents()
         }
-        lifecycleScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
@@ -211,68 +218,63 @@ class CalendarViewFragment : FragmentBase() {
                         PreferencesHelper.getTransactionDateFormat(requireContext()),
                         { id -> editScheduledTransactionObserver.launch(id) }
                     )
+                    withContext(Dispatchers.Main) {
+                        if (binding.recyclerView.adapter == null)
+                            binding.recyclerView.adapter =
+                                ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
+                    }
                 }
 
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-        combine(
-            database.scheduledTransactionDao
-                .getScheduleFlow(DateTypeConverter.toString(selectedDate)),
-            database.currencyDao.observeAll()
-        ) { details, currencies ->
-            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-            val mainCurrency = currencies.first { it.isMain }
-            details.forEach { item ->
-                item.currency =
-                    currencies.firstOrNull { it.id == item.account?.currencyId }
-                        ?: mainCurrency
+        CoroutineScope(Dispatchers.IO).launch {
+            combine(
+                database.scheduledTransactionDao
+                    .getScheduleFlow(DateTypeConverter.toString(selectedDate)),
+                database.currencyRepo.observeAll
+            ) { details, currencies ->
+                currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+                val mainCurrency = currencies.first { it.isMain }
+                details.forEach { item ->
+                    item.currency =
+                        currencies.firstOrNull { it.id == item.account?.currencyId }
+                            ?: mainCurrency
 //                item.rate =
 //                    rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
 //                        ?: 1.0
-            }
-            details
-        }
-            .take(1)
-            .collect {
-                withContext(Dispatchers.Main) {
-                    scheduledTransactionAdapter?.setItems(it, false, requireContext())
                 }
+                details
             }
-
-        val query = SimpleSQLiteQuery(
-            "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
-            arrayOf(DateTypeConverter.toString(selectedDate))
-        )
-        if (transactionAdapter == null)
-            transactionAdapter = TransactionAdapter(
-                requireContext(),
-                database,
-                database.transactionDao.getTransactions(query),
-                { editTransactionObserver.launch(it) },
-                null
-            )
-        else
-            transactionAdapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
-
-        withContext(Dispatchers.Main) {
-            if (binding.recyclerView.adapter == null)
-                binding.recyclerView.adapter =
-                    ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
+                .take(1)
+                .collect {
+                    withContext(Dispatchers.Main) {
+                        scheduledTransactionAdapter?.setItems(it, false, requireContext())
+                    }
+                }
         }
 
-        viewLifecycleOwner.lifecycleScope.launch(job) {
-            transactionAdapter?.transactionsPager?.flow?.collectLatest { pagingData ->
-                transactionAdapter?.submitData(pagingData)
-            }
+        CoroutineScope(Dispatchers.IO).launch(job) {
+            val query = SimpleSQLiteQuery(
+                "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
+                arrayOf(DateTypeConverter.toString(selectedDate))
+            )
+            val factory = database.transactionDao.getTransactions(query)
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+                .take(1)
+                .collect { transactionAdapter.submitData(it) }
         }
     }
 
     companion object {
-        fun newInstance(): CalendarViewFragment {
-            val fragment = CalendarViewFragment()
-            val args = Bundle()
-            fragment.arguments = args
-            return fragment
-        }
+        fun newInstance(): CalendarViewFragment =
+            CalendarViewFragment().apply {
+                arguments = Bundle()
+            }
     }
 
     abstract class ActivityContract<T> : ActivityResultContract<T, Boolean>() {
