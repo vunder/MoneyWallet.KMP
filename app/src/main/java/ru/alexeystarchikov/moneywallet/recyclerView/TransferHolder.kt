@@ -85,7 +85,7 @@ class TransferHolder(
 
             binding.transferDest.text = String.format(
                 "[%s]",
-                if (otherTransaction != null) accounts[otherTransaction.accountId] else "<unknown>"
+                if (otherTransaction != null) accounts[otherTransaction.accountId]?.name else "<unknown>"
             )
         } else if (otherTransaction != null) {
             if (accounts[otherTransaction.accountId]?.type == AccountType.Loan) {
@@ -96,15 +96,16 @@ class TransferHolder(
                         R.string.transfer_from_account_to_debt_negative
                 )
                 @SuppressLint("SetTextI18n")
-                binding.transferDest.text = "[${accounts[otherTransaction.accountId]}]"
+                binding.transferDest.text =
+                    "[${accounts[otherTransaction.accountId]?.name ?: "<unknown>"}]"
             } else {
                 binding.transferDest.text = String.format(
                     binding.root.context.getString(if (this.transaction!!.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest),
-                    accounts[this.transaction!!.accountId]
+                    accounts[this.transaction!!.accountId]?.name ?: "<unknown>"
                 )
                 binding.transferSource.text = String.format(
                     binding.root.context.getString(if (this.transaction!!.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source),
-                    accounts[otherTransaction.accountId]
+                    accounts[otherTransaction.accountId]?.name ?: "<unknown>"
                 )
             }
         }
