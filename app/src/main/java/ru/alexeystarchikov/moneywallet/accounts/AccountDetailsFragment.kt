@@ -110,12 +110,12 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
 
     private fun balanceTextFlow() =
-        accountSelectAndSearchFlow().flatMapLatest { (search, select, accountInfo) ->
+        accountSelectAndSearchFlow().map { (search, select, accountInfo) ->
             if (search)
-                return@flatMapLatest flowOf(null)
+                return@map null
 
             if (select)
-                accountInfo.currency.amountToText(
+                return@map accountInfo.currency.amountToText(
                     mDatabase.transactionDao.sumTransactionsForAccount(
                         tracker.selection.map { it.getId() }
                     )
@@ -140,7 +140,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             } else {
                 accountInfo.currency.amountToText(balance)
             }
-            return@flatMapLatest flowOf(text)
+            return@map text
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
