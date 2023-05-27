@@ -11,6 +11,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -45,7 +47,7 @@ class CalendarViewFragment : FragmentBase() {
     private val viewModel: CalendarViewModel by activityViewModels()
     private var _binding: FragmentCalendarViewBinding? = null
     private val binding get() = _binding!!
-    private var transactionAdapter: TransactionAdapter? = null
+    private lateinit var transactionAdapter: TransactionAdapter
     private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
@@ -87,6 +89,12 @@ class CalendarViewFragment : FragmentBase() {
             }
         })
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
+        transactionAdapter = TransactionAdapter(
+            requireContext(),
+            database,
+            { editTransactionObserver.launch(it) },
+            null
+        )
         binding.addButton.setOnClickListener {
             if (!database.accountDao.hasItems()) {
                 if (context != null) {
@@ -242,16 +250,6 @@ class CalendarViewFragment : FragmentBase() {
             "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
             arrayOf(DateTypeConverter.toString(selectedDate))
         )
-        if (transactionAdapter == null)
-            transactionAdapter = TransactionAdapter(
-                requireContext(),
-                database,
-                database.transactionDao.getTransactions(query),
-                { editTransactionObserver.launch(it) },
-                null
-            )
-        else
-            transactionAdapter?.setDataSourceFactory(database.transactionDao.getTransactions(query))
 
         withContext(Dispatchers.Main) {
             if (binding.recyclerView.adapter == null)
@@ -260,9 +258,15 @@ class CalendarViewFragment : FragmentBase() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch(job) {
-            transactionAdapter?.transactionsPager?.flow?.collectLatest { pagingData ->
-                transactionAdapter?.submitData(pagingData)
-            }
+            val factory = database.transactionDao.getTransactions(query)
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+                .collect { transactionAdapter.submitData(it) }
         }
     }
 
