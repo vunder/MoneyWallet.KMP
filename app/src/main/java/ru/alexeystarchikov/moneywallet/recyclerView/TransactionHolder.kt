@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
@@ -28,8 +29,7 @@ class TransactionHolder(
     fun bind(
         transaction: Transaction,
         currencies: Dictionary<UUID?, Currency>,
-        accounts: Dictionary<UUID?, String?>,
-        accounts1: Dictionary<UUID?, Boolean?>,
+        accounts: Dictionary<UUID, Account?>,
         receivers: Dictionary<UUID?, String?>,
         categories: Dictionary<UUID?, String?>,
         projects: Dictionary<UUID?, String?>,
@@ -39,7 +39,11 @@ class TransactionHolder(
         isActive: Boolean
     ) {
         this.transaction = transaction
-        binding.root.background = if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(itemView.context, R.drawable.disabled_transaction_background) else null
+        val considerBalance = accounts[transaction.accountId]?.isConsiderBalance ?: true
+        binding.root.background = if (!considerBalance)
+            ContextCompat.getDrawable(itemView.context, R.drawable.disabled_transaction_background)
+        else
+            null
         binding.transactionIconType.setImageResource(
             if (transaction.amount > BigDecimal.ZERO) R.drawable.ic_arrow_income_24dp else R.drawable.ic_arrow_expense_24dp
         )
@@ -76,7 +80,8 @@ class TransactionHolder(
                     R.color.amountPositive
             )
         )
-        binding.transactionAccountNameOrBalance.text = accounts[this.transaction!!.accountId]
+        binding.transactionAccountNameOrBalance.text = accounts[transaction.accountId]?.name
+            ?: "[Deleted ${transaction.accountId}]"
         if (this.transaction!!.receiverId != null) {
             binding.transactionReceiver.text = receivers[this.transaction!!.receiverId]
             binding.transactionReceiver.visibility = View.VISIBLE

@@ -4,11 +4,11 @@ import android.annotation.SuppressLint
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -31,21 +31,23 @@ class TransferHolder(
     fun bind(
         transaction: Transaction,
         otherTransaction: Transaction?,
-        db: MoneyWalletDatabase,
         currencies: Dictionary<UUID?, Currency>,
-        accounts: Dictionary<UUID?, String?>,
-        accounts1: Dictionary<UUID?, Boolean?>,
+        accounts: Dictionary<UUID, Account?>,
         projects: Dictionary<UUID?, String?>,
         hasLocation: Boolean,
         hasImages: Boolean,
         isActive: Boolean
     ) {
         this.transaction = transaction
+        val considerBalance = accounts[transaction.accountId]?.isConsiderBalance ?: true
         binding.root.background =
-            if (!accounts1[transaction.accountId]!!) ContextCompat.getDrawable(
-                itemView.context,
-                R.drawable.disabled_transaction_background
-            ) else null
+            if (!considerBalance)
+                ContextCompat.getDrawable(
+                    itemView.context,
+                    R.drawable.disabled_transaction_background
+                )
+            else
+                null
         binding.transferIconLocation.visibility = if (hasLocation) View.VISIBLE else View.GONE
         binding.transferIconImages.visibility = if (hasImages) View.VISIBLE else View.GONE
         binding.transferIconConfirm.visibility =
@@ -70,9 +72,10 @@ class TransferHolder(
         }
         binding.transferAmount.text =
             currencies[this.transaction!!.accountId].amountToText(this.transaction!!.amount)
-        binding.transferAccountNameOrBalance.text = accounts[this.transaction!!.accountId]
-        val account = db.accountDao[this.transaction!!.accountId]
-        if (account != null && account.type == AccountType.Loan) {
+        binding.transferAccountNameOrBalance.text = accounts[transaction.accountId]?.name
+            ?: "[Deleted ${transaction.accountId}]"
+        val account = accounts[transaction.accountId]
+        if (account?.type == AccountType.Loan) {
             binding.transferSource.text = binding.root.context.getString(
                 if (this.transaction!!.amount > BigDecimal.ZERO)
                     R.string.transfer_from_debt_to_account_positive
@@ -85,7 +88,7 @@ class TransferHolder(
                 if (otherTransaction != null) accounts[otherTransaction.accountId] else "<unknown>"
             )
         } else if (otherTransaction != null) {
-            if (db.accountDao[otherTransaction.accountId]?.type == AccountType.Loan) {
+            if (accounts[otherTransaction.accountId]?.type == AccountType.Loan) {
                 binding.transferSource.text = binding.root.context.getString(
                     if (this.transaction!!.amount > BigDecimal.ZERO)
                         R.string.transfer_from_account_to_debt_positive

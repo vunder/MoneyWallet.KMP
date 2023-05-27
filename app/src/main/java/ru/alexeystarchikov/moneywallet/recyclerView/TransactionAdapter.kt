@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemTransactionTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.*
@@ -41,8 +42,7 @@ class TransactionAdapter(
     private val mCurrencies: Dictionary<UUID?, Currency> = Hashtable()
     private val preserveDecimals: Boolean = PreferencesHelper.getPreserveDecimals(context)
     private val dateFormat: String = PreferencesHelper.getTransactionDateFormat(context)
-    private val mAccounts: Dictionary<UUID?, String?> = Hashtable()
-    private val mAccounts1: Dictionary<UUID?, Boolean?> = Hashtable()
+    private val mAccounts: Dictionary<UUID, Account?> = Hashtable()
     private val mReceivers: Dictionary<UUID?, String?> = Hashtable()
     private val mCategories: Dictionary<UUID?, String?> = Hashtable()
     private val mProjects: Dictionary<UUID?, String?> = Hashtable()
@@ -67,16 +67,10 @@ class TransactionAdapter(
     }
 
     private fun processAccount(accountId: UUID, db: MoneyWalletDatabase) {
-        var accountName = mAccounts[accountId]
-        if (accountName == null) {
-            val account = db.accountDao[accountId]
-            accountName = account?.name ?: "[Deleted $accountId]"
-            mAccounts.put(accountId, accountName)
-        }
-        val flag = mAccounts1.get(accountId)
-        if (flag == null) {
-            val account = db.accountDao[accountId]
-            mAccounts1.put(accountId, account?.isConsiderBalance ?: true)
+        var account = mAccounts[accountId]
+        if (account == null) {
+            account = db.accountDao[accountId]
+            mAccounts.put(accountId, account)
         }
     }
 
@@ -144,7 +138,6 @@ class TransactionAdapter(
                 transaction,
                 mCurrencies,
                 mAccounts,
-                mAccounts1,
                 mReceivers,
                 mCategories,
                 mProjects,
@@ -162,19 +155,17 @@ class TransactionAdapter(
             (holder as TransferHolder).bind(
                 transaction,
                 otherTransaction,
-                mDatabase,
                 mCurrencies,
                 mAccounts,
-                mAccounts1,
                 mProjects,
                 hasLocation,
                 hasImages,
-                tracker != null && tracker!!.isSelected(
+                tracker?.isSelected(
                     createSelectionKey(
                         position,
                         transaction.id
                     )
-                )
+                ) ?: false
             )
         }
     }
