@@ -22,7 +22,6 @@ import java.util.*
 class TransactionAdapter(
     private val context: Context,
     private val mDatabase: MoneyWalletDatabase,
-    factory: DataSource.Factory<Int, Transaction>,
     private val clickListener: ((UUID) -> Unit)?,
     private val longClickListener: ((UUID, Int) -> Unit)?
 ) : PagingDataAdapter<Transaction, RecyclerView.ViewHolder>(object :
@@ -206,9 +205,5 @@ class TransactionAdapter(
             initialLoadSize = 50
         )
         _transactionsPager = Pager(config, pagingSourceFactory = factory.asPagingSourceFactory())
-    }
-
-    init {
-        setDataSourceFactory(factory)
     }
 }
