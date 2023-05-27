@@ -21,7 +21,7 @@ open class ReportViewFragmentBase : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    private lateinit var viewModel: CustomReportViewModel
+    protected lateinit var viewModel: CustomReportViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

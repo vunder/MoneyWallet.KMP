@@ -3,6 +3,9 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -381,6 +385,25 @@ open class CustomReportViewModel @Inject constructor(
             }
         }
     }
+
+    open fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        TODO("Not implemented")
+    }
+
+    fun getTransactions() = selectedChartItem()
+        .flatMapLatest {
+            val factory = database.transactionDao.getTransactions(createTransactionsQuery(it))
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            return@flatMapLatest Pager(
+                config,
+                pagingSourceFactory = factory.asPagingSourceFactory()
+            ).flow
+        }
 
     companion object {
         const val MAX_PARENT_LEVEL = 128
