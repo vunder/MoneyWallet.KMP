@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.DataSource
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -108,12 +110,13 @@ class BudgetDetailsViewModel @Inject constructor(
         return statisticsData
     }
 
-    fun transactions(): Flow<DataSource.Factory<Int, Transaction>> {
-        return mBudgetFlow.map { (id, _, type, _, _, _, startDate, endDate) ->
+    fun transactions(): Flow<PagingData<Transaction>> = mBudgetFlow
+        .map { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(
                 SimpleSQLiteQuery(
-                    getBudgetTransactionsQuery(id), arrayOf<Any>(
+                    getBudgetTransactionsQuery(id),
+                    arrayOf(
                         DateTypeConverter.toString(budgetTypeHelper.dateStart),
                         DateTypeConverter.toString(budgetTypeHelper.dateEnd),
                         DateTypeConverter.toString(budgetTypeHelper.dateStart),
@@ -122,7 +125,15 @@ class BudgetDetailsViewModel @Inject constructor(
                 )
             )
         }
-    }
+        .flatMapLatest { factory ->
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+        }
 
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {
         val builder = StringBuilder()
@@ -272,8 +283,10 @@ class BudgetDetailsViewModel @Inject constructor(
                         sdf.format(helper.budgetDateEnd)
                     )
                 }
+
                 BudgetType.Monthly -> pi.period =
                     SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.dateStart)
+
                 BudgetType.Yearly -> pi.period =
                     SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
             }

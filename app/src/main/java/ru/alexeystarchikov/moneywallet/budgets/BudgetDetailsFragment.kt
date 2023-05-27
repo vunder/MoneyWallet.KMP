@@ -12,8 +12,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.onEach
@@ -49,7 +47,6 @@ class BudgetDetailsFragment : FragmentBase() {
     private var adapter: TransactionAdapter? = null
     private var _binding: FragmentBudgetDetailsBinding? = null
     private val binding get() = _binding!!
-    private lateinit var job: Job
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -77,7 +74,13 @@ class BudgetDetailsFragment : FragmentBase() {
             }
         }
         binding.budgetDetailsTransactions.layoutManager = LinearLayoutManager(context)
-        binding.budgetDetailsStatistics.layoutManager = LinearLayoutManager(context)
+        adapter = TransactionAdapter(
+            requireContext(),
+            database,
+            ::editTransactionClick,
+            null
+        )
+        binding.budgetDetailsTransactions.adapter = adapter
 
         val actionBar = (activity as SingleFragmentActivity).supportActionBar!!
         val window = requireActivity().window
@@ -99,145 +102,106 @@ class BudgetDetailsFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.budget.collect { updateBudgetPeriodTitle(it) }
-            }
-        }
         val mainCurrency = viewModel.mainCurrency.onEach {
             it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         }
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(mainCurrency, viewModel.limit) { currency, limit ->
-                    currency.amountToText(limit)
-                }.collect { binding.budgetDetailsLimit.text = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.amountSpendStatus.collect {
-                    binding.budgetDetailsSpendHeader.text = when (it) {
-                        AmountSpend.Spend -> getString(R.string.budget_details_spend)
-                        AmountSpend.Earned -> getString(R.string.budget_details_earned)
-                        else -> ""
-                    }
+                launch {
+                    viewModel.budget.collect { updateBudgetPeriodTitle(it) }
                 }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(mainCurrency, viewModel.amountSpend) { currency, limit ->
-                    currency.amountToText(limit)
-                }.collect { binding.budgetDetailsSpend.text = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.amountLeftStatus.collect {
-                    binding.budgetDetailsLeftHeader.text = when (it) {
-                        AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
-                        AmountLeft.Left -> getString(R.string.budget_details_left)
-                        AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
-                        AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
-                        else -> ""
-                    }
+                launch {
+                    combine(mainCurrency, viewModel.limit) { currency, limit ->
+                        currency.amountToText(limit)
+                    }.collect { binding.budgetDetailsLimit.text = it }
                 }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(mainCurrency, viewModel.amountLeft) { currency, limit ->
-                    currency.amountToText(limit)
-                }.collect { binding.budgetDetailsLeft.text = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.progress().collect { x: Double ->
-                    binding.budgetDetailsProgress.progress = x.toInt()
-                    binding.budgetDetailsPercent.text =
-                        String.format(Locale.getDefault(), "%.2f%%", x)
-                }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.transactions().collect { factory ->
-                    if (::job.isInitialized)
-                        job.cancel()
-                    job = Job()
-                    if (adapter == null) {
-                        adapter = TransactionAdapter(
-                            requireContext(),
-                            database,
-                            factory,
-                            ::editTransactionClick,
-                            null
-                        )
-                        binding.budgetDetailsTransactions.adapter = adapter
-                    } else {
-                        adapter?.setDataSourceFactory(factory)
-                    }
-                    viewLifecycleOwner.lifecycleScope.launch(job) {
-                        adapter!!.transactionsPager.flow.collectLatest { pagingData ->
-                            adapter?.submitData(
-                                pagingData
-                            )
+                launch {
+                    viewModel.amountSpendStatus.collect {
+                        binding.budgetDetailsSpendHeader.text = when (it) {
+                            AmountSpend.Spend -> getString(R.string.budget_details_spend)
+                            AmountSpend.Earned -> getString(R.string.budget_details_earned)
+                            else -> ""
                         }
                     }
                 }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val adapterFlow = mainCurrency.onEach {
-                    val statisticsAdapter = BudgetStatisticsAdapter(it)
-                    binding.budgetDetailsStatistics.adapter = statisticsAdapter
+                launch {
+                    combine(mainCurrency, viewModel.amountSpend) { currency, limit ->
+                        currency.amountToText(limit)
+                    }.collect { binding.budgetDetailsSpend.text = it }
                 }
-                combine(adapterFlow, viewModel.statistics()) { _, list -> list }
-                    .collect {
-                        (binding.budgetDetailsStatistics.adapter as BudgetStatisticsAdapter).setItems(
-                            it
-                        )
+                launch {
+                    viewModel.amountLeftStatus.collect {
+                        binding.budgetDetailsLeftHeader.text = when (it) {
+                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
+                            AmountLeft.Left -> getString(R.string.budget_details_left)
+                            AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
+                            AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
+                            else -> ""
+                        }
                     }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.leftWithPeriodsHeader.collect {
-                    binding.leftWithPeriodsTitle.text = when (it) {
-                        AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
-                        AmountLeft.Left -> getString(R.string.budget_details_left)
-                        AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
-                        AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
-                        else -> ""
+                }
+                launch {
+                    combine(mainCurrency, viewModel.amountLeft) { currency, limit ->
+                        currency.amountToText(limit)
+                    }.collect { binding.budgetDetailsLeft.text = it }
+                }
+                launch {
+                    viewModel.progress().collect { x: Double ->
+                        binding.budgetDetailsProgress.progress = x.toInt()
+                        binding.budgetDetailsPercent.text =
+                            String.format(Locale.getDefault(), "%.2f%%", x)
                     }
+                }
+                launch {
+                    viewModel.transactions().collect {
+                        adapter?.submitData(it)
+                    }
+                }
+                launch {
+                    val adapterFlow = mainCurrency.onEach {
+                        val statisticsAdapter = BudgetStatisticsAdapter(it)
+                        binding.budgetDetailsStatistics.adapter = statisticsAdapter
+                    }
+                    combine(adapterFlow, viewModel.statistics()) { _, list -> list }
+                        .collect {
+                            (binding.budgetDetailsStatistics.adapter as BudgetStatisticsAdapter).setItems(
+                                it
+                            )
+                        }
+                }
+                launch {
+                    viewModel.leftWithPeriodsHeader.collect {
+                        binding.leftWithPeriodsTitle.text = when (it) {
+                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
+                            AmountLeft.Left -> getString(R.string.budget_details_left)
+                            AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
+                            AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
+                            else -> ""
+                        }
 
-                    binding.leftWithPeriodsTitle.visibility =
-                        if (it == AmountLeft.Unknown) View.GONE else View.VISIBLE
-                }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                combine(mainCurrency, viewModel.leftWithPeriodsValue) { currency, value ->
-                    if (value != null) {
-                        binding.leftWithPeriodsValue.visibility = View.VISIBLE
-                        binding.leftWithPeriodsValue.text =
-                            (if (value >= BigDecimal.ZERO) "+" else "-") + currency.amountToText(
-                                value.abs()
-                            )
-                        binding.leftWithPeriodsValue.setTextColor(
-                            ContextCompat.getColor(
-                                requireContext(),
-                                if (value >= BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative
-                            )
-                        )
-                    } else {
-                        binding.leftWithPeriodsValue.visibility = View.GONE
+                        binding.leftWithPeriodsTitle.visibility =
+                            if (it == AmountLeft.Unknown) View.GONE else View.VISIBLE
                     }
-                }.collect {}
+                }
+                launch {
+                    combine(mainCurrency, viewModel.leftWithPeriodsValue) { currency, value ->
+                        if (value != null) {
+                            binding.leftWithPeriodsValue.visibility = View.VISIBLE
+                            binding.leftWithPeriodsValue.text =
+                                (if (value >= BigDecimal.ZERO) "+" else "-") + currency.amountToText(
+                                    value.abs()
+                                )
+                            binding.leftWithPeriodsValue.setTextColor(
+                                ContextCompat.getColor(
+                                    requireContext(),
+                                    if (value >= BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative
+                                )
+                            )
+                        } else {
+                            binding.leftWithPeriodsValue.visibility = View.GONE
+                        }
+                    }.collect {}
+                }
             }
         }
     }
