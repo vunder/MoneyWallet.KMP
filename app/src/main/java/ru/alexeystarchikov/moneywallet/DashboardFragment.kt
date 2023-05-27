@@ -19,10 +19,12 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
@@ -296,7 +298,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     }
                 }
 
-                launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     _notificationsFlow.filter { it == "ScheduledTransaction" }
                         .flatMapLatest { mScheduleViewModel.schedule }
                         .map {
@@ -312,12 +314,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mScheduleAdapter.isInitialized }
                         .collect {
-                            mScheduleTitleAdapter.setItems(it.isNotEmpty())
-                            mScheduleAdapter.submitList(it)
+                            withContext(Dispatchers.Main) {
+                                mScheduleTitleAdapter.setItems(it.isNotEmpty())
+                                mScheduleAdapter.submitList(it)
+                            }
                         }
                 }
 
-                launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     _notificationsFlow.filter { it == "Budget" }
                         .flatMapLatest { mBudgetsViewModel.budgets }
                         .map {
@@ -330,8 +334,10 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mBudgetsAdapter.isInitialized }
                         .collect {
-                            mBudgetsTitleAdapter.setItems(it.isNotEmpty())
-                            mBudgetsAdapter.submitList(it)
+                            withContext(Dispatchers.Main) {
+                                mBudgetsTitleAdapter.setItems(it.isNotEmpty())
+                                mBudgetsAdapter.submitList(it)
+                            }
                         }
                 }
             }
