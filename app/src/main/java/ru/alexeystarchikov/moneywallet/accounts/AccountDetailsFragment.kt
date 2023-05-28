@@ -324,162 +324,162 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
 //                launch {
 //                    mViewModel.searchPattern.collect {
 //                        val searchView = optionsMenu?.findItem(R.id.list_transaction_menu_search)?.actionView as? SearchView
 //                        searchView?.setQuery(it, false)
 //                    }
 //                }
-                launch {
-                    mViewModel.accountFlow
-                        .onEach {
-                            it.currency.setPreserveDecimals(
-                                PreferencesHelper.getPreserveDecimals(requireContext())
-                            )
-                        }
-                        .map { it.account }
-                        .collect { account ->
-                            if (account.hasImage() && account.image != null) {
-                                try {
-                                    val bmp =
-                                        decodeSampledBitmapFromResource(account.image!!, 100, 100)
-                                    binding.image.setImageBitmap(bmp)
-                                } catch (e: Exception) {
-                                    binding.image.setImageResource(account.type.getImageResource())
-                                }
-                            } else {
+            launch {
+                mViewModel.accountFlow
+                    .onEach {
+                        it.currency.setPreserveDecimals(
+                            PreferencesHelper.getPreserveDecimals(requireContext())
+                        )
+                    }
+                    .map { it.account }
+                    .collect { account ->
+                        if (account.hasImage() && account.image != null) {
+                            try {
+                                val bmp =
+                                    decodeSampledBitmapFromResource(account.image!!, 100, 100)
+                                binding.image.setImageBitmap(bmp)
+                            } catch (e: Exception) {
                                 binding.image.setImageResource(account.type.getImageResource())
                             }
-                            val searchView =
-                                optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                            searchActive = searchView?.isIconified == false
-                            _searchModeFlow.tryEmit(searchActive)
-                            binding.image.isVisible = !searchActive && !tracker.hasSelection()
-
-                            val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                val windowMetrics =
-                                    requireActivity().windowManager.currentWindowMetrics
-                                val insets = windowMetrics.windowInsets
-                                    .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
-                                windowMetrics.bounds.width() - insets.left - insets.right
-                            } else {
-                                val displayMetrics = DisplayMetrics()
-                                requireActivity().windowManager.defaultDisplay.getMetrics(
-                                    displayMetrics
-                                )
-                                displayMetrics.widthPixels
-                            }
-
-                            val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
-                            binding.name.apply {
-                                maxWidth = screenWidth - px
-                                text = if (searchActive) null else account.name
-                            }
-                            if (account.balance == null) {
-                                account.balance = mDatabase.accountDao.getBalance(account.id)
-                            }
-                        }
-                }
-                launch {
-                    balanceTextFlow().collect { binding.balance.text = it }
-                }
-                launch {
-                    accountNameFlow().collect { binding.name.text = it }
-                }
-                launch {
-                    mViewModel.filter.collect {
-                        when (it) {
-                            TransactionFilterModeEnum.None -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_none_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.NotConfirmedOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.ConfirmedOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.ExcludeTransfers -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.TransfersOnly -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
-                                    true
-                            }
-
-                            TransactionFilterModeEnum.Incomes -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_arrow_income_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
-                            }
-
-                            TransactionFilterModeEnum.Expenses -> {
-                                optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                                    ?.setIcon(R.drawable.ic_arrow_expense_24dp)
-                                optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
-                            }
-                        }
-                    }
-                }
-                launch {
-                    mViewModel.getFilterPanelText().collect { (amountText, count) ->
-                        val text = getString(
-                            R.string.transactions_filter_total_sum,
-                            amountText,
-                            count
-                        )
-                        if (snackbar == null) {
-                            snackbar = createSnackBar(text)
                         } else {
-                            snackbar?.setText(text)
+                            binding.image.setImageResource(account.type.getImageResource())
                         }
-                        snackbar?.show()
+                        val searchView =
+                            optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+                        searchActive = searchView?.isIconified == false
+                        _searchModeFlow.tryEmit(searchActive)
+                        binding.image.isVisible = !searchActive && !tracker.hasSelection()
+
+                        val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            val windowMetrics =
+                                requireActivity().windowManager.currentWindowMetrics
+                            val insets = windowMetrics.windowInsets
+                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+                            windowMetrics.bounds.width() - insets.left - insets.right
+                        } else {
+                            val displayMetrics = DisplayMetrics()
+                            requireActivity().windowManager.defaultDisplay.getMetrics(
+                                displayMetrics
+                            )
+                            displayMetrics.widthPixels
+                        }
+
+                        val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
+                        binding.name.apply {
+                            maxWidth = screenWidth - px
+                            text = if (searchActive) null else account.name
+                        }
+                        if (account.balance == null) {
+                            account.balance = mDatabase.accountDao.getBalance(account.id)
+                        }
+                    }
+            }
+            launch {
+                balanceTextFlow().collect { binding.balance.text = it }
+            }
+            launch {
+                accountNameFlow().collect { binding.name.text = it }
+            }
+            launch {
+                mViewModel.filter.collect {
+                    when (it) {
+                        TransactionFilterModeEnum.None -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+                        }
+
+                        TransactionFilterModeEnum.NotConfirmedOnly -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked =
+                                true
+                        }
+
+                        TransactionFilterModeEnum.ConfirmedOnly -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
+                        }
+
+                        TransactionFilterModeEnum.ExcludeTransfers -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked =
+                                true
+                        }
+
+                        TransactionFilterModeEnum.TransfersOnly -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked =
+                                true
+                        }
+
+                        TransactionFilterModeEnum.Incomes -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_arrow_income_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
+                        }
+
+                        TransactionFilterModeEnum.Expenses -> {
+                            optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+                                ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+                            optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
+                        }
                     }
                 }
-                launch {
-                    mViewModel.getTransactions()
-                        .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                        .collectLatest {
-                            _selectedCountFlow.tryEmit(0)
-                            updateSelectionMode()
-                            adapter.setPagedList(it)
-                        }
+            }
+            launch {
+                mViewModel.getFilterPanelText().collect { (amountText, count) ->
+                    val text = getString(
+                        R.string.transactions_filter_total_sum,
+                        amountText,
+                        count
+                    )
+                    if (snackbar == null) {
+                        snackbar = createSnackBar(text)
+                    } else {
+                        snackbar?.setText(text)
+                    }
+                    snackbar?.show()
                 }
-                launch {
-                    // Hiding filter panel if no filter
-                    mViewModel.hasAnyFiltering
-                        .onEach {
-                            if (::adapter.isInitialized)
-                                adapter.setHasSearchOrFilter(it)
-                            // Clearing current selection
-                            if (::tracker.isInitialized) {
-                                if (!tracker.clearSelection())
-                                // If nothing to clear - just refresh UI state
-                                // Otherwise UI update will be triggered by selection change
-                                    updateSelectionMode()
-                            }
+            }
+            launch {
+                mViewModel.getTransactions()
+                    .onCompletion {
+                        adapter.removeLoadStateListener(loadStateListener)
+                    }
+                    .collect {
+                        _selectedCountFlow.tryEmit(0)
+                        updateSelectionMode()
+                        adapter.setPagedList(it)
+                    }
+            }
+            launch {
+                // Hiding filter panel if no filter
+                mViewModel.hasAnyFiltering
+                    .onEach {
+                        if (::adapter.isInitialized)
+                            adapter.setHasSearchOrFilter(it)
+                        // Clearing current selection
+                        if (::tracker.isInitialized) {
+                            if (!tracker.clearSelection())
+                            // If nothing to clear - just refresh UI state
+                            // Otherwise UI update will be triggered by selection change
+                                updateSelectionMode()
                         }
-                        .collect {
-                            if (!it)
-                                snackbar?.dismiss()
-                        }
-                }
+                    }
+                    .collect {
+                        if (!it)
+                            snackbar?.dismiss()
+                    }
             }
         }
     }

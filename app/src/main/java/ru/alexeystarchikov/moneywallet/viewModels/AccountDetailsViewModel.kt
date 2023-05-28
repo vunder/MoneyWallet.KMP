@@ -72,15 +72,15 @@ open class AccountDetailsViewModel @Inject constructor(
             Pager(
                 config,
                 pagingSourceFactory = factory.asPagingSourceFactory(),
-                remoteMediator = object : RemoteMediator<Int, Transaction>() {
-                    override suspend fun load(
-                        loadType: LoadType,
-                        state: PagingState<Int, Transaction>
-                    ): MediatorResult {
-                        Log.d("details", "mediator $loadType $state")
-                        return MediatorResult.Success(state.isEmpty())
-                    }
-                }
+//                remoteMediator = object : RemoteMediator<Int, Transaction>() {
+//                    override suspend fun load(
+//                        loadType: LoadType,
+//                        state: PagingState<Int, Transaction>
+//                    ): MediatorResult {
+//                        Log.d("details", "mediator $loadType $state")
+//                        return MediatorResult.Success(state.isEmpty())
+//                    }
+//                }
             ).flow
         }
 
