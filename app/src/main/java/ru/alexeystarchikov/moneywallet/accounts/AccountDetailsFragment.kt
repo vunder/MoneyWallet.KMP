@@ -453,14 +453,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             }
             launch {
                 mViewModel.getTransactions()
-                    .onCompletion {
-                        adapter.removeLoadStateListener(loadStateListener)
-                    }
-                    .collect {
-                        _selectedCountFlow.tryEmit(0)
-                        updateSelectionMode()
-                        adapter.setPagedList(it)
-                    }
+                    .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
+                    .collect { adapter.setPagedList(it) }
             }
             launch {
                 // Hiding filter panel if no filter
