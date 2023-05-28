@@ -196,6 +196,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        mViewModel.triggerDate()
+
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         updateTilesLayout(this.resources.configuration.orientation)

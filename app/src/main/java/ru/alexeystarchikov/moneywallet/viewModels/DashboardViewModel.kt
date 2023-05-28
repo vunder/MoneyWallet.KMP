@@ -36,17 +36,27 @@ class DashboardViewModel @Inject constructor(
     private var mInternalCounter = 0
     private val mChangesFlow = MutableStateFlow(mInternalCounter)
 
+    private val _currentDate = mSavedStateHandle.getStateFlow(
+        "Date",
+        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+    ).distinctUntilChangedBy { it.timeInMillis }
+
     val mainCurrency = mDatabase.currencyRepo.mainCurrency
     val changes = combine(
         mainCurrency,
-        mChangesFlow
-    ) { currency, _ -> currency }
+        mChangesFlow,
+        _currentDate
+    ) { currency, _, _ -> currency }
 
     private fun raiseChanges() = viewModelScope.launch {
         mChangesFlow.emit(++mInternalCounter)
     }
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
+
+    fun triggerDate() {
+        mSavedStateHandle["Date"] = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+    }
 
     fun readValues(preferences: SharedPreferences) {
         mDayIncomeOld = mDayIncome
