@@ -23,6 +23,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -252,11 +254,6 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                 }
             }
             launch {
-                mViewModel.getTransactions()
-                    .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                    .collectLatest { adapter.submitData(it) }
-            }
-            launch {
                 // Hiding filter panel if no filter
                 mViewModel.hasAnyFiltering
                     .onEach {
@@ -271,6 +268,11 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                             snackbar?.dismiss()
                     }
             }
+        }
+        CoroutineScope(Dispatchers.IO).launch {
+            mViewModel.getTransactions()
+                .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
+                .collectLatest { adapter.submitData(it) }
         }
     }
 
