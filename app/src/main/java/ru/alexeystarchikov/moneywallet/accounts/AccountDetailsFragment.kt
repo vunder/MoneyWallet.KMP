@@ -454,7 +454,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             launch {
                 mViewModel.getTransactions()
                     .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                    .collect { adapter.setPagedList(it) }
+                    .collectLatest { adapter.setPagedList(it) }
             }
             launch {
                 // Hiding filter panel if no filter
@@ -1086,27 +1086,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
         optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
-    }
-
-    private fun getBalance(account: Account, balance: BigDecimal, currency: Currency): String {
-        val absAmountText = currency.amountToText(balance.abs())
-        return if (account.type == AccountType.Loan) {
-            when {
-                balance > BigDecimal.ZERO -> {
-                    getString(R.string.account_loan_owes_you) + " " + absAmountText
-                }
-
-                balance < BigDecimal.ZERO -> {
-                    getString(R.string.account_loan_you_owe) + " " + absAmountText
-                }
-
-                else -> {
-                    getString(R.string.dialog_ok)
-                }
-            }
-        } else {
-            currency.amountToText(balance)
-        }
     }
 
     private fun createSnackBar(text: String) =

@@ -254,7 +254,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             launch {
                 mViewModel.getTransactions()
                     .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                    .collect { adapter.submitData(it) }
+                    .collectLatest { adapter.submitData(it) }
             }
             launch {
                 // Hiding filter panel if no filter
