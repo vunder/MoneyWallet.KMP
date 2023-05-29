@@ -23,7 +23,7 @@ class ScheduledTransactionAdapter(
     private var showHeaders = false
 
     private fun getTitle(transaction: ScheduledTransaction, context: Context): String {
-        val calendar = Calendar.getInstance(Locale.getDefault())
+        val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
         calendar.resetTime()
         val now = calendar.time
         val dof = calendar[Calendar.DAY_OF_WEEK]
@@ -37,7 +37,7 @@ class ScheduledTransactionAdapter(
         val week = calendar.time
         calendar.add(Calendar.DATE, -shift)
         calendar.add(Calendar.MONTH, 1)
-        val monthCalendar = Calendar.getInstance(Locale.getDefault())
+        val monthCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
         calendar.resetTime()
         monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
         monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
