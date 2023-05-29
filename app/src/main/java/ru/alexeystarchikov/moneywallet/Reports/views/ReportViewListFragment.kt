@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
@@ -20,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.util.*
 
 class ReportViewListFragment : ReportViewFragmentBase() {
     private var _binding: FragmentReportViewListBinding? = null
@@ -34,7 +34,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         _binding = FragmentReportViewListBinding.inflate(inflater, container, false)
 
         binding.listView.layoutManager = LinearLayoutManager(context)
-        binding.listView.adapter = ReportListAdapter()
+        binding.listView.adapter = ReportListAdapter { viewModel.setChartItem(it) }
 
         return binding.root
     }
@@ -50,7 +50,10 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                         combine(
                             viewModel.chartItems(),
                             viewModel.reportCurrency()
-                        ) { list, currency -> adapter.setItems(list, currency) }.collect()
+                        ) { list, currency ->
+                            adapter.mCurrency = currency
+                            adapter.submitList(list)
+                        }.collect()
                     }
                 }
                 launch {
@@ -69,12 +72,12 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         _binding = null
     }
 
-    private inner class ReportLineHolder(
+    private class ReportLineHolder(
         inflater: LayoutInflater,
         parent: ViewGroup?,
-        private val currency: Currency
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)),
-        View.OnClickListener {
+        private val currency: Currency,
+        private val onClick: (ChartItem) -> Unit
+    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)) {
         private val mTitle: TextView = itemView.findViewById(R.id.report_line_title)
         private val mValue: TextView = itemView.findViewById(R.id.report_line_value)
         private val mSecondaryValue: TextView = itemView.findViewById(R.id.report_line_value_second)
@@ -97,10 +100,6 @@ class ReportViewListFragment : ReportViewFragmentBase() {
             mValue.text = currency.amountToText(item.Value)
         }
 
-        override fun onClick(v: View) {
-            viewModel.setChartItem(mChartItem!!)
-        }
-
         init {
             val color = mValue.currentTextColor
             val r = Color.red(color)
@@ -108,52 +107,33 @@ class ReportViewListFragment : ReportViewFragmentBase() {
             val b = Color.blue(color)
             val a = Color.alpha(color)
             mValue.setTextColor(Color.argb((a * 0.8).toInt(), r, g, b))
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener { onClick(mChartItem!!) }
         }
     }
 
-    private inner class ReportListAdapter : RecyclerView.Adapter<ReportLineHolder>() {
-        private var mItems: List<ChartItem> = ArrayList()
-        private lateinit var mCurrency: Currency
+    private class ReportListAdapter(
+        private val onClick: (ChartItem) -> Unit
+    ) : ListAdapter<ChartItem, ReportLineHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<ChartItem>() {
+                override fun areItemsTheSame(oldItem: ChartItem, newItem: ChartItem) =
+                    oldItem.Id == newItem.Id
 
-        override fun getItemCount(): Int {
-            return mItems.size
-        }
+                override fun areContentsTheSame(oldItem: ChartItem, newItem: ChartItem) =
+                    oldItem.sameAs(newItem)
 
-        override fun onBindViewHolder(reportLineHolder: ReportLineHolder, position: Int) {
-            reportLineHolder.bind(mItems[position])
-        }
-
-        override fun onCreateViewHolder(viewGroup: ViewGroup, position: Int): ReportLineHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ReportLineHolder(layoutInflater, viewGroup, mCurrency)
-        }
-
-        fun setItems(items: List<ChartItem>, currency: Currency) {
-            if (::mCurrency.isInitialized && mCurrency.id != currency.id)
-                mItems = emptyList()
-            mCurrency = currency
-            val diffResult = DiffUtil.calculateDiff(ChartItemDiffCallback(mItems, items))
-            mItems = items.toList()
-            diffResult.dispatchUpdatesTo(this)
-        }
-
-        private inner class ChartItemDiffCallback(
-            private val oldItems: List<ChartItem>,
-            private val newItems: List<ChartItem>
-        ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int = oldItems.size
-
-            override fun getNewListSize(): Int = newItems.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return oldItems[oldItemPosition].Id == newItems[newItemPosition].Id
             }
+        }
 
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                return oldItems[oldItemPosition].Title == newItems[newItemPosition].Title &&
-                        oldItems[oldItemPosition].Value.compareTo(newItems[newItemPosition].Value) == 0
-            }
+        lateinit var mCurrency: Currency
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReportLineHolder {
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return ReportLineHolder(layoutInflater, parent, mCurrency, onClick)
+        }
+
+        override fun onBindViewHolder(holder: ReportLineHolder, position: Int) {
+            holder.bind(getItem(position))
         }
     }
 }
