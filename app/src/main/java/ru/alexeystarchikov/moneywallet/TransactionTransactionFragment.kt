@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.text.format.DateFormat
@@ -35,7 +36,11 @@ import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.*
+
 
 class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private var _binding: FragmentTransactionTransactionBinding? = null
@@ -379,14 +384,20 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private fun dateClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
+        var millis =viewModel.date.time
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val local = LocalDateTime.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DATE], 0, 0)
+            millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+        }
 
         MaterialDatePicker.Builder.datePicker()
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-            .setSelection(viewModel.date.time)
+            .setSelection(millis)
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    val newCalendar = Calendar.getInstance(Locale.getDefault())
+                    val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
                     newCalendar.timeInMillis = dateInMillis
                     calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
                     calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
