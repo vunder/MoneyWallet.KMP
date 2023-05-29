@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.LayoutInflater
@@ -24,6 +25,9 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.math.BigDecimal
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.*
 import javax.inject.Inject
 
@@ -106,15 +110,31 @@ class DepositEditFragment : FragmentBase() {
     }
 
     private fun startDateClick() {
+        var millis = _viewModel.startDate.time
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.timeInMillis = millis
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val local = LocalDateTime.of(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH] + 1,
+                calendar[Calendar.DATE],
+                0,
+                0
+            )
+            millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+        }
         MaterialDatePicker.Builder.datePicker()
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-            .setSelection(_viewModel.startDate.time)
+            .setSelection(millis)
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    val calendar = Calendar.getInstance(Locale.getDefault())
-                    calendar.timeInMillis = dateInMillis
-                    calendar.resetTime()
+                    val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                    newCalendar.timeInMillis = dateInMillis
+                    calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                    calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                    calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
                     _viewModel.startDate = calendar.time
                 }
             }
@@ -122,15 +142,31 @@ class DepositEditFragment : FragmentBase() {
     }
 
     private fun endDateClick() {
+        var millis = _viewModel.endDate.time
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.timeInMillis = millis
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val local = LocalDateTime.of(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH] + 1,
+                calendar[Calendar.DATE],
+                0,
+                0
+            )
+            millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+        }
         MaterialDatePicker.Builder.datePicker()
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-            .setSelection(_viewModel.endDate.time)
+            .setSelection(millis)
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    val calendar = Calendar.getInstance(Locale.getDefault())
-                    calendar.timeInMillis = dateInMillis
-                    calendar.resetTime()
+                    val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                    newCalendar.timeInMillis = dateInMillis
+                    calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                    calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                    calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
                     _viewModel.endDate = calendar.time
                 }
             }

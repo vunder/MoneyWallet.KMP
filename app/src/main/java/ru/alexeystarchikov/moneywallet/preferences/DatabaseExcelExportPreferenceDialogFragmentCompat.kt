@@ -36,6 +36,9 @@ import java.io.File
 import java.io.FileOutputStream
 import java.lang.Exception
 import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.*
 
 @AndroidEntryPoint
@@ -205,7 +208,11 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
             if (exportJob.isActive) {
                 val file = File(exportFolder, filename)
                 val uri =
-                    FileProvider.getUriForFile(requireContext(), "${BuildConfig.APPLICATION_ID}.provider", file)
+                    FileProvider.getUriForFile(
+                        requireContext(),
+                        "${BuildConfig.APPLICATION_ID}.provider",
+                        file
+                    )
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.ms-excel"
                     putExtra(Intent.EXTRA_STREAM, uri)
@@ -260,16 +267,31 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
 
     private fun dateClick(v: View) {
         val date = if (v.id == R.id.start_date) startDate else endDate
+        var millis = date.time
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.timeInMillis = millis
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val local = LocalDateTime.of(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH] + 1,
+                calendar[Calendar.DATE],
+                0,
+                0
+            )
+            millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+        }
         MaterialDatePicker.Builder.datePicker()
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-            .setSelection(date.time)
+            .setSelection(millis)
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    val calendar = Calendar.getInstance(Locale.getDefault())
-                    calendar.timeInMillis = dateInMillis
-                    calendar.resetTime()
+                    val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                    newCalendar.timeInMillis = dateInMillis
+                    calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                    calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                    calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
 
                     if (v.id == R.id.start_date) {
                         startDate = calendar.time

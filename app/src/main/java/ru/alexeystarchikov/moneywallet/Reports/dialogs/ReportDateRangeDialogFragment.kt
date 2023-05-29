@@ -22,6 +22,9 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportsDateRangeBinding
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.text.DateFormat
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.*
 import javax.inject.Inject
 
@@ -116,15 +119,31 @@ class ReportDateRangeDialogFragment : DialogFragment() {
     @SuppressLint("ClickableViewAccessibility")
     private fun setupDateInput() {
         val startDateListener = View.OnClickListener {
+            var millis = mDates[0]!!.time
+            val calendar = Calendar.getInstance(Locale.getDefault())
+            calendar.timeInMillis = millis
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val local = LocalDateTime.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DATE],
+                    0,
+                    0
+                )
+                millis =
+                    local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+            }
             MaterialDatePicker.Builder.datePicker()
                 .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-                .setSelection(mDates[0]!!.time)
+                .setSelection(millis)
                 .build()
                 .apply {
                     addOnPositiveButtonClickListener { dateInMillis ->
-                        val calendar = Calendar.getInstance(Locale.getDefault())
-                        calendar.timeInMillis = dateInMillis
-                        calendar.resetTime()
+                        val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                        newCalendar.timeInMillis = dateInMillis
+                        calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                        calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                        calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
                         binding.dateRangeStart.text =
                             DateFormat.getDateInstance().format(calendar.time)
                         mDates[0] = calendar.time
@@ -150,15 +169,32 @@ class ReportDateRangeDialogFragment : DialogFragment() {
         }
 
         val endDateListener = View.OnClickListener {
+            var millis = mDates[1]!!.time
+            val calendar = Calendar.getInstance(Locale.getDefault())
+            calendar.timeInMillis = millis
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val local = LocalDateTime.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DATE],
+                    0,
+                    0
+                )
+                millis =
+                    local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
+            }
             MaterialDatePicker.Builder.datePicker()
                 .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
-                .setSelection(mDates[1]!!.time)
+                .setSelection(millis)
                 .build()
                 .apply {
                     addOnPositiveButtonClickListener { dateInMillis ->
-                        val calendar = Calendar.getInstance(Locale.getDefault())
-                        calendar.timeInMillis = dateInMillis
-                        calendar.resetTime()
+                        val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                        newCalendar.timeInMillis = dateInMillis
+                        calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
+                        calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
+                        calendar[Calendar.DATE] = newCalendar[Calendar.DATE]
                         binding.dateRangeEnd.text =
                             DateFormat.getDateInstance().format(calendar.time)
                         mDates[1] = calendar.time
