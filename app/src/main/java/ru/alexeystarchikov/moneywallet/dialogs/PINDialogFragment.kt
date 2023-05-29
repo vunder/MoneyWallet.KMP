@@ -113,6 +113,7 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 binding.pinThird.setText("")
                 binding.pinForth.setText("")
             }
+
             1 -> {
                 setFocusedPinBackground(binding.pinSecond)
                 binding.pinFirst.setText(s[0].toString())
@@ -120,17 +121,20 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                 binding.pinThird.setText("")
                 binding.pinForth.setText("")
             }
+
             2 -> {
                 setFocusedPinBackground(binding.pinThird)
                 binding.pinSecond.setText(s[1].toString())
                 binding.pinThird.setText("")
                 binding.pinForth.setText("")
             }
+
             3 -> {
                 setFocusedPinBackground(binding.pinForth)
                 binding.pinThird.setText(s[2].toString())
                 binding.pinForth.setText("")
             }
+
             4 -> {
                 setDefaultPinBackground(binding.pinForth)
                 binding.pinForth.setText(s[3].toString())
@@ -263,10 +267,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                     newPin = enteredPin
                     binding.message.setText(R.string.prefs_security_confirm_pin)
                 }
+
                 enteredPin == newPin -> {
                     skipDismissLogic = true
                     pinListener?.invoke(enteredPin)
                 }
+
                 else -> {
                     newPin = null
                     binding.message.setText(R.string.prefs_security_enter_new_pin)
@@ -295,10 +301,12 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
                         newPin = enteredPin
                         binding.message.setText(R.string.prefs_security_confirm_pin)
                     }
+
                     enteredPin == newPin -> {
                         skipDismissLogic = true
                         pinListener?.invoke(enteredPin)
                     }
+
                     else -> {
                         newPin = null
                         binding.message.setText(R.string.prefs_security_enter_new_pin)
@@ -326,9 +334,9 @@ class PINDialogFragment : DialogFragment(), View.OnFocusChangeListener, View.OnK
         binding.image.visibility = View.GONE
         /*if (binding.pinEntryView.value.isNotEmpty()) binding.pinEntryView.clearValue()
         binding.pinEntryView.clearFocus()*/
-        val executor = ContextCompat.getMainExecutor(requireContext())
-        biometricPrompt =
-            BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+        biometricPrompt = BiometricPrompt(
+            this,
+            object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
                     biometricPrompt = null

@@ -75,9 +75,8 @@ class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenc
             if (useBiometrics) {
                 sharedPreferences?.edit()
                     ?.putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)?.apply()
-                val executor = ContextCompat.getMainExecutor(requireContext())
-                biometricPrompt = BiometricPrompt(this,
-                    executor,
+                biometricPrompt = BiometricPrompt(
+                    this,
                     object : BiometricPrompt.AuthenticationCallback() {
                         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                             super.onAuthenticationSucceeded(result)
