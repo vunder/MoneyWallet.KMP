@@ -129,6 +129,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
     private fun updateView() {
         val viewModel = ViewModelProvider(this, viewModelFactory)[ReportsViewModel::class.java]
+        viewModel.initialize(this)
         adapter = ReportAdapter(null)
         lifecycleScope.launch {
             viewModel.reports.collect { reports ->
