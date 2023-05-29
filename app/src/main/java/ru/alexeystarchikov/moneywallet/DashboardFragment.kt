@@ -54,6 +54,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
     private val _eventsReceiver = EventsReceiver()
     private val _notificationsFlow = MutableSharedFlow<String>(2)
+    private val _reviewInitFlow = MutableStateFlow(false)
+    private val _scheduleInitFlow = MutableStateFlow(false)
+    private val _budgetsInitFlow = MutableStateFlow(false)
 
     private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
@@ -119,6 +122,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private fun updateView() {
         if (mCurrency == null)
             return
+
+        _reviewInitFlow.update { true }
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         val daily = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
@@ -318,8 +323,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             withContext(Dispatchers.Main) {
                                 mScheduleTitleAdapter.setItems(it.isNotEmpty())
-                                mScheduleAdapter.submitList(it)
                             }
+                            mScheduleAdapter.submitList(it)
+                            _scheduleInitFlow.update { true }
                         }
                 }
 
@@ -338,7 +344,23 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             withContext(Dispatchers.Main) {
                                 mBudgetsTitleAdapter.setItems(it.isNotEmpty())
-                                mBudgetsAdapter.submitList(it)
+                            }
+                            mBudgetsAdapter.submitList(it)
+                            _budgetsInitFlow.update { true }
+                        }
+                }
+
+                launch {
+                    combine(
+                        _reviewInitFlow,
+                        _scheduleInitFlow,
+                        _budgetsInitFlow
+                    ) { i1, i2, i3 -> i1 && i2 && i3 }
+                        .filter { it }
+                        .take(1)
+                        .collect {
+                            withContext(Dispatchers.Main) {
+                                _binding?.tilesView?.layoutManager?.scrollToPosition(0)
                             }
                         }
                 }
