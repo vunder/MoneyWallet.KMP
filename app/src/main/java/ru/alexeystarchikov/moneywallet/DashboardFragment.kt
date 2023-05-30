@@ -375,9 +375,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .filter { it }
                         .take(1)
                         .collect {
-                            withContext(Dispatchers.Main) {
-                                _binding?.tilesView?.layoutManager?.scrollToPosition(0)
-                            }
+                            _binding?.tilesView?.layoutManager?.scrollToPosition(0)
                         }
                 }
             }
