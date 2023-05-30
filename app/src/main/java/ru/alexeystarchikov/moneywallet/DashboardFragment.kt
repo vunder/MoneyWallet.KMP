@@ -305,7 +305,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     }
                 }
 
-                CoroutineScope(Dispatchers.IO).launch {
+                launch {
                     _notificationsFlow.filter { it == "ScheduledTransaction" }
                         .flatMapLatest { mScheduleViewModel.schedule }
                         .map {
@@ -321,15 +321,13 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mScheduleAdapter.isInitialized }
                         .collect {
-                            withContext(Dispatchers.Main) {
-                                mScheduleTitleAdapter.setItems(it.isNotEmpty())
-                            }
+                            mScheduleTitleAdapter.setItems(it.isNotEmpty())
                             mScheduleAdapter.submitList(it)
                             _scheduleInitFlow.update { true }
                         }
                 }
 
-                CoroutineScope(Dispatchers.IO).launch {
+                launch {
                     _notificationsFlow.filter { it == "Budget" }
                         .flatMapLatest { mBudgetsViewModel.budgets }
                         .map {
@@ -342,9 +340,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mBudgetsAdapter.isInitialized }
                         .collect {
-                            withContext(Dispatchers.Main) {
-                                mBudgetsTitleAdapter.setItems(it.isNotEmpty())
-                            }
+                            mBudgetsTitleAdapter.setItems(it.isNotEmpty())
                             mBudgetsAdapter.submitList(it)
                             _budgetsInitFlow.update { true }
                         }
