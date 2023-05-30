@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -70,10 +69,29 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
     private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
+    private val _reviewObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            _reviewInitFlow.update { true }
+//            mTilesAdapter.unregisterAdapterDataObserver(this)
+        }
+    }
+    private val _scheduleObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            _scheduleInitFlow.update { true }
+//            mScheduleAdapter.unregisterAdapterDataObserver(this)
+        }
+    }
+    private val _budgetsObserver = object : RecyclerView.AdapterDataObserver() {
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            _budgetsInitFlow.update { true }
+//            mBudgetsAdapter.unregisterAdapterDataObserver(this)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        mTilesAdapter.registerAdapterDataObserver(_reviewObserver)
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
         lifecycleScope.launch {
@@ -122,8 +140,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private fun updateView() {
         if (mCurrency == null)
             return
-
-        _reviewInitFlow.update { true }
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         val daily = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
@@ -261,6 +277,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                                     }
                             }
                         }
+                        mScheduleAdapter.registerAdapterDataObserver(_scheduleObserver)
                         mAdapter.addAdapter(2, mScheduleAdapter)
                         _notificationsFlow.emit("ScheduledTransaction")
 
@@ -300,6 +317,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                                 )
                             startActivity(intent, activityOptions.toBundle())
                         }
+                        mBudgetsAdapter.registerAdapterDataObserver(_budgetsObserver)
                         mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
                         _notificationsFlow.emit("Budget")
                     }
@@ -323,7 +341,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             mScheduleTitleAdapter.setItems(it.isNotEmpty())
                             mScheduleAdapter.submitList(it)
-                            _scheduleInitFlow.update { true }
+                            if (it.isEmpty())
+                                _scheduleInitFlow.update { true }
                         }
                 }
 
@@ -342,7 +361,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             mBudgetsTitleAdapter.setItems(it.isNotEmpty())
                             mBudgetsAdapter.submitList(it)
-                            _budgetsInitFlow.update { true }
+                            if (it.isEmpty())
+                                _budgetsInitFlow.update { true }
                         }
                 }
 
