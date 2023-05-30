@@ -384,10 +384,16 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private fun dateClick() {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = viewModel.date
-        var millis =viewModel.date.time
+        var millis = viewModel.date.time
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val local = LocalDateTime.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DATE], 0, 0)
+            val local = LocalDateTime.of(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH] + 1,
+                calendar[Calendar.DATE],
+                0,
+                0
+            )
             millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
         }
 
