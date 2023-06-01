@@ -353,13 +353,15 @@ class BudgetFragment : FragmentBase() {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
                 val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
+                val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
+                val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
                 Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
-                Log.d("budget", "dateStart=$dateStart to ${(dateStart - 1 + firstDayOfWeek - 1) % 7 + 1}; dateEnd=$dateEnd to ${(dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1}")
+                Log.d("budget", "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex")
                 binding.budgetDateRange.text = String.format(
                     Locale.getDefault(),
                     "%s - %s",
-                    dfs.weekdays[(dateStart - 1 + firstDayOfWeek - 1) % 7 + 1],
-                    dfs.weekdays[(dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1]
+                    dfs.weekdays[startWeekDayIndex],
+                    dfs.weekdays[endWeekDayIndex]
                 )
             }
 
