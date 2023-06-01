@@ -243,29 +243,29 @@ class AccountEditFragment : FragmentBase() {
                 launch {
                     viewModel.image().collect(::updateAccountImage)
                 }
-            }
-            launch {
-                combine(
-                    viewModel.allCurrencies(),
-                    viewModel.currency().filterNotNull()
-                ) { a, b ->
-                    Pair(a, b)
-                }.collect {
-                    currencies = it.first
-                    val adapter =
-                        ArrayAdapter<String>(
-                            requireContext(),
-                            android.R.layout.simple_list_item_1
-                        )
-                    for (currency in it.first) {
-                        adapter.add("${currency.isoCode}, ${currency.suffix}")
-                    }
-                    binding.currency.adapter = adapter
+                launch {
+                    combine(
+                        viewModel.allCurrencies(),
+                        viewModel.currency().filterNotNull()
+                    ) { a, b ->
+                        Pair(a, b)
+                    }.collect {
+                        currencies = it.first
+                        val adapter =
+                            ArrayAdapter<String>(
+                                requireContext(),
+                                android.R.layout.simple_list_item_1
+                            )
+                        for (currency in it.first) {
+                            adapter.add("${currency.isoCode}, ${currency.suffix}")
+                        }
+                        binding.currency.adapter = adapter
 
-                    for (i in currencies!!.indices) {
-                        if (currencies!![i] != null && it.second.id == currencies!![i]!!.id) {
-                            binding.currency.setSelection(i)
-                            break
+                        for (i in currencies!!.indices) {
+                            if (currencies!![i] != null && it.second.id == currencies!![i]!!.id) {
+                                binding.currency.setSelection(i)
+                                break
+                            }
                         }
                     }
                 }
