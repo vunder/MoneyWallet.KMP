@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
+import android.util.Log
 import android.util.TypedValue
 import android.view.*
 import androidx.activity.OnBackPressedCallback
@@ -457,6 +458,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 // Hiding filter panel if no filter
                 mViewModel.hasAnyFiltering
                     .onEach {
+                        Log.d("account details", "hasAnyFiltering $it")
                         if (::adapter.isInitialized)
                             adapter.setHasSearchOrFilter(it)
                         // Clearing current selection
