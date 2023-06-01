@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -354,8 +355,8 @@ class BudgetFragment : FragmentBase() {
                 binding.budgetDateRange.text = String.format(
                     Locale.getDefault(),
                     "%s - %s",
-                    dfs.weekdays[(dateStart + 1) % 7],
-                    dfs.weekdays[(dateEnd + 1) % 7]
+                    dfs.weekdays[(dateStart % 7) + 1],
+                    dfs.weekdays[(dateEnd % 7) + 1]
                 )
             }
 
