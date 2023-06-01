@@ -346,17 +346,20 @@ class BudgetFragment : FragmentBase() {
 
     private fun updateDateRange() {
         val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
-        var dateStart = if (mBudget!!.startDate != null) mBudget!!.startDate!! else 1
-        var dateEnd = if (mBudget!!.endDate != null) mBudget!!.endDate!! else 31
+        var dateStart = mBudget?.startDate ?: 1
+        var dateEnd = mBudget?.endDate ?: 31
         when {
             mBudget!!.type === BudgetType.Weekly -> {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
+                val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
+                Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
+                Log.d("budget", "dateStart=$dateStart to ${(dateStart - 1 + firstDayOfWeek - 1) % 7 + 1}; dateEnd=$dateEnd to ${(dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1}")
                 binding.budgetDateRange.text = String.format(
                     Locale.getDefault(),
                     "%s - %s",
-                    dfs.weekdays[(dateStart % 7) + 1],
-                    dfs.weekdays[(dateEnd % 7) + 1]
+                    dfs.weekdays[(dateStart - 1 + firstDayOfWeek - 1) % 7 + 1],
+                    dfs.weekdays[(dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1]
                 )
             }
 
