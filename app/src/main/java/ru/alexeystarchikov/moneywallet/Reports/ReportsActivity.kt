@@ -36,58 +36,56 @@ class ReportsActivity : FragmentActivityBase() {
             ViewModelProvider(this, mViewModelFactory)[ReportsViewModel::class.java]
         viewModel.initialize(this)
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.selectedReport.collect { presenter ->
-                    val vm: CustomReportViewModel =
-                        ViewModelProvider(
-                            this@ReportsActivity,
-                            mViewModelFactory
-                        )[presenter.ReportType]
-                    vm.setPresenter(
-                        presenter,
+            viewModel.selectedReport.collect { presenter ->
+                val vm: CustomReportViewModel =
+                    ViewModelProvider(
                         this@ReportsActivity,
-                        !recreate,
-                        resetSelected = true
-                    )
-                    if (!recreate) {
-                        if (findViewById<View?>(R.id.fragment_container) != null) {
-                            lifecycleScope.launch {
-                                repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                                    vm.reportTitle().collect { title = it }
-                                }
+                        mViewModelFactory
+                    )[presenter.ReportType]
+                vm.setPresenter(
+                    presenter,
+                    this@ReportsActivity,
+                    !recreate,
+                    resetSelected = true
+                )
+                if (!recreate) {
+                    if (findViewById<View?>(R.id.fragment_container) != null) {
+                        lifecycleScope.launch {
+                            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                                vm.reportTitle().collect { title = it }
                             }
-                            for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
-                                supportFragmentManager.popBackStackImmediate()
-                            supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(
-                                    R.id.fragment_container,
-                                    ReportViewFragment.newInstance(presenter)
-                                )
-                                .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
-                                .commit()
-                        } else {
-                            supportFragmentManager
-                                .beginTransaction()
-                                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                                .replace(
-                                    R.id.report_title_layout,
-                                    ReportsSimpleListFragment.newInstance()
-                                )
-                                .replace(
-                                    R.id.report_settings_layout,
-                                    ReportSettingsFragment.newInstance(presenter)
-                                )
-                                .replace(
-                                    R.id.report_chart_layout,
-                                    ReportViewFragment.newInstance(presenter)
-                                )
-                                .commit()
                         }
+                        for (i in 1..supportFragmentManager.fragments.count { it.javaClass != ReportsListFragment::class.java })
+                            supportFragmentManager.popBackStackImmediate()
+                        supportFragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(
+                                R.id.fragment_container,
+                                ReportViewFragment.newInstance(presenter)
+                            )
+                            .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                            .commit()
+                    } else {
+                        supportFragmentManager
+                            .beginTransaction()
+                            .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                            .replace(
+                                R.id.report_title_layout,
+                                ReportsSimpleListFragment.newInstance()
+                            )
+                            .replace(
+                                R.id.report_settings_layout,
+                                ReportSettingsFragment.newInstance(presenter)
+                            )
+                            .replace(
+                                R.id.report_chart_layout,
+                                ReportViewFragment.newInstance(presenter)
+                            )
+                            .commit()
                     }
-                    recreate = false
                 }
+                recreate = false
             }
         }
         supportFragmentManager.addOnBackStackChangedListener {

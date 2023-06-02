@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +25,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
     val selectedReport = _selectedReportFlow.asSharedFlow()
 
     fun selectReport(selected: ReportPresenter) {
+        Log.d("reports", "selectReport ${selected.ReportType.name} with config=${selected.ConfigName}")
         viewModelScope.launch {
             _selectedReportFlow.emit(selected)
         }
