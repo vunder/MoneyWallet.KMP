@@ -68,9 +68,10 @@ class BudgetDateRangeDialogFragment : DialogFragment() {
                 val names = arrayOfNulls<String>(7)
                 var dow = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
                 for (i in 0..6) {
-                    val idx = dow % 7
-                    names[i] = dfs.weekdays[if (idx > 0) idx else 1]
+                    names[i] = dfs.weekdays[dow]
                     ++dow
+                    if (dow >= dfs.weekdays.size)
+                        dow = 1
                 }
                 Log.d(
                     "budget",
