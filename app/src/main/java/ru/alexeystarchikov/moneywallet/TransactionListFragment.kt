@@ -102,7 +102,8 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        tracker.onSaveInstanceState(outState)
+        if (::tracker.isInitialized)
+            tracker.onSaveInstanceState(outState)
     }
 
     override fun onCreateView(
