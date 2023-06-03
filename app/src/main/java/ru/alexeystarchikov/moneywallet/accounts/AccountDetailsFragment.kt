@@ -196,7 +196,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         super.onSaveInstanceState(outState)
 
         outState.putBoolean("searchActive", searchActive)
-        tracker.onSaveInstanceState(outState)
+        if (::tracker.isInitialized)
+            tracker.onSaveInstanceState(outState)
     }
 
     override fun onCreateView(
@@ -315,6 +316,14 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     }
                 })
                 adapter.setTracker(tracker)
+
+                CoroutineScope(Dispatchers.IO).launch {
+                    launch {
+                        mViewModel.getTransactions()
+                            .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
+                            .collectLatest { adapter.setPagedList(it) }
+                    }
+                }
             }
         }
 
@@ -473,13 +482,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         if (!it)
                             snackbar?.dismiss()
                     }
-            }
-        }
-        CoroutineScope(Dispatchers.IO).launch {
-            launch {
-                mViewModel.getTransactions()
-                    .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                    .collectLatest { adapter.setPagedList(it) }
             }
         }
     }

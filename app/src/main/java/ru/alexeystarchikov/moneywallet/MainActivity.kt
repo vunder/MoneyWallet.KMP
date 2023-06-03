@@ -152,10 +152,10 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 .setTitle("App store is invalid")
                 .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildConfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
                 .setPositiveButton("Reinstall") { _, _ ->
-                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "google")
-                        "market"
-                    else
+                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "huawei")
                         "appmarket"
+                    else
+                        "market"
                     this.startActivity(
                         Intent(
                             Intent.ACTION_VIEW,
