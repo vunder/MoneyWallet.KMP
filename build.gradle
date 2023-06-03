@@ -24,7 +24,7 @@ buildscript {
             classpath 'com.google.gms:google-services:4.3.14'
 
         if (taskName.contains("huawei"))
-            classpath 'com.huawei.agconnect:agcp:1.7.1.300'
+            classpath 'com.huawei.agconnect:agcp:1.8.0.300'
     }
 }
 
