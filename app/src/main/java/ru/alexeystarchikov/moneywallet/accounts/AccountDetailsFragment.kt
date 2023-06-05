@@ -276,9 +276,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                     object : ItemKeyProvider<String>(SCOPE_MAPPED) {
                         override fun getKey(position: Int): String {
                             val viewHolder =
-                                binding.transactionRecyclerView.findViewHolderForAdapterPosition(
+                                _binding?.transactionRecyclerView?.findViewHolderForAdapterPosition(
                                     position
-                                ) as IdHolder
+                                ) as? IdHolder ?: return ""
                             return createSelectionKey(position, viewHolder.id)
                         }
 
