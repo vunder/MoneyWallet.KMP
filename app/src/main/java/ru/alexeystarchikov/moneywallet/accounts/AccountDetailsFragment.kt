@@ -181,6 +181,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
+            Log.d("account details", "onBackPressedCallback tracker.hasSelection()=${tracker.hasSelection()} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}")
             if (tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
@@ -311,6 +312,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 _selectedCountFlow.tryEmit(tracker.selection.size())
                 tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                     override fun onItemStateChanged(key: String, selected: Boolean) {
+                        Log.d("account details", "key=$key selected=$selected count=${tracker.selection.size()}")
                         _selectedCountFlow.tryEmit(tracker.selection.size())
                         updateSelectionMode()
                     }
@@ -494,6 +496,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 searchView.collectLatestChange {
+                    Log.d("account details", "searchView.collectLatestChange=$it")
                     mViewModel.setSearchPattern(it)
                 }
             }
