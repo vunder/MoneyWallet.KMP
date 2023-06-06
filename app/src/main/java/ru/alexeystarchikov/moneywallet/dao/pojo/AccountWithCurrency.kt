@@ -14,4 +14,11 @@ class AccountWithCurrency {
         entityColumn = "CurrencyID"
     )
     lateinit var currency: Currency
+
+    override fun equals(other: Any?): Boolean {
+        if (super.equals(other)) return true
+        val otherInfo = other as? AccountWithCurrency
+        return otherInfo?.account == this.account
+                && otherInfo.currency.id == currency.id
+    }
 }

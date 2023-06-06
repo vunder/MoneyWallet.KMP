@@ -54,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -80,8 +79,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
     private var snackbar: Snackbar? = null
     private lateinit var adapter: TransactionAdapter
-    private var mAccount: Account? = null
-    private var mCurrency: Currency? = null
     private var optionsMenu: Menu? = null
     private lateinit var mViewModel: AccountDetailsViewModel
     private lateinit var tracker: SelectionTracker<String>
@@ -172,7 +169,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
         requireActivity().title = null
 
-        mAccount = mDatabase.accountDao[accountId] ?: mDatabase.accountDao.first()
         searchActive = savedInstanceState?.getBoolean("searchActive", false) ?: false
         _searchModeFlow.tryEmit(searchActive)
 
@@ -181,7 +177,10 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            Log.d("account details", "onBackPressedCallback tracker.hasSelection()=${tracker.hasSelection()} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}")
+            Log.d(
+                "account details",
+                "onBackPressedCallback tracker.hasSelection()=${tracker.hasSelection()} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
+            )
             if (tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
@@ -205,6 +204,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        Log.d("account details", "onCreateView")
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
 
         // Setting toolbar color programmatically
@@ -242,12 +242,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         binding.accountImageAndName.setOnClickListener { if (!tracker.hasSelection() && !searchActive) showAccountDetails() }
 
         lifecycleScope.launch {
-            mViewModel.accountFlow.collect { account ->
-                mAccount = account.account
-                mCurrency = account.currency
-                mCurrency?.setPreserveDecimals(
-                    PreferencesHelper.getPreserveDecimals(requireContext())
-                )
+            mViewModel.accountFlow.take(1).collect { account ->
+                Log.d("account details", "onCreateView accountFlow=$account")
 
                 adapter = TransactionAdapter(
                     preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext()),
@@ -312,7 +308,10 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 _selectedCountFlow.tryEmit(tracker.selection.size())
                 tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
                     override fun onItemStateChanged(key: String, selected: Boolean) {
-                        Log.d("account details", "key=$key selected=$selected count=${tracker.selection.size()}")
+                        Log.d(
+                            "account details",
+                            "key='$key' selected=$selected count=${tracker.selection.size()}"
+                        )
                         _selectedCountFlow.tryEmit(tracker.selection.size())
                         updateSelectionMode()
                     }
@@ -322,8 +321,12 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 CoroutineScope(Dispatchers.IO).launch {
                     launch {
                         mViewModel.getTransactions()
+                            .distinctUntilChanged()
                             .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                            .collectLatest { adapter.setPagedList(it) }
+                            .collectLatest {
+                                Log.d("account details", "mViewModel.getTransactions $it")
+                                adapter.setPagedList(it)
+                            }
                     }
                 }
             }
@@ -529,134 +532,145 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.account_details_match_balance -> {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.account_details_match_balance)
-                    .setMessage(R.string.account_details_match_balance_description)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
-                        //Ask for amount
-                        val amount = mDatabase.accountDao.getBalance(mAccount!!.id)
-                            .setScale(mCurrency!!.digits, RoundingMode.HALF_UP)
-                            .round(MathContext.DECIMAL128)
-                        val amountDialog = AmountDialogFragment.newInstance(
-                            amount,
-                            mCurrency!!,
-                            amount < BigDecimal.ZERO
-                        )
-                        amountDialog.setAmountDialogListener {
-                            val accountBalance = mDatabase.accountDao.getBalance(mAccount!!.id)
-                            val difference = it.subtract(accountBalance)
-                            val diff = difference
-                                .scaleByPowerOfTen(mCurrency!!.digits)
-                                .abs()
-                            if (diff > BigDecimal.ONE) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(R.string.account_details_matching_balance)
-                                    .setMessage(
-                                        String.format(
-                                            getString(R.string.account_details_matching_balance_create_transaction),
-                                            mCurrency!!.amountToText(difference),
-                                            mAccount!!.name,
-                                            mCurrency!!.amountToText(it)
-                                        )
-                                    )
-                                    .setNegativeButton(R.string.dialog_no, null)
-                                    .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                        mAccount!!.balance = accountBalance.add(difference)
-                                        mDatabase.accountDao.update(mAccount!!)
-                                        val transaction = Transaction()
-                                        transaction.amount = difference
-                                        transaction.accountId = mAccount!!.id
-                                        transaction.isConfirmed = true
-                                        transaction.date =
-                                            Calendar.getInstance(Locale.getDefault()).time
-                                        transaction.memo =
-                                            getString(R.string.account_details_matching_balance)
-                                        mDatabase.transactionDao.add(transaction)
-                                        GlobalBus.post(
-                                            DataChangeNotification(
-                                                "Transaction",
-                                                transaction
+                lifecycleScope.launch {
+                    mViewModel.accountFlow.take(1).collect {accountInfo ->
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.account_details_match_balance)
+                            .setMessage(R.string.account_details_match_balance_description)
+                            .setCancelable(false)
+                            .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
+                                //Ask for amount
+                                val amount = mDatabase.accountDao.getBalance(accountInfo.account.id)
+                                    .setScale(accountInfo.currency.digits, RoundingMode.HALF_UP)
+                                    .round(MathContext.DECIMAL128)
+                                val amountDialog = AmountDialogFragment.newInstance(
+                                    amount,
+                                    accountInfo.currency,
+                                    amount < BigDecimal.ZERO
+                                )
+                                amountDialog.setAmountDialogListener {
+                                    val difference = it.subtract(accountInfo.account.balance!!)
+                                    val diff = difference
+                                        .scaleByPowerOfTen(accountInfo.currency.digits)
+                                        .abs()
+                                    if (diff > BigDecimal.ONE) {
+                                        AlertDialog.Builder(requireContext())
+                                            .setTitle(R.string.account_details_matching_balance)
+                                            .setMessage(
+                                                String.format(
+                                                    getString(R.string.account_details_matching_balance_create_transaction),
+                                                    accountInfo.currency.amountToText(difference),
+                                                    accountInfo.account.name,
+                                                    accountInfo.currency.amountToText(it)
+                                                )
                                             )
-                                        )
-                                        updateAllWidgets(activity)
-                                        val newTransactionNotification =
-                                            toNotification(mDatabase, transaction)
-                                        GlobalBus.post(
-                                            TransactionNotificationPair(
-                                                null,
-                                                newTransactionNotification
+                                            .setNegativeButton(R.string.dialog_no, null)
+                                            .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
+                                                accountInfo.account.balance = accountInfo.account.balance!!.add(difference)
+                                                mDatabase.accountDao.update(accountInfo.account)
+                                                val transaction = Transaction()
+                                                transaction.amount = difference
+                                                transaction.accountId = accountInfo.account.id
+                                                transaction.isConfirmed = true
+                                                transaction.date =
+                                                    Calendar.getInstance(Locale.getDefault()).time
+                                                transaction.memo =
+                                                    getString(R.string.account_details_matching_balance)
+                                                mDatabase.transactionDao.add(transaction)
+                                                GlobalBus.post(
+                                                    DataChangeNotification(
+                                                        "Transaction",
+                                                        transaction
+                                                    )
+                                                )
+                                                updateAllWidgets(activity)
+                                                val newTransactionNotification =
+                                                    toNotification(mDatabase, transaction)
+                                                GlobalBus.post(
+                                                    TransactionNotificationPair(
+                                                        null,
+                                                        newTransactionNotification
+                                                    )
+                                                )
+                                            }
+                                            .setCancelable(false)
+                                            .show()
+                                    } else {
+                                        AlertDialog.Builder(requireContext())
+                                            .setTitle(R.string.account_details_matching_balance)
+                                            .setMessage(
+                                                String.format(
+                                                    getString(R.string.account_details_matching_balance_nothing_to_match),
+                                                    accountInfo.currency.amountToText(amount),
+                                                    accountInfo.account.name,
+                                                    accountInfo.currency.amountToText(accountInfo.account.balance!!)
+                                                )
                                             )
-                                        )
+                                            .setNeutralButton(R.string.dialog_ok, null)
+                                            .setCancelable(false)
+                                            .show()
                                     }
-                                    .setCancelable(false)
-                                    .show()
-                            } else {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(R.string.account_details_matching_balance)
-                                    .setMessage(
-                                        String.format(
-                                            getString(R.string.account_details_matching_balance_nothing_to_match),
-                                            mCurrency!!.amountToText(amount),
-                                            mAccount!!.name,
-                                            mCurrency!!.amountToText(mAccount!!.balance)
-                                        )
-                                    )
-                                    .setNeutralButton(R.string.dialog_ok, null)
-                                    .setCancelable(false)
-                                    .show()
-                            }
-                        }
+                                }
 
-                        amountDialog.show(
-                            requireActivity().supportFragmentManager,
-                            "InitialBalanceEditDialog"
-                        )
+                                amountDialog.show(
+                                    requireActivity().supportFragmentManager,
+                                    "InitialBalanceEditDialog"
+                                )
+                            }
+                            .setNegativeButton(R.string.dialog_no, null)
+                            .show()
                     }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
+                }
                 return true
             }
 
             R.id.account_details_menu_edit -> {
-                val accountEditIntent =
-                    AccountEditActivity.newIntent(context, mAccount!!.id, mAccount!!.type)
-                startActivity(accountEditIntent)
+                lifecycleScope.launch {
+                    mViewModel.accountFlow.take(1).collect {
+                        val accountEditIntent =
+                            AccountEditActivity.newIntent(context, it.account.id, it.account.type)
+                        startActivity(accountEditIntent)
+                    }
+                }
                 return true
             }
 
             R.id.account_details_menu_delete -> {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.account_delete_title)
-                    .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                        val ids = mDatabase.accountDao.getRelatedAccounts(mAccount!!.id)
-                        mDatabase.accountDao.remove(mAccount!!)
-                        var i = 0
-                        while (i < ids.size) {
-                            val otherAccount = mDatabase.accountDao[ids[i]]
-                            if (otherAccount != null) {
-                                otherAccount.balance =
-                                    mDatabase.accountDao.getBalance(otherAccount.id)
-                                mDatabase.accountDao.update(otherAccount)
+                lifecycleScope.launch {
+                    mViewModel.accountFlow.take(1).map { it.account }.collect { account ->
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.account_delete_title)
+                            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
+                                val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
+                                mDatabase.accountDao.remove(account)
+                                var i = 0
+                                while (i < ids.size) {
+                                    val otherAccount = mDatabase.accountDao[ids[i]]
+                                    if (otherAccount != null) {
+                                        otherAccount.balance =
+                                            mDatabase.accountDao.getBalance(otherAccount.id)
+                                        mDatabase.accountDao.update(otherAccount)
+                                    }
+                                    ++i
+                                }
+                                GlobalBus.post(DataChangeNotification("Account", null))
+                                //Clearing "Review" data
+                                requireActivity().apply {
+                                    PreferencesHelper.resetDashboard(this)
+                                    this.onBackPressedDispatcher.onBackPressed()
+                                }
                             }
-                            ++i
-                        }
-                        GlobalBus.post(DataChangeNotification("Account", null))
-                        //Clearing "Review" data
-                        requireActivity().apply {
-                            PreferencesHelper.resetDashboard(this)
-                            this.onBackPressedDispatcher.onBackPressed()
-                        }
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .setCancelable(true)
+                            .setMessage(
+                                String.format(
+                                    getString(R.string.account_delete_message),
+                                    account.name
+                                )
+                            )
+                            .show()
                     }
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setCancelable(true)
-                    .setMessage(
-                        String.format(
-                            getString(R.string.account_delete_message),
-                            mAccount!!.name
-                        )
-                    )
-                    .show()
+                }
                 return true
             }
 
@@ -909,9 +923,13 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     }
 
     private fun newTransactionClick() {
-        val transactionIntent =
-            TransactionActivity.newIntentForAccount(requireContext(), mAccount!!.id)
-        startActivity(transactionIntent)
+        lifecycleScope.launch {
+            mViewModel.accountFlow.take(1).collect {
+                val transactionIntent =
+                    TransactionActivity.newIntentForAccount(requireContext(), it.account.id)
+                startActivity(transactionIntent)
+            }
+        }
     }
 
     private fun showAccountDetails() {
@@ -920,6 +938,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 mViewModel.accountFlow,
                 mViewModel.additionalDetails.filter { it.isNotEmpty() }
             ) { account, details -> account to details }
+                .take(1)
                 .collect { (account, details) ->
                     AccountDetailsBottomSheetFragment.show(
                         requireActivity().supportFragmentManager,

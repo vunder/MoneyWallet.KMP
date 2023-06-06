@@ -27,6 +27,7 @@ open class AccountDetailsViewModel @Inject constructor(
             if (it.account.balance == null || it.account.balance!!.subtract(balance).abs()
                     .toDouble() > 1e-6
             ) {
+                Log.d("account details", "viewmodel: Updating balance from ${it.account.balance} to $balance")
                 it.account.balance = balance
                 database.accountDao.update(it.account)
                 it.account.balance = null
@@ -36,7 +37,7 @@ open class AccountDetailsViewModel @Inject constructor(
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
 
-    val accountFlow = _accountFlow
+    val accountFlow = _accountFlow.onEach { Log.d("account details", "viewmodel: accountFlow") }
     val additionalDetails = _accountFlow
         .map {
             val result = mutableListOf<Pair<String, String>>()
@@ -111,9 +112,9 @@ open class AccountDetailsViewModel @Inject constructor(
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     private fun getCommonParameters() = combine(
-        _accountFlow,
-        _searchPattern,
-        filter
+        _accountFlow.onEach { Log.d("account details", "viewmodel getCommonParameters._accountFlow $it") },
+        _searchPattern.onEach { Log.d("account details", "viewmodel getCommonParameters._searchPattern $it") },
+        filter.onEach { Log.d("account details", "viewmodel getCommonParameters.filter $it") }
     ) { account, pattern, filter -> Triple(account.account.id, pattern, filter) }
 
 
