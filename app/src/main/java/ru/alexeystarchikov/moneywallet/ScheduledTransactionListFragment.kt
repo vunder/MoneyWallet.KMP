@@ -51,7 +51,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
         binding.scheduledTransactionRecyclerView.addOnScrollListener(object :
             RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonAdd.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.buttonAdd?.show()
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
@@ -84,6 +84,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     mViewModel.mainCurrency
+                        .filter { _binding != null }
                         .collect { mainCurrency ->
                             val preserveDecimals =
                                 PreferencesHelper.getPreserveDecimals(requireContext())
@@ -110,7 +111,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
                                     }
                                 }
                             )
-                            binding.scheduledTransactionRecyclerView.apply {
+                            _binding?.scheduledTransactionRecyclerView?.apply {
                                 layoutManager =
                                     StickyLayoutManager(
                                         context,
