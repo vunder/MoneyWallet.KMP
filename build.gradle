@@ -44,6 +44,11 @@ allprojects {
                 password = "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"
             }
         }
+        configurations.all {
+            resolutionStrategy {
+                force 'androidx.appcompat:appcompat:1.6.1'
+            }
+        }
     }
 }
 
