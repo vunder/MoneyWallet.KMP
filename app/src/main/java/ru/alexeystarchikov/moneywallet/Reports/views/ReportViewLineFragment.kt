@@ -10,8 +10,8 @@ import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.LargeValueFormatter
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewLineBinding
@@ -41,24 +41,26 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
                 viewModel.chartItems(),
                 viewModel.reportCurrency(),
                 viewModel.reportTitle()
-            ) { list, currency, title ->
-                binding.lineChart.clear()
-                if (list.isNotEmpty()) {
-                    val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
-                    val lineDataSet = LineDataSet(entries, title)
-                    lineDataSet.color = Color.rgb(107, 212, 224)
-                    val lineData = LineData(lineDataSet)
+            ) { list, currency, title -> Triple(list, currency, title) }
+                .filter { _binding != null }
+                .collect { (list, currency, title) ->
+                    binding.lineChart.clear()
+                    if (list.isNotEmpty()) {
+                        val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
+                        val lineDataSet = LineDataSet(entries, title)
+                        lineDataSet.color = Color.rgb(107, 212, 224)
+                        val lineData = LineData(lineDataSet)
 //                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
 //                    currency.amountToText(
 //                        BigDecimal.valueOf(value.toDouble())
 //                    )
 //                }
-                    lineData.setValueFormatter(CurrencyValueFormatter(currency))
-                    lineData.setValueTextColor(getTextColor())
-                    binding.lineChart.data = lineData
-                    binding.lineChart.invalidate()
+                        lineData.setValueFormatter(CurrencyValueFormatter(currency))
+                        lineData.setValueTextColor(getTextColor())
+                        binding.lineChart.data = lineData
+                        binding.lineChart.invalidate()
+                    }
                 }
-            }.collect()
         }
     }
 

@@ -12,8 +12,8 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -46,51 +46,53 @@ class ReportViewPieFragment : ReportViewFragmentBase() {
             combine(
                 viewModel.chartItems(),
                 viewModel.reportCurrency()
-            ) { list, currency ->
-                binding.pieChart.clear()
-                if (list.isNotEmpty()) {
-                    var total = BigDecimal.ZERO
-                    for (item in list) {
-                        total = total.add(item.Value.abs())
-                    }
-                    var leftValue = BigDecimal.ZERO
-                    val entries: MutableList<PieEntry> = ArrayList()
-                    for (item in list) {
-                        if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
-                                .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
-                        )
-                            entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
-                        else
-                            leftValue = leftValue.add(item.Value.abs())
-                    }
-                    if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
-                        entries.add(
-                            PieEntry(
-                                leftValue.toFloat(),
-                                getString(R.string.report_view_pie_other)
+            ) { list, currency -> list to currency }
+                .filter { _binding != null }
+                .collect { (list, currency) ->
+                    binding.pieChart.clear()
+                    if (list.isNotEmpty()) {
+                        var total = BigDecimal.ZERO
+                        for (item in list) {
+                            total = total.add(item.Value.abs())
+                        }
+                        var leftValue = BigDecimal.ZERO
+                        val entries: MutableList<PieEntry> = ArrayList()
+                        for (item in list) {
+                            if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
+                                    .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
                             )
-                        )
+                                entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
+                            else
+                                leftValue = leftValue.add(item.Value.abs())
+                        }
+                        if (leftValue.compareTo(BigDecimal.ZERO) != 0) {
+                            entries.add(
+                                PieEntry(
+                                    leftValue.toFloat(),
+                                    getString(R.string.report_view_pie_other)
+                                )
+                            )
+                        }
+                        val dataSet = PieDataSet(entries, "")
+                        val colors = ColorTemplate.VORDIPLOM_COLORS +
+                                ColorTemplate.JOYFUL_COLORS +
+                                ColorTemplate.COLORFUL_COLORS +
+                                ColorTemplate.LIBERTY_COLORS +
+                                ColorTemplate.PASTEL_COLORS +
+                                ColorTemplate.getHoloBlue()
+                        dataSet.colors = colors.toList()
+                        dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                        dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
+                        dataSet.sliceSpace = 3f
+                        dataSet.selectionShift = 5f
+                        val pieData = PieData(dataSet)
+                        pieData.setValueTextColor(getTextColor())
+                        triggerPercents(showPercent, binding.pieChart, pieData, currency)
+                        binding.pieChart.data = pieData
+                        binding.pieChart.highlightValues(null)
+                        binding.pieChart.invalidate()
                     }
-                    val dataSet = PieDataSet(entries, "")
-                    val colors = ColorTemplate.VORDIPLOM_COLORS +
-                            ColorTemplate.JOYFUL_COLORS +
-                            ColorTemplate.COLORFUL_COLORS +
-                            ColorTemplate.LIBERTY_COLORS +
-                            ColorTemplate.PASTEL_COLORS +
-                            ColorTemplate.getHoloBlue()
-                    dataSet.colors = colors.toList()
-                    dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-                    dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-                    dataSet.sliceSpace = 3f
-                    dataSet.selectionShift = 5f
-                    val pieData = PieData(dataSet)
-                    pieData.setValueTextColor(getTextColor())
-                    triggerPercents(showPercent, binding.pieChart, pieData, currency)
-                    binding.pieChart.data = pieData
-                    binding.pieChart.highlightValues(null)
-                    binding.pieChart.invalidate()
                 }
-            }.collect()
         }
     }
 
