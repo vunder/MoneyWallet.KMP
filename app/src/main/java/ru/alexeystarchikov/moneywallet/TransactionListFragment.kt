@@ -88,7 +88,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (tracker.hasSelection()) {
+            if (::tracker.isInitialized && tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
                 mViewModel.resetFilters()

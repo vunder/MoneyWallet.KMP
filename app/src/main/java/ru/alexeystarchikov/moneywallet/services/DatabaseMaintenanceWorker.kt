@@ -15,6 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -71,7 +72,8 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
             checkMainCurrencyRate(helper)
             helper.setTransactionSuccessful()
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
+            if (e !is CancellationException)
+                CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
         } finally {
             helper.endTransaction()

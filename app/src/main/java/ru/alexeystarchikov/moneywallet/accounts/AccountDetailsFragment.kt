@@ -179,9 +179,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         override fun handleOnBackPressed() {
             Log.d(
                 "account details",
-                "onBackPressedCallback tracker.hasSelection()=${tracker.hasSelection()} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
+                "onBackPressedCallback tracker.hasSelection()=${if (::tracker.isInitialized) tracker.hasSelection() else null} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
             )
-            if (tracker.hasSelection()) {
+            if (::tracker.isInitialized && tracker.hasSelection()) {
                 tracker.clearSelection()
             } else if (mViewModel.hasAnyFilter()) {
                 mViewModel.resetFilters()
@@ -533,7 +533,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         when (menuItem.itemId) {
             R.id.account_details_match_balance -> {
                 lifecycleScope.launch {
-                    mViewModel.accountFlow.take(1).collect {accountInfo ->
+                    mViewModel.accountFlow.take(1).collect { accountInfo ->
                         AlertDialog.Builder(requireContext())
                             .setTitle(R.string.account_details_match_balance)
                             .setMessage(R.string.account_details_match_balance_description)
@@ -566,7 +566,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                             )
                                             .setNegativeButton(R.string.dialog_no, null)
                                             .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                                accountInfo.account.balance = accountInfo.account.balance!!.add(difference)
+                                                accountInfo.account.balance =
+                                                    accountInfo.account.balance!!.add(difference)
                                                 mDatabase.accountDao.update(accountInfo.account)
                                                 val transaction = Transaction()
                                                 transaction.amount = difference
@@ -939,6 +940,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 mViewModel.additionalDetails.filter { it.isNotEmpty() }
             ) { account, details -> account to details }
                 .take(1)
+                .filter { viewLifecycleOwner.lifecycle.currentState != Lifecycle.State.DESTROYED }
                 .collect { (account, details) ->
                     AccountDetailsBottomSheetFragment.show(
                         requireActivity().supportFragmentManager,

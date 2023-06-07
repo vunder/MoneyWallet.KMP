@@ -57,18 +57,19 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.accountsMapping.collect {
-                    (binding.accountMappings.adapter as AccountsMappingAdapter).submitList(it)
-                }
-            }
-        }
         lifecycleScope.launch {
             combine(mDatabase.currencyDao.observeAll(), mDatabase.accountDao.all) { currencies, accounts ->
                 Pair(currencies, accounts)
             }.collect {
                 binding.accountMappings.adapter = AccountsMappingAdapter(it.first, it.second)
+
+                viewLifecycleOwner.lifecycleScope.launch {
+                    repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        mViewModel.accountsMapping.collect {accountsInfo ->
+                            (binding.accountMappings.adapter as AccountsMappingAdapter).submitList(accountsInfo)
+                        }
+                    }
+                }
             }
         }
     }
