@@ -345,3 +345,10 @@ dependencies {
 kapt {
     correctErrorTypes true
 }
+
+configurations.all {
+    resolutionStrategy {
+        failOnChangingVersions()
+        force 'androidx.core:core-ktx:1.10.1'
+    }
+}

@@ -23,8 +23,9 @@ buildscript {
         if (taskName.contains("google") || taskName.contains("rustore"))
             classpath 'com.google.gms:google-services:4.3.14'
 
+        // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         if (taskName.contains("huawei"))
-            classpath 'com.huawei.agconnect:agcp:1.8.0.300'
+            classpath 'com.huawei.agconnect:agcp:1.9.0.300'
     }
 }
 
