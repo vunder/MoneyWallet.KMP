@@ -8,10 +8,12 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 
 class AccountRepository(dao: AccountDao) {
     val all = dao.all
-        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+    // disbaled
+//        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     val allWithCurrency = dao.allWithCurrency()
-        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+    // disbaled
+//        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     val groupsWithDetails = dao.groupsWithDetails()
 //        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
