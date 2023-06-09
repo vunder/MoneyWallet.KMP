@@ -486,6 +486,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             R.string.prefs_restore_restore_success,
             Toast.LENGTH_LONG
         ).show()
+        PreferencesHelper.resetDashboard(requireContext())
         triggerRebirth(requireActivity(), MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite"))
     }
