@@ -14,7 +14,6 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -263,7 +262,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         mDataJob?.cancel()
         mDataJob = lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!mViewGroups)
                 launch {
                     merge(flowOf("Account"), mNotificationsFlow)
                         .flatMapLatest {
@@ -276,6 +275,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                         }
                 }
 
+            if (mViewGroups)
                 launch {
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
                     merge(flowOf("Account"), mNotificationsFlow)
@@ -303,7 +303,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                                 if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
                         }
                 }
-            }
         }
     }
 
@@ -321,6 +320,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             if (mGroupsAdapter?.itemCount == 0) View.VISIBLE else View.GONE
         //Options
         switchOptionsToGroups()
+        updateList()
     }
 
     private fun switchOptionsToGroups() {
@@ -343,6 +343,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         binding.noAccountGroups.visibility = View.GONE
         //Options
         switchOptionsToAccounts()
+        updateList()
     }
 
     private fun switchOptionsToAccounts() {
