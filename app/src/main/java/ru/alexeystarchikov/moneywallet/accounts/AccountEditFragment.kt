@@ -473,7 +473,7 @@ class AccountEditFragment : FragmentBase() {
     }
 
     private fun updateAccountTypeView() {
-        val accountType = viewModel.type!!
+        val accountType = viewModel.type
 
         var klass: Class<*>? = null
         try {

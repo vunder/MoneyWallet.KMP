@@ -54,7 +54,7 @@ class AccountEditViewModel @Inject constructor(
     private val _nameFlow = MutableStateFlow("")
     private val _currencyFlow = MutableStateFlow<Currency?>(null)
     private val _initialBalanceFlow = MutableStateFlow(BigDecimal.ZERO)
-    private val _typeFlow = MutableStateFlow(AccountType.Cash)
+    private val _typeFlow = MutableStateFlow(type)
     private val _openedFlow = MutableStateFlow(true)
     private val _consideredFlow = MutableStateFlow(true)
     private val _descriptionFlow = MutableStateFlow<String?>(null)
