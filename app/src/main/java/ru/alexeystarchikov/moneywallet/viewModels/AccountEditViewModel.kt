@@ -40,7 +40,7 @@ class AccountEditViewModel @Inject constructor(
         private set
     var name: String? = null
         private set
-    var type: AccountType? = null
+    var type: AccountType = AccountType.Cash
         private set
     private var initialBalance: BigDecimal? = null
     private var opened = false
@@ -110,7 +110,7 @@ class AccountEditViewModel @Inject constructor(
         _editModeFlow.emit(accountId.isNotEmpty())
         _nameFlow.emit(name!!)
         _currencyFlow.emit(currency)
-        _typeFlow.emit(type!!)
+        _typeFlow.emit(type)
         _initialBalanceFlow.emit(initialBalance)
         _openedFlow.emit(opened)
         _consideredFlow.emit(considered)
@@ -230,7 +230,7 @@ class AccountEditViewModel @Inject constructor(
     fun save(context: Context) {
         val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         account!!.name = name!!
-        account.type = type!!
+        account.type = type
         account.isOpen = opened
         account.isConsiderBalance = considered
         account.description = description
