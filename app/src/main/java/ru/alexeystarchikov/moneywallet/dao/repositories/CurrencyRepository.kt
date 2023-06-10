@@ -26,7 +26,8 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
 
     val observeAll =
         mDao.observeAll()
-            .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+    // disabled
+//            .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     fun get(id: UUID): Currency? =
         mDao.get(id)
