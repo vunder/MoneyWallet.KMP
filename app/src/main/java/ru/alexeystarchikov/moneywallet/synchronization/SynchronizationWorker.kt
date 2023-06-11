@@ -590,16 +590,18 @@ class SynchronizationWorker @AssistedInject constructor(
                         // For Account table always resetting Balance field
                         // When account balance updated on server and client any resolution policy
                         // will lead to wrong Balance value
-                        if (args.conflict.remoteRow.table.tableName == "Account" &&
-                            args.conflict.type != ConflictType.RemoteExistsLocalNotExists &&
-                            args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists &&
-                            args.conflict.localRow["Balance"] != null &&
-                            args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
-                        ) {
-                            accountsUpdated = true
-                            args.resolution = ConflictResolution.MergeRow
-                            args.finalRow["Balance"] = null
-                        }
+                        // DISABLED!!!
+                        // TODO: Enable
+//                        if (args.conflict.remoteRow.table.tableName == "Account"
+//                            && args.conflict.type != ConflictType.RemoteExistsLocalNotExists
+//                            && args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists
+//                            && args.conflict.localRow["Balance"] != null
+//                            && args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
+//                        ) {
+//                            accountsUpdated = true
+//                            args.resolution = ConflictResolution.MergeRow
+//                            args.finalRow["Balance"] = null
+//                        }
                     }
                 }
 
@@ -919,7 +921,10 @@ class SynchronizationWorker @AssistedInject constructor(
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
         // Get the PendingIntent containing the entire back stack
         val purchasePendingIntent =
-            purchaseStackBuilder.getPendingIntent(2, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)!!
+            purchaseStackBuilder.getPendingIntent(
+                2,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )!!
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
             .setSmallIcon(R.drawable.ic_stat_tile)
