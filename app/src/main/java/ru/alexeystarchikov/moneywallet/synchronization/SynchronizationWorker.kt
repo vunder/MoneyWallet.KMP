@@ -592,6 +592,8 @@ class SynchronizationWorker @AssistedInject constructor(
                         // will lead to wrong Balance value
                         if (args.conflict.remoteRow.table.tableName == "Account" &&
                             args.conflict.type != ConflictType.RemoteExistsLocalNotExists &&
+                            args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists &&
+                            args.conflict.localRow["Balance"] != null &&
                             args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
                         ) {
                             accountsUpdated = true
