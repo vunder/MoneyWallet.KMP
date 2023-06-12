@@ -592,16 +592,17 @@ class SynchronizationWorker @AssistedInject constructor(
                         // will lead to wrong Balance value
                         // DISABLED!!!
                         // TODO: Enable
-//                        if (args.conflict.remoteRow.table.tableName == "Account"
-//                            && args.conflict.type != ConflictType.RemoteExistsLocalNotExists
-//                            && args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists
-//                            && args.conflict.localRow["Balance"] != null
-//                            && args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
-//                        ) {
-//                            accountsUpdated = true
-//                            args.resolution = ConflictResolution.MergeRow
-//                            args.finalRow["Balance"] = null
-//                        }
+                        if (args.conflict.remoteRow.table.tableName == "Account"
+                            && args.conflict.type != ConflictType.RemoteExistsLocalNotExists
+                            && args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists
+                            && args.conflict.hasLocalRow()
+                            && args.conflict.localRow["Balance"] != null
+                            && args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
+                        ) {
+                            accountsUpdated = true
+                            args.resolution = ConflictResolution.MergeRow
+                            args.finalRow["Balance"] = null
+                        }
                     }
                 }
 
