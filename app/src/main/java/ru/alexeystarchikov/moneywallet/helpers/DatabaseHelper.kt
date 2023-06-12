@@ -103,7 +103,15 @@ object DatabaseHelper {
                 db.close()
                 error = Error.NoError
             } catch (exception: Exception) {
-                CrashesHelper.logError(exception, "DatabaseHelper.checkDatabase")
+                CrashesHelper.logError(
+                    exception,
+                    "DatabaseHelper.checkDatabase",
+                    mutableMapOf(
+                        "version" to version.toString(),
+                        "hasAndroidVersionColumn" to hasAndroidVersionColumn.toString(),
+                        "isAndroidDb" to isAndroidDb.toString()
+                    )
+                )
             }
         }
         return error

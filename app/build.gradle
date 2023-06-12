@@ -322,7 +322,7 @@ dependencies {
     implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
     implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'
 
-    implementation 'com.github.vunder:dotmimsync:1.0.3'
+    implementation 'com.github.vunder:dotmimsync:1.0.4'
 
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
