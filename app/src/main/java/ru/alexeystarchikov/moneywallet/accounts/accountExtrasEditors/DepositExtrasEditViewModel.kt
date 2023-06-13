@@ -1,53 +1,45 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 import javax.inject.Inject
 
 class DepositExtrasEditViewModel @Inject constructor() : AccountExtraEditViewModel() {
-    private var _interestRate = 0.0
-    private var _startDate = Date()
-    private var _endDate = Date()
-    private val _interestRateFlow = MutableStateFlow(_interestRate)
-    private val _startDateFlow = MutableStateFlow(_startDate)
-    private val _endDateFlow = MutableStateFlow(_endDate)
+    private val _interestRateFlow = MutableSharedFlow<Double>(1)
+    private val _startDateFlow = MutableSharedFlow<Date>(1)
+    private val _endDateFlow = MutableSharedFlow<Date>(1)
 
-    val interestRateValue = _interestRateFlow.asStateFlow()
-    val startDateValue = _startDateFlow.asStateFlow()
-    val endDateValue = _endDateFlow.asStateFlow()
+    val interestRateFlow = _interestRateFlow.asSharedFlow()
+    val startDateFlow = _startDateFlow.asSharedFlow()
+    val endDateFlow = _endDateFlow.asSharedFlow()
 
     override fun refresh(info: String?) {
         val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-        _interestRateFlow.update { interestRate }
+        viewModelScope.launch {
+            _interestRateFlow.emit(interestRate)
+        }
 
         val savingStartDate =
             AccountHelper.getValue(info, Account.SAVING_ACCOUNT_START_DATE, Date())
-        _startDateFlow.update { savingStartDate }
+        viewModelScope.launch {
+            _startDateFlow.emit(savingStartDate)
+        }
 
-        val savingEndDate =
-            AccountHelper.getValue(info, Account.SAVING_ACCOUNT_END_DATE, Date())
-        _endDateFlow.update { savingEndDate }
+        val savingEndDate = AccountHelper.getValue(info, Account.SAVING_ACCOUNT_END_DATE, Date())
+        viewModelScope.launch {
+            _endDateFlow.emit(savingEndDate)
+        }
     }
 
-    var interestRate: Double
-        get() = _interestRate
-        set(value) {
-            this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
-        }
+    fun setInterestRate(value: Double) = this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
 
-    var startDate: Date
-        get() = _startDate
-        set(date) {
-            this.setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, date)
-        }
+    fun setStartDate(value: Date) =
+        this.setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, value)
 
-    var endDate: Date
-        get() = _endDate
-        set(date) {
-            this.setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, date)
-        }
+    fun setEndDate(value: Date) = this.setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, value)
 }
