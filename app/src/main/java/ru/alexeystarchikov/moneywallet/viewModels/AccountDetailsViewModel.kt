@@ -2,11 +2,9 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.util.Log
 import androidx.lifecycle.*
-import androidx.paging.ExperimentalPagingApi
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -56,7 +54,6 @@ open class AccountDetailsViewModel @Inject constructor(
         filter.isNotNone || pattern.isNotBlank()
     }
 
-    @OptIn(ExperimentalPagingApi::class)
     fun getTransactions() = getCommonParameters()
         .flatMapLatest {
             val factory = database.transactionDao.getForAccount(
@@ -141,15 +138,16 @@ open class AccountDetailsViewModel @Inject constructor(
         account: Account,
         currency: Currency
     ) {
-        val mainCurrency = database.currencyRepo.mainCurrency.first()
-        if (mainCurrency.id != currency.id) {
-            val rate = database.currencyRateDao.getRateForCurrency(currency.id)
-            result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
-            result.add(
-                "exchange_rate_balance" to mainCurrency.amountToText(
-                    account.balance!!.multiply(BigDecimal.valueOf(rate))
+        database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
+            if (mainCurrency.id != currency.id) {
+                val rate = database.currencyRateDao.getRateForCurrency(currency.id)
+                result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
+                result.add(
+                    "exchange_rate_balance" to mainCurrency.amountToText(
+                        account.balance!!.multiply(BigDecimal.valueOf(rate))
+                    )
                 )
-            )
+            }
         }
     }
 }
