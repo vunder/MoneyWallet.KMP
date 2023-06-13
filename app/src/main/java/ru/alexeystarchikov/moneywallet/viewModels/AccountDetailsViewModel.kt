@@ -138,16 +138,17 @@ open class AccountDetailsViewModel @Inject constructor(
         account: Account,
         currency: Currency
     ) {
-        database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
-            if (mainCurrency.id != currency.id) {
-                val rate = database.currencyRateDao.getRateForCurrency(currency.id)
-                result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
-                result.add(
-                    "exchange_rate_balance" to mainCurrency.amountToText(
-                        account.balance!!.multiply(BigDecimal.valueOf(rate))
+        if (!currency.isMain)
+            database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
+                if (mainCurrency.id != currency.id) {
+                    val rate = database.currencyRateDao.getRateForCurrency(currency.id)
+                    result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
+                    result.add(
+                        "exchange_rate_balance" to mainCurrency.amountToText(
+                            account.balance!!.multiply(BigDecimal.valueOf(rate))
+                        )
                     )
-                )
+                }
             }
-        }
     }
 }

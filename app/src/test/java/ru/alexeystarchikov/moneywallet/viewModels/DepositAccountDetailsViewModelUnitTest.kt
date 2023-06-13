@@ -34,7 +34,7 @@ class DepositAccountDetailsViewModelUnitTest {
     private lateinit var sut: DepositAccountDetailsViewModel
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(suffix = "$", isPrefix = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
     private val accountWithCurrency = AccountWithCurrency().apply {
         account = this@DepositAccountDetailsViewModelUnitTest.account
         currency = this@DepositAccountDetailsViewModelUnitTest.currency
