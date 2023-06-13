@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -81,6 +82,4 @@ class DepositAccountDetailsViewModelUnitTest {
             details.firstOrNull { it.first == "possible_interest" }?.second
         )
     }
-
-    private fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
 }

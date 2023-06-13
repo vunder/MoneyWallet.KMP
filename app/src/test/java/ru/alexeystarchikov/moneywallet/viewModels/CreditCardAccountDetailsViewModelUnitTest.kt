@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.dao.*
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -108,6 +109,4 @@ class CreditCardAccountDetailsViewModelUnitTest {
             details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }
-
-    private fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
 }
