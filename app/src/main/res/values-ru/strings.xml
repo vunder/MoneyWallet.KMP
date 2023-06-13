@@ -613,6 +613,7 @@
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
     <string name="account_details_exchange_rate">Курс обмена</string>
+    <string name="account_details_exchange_rate_balance">Баланс</string>
     <string name="account_details_debit_card_overdraft">Овердрафт</string>
     <string name="account_details_debit_card_available_balance">Доступный баланс</string>
     <string name="account_details_bank_account_interest">Проценты на остаток</string>

@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
@@ -27,7 +28,10 @@ open class AccountDetailsViewModel @Inject constructor(
             if (it.account.balance == null || it.account.balance!!.subtract(balance).abs()
                     .toDouble() > 1e-6
             ) {
-                Log.d("account details", "viewmodel: Updating balance from ${it.account.balance} to $balance")
+                Log.d(
+                    "account details",
+                    "viewmodel: Updating balance from ${it.account.balance} to $balance"
+                )
                 it.account.balance = balance
                 database.accountDao.update(it.account)
                 it.account.balance = null
@@ -112,8 +116,18 @@ open class AccountDetailsViewModel @Inject constructor(
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     private fun getCommonParameters() = combine(
-        _accountFlow.onEach { Log.d("account details", "viewmodel getCommonParameters._accountFlow $it") },
-        _searchPattern.onEach { Log.d("account details", "viewmodel getCommonParameters._searchPattern $it") },
+        _accountFlow.onEach {
+            Log.d(
+                "account details",
+                "viewmodel getCommonParameters._accountFlow $it"
+            )
+        },
+        _searchPattern.onEach {
+            Log.d(
+                "account details",
+                "viewmodel getCommonParameters._searchPattern $it"
+            )
+        },
         filter.onEach { Log.d("account details", "viewmodel getCommonParameters.filter $it") }
     ) { account, pattern, filter -> Triple(account.account.id, pattern, filter) }
 
@@ -127,13 +141,15 @@ open class AccountDetailsViewModel @Inject constructor(
         account: Account,
         currency: Currency
     ) {
-        viewModelScope.launch {
-            database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
-                if (mainCurrency.id != currency.id) {
-                    val rate = database.currencyRateDao.getRateForCurrency(currency.id)
-                    result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
-                }
-            }
+        val mainCurrency = database.currencyRepo.mainCurrency.first()
+        if (mainCurrency.id != currency.id) {
+            val rate = database.currencyRateDao.getRateForCurrency(currency.id)
+            result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
+            result.add(
+                "exchange_rate_balance" to mainCurrency.amountToText(
+                    account.balance!!.multiply(BigDecimal.valueOf(rate))
+                )
+            )
         }
     }
 }
