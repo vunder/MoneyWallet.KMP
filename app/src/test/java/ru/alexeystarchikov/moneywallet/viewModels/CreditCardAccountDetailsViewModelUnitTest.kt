@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.dao.*
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -31,7 +32,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
     private lateinit var sut: CreditCardAccountDetailsViewModel
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(suffix = "$", isPrefix = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
     private val accountWithCurrency = AccountWithCurrency().apply {
         account = this@CreditCardAccountDetailsViewModelUnitTest.account
         currency = this@CreditCardAccountDetailsViewModelUnitTest.currency
@@ -46,7 +47,6 @@ class CreditCardAccountDetailsViewModelUnitTest {
     fun prepare() {
         Dispatchers.setMain(testDispatcher)
 
-        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(AccountDao::class.java)
         Mockito.`when`(daoMock.getWithCurrencyFlow(any(UUID::class.java)))
             .thenReturn(flowOf(accountWithCurrency))
@@ -54,6 +54,8 @@ class CreditCardAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(BigDecimal.ZERO))
         Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
             .thenReturn(BigDecimal.ZERO)
+
+        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
@@ -108,6 +110,4 @@ class CreditCardAccountDetailsViewModelUnitTest {
             details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }
-
-    private fun <T> any(type: Class<T>): T = Mockito.any<T>(type)
 }
