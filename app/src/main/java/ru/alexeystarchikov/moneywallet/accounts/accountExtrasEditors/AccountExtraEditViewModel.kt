@@ -8,9 +8,9 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 
 abstract class AccountExtraEditViewModel : ViewModel() {
     private var _additionalInfo: String? = null
-    private var _additionalInfoFlow = MutableStateFlow<String?>(null)
+    private var _additionalInfoFlow = MutableSharedFlow<String?>(1)
 
-    val info = _additionalInfoFlow.asStateFlow()
+    val info = _additionalInfoFlow.asSharedFlow()
 
     fun setAdditionalInfo(value: String?) {
         _additionalInfo = value
@@ -21,7 +21,9 @@ abstract class AccountExtraEditViewModel : ViewModel() {
         val info = AccountHelper.setValue(_additionalInfo, name, value)
         if (info != _additionalInfo) {
             _additionalInfo = info
-            _additionalInfoFlow.update { info }
+            viewModelScope.launch {
+                _additionalInfoFlow.emit(info)
+            }
         }
     }
 
