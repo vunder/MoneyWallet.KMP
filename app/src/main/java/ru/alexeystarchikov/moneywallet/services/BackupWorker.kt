@@ -68,6 +68,9 @@ class BackupWorker @AssistedInject constructor(
     }
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+        if (database.openHelper.readableDatabase.inTransaction())
+            return Result.retry()
+
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
@@ -235,6 +238,7 @@ class BackupWorker @AssistedInject constructor(
                     finishWithError(wdb, work, "unauthorized", "Need to signin")
                     return Result.failure(resultData)
                 }
+
                 !is CancellationException -> {
                     if (exception !is SocketTimeoutException && exception !is ConnectException)
                         CrashesHelper.logError(exception, "BackupWorker.exception")
@@ -255,6 +259,7 @@ class BackupWorker @AssistedInject constructor(
                         notificationManager?.cancel(notificationId)
                     }
                 }
+
                 else -> if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     builder!!
                         .setProgress(0, 0, false)
