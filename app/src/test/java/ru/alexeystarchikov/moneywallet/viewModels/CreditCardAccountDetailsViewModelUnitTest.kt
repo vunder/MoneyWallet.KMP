@@ -47,7 +47,6 @@ class CreditCardAccountDetailsViewModelUnitTest {
     fun prepare() {
         Dispatchers.setMain(testDispatcher)
 
-        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(AccountDao::class.java)
         Mockito.`when`(daoMock.getWithCurrencyFlow(any(UUID::class.java)))
             .thenReturn(flowOf(accountWithCurrency))
@@ -55,7 +54,14 @@ class CreditCardAccountDetailsViewModelUnitTest {
             .thenReturn(flowOf(BigDecimal.ZERO))
         Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
             .thenReturn(BigDecimal.ZERO)
+
+        val currencyDaoMock = Mockito.mock(CurrencyDao::class.java)
+        Mockito.`when`(currencyDaoMock.mainCurrency())
+            .thenReturn(flowOf(currency))
+
+        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(dbMock.accountDao).thenReturn(daoMock)
+        Mockito.`when`(dbMock.currencyDao).thenReturn(currencyDaoMock)
 
         timeServiceMock = Mockito.mock(TimeService::class.java)
 
