@@ -14,22 +14,28 @@ object AccountHelper {
             is BigDecimal -> {
                 BigDecimal.valueOf(valueToken.toDouble()) as T
             }
+
             is Float -> {
                 valueToken.toFloat() as T
             }
+
             is Double -> {
                 valueToken.toDouble() as T
             }
+
             is Int -> {
                 valueToken.toInt() as T
             }
+
             is String -> {
                 valueToken as T
             }
+
             is Date? -> {
                 val stringText = valueToken.toString().replace("%20", " ").replace("%3A", ":")
                 DateTypeConverter.toDate(stringText) as T
             }
+
             else -> defaultValue
         }
     }
@@ -77,14 +83,11 @@ object AccountHelper {
         return null
     }
 
-    private fun <T> getStringValue(value: T?): String {
-        if (value is BigDecimal) {
-            return value.toDouble().toString()
-        } else if (value is Date) {
-            return DateTypeConverter.toString(value)
-        } else if (value is String) {
-            return value
+    private fun <T> getStringValue(value: T?): String =
+        when (value) {
+            is BigDecimal -> value.toDouble().toString()
+            is Date -> DateTypeConverter.toString(value)
+            is String -> value
+            else -> value.toString()
         }
-        return value.toString()
-    }
 }
