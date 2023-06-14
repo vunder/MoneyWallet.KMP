@@ -590,8 +590,6 @@ class SynchronizationWorker @AssistedInject constructor(
                         // For Account table always resetting Balance field
                         // When account balance updated on server and client any resolution policy
                         // will lead to wrong Balance value
-                        // DISABLED!!!
-                        // TODO: Enable
                         if (args.conflict.remoteRow.table.tableName == "Account"
                             && args.conflict.type != ConflictType.RemoteExistsLocalNotExists
                             && args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists
