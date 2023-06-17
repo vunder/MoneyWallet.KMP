@@ -160,8 +160,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         tagsAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-//            database.tagDao.allTags
-            listOf("alex", "attr", "apple", "alabama")
+            database.tagDao.allTags
         )
         binding.tagsField.tagsTextView.setAdapter(tagsAdapter)
 
