@@ -530,7 +530,7 @@ class TransactionEditViewModel @Inject constructor(
     var tags: List<String>
         get() = tagsList
         set(value) {
-            if (tagsList.toTypedArray().contentEquals(value.toTypedArray())) return
+            if (tagsList.toTypedArray().contentEquals(value.distinct().toTypedArray())) return
             tagsList.clear()
             tagsList.addAll(value)
             raiseTags()
