@@ -311,7 +311,7 @@ class ShortcutEditFragment : FragmentBase() {
                         tags
                             .filter { !visibleTags.contains(it) }
                             .forEach { tag ->
-                                val chip = Chip(context)
+                                val chip = Chip(context, null, R.style.Widget_Material3_Chip_Filter)
                                 chip.text = tag
                                 chip.isCloseIconVisible = true
                                 // following lines are for the demo
