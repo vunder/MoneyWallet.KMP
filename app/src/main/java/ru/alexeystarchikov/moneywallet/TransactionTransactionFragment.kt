@@ -137,7 +137,8 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         binding.tagsField.tagsTextView.setOnFocusChangeListener { _, hasFocus ->
             // Adding new tag when loosing focus
             if (!hasFocus) {
-                val tag = binding.tagsField.tagsTextView.text.toString()
+                val tag = _binding?.tagsField?.tagsTextView?.text?.toString()
+                    ?: return@setOnFocusChangeListener
                 if (tag.isNotEmpty()) {
                     viewModel.tags = viewModel.tags.toMutableList().apply { add(tag) }
                     tagsAdapter?.remove(tag)
