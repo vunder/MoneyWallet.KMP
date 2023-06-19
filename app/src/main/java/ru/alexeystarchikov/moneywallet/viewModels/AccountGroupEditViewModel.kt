@@ -101,7 +101,7 @@ class AccountGroupEditViewModel @Inject constructor(
             accounts.filter { it.balance == null }.forEach {
                 it.balance = mDatabase.accountDao.getBalance(it.id)
             }
-            _accountsFlow.emit(accounts)
+            _accountsFlow.emit(accounts.toList())
         }
     }
 }
