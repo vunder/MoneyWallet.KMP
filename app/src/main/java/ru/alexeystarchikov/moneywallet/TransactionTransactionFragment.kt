@@ -9,20 +9,22 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.text.format.DateFormat
+import android.util.Log
 import android.view.*
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.view.MenuProvider
+import androidx.core.view.allViews
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
+import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import com.hootsuite.nachos.terminator.ChipTerminatorHandler
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
@@ -126,59 +128,42 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
         binding.tagsField.layoutTags.visibility =
             if (viewModel.isScheduledMode) View.GONE else View.VISIBLE
-        with(binding.tagsField.tagsTextView) {
-            addChipTerminator(',', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
-            addChipTerminator(';', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
-            addChipTerminator('\n', ChipTerminatorHandler.BEHAVIOR_CHIPIFY_TO_TERMINATOR)
-            enableEditChipOnTouch(false, true)
-            setOnFocusChangeListener { _, focus -> if (!focus) _binding?.tagsField?.tagsTextView?.chipifyAllUnterminatedTokens() } // binding can be null when closing page with focused Tags
+        binding.tagsField.tagsTextView.setOnItemClickListener { _, _, position, _ ->
+            val tag = tagsAdapter?.getItem(position) ?: return@setOnItemClickListener
+            viewModel.tags = viewModel.tags.toMutableList().apply { add(tag) }
+            tagsAdapter?.remove(tag)
+            binding.tagsField.tagsTextView.text = null
         }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.tagsField.tagsTextView.textChangesFlow()
-                    .debounce(Settings.SEARCH_DELAY)
-                    .distinctUntilChanged()
-                    .filter { _binding != null }
-                    .collectLatest {
-                        for (tag in binding.tagsField.tagsTextView.chipValues) {
-                            if (tagsAdapter!!.getPosition(tag) < 0) tagsAdapter!!.add(tag)
-                        }
-                        viewModel.tags = binding.tagsField.tagsTextView.chipValues
-                    }
+        binding.tagsField.tagsTextView.setOnFocusChangeListener { _, hasFocus ->
+            // Adding new tag when loosing focus
+            if (!hasFocus) {
+                val tag = _binding?.tagsField?.tagsTextView?.text?.toString()
+                    ?: return@setOnFocusChangeListener
+                if (tag.isNotEmpty()) {
+                    viewModel.tags = viewModel.tags.toMutableList().apply { add(tag) }
+                    tagsAdapter?.remove(tag)
+                    binding.tagsField.tagsTextView.text = null
+                }
             }
         }
+        binding.tagsField.tagsTextView.setOnEditorActionListener { _, actionId, event ->
+            Log.d("Chip", "setOnEditorActionListener actionId=$actionId event=$event")
+            if (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN) {
+                val tag = binding.tagsField.tagsTextView.text.toString()
+                tagsAdapter?.remove(tag)
+                binding.tagsField.tagsTextView.text = null
+                viewModel.tags = viewModel.tags.toMutableList().apply { add(tag) }
+                return@setOnEditorActionListener true
+            }
+            return@setOnEditorActionListener false
+        }
+
         tagsAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
             database.tagDao.allTags
         )
-        binding.tagsField.tagsTextView.setAdapter<ArrayAdapter<String>>(tagsAdapter)
-//            tagsTextView.setChipTokenizer(new SpanChipTokenizer<ChipSpan>(
-//                    getContext(),
-//                    new ChipSpanChipCreator() {
-//                        @Override
-//                        public ChipSpan createChip(@NonNull Context context, @NonNull CharSequence text, Object data) {
-//                            if (!updatingTags) {
-//                                String tag = text.toString();
-//                                if (tagsAdapter.getPosition(tag) >= 0)
-//                                    tagsAdapter.remove(tag);
-//                                mViewModel.addTag(tag);
-//                            }
-//                            return super.createChip(context, text, data);
-//                        }
-//                    },
-//                    ChipSpan.class) {
-//                @Override
-//                public void deleteChip(Chip chip, Editable text) {
-//                    if (!updatingTags) {
-//                        String tag = chip.getText().toString();
-//                        if (tagsAdapter.getPosition(tag) < 0)
-//                            tagsAdapter.add(tag);
-//                        mViewModel.removeTag(tag);
-//                    }
-//                    super.deleteChip(chip, text);
-//                }
-//            });
+        binding.tagsField.tagsTextView.setAdapter(tagsAdapter)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -347,11 +332,33 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                 }
                 launch {
                     viewModel.tags().collect { tags ->
-                        if (!binding.tagsField.tagsTextView.chipValues.toTypedArray()
-                                .contentEquals(tags.toTypedArray())
-                        ) {
-                            binding.tagsField.tagsTextView.setText(tags)
-                        }
+                        val chips = _binding?.tagsField?.tagsTags?.allViews
+                            ?.map { it as? Chip }
+                            ?.filterNotNull()
+                            ?.toList() ?: return@collect
+
+                        // Removing not existing tags
+                        chips.filter { !tags.contains(it.text) }
+                            .forEach {
+                                _binding?.tagsField?.tagsTags?.removeView(it)
+                                tagsAdapter?.add(it.text.toString())
+                            }
+                        val visibleTags = chips.map { it.text }
+                        // Adding new tags
+                        tags
+                            .filter { !visibleTags.contains(it) }
+                            .forEach { tag ->
+                                val chip = Chip(context, null, R.style.Widget_Material3_Chip_Filter)
+                                chip.text = tag
+                                chip.isCloseIconVisible = true
+                                // following lines are for the demo
+                                chip.isClickable = true
+                                chip.isCheckable = false
+                                chip.setOnCloseIconClickListener {
+                                    viewModel.tags = viewModel.tags.filter { it != tag }
+                                }
+                                binding.tagsField.tagsTags.addView(chip)
+                            }
                     }
                 }
             }
