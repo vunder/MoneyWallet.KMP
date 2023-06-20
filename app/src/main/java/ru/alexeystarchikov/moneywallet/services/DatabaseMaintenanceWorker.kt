@@ -70,13 +70,15 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
             checkMainCurrencyRate(helper)
-            helper.setTransactionSuccessful()
+            if (helper.inTransaction())
+                helper.setTransactionSuccessful()
         } catch (e: Throwable) {
             if (e !is CancellationException)
                 CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
         } finally {
-            helper.endTransaction()
+            if (helper.inTransaction())
+                helper.endTransaction()
         }
         if (!hasError)
             helper.execSQL("VACUUM;")
