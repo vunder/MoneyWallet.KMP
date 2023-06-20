@@ -1097,7 +1097,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     }
 
     private fun updateSelectionMode() {
-        if (_binding == null)
+        if (_binding == null || !::tracker.isInitialized)
             return
 
         val selectionMode = tracker.hasSelection()
