@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.CalendarView
 import android.widget.RadioGroup
 import androidx.appcompat.app.AlertDialog
@@ -48,7 +49,7 @@ class SchedulePostponeDialogFragment : DialogFragment() {
         dialog.setOnShowListener {
             val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             button.isEnabled = false
-            binding.calendarView.isEnabled = false
+            binding.calendarView.visibility = View.GONE
         }
         setupDialog(dialog, binding, savedInstanceState ?: arguments)
         return dialog
@@ -75,10 +76,10 @@ class SchedulePostponeDialogFragment : DialogFragment() {
             val calendar = Calendar.getInstance(Locale.getDefault())
             calendar.time = currentDate
             if (group.checkedRadioButtonId == R.id.custom) {
-                binding.calendarView.isEnabled = true
+                binding.calendarView.visibility = View.VISIBLE
                 calendar.time = Date(binding.calendarView.date)
             } else {
-                binding.calendarView.isEnabled = false
+                binding.calendarView.visibility = View.GONE
                 when (group.checkedRadioButtonId) {
                     R.id.one_day -> calendar.add(Calendar.DATE, 1)
                     R.id.three_days -> calendar.add(Calendar.DATE, 3)
@@ -89,7 +90,7 @@ class SchedulePostponeDialogFragment : DialogFragment() {
         }
         binding.calendarView.minDate = Calendar.getInstance(Locale.getDefault()).timeInMillis
         binding.calendarView.date = currentDate.time
-        binding.calendarView.isEnabled = false
+        binding.calendarView.visibility = View.GONE
         binding.calendarView.setOnDateChangeListener { _: CalendarView?, year: Int, month: Int, dayOfMonth: Int ->
             if (binding.radioGroup.checkedRadioButtonId == R.id.custom) {
                 val calendar = Calendar.getInstance(Locale.getDefault())
