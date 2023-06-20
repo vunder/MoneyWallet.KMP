@@ -294,7 +294,6 @@ class BackupWorker @AssistedInject constructor(
     private fun prepareDatabaseBackup(outputFile: File): Boolean {
         PreferencesHelper.check(applicationContext, database)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
-        database.openHelper.writableDatabase.execSQL("VACUUM;")
 
         val databaseCopyFile =
             File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
@@ -306,6 +305,16 @@ class BackupWorker @AssistedInject constructor(
                 .use { it.disableSync() }
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
+            databaseCopyFile.delete()
+            File(databaseCopyFile.path + "-journal").delete()
+            return false
+        }
+
+        try {
+            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
+                .use { it.writableDatabase.execSQL("VACUUM;") }
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.vacuum")
             databaseCopyFile.delete()
             File(databaseCopyFile.path + "-journal").delete()
             return false
