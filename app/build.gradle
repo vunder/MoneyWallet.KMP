@@ -309,8 +309,10 @@ dependencies {
 //    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.301'
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.1'
 
-    // MS Auth
+    // MS.OAuth
     implementation 'com.microsoft.identity.client:msal:2.2.1'
+    // Yandex.OAuth
+    implementation 'com.yandex.android:authsdk:2.3.0'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
