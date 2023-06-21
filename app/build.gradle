@@ -79,6 +79,7 @@ android {
             }
         }
         resConfigs 'en', 'ru', 'cs'
+        manifestPlaceholders = [YANDEX_CLIENT_ID: "4abd8c6ecda64839a6b98469effa898b"]
     }
     signingConfigs {
         release {
@@ -312,7 +313,7 @@ dependencies {
     // MS.OAuth
     implementation 'com.microsoft.identity.client:msal:2.2.1'
     // Yandex.OAuth
-    implementation 'com.yandex.android:authsdk:2.3.0'
+    implementation 'com.yandex.android:authsdk:2.5.1'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
