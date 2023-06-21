@@ -293,6 +293,7 @@ dependencies {
     googleImplementation 'com.google.android.play:app-update-ktx:2.1.0'
     googleImplementation 'com.google.android.play:review:2.0.1'
     googleImplementation 'com.google.android.play:review-ktx:2.0.1'
+    googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.google.maps.android:android-maps-utils:2.3.0'
@@ -308,8 +309,8 @@ dependencies {
 //    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.301'
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.1'
 
+    // MS Auth
     implementation 'com.microsoft.identity.client:msal:2.2.1'
-    googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
