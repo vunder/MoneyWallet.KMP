@@ -5,6 +5,7 @@ apply plugin: 'kotlin-parcelize'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
+apply plugin: 'com.github.ben-manes.versions'
 
 var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
 if (taskName.contains("google") || taskName.contains("rustore"))

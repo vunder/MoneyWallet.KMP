@@ -8,6 +8,7 @@ buildscript {
         maven { url 'https://jcenter.bintray.com' }
         maven { url 'https://kotlin.bintray.com/kotlinx' }
         maven { url 'https://developer.huawei.com/repo/' }
+        gradlePluginPortal()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.2'
@@ -16,6 +17,8 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
+
+        classpath "com.github.ben-manes:gradle-versions-plugin:0.47.0"
 
         var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         // NOTE: Do not place your application dependencies here; they belong
