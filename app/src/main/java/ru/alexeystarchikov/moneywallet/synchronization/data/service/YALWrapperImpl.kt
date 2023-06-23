@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -97,8 +99,28 @@ class YALWrapperImpl(
     }
 
     override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+        updateState(AuthState.SigningIn)
         CoroutineScope(Dispatchers.Default).launch {
-            updateState(AuthState.SigningIn)
+
+            val prefs = activity.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+            if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
+                val token = YandexAuthToken(
+                    prefs.getString(TOKEN_VALUE, "")!!,
+                    prefs.getLong(TOKEN_EXPIRES, 0)
+                )
+                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                    timeInMillis = prefs.getLong(TIME_STAMP, 0)
+                    add(Calendar.SECOND, token.expiresIn().toInt())
+                }
+                if (Calendar.getInstance(Locale.getDefault()) > calendar) {
+                    oauthToken = token
+                    userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
+                    jwt = prefs.getString(JWT, "")!!
+                    updateState(AuthState.SignedIn)
+                    return@launch
+                }
+            }
+
             val channel = Channel<YandexAuthToken?>()
             val yandexAuthContract = YandexAuthContract(scopes.toSet())
             val contract = (activity as AppCompatActivity).activityResultRegistry.register(
@@ -112,6 +134,12 @@ class YALWrapperImpl(
                 resetState()
                 return@launch
             }
+
+            prefs.edit()
+                .putString(TOKEN_VALUE, oauthToken!!.value)
+                .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
+                .putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+                .apply()
 
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
@@ -136,6 +164,10 @@ class YALWrapperImpl(
             val service = retrofit.create(YandexApi::class.java)
             userInfo = service.getInfo()
             jwt = yandexAuthContract.getJwt(oauthToken!!)
+            prefs.edit()
+                .putString(USER_INFO, json.encodeToString(userInfo!!))
+                .putString(JWT, jwt)
+                .apply()
             updateState(AuthState.SignedIn)
         }
     }
@@ -146,6 +178,7 @@ class YALWrapperImpl(
             return
         }
 
+        updateState(AuthState.GettingTokenSilently)
         doSignin(context, false)
     }
 
@@ -177,5 +210,13 @@ class YALWrapperImpl(
         oauthToken = null
         jwt = null
         userInfo = null
+    }
+
+    companion object {
+        private const val TOKEN_VALUE = "token_value"
+        private const val TOKEN_EXPIRES = "token_expires"
+        private const val TIME_STAMP = "time_stamp"
+        private const val USER_INFO = "user_into"
+        private const val JWT = "jwt"
     }
 }
