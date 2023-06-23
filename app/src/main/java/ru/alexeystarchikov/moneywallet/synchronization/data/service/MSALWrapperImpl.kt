@@ -62,7 +62,7 @@ class MSALWrapperImpl(
 
     override fun getTokenExpiration(): Date? = authenticationResult?.expiresOn
 
-    override fun onTokenExpired() {
+    override fun onTokenExpired(context: Context) {
         authenticationResult = null
     }
 

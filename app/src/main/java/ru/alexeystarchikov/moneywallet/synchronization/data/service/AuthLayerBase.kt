@@ -24,7 +24,7 @@ abstract class AuthLayerBase(
         get() = _currentState
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
-        checkTokenExpiration()
+        checkTokenExpiration(activity)
         if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             doSignin(activity, canUseInteractiveFlow)
         }
@@ -34,7 +34,7 @@ abstract class AuthLayerBase(
     protected abstract fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean)
 
     override fun initialize(context: Context): Boolean {
-        checkTokenExpiration()
+        checkTokenExpiration(context)
         if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
             doSignin(context)
         }
@@ -45,13 +45,13 @@ abstract class AuthLayerBase(
 
     protected abstract fun getTokenExpiration(): Date?
 
-    protected open fun onTokenExpired() {}
+    protected open fun onTokenExpired(context: Context) {}
 
-    private fun checkTokenExpiration() {
+    private fun checkTokenExpiration(context: Context) {
         val expired = getTokenExpiration()
         if (expired == null || Calendar.getInstance(Locale.getDefault()).time.after(expired)
         ) {
-            onTokenExpired()
+            onTokenExpired(context)
             restartState()
         }
     }

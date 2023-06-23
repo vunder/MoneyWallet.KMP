@@ -188,6 +188,10 @@ class YALWrapperImpl(
             return flowOf(false)
 
         updateState(AuthState.SigningOut)
+//        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+//            .edit()
+//            .clear()
+//            .apply()
         oauthToken = null
         jwt = null
         userInfo = null
@@ -207,7 +211,11 @@ class YALWrapperImpl(
         return null
     }
 
-    override fun onTokenExpired() {
+    override fun onTokenExpired(context: Context) {
+        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .apply()
         oauthToken = null
         jwt = null
         userInfo = null
