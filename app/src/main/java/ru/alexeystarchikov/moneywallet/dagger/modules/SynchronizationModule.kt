@@ -19,7 +19,7 @@ class SynchronizationModule {
     @Provides
     @Singleton
     @Named("Sync")
-    fun provideSyncAuthWrapper(): MSALWrapper =
+    fun provideSyncAuthWrapper(): AuthLayerWrapper =
         MSALWrapperImpl(
             "SyncMSALWrapper",
             arrayOf(
@@ -32,10 +32,10 @@ class SynchronizationModule {
     @Singleton
     fun provideLicenseService(
         @Named("Sync")
-        msalWrapper: MSALWrapper,
+        authWrapper: AuthLayerWrapper,
         purchaseService: PurchaseService
     ): LicenseService =
-        LicenseServiceImpl(msalWrapper, purchaseService)
+        LicenseServiceImpl(authWrapper, purchaseService)
 
     @Provides
     @Singleton

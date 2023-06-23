@@ -37,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -51,7 +51,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     @Inject
     @Named("OneDrive")
-    lateinit var authenticator: MSALWrapper
+    lateinit var authenticator: AuthLayerWrapper
 
     @Inject
     lateinit var wdb: WorkDatabase

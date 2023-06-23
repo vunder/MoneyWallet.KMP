@@ -16,14 +16,14 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.io.Closeable
 
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
-    private val msalWrapper: MSALWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
 ) : Closeable {
     private var googleBillingClient: BillingClient? = null
@@ -233,7 +233,7 @@ class SubscriptionHelper(
         showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_google_purchase))
         scope.launch {
             val response = purchaseService.googlePurchase(
-                msalWrapper.authHeader,
+                authWrapper.authHeader,
                 GooglePurchaseModel(
                     orderId,
                     isAutoRenewal,

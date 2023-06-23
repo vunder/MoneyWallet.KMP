@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.databinding.SavedBackupMenuBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Named
@@ -39,7 +39,7 @@ class SavedBackupBottomSheetFragment private constructor() : BottomSheetDialogFr
 
     @Inject
     @Named("OneDrive")
-    lateinit var authenticator: MSALWrapper
+    lateinit var authenticator: AuthLayerWrapper
 
     fun setFilesUpdatedHandler(handler: (() -> Unit)?) {
         filesUpdatedHandler = handler

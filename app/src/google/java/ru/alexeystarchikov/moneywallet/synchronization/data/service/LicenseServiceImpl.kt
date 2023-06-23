@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
 class LicenseServiceImpl(
-    private val msalWrapper: MSALWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -116,10 +116,10 @@ class LicenseServiceImpl(
             ).timeInMillis > license.expiresOn.time)))
         ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
-            val state: AuthState = if (!msalWrapper.initialize(context)) {
+            val state: AuthState = if (!authWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
                 scope.launch {
-                    msalWrapper.state
+                    authWrapper.state
                         .filter { it.isDeterministic() }
                         .collect {
                             stateChannel.send(it)
@@ -146,7 +146,7 @@ class LicenseServiceImpl(
                     //Notifying about purchase
                     if (purchase != null)
                         purchaseService.googlePurchase(
-                            msalWrapper.authHeader,
+                            authWrapper.authHeader,
                             purchase
                         )
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
@@ -168,7 +168,7 @@ class LicenseServiceImpl(
     }
 
     private suspend fun checkServerLicense(context: Context) {
-        val licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+        val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
             it[longPreferencesKey(LICENSE_LAST_CHECK)] =

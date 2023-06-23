@@ -1,0 +1,181 @@
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.appcompat.app.AppCompatActivity
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.yandex.authsdk.YandexAuthLoginOptions
+import com.yandex.authsdk.YandexAuthOptions
+import com.yandex.authsdk.YandexAuthSdk
+import com.yandex.authsdk.YandexAuthToken
+import com.yandex.authsdk.internal.strategy.LoginType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.http.GET
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.readString
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+class YALWrapperImpl(
+    name: String,
+    scopes: Array<String>
+) : AuthLayerBase(name, scopes) {
+    private var jwt: String? = null
+    private var userInfo: YandexUserInfo? = null
+    private var oauthToken: YandexAuthToken? = null
+
+    override val authHeader: String
+        get() = if (jwt.isNullOrBlank()) "" else "YandexBearer $jwt"
+
+    override val userId: String
+        get() = userInfo?.clientId ?: "<Not Signed-In>"
+
+    class YandexAuthContract(private val scopes: Set<String>) : ActivityResultContract<Long, YandexAuthToken?>() {
+        lateinit var mSdk: YandexAuthSdk
+
+        fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token)
+
+        override fun createIntent(context: Context, input: Long): Intent {
+            mSdk = YandexAuthSdk(
+                context,
+                YandexAuthOptions(context, true)
+            )
+            val loginOptionsBuilder: YandexAuthLoginOptions.Builder =
+                YandexAuthLoginOptions.Builder()
+                    .setLoginType(LoginType.NATIVE)
+//                    .setUid(input)
+                    .setRequiredScopes(scopes)
+            return mSdk.createLoginIntent(loginOptionsBuilder.build())
+        }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): YandexAuthToken? {
+            if (resultCode != Activity.RESULT_OK) {
+                return null
+            }
+            return mSdk.extractToken(resultCode, intent)
+        }
+    }
+
+    @Serializable
+    data class YandexUserInfo(
+        val login: String,
+        val id: String,
+        @SerialName("client_id")
+        val clientId: String,
+        val uid: String? = null,
+        val psuid: String
+    )
+
+    private interface YandexApi {
+        @GET("info")
+        suspend fun getInfo(): YandexUserInfo
+    }
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        allowStructuredMapKeys = true
+        coerceInputValues = true
+        useArrayPolymorphism = true
+    }
+
+    override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+        CoroutineScope(Dispatchers.Default).launch {
+            updateState(AuthState.SigningIn)
+            val channel = Channel<YandexAuthToken?>()
+            val yandexAuthContract = YandexAuthContract(scopes.toSet())
+            val contract = (activity as AppCompatActivity).activityResultRegistry.register(
+                "YandexAuthContract",
+                yandexAuthContract
+            ) { channel.trySend(it) }
+            contract.launch(0)
+            oauthToken = channel.receive()
+            contract.unregister()
+            if (oauthToken == null) {
+                resetState()
+                return@launch
+            }
+
+            val okHttpClient = OkHttpClient.Builder()
+                .addInterceptor { chain: Interceptor.Chain ->
+                    val request = chain.request().newBuilder()
+                        .header("Authorization", "OAuth ${oauthToken?.value}")
+                        .header("format", "json")
+                        .build()
+                    val response = chain.proceed(request)
+
+                    Log.d("responseJson", response.body?.readString() ?: "")
+                    if (!response.isSuccessful) {
+                        CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor")
+                    }
+                    response
+                }
+                .build()
+            val retrofit = Retrofit.Builder()
+                .baseUrl("https://login.yandex.ru")
+                .client(okHttpClient)
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+                .build()
+            val service = retrofit.create(YandexApi::class.java)
+            userInfo = service.getInfo()
+            jwt = yandexAuthContract.getJwt(oauthToken!!)
+            updateState(AuthState.SignedIn)
+        }
+    }
+
+    override fun doSignin(context: Context) {
+        if (context !is AppCompatActivity) {
+            updateState(AuthState.NeedToSignIn)
+            return
+        }
+
+        doSignin(context, false)
+    }
+
+    override fun signOut(): Flow<Boolean> {
+        if (oauthToken == null)
+            return flowOf(false)
+
+        updateState(AuthState.SigningOut)
+        oauthToken = null
+        jwt = null
+        userInfo = null
+        updateState(AuthState.SignedOut)
+//        val channel = Channel<Boolean>()
+//        msalApp?.signOut(getSignOutListener(channel))
+//        return channel.consumeAsFlow()
+        return flowOf(true)
+    }
+
+    override fun getTokenExpiration(): Date? {
+        if (oauthToken != null) {
+            return Calendar.getInstance(Locale.getDefault()).apply {
+                add(Calendar.SECOND, oauthToken!!.expiresIn().toInt())
+            }.time
+        }
+        return null
+    }
+
+    override fun onTokenExpired() {
+        oauthToken = null
+        jwt = null
+        userInfo = null
+    }
+}

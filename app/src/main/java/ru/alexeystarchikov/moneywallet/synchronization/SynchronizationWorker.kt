@@ -57,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketException
@@ -74,7 +74,7 @@ class SynchronizationWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     private val syncService: SyncService,
-    @Named("Sync") private val msalWrapper: MSALWrapper,
+    @Named("Sync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
@@ -157,10 +157,10 @@ class SynchronizationWorker @AssistedInject constructor(
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
             try {
-                if (!msalWrapper.initialize(applicationContext)) {
+                if (!authWrapper.initialize(applicationContext)) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        msalWrapper.state
+                        authWrapper.state
                             .filter {
                                 it.isDeterministic()
                             }
@@ -176,14 +176,14 @@ class SynchronizationWorker @AssistedInject constructor(
                     val state = msalChannel.receiveCatching()
                     s1.cancelAndJoin()
                     s.cancelAndJoin()
-                    if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || msalWrapper.authHeader.isBlank()) {
+                    if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || authWrapper.authHeader.isBlank()) {
                         authErrorNotification()
                         finishWithError(wdb, work, "auth", "bad auth status")
                         return Result.failure(resultData)
                     }
                 }
-                userId = msalWrapper.userId
-                authHeader = msalWrapper.authHeader
+                userId = authWrapper.userId
+                authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
                 if (exception is CancellationException) {
                     notificationManager.cancel(notificationId)

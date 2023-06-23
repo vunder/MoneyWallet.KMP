@@ -29,10 +29,8 @@ import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 import javax.inject.Inject
-import javax.inject.Named
 import kotlin.math.pow
 
 @AndroidEntryPoint
@@ -40,10 +38,6 @@ class SettingsActivity : SingleFragmentActivity(),
     PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
     @Inject
     lateinit var cloudWrapper: CloudService
-
-    @Inject
-    @Named("Sync")
-    lateinit var msalWrapper: MSALWrapper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

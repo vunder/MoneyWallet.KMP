@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
@@ -50,7 +50,7 @@ import kotlin.random.Random
 class BackupWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    @Named("OneDrive") private val authenticator: MSALWrapper,
+    @Named("OneDrive") private val authenticator: AuthLayerWrapper,
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
