@@ -49,12 +49,12 @@ class YALWrapperImpl(
     override val userId: String
         get() = userInfo?.clientId ?: "<Not Signed-In>"
 
-    class YandexAuthContract(private val scopes: Set<String>) : ActivityResultContract<Long, YandexAuthToken?>() {
+    class YandexAuthContract(private val scopes: Set<String>) : ActivityResultContract<Boolean, YandexAuthToken?>() {
         lateinit var mSdk: YandexAuthSdk
 
         fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token)
 
-        override fun createIntent(context: Context, input: Long): Intent {
+        override fun createIntent(context: Context, input: Boolean): Intent {
             mSdk = YandexAuthSdk(
                 context,
                 YandexAuthOptions(context, true)
@@ -62,6 +62,7 @@ class YALWrapperImpl(
             val loginOptionsBuilder: YandexAuthLoginOptions.Builder =
                 YandexAuthLoginOptions.Builder()
                     .setLoginType(LoginType.NATIVE)
+                    .setForceConfirm(input)
 //                    .setUid(input)
                     .setRequiredScopes(scopes)
             return mSdk.createLoginIntent(loginOptionsBuilder.build())
@@ -127,7 +128,7 @@ class YALWrapperImpl(
                 "YandexAuthContract",
                 yandexAuthContract
             ) { channel.trySend(it) }
-            contract.launch(0)
+            contract.launch(canUseInteractiveFlow)
             oauthToken = channel.receive()
             contract.unregister()
             if (oauthToken == null) {
