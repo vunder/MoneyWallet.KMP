@@ -17,7 +17,7 @@ abstract class AuthLayerBase(
         push(AuthState.None)
     }
 
-    override val state: StateFlow<AuthState>
+    override val state: Flow<AuthState>
         get() = _state.asStateFlow()
 
     override val currentState: AuthState

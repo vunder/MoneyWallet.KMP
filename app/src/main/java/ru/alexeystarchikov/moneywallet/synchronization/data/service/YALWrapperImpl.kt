@@ -36,9 +36,8 @@ import java.util.Date
 import java.util.Locale
 
 class YALWrapperImpl(
-    name: String,
     scopes: Array<String>
-) : AuthLayerBase(name, scopes) {
+) : AuthLayerBase("SyncYALWrapper", scopes) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexAuthToken? = null

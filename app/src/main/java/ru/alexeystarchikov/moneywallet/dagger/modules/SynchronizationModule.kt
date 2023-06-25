@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
+import android.app.Application
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,4 +42,27 @@ class SynchronizationModule {
     @Singleton
     fun provideSyncService(): SyncService =
         SyncServiceImpl()
+
+    @Provides
+    @Singleton
+    @Named("YSync")
+    fun provideYAL1Wrapper(): AuthLayerWrapper =
+        YALWrapperImpl(
+            arrayOf(
+                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+            )
+        )
+
+    @Provides
+    @Singleton
+    @Named("GenericSync")
+    fun provideGenericSyncAuthWrapper(
+        application: Application,
+        @Named("Sync")
+        msal: AuthLayerWrapper,
+        @Named("YSync")
+        yal: AuthLayerWrapper
+    ): AuthLayerWrapper =
+        GenericALWrapperImpl(application, msal, yal)
 }
