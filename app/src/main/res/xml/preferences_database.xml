@@ -86,6 +86,13 @@
         app:icon="@drawable/ic_data_usage_black_24dp"
         app:title="@string/prefs_database_section_other">
 
+        <SwitchPreference
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="autorun_database_check"
+            app:title="@string/prefs_database_autorun_check_title"
+            app:summary="@string/prefs_database_autorun_check_description" />
+
         <Preference
             app:iconSpaceReserved="false"
             app:key="run_database_check"

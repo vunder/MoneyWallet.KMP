@@ -91,6 +91,7 @@ object PreferencesHelper {
     const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
+    const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -1080,6 +1081,9 @@ object PreferencesHelper {
     fun isQrCodeScanVisible(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean("qrcode_scan_icon_visible", true)
+
+    fun getAutorunDatabaseCheck(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTORUN_DATABASE_CHECK, true)
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())

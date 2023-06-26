@@ -227,7 +227,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             && !NotificationManagerCompat.from(this).areNotificationsEnabled()
         )
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        DatabaseMaintenanceWorker.runPeriodically(this)
+
+        if (PreferencesHelper.getAutorunDatabaseCheck(this))
+            DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 
