@@ -519,6 +519,10 @@ object PreferencesHelper {
                     AUTO_GENERATE_TRANSACTION_NUMBER,
                     java.lang.Boolean.parseBoolean(value)
                 )
+                APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
+                    AUTORUN_DATABASE_CHECK,
+                    java.lang.Boolean.parseBoolean(value)
+                )
             }
         }
         //Removing review data
@@ -1374,6 +1378,13 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "autogeneratetransactionnumber",
             AUTO_GENERATE_TRANSACTION_NUMBER,
             false,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "autorundatabasecheck",
+            AUTORUN_DATABASE_CHECK,
+            true,
             preferences,
             dao
         )
