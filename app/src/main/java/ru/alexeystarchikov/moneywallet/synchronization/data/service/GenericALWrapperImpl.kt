@@ -76,7 +76,7 @@ class GenericALWrapperImpl(
     init {
         val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         prefs.registerOnSharedPreferenceChangeListener(this)
-        val authProvider = AuthProvider.values()[prefs.getInt(AUTH_PROVIDER, 0)]
+        val authProvider = AuthProvider.values()[prefs.getInt(AUTH_PROVIDER, AuthProvider.MSAL.ordinal)]
         _authProviderFlow.update { authProvider }
     }
 

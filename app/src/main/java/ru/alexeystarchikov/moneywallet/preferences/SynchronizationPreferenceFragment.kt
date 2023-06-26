@@ -54,7 +54,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var subscriptionHelper: SubscriptionHelper? = null
 
     @Inject
-    @Named("Sync")
+    @Named("GenericSync")
     lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
