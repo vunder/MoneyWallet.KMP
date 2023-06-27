@@ -324,8 +324,8 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_sync_free_message">You have Pro Version purchased. You can get synchronization feature for 30 days for Free</string>
     <string name="prefs_sync_free_title">Free synchronization available</string>
     <string name="prefs_sync_free_agree">Get Free 30 days</string>
-    <string name="prefs_sync_signing_in">Signing into Microsoft account…</string>
-    <string name="prefs_sync_signing_out">Signing out from Microsoft account…</string>
+    <string name="prefs_sync_signing_in">Signing into cloud account…</string>
+    <string name="prefs_sync_signing_out">Signing out from cloud account…</string>
     <string name="prefs_sync_license_no_data">No subscription information</string>
     <string name="prefs_sync_license_purchased_from">Purchased from: %1$s</string>
     <string name="prefs_sync_license_free_license">Free subscription, expires at: %1$s</string>

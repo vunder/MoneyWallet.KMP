@@ -227,8 +227,8 @@
     <string name="prefs_sync_free_message">У Вас приобретена Pro-версия приложения. Вы можете активировать финкцию синхронизации на 30 дней совершенно бесплатно</string>
     <string name="prefs_sync_free_title">Доступна бесплатная синхронизация</string>
     <string name="prefs_sync_free_agree">Получить 30 дней бесплатно</string>
-    <string name="prefs_sync_signing_in">Вход в учетную запись Microsoft…</string>
-    <string name="prefs_sync_signing_out">Выход из учетной записи Microsoft…</string>
+    <string name="prefs_sync_signing_in">Вход в облачную учетную запись…</string>
+    <string name="prefs_sync_signing_out">Выход из облачной учетной записи…</string>
     <string name="prefs_sync_license_no_data">Нет данных о подписке</string>
     <string name="prefs_sync_license_purchased_from">Приобретено в: %1$s</string>
     <string name="prefs_sync_license_free_license">Бесплатна подписка, истекает: %1$s</string>
