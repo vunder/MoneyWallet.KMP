@@ -315,6 +315,8 @@ dependencies {
 
     // MS Auth
     implementation 'com.microsoft.identity.client:msal:4.6.1'
+    // Yandex Auth
+    implementation 'com.yandex.android:authsdk:2.5.1'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
