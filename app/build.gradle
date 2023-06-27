@@ -259,6 +259,8 @@ dependencies {
     testImplementation 'org.junit.platform:junit-platform-launcher:1.8.2'
     testImplementation 'org.powermock:powermock-module-junit4:2.0.9'
     testImplementation 'org.powermock:powermock-api-mockito2:2.0.9'
+//    testImplementation "org.mockito:mockito-inline:4.11.0"
+//    testImplementation "org.mockito.kotlin:mockito-kotlin:4.1.0"
     androidTestImplementation 'de.mannodermaus.junit5:android-test-core:1.3.0'
     androidTestRuntimeOnly 'de.mannodermaus.junit5:android-test-runner:1.3.0'
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4'
