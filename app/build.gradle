@@ -199,11 +199,11 @@ dependencies {
 
     //Kotlin
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.3.2'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.3.2'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.3.2'
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization"
 
     //AndroidX
     implementation 'androidx.core:core-ktx:1.10.1'
@@ -232,10 +232,10 @@ dependencies {
     implementation 'androidx.paging:paging-runtime-ktx:3.1.1'
 
     //Room
-    implementation 'androidx.room:room-runtime:2.5.1'
-    kapt 'androidx.room:room-compiler:2.5.1'
-    androidTestImplementation 'androidx.room:room-testing:2.5.1'
-    implementation 'androidx.room:room-ktx:2.5.1'
+    implementation "androidx.room:room-runtime:$room"
+    kapt "androidx.room:room-compiler:$room"
+    androidTestImplementation "androidx.room:room-testing:$room"
+    implementation "androidx.room:room-ktx:$room"
 
     // Hilt (IoC)
     implementation "com.google.dagger:hilt-android:$hilt_version"
@@ -252,18 +252,20 @@ dependencies {
     //Unit tests
     testImplementation 'androidx.arch.core:core-testing:2.2.0'
     testImplementation 'androidx.test:runner:1.5.2'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.2'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.2'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.2'
-    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.2'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.2'
-    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.8.2'
-    testImplementation 'org.junit.platform:junit-platform-launcher:1.8.2'
+    testImplementation "org.junit.jupiter:junit-jupiter-api:$junit"
+    androidTestImplementation "org.junit.jupiter:junit-jupiter-api:$junit"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junit"
+    testImplementation "org.junit.jupiter:junit-jupiter-params:$junit"
+    androidTestImplementation "org.junit.jupiter:junit-jupiter-params:$junit"
+    testRuntimeOnly "org.junit.vintage:junit-vintage-engine:$junit"
+    testImplementation 'org.junit.platform:junit-platform-launcher:1.9.3'
     testImplementation 'org.powermock:powermock-module-junit4:2.0.9'
     testImplementation 'org.powermock:powermock-api-mockito2:2.0.9'
+//    testImplementation "org.mockito:mockito-inline:4.11.0"
+//    testImplementation "org.mockito.kotlin:mockito-kotlin:4.1.0"
     androidTestImplementation 'de.mannodermaus.junit5:android-test-core:1.3.0'
     androidTestRuntimeOnly 'de.mannodermaus.junit5:android-test-runner:1.3.0'
-    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4'
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines"
 
     //Material
     implementation 'com.google.android.material:material:1.9.0'
@@ -271,14 +273,14 @@ dependencies {
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300' // to prompt to download HMS Core
-    huaweiImplementation 'com.huawei.hms:location:6.9.0.300'
-    huaweiImplementation 'com.huawei.hms:maps:6.10.1.300'
+    huaweiImplementation 'com.huawei.hms:location:6.11.0.301'
+    huaweiImplementation 'com.huawei.hms:maps:6.11.0.302'
     huaweiImplementation 'com.huawei.hms:iap:6.10.0.300'
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-    huaweiImplementation 'com.huawei.hms:appservice:6.1.0.301'
-    huaweiImplementation 'com.huawei.hms:push:6.7.0.300'
+    huaweiImplementation 'com.huawei.hms:appservice:6.10.0.301'
+    huaweiImplementation 'com.huawei.hms:push:6.11.0.300'
     huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.301'
-    huaweiImplementation 'com.huawei.hms:scanplus:2.10.0.301'
+    huaweiImplementation 'com.huawei.hms:scanplus:2.11.0.301'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.9.0.300'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
@@ -286,7 +288,7 @@ dependencies {
     //Google
     googleImplementation 'com.google.android.gms:play-services-base:18.2.0'
     googleImplementation 'com.google.android.gms:play-services-maps:18.1.0'
-    googleImplementation 'com.google.maps.android:android-maps-utils:2.3.0'
+    googleImplementation 'com.google.maps.android:android-maps-utils:3.4.0'
     googleImplementation 'com.google.android.gms:play-services-basement:18.2.0'
     googleImplementation 'com.google.android.gms:play-services-location:21.0.1'
     googleImplementation 'com.android.billingclient:billing-ktx:6.0.0'
@@ -298,23 +300,21 @@ dependencies {
     googleImplementation 'com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6'
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
-    amazonImplementation 'com.google.maps.android:android-maps-utils:2.3.0'
-    amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
+    amazonImplementation 'com.google.maps.android:android-maps-utils:3.4.0'
+    amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.4'
     //RuStore
     rustoreImplementation 'ru.rustore.sdk:billingclient:1.1.1'
     rustoreImplementation 'ru.rustore.sdk:pushclient:0.1.9'
     rustoreImplementation 'ru.rustore.sdk:review:0.1.6'
     rustoreImplementation 'com.google.android.gms:play-services-code-scanner:16.0.0'
     rustoreImplementation 'com.google.android.gms:play-services-maps:18.1.0'
-    rustoreImplementation 'com.google.maps.android:android-maps-utils:2.3.0'
+    rustoreImplementation 'com.google.maps.android:android-maps-utils:3.4.0'
     rustoreImplementation 'com.google.android.gms:play-services-location:21.0.1'
 //    rustoreImplementation 'ru.rustore.geo:mapkit:1.0.301'
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.1'
 
-    // MS.OAuth
-    implementation 'com.microsoft.identity.client:msal:2.2.1'
-    // Yandex.OAuth
-    implementation 'com.yandex.android:authsdk:2.5.1'
+    // MS Auth
+    implementation 'com.microsoft.identity.client:msal:4.6.1'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
