@@ -299,7 +299,7 @@ dependencies {
     //Amazon
     amazonImplementation 'com.google.android.gms:play-services-maps:18.1.0'
     amazonImplementation 'com.google.maps.android:android-maps-utils:3.4.0'
-    amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.2'
+    amazonImplementation 'com.amazon.device:amazon-appstore-sdk:3.0.4'
     //RuStore
     rustoreImplementation 'ru.rustore.sdk:billingclient:1.1.1'
     rustoreImplementation 'ru.rustore.sdk:pushclient:0.1.9'
@@ -312,14 +312,14 @@ dependencies {
     rustoreImplementation 'ru.rustore.sdk:appupdate:0.1.1'
 
     // MS Auth
-    implementation 'com.microsoft.identity.client:msal:2.2.1'
+    implementation 'com.microsoft.identity.client:msal:4.6.1'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
     implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
     implementation 'com.jaredrummler:colorpicker:1.1.0'
-    implementation 'com.applandeo:material-calendar-view:1.9.0-rc03'
-    implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.7.0'
+    implementation 'com.applandeo:material-calendar-view:1.9.0-rc06'
+    implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.9.1'
     //FlowBus
     implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
     implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'
@@ -328,7 +328,7 @@ dependencies {
 
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:0.8.0'
+    implementation 'com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0'
     implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
 //    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
     implementation 'com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.2'
