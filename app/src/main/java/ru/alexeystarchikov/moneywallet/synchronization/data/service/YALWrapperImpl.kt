@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -48,8 +47,10 @@ class YALWrapperImpl(
     override val userId: String
         get() = userInfo?.clientId ?: "<Not Signed-In>"
 
-    class YandexAuthContract(private val scopes: Set<String>) : ActivityResultContract<Boolean, YandexAuthToken?>() {
-        lateinit var mSdk: YandexAuthSdk
+    class YandexAuthContract(
+        private val scopes: Set<String>
+    ) : ActivityResultContract<Boolean, YandexAuthToken?>() {
+        private lateinit var mSdk: YandexAuthSdk
 
         fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token)
 
@@ -101,46 +102,117 @@ class YALWrapperImpl(
     override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
         CoroutineScope(Dispatchers.Default).launch {
-
-            val prefs = activity.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
-            if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
-                val token = YandexAuthToken(
-                    prefs.getString(TOKEN_VALUE, "")!!,
-                    prefs.getLong(TOKEN_EXPIRES, 0)
-                )
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    timeInMillis = prefs.getLong(TIME_STAMP, 0)
-                    add(Calendar.SECOND, token.expiresIn().toInt())
-                }
-                if (Calendar.getInstance(Locale.getDefault()) > calendar) {
-                    oauthToken = token
-                    userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
-                    jwt = prefs.getString(JWT, "")!!
-                    updateState(AuthState.SignedIn)
-                    return@launch
-                }
-            }
-
-            val channel = Channel<YandexAuthToken?>()
-            val yandexAuthContract = YandexAuthContract(scopes.toSet())
-            val contract = (activity as AppCompatActivity).activityResultRegistry.register(
-                "YandexAuthContract",
-                yandexAuthContract
-            ) { channel.trySend(it) }
-            contract.launch(canUseInteractiveFlow)
-            oauthToken = channel.receive()
-            contract.unregister()
-            if (oauthToken == null) {
+            if (doSigninInternal(activity, false)) {
+                saveToken(activity)
+                updateState(AuthState.SignedIn)
+            } else {
                 resetState()
-                return@launch
             }
+        }
+    }
 
-            prefs.edit()
-                .putString(TOKEN_VALUE, oauthToken!!.value)
-                .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
-                .putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-                .apply()
+    override fun doSignin(context: Context) {
+        updateState(AuthState.GettingTokenSilently)
+        if (checkToken(context)) {
+            updateState(AuthState.SignedIn)
+            return
+        }
+        clearToken()
+        if (context !is AppCompatActivity) {
+            updateState(AuthState.NeedToSignIn)
+            return
+        }
 
+        CoroutineScope(Dispatchers.Default).launch {
+            if (doSigninInternal(context, false)) {
+                saveToken(context)
+                updateState(AuthState.SignedIn)
+            } else {
+                resetState()
+            }
+        }
+    }
+
+    override fun signOut(): Flow<Boolean> {
+        if (oauthToken == null)
+            return flowOf(false)
+
+        updateState(AuthState.SigningOut)
+//        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+//            .edit()
+//            .clear()
+//            .apply()
+        clearToken()
+        updateState(AuthState.SignedOut)
+//        val channel = Channel<Boolean>()
+//        msalApp?.signOut(getSignOutListener(channel))
+//        return channel.consumeAsFlow()
+        return flowOf(true)
+    }
+
+    override fun getTokenExpiration(): Date? {
+        if (oauthToken != null) {
+            return Calendar.getInstance(Locale.getDefault()).apply {
+                add(Calendar.SECOND, oauthToken!!.expiresIn().toInt())
+            }.time
+        }
+        return null
+    }
+
+    override fun onTokenExpired(context: Context) {
+        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .apply()
+        clearToken()
+    }
+
+    private fun clearToken() {
+        oauthToken = null
+        jwt = null
+        userInfo = null
+    }
+
+    private fun checkToken(context: Context): Boolean {
+        val prefs = context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+        if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
+            val token = YandexAuthToken(
+                prefs.getString(TOKEN_VALUE, "")!!,
+                prefs.getLong(TOKEN_EXPIRES, 0)
+            )
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                timeInMillis = prefs.getLong(TIME_STAMP, 0)
+                add(Calendar.SECOND, token.expiresIn().toInt())
+            }
+            if (Calendar.getInstance(Locale.getDefault()) > calendar) {
+                oauthToken = token
+                userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
+                jwt = prefs.getString(JWT, "")!!
+                return true
+            }
+        }
+        return false
+    }
+
+    private suspend fun doSigninInternal(
+        activity: Activity,
+        canUseInteractiveFlow: Boolean
+    ): Boolean {
+        val channel = Channel<YandexAuthToken?>()
+        val yandexAuthContract = YandexAuthContract(scopes.toSet())
+        val contract = (activity as AppCompatActivity).activityResultRegistry.register(
+            "YandexAuthContract",
+            yandexAuthContract
+        ) { channel.trySend(it) }
+        contract.launch(canUseInteractiveFlow)
+        oauthToken = channel.receive()
+        contract.unregister()
+        if (oauthToken == null) {
+            resetState()
+            return false
+        }
+
+        try {
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor { chain: Interceptor.Chain ->
                     val request = chain.request().newBuilder()
@@ -164,60 +236,26 @@ class YALWrapperImpl(
             val service = retrofit.create(YandexApi::class.java)
             userInfo = service.getInfo()
             jwt = yandexAuthContract.getJwt(oauthToken!!)
-            prefs.edit()
-                .putString(USER_INFO, json.encodeToString(userInfo!!))
-                .putString(JWT, jwt)
-                .apply()
-            updateState(AuthState.SignedIn)
+
+            return true
+        } catch (ex: Exception) {
+            clearToken()
+            CrashesHelper.logError(ex, "YAL.doSigninInternal")
+            return false
         }
     }
 
-    override fun doSignin(context: Context) {
-        if (context !is AppCompatActivity) {
-            updateState(AuthState.NeedToSignIn)
-            return
-        }
-
-        updateState(AuthState.GettingTokenSilently)
-        doSignin(context, false)
-    }
-
-    override fun signOut(): Flow<Boolean> {
-        if (oauthToken == null)
-            return flowOf(false)
-
-        updateState(AuthState.SigningOut)
-//        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
-//            .edit()
-//            .clear()
-//            .apply()
-        oauthToken = null
-        jwt = null
-        userInfo = null
-        updateState(AuthState.SignedOut)
-//        val channel = Channel<Boolean>()
-//        msalApp?.signOut(getSignOutListener(channel))
-//        return channel.consumeAsFlow()
-        return flowOf(true)
-    }
-
-    override fun getTokenExpiration(): Date? {
-        if (oauthToken != null) {
-            return Calendar.getInstance(Locale.getDefault()).apply {
-                add(Calendar.SECOND, oauthToken!!.expiresIn().toInt())
-            }.time
-        }
-        return null
-    }
-
-    override fun onTokenExpired(context: Context) {
-        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
-            .edit()
-            .clear()
+    private fun saveToken(context: Context) {
+        val prefs = context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(TOKEN_VALUE, oauthToken!!.value)
+            .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
+            .putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
             .apply()
-        oauthToken = null
-        jwt = null
-        userInfo = null
+        prefs.edit()
+            .putString(USER_INFO, json.encodeToString(userInfo!!))
+            .putString(JWT, jwt)
+            .apply()
     }
 
     companion object {

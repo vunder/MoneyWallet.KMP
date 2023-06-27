@@ -4,10 +4,10 @@ enum class AuthProvider {
     /**
      * Microsoft Authentication Layer
      */
-    MSAL,
+    Microsoft,
 
     /**
      * Yandex Authentication Layer
      */
-    YAL
+    Yandex
 }
