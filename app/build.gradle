@@ -197,11 +197,11 @@ dependencies {
 
     //Kotlin
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.3.2'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.3.2'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.3.2'
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization"
 
     //AndroidX
     implementation 'androidx.core:core-ktx:1.10.1'
@@ -230,10 +230,10 @@ dependencies {
     implementation 'androidx.paging:paging-runtime-ktx:3.1.1'
 
     //Room
-    implementation 'androidx.room:room-runtime:2.5.1'
-    kapt 'androidx.room:room-compiler:2.5.1'
-    androidTestImplementation 'androidx.room:room-testing:2.5.1'
-    implementation 'androidx.room:room-ktx:2.5.1'
+    implementation "androidx.room:room-runtime:$room"
+    kapt "androidx.room:room-compiler:$room"
+    androidTestImplementation "androidx.room:room-testing:$room"
+    implementation "androidx.room:room-ktx:$room"
 
     // Hilt (IoC)
     implementation "com.google.dagger:hilt-android:$hilt_version"
@@ -250,20 +250,20 @@ dependencies {
     //Unit tests
     testImplementation 'androidx.arch.core:core-testing:2.2.0'
     testImplementation 'androidx.test:runner:1.5.2'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.2'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.2'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.2'
-    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.2'
-    androidTestImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.2'
-    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.8.2'
-    testImplementation 'org.junit.platform:junit-platform-launcher:1.8.2'
+    testImplementation "org.junit.jupiter:junit-jupiter-api:$junit"
+    androidTestImplementation "org.junit.jupiter:junit-jupiter-api:$junit"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junit"
+    testImplementation "org.junit.jupiter:junit-jupiter-params:$junit"
+    androidTestImplementation "org.junit.jupiter:junit-jupiter-params:$junit"
+    testRuntimeOnly "org.junit.vintage:junit-vintage-engine:$junit"
+    testImplementation 'org.junit.platform:junit-platform-launcher:1.9.3'
     testImplementation 'org.powermock:powermock-module-junit4:2.0.9'
     testImplementation 'org.powermock:powermock-api-mockito2:2.0.9'
 //    testImplementation "org.mockito:mockito-inline:4.11.0"
 //    testImplementation "org.mockito.kotlin:mockito-kotlin:4.1.0"
     androidTestImplementation 'de.mannodermaus.junit5:android-test-core:1.3.0'
     androidTestRuntimeOnly 'de.mannodermaus.junit5:android-test-runner:1.3.0'
-    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4'
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines"
 
     //Material
     implementation 'com.google.android.material:material:1.9.0'
