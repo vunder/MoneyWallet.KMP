@@ -251,8 +251,6 @@ class YALWrapperImpl(
             .putString(TOKEN_VALUE, oauthToken!!.value)
             .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
             .putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-            .apply()
-        prefs.edit()
             .putString(USER_INFO, json.encodeToString(userInfo!!))
             .putString(JWT, jwt)
             .apply()
