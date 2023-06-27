@@ -138,6 +138,14 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                         binding.destAmountDestCurrency.setText(newText)
                 }
         }
+        binding.destAmountSourceCurrency.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus)
+                lifecycleScope.launch {
+                    val newText = mViewModel.rateText().first()
+                    if (binding.destAmountSourceCurrency.text?.toString() != newText)
+                        binding.destAmountSourceCurrency.setText(newText)
+                }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -152,7 +160,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                 launch {
                     mViewModel.rateText().collect {
                         val oldText = binding.destAmountSourceCurrency.text?.toString()
-                        if (it != oldText) {
+                        if (it != oldText && !binding.destAmountSourceCurrency.isFocused) {
                             binding.destAmountSourceCurrency.setText(it)
                         }
                     }
