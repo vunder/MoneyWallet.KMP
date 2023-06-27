@@ -130,6 +130,22 @@ class CurrencyTransferDialogFragment : DialogFragment() {
     }
 
     private fun setupView() {
+        binding.destAmountDestCurrency.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus)
+                lifecycleScope.launch {
+                    val newText = mViewModel.destAmountText().first()
+                    if (binding.destAmountDestCurrency.text?.toString() != newText)
+                        binding.destAmountDestCurrency.setText(newText)
+                }
+        }
+        binding.destAmountSourceCurrency.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus)
+                lifecycleScope.launch {
+                    val newText = mViewModel.rateText().first()
+                    if (binding.destAmountSourceCurrency.text?.toString() != newText)
+                        binding.destAmountSourceCurrency.setText(newText)
+                }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -144,7 +160,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                 launch {
                     mViewModel.rateText().collect {
                         val oldText = binding.destAmountSourceCurrency.text?.toString()
-                        if (it != oldText) {
+                        if (it != oldText && !binding.destAmountSourceCurrency.isFocused) {
                             binding.destAmountSourceCurrency.setText(it)
                         }
                     }
@@ -165,7 +181,7 @@ class CurrencyTransferDialogFragment : DialogFragment() {
                 launch {
                     mViewModel.destAmountText().collect {
                         val oldText = binding.destAmountDestCurrency.text?.toString()
-                        if (it != oldText) {
+                        if (it != oldText && !binding.destAmountDestCurrency.isFocused) {
                             binding.destAmountDestCurrency.setText(it)
                         }
                     }
