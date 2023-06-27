@@ -519,5 +519,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 request
             )
         }
+
+        fun cancelPeriodically(context: Context) =
+            WorkManager.getInstance(context).cancelUniqueWork(JOB_UNIQUE_NAME)
     }
 }

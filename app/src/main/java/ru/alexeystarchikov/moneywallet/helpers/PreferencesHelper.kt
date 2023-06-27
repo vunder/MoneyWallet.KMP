@@ -91,6 +91,7 @@ object PreferencesHelper {
     const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
+    const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -516,6 +517,10 @@ object PreferencesHelper {
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
                 APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
                     AUTO_GENERATE_TRANSACTION_NUMBER,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+                APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
+                    AUTORUN_DATABASE_CHECK,
                     java.lang.Boolean.parseBoolean(value)
                 )
             }
@@ -1081,6 +1086,9 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean("qrcode_scan_icon_visible", true)
 
+    fun getAutorunDatabaseCheck(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTORUN_DATABASE_CHECK, true)
+
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()
@@ -1370,6 +1378,13 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "autogeneratetransactionnumber",
             AUTO_GENERATE_TRANSACTION_NUMBER,
             false,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "autorundatabasecheck",
+            AUTORUN_DATABASE_CHECK,
+            true,
             preferences,
             dao
         )

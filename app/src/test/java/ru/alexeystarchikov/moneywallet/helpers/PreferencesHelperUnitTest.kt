@@ -26,7 +26,7 @@ class PreferencesHelperUnitTest {
     @Mock
     lateinit var mockContext: Context
 
-    private var mPreferences: SharedPreferences? = null
+    lateinit var mPreferences: SharedPreferences
 
     @Before
     fun setup() {
@@ -45,7 +45,7 @@ class PreferencesHelperUnitTest {
         accounts.add(createAccount(ids[0], "3"))
         accounts.add(createAccount(ids[1], "2"))
         accounts.add(createAccount(ids[2], "1"))
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(true)
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Account order should not change", ids[0], accounts[0].account.id)
@@ -57,7 +57,7 @@ class PreferencesHelperUnitTest {
         accounts.add(createAccount(UUID.randomUUID(), "3"))
         accounts.add(createAccount(UUID.randomUUID(), "2", false))
         accounts.add(createAccount(UUID.randomUUID(), "1"))
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should remove hidden accounts", 2, accounts.size.toLong())
@@ -70,9 +70,9 @@ class PreferencesHelperUnitTest {
         accounts.add(createAccount(ids[0], "Boo"))
         accounts.add(createAccount(ids[1], "Foo"))
         accounts.add(createAccount(ids[2], "Goo"))
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
-        Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
+        Mockito.`when`(mPreferences.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
             .thenReturn("${ids[2].asString()},${ids[0].asString()},${ids[1].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should reorder 1 account", "Goo", accounts[0].account.name)
@@ -89,9 +89,9 @@ class PreferencesHelperUnitTest {
         accounts.add(createAccount(ids[2], "Goo"))
         accounts.add(createAccount(ids[3], "A1"))
         accounts.add(createAccount(ids[4], "A2"))
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
-        Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
+        Mockito.`when`(mPreferences.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
             .thenReturn("${ids[4].asString()},${ids[0].asString()},${ids[2].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should reorder 1 account", ids[4], accounts[0].account.id)
@@ -110,9 +110,9 @@ class PreferencesHelperUnitTest {
         accounts.add(createAccount(ids[2], "Goo"))
         accounts.add(createAccount(ids[3], "A1"))
         accounts.add(createAccount(ids[4], "A2", false))
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true))
             .thenReturn(false)
-        Mockito.`when`(mPreferences!!.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
+        Mockito.`when`(mPreferences.getString(PreferencesHelper.ACCOUNTS_ORDER, ""))
             .thenReturn("${ids[4].asString()},${ids[0].asString()},${ids[2].asString()}")
         PreferencesHelper.reorderAccountList(accounts, mockContext)
         Assert.assertEquals("Should remove closed accounts", 3, accounts.size.toLong())
@@ -133,7 +133,7 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `proVersionStatus should return Unknown when no AVAILABILITY key`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(false)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(false)
         Assert.assertEquals(
             PreferencesHelper.PurchaseStatus.Unknown,
             PreferencesHelper.proVersionStatus(mockContext)
@@ -142,8 +142,8 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `proVersionStatus should return Unknown when no LAST_CHECK key`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(false)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(false)
         Assert.assertEquals(
             PreferencesHelper.PurchaseStatus.Unknown,
             PreferencesHelper.proVersionStatus(mockContext)
@@ -152,11 +152,11 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `proVersionStatus should return Unknown when checked 8 days ago`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -8)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
         Assert.assertEquals(
             PreferencesHelper.PurchaseStatus.Unknown,
@@ -166,13 +166,13 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `proVersionStatus should return NotPurchased`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -1)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
-        Mockito.`when`(mPreferences?.getBoolean("has_pro_version", false)).thenReturn(false)
+        Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(false)
         Assert.assertEquals(
             PreferencesHelper.PurchaseStatus.NotPurchased,
             PreferencesHelper.proVersionStatus(mockContext)
@@ -181,13 +181,13 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `proVersionStatus should return Purchased`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -1)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
-        Mockito.`when`(mPreferences?.getBoolean("has_pro_version", false)).thenReturn(true)
+        Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(true)
         Assert.assertEquals(
             PreferencesHelper.PurchaseStatus.Purchased,
             PreferencesHelper.proVersionStatus(mockContext)
@@ -203,62 +203,62 @@ class PreferencesHelperUnitTest {
 
     @Test
     fun `isProVersion should return false when no AVAILABILITY key`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(false)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(false)
         Assert.assertFalse(PreferencesHelper.isProVersion(mockContext))
     }
 
     @Test
     fun `isProVersion should return false when no LAST_CHECK key`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(false)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(false)
         Assert.assertFalse(PreferencesHelper.isProVersion(mockContext))
     }
 
     @Test
     fun `isProVersion should return false when checked 8 days ago`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -8)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
         Assert.assertFalse(PreferencesHelper.isProVersion(mockContext))
     }
 
     @Test
     fun `isProVersion should return false`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -1)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
-        Mockito.`when`(mPreferences?.getBoolean("has_pro_version", false)).thenReturn(false)
+        Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(false)
         Assert.assertFalse(PreferencesHelper.isProVersion(mockContext))
     }
 
     @Test
     fun `isProVersion should return true`() {
-        Mockito.`when`(mPreferences?.contains("has_pro_version")).thenReturn(true)
-        Mockito.`when`(mPreferences?.contains("pro_version_last_check")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
+        Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(true)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.add(Calendar.DATE, -1)
-        Mockito.`when`(mPreferences?.getLong("pro_version_last_check", 0))
+        Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
-        Mockito.`when`(mPreferences?.getBoolean("has_pro_version", false)).thenReturn(true)
+        Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(true)
         Assert.assertTrue(PreferencesHelper.isProVersion(mockContext))
     }
 
     @Test
     fun getAutoSyncEnabled_shouldReturnFalse_inCaseFalsePreference() {
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.AUTO_SYNC, false))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false))
             .thenReturn(false)
         Assert.assertEquals("Should return auto-sync flag", false, PreferencesHelper.getAutoSyncEnabled(mockContext))
     }
 
     @Test
     fun getAutoSyncEnabled_shouldReturnTrue_inCaseTruePreference() {
-        Mockito.`when`(mPreferences!!.getBoolean(PreferencesHelper.AUTO_SYNC, false))
+        Mockito.`when`(mPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false))
             .thenReturn(true)
         Assert.assertEquals("Should return auto-sync flag", true, PreferencesHelper.getAutoSyncEnabled(mockContext))
     }
