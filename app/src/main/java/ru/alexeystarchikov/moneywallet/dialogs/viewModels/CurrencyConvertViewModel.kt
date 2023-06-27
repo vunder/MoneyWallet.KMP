@@ -160,7 +160,7 @@ class CurrencyConvertViewModel @Inject constructor(
                 amount = try {
                     v.toDouble()
                 } catch (e3: NumberFormatException) {
-                    1.0
+                    _destAmountFlow.value.toDouble()
                 }
             }
         }
