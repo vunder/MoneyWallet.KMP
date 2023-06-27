@@ -74,7 +74,7 @@ class SynchronizationWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     private val syncService: SyncService,
-    @Named("Sync") private val authWrapper: AuthLayerWrapper,
+    @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {

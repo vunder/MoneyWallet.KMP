@@ -24,7 +24,7 @@ class SignInHandlerActivity : AppCompatActivity() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    @Named("Sync")
+    @Named("GenericSync")
     lateinit var authWrapper: AuthLayerWrapper
 
     @Inject

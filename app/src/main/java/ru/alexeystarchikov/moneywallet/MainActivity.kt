@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     lateinit var database: MoneyWalletDatabase
 
     @Inject
-    @Named("Sync")
+    @Named("GenericSync")
     lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
