@@ -156,12 +156,29 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                         "appmarket"
                     else
                         "market"
-                    this.startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("$prefix://details?id=$packageName")
+                    val intentPackage = if (BuildConfig.FLAVOR.lowercase() == "huawei")
+                        "com.huawei.appmarket"
+                    else
+                        "com.android.vending"
+                    try {
+                        this.startActivity(
+                            Intent().apply {
+                                action = Intent.ACTION_VIEW
+                                data = Uri.parse("$prefix://details?id=$packageName")
+                                setPackage(intentPackage)
+                            }
                         )
-                    )
+                    } catch (ex: Exception) {
+                        val props = mutableMapOf(
+                            "prefix" to prefix,
+                            "package" to intentPackage
+                        )
+                        CrashesHelper.logError(
+                            ex,
+                            "appStoreCheck.checkCurrentStore.openStore",
+                            props
+                        )
+                    }
                 }
                 .setNegativeButton(R.string.dialog_ignore, null)
                 .show()
@@ -189,6 +206,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             WidgetHelper.updateAllWidgets(this)
             PreferencesHelper.restoreDone(this)
         }
+
         setContentView(R.layout.activity_main)
         val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
         navigation.setOnItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
