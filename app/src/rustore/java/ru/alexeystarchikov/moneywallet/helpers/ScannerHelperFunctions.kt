@@ -89,9 +89,10 @@ class GmsCodeScannerWrapper(
                 }
                 .addOnFailureListener {
                     // Handle failure…
+                    CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan.InstallModule")
                     Snackbar.make(
                         activity.findViewById(android.R.id.content),
-                        "Error while starting QR-code scan (could not install scan module). Please contact support",
+                        "Error while installing QR-code scan module (${e.message}). Please contact support",
                         Snackbar.LENGTH_LONG
                     ).show()
                 }
