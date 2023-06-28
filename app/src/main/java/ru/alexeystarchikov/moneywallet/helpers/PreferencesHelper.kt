@@ -1486,7 +1486,7 @@ object PreferencesHelper {
         }
     }
 
-    fun reorderAccountList(list: MutableList<AccountWithCurrency>, context: Context) {
+    fun reorderAccountList(list: MutableList<AccountWithCurrency>, context: Context, filterHidden: Boolean = true) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
         if (orderValue.isNotBlank()) {
@@ -1512,14 +1512,16 @@ object PreferencesHelper {
             }
         }
         //Removing hidden accounts
-        val showClosedAccounts = sharedPreferences.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
-        if (!showClosedAccounts) {
-            var i = 0
-            while (i < list.size) {
-                if (!list[i].account.isOpen) {
-                    list.removeAt(i)
-                } else {
-                    ++i
+        if (filterHidden) {
+            val showClosedAccounts = sharedPreferences.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
+            if (!showClosedAccounts) {
+                var i = 0
+                while (i < list.size) {
+                    if (!list[i].account.isOpen) {
+                        list.removeAt(i)
+                    } else {
+                        ++i
+                    }
                 }
             }
         }
