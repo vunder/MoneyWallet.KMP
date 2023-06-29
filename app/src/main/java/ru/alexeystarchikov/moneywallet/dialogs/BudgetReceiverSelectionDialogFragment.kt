@@ -20,7 +20,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
@@ -238,10 +238,9 @@ class BudgetReceiverSelectionDialogFragment : DialogFragment() {
             fragmentManager: FragmentManager,
             receivers: List<Receiver?>,
             canHasEmptyReceiver: Boolean
-        ) = channelFlow {
+        ) = callbackFlow {
             BudgetReceiverSelectionDialogFragment().apply {
-                okListener = { lifecycleScope.launch { channel.send(getSelectedReceivers()) } }
-                cancelListener = { channel.close() }
+                okListener = { trySend(getSelectedReceivers()) }
                 val args = Bundle().apply {
                     putBoolean(ARG_CAN_HAS_EMPTY_RECEIVER, canHasEmptyReceiver)
                 }

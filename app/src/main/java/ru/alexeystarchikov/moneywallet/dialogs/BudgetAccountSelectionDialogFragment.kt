@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -208,24 +208,24 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
         private val ARG_ACCOUNTS =
             BudgetAccountSelectionDialogFragment::class.java.name + ".ACCOUNTS"
 
-        fun select(fragmentManager: FragmentManager, accounts: List<Account>): Flow<List<Account>> {
-            val channel = Channel<List<Account>>()
-            BudgetAccountSelectionDialogFragment().apply {
-                okListener = { channel.trySend(getSelectedAccounts()) }
-                cancelListener = { channel.close() }
-                arguments = Bundle().apply {
-                    if (accounts.isNotEmpty()) {
-                        putString(ARG_ACCOUNTS, accounts.joinToString(",") {
-                            it.id.asString()
-                        })
+        fun select(fragmentManager: FragmentManager, accounts: List<Account>): Flow<List<Account>> =
+            callbackFlow {
+                BudgetAccountSelectionDialogFragment().apply {
+                    okListener = { trySend(getSelectedAccounts()) }
+                    arguments = Bundle().apply {
+                        if (accounts.isNotEmpty()) {
+                            putStringArray(
+                                ARG_ACCOUNTS,
+                                accounts.map { it.id.asString() }.toTypedArray()
+                            )
+                        }
                     }
+                    show(
+                        fragmentManager,
+                        BudgetAccountSelectionDialogFragment::class.java.name
+                    )
                 }
-                show(
-                    fragmentManager,
-                    BudgetAccountSelectionDialogFragment::class.java.name
-                )
+                awaitClose()
             }
-            return channel.receiveAsFlow()
-        }
     }
 }

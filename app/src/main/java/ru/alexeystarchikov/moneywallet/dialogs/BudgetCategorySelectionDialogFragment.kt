@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -189,7 +189,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) mSelect(mCategory.id, bindingAdapterPosition) else mDeselect(mCategory.id, bindingAdapterPosition)
+            if (isChecked) mSelect(
+                mCategory.id,
+                bindingAdapterPosition
+            ) else mDeselect(mCategory.id, bindingAdapterPosition)
         }
     }
 
@@ -274,7 +277,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         fun select(
             fragmentManager: FragmentManager,
             categories: List<Category>
-        ) = channelFlow {
+        ) = callbackFlow {
             val dialog = BudgetCategorySelectionDialogFragment()
             dialog.arguments = Bundle().apply {
                 putStringArray(
@@ -283,13 +286,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 )
             }
             dialog.okListener = {
-                dialog.lifecycleScope.launch {
-                    this@channelFlow.send(dialog.getSelectedCategories())
-                    this@channelFlow.channel.close()
-                }
+                trySend(dialog.getSelectedCategories())
             }
-            dialog.cancelListener =
-                { this@channelFlow.channel.close() }
             dialog.show(fragmentManager, "BudgetCategoriesEditDialog${Date().time}")
             awaitClose()
         }

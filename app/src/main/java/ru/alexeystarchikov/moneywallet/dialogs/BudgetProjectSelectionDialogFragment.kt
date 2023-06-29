@@ -317,10 +317,9 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             fragmentManager: FragmentManager,
             projects: List<Project?>,
             canHasEmptyProject: Boolean
-        ) = channelFlow {
+        ) = callbackFlow {
             BudgetProjectSelectionDialogFragment().apply {
-                okListener = { lifecycleScope.launch { channel.send(getSelectedProjects()) } }
-                cancelListener = { channel.close() }
+                okListener = { trySend(getSelectedProjects()) }
                 val args = bundleOf(ARG_CAN_HAS_EMPTY_PROJECT to canHasEmptyProject)
                 if (projects.isNotEmpty()) {
                     args.putStringArray(
