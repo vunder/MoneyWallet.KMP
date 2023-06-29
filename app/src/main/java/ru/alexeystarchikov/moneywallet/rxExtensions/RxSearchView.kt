@@ -1,25 +1,27 @@
 package ru.alexeystarchikov.moneywallet.rxExtensions
 
+import android.util.Log
 import androidx.appcompat.widget.SearchView
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 
-fun SearchView.queryTextChangeFlow(): Flow<String> {
-    val channel = Channel<String>()
+fun SearchView.queryTextChangeFlow(): Flow<String> = callbackFlow {
     setOnQueryTextListener(object : SearchView.OnQueryTextListener {
         override fun onQueryTextSubmit(query: String): Boolean {
-            if (channel.trySend(query).isFailure)
-                this@queryTextChangeFlow.setOnQueryTextListener(null)
+            val sendResult = trySend(query)
+            if (sendResult.isFailure)
+                Log.d("queryTextChangeFlow", "Was not able to send text changes '$query'")
             return true
         }
 
         override fun onQueryTextChange(newText: String): Boolean {
-            if (channel.trySend(newText).isFailure)
-                this@queryTextChangeFlow.setOnQueryTextListener(null)
+            val sendResult = trySend(newText)
+            if (sendResult.isFailure)
+                Log.d("queryTextChangeFlow", "Was not able to send text changes '$newText'")
             return true
         }
     })
-    return channel.receiveAsFlow().onCompletion {
+    awaitClose {
         this@queryTextChangeFlow.setOnQueryTextListener(null)
     }
 }
