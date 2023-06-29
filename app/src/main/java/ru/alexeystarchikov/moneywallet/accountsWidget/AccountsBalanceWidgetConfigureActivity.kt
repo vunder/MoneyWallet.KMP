@@ -16,8 +16,8 @@ import android.view.*
 import android.widget.*
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -119,16 +119,18 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
     private fun updateView() {
         lifecycleScope.launch {
             mDatabase.accountDao.allWithCurrency()
-                .map { it.toMutableList() }
                 .collect { list ->
+                    val accounts = list.toMutableList()
                     PreferencesHelper.reorderAccountList(
-                        list,
-                        this@AccountsBalanceWidgetConfigureActivity
+                        accounts,
+                        this@AccountsBalanceWidgetConfigureActivity,
+                        filterHidden = false
                     )
-                    mAccounts = list
+                    val showClosed = PreferenceManager.getDefaultSharedPreferences(this@AccountsBalanceWidgetConfigureActivity).getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
                     val items: MutableList<Item> = ArrayList()
                     val ids =
                         loadAccounts(this@AccountsBalanceWidgetConfigureActivity, mAppWidgetId)
+                    mAccounts = accounts.filter { showClosed || it.account.isOpen || ids.contains(it.account.id) }
                     var count = 0
                     for (account in mAccounts) {
                         var balance = account.account.balance
