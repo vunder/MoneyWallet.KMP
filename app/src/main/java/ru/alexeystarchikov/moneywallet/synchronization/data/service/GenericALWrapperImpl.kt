@@ -22,48 +22,17 @@ class GenericALWrapperImpl(
     private val _authProviderFlow = MutableStateFlow(AuthProvider.Microsoft)
 
     override val state: Flow<AuthState> =
-        _authProviderFlow.flatMapLatest {
-            if (it == AuthProvider.Microsoft)
-                msalWrapper.state
-            else
-                yalWrapper.state
-        }
-    override val currentState: AuthState =
-        if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.currentState
-        else
-            yalWrapper.currentState
-    override val authHeader: String =
-        if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.authHeader
-        else
-            yalWrapper.authHeader
-    override val userId: String =
-        if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.userId
-        else
-            yalWrapper.userId
+        _authProviderFlow.flatMapLatest { getWrapper().state }
+    override val currentState: AuthState = getWrapper().currentState
+    override val authHeader: String = getWrapper().authHeader
+    override val userId: String = getWrapper().userId
 
-    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
-        return if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.initialize(activity, canUseInteractiveFlow)
-        else
-            yalWrapper.initialize(activity, canUseInteractiveFlow)
-    }
+    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean =
+        getWrapper().initialize(activity, canUseInteractiveFlow)
 
-    override fun initialize(context: Context): Boolean {
-        return if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.initialize(context)
-        else
-            yalWrapper.initialize(context)
-    }
+    override fun initialize(context: Context): Boolean = getWrapper().initialize(context)
 
-    override fun signOut(): Flow<Boolean> {
-        return if (_authProviderFlow.value == AuthProvider.Microsoft)
-            msalWrapper.signOut()
-        else
-            yalWrapper.signOut()
-    }
+    override fun signOut(): Flow<Boolean> = getWrapper().signOut()
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (key == AUTH_PROVIDER) {
@@ -73,10 +42,16 @@ class GenericALWrapperImpl(
         }
     }
 
+    private fun getWrapper() = if (_authProviderFlow.value == AuthProvider.Microsoft)
+        msalWrapper
+    else
+        yalWrapper
+
     init {
         val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         prefs.registerOnSharedPreferenceChangeListener(this)
-        val authProvider = AuthProvider.values()[prefs.getInt(AUTH_PROVIDER, AuthProvider.Microsoft.ordinal)]
+        val authProvider =
+            AuthProvider.values()[prefs.getInt(AUTH_PROVIDER, AuthProvider.Microsoft.ordinal)]
         _authProviderFlow.update { authProvider }
     }
 
