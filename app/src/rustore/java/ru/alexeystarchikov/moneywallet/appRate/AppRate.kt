@@ -15,7 +15,7 @@ class AppRate(
         val manager = RuStoreReviewManagerFactory.create(activity)
         manager.requestReviewFlow().addOnCompleteListener(object : OnCompleteListener<ReviewInfo> {
             override fun onSuccess(result: ReviewInfo) {
-                manager.launchReviewFlow(activity as FragmentActivity, result)
+                manager.launchReviewFlow(result)
                     .addOnCompleteListener(object : OnCompleteListener<Unit> {
                         override fun onSuccess(result: Unit) {
                             // Review flow has finished, continue your app flow.
