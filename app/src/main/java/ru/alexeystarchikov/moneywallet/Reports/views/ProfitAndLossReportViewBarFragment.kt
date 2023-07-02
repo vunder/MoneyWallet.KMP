@@ -48,6 +48,8 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
                 viewModel.reportCurrency()
             ) { list, currency ->
                 reportList = list
+                if (_binding == null)
+                    return@combine
                 binding.chart.clear()
                 if (list.isNotEmpty()) {
                     val data = CombinedData()
