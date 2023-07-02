@@ -1,0 +1,27 @@
+Money Wallet - je jednoduchý, dobře použitelný a intuitivní osobní finanční asistnt s online synchronizací mezi několika zařízeními.
+Aplikace kombinuje přehled o účtech na jednom místě, sledování rizpočtů a vždy Vás upozorní na plánovanou transakci.
+
+Obsahuje:
+ * seznam všech účtů různých typů (Hotovost, Bankovní účet, Kreditní karty a další) s nastavitelnými ikonami
+ * skupiny účtů
+ * seznam transakcí
+ * rozdělení transakcí
+ * synchronizaci mezi několika zařízeními
+ * editovatelný víceúrovňový seznam kategorií
+ * podpora více měn a historii měnových sazeb s možností aktualizace z Internetu
+ * převody mezi účty s různými měnami s konverzí měny
+ * plánované transakce
+ * připomínač plánovaných transakcí
+ * týdenní, měsíční a roční rozpočet
+ * systém hlášení s mnoha různými filtry
+ * plnou podporu QIF-formátu (import/export) a export do CSV
+ * záloha/obnovení databáze
+ * podpora Microsoft OneDrive and DropBox úložiště
+ * úvěrovou kalkulačku
+ * zobrazení info přehledu na aplikační dlaždici
+ * ochranu heslem
+
+Omezení free verze:
+ - bez synchronizace dat
+
+Uživatelský manuál: https://www.dropbox.com/s/v1n8hl2dvqzts5v/Money%20Wallet%20%28en%29.pdf?dl=0

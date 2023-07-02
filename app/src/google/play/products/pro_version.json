@@ -1,0 +1,402 @@
+{
+  "defaultLanguage": "ru-RU",
+  "defaultPrice": {
+    "currency": "RUB",
+    "priceMicros": "259000000"
+  },
+  "listings": {
+    "ru-RU": {
+      "description": "Функция обмена данными между устройствами для отправки данных об изменениях в платежах\nЭкспорт в CSV и Excel\nИмпорт из CSV",
+      "title": "Разблокировать все функции приложения"
+    },
+    "en-US": {
+      "description": "Enable Shared Data feature that allows to exchange information about changes in payments between several devices\nExport data to CSV and Excel\nCSV import",
+      "title": "Unlock all application features"
+    }
+  },
+  "managedProductTaxesAndComplianceSettings": {
+    "eeaWithdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  },
+  "packageName": "ru.alexeystarchikov.moneywallet",
+  "prices": {
+    "AE": {
+      "currency": "AED",
+      "priceMicros": "11990000"
+    },
+    "AT": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "AU": {
+      "currency": "AUD",
+      "priceMicros": "4990000"
+    },
+    "BD": {
+      "currency": "BDT",
+      "priceMicros": "350000000"
+    },
+    "BE": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "BG": {
+      "currency": "BGN",
+      "priceMicros": "6790000"
+    },
+    "BH": {
+      "currency": "USD",
+      "priceMicros": "3490000"
+    },
+    "BM": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "BO": {
+      "currency": "BOB",
+      "priceMicros": "21990000"
+    },
+    "BR": {
+      "currency": "BRL",
+      "priceMicros": "15990000"
+    },
+    "CA": {
+      "currency": "CAD",
+      "priceMicros": "4290000"
+    },
+    "CH": {
+      "currency": "CHF",
+      "priceMicros": "2900000"
+    },
+    "CL": {
+      "currency": "CLP",
+      "priceMicros": "3000000000"
+    },
+    "CO": {
+      "currency": "COP",
+      "priceMicros": "14500000000"
+    },
+    "CR": {
+      "currency": "CRC",
+      "priceMicros": "1700000000"
+    },
+    "CY": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "CZ": {
+      "currency": "CZK",
+      "priceMicros": "79990000"
+    },
+    "DE": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "DK": {
+      "currency": "DKK",
+      "priceMicros": "27000000"
+    },
+    "DZ": {
+      "currency": "DZD",
+      "priceMicros": "425000000"
+    },
+    "EC": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "EE": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "EG": {
+      "currency": "EGP",
+      "priceMicros": "97990000"
+    },
+    "ES": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "FI": {
+      "currency": "EUR",
+      "priceMicros": "3590000"
+    },
+    "FM": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "FR": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "GB": {
+      "currency": "GBP",
+      "priceMicros": "3090000"
+    },
+    "GE": {
+      "currency": "GEL",
+      "priceMicros": "9000000"
+    },
+    "GH": {
+      "currency": "GHS",
+      "priceMicros": "40000000"
+    },
+    "GI": {
+      "currency": "GBP",
+      "priceMicros": "2590000"
+    },
+    "GR": {
+      "currency": "EUR",
+      "priceMicros": "3590000"
+    },
+    "HK": {
+      "currency": "HKD",
+      "priceMicros": "24900000"
+    },
+    "HR": {
+      "currency": "EUR",
+      "priceMicros": "3590000"
+    },
+    "HU": {
+      "currency": "HUF",
+      "priceMicros": "1390000000"
+    },
+    "ID": {
+      "currency": "IDR",
+      "priceMicros": "47000000000"
+    },
+    "IE": {
+      "currency": "EUR",
+      "priceMicros": "3590000"
+    },
+    "IL": {
+      "currency": "ILS",
+      "priceMicros": "11900000"
+    },
+    "IN": {
+      "currency": "INR",
+      "priceMicros": "310000000"
+    },
+    "IQ": {
+      "currency": "IQD",
+      "priceMicros": "4150000000"
+    },
+    "IT": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "JO": {
+      "currency": "JOD",
+      "priceMicros": "2250000"
+    },
+    "JP": {
+      "currency": "JPY",
+      "priceMicros": "420000000"
+    },
+    "KE": {
+      "currency": "KES",
+      "priceMicros": "500000000"
+    },
+    "KH": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "KR": {
+      "currency": "KRW",
+      "priceMicros": "4600000000"
+    },
+    "KW": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "KY": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "KZ": {
+      "currency": "KZT",
+      "priceMicros": "1590000000"
+    },
+    "LI": {
+      "currency": "CHF",
+      "priceMicros": "3100000"
+    },
+    "LK": {
+      "currency": "LKR",
+      "priceMicros": "1000000000"
+    },
+    "LT": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "LU": {
+      "currency": "EUR",
+      "priceMicros": "3390000"
+    },
+    "LV": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "MA": {
+      "currency": "MAD",
+      "priceMicros": "38990000"
+    },
+    "MC": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "MM": {
+      "currency": "MMK",
+      "priceMicros": "7000000000"
+    },
+    "MO": {
+      "currency": "MOP",
+      "priceMicros": "25880000"
+    },
+    "MX": {
+      "currency": "MXN",
+      "priceMicros": "65000000"
+    },
+    "MY": {
+      "currency": "MYR",
+      "priceMicros": "14990000"
+    },
+    "NG": {
+      "currency": "NGN",
+      "priceMicros": "1570000000"
+    },
+    "NL": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "NO": {
+      "currency": "NOK",
+      "priceMicros": "42000000"
+    },
+    "NZ": {
+      "currency": "NZD",
+      "priceMicros": "5990000"
+    },
+    "OM": {
+      "currency": "USD",
+      "priceMicros": "3490000"
+    },
+    "PA": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "PE": {
+      "currency": "PEN",
+      "priceMicros": "11990000"
+    },
+    "PH": {
+      "currency": "PHP",
+      "priceMicros": "175000000"
+    },
+    "PK": {
+      "currency": "PKR",
+      "priceMicros": "920000000"
+    },
+    "PL": {
+      "currency": "PLN",
+      "priceMicros": "16990000"
+    },
+    "PT": {
+      "currency": "EUR",
+      "priceMicros": "3590000"
+    },
+    "PY": {
+      "currency": "PYG",
+      "priceMicros": "20000000000"
+    },
+    "QA": {
+      "currency": "QAR",
+      "priceMicros": "12000000"
+    },
+    "RO": {
+      "currency": "RON",
+      "priceMicros": "16990000"
+    },
+    "RS": {
+      "currency": "RSD",
+      "priceMicros": "399000000"
+    },
+    "RU": {
+      "currency": "RUB",
+      "priceMicros": "259000000"
+    },
+    "SA": {
+      "currency": "SAR",
+      "priceMicros": "13990000"
+    },
+    "SE": {
+      "currency": "SEK",
+      "priceMicros": "41000000"
+    },
+    "SG": {
+      "currency": "SGD",
+      "priceMicros": "4490000"
+    },
+    "SI": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "SK": {
+      "currency": "EUR",
+      "priceMicros": "3490000"
+    },
+    "SM": {
+      "currency": "EUR",
+      "priceMicros": "2890000"
+    },
+    "SV": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "TC": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "TH": {
+      "currency": "THB",
+      "priceMicros": "110000000"
+    },
+    "TR": {
+      "currency": "TRY",
+      "priceMicros": "71990000"
+    },
+    "TW": {
+      "currency": "TWD",
+      "priceMicros": "100000000"
+    },
+    "TZ": {
+      "currency": "TZS",
+      "priceMicros": "7500000000"
+    },
+    "UA": {
+      "currency": "UAH",
+      "priceMicros": "139990000"
+    },
+    "US": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "VA": {
+      "currency": "EUR",
+      "priceMicros": "2890000"
+    },
+    "VG": {
+      "currency": "USD",
+      "priceMicros": "2990000"
+    },
+    "VN": {
+      "currency": "VND",
+      "priceMicros": "74000000000"
+    },
+    "ZA": {
+      "currency": "ZAR",
+      "priceMicros": "66990000"
+    }
+  },
+  "purchaseType": "managedUser",
+  "sku": "pro_version",
+  "status": "active"
+}

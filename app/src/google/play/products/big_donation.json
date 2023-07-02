@@ -1,0 +1,354 @@
+{
+  "defaultLanguage": "ru-RU",
+  "defaultPrice": {
+    "currency": "RUB",
+    "priceMicros": "499000000"
+  },
+  "listings": {
+    "ru-RU": {
+      "description": "Помогите разработчикам улучшить это приложение",
+      "title": "Спонсорская помощь"
+    },
+    "en-US": {
+      "description": "Help developers to improve this app",
+      "title": "Big donation"
+    }
+  },
+  "managedProductTaxesAndComplianceSettings": {
+    "eeaWithdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  },
+  "packageName": "ru.alexeystarchikov.moneywallet",
+  "prices": {
+    "AU": {
+      "currency": "AUD",
+      "priceMicros": "10990000"
+    },
+    "AT": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "DZ": {
+      "currency": "DZD",
+      "priceMicros": "825000000"
+    },
+    "BD": {
+      "currency": "BDT",
+      "priceMicros": "550000000"
+    },
+    "BH": {
+      "currency": "USD",
+      "priceMicros": "6990000"
+    },
+    "BE": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "BG": {
+      "currency": "BGN",
+      "priceMicros": "13990000"
+    },
+    "BO": {
+      "currency": "BOB",
+      "priceMicros": "44990000"
+    },
+    "BR": {
+      "currency": "BRL",
+      "priceMicros": "33990000"
+    },
+    "GB": {
+      "currency": "GBP",
+      "priceMicros": "6490000"
+    },
+    "HU": {
+      "currency": "HUF",
+      "priceMicros": "2690000000"
+    },
+    "VN": {
+      "currency": "VND",
+      "priceMicros": "151000000000"
+    },
+    "GH": {
+      "currency": "GHS",
+      "priceMicros": "35000000"
+    },
+    "DE": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "HK": {
+      "currency": "HKD",
+      "priceMicros": "49900000"
+    },
+    "GR": {
+      "currency": "EUR",
+      "priceMicros": "7490000"
+    },
+    "DK": {
+      "currency": "DKK",
+      "priceMicros": "55000000"
+    },
+    "EG": {
+      "currency": "EGP",
+      "priceMicros": "99990000"
+    },
+    "IL": {
+      "currency": "ILS",
+      "priceMicros": "22900000"
+    },
+    "IN": {
+      "currency": "INR",
+      "priceMicros": "590000000"
+    },
+    "ID": {
+      "currency": "IDR",
+      "priceMicros": "99000000000"
+    },
+    "JO": {
+      "currency": "JOD",
+      "priceMicros": "4550000"
+    },
+    "IE": {
+      "currency": "EUR",
+      "priceMicros": "7490000"
+    },
+    "ES": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "IT": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "KZ": {
+      "currency": "KZT",
+      "priceMicros": "2790000000"
+    },
+    "KH": {
+      "currency": "USD",
+      "priceMicros": "6490000"
+    },
+    "CA": {
+      "currency": "CAD",
+      "priceMicros": "8990000"
+    },
+    "QA": {
+      "currency": "QAR",
+      "priceMicros": "24000000"
+    },
+    "KE": {
+      "currency": "KES",
+      "priceMicros": "700000000"
+    },
+    "CY": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "CO": {
+      "currency": "COP",
+      "priceMicros": "26000000000"
+    },
+    "CR": {
+      "currency": "CRC",
+      "priceMicros": "3700000000"
+    },
+    "KW": {
+      "currency": "USD",
+      "priceMicros": "6490000"
+    },
+    "LV": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "LB": {
+      "currency": "LBP",
+      "priceMicros": "9750000000"
+    },
+    "LT": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "LI": {
+      "currency": "CHF",
+      "priceMicros": "6200000"
+    },
+    "LU": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "MO": {
+      "currency": "MOP",
+      "priceMicros": "51880000"
+    },
+    "MY": {
+      "currency": "MYR",
+      "priceMicros": "29990000"
+    },
+    "MA": {
+      "currency": "MAD",
+      "priceMicros": "63990000"
+    },
+    "MX": {
+      "currency": "MXN",
+      "priceMicros": "155000000"
+    },
+    "MM": {
+      "currency": "MMK",
+      "priceMicros": "9000000000"
+    },
+    "NG": {
+      "currency": "NGN",
+      "priceMicros": "2510000000"
+    },
+    "NL": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "NZ": {
+      "currency": "NZD",
+      "priceMicros": "11990000"
+    },
+    "NO": {
+      "currency": "NOK",
+      "priceMicros": "85000000"
+    },
+    "AE": {
+      "currency": "AED",
+      "priceMicros": "24990000"
+    },
+    "OM": {
+      "currency": "USD",
+      "priceMicros": "6490000"
+    },
+    "PK": {
+      "currency": "PKR",
+      "priceMicros": "1050000000"
+    },
+    "PY": {
+      "currency": "PYG",
+      "priceMicros": "40000000000"
+    },
+    "PE": {
+      "currency": "PEN",
+      "priceMicros": "21990000"
+    },
+    "PL": {
+      "currency": "PLN",
+      "priceMicros": "32990000"
+    },
+    "PT": {
+      "currency": "EUR",
+      "priceMicros": "7490000"
+    },
+    "KR": {
+      "currency": "KRW",
+      "priceMicros": "8900000000"
+    },
+    "RU": {
+      "currency": "RUB",
+      "priceMicros": "499000000"
+    },
+    "RO": {
+      "currency": "RON",
+      "priceMicros": "33990000"
+    },
+    "SA": {
+      "currency": "SAR",
+      "priceMicros": "24990000"
+    },
+    "RS": {
+      "currency": "RSD",
+      "priceMicros": "849000000"
+    },
+    "SG": {
+      "currency": "SGD",
+      "priceMicros": "9980000"
+    },
+    "SK": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "SI": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "US": {
+      "currency": "USD",
+      "priceMicros": "6490000"
+    },
+    "TH": {
+      "currency": "THB",
+      "priceMicros": "200000000"
+    },
+    "TW": {
+      "currency": "TWD",
+      "priceMicros": "200000000"
+    },
+    "TZ": {
+      "currency": "TZS",
+      "priceMicros": "15000000000"
+    },
+    "TR": {
+      "currency": "TRY",
+      "priceMicros": "52990000"
+    },
+    "UA": {
+      "currency": "UAH",
+      "priceMicros": "174990000"
+    },
+    "PH": {
+      "currency": "PHP",
+      "priceMicros": "329000000"
+    },
+    "FI": {
+      "currency": "EUR",
+      "priceMicros": "7490000"
+    },
+    "FR": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "HR": {
+      "currency": "EUR",
+      "priceMicros": "7300000"
+    },
+    "CZ": {
+      "currency": "CZK",
+      "priceMicros": "199990000"
+    },
+    "CL": {
+      "currency": "CLP",
+      "priceMicros": "5500000000"
+    },
+    "CH": {
+      "currency": "CHF",
+      "priceMicros": "6200000"
+    },
+    "SE": {
+      "currency": "SEK",
+      "priceMicros": "79000000"
+    },
+    "LK": {
+      "currency": "LKR",
+      "priceMicros": "1250000000"
+    },
+    "EE": {
+      "currency": "EUR",
+      "priceMicros": "6990000"
+    },
+    "ZA": {
+      "currency": "ZAR",
+      "priceMicros": "139990000"
+    },
+    "JP": {
+      "currency": "JPY",
+      "priceMicros": "700000000"
+    },
+    "GE": {
+      "currency": "GEL",
+      "priceMicros": "24000000"
+    }
+  },
+  "purchaseType": "managedUser",
+  "sku": "big_donation",
+  "status": "active"
+}

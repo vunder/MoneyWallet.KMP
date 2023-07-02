@@ -1,0 +1,11 @@
+Displaying scheduled transactions and budgets on Dashboard
+Showing transactions on map
+Show list of transactions for Profit&Loss report
+Fixed Pro-version purchase flow
+When editing transfer using exiting destination amount for initial value
+Fixed app crashes on Android 13
+Formatting amount in loan calculator
+Fixed project/category/receiver selection in budget editor
+Fixed filtering by tags in reports
+Minor fixes in reports
+Fixed Date selector with TimeZone shift
