@@ -1,0 +1,1 @@
+./gradlew.bat bundleGoogleRelease bundleHuaweiRelease publishGoogleReleaseBundle publishHuaweiAppGalleryHuaweiRelease assembleGoogleRelease assembleRustoreRelease
