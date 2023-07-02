@@ -6,6 +6,7 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
 apply plugin: 'com.github.triplet.play'
+apply plugin: 'ru.cian.huawei-publish-gradle-plugin'
 
 var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
 if (taskName.contains("google") || taskName.contains("rustore"))
@@ -204,6 +205,36 @@ play {
     releaseStatus.set(ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
     releaseName.set(getVersionCode() + " (" + getFullVersion() + ")")
+}
+
+huaweiPublish {
+    instances {
+        huaweiRelease {
+            credentialsPath = "$rootDir/app/huawei-appgallery-builds-upload-key.json"
+            buildFormat = 'aab'
+            deployType = 'draft' // confirm manually
+            releaseNotes = []
+            def localeOverride = [
+                    'am'   : 'am-ET',
+                    'gu'   : 'gu_IN',
+                    'iw-IL': 'he_IL',
+                    'kn-IN': 'kn_IN',
+                    'ml-IN': 'ml_IN',
+                    'mn-MN': 'mn_MN',
+                    'mr-IN': 'mr_IN',
+                    'ta-IN': 'ta_IN',
+                    'te-IN': 'te_IN',
+            ]
+            def files = fileTree(dir: "$projectDir/src/google/play/listings",
+                    include: '**/release-notes.txt')
+            files.each { File file ->
+                def path = file.getPath()
+                def locale = file.parentFile.getName()
+                locale = localeOverride.get(locale, locale)
+                releaseNotes.add(new ru.cian.huawei.publish.ReleaseNote(locale, path))
+            }
+        }
+    }
 }
 
 kapt {
