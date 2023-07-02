@@ -40,10 +40,13 @@ open class ReportViewFragmentBase : FragmentBase() {
         }
     }
 
-    fun getTextColor(): Int {
+    protected fun getTextColor(): Int {
         val currentNightMode = (resources.configuration.uiMode
                 and Configuration.UI_MODE_NIGHT_MASK)
-        return ContextCompat.getColor(requireContext(), if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) android.R.color.primary_text_dark else android.R.color.primary_text_light)
+        return ContextCompat.getColor(
+            requireContext(),
+            if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) android.R.color.primary_text_dark else android.R.color.primary_text_light
+        )
         //        switch (currentNightMode) {
 //            case Configuration.UI_MODE_NIGHT_NO:
 //                // Night mode is not active, we're in day time

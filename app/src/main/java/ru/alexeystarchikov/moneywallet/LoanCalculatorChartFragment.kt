@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,11 +27,17 @@ class LoanCalculatorChartFragment : FragmentBase() {
     private var _binding: FragmentLoanCalculatorChartBinding? = null
     private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentLoanCalculatorChartBinding.inflate(inflater, container, false)
+
         binding.chart.legend.isEnabled = false
         binding.chart.description.isEnabled = false
+        binding.chart.xAxis.textColor = getTextColor()
+        binding.chart.axisLeft.textColor = getTextColor()
+
         return binding.root
     }
 
@@ -55,6 +63,7 @@ class LoanCalculatorChartFragment : FragmentBase() {
                     barDataSet2.color = Color.rgb(18, 143, 181)
                     val barData = BarData(barDataSet1, barDataSet2)
                     barData.barWidth = barWidth // set the width of each bar
+                    barData.setValueTextColor(getTextColor())
                     binding.chart.data = barData
                     if (list.isNotEmpty()) {
                         if (barData.dataSets.size > 1)
@@ -65,6 +74,7 @@ class LoanCalculatorChartFragment : FragmentBase() {
                             ) // perform the "explicit" grouping
                         binding.chart.xAxis.axisMinimum = list[0].Period.toFloat()
                         binding.chart.xAxis.axisMaximum = list[list.size - 1].Period + 1.toFloat()
+                        binding.chart.animateXY(300, 300)
                     }
                     binding.chart.invalidate()
                 }
@@ -75,5 +85,16 @@ class LoanCalculatorChartFragment : FragmentBase() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun getTextColor(): Int {
+        val currentNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+        return ContextCompat.getColor(
+            requireContext(),
+            if (currentNightMode == Configuration.UI_MODE_NIGHT_YES)
+                android.R.color.primary_text_dark
+            else
+                android.R.color.primary_text_light
+        )
     }
 }
