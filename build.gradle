@@ -21,6 +21,9 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
 
+        // Google publish plugin
+        classpath "com.github.triplet.gradle:play-publisher:3.8.4"
+
         var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

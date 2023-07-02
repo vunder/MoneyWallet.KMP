@@ -5,6 +5,7 @@ apply plugin: 'kotlin-parcelize'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
+apply plugin: 'com.github.triplet.play'
 
 var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
 if (taskName.contains("google") || taskName.contains("rustore"))
@@ -140,6 +141,12 @@ android {
         //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
         viewBinding true
     }
+    // Configuring release uploads
+    playConfigs {
+        google {
+            enabled.set(true)
+        }
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -188,6 +195,20 @@ android {
     }
 }
 
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+
+play {
+    enabled.set(false)
+    track.set("beta")//("production")
+    defaultToAppBundles.set(true)
+    releaseStatus.set(ReleaseStatus.IN_PROGRESS)
+    serviceAccountCredentials.set(file("google-play.json"))
+    releaseName.set(getVersionCode() + " (" + getFullVersion() + ")")
+}
+
+kapt {
+    correctErrorTypes true
+}
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
@@ -270,7 +291,8 @@ dependencies {
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300' // to prompt to download HMS Core
+    huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300'
+    // to prompt to download HMS Core
     huaweiImplementation 'com.huawei.hms:location:6.11.0.301'
     huaweiImplementation 'com.huawei.hms:maps:6.11.0.302'
     huaweiImplementation 'com.huawei.hms:iap:6.10.0.300'
@@ -341,10 +363,6 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics-ktx:21.3.0'
 
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
-}
-
-kapt {
-    correctErrorTypes true
 }
 
 configurations.all {
