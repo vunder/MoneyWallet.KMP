@@ -200,8 +200,9 @@ import com.github.triplet.gradle.androidpublisher.ReleaseStatus
 play {
     enabled.set(false)
     track.set("beta")//("production")
+    userFraction.set(Double.valueOf(1))
     defaultToAppBundles.set(true)
-    releaseStatus.set(ReleaseStatus.IN_PROGRESS)
+    releaseStatus.set(ReleaseStatus.DRAFT)
     serviceAccountCredentials.set(file("google-play.json"))
     releaseName.set(getVersionCode() + " (" + getFullVersion() + ")")
 }
