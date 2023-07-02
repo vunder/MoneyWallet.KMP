@@ -185,7 +185,6 @@ class CloudServiceWrapper(
     override suspend fun getQuota(): Quota =
         wrapper.getQuota()
 
-    @Suppress("DEPRECATION")
     override val isNetworkEnabled: Boolean
         get() {
             if (mApp?.get()?.activity == null) return false
@@ -202,9 +201,6 @@ class CloudServiceWrapper(
                     NetworkCapabilities.NET_CAPABILITY_VALIDATED
                 ) &&
                         (!useWiFi || caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
-
-                val activeNetwork = connectivityManager.activeNetworkInfo
-                return activeNetwork != null && activeNetwork.isConnected && (!useWiFi || activeNetwork.type == ConnectivityManager.TYPE_WIFI)
             }
             return false
         }

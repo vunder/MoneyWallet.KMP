@@ -33,7 +33,7 @@ class SharedDataSubscribersPreferenceDialogFragmentCompat : PreferenceDialogFrag
 
     override fun onBindDialogView(dialogView: View) {
         super.onBindDialogView(dialogView)
-        _binding = DialogPrefSharedDataBinding.bind(dialogView!!)
+        _binding = DialogPrefSharedDataBinding.bind(dialogView)
         val deviceName = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank()) return

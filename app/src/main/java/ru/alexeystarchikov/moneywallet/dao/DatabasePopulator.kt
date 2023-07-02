@@ -45,6 +45,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 1.17, c1)
                     insertCurrencyRate(db, date, 1.298, c2)
                 }
+
                 "ru" -> {
                     val mainId = insertCurrency(
                         db,
@@ -71,6 +72,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 92.8, c2)
                     insertCurrencyRate(db, date, 103.0, c3)
                 }
+
                 "gb" -> {
                     val mainId =
                         insertCurrency(db, "Pound sterling", "£", "GBP", prefix = true, main = true)
@@ -82,6 +84,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 0.7702, c1)
                     insertCurrencyRate(db, date, 0.901, c2)
                 }
+
                 "ua" -> {
                     val mainId = insertCurrency(
                         db,
@@ -108,6 +111,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 34.07, c2)
                     insertCurrencyRate(db, date, 37.82, c3)
                 }
+
                 "by" -> {
                     val mainId = insertCurrency(
                         db,
@@ -143,6 +147,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 3.067, c3)
                     insertCurrencyRate(db, date, 3.404, c4)
                 }
+
                 "kg" -> {
                     val mainId = insertCurrency(
                         db,
@@ -178,6 +183,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 95.83, c3)
                     insertCurrencyRate(db, date, 106.4, c4)
                 }
+
                 "uz" -> {
                     val mainId = insertCurrency(
                         db,
@@ -213,6 +219,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 12110.0, c3)
                     insertCurrencyRate(db, date, 13440.0, c4)
                 }
+
                 "br" -> {
                     val mainId = insertCurrency(
                         db,
@@ -239,6 +246,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 6.751, c2)
                     insertCurrencyRate(db, date, 7.493, c3)
                 }
+
                 "za" -> {
                     val mainId = insertCurrency(
                         db,
@@ -265,6 +273,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 19.02, c2)
                     insertCurrencyRate(db, date, 21.11, c3)
                 }
+
                 "ro" -> {
                     val mainId = insertCurrency(
                         db,
@@ -291,6 +300,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 5.111, c2)
                     insertCurrencyRate(db, date, 5.673, c3)
                 }
+
                 "md" -> {
                     val mainId = insertCurrency(
                         db,
@@ -317,6 +327,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 20.0, c2)
                     insertCurrencyRate(db, date, 22.2, c3)
                 }
+
                 "bg" -> {
                     val mainId = insertCurrency(
                         db,
@@ -343,6 +354,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 1.956, c2)
                     insertCurrencyRate(db, date, 2.171, c3)
                 }
+
                 "ca" -> {
                     val mainId = insertCurrency(
                         db,
@@ -369,6 +381,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 1.558, c2)
                     insertCurrencyRate(db, date, 1.729, c3)
                 }
+
                 "th" -> {
                     val mainId = insertCurrency(db, "บาท", "лв", "THB", prefix = true, main = true)
                     val c1 =
@@ -388,6 +401,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 36.48, c2)
                     insertCurrencyRate(db, date, 40.49, c3)
                 }
+
                 "pl" -> {
                     val mainId =
                         insertCurrency(db, "Polish złoty", "zł", "PLN", prefix = false, main = true)
@@ -408,6 +422,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 4.628, c2)
                     insertCurrencyRate(db, date, 5.137, c3)
                 }
+
                 "in" -> {
                     val mainId =
                         insertCurrency(db, "Indian rupee", "₹", "INR", prefix = true, main = true)
@@ -428,6 +443,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 92.0, c2)
                     insertCurrencyRate(db, date, 102.1, c3)
                 }
+
                 "cs" -> {
                     val mainId =
                         insertCurrency(db, "Koruna Česká", "Kč", "CZK", prefix = false, main = true)
@@ -448,6 +464,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 27.25, c2)
                     insertCurrencyRate(db, date, 30.25, c3)
                 }
+
                 "tr" -> {
                     val mainId =
                         insertCurrency(db, "Türk lirası", "₺", "TRY", prefix = true, main = true)
@@ -468,6 +485,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 9.787, c2)
                     insertCurrencyRate(db, date, 10.86, c3)
                 }
+
                 "kz" -> {
                     val mainId = insertCurrency(
                         db,
@@ -503,6 +521,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(db, date, 511.1, c3)
                     insertCurrencyRate(db, date, 567.3, c4)
                 }
+
                 else -> {
                     val mainId = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = true)
                     val c1 =
@@ -527,135 +546,135 @@ internal class DatabasePopulator {
     }
 
     private fun populateCategories(context: Context, db: SupportSQLiteDatabase) {
-        val cursor = db.query("SELECT COUNT(*) FROM Category") ?: return
-        if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
-            var parentName = context.getString(R.string.db_category1_salary)
-            val c1 = insertCategory(db, parentName, true)
-            insertCategory(
-                db,
-                context.getString(R.string.db_category1_sub1_basic),
-                parentName,
-                true,
-                c1
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category1_sub2_bonus),
-                parentName,
-                true,
-                c1
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category1_sub3_overtime),
-                parentName,
-                true,
-                c1
-            )
-            parentName = context.getString(R.string.db_category2_automobile)
-            val c2 = insertCategory(db, parentName, false)
-            insertCategory(
-                db,
-                context.getString(R.string.db_category2_sub1_gasoline),
-                parentName,
-                false,
-                c2
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category2_sub2_repair),
-                parentName,
-                false,
-                c2
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category2_sub3_service),
-                parentName,
-                false,
-                c2
-            )
-            parentName = context.getString(R.string.db_category3_food)
-            val c3 = insertCategory(db, parentName, false)
-            insertCategory(
-                db,
-                context.getString(R.string.db_category3_sub1_products),
-                parentName,
-                false,
-                c3
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category3_sub2_lunch),
-                parentName,
-                false,
-                c3
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category3_sub3_restaurant),
-                parentName,
-                false,
-                c3
-            )
-            parentName = context.getString(R.string.db_category4_bills)
-            val c4 = insertCategory(db, parentName, false)
-            insertCategory(
-                db,
-                context.getString(R.string.db_category4_sub1_internet),
-                parentName,
-                false,
-                c4
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category4_sub2_phone),
-                parentName,
-                false,
-                c4
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category4_sub3_electricity),
-                parentName,
-                false,
-                c4
-            )
-            insertCategory(
-                db,
-                context.getString(R.string.db_category4_sub4_rent),
-                parentName,
-                false,
-                c4
-            )
+        db.query("SELECT COUNT(*) FROM Category").use { cursor ->
+            if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
+                var parentName = context.getString(R.string.db_category1_salary)
+                val c1 = insertCategory(db, parentName, true)
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category1_sub1_basic),
+                    parentName,
+                    true,
+                    c1
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category1_sub2_bonus),
+                    parentName,
+                    true,
+                    c1
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category1_sub3_overtime),
+                    parentName,
+                    true,
+                    c1
+                )
+                parentName = context.getString(R.string.db_category2_automobile)
+                val c2 = insertCategory(db, parentName, false)
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category2_sub1_gasoline),
+                    parentName,
+                    false,
+                    c2
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category2_sub2_repair),
+                    parentName,
+                    false,
+                    c2
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category2_sub3_service),
+                    parentName,
+                    false,
+                    c2
+                )
+                parentName = context.getString(R.string.db_category3_food)
+                val c3 = insertCategory(db, parentName, false)
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category3_sub1_products),
+                    parentName,
+                    false,
+                    c3
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category3_sub2_lunch),
+                    parentName,
+                    false,
+                    c3
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category3_sub3_restaurant),
+                    parentName,
+                    false,
+                    c3
+                )
+                parentName = context.getString(R.string.db_category4_bills)
+                val c4 = insertCategory(db, parentName, false)
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category4_sub1_internet),
+                    parentName,
+                    false,
+                    c4
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category4_sub2_phone),
+                    parentName,
+                    false,
+                    c4
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category4_sub3_electricity),
+                    parentName,
+                    false,
+                    c4
+                )
+                insertCategory(
+                    db,
+                    context.getString(R.string.db_category4_sub4_rent),
+                    parentName,
+                    false,
+                    c4
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun populateAccounts(context: Context, db: SupportSQLiteDatabase) {
-        val cursor = db.query("SELECT COUNT(*) FROM Account") ?: return
-        if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
-            val currencyId = getMainCurrency(db)
-            insertAccount(
-                db,
-                context.getString(R.string.db_account_cash),
-                AccountType.Cash,
-                currencyId
-            )
-            insertAccount(
-                db,
-                context.getString(R.string.db_account_creditcard),
-                AccountType.CreditCard,
-                currencyId
-            )
-            insertAccount(
-                db,
-                context.getString(R.string.db_account_bankaccount),
-                AccountType.BankAccount,
-                currencyId
-            )
+        db.query("SELECT COUNT(*) FROM Account").use { cursor ->
+            if (cursor.moveToNext() && cursor.getInt(0) <= 0) {
+                val currencyId = getMainCurrency(db)
+                insertAccount(
+                    db,
+                    context.getString(R.string.db_account_cash),
+                    AccountType.Cash,
+                    currencyId
+                )
+                insertAccount(
+                    db,
+                    context.getString(R.string.db_account_creditcard),
+                    AccountType.CreditCard,
+                    currencyId
+                )
+                insertAccount(
+                    db,
+                    context.getString(R.string.db_account_bankaccount),
+                    AccountType.BankAccount,
+                    currencyId
+                )
+            }
         }
-        cursor.close()
     }
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): UUID {

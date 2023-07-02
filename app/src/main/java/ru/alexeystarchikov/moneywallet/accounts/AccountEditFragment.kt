@@ -503,14 +503,14 @@ class AccountEditFragment : FragmentBase() {
             } catch (e: IllegalAccessException) {
                 val properties = hashMapOf(
                     "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel.type!!.name,
+                    "ViewType" to viewModel.type.name,
                     "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties, null)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
                     "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel.type!!.name,
+                    "ViewType" to viewModel.type.name,
                     "class" to klass.name
                 )
                 CrashesHelper.logError(e, properties)

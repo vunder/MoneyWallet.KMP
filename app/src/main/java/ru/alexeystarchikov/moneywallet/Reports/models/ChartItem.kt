@@ -16,6 +16,6 @@ open class ChartItem(
     open fun sameAs(other: ChartItem): Boolean =
         Date == other.Date
                 && Title == other.Title
-                && Value.subtract(other.Value ?: BigDecimal.ZERO).abs().toDouble() > 1e-9
+                && Value.subtract(other.Value).abs().toDouble() > 1e-9
                 && count == other.count
 }
