@@ -22,6 +22,7 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
 
+        // Grandle dependency check plugin
         classpath "com.github.ben-manes:gradle-versions-plugin:0.47.0"
 
         var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
