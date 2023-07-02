@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -87,14 +86,5 @@ class LoanCalculatorChartFragment : FragmentBase() {
         _binding = null
     }
 
-    private fun getTextColor(): Int {
-        val currentNightMode = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
-        return ContextCompat.getColor(
-            requireContext(),
-            if (currentNightMode == Configuration.UI_MODE_NIGHT_YES)
-                android.R.color.primary_text_dark
-            else
-                android.R.color.primary_text_light
-        )
-    }
+    private fun getTextColor(): Int = ContextCompat.getColor(requireContext(), R.color.primary_text)
 }
