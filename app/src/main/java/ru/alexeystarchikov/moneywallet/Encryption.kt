@@ -127,7 +127,11 @@ object Encryption {
         decryptStream(inputStream, outputStream, progress)
     }
 
-    private fun decryptStream(inputStream: InputStream, outputStream: OutputStream, progress: Progress?) {
+    private fun decryptStream(
+        inputStream: InputStream,
+        outputStream: OutputStream,
+        progress: Progress?
+    ) {
         var cipher: Cipher? = null
         try {
             val key: SecretKey = SecretKeySpec(KEY, "AES")
