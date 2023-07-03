@@ -18,7 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -203,9 +203,11 @@ class CategoryDialogFragment : DialogFragment() {
             binding.categoryTypeIncome.isChecked -> {
                 isIncome = true
             }
+
             binding.categoryTypeExpense.isChecked -> {
                 isIncome = false
             }
+
             binding.categoryTypeSubcategoryOf.isChecked -> {
                 parentCategory = binding.categoryParentCategory.selectedItem as? Category
                 if (parentCategory!!.id == mId) {
@@ -217,6 +219,7 @@ class CategoryDialogFragment : DialogFragment() {
                 }
                 isIncome = parentCategory.isIncome
             }
+
             else -> {
                 binding.categoryTypeIncome.error = "Set any type!!!"
                 binding.categoryTypeExpense.error = "Set any type!!!"
@@ -316,16 +319,13 @@ class CategoryDialogFragment : DialogFragment() {
     companion object {
         private val ARG_CATEGORY_ID = CategoryDialogFragment::class.java.name + ".CATEGORY_ID"
 
-        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = channelFlow {
+        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = callbackFlow {
             CategoryDialogFragment().apply {
                 arguments = Bundle().apply {
                     putUUID(ARG_CATEGORY_ID, categoryId)
                 }
                 setOnCategoryDialogListener { category ->
-                    lifecycleScope.launch {
-                        this@channelFlow.send(category)
-                        this@channelFlow.channel.close()
-                    }
+                    trySend(category)
                 }
                 show(fragmentManager!!, "CategoryEditDialog" + Date().time)
                 awaitClose()
