@@ -68,7 +68,13 @@ class MSALWrapperImpl(
 
     private fun signIn(activity: Activity) {
         updateState(AuthState.SigningIn)
-        msalApp?.signIn(activity, null, scopes, getAuthenticationListener(activity))
+        msalApp?.signIn(
+            SignInParameters.builder()
+                .withActivity(activity)
+                .withScopes(scopes.toList())
+                .withCallback(getAuthenticationListener(activity))
+                .build()
+        )
     }
 
     private fun getAppCreatedListener(
@@ -110,9 +116,12 @@ class MSALWrapperImpl(
                 } else {
                     updateState(AuthState.GettingTokenSilently)
                     msalApp?.acquireTokenSilentAsync(
-                        scopes,
-                        authority,
-                        getSilentTokenListener(activity, canUseInteractiveFlow)
+                        AcquireTokenSilentParameters.Builder()
+                            .withScopes(scopes.toList())
+                            .fromAuthority(authority)
+                            .forAccount(account)
+                            .withCallback(getSilentTokenListener(activity, canUseInteractiveFlow))
+                            .build()
                     )
                 }
             }
@@ -128,9 +137,12 @@ class MSALWrapperImpl(
                 } else {
                     updateState(AuthState.GettingTokenSilently)
                     msalApp?.acquireTokenSilentAsync(
-                        scopes,
-                        authority,
-                        getSilentTokenListener(activity, canUseInteractiveFlow)
+                        AcquireTokenSilentParameters.Builder()
+                            .withScopes(scopes.toList())
+                            .fromAuthority(authority)
+                            .forAccount(currentAccount)
+                            .withCallback(getSilentTokenListener(activity, canUseInteractiveFlow))
+                            .build()
                     )
                 }
             }

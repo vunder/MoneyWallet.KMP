@@ -22,8 +22,13 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
 
-        // Grandle dependency check plugin
+        // Gradle dependency check plugin
         classpath "com.github.ben-manes:gradle-versions-plugin:0.47.0"
+
+        // Google Play publish plugin
+        classpath "com.github.triplet.gradle:play-publisher:3.8.4"
+        // Huawei AppGallery publish plugin
+        classpath "ru.cian:huawei-publish-gradle-plugin:1.3.6"
 
         var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
         // NOTE: Do not place your application dependencies here; they belong

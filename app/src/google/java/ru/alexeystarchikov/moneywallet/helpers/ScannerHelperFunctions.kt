@@ -7,6 +7,8 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.common.moduleinstall.ModuleInstall
+import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.material.snackbar.Snackbar
@@ -64,6 +66,39 @@ class GmsCodeScannerWrapper(
         }
 
         ++errorCounter
+        if (errorCounter == 1 && (e as? MlKitException)?.errorCode == MlKitException.INTERNAL) {
+            // Trying to install module
+            val moduleInstallClient = ModuleInstall.getClient(activity)
+            val moduleInstallRequest =
+                ModuleInstallRequest.newBuilder()
+                    .addApi(scanner)
+                    // Add more APIs if you would like to request multiple optional modules.
+                    // .addApi(...)
+                    // Set the listener if you need to monitor the download progress.
+                    // .setListener(listener)
+                    .build()
+            moduleInstallClient
+                .installModules(moduleInstallRequest)
+                .addOnSuccessListener {
+                    if (it.areModulesAlreadyInstalled()) {
+                        activity.lifecycleScope.launch {
+                            delay(300)
+                            start()
+                        }
+                    }
+                }
+                .addOnFailureListener {
+                    // Handle failure…
+                    CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan.InstallModule")
+                    Snackbar.make(
+                        activity.findViewById(android.R.id.content),
+                        "Error while installing QR-code scan module (${e.message}). Please contact support",
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+
+            return
+        }
         if (errorCounter >= 3) {
             val props = mutableMapOf<String, String>()
             if (e is MlKitException) {

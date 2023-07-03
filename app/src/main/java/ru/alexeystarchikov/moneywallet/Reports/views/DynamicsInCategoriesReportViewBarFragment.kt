@@ -78,17 +78,20 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
                     val di = list[0] as DynamicsInCategoryChartItem
                     barData.barWidth = 0.8f / di.months.size
                     barData.setValueFormatter(object : LargeValueFormatter() {
-                        override fun getFormattedValue(
-                            value: Float,
-                            entry: Entry,
-                            dataSetIndex: Int,
-                            viewPortHandler: ViewPortHandler
-                        ): String {
-//                        ChartItem ci = (ChartItem) entry.getData();
-//                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
-                            // Empty string to hide values
+                        override fun getFormattedValue(value: Float): String {
                             return ""
                         }
+//                        override fun getFormattedValue(
+//                            value: Float,
+//                            entry: Entry,
+//                            dataSetIndex: Int,
+//                            viewPortHandler: ViewPortHandler
+//                        ): String {
+////                        ChartItem ci = (ChartItem) entry.getData();
+////                        return super.getFormattedValue(ci.Value.floatValue(), entry, dataSetIndex, viewPortHandler);
+//                            // Empty string to hide values
+//                            return ""
+//                        }
                     })
                     binding.chart.data = barData
                     if (barData.dataSets.size > 1) {

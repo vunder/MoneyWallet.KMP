@@ -1,0 +1,15 @@
+Money Wallet - is a simple, useful and intuitive personal finance assistant with online synchronization between several devices. The application combines all your accounts in one place, monitors budget and always reminds you about scheduled transactions.
+Features:
+ * list of accounts of different types (Cash, Bank account, Credit cards and others) with customizable icons
+ * list of transactions
+ * splits in transactions
+ * share data between several devices
+ * hierarchical editable category list
+ * multi currencies
+ * transfer between accounts
+ * scheduled transactions
+ * weekly, monthly and yearly budgets
+ * database backup/restore (Microsoft OneDrive)
+
+Free-version limitations:
+ - no shared data feature

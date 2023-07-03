@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -118,10 +119,14 @@ class ScheduledTransferHolder(
 
     init {
         if (addMargins) {
-            val lp = itemView.layoutParams as RecyclerView.LayoutParams
             val px = itemView.context.getPixels(8)
-            lp.marginStart = px
-            lp.marginEnd = px
+            (itemView.layoutParams as? RecyclerView.LayoutParams)?.let { lp ->
+                lp.marginStart = px
+                lp.marginEnd = px
+            } ?: (itemView.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                lp.marginStart = px
+                lp.marginEnd = px
+            }
         }
         itemView.setOnClickListener { clickListener(transaction.transaction.id) }
         if (addMargins && contextMenuListener != null)

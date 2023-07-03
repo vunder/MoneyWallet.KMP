@@ -168,6 +168,7 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         override fun getPosition(): LatLng = location
         override fun getTitle(): String = titleText
         override fun getSnippet(): String? = null
+        override fun getZIndex(): Float? = null
     }
 
     companion object {

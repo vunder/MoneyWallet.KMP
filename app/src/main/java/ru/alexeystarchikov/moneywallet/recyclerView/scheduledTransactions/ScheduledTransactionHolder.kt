@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -115,10 +116,12 @@ class ScheduledTransactionHolder(
                 mCategoryTextView.text = transaction.category?.fullName
                 mCategoryTextView.visibility = View.VISIBLE
             }
+
             transaction.hasSplits -> {
                 mCategoryTextView.setText(R.string.has_splits_text)
                 mCategoryTextView.visibility = View.VISIBLE
             }
+
             else -> {
                 mCategoryTextView.visibility = View.GONE
             }
@@ -128,10 +131,12 @@ class ScheduledTransactionHolder(
                 mProjectTextView.text = transaction.project?.fullName
                 mProjectTextView.visibility = View.VISIBLE
             }
+
             transaction.hasSplits -> {
                 mProjectTextView.setText(R.string.has_splits_text)
                 mProjectTextView.visibility = View.VISIBLE
             }
+
             else -> {
                 mProjectTextView.visibility = View.GONE
             }
@@ -151,10 +156,14 @@ class ScheduledTransactionHolder(
 
     init {
         if (addMargins) {
-            val lp = itemView.layoutParams as RecyclerView.LayoutParams
             val px = itemView.context.getPixels(8)
-            lp.marginStart = px
-            lp.marginEnd = px
+            (itemView.layoutParams as? RecyclerView.LayoutParams)?.let { lp ->
+                lp.marginStart = px
+                lp.marginEnd = px
+            } ?: (itemView.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                lp.marginStart = px
+                lp.marginEnd = px
+            }
         }
         itemView.setOnClickListener { clickListener(transaction.transaction.id) }
         if (addMargins && contextMenuListener != null)
