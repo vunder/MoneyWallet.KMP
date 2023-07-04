@@ -36,6 +36,7 @@ class LoanCalculatorChartFragment : FragmentBase() {
         binding.chart.description.isEnabled = false
         binding.chart.xAxis.textColor = getTextColor()
         binding.chart.axisLeft.textColor = getTextColor()
+        binding.chart.axisRight.textColor = getTextColor()
 
         return binding.root
     }

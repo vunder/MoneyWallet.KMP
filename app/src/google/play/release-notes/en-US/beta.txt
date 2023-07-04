@@ -1,5 +1,2 @@
-Updated tag editor component
-Added option to disable periodical database check
-Fixed currency transfer dialog
 Fixed text color of credit calculator chart in dark there
 Improved app stability in some cases
