@@ -65,10 +65,10 @@ internal open class AccountHolder(
         mBalanceTextView.setTextColor(
             ContextCompat.getColor(
                 itemView.context,
-                if (account.account.balance?.setScale(
+                if ((account.account.balance?.setScale(
                         max(account.currency.digits, 1) * 2,
                         RoundingMode.HALF_UP
-                    ) ?: BigDecimal.ZERO < BigDecimal.ZERO
+                    ) ?: BigDecimal.ZERO) < BigDecimal.ZERO
                 )
                     R.color.accountNegativeBalance
                 else
