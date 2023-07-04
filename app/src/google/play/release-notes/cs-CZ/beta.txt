@@ -1,2 +1,3 @@
 Fixed text color of credit calculator chart in dark there
+Fixed account balance update within the list of accounts
 Improved app stability in some cases
