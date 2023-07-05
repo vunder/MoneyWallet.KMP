@@ -1,1 +1,0 @@
-Fixed app hand while accessing location permissions
