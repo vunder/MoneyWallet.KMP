@@ -12,6 +12,13 @@
         app:title="@string/prefs_sync_support_request" />
 
     <PreferenceCategory>
+        <DropDownPreference
+            app:key="signin_provider"
+            app:defaultValue="Microsoft"
+            app:title="@string/prefs_sync_provider"
+            app:entries="@array/prefs_sync_provider_values"
+            app:entryValues="@array/prefs_sync_provider_values"
+            app:useSimpleSummaryProvider="true" />
         <Preference
             app:icon="@drawable/ic_baseline_login_black_24"
             app:key="sign_in"
