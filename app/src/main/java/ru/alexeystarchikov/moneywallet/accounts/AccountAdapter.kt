@@ -98,7 +98,13 @@ internal class AccountAdapter(
     fun setItems(accounts: List<AccountWithCurrency>) {
         val diffResult =
             DiffUtil.calculateDiff(AccountWithCurrencyDiffCallback(mAccounts, accounts))
-        mAccounts = accounts.toMutableList()
+        mAccounts.clear()
+        mAccounts.addAll(accounts.map {
+            AccountWithCurrency().apply {
+                account = it.account.copy()
+                currency = it.currency
+            }
+        })
         diffResult.dispatchUpdatesTo(this)
     }
 
@@ -145,6 +151,7 @@ internal class AccountAdapter(
                     && oldItem.balance == newItem.balance
                     && oldItem.isOpen == newItem.isOpen
                     && oldItem.additionalInfo == newItem.additionalInfo
+                    && oldItem.currencyId == newItem.currencyId
                     && ((oldItem.image == null && newItem.image == null) || oldItem.image.contentEquals(
                 newItem.image
             ))
