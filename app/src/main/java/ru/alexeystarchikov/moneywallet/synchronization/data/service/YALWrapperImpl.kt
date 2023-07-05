@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.PreferenceManager
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.yandex.authsdk.YandexAuthLoginOptions
 import com.yandex.authsdk.YandexAuthOptions
@@ -101,6 +102,10 @@ class YALWrapperImpl(
 
     override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
+        if (checkToken(activity)) {
+            updateState(AuthState.SignedIn)
+            return
+        }
         CoroutineScope(Dispatchers.Default).launch {
             if (doSigninInternal(activity, false)) {
                 saveToken(activity)
@@ -138,10 +143,6 @@ class YALWrapperImpl(
             return flowOf(false)
 
         updateState(AuthState.SigningOut)
-//        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
-//            .edit()
-//            .clear()
-//            .apply()
         clearToken()
         updateState(AuthState.SignedOut)
 //        val channel = Channel<Boolean>()
@@ -160,10 +161,15 @@ class YALWrapperImpl(
     }
 
     override fun onTokenExpired(context: Context) {
-        context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .apply()
+        if (oauthToken != null)
+            PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .remove(TOKEN_VALUE)
+                .remove(TOKEN_EXPIRES)
+                .remove(TIME_STAMP)
+                .remove(USER_INFO)
+                .remove(JWT)
+                .apply()
         clearToken()
     }
 
@@ -174,7 +180,7 @@ class YALWrapperImpl(
     }
 
     private fun checkToken(context: Context): Boolean {
-        val prefs = context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
             val token = YandexAuthToken(
                 prefs.getString(TOKEN_VALUE, "")!!,
@@ -184,7 +190,7 @@ class YALWrapperImpl(
                 timeInMillis = prefs.getLong(TIME_STAMP, 0)
                 add(Calendar.SECOND, token.expiresIn().toInt())
             }
-            if (Calendar.getInstance(Locale.getDefault()) > calendar) {
+            if (Calendar.getInstance(Locale.getDefault()) < calendar) {
                 oauthToken = token
                 userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
                 jwt = prefs.getString(JWT, "")!!
@@ -246,7 +252,7 @@ class YALWrapperImpl(
     }
 
     private fun saveToken(context: Context) {
-        val prefs = context.getSharedPreferences("Yandex.Auth", Context.MODE_PRIVATE)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         prefs.edit()
             .putString(TOKEN_VALUE, oauthToken!!.value)
             .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
@@ -257,10 +263,10 @@ class YALWrapperImpl(
     }
 
     companion object {
-        private const val TOKEN_VALUE = "token_value"
-        private const val TOKEN_EXPIRES = "token_expires"
-        private const val TIME_STAMP = "time_stamp"
-        private const val USER_INFO = "user_into"
-        private const val JWT = "jwt"
+        private const val TOKEN_VALUE = "yandex_auth_token_value"
+        private const val TOKEN_EXPIRES = "yandex_auth_token_expires"
+        private const val TIME_STAMP = "yandex_auth_time_stamp"
+        private const val USER_INFO = "yandex_auth_user_into"
+        private const val JWT = "yandex_auth_jwt"
     }
 }
