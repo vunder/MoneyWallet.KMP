@@ -403,6 +403,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedInState() {
+        findPreference<Preference>("signin_provider")?.apply {
+            isEnabled = false
+        }
         findPreference<Preference>("support_request")?.isVisible = true
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true
@@ -432,6 +435,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedOutState() {
+        findPreference<Preference>("signin_provider")?.apply {
+            isEnabled = true
+        }
         findPreference<Preference>("support_request")?.isVisible = false
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true

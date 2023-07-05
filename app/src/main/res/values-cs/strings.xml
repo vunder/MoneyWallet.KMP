@@ -311,6 +311,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_sync_summary_changes">Total changes: %1$d</string>
     <string name="prefs_sync_summary_error">Finished with error</string>
     <string name="prefs_sync_last_sync_status">Last sync status</string>
+    <string name="prefs_sync_provider">Provider</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>
     <string name="prefs_sync_buy">Buy</string>

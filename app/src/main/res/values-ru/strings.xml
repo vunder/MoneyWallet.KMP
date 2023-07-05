@@ -217,6 +217,7 @@
     <string name="prefs_sync_summary_changes">Всего изменений: %1$d</string>
     <string name="prefs_sync_summary_error">Завершено с ошибкой</string>
     <string name="prefs_sync_last_sync_status">Статус последней синхронизации</string>
+    <string name="prefs_sync_provider">Провайдер</string>
     <string name="prefs_sync_sign_in">Войти</string>
     <string name="prefs_sync_sign_out">Выйти</string>
     <string name="prefs_sync_support_request">Обратиться в поддержку</string>
