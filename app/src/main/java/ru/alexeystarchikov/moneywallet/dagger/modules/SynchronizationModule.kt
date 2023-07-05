@@ -32,7 +32,7 @@ class SynchronizationModule {
     @Provides
     @Singleton
     fun provideLicenseService(
-        @Named("Sync")
+        @Named("GenericSync")
         authWrapper: AuthLayerWrapper,
         purchaseService: PurchaseService
     ): LicenseService =

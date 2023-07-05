@@ -24,9 +24,12 @@ class GenericALWrapperImpl(
 
     override val state: Flow<AuthState> =
         _authProviderFlow.flatMapLatest { getWrapper().state }
-    override val currentState: AuthState = getWrapper().currentState
-    override val authHeader: String = getWrapper().authHeader
-    override val userId: String = getWrapper().userId
+    override val currentState: AuthState
+        get() = getWrapper().currentState
+    override val authHeader: String
+        get() = getWrapper().authHeader
+    override val userId: String
+        get() = getWrapper().userId
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean =
         getWrapper().initialize(activity, canUseInteractiveFlow)

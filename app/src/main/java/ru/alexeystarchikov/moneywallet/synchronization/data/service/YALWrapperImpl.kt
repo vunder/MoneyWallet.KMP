@@ -53,7 +53,7 @@ class YALWrapperImpl(
     ) : ActivityResultContract<Boolean, YandexAuthToken?>() {
         private lateinit var mSdk: YandexAuthSdk
 
-        fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token)
+        fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token).trimIndent()
 
         override fun createIntent(context: Context, input: Boolean): Intent {
             mSdk = YandexAuthSdk(
