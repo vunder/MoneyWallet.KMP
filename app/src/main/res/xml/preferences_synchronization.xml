@@ -13,7 +13,7 @@
 
     <PreferenceCategory>
         <DropDownPreference
-            app:key="signin_provider"
+            app:key="auth_provider"
             app:defaultValue="Microsoft"
             app:title="@string/prefs_sync_provider"
             app:entries="@array/prefs_sync_provider_values"

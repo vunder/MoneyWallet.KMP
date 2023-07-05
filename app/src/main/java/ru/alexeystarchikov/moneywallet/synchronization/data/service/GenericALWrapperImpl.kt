@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -36,8 +37,12 @@ class GenericALWrapperImpl(
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (key == AUTH_PROVIDER) {
-            val authProvider =
-                AuthProvider.values()[sharedPreferences?.getInt(AUTH_PROVIDER, 0) ?: 0]
+            val authProvider = AuthProvider.valueOf(
+                sharedPreferences?.getString(
+                    AUTH_PROVIDER,
+                    DEFAULT_AUTH_PROVIDER
+                ) ?: DEFAULT_AUTH_PROVIDER
+            )
             _authProviderFlow.update { authProvider }
         }
     }
@@ -48,15 +53,17 @@ class GenericALWrapperImpl(
         yalWrapper
 
     init {
-        val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         prefs.registerOnSharedPreferenceChangeListener(this)
-        val authProvider =
-            AuthProvider.values()[prefs.getInt(AUTH_PROVIDER, AuthProvider.Microsoft.ordinal)]
+        val authProvider = AuthProvider.valueOf(
+            prefs.getString(AUTH_PROVIDER, DEFAULT_AUTH_PROVIDER) ?: DEFAULT_AUTH_PROVIDER
+        )
         _authProviderFlow.update { authProvider }
     }
 
     companion object {
-        const val PREFERENCES_NAME = "SYNC_SETTINGS"
+        //        const val PREFERENCES_NAME = "SYNC_SETTINGS"
         const val AUTH_PROVIDER = "auth_provider"
+        val DEFAULT_AUTH_PROVIDER = AuthProvider.Microsoft.name
     }
 }
