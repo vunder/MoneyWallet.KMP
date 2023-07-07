@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.os.Build
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -19,7 +18,6 @@ import com.huawei.hms.iap.entity.OwnedPurchasesResult
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -31,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import java.util.*
 
 class LicenseServiceImpl(
-    private val msalWrapper: MSALWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -122,10 +120,10 @@ class LicenseServiceImpl(
             ).timeInMillis > license.expiresOn.time)))
         ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
-            val state: AuthState = if (!msalWrapper.initialize(context)) {
+            val state: AuthState = if (!authWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
                 scope.launch {
-                    msalWrapper.state
+                    authWrapper.state
                         .filter { it.isDeterministic() }
                         .collect {
                             stateChannel.send(it)
@@ -151,7 +149,7 @@ class LicenseServiceImpl(
                     //Notifying about purchase
                     if (purchase != null)
                         purchaseService.huaweiPurchase(
-                            msalWrapper.authHeader,
+                            authWrapper.authHeader,
                             HuaweiPurchaseModel(purchase.first, purchase.second, purchase.third)
                         )
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
@@ -173,7 +171,7 @@ class LicenseServiceImpl(
     }
 
     private suspend fun checkServerLicense(context: Context) {
-        val licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+        val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
             it[longPreferencesKey(LICENSE_LAST_CHECK)] =

@@ -5,14 +5,13 @@ import android.content.Intent
 import android.view.View
 import kotlinx.coroutines.CoroutineScope
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.io.Closeable
 
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
-    private val msalWrapper: MSALWrapper,
+    private val msalWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
 ) : Closeable {
 //    private var googleBillingClient: BillingClient? = null

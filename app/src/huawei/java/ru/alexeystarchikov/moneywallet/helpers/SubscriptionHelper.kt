@@ -18,8 +18,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.io.Closeable
 import java.lang.ref.WeakReference
@@ -27,7 +27,7 @@ import java.lang.ref.WeakReference
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
-    private val msalWrapper: MSALWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
 ) : Closeable {
     private var showProgressHandler: ((String) -> Unit)? = null
@@ -188,7 +188,7 @@ class SubscriptionHelper(
 
         scope.launch {
             val response = purchaseService.huaweiPurchase(
-                msalWrapper.authHeader,
+                authWrapper.authHeader,
                 HuaweiPurchaseModel(purchaseData, purchaseSignature, isFree)
             )
             delay(1000)

@@ -37,7 +37,7 @@ import ru.rustore.sdk.core.tasks.OnCompleteListener
 import java.util.*
 
 class LicenseServiceImpl(
-    private val msalWrapper: MSALWrapper,
+    private val msalWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
