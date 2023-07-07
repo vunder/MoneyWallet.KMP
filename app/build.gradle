@@ -327,12 +327,12 @@ dependencies {
     // to prompt to download HMS Core
     huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300'
     huaweiImplementation 'com.huawei.hms:location:6.11.0.301'
-    huaweiImplementation 'com.huawei.hms:maps:6.11.0.302'
+    huaweiImplementation 'com.huawei.hms:maps:6.11.0.304'
     huaweiImplementation 'com.huawei.hms:iap:6.10.0.300'
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:appservice:6.10.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.11.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.301'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.302'
     huaweiImplementation 'com.huawei.hms:scanplus:2.11.0.301'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.9.0.300'
@@ -392,8 +392,8 @@ dependencies {
     implementation 'ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0'
 
     //AppCenter
-    implementation 'com.microsoft.appcenter:appcenter-analytics:5.0.1'
-    implementation 'com.microsoft.appcenter:appcenter-crashes:5.0.1'
+    implementation 'com.microsoft.appcenter:appcenter-analytics:5.0.2'
+    implementation 'com.microsoft.appcenter:appcenter-crashes:5.0.2'
     //GoogleAnalytics
     implementation 'com.google.firebase:firebase-analytics-ktx:21.3.0'
 
