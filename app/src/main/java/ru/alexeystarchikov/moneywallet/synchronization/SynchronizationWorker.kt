@@ -185,6 +185,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
+                Log.e("sync", "Auth init error", exception)
                 if (exception is CancellationException) {
                     notificationManager.cancel(notificationId)
                 } else {
@@ -234,6 +235,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 return Result.failure(resultData)
             }
         } catch (exception: Throwable) {
+            Log.e("sync", "License get error", exception)
             when (exception) {
                 is SocketTimeoutException, is SocketException -> networkErrorNotification(exception)
                 is CancellationException -> notificationManager.cancel(notificationId)
@@ -295,6 +297,7 @@ class SynchronizationWorker @AssistedInject constructor(
                             }
                 }
             } catch (exception: Throwable) {
+                Log.e("sync", "Get sync scope", exception)
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
 
                 if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -318,6 +321,7 @@ class SynchronizationWorker @AssistedInject constructor(
             val userData = try {
                 syncService.getUserData(authHeader, scopeId)
             } catch (exception: Throwable) {
+                Log.e("sync", "Get user data error", exception)
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
                     is CancellationException -> notificationManager.cancel(notificationId)
@@ -421,6 +425,7 @@ class SynchronizationWorker @AssistedInject constructor(
                         }
                     }
                 } catch (exception: Throwable) {
+                    Log.e("sync", "Unique keys error", exception)
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                             .setSmallIcon(R.drawable.ic_stat_tile)
@@ -445,6 +450,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 // -get server changes
                 // -replace server with local data
                 // -process sync (may take several minutes)
+                Log.w("sync", "Need manual decision on sync")
 
                 if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     val replaceIntent =
@@ -661,6 +667,7 @@ class SynchronizationWorker @AssistedInject constructor(
                     s1 = agent.synchronize(progress = progress)
                 }
             } catch (exception: Throwable) {
+                Log.e("sync", "Sync in-progress error", exception)
                 hasError = true
 
                 when (exception) {
@@ -805,6 +812,7 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun authErrorNotification() {
+        Log.e("sync", "Authentication required")
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -845,6 +853,7 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
+        Log.e("sync", "No active license")
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -960,6 +969,7 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun networkErrorNotification(exception: Throwable) {
+        Log.e("sync", "Network error", exception)
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
