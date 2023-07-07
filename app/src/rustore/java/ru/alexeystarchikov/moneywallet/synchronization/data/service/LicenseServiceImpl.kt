@@ -13,7 +13,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -37,7 +36,7 @@ import ru.rustore.sdk.core.tasks.OnCompleteListener
 import java.util.*
 
 class LicenseServiceImpl(
-    private val msalWrapper: AuthLayerWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -194,10 +193,10 @@ class LicenseServiceImpl(
             ).timeInMillis > license.expiresOn.time)))
         ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
-            val state: AuthState = if (!msalWrapper.initialize(context)) {
+            val state: AuthState = if (!authWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()
                 scope.launch {
-                    msalWrapper.state
+                    authWrapper.state
                         .filter { it.isDeterministic() }
                         .collect {
                             stateChannel.send(it)
@@ -220,7 +219,7 @@ class LicenseServiceImpl(
                     //Notifying about purchase
                     if (purchase != null)
                         purchaseService.rustorePurchase(
-                            msalWrapper.authHeader,
+                            authWrapper.authHeader,
                             purchase
                         )
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
@@ -242,7 +241,7 @@ class LicenseServiceImpl(
     }
 
     private suspend fun checkServerLicense(context: Context) {
-        val licenseData = purchaseService.licenseStatus(msalWrapper.authHeader)
+        val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
             it[longPreferencesKey(LICENSE_LAST_CHECK)] =

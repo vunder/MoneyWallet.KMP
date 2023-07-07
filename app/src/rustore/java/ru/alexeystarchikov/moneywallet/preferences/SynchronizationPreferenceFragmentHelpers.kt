@@ -2,25 +2,23 @@ package ru.alexeystarchikov.moneywallet.preferences
 
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.AmazonPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import java.util.*
 
 suspend fun purchaseProVersion(
     context: Context,
     licenseService: LicenseService,
     purchaseService: PurchaseService,
-    msalWrapper: AuthLayerWrapper
+    authWrapper: AuthLayerWrapper
 ) {
     licenseService.getRuStorePurchase(
         context,
         PreferencesHelper.PRO_VERSION
     )?.let { purchase ->
         purchaseService.rustorePurchase(
-            msalWrapper.authHeader,
+            authWrapper.authHeader,
             RuStorePurchaseModel(
                 purchaseId = purchase.purchaseId,
                 purchaseTime = purchase.purchaseTime,

@@ -28,7 +28,7 @@ import java.util.*
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
-    private val msalWrapper: AuthLayerWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
 ) : Closeable {
     private var _client: RuStoreBillingClient? = null
@@ -248,7 +248,7 @@ class SubscriptionHelper(
 
         scope.launch {
             val response = purchaseService.rustorePurchase(
-                msalWrapper.authHeader,
+                authWrapper.authHeader,
                 RuStorePurchaseModel(
                     purchaseId,
                     purchaseTime,
