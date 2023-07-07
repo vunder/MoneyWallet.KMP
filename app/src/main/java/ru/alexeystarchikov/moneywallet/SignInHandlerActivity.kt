@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -24,12 +24,12 @@ class SignInHandlerActivity : AppCompatActivity() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    @Named("Sync")
-    lateinit var msalWrapper: MSALWrapper
+    @Named("GenericSync")
+    lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
     @Named("OneDrive")
-    lateinit var oneDriveAuth: MSALWrapper
+    lateinit var oneDriveAuth: AuthLayerWrapper
 
     @Inject
     lateinit var cloudService: CloudService
@@ -52,11 +52,11 @@ class SignInHandlerActivity : AppCompatActivity() {
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
             when (intent?.extras?.getString(ACTION_AFTER)) {
                 SYNC_NORMAL ->
-                    msalWrapper.wrapInitialize {
+                    authWrapper.wrapInitialize {
                         SynchronizationWorker.launchOnce(
                             this@SignInHandlerActivity,
-                            msalWrapper.userId,
-                            msalWrapper.authHeader,
+                            authWrapper.userId,
+                            authWrapper.authHeader,
                             hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
                                 ?: false,
                             forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
@@ -90,7 +90,7 @@ class SignInHandlerActivity : AppCompatActivity() {
         }
     }
 
-    private fun MSALWrapper.wrapInitialize(callback: () -> Unit) {
+    private fun AuthLayerWrapper.wrapInitialize(callback: () -> Unit) {
         if (!this.initialize(this@SignInHandlerActivity, true)) {
             val channel = Channel<AuthState>()
             val scope = CoroutineScope(Dispatchers.IO + Job())

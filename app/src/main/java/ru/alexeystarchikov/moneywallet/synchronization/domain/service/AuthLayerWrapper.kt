@@ -5,8 +5,8 @@ import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
-interface MSALWrapper {
-    val state: StateFlow<AuthState>
+interface AuthLayerWrapper {
+    val state: Flow<AuthState>
     val currentState: AuthState
     val authHeader: String
     val userId: String

@@ -14,13 +14,13 @@ import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.lang.ref.WeakReference
 import java.util.*
 
 class CloudServiceWrapper(
     app: App,
-    private val authenticator: MSALWrapper
+    private val authenticator: AuthLayerWrapper
 ) : CloudService {
 
     private val mApp: WeakReference<App?>?

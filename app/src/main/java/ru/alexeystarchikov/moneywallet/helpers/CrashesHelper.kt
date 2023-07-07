@@ -160,6 +160,7 @@ object CrashesHelper {
         }
         var requestBody = ""
         if (response.raw().request.body != null) {
+            properties["Request body size"] = response.raw().request.body?.contentLength()?.toString() ?: ""
             requestBody = response.raw().request.readBodyString()
             properties["Request body"] = requestBody
         }

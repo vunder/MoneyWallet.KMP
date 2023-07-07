@@ -51,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivin
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.util.*
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
@@ -63,8 +63,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     lateinit var database: MoneyWalletDatabase
 
     @Inject
-    @Named("Sync")
-    lateinit var msalWrapper: MSALWrapper
+    @Named("GenericSync")
+    lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
     lateinit var appUpdateCheck: AppUpdateCheck
@@ -233,9 +233,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         addMenuProvider(this)
 
         if (PreferencesHelper.getSyncEnabled(this)) {
-            msalWrapper.initialize(this, false)
+            authWrapper.initialize(this, false)
             lifecycleScope.launch {
-                msalWrapper.state.collect {
+                authWrapper.state.collect {
                     syncMenuItem?.isEnabled = it == AuthState.SignedIn
                 }
             }
@@ -356,6 +356,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
                 SynchronizationWorker.launchOnce(
                     this,
+                    userId = authWrapper.userId,
+                    authHeader = authWrapper.authHeader,
                     wifiOnly = false
                 )
 
@@ -423,7 +425,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
 
         syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
-        syncMenuItem?.isEnabled = msalWrapper.currentState == AuthState.SignedIn
+        syncMenuItem?.isEnabled = authWrapper.currentState == AuthState.SignedIn
         (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
     }
 

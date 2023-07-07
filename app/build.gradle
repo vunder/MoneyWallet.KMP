@@ -5,6 +5,7 @@ apply plugin: 'kotlin-parcelize'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlinx-serialization'
 apply plugin: 'de.mannodermaus.android-junit5'
+apply plugin: 'com.github.ben-manes.versions'
 apply plugin: 'com.github.triplet.play'
 apply plugin: 'ru.cian.huawei-publish-gradle-plugin'
 
@@ -81,6 +82,7 @@ android {
             }
         }
         resConfigs 'en', 'ru', 'cs'
+        manifestPlaceholders = [YANDEX_CLIENT_ID: "4abd8c6ecda64839a6b98469effa898b"]
     }
     signingConfigs {
         release {
@@ -322,8 +324,8 @@ dependencies {
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300'
     // to prompt to download HMS Core
+    huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300'
     huaweiImplementation 'com.huawei.hms:location:6.11.0.301'
     huaweiImplementation 'com.huawei.hms:maps:6.11.0.302'
     huaweiImplementation 'com.huawei.hms:iap:6.10.0.300'
@@ -366,6 +368,8 @@ dependencies {
 
     // MS Auth
     implementation 'com.microsoft.identity.client:msal:4.6.1'
+    // Yandex Auth
+    implementation 'com.yandex.android:authsdk:2.5.1'
 
     //Third-party
     implementation 'com.brandongogetap:stickyheaders:0.6.2'

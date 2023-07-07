@@ -132,6 +132,10 @@
                     android:path="/zErHnhU/FduEpe/5ufnLtMsnDmk=" />
             </intent-filter>
         </activity>
+        <!-- Yandex auth -->
+        <activity
+            android:name="com.yandex.authsdk.internal.BrowserDataActivity"
+            android:exported="true" />
 
         <activity android:name=".SignInHandlerActivity"
             android:exported="true"

@@ -26,7 +26,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
@@ -54,8 +53,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     private var subscriptionHelper: SubscriptionHelper? = null
 
     @Inject
-    @Named("Sync")
-    lateinit var msalWrapper: MSALWrapper
+    @Named("GenericSync")
+    lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
     lateinit var purchaseService: PurchaseService
@@ -88,11 +87,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 licenseService.resetSavedLicense(requireContext())
             }
 
-        msalWrapper.initialize(requireContext())
+        authWrapper.initialize(requireContext())
         updateLicenseStatus()
 
         lifecycleScope.launch {
-            msalWrapper.state.collect {
+            authWrapper.state.collect {
                 Log.d("Synchronization", "CurrentState=${it.name}")
                 when {
                     it == AuthState.WaitingToStart || it == AuthState.NeedToSignIn -> {
@@ -116,7 +115,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         if (licenseService.currentStatus == LicenseCheckState.NothingToDo) {
                             findPreference<Preference>("purchase_subscription")?.apply {
                                 isVisible =
-                                    msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
+                                    authWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
                                 isEnabled = true
                             }
                         }
@@ -146,7 +145,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
 
                     LicenseCheckState.NothingToDo -> {
-                        msalWrapper.initialize(requireActivity(), false)
+                        authWrapper.initialize(requireActivity(), false)
                     }
 
                     else -> {
@@ -167,7 +166,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             licenseService.licenseDataStatus.filter { !it.succeed }.collect {
                 showError(it.error ?: "")
                 if (it.statusCode == "401") {
-                    msalWrapper.initialize(requireActivity(), true)
+                    authWrapper.initialize(requireActivity(), true)
                 }
             }
         }
@@ -223,7 +222,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         when (preference.key) {
             "sign_in" -> {
-                msalWrapper.initialize(requireActivity(), true)
+                authWrapper.initialize(requireActivity(), true)
                 return true
             }
 
@@ -231,7 +230,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 lifecycleScope.launch {
                     licenseService.resetSavedLicense(requireContext())
                 }
-                msalWrapper.signOut()
+                authWrapper.signOut()
                 hasLicense = false
                 licenseData = null
                 return true
@@ -242,7 +241,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 subscriptionHelper = SubscriptionHelper(
                     purchaseService,
                     licenseService,
-                    msalWrapper,
+                    authWrapper,
                     lifecycleScope
                 ).apply {
                     setShowProgressHandler { text -> showProgress(text) }
@@ -258,8 +257,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             "license_status" -> {
                 if ((preference.summary ?: "").contains("401")) {
                     lifecycleScope.launch {
-                        msalWrapper.signOut().filter { it }
-                            .collect { msalWrapper.initialize(requireActivity(), true) }
+                        authWrapper.signOut().filter { it }
+                            .collect { authWrapper.initialize(requireActivity(), true) }
                     }
                 } else {
                     lifecycleScope.launch {
@@ -281,7 +280,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     )
                     putExtra(
                         Intent.EXTRA_TEXT,
-                        "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${msalWrapper.userId}\n" +
+                        "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${authWrapper.userId}\n" +
                                 "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
                                 "${if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)"}\n\nDescribe your problem..."
                     )
@@ -324,11 +323,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isEnabled =
                             false
                     }
-                    if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
+                    if (licenseData?.isValid != true || authWrapper.currentState != AuthState.SignedIn) {
                         findPreference<Preference>("auto_sync_period")?.isEnabled = true
                         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
                     }
-                    if (msalWrapper.currentState != AuthState.SignedIn) {
+                    if (authWrapper.currentState != AuthState.SignedIn) {
                         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.isVisible =
                             false
                     }
@@ -339,7 +338,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             }
 
             PreferencesHelper.AUTO_SYNC -> {
-                if (licenseData?.isValid != true || msalWrapper.currentState != AuthState.SignedIn) {
+                if (licenseData?.isValid != true || authWrapper.currentState != AuthState.SignedIn) {
                     findPreference<Preference>("auto_sync_period")?.isEnabled = true
                     findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
                 }
@@ -359,8 +358,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
                 SynchronizationWorker.launchOnce(
                     requireContext(),
-                    msalWrapper.userId,
-                    msalWrapper.authHeader,
+                    userId = authWrapper.userId,
+                    authHeader = authWrapper.authHeader,
                     wifiOnly = false
                 )
             }
@@ -404,6 +403,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedInState() {
+        findPreference<Preference>("auth_provider")?.apply {
+            isEnabled = false
+        }
         findPreference<Preference>("support_request")?.isVisible = true
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true
@@ -416,7 +418,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("purchase_subscription")?.apply {
             isEnabled = true
             isVisible =
-                msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
+                authWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
         }
         val syncEnabled = PreferencesHelper.getSyncEnabled(requireContext())
         findPreference<Preference>(PreferencesHelper.SYNC_ENABLED)?.apply {
@@ -433,6 +435,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun signedOutState() {
+        findPreference<Preference>("auth_provider")?.apply {
+            isEnabled = true
+        }
         findPreference<Preference>("support_request")?.isVisible = false
         findPreference<Preference>("sign_in")?.apply {
             isEnabled = true
@@ -502,13 +507,13 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             preference?.summary = null
             findPreference<Preference>("purchase_subscription")?.isVisible =
-                msalWrapper.currentState == AuthState.SignedIn
+                authWrapper.currentState == AuthState.SignedIn
         } else if (licenseData != null) {
             preference?.summary =
                 getString(R.string.prefs_sync_license_purchased_from, licenseData!!.purchaseStore)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isEnabled = true
-                isVisible = msalWrapper.currentState == AuthState.SignedIn && !licenseData!!.isValid
+                isVisible = authWrapper.currentState == AuthState.SignedIn && !licenseData!!.isValid
             }
             if (licenseData!!.isValid) {
                 preference?.title = getString(
@@ -535,11 +540,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     }
                 )
             }
-        } else if (msalWrapper.currentState == AuthState.SignedIn) {
+        } else if (authWrapper.currentState == AuthState.SignedIn) {
             preference?.setTitle(R.string.prefs_sync_license_no_data)
             findPreference<Preference>("purchase_subscription")?.apply {
                 isVisible =
-                    msalWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
+                    authWrapper.currentState == AuthState.SignedIn && licenseData?.isValid != true
                 isEnabled = true
             }
         }
@@ -562,7 +567,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             || !hasLicense
             || licenseData?.isValid == true
             || licenseData?.hadFree == true
-            || msalWrapper.currentState != AuthState.SignedIn
+            || authWrapper.currentState != AuthState.SignedIn
             || showedFreeMonthDialog
         )
             return
@@ -578,7 +583,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         requireContext(),
                         licenseService,
                         purchaseService,
-                        msalWrapper
+                        authWrapper
                     )
                     // Update license
                     licenseService.refreshLicenceStatus(requireContext())

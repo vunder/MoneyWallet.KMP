@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImp
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -28,7 +28,7 @@ class InternalInfrastructureModule {
     @Singleton
     fun provideOneDriveService(
         application: Application,
-        @Named("OneDrive") authenticator: MSALWrapper
+        @Named("OneDrive") authenticator: AuthLayerWrapper
     ): CloudService {
         return CloudServiceWrapper(application as App, authenticator)
     }
@@ -36,7 +36,7 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     @Named("OneDrive")
-    fun provideOneDriveAuthWrapper(): MSALWrapper =
+    fun provideOneDriveAuthWrapper(): AuthLayerWrapper =
         MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
 
     @Provides

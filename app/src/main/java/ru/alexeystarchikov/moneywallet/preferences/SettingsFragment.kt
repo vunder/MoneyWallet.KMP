@@ -17,9 +17,9 @@ import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -59,6 +59,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
                     .filterNotNull()
+                    .filter { PreferencesHelper.getSyncEnabled(requireContext()) }
                     .collect { work ->
                         wdb.worklogDao.get(work.id)
                             .collect { log ->

@@ -12,6 +12,7 @@ buildscript {
         maven { url 'https://jcenter.bintray.com' }
         maven { url 'https://kotlin.bintray.com/kotlinx' }
         maven { url 'https://developer.huawei.com/repo/' }
+        gradlePluginPortal()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.4.2'
@@ -20,6 +21,9 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "org.jetbrains.kotlin:kotlin-serialization:$kotlin_version"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
+
+        // Gradle dependency check plugin
+        classpath "com.github.ben-manes:gradle-versions-plugin:0.47.0"
 
         // Google Play publish plugin
         classpath "com.github.triplet.gradle:play-publisher:3.8.4"

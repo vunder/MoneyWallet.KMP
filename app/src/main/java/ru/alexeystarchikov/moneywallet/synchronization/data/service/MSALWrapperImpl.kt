@@ -15,64 +15,44 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.MSALWrapper
 import java.util.*
 
 class MSALWrapperImpl(
-    private val name: String,
-    private val scopes: Array<String>
-) : MSALWrapper {
-    private var _currentState = AuthState.None
-    private val _state = MutableStateFlow(_currentState)
+    name: String,
+    scopes: Array<String>
+) : AuthLayerBase(name, scopes) {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
     private var authenticationResult: IAuthenticationResult? = null
-    private val states = Stack<AuthState>().apply {
-        push(AuthState.None)
-    }
-
-    override val state: StateFlow<AuthState>
-        get() = _state.asStateFlow()
-
-    override val currentState: AuthState
-        get() = _currentState
 
     override val authHeader: String
         get() = authenticationResult?.authorizationHeader ?: ""
 
     override val userId: String
-        get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: "<Not Signed-In>"
+        get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: ""// Not Signed-In
 
-    override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
-        checkTokenExpiration()
-        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
-            updateState(AuthState.GettingApp)
-            PublicClientApplication.createSingleAccountPublicClientApplication(
-                activity,
-                R.raw.auth_config_single_account,
-                getAppCreatedListener(activity, canUseInteractiveFlow)
-            )
-        }
-        return states.peek() == AuthState.SignedIn
+    override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+        updateState(AuthState.GettingApp)
+        PublicClientApplication.createSingleAccountPublicClientApplication(
+            activity,
+            R.raw.auth_config_single_account,
+            getAppCreatedListener(activity, canUseInteractiveFlow)
+        )
     }
 
-    override fun initialize(context: Context): Boolean {
-        checkTokenExpiration()
-        if (states.peek() <= AuthState.WaitingToStart || states.peek() == AuthState.NeedToSignIn || states.peek() == AuthState.SignedOut) {
-            updateState(AuthState.GettingApp)
-            PublicClientApplication.createSingleAccountPublicClientApplication(
-                context,
-                R.raw.auth_config_single_account,
-                getAppCreatedListener()
-            )
-        }
-        return states.peek() == AuthState.SignedIn
+    override fun doSignin(context: Context) {
+        updateState(AuthState.GettingApp)
+        PublicClientApplication.createSingleAccountPublicClientApplication(
+            context,
+            R.raw.auth_config_single_account,
+            getAppCreatedListener()
+        )
     }
 
     override fun signOut(): Flow<Boolean> {
         if (msalApp == null)
-            return flow { emit(false) }
+            return flowOf(false)
 
         updateState(AuthState.SigningOut)
         val channel = Channel<Boolean>()
@@ -80,14 +60,10 @@ class MSALWrapperImpl(
         return channel.consumeAsFlow()
     }
 
-    private fun checkTokenExpiration() {
-        val expired = authenticationResult?.expiresOn
-        if (authenticationResult != null &&
-            (expired == null || Calendar.getInstance(Locale.getDefault()).time.after(expired))
-        ) {
-            authenticationResult = null
-            restartState()
-        }
+    override fun getTokenExpiration(): Date? = authenticationResult?.expiresOn
+
+    override fun onTokenExpired(context: Context) {
+        authenticationResult = null
     }
 
     private fun signIn(activity: Activity) {
@@ -261,43 +237,6 @@ class MSALWrapperImpl(
                 channel.trySend(false)
             }
         }
-
-    private fun updateState(value: AuthState) {
-        states.push(value)
-        _currentState = value
-        _state.update { _currentState }
-    }
-
-    private fun commitState(value: AuthState) {
-        // Removing prev state (it is intermediate)
-        states.pop()
-        // Updating current state
-        states.push(value)
-        while (states.size > 2)
-            states.removeAt(0)
-        _currentState = value
-        _state.update { _currentState }
-    }
-
-    private fun revertState() {
-        states.pop()
-        _currentState = states.peek()
-        _state.update { _currentState }
-    }
-
-    private fun resetState() {
-        states.clear()
-        _currentState = AuthState.WaitingToStart
-        states.push(_currentState)
-        _state.update { _currentState }
-    }
-
-    private fun restartState() {
-        states.clear()
-        _currentState = AuthState.None
-        states.push(_currentState)
-        _state.update { _currentState }
-    }
 
     private fun MsalException.log(source: String) {
         val properties = hashMapOf<String, String>(
