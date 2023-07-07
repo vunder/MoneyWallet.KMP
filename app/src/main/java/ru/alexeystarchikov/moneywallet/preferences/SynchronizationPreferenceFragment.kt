@@ -358,8 +358,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
                 SynchronizationWorker.launchOnce(
                     requireContext(),
-                    authWrapper.userId,
-                    authWrapper.authHeader,
+                    userId = authWrapper.userId,
+                    authHeader = authWrapper.authHeader,
                     wifiOnly = false
                 )
             }

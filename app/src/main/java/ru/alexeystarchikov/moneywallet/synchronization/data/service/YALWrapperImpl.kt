@@ -46,7 +46,7 @@ class YALWrapperImpl(
         get() = if (jwt.isNullOrBlank()) "" else "Bearer $jwt"
 
     override val userId: String
-        get() = userInfo?.clientId ?: "<Not Signed-In>"
+        get() = userInfo?.psuid ?: "" // Not Signed-In
 
     class YandexAuthContract(
         private val scopes: Set<String>

@@ -30,7 +30,7 @@ class MSALWrapperImpl(
         get() = authenticationResult?.authorizationHeader ?: ""
 
     override val userId: String
-        get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: "<Not Signed-In>"
+        get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: ""// Not Signed-In
 
     override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)

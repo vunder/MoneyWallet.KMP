@@ -356,6 +356,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
                 SynchronizationWorker.launchOnce(
                     this,
+                    userId = authWrapper.userId,
+                    authHeader = authWrapper.authHeader,
                     wifiOnly = false
                 )
 
