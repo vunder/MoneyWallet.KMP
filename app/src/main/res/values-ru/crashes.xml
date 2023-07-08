@@ -16,6 +16,10 @@
     <string name="page_sent_failed">Failed to deliver Page.</string>
 
     <string name="prefs_app_analytics">Анонимная статистика</string>
+    <string name="prefs_app_analytics_collect_warning">В рамках улучшения качества работы приложение будет отправлять анонимные отчеты об ошибках, а также статистику пользования приложением. Вы согласны на сбор данных?\n
+Приложение собирает только наименования страниц, которыми вы пользуетесь и порядок навигации между этими страницами</string>
+    <string name="prefs_app_analytics_collect">Собирать данные</string>
+    <string name="prefs_app_analytics_ignore">Игнорировать</string>
     <string name="prefs_app_analytics_description">Параметры отправки отчетов об ошибках и статистики использования приложения</string>
     <string name="prefs_app_analytics_crashes">Отчеты об ошибках</string>
     <string name="prefs_app_analytics_crashes_enabled">Формировать отчеты об ошибках</string>
