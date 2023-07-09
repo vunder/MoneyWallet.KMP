@@ -213,6 +213,9 @@
     <string name="prefs_database_check_title">Запустить проверку БД</string>
     <string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к автоматическому выполнению</string>
     <string name="prefs_sync">Синхронизация</string>
+    <string name="prefs_sync_data_processing">Обработка данных при Синхронизации</string>
+    <string name="prefs_sync_data_processing_message">Никакая из вводимой пользователем информация не используется в качестве рекламы и не передается третьим лицам\n
+Все данные объединены идентификатором пользователя и не могут быть соотнесены с каким-либо конкретным человеком</string>
     <string name="prefs_sync_summary_time">Последняя синхронизация: %1$s</string>
     <string name="prefs_sync_summary_changes">Всего изменений: %1$d</string>
     <string name="prefs_sync_summary_error">Завершено с ошибкой</string>
