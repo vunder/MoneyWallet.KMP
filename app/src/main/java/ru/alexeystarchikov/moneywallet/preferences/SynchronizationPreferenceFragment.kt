@@ -294,7 +294,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 if (checked && licenseData?.isValid == true) {
                     // Data processing information
                     val prefs = requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
-                    if (prefs.getLong("", 0L) == 0L)
+                    if (prefs.getLong("ever_asked", 0L) == 0L)
                         AlertDialog.Builder(requireContext())
                             .setTitle(R.string.prefs_sync_data_processing)
                             .setMessage(R.string.prefs_sync_data_processing_message)
