@@ -213,6 +213,9 @@
     <string name="prefs_database_check_title">Запустить проверку БД</string>
     <string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к автоматическому выполнению</string>
     <string name="prefs_sync">Синхронизация</string>
+    <string name="prefs_sync_data_processing">Обработка данных при Синхронизации</string>
+    <string name="prefs_sync_data_processing_message">Никакая из вводимой пользователем информация не используется в качестве рекламы и не передается третьим лицам\n
+Все данные объединены идентификатором пользователя и не могут быть соотнесены с каким-либо конкретным человеком</string>
     <string name="prefs_sync_summary_time">Последняя синхронизация: %1$s</string>
     <string name="prefs_sync_summary_changes">Всего изменений: %1$d</string>
     <string name="prefs_sync_summary_error">Завершено с ошибкой</string>
@@ -479,6 +482,8 @@
     <string name="prefs_database_export_csv_progress_all">Экспорт в CSV всех счетов</string>
     <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета \"%1$s\"</string>
     <string name="prefs_database_section_other">Другое</string>
+    <string name="prefs_shared_data_data_processing">Обработка данных при Обмене данными</string>
+    <string name="prefs_shared_data_data_processing_message">Никакая из вводимой пользователем информация не используется в качестве рекламы и не передается третьим лицам</string>
     <string name="prefs_shared_data_cloud_provider">Провайдер</string>
     <string name="prefs_shared_data_cloud_provider_sign_out">Выйти</string>
     <string name="prefs_shared_data_cloud_provider_sign_out_ask">После выхода из учетной записи OneDrive обмен данными будет недоступен</string>

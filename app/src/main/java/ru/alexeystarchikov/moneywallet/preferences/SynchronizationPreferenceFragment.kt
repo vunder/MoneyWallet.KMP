@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.os.Build
@@ -291,30 +292,21 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
             PreferencesHelper.SYNC_ENABLED -> {
                 val checked = (preference as? SwitchPreference)?.isChecked == true
                 if (checked && licenseData?.isValid == true) {
-                    // Check auto-sync
-                    // Checking conflict with SharedData
-                    if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
+                    // Data processing information
+                    val prefs = requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
+                    if (prefs.getLong("ever_asked", 0L) == 0L)
                         AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.prefs_sync_shared_data_warning_title)
-                            .setMessage(R.string.prefs_sync_shared_data_warning_message)
-                            .setPositiveButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ ->
-                                PreferencesHelper.setSharedDataEnabled(
-                                    requireContext(),
-                                    false
-                                )
+                            .setTitle(R.string.prefs_sync_data_processing)
+                            .setMessage(R.string.prefs_sync_data_processing_message)
+                            .setPositiveButton(R.string.dialog_ok) { _, _ ->
+                                checkSharedDataConflict()
                             }
-                            .setNegativeButton(R.string.prefs_sync_shared_data_warning_leave, null)
-                            .setNeutralButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
-                                requireActivity().intent.apply {
-                                    putExtra("navigateTo", "shared_data_preferences")
-                                    // Additional flag to disable "sync enabled check" dialog
-                                    putExtra("fromSync", true)
-                                }
-                                requireActivity().onBackPressedDispatcher.onBackPressed()
+                            .setOnDismissListener {
+                                prefs.edit().putLong("ever_asked", Date().time).apply()
                             }
-                            .setCancelable(false)
                             .show()
-                    }
+                    else
+                        checkSharedDataConflict()
                 }
                 if (!checked) {
                     PreferencesHelper.setAutoSyncEnabled(requireContext(), false)
@@ -688,5 +680,31 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>(PreferencesHelper.AUTO_SYNC)?.isEnabled = true
         findPreference<Preference>("auto_sync_period")?.isEnabled = false
         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = false
+    }
+
+    private fun checkSharedDataConflict() {
+        // Checking conflict with SharedData
+        if (PreferencesHelper.getSharedDataEnabled(requireContext())) {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.prefs_sync_shared_data_warning_title)
+                .setMessage(R.string.prefs_sync_shared_data_warning_message)
+                .setPositiveButton(R.string.prefs_sync_shared_data_warning_disable) { _, _ ->
+                    PreferencesHelper.setSharedDataEnabled(
+                        requireContext(),
+                        false
+                    )
+                }
+                .setNegativeButton(R.string.prefs_sync_shared_data_warning_leave, null)
+                .setNeutralButton(R.string.prefs_sync_shared_data_warning_reconfigure) { _, _ ->
+                    requireActivity().intent.apply {
+                        putExtra("navigateTo", "shared_data_preferences")
+                        // Additional flag to disable "sync enabled check" dialog
+                        putExtra("fromSync", true)
+                    }
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+                .setCancelable(false)
+                .show()
+        }
     }
 }

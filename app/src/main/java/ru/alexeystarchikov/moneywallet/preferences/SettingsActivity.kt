@@ -17,7 +17,6 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.work.*
-import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.Crashes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -25,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
-import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -112,12 +110,7 @@ class SettingsActivity : SingleFragmentActivity(),
             }
 
             "analytics_enabled", "crash_reports_enabled" -> {
-                val analyticsEnabled = sharedPreferences.getBoolean("analytics_enabled", true)
-                val crashReportsEnabled =
-                    sharedPreferences.getBoolean("crash_reports_enabled", true)
-                Analytics.setEnabled(analyticsEnabled)
-                Crashes.setEnabled(crashReportsEnabled)
-                AnalyticsHelper.configureAnalytics(this, analyticsEnabled, crashReportsEnabled)
+                PreferencesHelper.configureAnalytics(this)
             }
 
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {

@@ -18,6 +18,10 @@
     <string name="page_sent_failed">Failed to deliver Page.</string>
 
     <string name="prefs_app_analytics">Anonymous statistics</string>
+    <string name="prefs_app_analytics_collect_warning">Would you like to help developers to improve this app by sending anonymous crash reports and app usage statistics?\n
+App will collect just name of pages you are using and the way you are navigating between them</string>
+    <string name="prefs_app_analytics_collect">Collect statistics</string>
+    <string name="prefs_app_analytics_ignore">Ignore</string>
     <string name="prefs_app_analytics_description">Crash report and analytics statistics sending preferences</string>
     <string name="prefs_app_analytics_crashes">Crash Reports</string>
     <string name="prefs_app_analytics_crashes_enabled">Create crash reports</string>

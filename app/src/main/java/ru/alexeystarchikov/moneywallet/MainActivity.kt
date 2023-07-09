@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
@@ -290,6 +291,34 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                             .also { it.purchaseProVersion() }
                     }
                     .setNegativeButton(R.string.dialog_no, null)
+                    .show()
+            }
+        } else {
+            val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
+            if (prefs.getLong("ever_asked", 0L) == 0L) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.prefs_app_analytics)
+                    .setMessage(R.string.prefs_app_analytics_collect_warning)
+                    .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
+                        PreferenceManager.getDefaultSharedPreferences(this)
+                            .edit()
+                            .putBoolean("analytics_enabled", true)
+                            .putBoolean("crash_reports_enabled", true)
+                            .putBoolean("crash_reports_auto_send", false)
+                            .apply()
+                    }
+                    .setNegativeButton(R.string.prefs_app_analytics_ignore) { _,_->
+                        PreferenceManager.getDefaultSharedPreferences(this)
+                            .edit()
+                            .putBoolean("analytics_enabled", false)
+                            .putBoolean("crash_reports_enabled", false)
+                            .putBoolean("crash_reports_auto_send", false)
+                            .apply()
+                    }
+                    .setOnDismissListener {
+                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                        PreferencesHelper.configureAnalytics(this)
+                    }
                     .show()
             }
         }
