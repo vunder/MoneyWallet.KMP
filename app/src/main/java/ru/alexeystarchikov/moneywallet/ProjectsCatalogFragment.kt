@@ -84,7 +84,9 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
                     viewModel.projectsTree.collect {
                         adapter.submitList(it)
                         if (_currentId != null) {
-                            binding.projectRecyclerView.smoothScrollToPosition(it.indexOfFirst { p -> p.id == _currentId })
+                            val positionIndex = it.indexOfFirst { p -> p.id == _currentId }
+                            if (positionIndex >= 0)
+                                binding.projectRecyclerView.smoothScrollToPosition(positionIndex)
                             _currentId = null
                         }
                     }
@@ -170,7 +172,10 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
-            return ProjectHolder(ListItemProjectBinding.inflate(layoutInflater, parent, false), onContextMenuHandler)
+            return ProjectHolder(
+                ListItemProjectBinding.inflate(layoutInflater, parent, false),
+                onContextMenuHandler
+            )
         }
     }
 

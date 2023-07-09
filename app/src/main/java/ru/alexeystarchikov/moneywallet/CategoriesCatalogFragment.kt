@@ -78,7 +78,9 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
                 viewModel.categoriesTree.collect {
                     (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
                     if (_currentId != null) {
-                        binding.recyclerView.smoothScrollToPosition(it.indexOfFirst { c -> c.id == _currentId })
+                        val positionIndex = it.indexOfFirst { c -> c.id == _currentId }
+                        if (positionIndex >= 0)
+                            binding.recyclerView.smoothScrollToPosition(positionIndex)
                         _currentId = null
                     }
                 }
