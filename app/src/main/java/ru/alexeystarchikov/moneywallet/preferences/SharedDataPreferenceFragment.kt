@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
@@ -19,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.SharedDataSubscribersPreferenceDialogFragmentCompat.Companion.newInstance
+import java.util.Date
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -140,6 +142,16 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
             return
         when (key) {
             PreferencesHelper.SHARED_DATA_ENABLED -> {
+                val prefs = requireContext().getSharedPreferences("shared_data", Context.MODE_PRIVATE)
+                if (prefs.getLong("ever_asked", 0L) == 0L)
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_shared_data_data_processing)
+                        .setMessage(R.string.prefs_shared_data_data_processing_message)
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .setOnDismissListener {
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }
+                        .show()
                 findPreference<Preference>(key)?.isEnabled = false
                 if (sharedPreferences.getBoolean(key, false)) {
                     activity?.let {
