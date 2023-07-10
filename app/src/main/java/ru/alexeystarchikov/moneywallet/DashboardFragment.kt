@@ -76,6 +76,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 "_reviewObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
             )
             _reviewInitFlow.update { true }
+            _notificationsFlow.tryEmit("ScheduledTransaction")
 //            mTilesAdapter.unregisterAdapterDataObserver(this)
         }
     }
@@ -292,7 +293,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         mScheduleAdapter.registerAdapterDataObserver(_scheduleObserver)
                         mAdapter.addAdapter(2, mScheduleAdapter)
-                        _notificationsFlow.emit("ScheduledTransaction")
 
                         // Budgets
                         if (::mBudgetsTitleAdapter.isInitialized)
@@ -363,7 +363,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
                 launch {
                     _notificationsFlow.filter { it == "Budget" }
-                        .flatMapLatest { mBudgetsViewModel.budgets }
+                        .flatMapLatest { mBudgetsViewModel.budgets.onEach { Log.d("dashboard", "mBudgetsViewModel.budgets") } }
                         .map {
                             it.filter { b ->
                                 (b.balance
