@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import android.view.*
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
@@ -70,19 +71,34 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private lateinit var sdf: SimpleDateFormat
     private val _reviewObserver = object : RecyclerView.AdapterDataObserver() {
         override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            Log.d(
+                "dashboard",
+                "_reviewObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
+            )
             _reviewInitFlow.update { true }
+            _notificationsFlow.tryEmit("ScheduledTransaction")
 //            mTilesAdapter.unregisterAdapterDataObserver(this)
         }
     }
     private val _scheduleObserver = object : RecyclerView.AdapterDataObserver() {
         override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            _scheduleInitFlow.update { true }
+            Log.d(
+                "dashboard",
+                "_scheduleObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
+            )
+            if (itemCount > 0)
+                _scheduleInitFlow.update { true }
 //            mScheduleAdapter.unregisterAdapterDataObserver(this)
         }
     }
     private val _budgetsObserver = object : RecyclerView.AdapterDataObserver() {
         override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            _budgetsInitFlow.update { true }
+            Log.d(
+                "dashboard",
+                "_budgetsObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
+            )
+            if (itemCount > 0)
+                _budgetsInitFlow.update { true }
 //            mBudgetsAdapter.unregisterAdapterDataObserver(this)
         }
     }
@@ -223,8 +239,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         updateTilesLayout(this.resources.configuration.orientation)
 
         binding.tilesView.adapter = mAdapter
-        binding.tilesView.addOnScrollListener(object :
-            RecyclerView.OnScrollListener() {
+        binding.tilesView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonReviewAddTransaction.show()
                 super.onScrollStateChanged(recyclerView, newState)
@@ -278,7 +293,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         mScheduleAdapter.registerAdapterDataObserver(_scheduleObserver)
                         mAdapter.addAdapter(2, mScheduleAdapter)
-                        _notificationsFlow.emit("ScheduledTransaction")
 
                         // Budgets
                         if (::mBudgetsTitleAdapter.isInitialized)
@@ -318,7 +332,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         mBudgetsAdapter.registerAdapterDataObserver(_budgetsObserver)
                         mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
-                        _notificationsFlow.emit("Budget")
                     }
                 }
 
@@ -340,14 +353,17 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             mScheduleTitleAdapter.setItems(it.isNotEmpty())
                             mScheduleAdapter.submitList(it)
-                            if (it.isEmpty())
+                            if (it.isEmpty()) {
+                                Log.d("dashboard", "_scheduleInitFlow with empty list")
                                 _scheduleInitFlow.update { true }
+                            }
+                            _notificationsFlow.emit("Budget")
                         }
                 }
 
                 launch {
                     _notificationsFlow.filter { it == "Budget" }
-                        .flatMapLatest { mBudgetsViewModel.budgets }
+                        .flatMapLatest { mBudgetsViewModel.budgets.onEach { Log.d("dashboard", "mBudgetsViewModel.budgets") } }
                         .map {
                             it.filter { b ->
                                 (b.balance
@@ -360,8 +376,10 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         .collect {
                             mBudgetsTitleAdapter.setItems(it.isNotEmpty())
                             mBudgetsAdapter.submitList(it)
-                            if (it.isEmpty())
+                            if (it.isEmpty()) {
+                                Log.d("dashboard", "_budgetsInitFlow with empty list")
                                 _budgetsInitFlow.update { true }
+                            }
                         }
                 }
 
