@@ -7,11 +7,14 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -34,6 +37,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
     private var mCurrency: Currency? = null
     private var mAmountDialogListener: ((amount: BigDecimal) -> Unit)? = null
+    private var dismissListener: (() -> Unit)? = null
     private var mIsNegative = false
     private var mSignUsage: NegativeSignUsage? = null
     private var mInitialized = false
@@ -68,12 +72,9 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorMultiply.setOnClickListener { mViewModel.multiply() }
         binding.dialogCalculatorDivide.setOnClickListener { mViewModel.divide() }
 
-        if (savedInstanceState != null) {
-            mInitialized = savedInstanceState.getBoolean("init", false)
-        }
-        setupDialog(
-            (savedInstanceState ?: if (arguments != null) arguments else Bundle())!!
-        )
+        mInitialized = savedInstanceState?.getBoolean("init", false) ?: false
+        setupDialog(savedInstanceState ?: arguments ?: Bundle())
+
         return AlertDialog.Builder(requireContext())
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
                 mViewModel.equals()
@@ -82,10 +83,15 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                 }
                 dialogInterface.dismiss()
             }
-            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.dismiss() }
+            .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             .setOnKeyListener(this)
             .setView(binding.root)
             .create()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        dismissListener?.invoke()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -216,6 +222,27 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
             args.putInt(ARG_SIGN_USAGE, usage.ordinal)
             fragment.arguments = args
             return fragment
+        }
+
+        fun compute(
+            fragmentManager: FragmentManager,
+            amount: BigDecimal,
+            currency: Currency,
+            isNegative: Boolean,
+            usage: NegativeSignUsage = NegativeSignUsage.DontCare
+        ) = callbackFlow {
+            AmountDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putSerializable(ARG_AMOUNT, amount)
+                    putUUID(ARG_CURRENCY_ID, currency.id)
+                    putBoolean(ARG_IS_NEGATIVE, isNegative)
+                    putInt(ARG_SIGN_USAGE, usage.ordinal)
+                }
+                setAmountDialogListener { trySend(it) }
+                dismissListener = { close() }
+                show(fragmentManager, "AmountEditDialog")
+            }
+            awaitClose()
         }
     }
 }
