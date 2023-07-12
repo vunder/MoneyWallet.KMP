@@ -60,17 +60,15 @@ class BankAccountEditFragment : FragmentBase() {
 
     private fun interestRateClick() {
         val interestRate = mViewModel.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
-        val dialog = AmountDialogFragment.newInstance(
-            BigDecimal.valueOf(interestRate),
-            mViewModel.currency!!,
-            false
-        )
-        dialog.setAmountDialogListener {
-            mViewModel.setAdditionalValue(
-                Account.INTEREST_RATE_INFO,
-                it.abs().toDouble()
-            )
+        lifecycleScope.launch {
+            AmountDialogFragment.compute(
+                requireActivity().supportFragmentManager,
+                BigDecimal.valueOf(interestRate),
+                mViewModel.currency!!,
+                false
+            ).collect {
+                mViewModel.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble())
+            }
         }
-        dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
     }
 }

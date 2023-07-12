@@ -163,12 +163,18 @@ class BudgetFragment : FragmentBase() {
             }
         }
         binding.budgetLimit.setOnClickListener {
-            val dialog = AmountDialogFragment.newInstance(mBudget!!.limit, mCurrency!!, true)
-            dialog.setAmountDialogListener {
-                mBudget!!.limit = it
-                updateLimitText()
+            lifecycleScope.launch {
+                AmountDialogFragment.compute(
+                    requireActivity().supportFragmentManager,
+                    mBudget!!.limit,
+                    mCurrency!!,
+                    true
+                )
+                    .collect {
+                        mBudget!!.limit = it
+                        updateLimitText()
+                    }
             }
-            dialog.show(requireActivity().supportFragmentManager, "BudgetLimitEditDialog")
         }
 
         //Categories
@@ -356,7 +362,10 @@ class BudgetFragment : FragmentBase() {
                 val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
                 val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
                 Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
-                Log.d("budget", "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex")
+                Log.d(
+                    "budget",
+                    "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex"
+                )
                 binding.budgetDateRange.text = String.format(
                     Locale.getDefault(),
                     "%s - %s",
