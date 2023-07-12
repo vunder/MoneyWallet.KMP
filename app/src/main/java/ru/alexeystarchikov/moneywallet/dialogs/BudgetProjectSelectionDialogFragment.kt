@@ -51,7 +51,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     lateinit var database: MoneyWalletDatabase
 
     private var okListener: (() -> Unit)? = null
-    private var cancelListener: (() -> Unit)? = null
+    private var dismissListener: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,10 +66,15 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             .setCancelable(true)
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
-            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
+            .setNegativeButton(R.string.dialog_cancel, null)
             .create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        dismissListener?.invoke()
     }
 
     override fun onDestroyView() {
@@ -320,6 +325,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         ) = callbackFlow {
             BudgetProjectSelectionDialogFragment().apply {
                 okListener = { trySend(getSelectedProjects()) }
+                dismissListener = { close() }
                 val args = bundleOf(ARG_CAN_HAS_EMPTY_PROJECT to canHasEmptyProject)
                 if (projects.isNotEmpty()) {
                     args.putStringArray(

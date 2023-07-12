@@ -45,7 +45,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
     lateinit var database: MoneyWalletDatabase
 
     private var okListener: (() -> Unit)? = null
-    private var cancelListener: (() -> Unit)? = null
+    private var dismissListener: (() -> Unit)? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogReportAccountSelectionBinding.inflate(layoutInflater)
@@ -54,10 +54,15 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             .setCancelable(true)
             .setView(binding.root)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
-            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
+            .setNegativeButton(R.string.dialog_cancel, null)
             .create()
         dialog.setOnShowListener { raiseNoneSelected() }
         return dialog
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        dismissListener?.invoke()
     }
 
     override fun onDestroyView() {
@@ -212,6 +217,7 @@ class BudgetAccountSelectionDialogFragment : DialogFragment() {
             callbackFlow {
                 BudgetAccountSelectionDialogFragment().apply {
                     okListener = { trySend(getSelectedAccounts()) }
+                    dismissListener = { close() }
                     arguments = Bundle().apply {
                         if (accounts.isNotEmpty()) {
                             putStringArray(
