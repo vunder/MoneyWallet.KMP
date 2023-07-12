@@ -208,22 +208,6 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         private val ARG_IS_NEGATIVE = AmountDialogFragment::class.java.name + ".IS_NEGATIVE"
         private val ARG_SIGN_USAGE = AmountDialogFragment::class.java.name + ".SIGN_USAGE"
 
-        fun newInstance(
-            amount: BigDecimal,
-            currency: Currency,
-            isNegative: Boolean,
-            usage: NegativeSignUsage = NegativeSignUsage.DontCare
-        ): AmountDialogFragment {
-            val fragment = AmountDialogFragment()
-            val args = Bundle()
-            args.putSerializable(ARG_AMOUNT, amount)
-            args.putUUID(ARG_CURRENCY_ID, currency.id)
-            args.putBoolean(ARG_IS_NEGATIVE, isNegative)
-            args.putInt(ARG_SIGN_USAGE, usage.ordinal)
-            fragment.arguments = args
-            return fragment
-        }
-
         fun compute(
             fragmentManager: FragmentManager,
             amount: BigDecimal,
