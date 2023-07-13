@@ -543,80 +543,79 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                 val amount = mDatabase.accountDao.getBalance(accountInfo.account.id)
                                     .setScale(accountInfo.currency.digits, RoundingMode.HALF_UP)
                                     .round(MathContext.DECIMAL128)
-                                val amountDialog = AmountDialogFragment.newInstance(
-                                    amount,
-                                    accountInfo.currency,
-                                    amount < BigDecimal.ZERO
-                                )
-                                amountDialog.setAmountDialogListener {
-                                    val difference = it.subtract(accountInfo.account.balance!!)
-                                    val diff = difference
-                                        .scaleByPowerOfTen(accountInfo.currency.digits)
-                                        .abs()
-                                    if (diff > BigDecimal.ONE) {
-                                        AlertDialog.Builder(requireContext())
-                                            .setTitle(R.string.account_details_matching_balance)
-                                            .setMessage(
-                                                String.format(
-                                                    getString(R.string.account_details_matching_balance_create_transaction),
-                                                    accountInfo.currency.amountToText(difference),
-                                                    accountInfo.account.name,
-                                                    accountInfo.currency.amountToText(it)
-                                                )
-                                            )
-                                            .setNegativeButton(R.string.dialog_no, null)
-                                            .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                                accountInfo.account.balance =
-                                                    accountInfo.account.balance!!.add(difference)
-                                                mDatabase.accountDao.update(accountInfo.account)
-                                                val transaction = Transaction()
-                                                transaction.amount = difference
-                                                transaction.accountId = accountInfo.account.id
-                                                transaction.isConfirmed = true
-                                                transaction.date =
-                                                    Calendar.getInstance(Locale.getDefault()).time
-                                                transaction.memo =
-                                                    getString(R.string.account_details_matching_balance)
-                                                mDatabase.transactionDao.add(transaction)
-                                                GlobalBus.post(
-                                                    DataChangeNotification(
-                                                        "Transaction",
-                                                        transaction
+                                lifecycleScope.launch {
+                                    AmountDialogFragment.compute(
+                                        requireActivity().supportFragmentManager,
+                                        amount,
+                                        accountInfo.currency,
+                                        amount < BigDecimal.ZERO
+                                    ).collect {
+                                        val difference = it.subtract(accountInfo.account.balance!!)
+                                        val diff = difference
+                                            .scaleByPowerOfTen(accountInfo.currency.digits)
+                                            .abs()
+                                        if (diff > BigDecimal.ONE) {
+                                            AlertDialog.Builder(requireContext())
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(
+                                                    String.format(
+                                                        getString(R.string.account_details_matching_balance_create_transaction),
+                                                        accountInfo.currency.amountToText(difference),
+                                                        accountInfo.account.name,
+                                                        accountInfo.currency.amountToText(it)
                                                     )
                                                 )
-                                                updateAllWidgets(activity)
-                                                val newTransactionNotification =
-                                                    toNotification(mDatabase, transaction)
-                                                GlobalBus.post(
-                                                    TransactionNotificationPair(
-                                                        null,
-                                                        newTransactionNotification
+                                                .setNegativeButton(R.string.dialog_no, null)
+                                                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
+                                                    accountInfo.account.balance =
+                                                        accountInfo.account.balance!!.add(difference)
+                                                    mDatabase.accountDao.update(accountInfo.account)
+                                                    val transaction = Transaction()
+                                                    transaction.amount = difference
+                                                    transaction.accountId = accountInfo.account.id
+                                                    transaction.isConfirmed = true
+                                                    transaction.date =
+                                                        Calendar.getInstance(Locale.getDefault()).time
+                                                    transaction.memo =
+                                                        getString(R.string.account_details_matching_balance)
+                                                    mDatabase.transactionDao.add(transaction)
+                                                    GlobalBus.post(
+                                                        DataChangeNotification(
+                                                            "Transaction",
+                                                            transaction
+                                                        )
+                                                    )
+                                                    updateAllWidgets(activity)
+                                                    val newTransactionNotification =
+                                                        toNotification(mDatabase, transaction)
+                                                    GlobalBus.post(
+                                                        TransactionNotificationPair(
+                                                            null,
+                                                            newTransactionNotification
+                                                        )
+                                                    )
+                                                }
+                                                .setCancelable(false)
+                                                .show()
+                                        } else {
+                                            AlertDialog.Builder(requireContext())
+                                                .setTitle(R.string.account_details_matching_balance)
+                                                .setMessage(
+                                                    String.format(
+                                                        getString(R.string.account_details_matching_balance_nothing_to_match),
+                                                        accountInfo.currency.amountToText(amount),
+                                                        accountInfo.account.name,
+                                                        accountInfo.currency.amountToText(
+                                                            accountInfo.account.balance!!
+                                                        )
                                                     )
                                                 )
-                                            }
-                                            .setCancelable(false)
-                                            .show()
-                                    } else {
-                                        AlertDialog.Builder(requireContext())
-                                            .setTitle(R.string.account_details_matching_balance)
-                                            .setMessage(
-                                                String.format(
-                                                    getString(R.string.account_details_matching_balance_nothing_to_match),
-                                                    accountInfo.currency.amountToText(amount),
-                                                    accountInfo.account.name,
-                                                    accountInfo.currency.amountToText(accountInfo.account.balance!!)
-                                                )
-                                            )
-                                            .setNeutralButton(R.string.dialog_ok, null)
-                                            .setCancelable(false)
-                                            .show()
+                                                .setNeutralButton(R.string.dialog_ok, null)
+                                                .setCancelable(false)
+                                                .show()
+                                        }
                                     }
                                 }
-
-                                amountDialog.show(
-                                    requireActivity().supportFragmentManager,
-                                    "InitialBalanceEditDialog"
-                                )
                             }
                             .setNegativeButton(R.string.dialog_no, null)
                             .show()

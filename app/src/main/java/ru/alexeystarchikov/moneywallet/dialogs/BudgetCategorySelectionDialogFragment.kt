@@ -50,7 +50,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     private var okListener: (() -> Unit)? = null
-    private var cancelListener: (() -> Unit)? = null
+    private var dismissListener: (() -> Unit)? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         _binding = DialogBudgetCategorySelectionBinding.inflate(layoutInflater)
@@ -60,8 +60,13 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             .setView(binding.root)
             .setTitle(R.string.budget_categories)
             .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int -> okListener?.invoke() }
-            .setNegativeButton(R.string.dialog_cancel) { _: DialogInterface?, _: Int -> cancelListener?.invoke() }
+            .setNegativeButton(R.string.dialog_cancel, null)
             .create()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        dismissListener?.invoke()
     }
 
     override fun onDestroyView() {
@@ -285,9 +290,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                     categories.map { it.id.asString() }.toTypedArray()
                 )
             }
-            dialog.okListener = {
-                trySend(dialog.getSelectedCategories())
-            }
+            dialog.okListener = { trySend(dialog.getSelectedCategories()) }
+            dialog.dismissListener = { close() }
             dialog.show(fragmentManager, "BudgetCategoriesEditDialog${Date().time}")
             awaitClose()
         }

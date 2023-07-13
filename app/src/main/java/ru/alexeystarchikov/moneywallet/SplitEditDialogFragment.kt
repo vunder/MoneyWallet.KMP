@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -183,13 +184,18 @@ class SplitEditDialogFragment : DialogFragment() {
             } else {
                 mSplit!!.amount < BigDecimal.ZERO
             }
-            val dialog = AmountDialogFragment.newInstance(mSplit!!.amount, mCurrency!!, negative)
-            dialog.setAmountDialogListener {
-                mSplit!!.amount = it
-                updateAmount()
-                mHasChanged = true
+            lifecycleScope.launch {
+                AmountDialogFragment.compute(
+                    requireActivity().supportFragmentManager,
+                    mSplit!!.amount,
+                    mCurrency!!,
+                    negative
+                ).collect {
+                    mSplit!!.amount = it
+                    updateAmount()
+                    mHasChanged = true
+                }
             }
-            dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
         }
         binding.splitEditMemo.setText(mSplit!!.memo.removeLineBreaks())
         lifecycleScope.launch {

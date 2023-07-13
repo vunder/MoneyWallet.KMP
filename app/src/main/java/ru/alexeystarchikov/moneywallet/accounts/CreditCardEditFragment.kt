@@ -91,8 +91,10 @@ class CreditCardEditFragment : FragmentBase() {
                     binding.gracePeriodLayout.error = when (it) {
                         CreditCardExtrasEditViewModel.GracePeriodErrorType.NoError ->
                             null
+
                         CreditCardExtrasEditViewModel.GracePeriodErrorType.WrongNumber ->
                             getString(R.string.account_credit_card_wrong_numeric_value)
+
                         CreditCardExtrasEditViewModel.GracePeriodErrorType.WrongPeriodValue ->
                             getString(R.string.account_credit_card_grace_period_wrong_value)
                     }
@@ -110,8 +112,10 @@ class CreditCardEditFragment : FragmentBase() {
                     binding.gracePeriodDayLayout.error = when (it) {
                         CreditCardExtrasEditViewModel.GracePeriodDayErrorType.NoError ->
                             null
+
                         CreditCardExtrasEditViewModel.GracePeriodDayErrorType.WrongNumber ->
                             getString(R.string.account_credit_card_wrong_numeric_value)
+
                         CreditCardExtrasEditViewModel.GracePeriodDayErrorType.WrongDayValue ->
                             getString(R.string.account_credit_card_grace_period_day_wrong_value)
                     }
@@ -126,14 +130,13 @@ class CreditCardEditFragment : FragmentBase() {
     }
 
     private fun creditLimitClick() {
-        val dialog = AmountDialogFragment.newInstance(
-            _viewModel.creditLimit,
-            _mainViewModel.currency!!,
-            _viewModel.creditLimit <= BigDecimal.ZERO
-        )
-        dialog.setAmountDialogListener {
-            _viewModel.creditLimit = it.abs().negate()
+        lifecycleScope.launch {
+            AmountDialogFragment.compute(
+                requireActivity().supportFragmentManager,
+                _viewModel.creditLimit,
+                _mainViewModel.currency!!,
+                _viewModel.creditLimit <= BigDecimal.ZERO
+            ).collect { _viewModel.creditLimit = it.abs().negate() }
         }
-        dialog.show(requireActivity().supportFragmentManager, "OverdraftValueEditDialog")
     }
 }

@@ -41,10 +41,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class CategoryDialogFragment : DialogFragment() {
     private var mListener: ((Category?) -> Unit)? = null
-
-    private fun setOnCategoryDialogListener(listener: ((Category?) -> Unit)?) {
-        mListener = listener
-    }
+    private var dismissListener: (() -> Unit)? = null
 
     private fun raiseCategory(category: Category?) {
         mListener?.invoke(category)
@@ -100,6 +97,11 @@ class CategoryDialogFragment : DialogFragment() {
         dialog.setCanceledOnTouchOutside(false)
 
         return dialog
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        dismissListener?.invoke()
     }
 
     override fun onCancel(dialog: DialogInterface) {
@@ -319,15 +321,14 @@ class CategoryDialogFragment : DialogFragment() {
     companion object {
         private val ARG_CATEGORY_ID = CategoryDialogFragment::class.java.name + ".CATEGORY_ID"
 
-        fun edit(fragmentManager: FragmentManager?, categoryId: UUID) = callbackFlow {
+        fun edit(fragmentManager: FragmentManager, categoryId: UUID) = callbackFlow {
             CategoryDialogFragment().apply {
                 arguments = Bundle().apply {
                     putUUID(ARG_CATEGORY_ID, categoryId)
                 }
-                setOnCategoryDialogListener { category ->
-                    trySend(category)
-                }
-                show(fragmentManager!!, "CategoryEditDialog" + Date().time)
+                mListener = { trySend(it) }
+                dismissListener = { close() }
+                show(fragmentManager, "CategoryEditDialog" + Date().time)
                 awaitClose()
             }
         }

@@ -17,6 +17,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -58,15 +60,20 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
 
         lifecycleScope.launch {
-            combine(mDatabase.currencyDao.observeAll(), mDatabase.accountDao.all) { currencies, accounts ->
+            combine(
+                mDatabase.currencyDao.observeAll(),
+                mDatabase.accountDao.all
+            ) { currencies, accounts ->
                 Pair(currencies, accounts)
             }.collect {
                 binding.accountMappings.adapter = AccountsMappingAdapter(it.first, it.second)
 
                 viewLifecycleOwner.lifecycleScope.launch {
                     repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                        mViewModel.accountsMapping.collect {accountsInfo ->
-                            (binding.accountMappings.adapter as AccountsMappingAdapter).submitList(accountsInfo)
+                        mViewModel.accountsMapping.collect { accountsInfo ->
+                            (binding.accountMappings.adapter as AccountsMappingAdapter).submitList(
+                                accountsInfo
+                            )
                         }
                     }
                 }
@@ -137,15 +144,19 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
 
             binding.initialBalance.text = info.currency.amountToText(info.startBalance)
             binding.initialBalance.setOnClickListener {
-                val context = it.context.applicationContext
-                val app = context as App
-                val dialog =
-                    AmountDialogFragment.newInstance(info.startBalance, info.currency, false)
-                dialog.setAmountDialogListener { amount ->
-                    info.startBalance = amount
-                    binding.initialBalance.text = info.currency.amountToText(amount)
+                CoroutineScope(Dispatchers.Main).launch {
+                    val context = it.context.applicationContext
+                    val app = context as App
+                    AmountDialogFragment.compute(
+                        app.activity!!.supportFragmentManager,
+                        info.startBalance,
+                        info.currency,
+                        false
+                    ).collect { amount ->
+                        info.startBalance = amount
+                        binding.initialBalance.text = info.currency.amountToText(amount)
+                    }
                 }
-                dialog.show(app.activity!!.supportFragmentManager, "InitialBalanceEditDialog")
             }
 
             (binding.description.tag as? TextWatcher)?.let {
@@ -171,18 +182,19 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
             binding.description.tag = descriptionTextWatcher
 
             binding.existingAccount.setSelection(allAccounts.indexOfFirst { it.id == info.existingAccount.id })
-            binding.existingAccount.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) {
-                    info.existingAccount = allAccounts[position]
-                }
+            binding.existingAccount.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        parent: AdapterView<*>?,
+                        view: View?,
+                        position: Int,
+                        id: Long
+                    ) {
+                        info.existingAccount = allAccounts[position]
+                    }
 
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                }
         }
 
         private fun refreshState() {

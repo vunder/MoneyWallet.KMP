@@ -328,14 +328,14 @@ class AccountEditFragment : FragmentBase() {
     }
 
     private fun initialBalanceClick() {
-        if (activity == null) return
-        val dialog = AmountDialogFragment.newInstance(
-            viewModel.getInitialBalance()!!,
-            viewModel.currency!!,
-            false
-        )
-        dialog.setAmountDialogListener { viewModel.setInitialBalance(it) }
-        dialog.show(requireActivity().supportFragmentManager, "InitialBalanceEditDialog")
+        lifecycleScope.launch {
+            AmountDialogFragment.compute(
+                requireActivity().supportFragmentManager,
+                viewModel.getInitialBalance()!!,
+                viewModel.currency!!,
+                false
+            ).collect { viewModel.setInitialBalance(it) }
+        }
     }
 
     private fun saveClick() {

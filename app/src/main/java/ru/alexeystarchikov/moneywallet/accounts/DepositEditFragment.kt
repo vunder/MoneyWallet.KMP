@@ -99,15 +99,12 @@ class DepositEditFragment : FragmentBase() {
 
     private fun interestRateClick() {
         lifecycleScope.launch {
-            val dialog = AmountDialogFragment.newInstance(
+            AmountDialogFragment.compute(
+                requireActivity().supportFragmentManager,
                 BigDecimal.valueOf(_viewModel.interestRateFlow.first()),
                 _mainViewModel.currency!!,
                 false
-            )
-            dialog.setAmountDialogListener {
-                _viewModel.setInterestRate(it.abs().toDouble())
-            }
-            dialog.show(requireActivity().supportFragmentManager, "InterestRateValueEditDialog")
+            ).collect { _viewModel.setInterestRate(it.abs().toDouble()) }
         }
     }
 

@@ -470,14 +470,18 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         lifecycleScope.launch {
             viewModel.currencyFlow
                 .take(1)
-                .collect { currency ->
-                    currency.setPreserveDecimals(
-                        PreferencesHelper.getPreserveDecimals(requireContext())
-                    )
-                    val dialog = AmountDialogFragment.newInstance(amount, currency, negative)
-                    dialog.setAmountDialogListener { viewModel.amount = it }
-                    dialog.show(requireActivity().supportFragmentManager, "AmountEditDialog")
+                .onEach {
+                    it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                 }
+                .flatMapLatest { currency ->
+                    AmountDialogFragment.compute(
+                        requireActivity().supportFragmentManager,
+                        amount,
+                        currency,
+                        negative
+                    )
+                }
+                .collect { viewModel.amount = it }
         }
     }
 
