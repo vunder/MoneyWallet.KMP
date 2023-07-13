@@ -1,28 +1,38 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
-class AmountViewModel @Inject constructor() : ViewModel() {
+class AmountViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
     var currentNumber = BigDecimal.ZERO!!
         private set
 
-    val canChangeSign: Boolean
-        get() = signUsage == NegativeSignUsage.DontCare
-
     private var mAmount: BigDecimal? = null
-    private var mCurrency: Currency? = null
     private var mIsNegative = false
     private var mDigits = 0
     private var mFraction = 0
@@ -30,7 +40,14 @@ class AmountViewModel @Inject constructor() : ViewModel() {
     private var mHistory = StringBuilder()
     private var mOperation = ""
     private var mStartInput = true
-    private var signUsage: NegativeSignUsage = NegativeSignUsage.DontCare
+    private val signUsageFlow = savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
+    private val currencyIdFlow = savedStateHandle.getStateFlow("currency-id", emptyGuid())
+    private val currencyFlow = currencyIdFlow.filter { it.isNotEmpty() }
+        .flatMapLatest { database.currencyRepo.byId(it) }
+        .filterNotNull()
+
+    val canChangeSignFlow = signUsageFlow.map { it == NegativeSignUsage.DontCare }
+    val canHaveDecimalsFlow = currencyFlow.map { it.digits > 0 }
 
     //RxJava sources
     private val _currentNumberSubjectFlow = MutableStateFlow("")
@@ -38,13 +55,13 @@ class AmountViewModel @Inject constructor() : ViewModel() {
 
     fun setup(
         amount: BigDecimal,
-        currency: Currency,
+        currencyId: UUID,
         isNegative: Boolean,
         signUsage: NegativeSignUsage
     ) {
         mAmount = null
-        mCurrency = currency
-        this.signUsage = signUsage
+        savedStateHandle["sign-usage"] = signUsage
+        savedStateHandle["currency-id"] = currencyId
         mIsNegative = isNegative || amount < BigDecimal.ZERO
         currentNumber = amount
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
@@ -129,36 +146,38 @@ class AmountViewModel @Inject constructor() : ViewModel() {
 
     //"Plus" operation
     fun plus() {
-        operation("+")
+        viewModelScope.launch { operation("+") }
     }
 
     //"Minus" operation
     fun minus() {
-        operation("-")
+        viewModelScope.launch { operation("-")}
     }
 
     //"Multiply" operation
     fun multiply() {
-        operation("×")
+        viewModelScope.launch { operation("×")}
     }
 
     //"Divide" operation
     fun divide() {
-        operation("÷")
+        viewModelScope.launch { operation("÷")}
     }
 
     //"Equals" operation
     fun equals() {
-        if (calculate()) {
-            currentNumber = mAmount!!
-            mAmount = null
-            mDigits = currentNumber.unscaledValue().toString().length
-            mFraction = currentNumber.scale()
-            mHasFraction = mFraction > 0
-            mHistory = StringBuilder()
-            mStartInput = true
-            raiseCurrentNumber()
-            raiseHistory()
+        viewModelScope.launch {
+            if (calculate()) {
+                currentNumber = mAmount!!
+                mAmount = null
+                mDigits = currentNumber.unscaledValue().toString().length
+                mFraction = currentNumber.scale()
+                mHasFraction = mFraction > 0
+                mHistory = StringBuilder()
+                mStartInput = true
+                raiseCurrentNumber()
+                raiseHistory()
+            }
         }
     }
 
@@ -183,7 +202,7 @@ class AmountViewModel @Inject constructor() : ViewModel() {
         raiseHistory()
     }
 
-    private fun operation(operation: String) {
+    private suspend fun operation(operation: String) {
         if (mAmount != null) {
             if (!mStartInput && !calculate())
                 return
@@ -205,7 +224,7 @@ class AmountViewModel @Inject constructor() : ViewModel() {
         raiseHistory()
     }
 
-    private fun calculate(): Boolean {
+    private suspend fun calculate(): Boolean {
         if (mOperation.isNotBlank()) {
             when (mOperation) {
                 "+" -> mAmount = mAmount!!.add(currentNumber)
@@ -216,8 +235,9 @@ class AmountViewModel @Inject constructor() : ViewModel() {
                         return false
                     }
                     mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)
-                    if (mAmount!!.scale() > mCurrency!!.digits) {
-                        mAmount = mAmount!!.setScale(mCurrency!!.digits, RoundingMode.HALF_EVEN)
+                    val currency = currencyFlow.first()
+                    if (mAmount!!.scale() > currency.digits) {
+                        mAmount = mAmount!!.setScale(currency.digits, RoundingMode.HALF_EVEN)
                     }
                 }
             }
@@ -240,5 +260,5 @@ class AmountViewModel @Inject constructor() : ViewModel() {
         _currentNumberSubjectFlow.update { currentNumber.toString() }
     }
 
-    fun currentNumber() = _currentNumberSubjectFlow.asStateFlow()
+    fun currentNumberText() = _currentNumberSubjectFlow.asStateFlow()
 }
