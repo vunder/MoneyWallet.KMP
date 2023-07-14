@@ -48,13 +48,12 @@ class TransactionAdapter(
     private val showTime: Boolean = PreferenceManager.getDefaultSharedPreferences(context)
         .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     private var tracker: SelectionTracker<String>? = null
-    private var _transactionsPager: Pager<Int, Transaction>? = null
-    val transactionsPager: Pager<Int, Transaction>
-        get() = _transactionsPager!!
 
     fun setTracker(tracker: SelectionTracker<String>?) {
         this.tracker = tracker
     }
+
+    fun getItemAtPosition(position: Int) = this.getItem(position)
 
     private fun processCurrencyForAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var currency = mCurrencies[accountId]
@@ -195,15 +194,5 @@ class TransactionAdapter(
         return if (transaction?.otherTransactionId != null) {
             1
         } else 0
-    }
-
-    fun setDataSourceFactory(factory: DataSource.Factory<Int, Transaction>) {
-        val config = PagingConfig(
-            enablePlaceholders = true,
-            prefetchDistance = 50,
-            pageSize = 25,
-            initialLoadSize = 50
-        )
-        _transactionsPager = Pager(config, pagingSourceFactory = factory.asPagingSourceFactory())
     }
 }
