@@ -10,6 +10,7 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.util.TypedValue
 import android.view.*
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
@@ -61,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
+import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.max
@@ -90,6 +92,10 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
     private val _searchModeFlow = MutableSharedFlow<Boolean>(1)
     private val _selectedCountFlow = MutableSharedFlow<Int>(1)
+
+    private val sdf = SimpleDateFormat("MMMM yy", Locale.getDefault())
+    private var transactionsDate: String = ""
+    private var transactionsDateToast: Toast? = null
 
     private fun accountSelectAndSearchFlow() = combine(
         _searchModeFlow,
@@ -230,6 +236,24 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
+
+                // Show toast with month of the top most transaction
+                val position =
+                    (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
+                adapter.getItemAtPosition(position)?.let {
+                    val newDate = sdf.format(it.date)
+                    if (transactionsDate != newDate) {// || toast == null) {
+                        Log.d("transactions", "newDate=$newDate")
+                        transactionsDate = newDate
+                        transactionsDateToast?.cancel()
+                        transactionsDateToast = Toast.makeText(
+                            requireContext(),
+                            transactionsDate,
+                            Toast.LENGTH_LONG
+                        )
+                        transactionsDateToast?.show()
+                    }
+                }
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -326,6 +350,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                             .collectLatest {
                                 Log.d("account details", "mViewModel.getTransactions $it")
                                 adapter.setPagedList(it)
+                                adapter.getItemAtPosition(0)?.let { transaction ->
+                                    transactionsDate = sdf.format(transaction.date)
+                                }
                             }
                     }
                 }

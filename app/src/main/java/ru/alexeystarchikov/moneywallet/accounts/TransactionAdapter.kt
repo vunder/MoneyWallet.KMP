@@ -56,6 +56,8 @@ class TransactionAdapter(
         this.tracker = tracker
     }
 
+    fun getItemAtPosition(position: Int) = this.getItem(position)
+
     suspend fun setPagedList(pagingData: PagingData<Transaction>) {
         _refresh = waitingForData && firstItemsToUpdate >= 0
         waitingForData = false

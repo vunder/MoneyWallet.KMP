@@ -3,7 +3,15 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.*
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
@@ -25,7 +33,10 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
@@ -35,16 +46,30 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getId
+import ru.alexeystarchikov.moneywallet.helpers.getPosition
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
-import java.util.*
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
+
 
 @AndroidEntryPoint
 class TransactionListFragment : FragmentBase(), MenuProvider {
@@ -58,6 +83,10 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     private lateinit var adapter: TransactionAdapter
     private var optionsMenu: Menu? = null
     private lateinit var tracker: SelectionTracker<String>
+
+    private val sdf = SimpleDateFormat("MMMM yy", Locale.getDefault())
+    private var transactionsDate: String = ""
+    private var transactionsDateToast: Toast? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,6 +146,24 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addTransaction.show()
+
+                // Show toast with month of the top most transaction
+                val position =
+                    (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
+                adapter.getItemAtPosition(position)?.let {
+                    val newDate = sdf.format(it.date)
+                    if (transactionsDate != newDate) {// || toast == null) {
+                        Log.d("transactions", "newDate=$newDate")
+                        transactionsDate = newDate
+                        transactionsDateToast?.cancel()
+                        transactionsDateToast = Toast.makeText(
+                            requireContext(),
+                            transactionsDate,
+                            Toast.LENGTH_LONG
+                        )
+                        transactionsDateToast?.show()
+                    }
+                }
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -281,7 +328,12 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
         CoroutineScope(Dispatchers.IO).launch {
             mViewModel.getTransactions()
                 .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                .collectLatest { adapter.submitData(it) }
+                .collectLatest {
+                    adapter.submitData(it)
+                    adapter.getItemAtPosition(0)?.let { transaction ->
+                        transactionsDate = sdf.format(transaction.date)
+                    }
+                }
         }
     }
 
