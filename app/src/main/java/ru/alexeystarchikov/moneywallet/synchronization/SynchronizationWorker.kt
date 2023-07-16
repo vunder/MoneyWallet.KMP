@@ -576,6 +576,10 @@ class SynchronizationWorker @AssistedInject constructor(
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
 //                    localOrchestrator.onMigrating { args -> args.cancel = true }
                     localOrchestrator.onTableChangesApplied { args ->
+                        Log.d(
+                            "sync",
+                            "onTableChangesApplied tableName=${args.tableChangesApplied.tableName}"
+                        )
                         if (args.tableChangesApplied.tableName == "CurrencyRate"
                             || args.tableChangesApplied.tableName == "Currency"
                         ) currencyUpdated = true
