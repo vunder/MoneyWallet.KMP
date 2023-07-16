@@ -5,6 +5,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
@@ -173,9 +174,12 @@ class TransactionEditViewModel @Inject constructor(
                 if (!isDuplicate) {
                     mTransactionLocation = mDatabase.transactionDao.getLocation(mTransactionId)
                 }
-                transaction = mDatabase.transactionDao[mTransactionId]
+                transaction = mDatabase.transactionDao[mTransactionId] ?: run {
+                    Log.w("transaction", "null transaction")
+                    Transaction()
+                }
                 mSplits.addAll(mDatabase.transactionDao.getSplits(mTransactionId))
-                if (transaction!!.otherTransactionId != null) {
+                if (transaction.otherTransactionId != null) {
                     val otherTransaction =
                         mDatabase.transactionDao[transaction.otherTransactionId!!]
                     mOtherAccount = if (otherTransaction != null) {
