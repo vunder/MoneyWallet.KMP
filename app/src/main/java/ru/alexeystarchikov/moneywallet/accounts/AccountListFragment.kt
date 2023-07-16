@@ -241,10 +241,9 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
                     true
-                PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    .edit()
-                    .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
-                    .apply()
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+                }
                 updateList()
                 return true
             }
@@ -253,10 +252,9 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
                     false
-                PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    .edit()
-                    .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
-                    .apply()
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                    putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
+                }
                 updateList()
                 return true
             }
@@ -363,11 +361,11 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private fun reorderAccount(apply: Boolean) {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
-            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                .putString(
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+                putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
                     mAdapter.mAccounts.joinToString(",") { it.account.id.asString() })
-                .apply()
+            }
         }
         mAdapter.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
