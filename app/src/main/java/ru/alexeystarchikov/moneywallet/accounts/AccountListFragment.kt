@@ -115,12 +115,16 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 return@setOnClickListener
             }
 
-            if (mViewGroups) {
-                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-                startActivity(accountGroupEditIntent)
-            } else {
-                val accountEditIntent = AccountEditActivity.newIntent(context)
-                startActivity(accountEditIntent)
+            lifecycleScope.launch {
+                viewModel.viewGroups.take(1).collect {
+                    if (it) {
+                        val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
+                        startActivity(accountGroupEditIntent)
+                    } else {
+                        val accountEditIntent = AccountEditActivity.newIntent(context)
+                        startActivity(accountEditIntent)
+                    }
+                }
             }
         }
 
@@ -166,10 +170,15 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         val showClosedAccounts = PreferencesHelper.getShowHiddenAccounts(requireContext())
         menu.findItem(R.id.menu_account_list_show_all).isVisible = !showClosedAccounts
         menu.findItem(R.id.menu_account_list_show_only_open).isVisible = showClosedAccounts
-        if (mViewGroups) {
-            switchOptionsToGroups()
-        } else {
-            switchOptionsToAccounts()
+
+        lifecycleScope.launch {
+            viewModel.viewGroups.collect {
+                if (it) {
+                    switchOptionsToGroups()
+                } else {
+                    switchOptionsToAccounts()
+                }
+            }
         }
     }
 
@@ -232,7 +241,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
             R.id.menu_account_list_show_all -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = true
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
+                    true
                 PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .edit()
                     .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
@@ -243,7 +253,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
             R.id.menu_account_list_show_only_open -> {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = false
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
+                    false
                 PreferenceManager.getDefaultSharedPreferences(requireContext())
                     .edit()
                     .putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
@@ -271,8 +282,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun updateList() {
-        if (context == null) return
-
         mDataJob?.cancel()
         mDataJob = lifecycleScope.launch {
             if (!mViewGroups)
@@ -402,7 +411,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun editAccount(account: Account) {
-        val accountEditIntent = AccountEditActivity.newIntent(context, account.id, account.type)
+        val accountEditIntent =
+            AccountEditActivity.newIntent(context, account.id, account.type)
         startActivity(accountEditIntent)
     }
 
@@ -442,10 +452,14 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun editGroup(view: View, group: AccountsGroup) {
-        val accountGroupEditIntent = AccountGroupEditActivity.newIntent(requireContext(), group.id)
+        val accountGroupEditIntent =
+            AccountGroupEditActivity.newIntent(requireContext(), group.id)
         val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
             requireActivity(),
-            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "group_name"),
+            androidx.core.util.Pair(
+                view.findViewById(R.id.accounts_group_title),
+                "group_name"
+            ),
 //            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "accounts"),
         )
         requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
