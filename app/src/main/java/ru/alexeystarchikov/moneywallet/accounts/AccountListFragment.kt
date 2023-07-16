@@ -49,7 +49,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     lateinit var mDatabase: MoneyWalletDatabase
     private val viewModel: AccountListViewModel by activityViewModels()
 
-    private var mAdapter: AccountAdapter? = null
+    private var mAdapter = AccountAdapter(::accountClick, ::callAccountMenu)
     private var mGroupsAdapter = AccountsGroupsAdapter(
         ::accountClick,
         ::callAccountMenu,
@@ -98,11 +98,9 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         // Inflate the layout for this fragment
         _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 
-        mAdapter = AccountAdapter(mDatabase, ::accountClick, ::callAccountMenu).apply {
-            val helper = TouchHelper(this)
-            this.touchHelper = ItemTouchHelper(helper).apply {
-                attachToRecyclerView(binding.accountRecyclerView)
-            }
+        val helper = TouchHelper(mAdapter)
+        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
+            attachToRecyclerView(binding.accountRecyclerView)
         }
 
         binding.buttonAdd.setOnClickListener {
@@ -264,7 +262,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
 
             R.id.menu_account_list_reorder -> {
-                mAdapter?.reorderMode = true
+                mAdapter.reorderMode = true
                 menuItem.isEnabled = false
                 binding.buttonAdd.visibility = View.GONE
                 binding.accountListReorderApply.visibility = View.VISIBLE
@@ -368,10 +366,10 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
                 .putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
-                    mAdapter!!.mAccounts.joinToString(",") { it.account.id.asString() })
+                    mAdapter.mAccounts.joinToString(",") { it.account.id.asString() })
                 .apply()
         }
-        mAdapter?.reorderMode = false
+        mAdapter.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
         binding.accountListReorderApply.setOnClickListener(null)
         binding.accountListReorderApply.visibility = View.GONE
@@ -381,9 +379,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
     private fun accountClick(view: View, account: AccountWithCurrency) {
         //updating last used account
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id)
-            .apply()
+        PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .edit { putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id) }
         //launching account details
         val intent = AccountDetailsActivity.newIntent(
             requireContext(),

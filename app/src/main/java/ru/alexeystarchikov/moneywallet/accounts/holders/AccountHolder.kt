@@ -6,7 +6,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -27,7 +26,7 @@ internal open class AccountHolder(
     val mReorderImageView: ImageView = itemView.findViewById(R.id.account_reorder)
     private var account: AccountWithCurrency? = null
 
-    open fun bind(account: AccountWithCurrency, reorder: Boolean, accountDao: AccountDao) {
+    open fun bind(account: AccountWithCurrency, reorder: Boolean) {
         this.account = account
         if (account.account.hasImage()) {
 //                Bitmap bmp = BitmapFactory.decodeByteArray(mAccount.getImage(), 0,
@@ -47,9 +46,6 @@ internal open class AccountHolder(
         }
         mStatusTextView.visibility = if (account.account.isOpen) View.GONE else View.VISIBLE
         mNameTextView.text = account.account.name
-        if (account.account.balance == null) {
-            account.account.balance = accountDao.getBalance(account.account.id)
-        }
         when (account.account.type) {
             AccountType.BankAccount -> mTypeTextView.setText(R.string.account_type_bankaccount)
             AccountType.Cash -> mTypeTextView.setText(R.string.account_type_cash)
