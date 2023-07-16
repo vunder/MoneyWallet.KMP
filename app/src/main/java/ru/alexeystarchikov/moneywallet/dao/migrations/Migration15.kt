@@ -4,6 +4,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Fix error in Category.ParentCategoryCategoryID type to change it from INTEGER to TEXT
+ * Windows has an error in initial database creation: wrong column type on
+ * Category.ParentCategoryCategoryID: INTEGER instead of TEXT
  */
 object Migration15 {
     @JvmStatic
