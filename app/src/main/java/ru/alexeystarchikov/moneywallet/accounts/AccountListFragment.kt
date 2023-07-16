@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -46,13 +47,16 @@ import javax.inject.Inject
 class AccountListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+    private val viewModel: AccountListViewModel by activityViewModels()
 
     private var mAdapter: AccountAdapter? = null
     private var mGroupsAdapter: AccountsGroupsAdapter? = null
     private var mOptionsMenu: Menu? = null
     private var mViewGroups = false
+
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
+
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>(1)
     private var mDataJob: Job? = null
@@ -92,16 +96,16 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         mGroupsAdapter = AccountsGroupsAdapter(
-            mDatabase,
             ::accountClick,
             ::callAccountMenu,
             ::editGroup,
             ::deleteGroup
         )
         if (mViewGroups) {
-            val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
-            layoutManager.elevateHeaders(true)
-            binding.accountRecyclerView.layoutManager = layoutManager
+            binding.accountRecyclerView.layoutManager =
+                StickyLayoutManager(context, mGroupsAdapter).apply {
+                    elevateHeaders(true)
+                }
             binding.accountRecyclerView.adapter = mGroupsAdapter
         } else {
             binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
@@ -264,8 +268,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 launch {
                     merge(flowOf("Account"), mNotificationsFlow)
                         .flatMapLatest {
-                            mDatabase.accountRepo.allWithCurrency
-                                .map { it.toMutableList() }
+                            viewModel.accounts.map { it.toMutableList() }
                         }
                         .filter { context != null }
                         .map {
@@ -288,7 +291,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                     merge(flowOf("Account"), mNotificationsFlow)
                         .flatMapLatest {
                             combine(
-                                mDatabase.accountRepo.groupsWithDetails,
+                                viewModel.groupDetails,
                                 mDatabase.currencyDao.observeAll(),
                                 mDatabase.currencyRateDao.latestRates()
                             ) { groups, currencies, rates ->
