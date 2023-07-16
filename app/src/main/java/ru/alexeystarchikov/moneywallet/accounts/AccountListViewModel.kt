@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
@@ -10,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.models.Account
 
+@HiltViewModel
 class AccountListViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase
