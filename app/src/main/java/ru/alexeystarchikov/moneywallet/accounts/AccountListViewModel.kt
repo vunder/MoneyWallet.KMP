@@ -48,8 +48,7 @@ class AccountListViewModel @Inject constructor(
             val currenciesWithDetails = currencies.map {
                 CurrencyWithRate().apply {
                     currency = it
-                    rate =
-                        rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+                    rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
                 }
             }
 
