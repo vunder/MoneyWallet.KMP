@@ -11,6 +11,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.core.app.ActivityOptionsCompat
+import androidx.core.content.edit
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -49,7 +50,12 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private val viewModel: AccountListViewModel by activityViewModels()
 
     private var mAdapter: AccountAdapter? = null
-    private var mGroupsAdapter: AccountsGroupsAdapter? = null
+    private var mGroupsAdapter = AccountsGroupsAdapter(
+        ::accountClick,
+        ::callAccountMenu,
+        ::editGroup,
+        ::deleteGroup
+    )
     private var mOptionsMenu: Menu? = null
     private var mViewGroups = false
 
@@ -64,7 +70,12 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         super.onCreate(savedInstanceState)
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
-        mViewGroups = preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
+        viewModel.setViewGroups(
+            preferences.getBoolean(
+                PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS,
+                false
+            )
+        )
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
@@ -92,23 +103,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             this.touchHelper = ItemTouchHelper(helper).apply {
                 attachToRecyclerView(binding.accountRecyclerView)
             }
-        }
-
-        mGroupsAdapter = AccountsGroupsAdapter(
-            ::accountClick,
-            ::callAccountMenu,
-            ::editGroup,
-            ::deleteGroup
-        )
-        if (mViewGroups) {
-            binding.accountRecyclerView.layoutManager =
-                StickyLayoutManager(context, mGroupsAdapter).apply {
-                    elevateHeaders(true)
-                }
-            binding.accountRecyclerView.adapter = mGroupsAdapter
-        } else {
-            binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-            binding.accountRecyclerView.adapter = mAdapter
         }
 
         binding.buttonAdd.setOnClickListener {
@@ -144,6 +138,24 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 if (it.tableName == "Account")
                     mNotificationsFlow.emit(it.tableName)
             }
+
+        lifecycleScope.launch {
+            viewModel.viewGroups.collect {
+                if (it) {
+                    binding.accountRecyclerView.layoutManager =
+                        StickyLayoutManager(context, mGroupsAdapter).apply {
+                            elevateHeaders(true)
+                        }
+                    binding.accountRecyclerView.adapter = mGroupsAdapter
+                    binding.noAccountGroups.visibility = View.GONE
+                } else {
+                    binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
+                    binding.accountRecyclerView.adapter = mAdapter
+//                    binding.noAccountGroups.visibility =
+//                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
+                }
+            }
+        }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
@@ -293,26 +305,20 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                             }
                         }
                         .collect { (accounts, currencies) ->
-                            mGroupsAdapter?.setItems(accounts, currencies)
+                            mGroupsAdapter.setItems(accounts, currencies)
                             binding.noAccountGroups.visibility =
-                                if (mViewGroups && accounts.isEmpty()) View.VISIBLE else View.GONE
+                                if (accounts.isEmpty()) View.VISIBLE else View.GONE
                         }
                 }
         }
     }
 
     private fun switchToGroups() {
-        mViewGroups = true
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
-            .apply()
-        //Changing layout and adapter
-        val layoutManager = StickyLayoutManager(context, mGroupsAdapter)
-        layoutManager.elevateHeaders(true)
-        binding.accountRecyclerView.layoutManager = layoutManager
-        binding.accountRecyclerView.adapter = mGroupsAdapter
-        binding.noAccountGroups.visibility =
-            if (mGroupsAdapter?.itemCount == 0) View.VISIBLE else View.GONE
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+            putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, true)
+        }
+        viewModel.setViewGroups(true)
+
         //Options
         switchOptionsToGroups()
         updateList()
@@ -328,14 +334,11 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun switchToAccounts() {
-        mViewGroups = false
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        preferences.edit().putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, mViewGroups)
-            .apply()
-        //Changing layout and adapter
-        binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-        binding.accountRecyclerView.adapter = mAdapter
-        binding.noAccountGroups.visibility = View.GONE
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
+            putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
+        }
+        viewModel.setViewGroups(false)
+
         //Options
         switchOptionsToAccounts()
         updateList()

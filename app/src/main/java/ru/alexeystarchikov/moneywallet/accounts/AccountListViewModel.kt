@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
@@ -17,6 +18,7 @@ class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
+    private val viewModeFlow = savedStateHandle.getStateFlow("view-groups", false)
     private val groupDetails = database.accountRepo.groupsWithDetails
         .onEach { items ->
             items
@@ -27,28 +29,37 @@ class AccountListViewModel @Inject constructor(
         }
         .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
 
-    val accounts = database.accountRepo.allWithCurrency
-        .onEach { items ->
-            items.filter { it.account.balance == null }
-                .forEach { updateAccountBalance(it.account) }
-        }
-        .filter { it.all { item -> item.account.balance != null } }
-
-    val accountGroups = combine(
-        groupDetails,
-        database.currencyDao.observeAll(),
-        database.currencyRateDao.latestRates()
-    ) { groups, currencies, rates ->
-        val currenciesWithDetails = currencies.map {
-            CurrencyWithRate().apply {
-                currency = it
-                rate =
-                    rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+    val accounts
+        get() = viewModeFlow
+            .filter { !it }
+            .flatMapLatest { database.accountRepo.allWithCurrency }
+            .onEach { items ->
+                items.filter { it.account.balance == null }
+                    .forEach { updateAccountBalance(it.account) }
             }
+            .filter { it.all { item -> item.account.balance != null } }
+
+    val accountGroups
+        get() = combine(
+            viewModeFlow.filter { it }.flatMapLatest { groupDetails },
+            database.currencyDao.observeAll(),
+            database.currencyRateDao.latestRates()
+        ) { groups, currencies, rates ->
+            val currenciesWithDetails = currencies.map {
+                CurrencyWithRate().apply {
+                    currency = it
+                    rate =
+                        rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+                }
+            }
+
+            Pair(groups, currenciesWithDetails)
         }
 
-        Pair(groups, currenciesWithDetails)
-    }
+    val viewGroups
+        get() = viewModeFlow
+
+    fun setViewGroups(value: Boolean) = savedStateHandle.set("view-groups", value)
 
     private fun updateAccountBalance(account: Account) {
         val balance = database.accountDao.getBalance(account.id)
