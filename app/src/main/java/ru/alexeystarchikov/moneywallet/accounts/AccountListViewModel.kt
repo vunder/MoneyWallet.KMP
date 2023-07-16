@@ -18,16 +18,18 @@ class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
-    private val viewModeFlow = savedStateHandle.getStateFlow("view-groups", false)
-    private val groupDetails = database.accountRepo.groupsWithDetails
-        .onEach { items ->
-            items
-                .flatMap { it.accounts }
-                .filter { it.balance == null }
-                .distinctBy { it.id }
-                .forEach(::updateAccountBalance)
-        }
-        .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
+    private val viewModeFlow
+        get() = savedStateHandle.getStateFlow("view-groups", false)
+    private val groupDetails
+        get() = database.accountRepo.groupsWithDetails
+            .onEach { items ->
+                items
+                    .flatMap { it.accounts }
+                    .filter { it.balance == null }
+//                .distinctBy { it.id }
+                    .forEach(::updateAccountBalance)
+            }
+            .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
 
     val accounts
         get() = viewModeFlow

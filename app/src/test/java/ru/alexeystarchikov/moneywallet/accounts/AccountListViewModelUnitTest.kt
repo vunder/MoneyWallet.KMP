@@ -20,9 +20,11 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -43,16 +45,14 @@ class AccountListViewModelUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         accountDaoMock = Mockito.mock(AccountDao::class.java)
-//        Mockito.`when`(accountDaoMock.getBalance(any(UUID::class.java)))
-//            .thenReturn(BigDecimal.ZERO)
 
         currencyDaoMock = Mockito.mock(CurrencyDao::class.java)
-//        Mockito.`when`(currencyDaoMock.observeAll())
-//            .thenReturn(flowOf(listOf(currency, mainCurrency)))
+        Mockito.`when`(currencyDaoMock.observeAll())
+            .thenReturn(flowOf(listOf(Currency(isMain = true))))
 
         currencyRateDaoMock = Mockito.mock(CurrencyRateDao::class.java)
-        Mockito.`when`(currencyRateDaoMock.getRateForCurrency(any(UUID::class.java)))
-            .thenReturn(1.0)
+        Mockito.`when`(currencyRateDaoMock.latestRates())
+            .thenReturn(flowOf(listOf(CurrencyRate(rate = 1.0))))
 
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(dbMock.accountDao).thenReturn(accountDaoMock)
@@ -91,7 +91,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    fun accountsFetch_shouldReturnAcounts_whenAllBalanceNotNull() = runTest {
+    fun accountsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
         Mockito.`when`(accountDaoMock.allWithCurrency())
             .thenReturn(
                 flowOf(
@@ -119,6 +119,66 @@ class AccountListViewModelUnitTest {
             "Second account has wrong balance",
             BigDecimal(2),
             accounts[1].account.balance
+        )
+        Mockito.verify(accountDaoMock, Mockito.never()).getBalance(any(UUID::class.java))
+        Mockito.verify(accountDaoMock, Mockito.never()).update(any(Account::class.java))
+    }
+
+    @Test
+    fun accountGroupsFetch_shouldUpdateNullBalance() = runTest {
+        Mockito.`when`(accountDaoMock.groupsWithDetails())
+            .thenReturn(
+                flowOf(
+                    listOf(
+                        AccountGroupDetails().apply {
+                            accounts = listOf(Account(name = "a1", balance = null))
+                        },
+                        AccountGroupDetails().apply {
+                            accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
+                        }
+                    ),
+                    // Pushing empty list to avoid staled coroutine
+                    emptyList()
+                )
+            )
+        Mockito.`when`(accountDaoMock.getBalance(any(UUID::class.java)))
+            .thenReturn(BigDecimal(1))
+        sut.setViewGroups(true)
+
+        sut.accountGroups.first()
+
+        Mockito.verify(accountDaoMock, Mockito.times(1)).getBalance(any(UUID::class.java))
+        Mockito.verify(accountDaoMock, Mockito.times(1)).update(any(Account::class.java))
+    }
+
+    @Test
+    fun accountGroupsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
+        Mockito.`when`(accountDaoMock.groupsWithDetails())
+            .thenReturn(
+                flowOf(
+                    listOf(
+                        AccountGroupDetails().apply {
+                            accounts = listOf(Account(name = "a1", balance = BigDecimal(1)))
+                        },
+                        AccountGroupDetails().apply {
+                            accounts = listOf(Account(name = "a2", balance = BigDecimal(2)))
+                        }
+                    )
+                )
+            )
+        sut.setViewGroups(true)
+
+        val (groups, _) = sut.accountGroups.first()
+
+        Assert.assertEquals(
+            "First account has wrong balance",
+            BigDecimal(1),
+            groups[0].accounts[0].balance
+        )
+        Assert.assertEquals(
+            "Second account has wrong balance",
+            BigDecimal(2),
+            groups[1].accounts[0].balance
         )
         Mockito.verify(accountDaoMock, Mockito.never()).getBalance(any(UUID::class.java))
         Mockito.verify(accountDaoMock, Mockito.never()).update(any(Account::class.java))
