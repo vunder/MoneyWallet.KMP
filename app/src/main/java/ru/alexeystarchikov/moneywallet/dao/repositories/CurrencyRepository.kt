@@ -26,10 +26,10 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun removeRates(currencyId: UUID) =
         mDao.removeRates(currencyId)
 
-    val observeAll =
-        mDao.observeAll()
+    val observeAll
+        get() = mDao.observeAll()
             .onEach { Log.d("dao", "CurrencyRepository.observeAll before sharing") }
-    // disabled
+            // disabled
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "CurrencyRepository.observeAll after sharing") }
 

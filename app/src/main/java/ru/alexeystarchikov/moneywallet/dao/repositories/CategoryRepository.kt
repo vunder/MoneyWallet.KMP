@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 
-class CategoryRepository(dao: CategoryDao) {
-    val all = dao.all
+class CategoryRepository(private val dao: CategoryDao) {
+    val all
+        get() = dao.all
 //        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 }
