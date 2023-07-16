@@ -126,7 +126,8 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                         this@AccountsBalanceWidgetConfigureActivity,
                         filterHidden = false
                     )
-                    val showClosed = PreferenceManager.getDefaultSharedPreferences(this@AccountsBalanceWidgetConfigureActivity).getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+                    val showClosed =
+                        PreferencesHelper.getShowHiddenAccounts(this@AccountsBalanceWidgetConfigureActivity)
                     val items: MutableList<Item> = ArrayList()
                     val ids =
                         loadAccounts(this@AccountsBalanceWidgetConfigureActivity, mAppWidgetId)

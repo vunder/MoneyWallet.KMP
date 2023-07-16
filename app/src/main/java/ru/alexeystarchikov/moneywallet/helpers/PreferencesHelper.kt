@@ -108,13 +108,15 @@ object PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
-            sharedPreferences.edit().putString(
-                SHARED_DATA_DEVICE_NAME,
-                Settings.Secure.getString(
-                    context.contentResolver,
-                    Settings.Secure.ANDROID_ID
+            sharedPreferences.edit {
+                putString(
+                    SHARED_DATA_DEVICE_NAME,
+                    Settings.Secure.getString(
+                        context.contentResolver,
+                        Settings.Secure.ANDROID_ID
+                    )
                 )
-            ).apply()
+            }
         }
 
         //Updating preferences
@@ -175,31 +177,29 @@ object PreferencesHelper {
                 sharedPreferences.getLong("review_total_balance_val", 0),
                 sharedPreferences.getInt("review_total_balance_scale", 0)
             )
-            sharedPreferences.edit()
-                .remove("review_day_income_val")
-                .remove("review_day_income_scale")
-                .remove("review_day_expense_val")
-                .remove("review_day_expense_scale")
-                .remove("review_week_income_val")
-                .remove("review_week_income_scale")
-                .remove("review_week_expense_val")
-                .remove("review_week_expense_scale")
-                .remove("review_month_income_val")
-                .remove("review_month_income_scale")
-                .remove("review_month_expense_val")
-                .remove("review_month_expense_scale")
-                .remove("review_total_balance_val")
-                .remove("review_total_balance_scale")
-                .putString("review_day_income", mDayIncome.toString())
-                .putString("review_day_expense", mDayExpense.toString())
-                .putString("review_week_income", mWeekIncome.toString())
-                .putString("review_week_expense", mWeekExpense.toString())
-                .putString("review_month_income", mMonthIncome.toString())
-                .putString("review_month_expense", mMonthExpense.toString())
-                .putString("review_total_balance", mTotalBalance.toString())
-                .apply()
-            val editor = sharedPreferences.edit()
-            editor.apply()
+            sharedPreferences.edit {
+                remove("review_day_income_val")
+                remove("review_day_income_scale")
+                remove("review_day_expense_val")
+                remove("review_day_expense_scale")
+                remove("review_week_income_val")
+                remove("review_week_income_scale")
+                remove("review_week_expense_val")
+                remove("review_week_expense_scale")
+                remove("review_month_income_val")
+                remove("review_month_income_scale")
+                remove("review_month_expense_val")
+                remove("review_month_expense_scale")
+                remove("review_total_balance_val")
+                remove("review_total_balance_scale")
+                putString("review_day_income", mDayIncome.toString())
+                putString("review_day_expense", mDayExpense.toString())
+                putString("review_week_income", mWeekIncome.toString())
+                putString("review_week_expense", mWeekExpense.toString())
+                putString("review_month_income", mMonthIncome.toString())
+                putString("review_month_expense", mMonthExpense.toString())
+                putString("review_total_balance", mTotalBalance.toString())
+            }
         }
         if (version < 4) {
             val reportPrefs =
@@ -236,14 +236,14 @@ object PreferencesHelper {
             val enabled = sharedPreferences.getBoolean("sync_enabled", false)
             val subscribers = sharedPreferences.getString("sync_subscribers", "")
             val deviceName = sharedPreferences.getString("sync_device_name", "")
-            sharedPreferences.edit()
-                .remove("sync_enabled")
-                .remove("sync_subscribers")
-                .remove("sync_device_name")
-                .putBoolean(SHARED_DATA_ENABLED, enabled)
-                .putString(SHARED_DATA_SUBSCRIBERS, subscribers)
-                .putString(SHARED_DATA_DEVICE_NAME, deviceName)
-                .apply()
+            sharedPreferences.edit {
+                remove("sync_enabled")
+                remove("sync_subscribers")
+                remove("sync_device_name")
+                putBoolean(SHARED_DATA_ENABLED, enabled)
+                putString(SHARED_DATA_SUBSCRIBERS, subscribers)
+                putString(SHARED_DATA_DEVICE_NAME, deviceName)
+            }
         }
         if (version < 7) {
             val oneDrivePrefs = context.getSharedPreferences(
@@ -254,9 +254,7 @@ object PreferencesHelper {
                 !oneDrivePrefs.getBoolean("Registered", false) &&
                 sharedPreferences.getBoolean(SHARED_DATA_ENABLED, false)
             ) {
-                oneDrivePrefs.edit()
-                    .putBoolean("Registered", true)
-                    .apply()
+                oneDrivePrefs.edit { putBoolean("Registered", true) }
             }
         }
         if (version < 8) {
@@ -269,12 +267,14 @@ object PreferencesHelper {
                 Context.MODE_PRIVATE
             )
             if (oneDrivePrefs.contains("DeviceName"))
-                oneDrivePrefs1.edit()
-                    .putString("DeviceName", oneDrivePrefs.getString("DeviceName", "")).apply()
+                oneDrivePrefs1.edit {
+                    putString("DeviceName", oneDrivePrefs.getString("DeviceName", ""))
+                }
             if (oneDrivePrefs.contains("Registered"))
-                oneDrivePrefs1.edit()
-                    .putBoolean("Registered", oneDrivePrefs.getBoolean("Registered", false)).apply()
-            oneDrivePrefs.edit().clear().apply()
+                oneDrivePrefs1.edit {
+                    putBoolean("Registered", oneDrivePrefs.getBoolean("Registered", false))
+                }
+            oneDrivePrefs.edit { clear() }
         }
         if (version < 9) {
             // Making any call to force database migration
@@ -312,15 +312,17 @@ object PreferencesHelper {
                     }
             }
         }
-        if (version < 11 && Locale.getDefault().language.lowercase().contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+        if (version < 11 && Locale.getDefault().language.lowercase()
+                .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
+        ) {
             ShortcutsHelper.installQrCodeScanShortcut(context)
         }
-        sharedPreferences.edit().putInt(PREFS_VERSION, 11).apply()
+        sharedPreferences.edit { putInt(PREFS_VERSION, 11) }
     }
 
     fun readyToRestore(context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        sharedPreferences?.edit()?.putBoolean(NEED_RELOAD_KEY, true)?.apply()
+        sharedPreferences?.edit { putBoolean(NEED_RELOAD_KEY, true) }
     }
 
     fun isReadyToRestore(context: Context): Boolean {
@@ -330,7 +332,7 @@ object PreferencesHelper {
 
     fun restoreDone(context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        sharedPreferences?.edit()?.remove(NEED_RELOAD_KEY)?.apply()
+        sharedPreferences?.edit { remove(NEED_RELOAD_KEY) }
     }
 
     private const val APPLICATION_PREFIX = "application."
@@ -339,9 +341,7 @@ object PreferencesHelper {
     fun restoreValues(activity: Activity, options: List<Option>, database: SupportSQLiteDatabase) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .apply()
+            .edit { clear() }
 
         //Removing report preferences
         val prefsDir = File(activity.applicationInfo.dataDir, "shared_prefs")
@@ -354,18 +354,15 @@ object PreferencesHelper {
                         val preferences =
                             activity.getSharedPreferences(reportPrefName1, Context.MODE_PRIVATE)
                         Log.d(TAG, reportPrefName1 + " size:" + preferences.all.size)
-                        preferences
-                            .edit()
-                            .clear()
-                            .apply()
+                        preferences.edit { clear() }
                     }
                 }
             }
         }
-        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE).edit().clear()
-            .apply()
+        activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            .edit { clear() }
         activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-            .edit().clear().apply()
+            .edit { clear() }
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         val editor = preferences.edit()
         //        editor.clear();
@@ -377,80 +374,99 @@ object PreferencesHelper {
                 } else {
                     editor.remove("app_language")
                 }
+
                 APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
                     LAST_USED_ACCOUNT_ID,
                     value!!.toUUID()
                 )
+
                 APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
                     "last_used_category_id",
                     value!!.toUUID()
                 )
+
                 APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putUUID(
                     "last_used_transfer_account_id",
                     value!!.toUUID()
                 )
+
                 APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
                     "last_used_project_id",
                     value!!.toUUID()
                 )
+
                 APPLICATION_PREFIX + "accountsorder" -> {
                     editor.putString(ACCOUNTS_ORDER, value?.uppercase())
                 }
+
                 APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
                     SHOW_CLOSED_ACCOUNTS,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
                     "activate_receiver_search",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean(
                     "activate_category_search",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean(
                     "activate_project_search",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(
                     USE_LOCATION_BY_DEFAULT,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
                 APPLICATION_PREFIX + "viewgroupsofaccounts" -> editor.putBoolean(
                     VIEW_GROUPS_OF_ACCOUNTS,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(
                     FILL_SPLIT_FROM_RECEIPT,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
                 APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
                 APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean(
                     "crash_reports_enabled",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean(
                     "crash_reports_auto_send",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean(
                     "analytics_enabled",
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "showtransactiontime" -> editor.putBoolean(
                     SHOW_TRANSACTION_TIME,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(
                     activity,
                     value!!
                 )
+
                 APPLICATION_PREFIX + "resetdatabasesettings" -> editor.putString(
                     RESET_DATABASE_SETTINGS,
                     value
                 )
+
                 APPLICATION_PREFIX + "autofillingfields" -> if (!value.isNullOrBlank()) {
                     val ids = value
                         .split("&".toRegex())
@@ -459,66 +475,81 @@ object PreferencesHelper {
                         .map { it.first() }
                     editor.putString(AUTO_FILLING_FIELDS, ids.joinToString(","))
                 }
+
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
                     activity,
                     value,
                     options,
                     database
                 )
+
                 APPLICATION_PREFIX + "preservedecimals" -> editor.putBoolean(
                     PRESERVE_DECIMALS,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "appexitconfirmation" -> editor.putBoolean(
                     APP_EXIT_CONFIRMATION,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "scheduleexecuteconfirmation" -> editor.putBoolean(
                     SCHEDULE_EXECUTION_CONFIRMATION,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "transactionchangescancellationconfirmation" -> editor.putBoolean(
                     TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
                     TRANSACTION_DATE_FORMAT,
                     value
                 )
+
                 APPLICATION_PREFIX + "passwordprotection" -> editor.putBoolean(
                     PASSWORD_PROTECTION,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "protectquickinput" -> editor.putBoolean(
                     PROTECT_QUICK_INPUT,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "lockinbackground" -> editor.putBoolean(
                     LOCK_IN_BACKGROUND,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "biometricsprotection" -> editor.putBoolean(
                     BIOMETRICS_PROTECTION,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "exportdecimalseparator" -> editor.putString(
                     EXPORT_DECIMAL_SEPARATOR,
                     value
                 )
+
                 APPLICATION_PREFIX + "exportgroupseparator" -> editor.putString(
                     EXPORT_GROUP_SEPARATOR,
                     value
                 )
+
                 APPLICATION_PREFIX + "exportdateformat" -> editor.putString(
                     EXPORT_DATE_FORMAT,
                     value
                 )
+
                 APPLICATION_PREFIX + "fieldsorder" -> editor.putString(EXPORT_FIELDS_ORDER, value)
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
                 APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
                     AUTO_GENERATE_TRANSACTION_NUMBER,
                     java.lang.Boolean.parseBoolean(value)
                 )
+
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
                     java.lang.Boolean.parseBoolean(value)
@@ -584,13 +615,14 @@ object PreferencesHelper {
 
     fun fulfillProVersion(context: Context, fulfilled: Boolean) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val editor = sharedPreferences.edit()
-        editor.putBoolean(PRO_VERSION_AVAILABILITY, fulfilled)
-        if (fulfilled)
-            editor.putLong(PRO_VERSION_LAST_CHECK, Date().time)
-        else
-            editor.remove(PRO_VERSION_LAST_CHECK)
-        editor.apply()
+        sharedPreferences.edit {
+            putBoolean(PRO_VERSION_AVAILABILITY, fulfilled)
+            if (fulfilled)
+                putLong(PRO_VERSION_LAST_CHECK, Date().time)
+            else
+                remove(PRO_VERSION_LAST_CHECK)
+            apply()
+        }
     }
 
     private fun restoreCustomReports(
@@ -756,10 +788,12 @@ object PreferencesHelper {
                             name,
                             ReportDateRange.valueOf(valueRoot.textContent).ordinal
                         )
+
                         ReportConfiguration.DateRangeStartName, ReportConfiguration.DateRangeEndName -> editor.putString(
                             name,
                             valueRoot.textContent.replace("Z$".toRegex(), "+0000")
                         )
+
                         ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
                             val set = ArrayList<String>()
                             val nodeList = valueRoot.childNodes
@@ -775,6 +809,7 @@ object PreferencesHelper {
                             }
                             editor.putString(name, set.joinToString(","))
                         }
+
                         ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> {
                             val v = when (valueRoot.textContent) {
                                 null, "null" -> emptyGuid()
@@ -785,14 +820,17 @@ object PreferencesHelper {
                             else
                                 editor.putUUID(name, v)
                         }
+
                         ReportConfiguration.ReportFrequencyName -> editor.putInt(
                             name,
                             ReportFrequency.valueOf(valueRoot.textContent).ordinal
                         )
+
                         ReportConfiguration.IncludeSubcategoriesName, ReportConfiguration.SplitCategoriesName, ReportConfiguration.SplitProjectsName, ReportConfiguration.IncludeEmptyReceiverName, ReportConfiguration.IncludeEmptyCategoryName, ReportConfiguration.IncludeEmptyProjectName, ReportConfiguration.WithoutTagsName -> editor.putBoolean(
                             name,
                             java.lang.Boolean.parseBoolean(valueRoot.textContent)
                         )
+
                         ReportConfiguration.ConfirmStatusName -> editor.putInt(
                             name,
                             ConfirmStatus.valueOf(valueRoot.textContent).ordinal
@@ -919,33 +957,43 @@ object PreferencesHelper {
             AccountBalanceReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel"
             }
+
             DailyExpensesReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel"
             }
+
             DynamicsInCategoriesReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel"
             }
+
             ExpenseCategoriesReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel"
             }
+
             IncomeCategoriesReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel"
             }
+
             NetWorthReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.NetWorthViewModel"
             }
+
             ProfitAndLossReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel"
             }
+
             ProjectsReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel"
             }
+
             ReceiversReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.ReceiversViewModel"
             }
+
             TagsReportViewModel::class.java.name -> {
                 "MoneyWallet.Reports.ViewModel.TagsViewModel"
             }
+
             else -> {
                 null
             }
@@ -963,7 +1011,7 @@ object PreferencesHelper {
         var accountId = preferences.getUUID(LAST_USED_ACCOUNT_ID)
         if (accountId.isNotEmpty() && db.accountDao[accountId] == null) {
             accountId = emptyGuid()
-            preferences.edit().remove(LAST_USED_ACCOUNT_ID).apply()
+            preferences.edit { remove(LAST_USED_ACCOUNT_ID) }
         }
         return accountId
     }
@@ -982,9 +1030,7 @@ object PreferencesHelper {
 
     fun setExportDateFormat(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(EXPORT_DATE_FORMAT, value)
-            .apply()
+            .edit { putString(EXPORT_DATE_FORMAT, value) }
     }
 
     fun getExportDecimalSeparator(context: Context): String {
@@ -997,9 +1043,7 @@ object PreferencesHelper {
 
     fun setExportDecimalSeparator(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(EXPORT_DECIMAL_SEPARATOR, value)
-            .apply()
+            .edit { putString(EXPORT_DECIMAL_SEPARATOR, value) }
     }
 
     fun getExportGroupSeparator(context: Context): String {
@@ -1012,9 +1056,7 @@ object PreferencesHelper {
 
     fun setExportGroupSeparator(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(EXPORT_GROUP_SEPARATOR, value)
-            .apply()
+            .edit { putString(EXPORT_GROUP_SEPARATOR, value) }
     }
 
     fun isFnsEnabled(context: Context): Boolean {
@@ -1026,9 +1068,7 @@ object PreferencesHelper {
 
     fun setFnsLogin(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(FNS_LK_LOGIN, encrypt(value!!))
-            .apply()
+            .edit { putString(FNS_LK_LOGIN, encrypt(value!!)) }
     }
 
     fun getFnsLogin(context: Context): String {
@@ -1039,9 +1079,7 @@ object PreferencesHelper {
 
     fun setFnsPassword(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(FNS_LK_PASSWORD, encrypt(value!!))
-            .apply()
+            .edit { putString(FNS_LK_PASSWORD, encrypt(value!!)) }
     }
 
     fun getFnsPassword(context: Context): String {
@@ -1087,13 +1125,25 @@ object PreferencesHelper {
             .getBoolean("qrcode_scan_icon_visible", true)
 
     fun getAutorunDatabaseCheck(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTORUN_DATABASE_CHECK, true)
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(AUTORUN_DATABASE_CHECK, true)
+
+    fun getShowHiddenAccounts(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(SHOW_CLOSED_ACCOUNTS, true)
+
+    fun setShowHiddenAccounts(context: Context, value: Boolean) =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
+
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
-        if (uuid == null || uuid.isEmpty())
-            preferences.edit().remove(option).apply()
-        else
-            preferences.edit().putUUID(option, uuid).apply()
+        preferences.edit {
+            if (uuid == null || uuid.isEmpty())
+                remove(option)
+            else
+                putUUID(option, uuid)
+        }
     }
 
     fun check(context: Context, database: MoneyWalletDatabase) {
@@ -1486,7 +1536,7 @@ object PreferencesHelper {
         }
     }
 
-    fun reorderAccountList(list: MutableList<AccountWithCurrency>, context: Context, filterHidden: Boolean = true) {
+    fun reorderAccounts(list: MutableList<AccountWithCurrency>, context: Context) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
         if (orderValue.isNotBlank()) {
@@ -1506,8 +1556,47 @@ object PreferencesHelper {
                     }
                 }
                 if (changed) {
-                    sharedPreferences.edit().putString(ACCOUNTS_ORDER, itemsList.joinToString(","))
-                        .apply()
+                    sharedPreferences.edit {
+                        putString(
+                            ACCOUNTS_ORDER,
+                            itemsList.joinToString(",")
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun reorderAccountList(
+        list: MutableList<AccountWithCurrency>,
+        context: Context,
+        filterHidden: Boolean = true
+    ) {
+        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
+        val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
+        if (orderValue.isNotBlank()) {
+            val itemsList = ArrayList(listOf(*orderValue.split(",".toRegex()).toTypedArray()))
+            if (itemsList.isNotEmpty()) {
+                var i = 0
+                var changed = false
+                while (i < itemsList.size) {
+                    val account = list.firstOrNull { it.account.id.asString() == itemsList[i] }
+                    if (account != null) {
+                        list.remove(account)
+                        list.add(i, account)
+                        ++i
+                    } else {
+                        itemsList.removeAt(i)
+                        changed = true
+                    }
+                }
+                if (changed) {
+                    sharedPreferences.edit {
+                        putString(
+                            ACCOUNTS_ORDER,
+                            itemsList.joinToString(",")
+                        )
+                    }
                 }
             }
         }
@@ -1539,8 +1628,9 @@ object PreferencesHelper {
         if (autoSend) {
             Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
         } else {
-            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-                .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit {
+                remove(Crashes.PREF_KEY_ALWAYS_SEND)
+            }
         }
 
         AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)

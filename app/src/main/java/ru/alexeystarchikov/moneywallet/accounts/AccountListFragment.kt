@@ -148,9 +148,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        val showClosedAccounts =
-            preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+        val showClosedAccounts = PreferencesHelper.getShowHiddenAccounts(requireContext())
         menu.findItem(R.id.menu_account_list_show_all).isVisible = !showClosedAccounts
         menu.findItem(R.id.menu_account_list_show_only_open).isVisible = showClosedAccounts
         if (mViewGroups) {
@@ -269,8 +267,17 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                             mDatabase.accountRepo.allWithCurrency
                                 .map { it.toMutableList() }
                         }
+                        .filter { context != null }
+                        .map {
+                            PreferencesHelper.reorderAccounts(it, requireContext())
+                            it
+                        }
+                        .map {
+                            val showClosedAccounts =
+                                PreferencesHelper.getShowHiddenAccounts(requireContext())
+                            it.filter { it.account.isOpen || showClosedAccounts }
+                        }
                         .collect {
-                            PreferencesHelper.reorderAccountList(it, requireContext())
                             mAdapter?.setItems(it)
                         }
                 }
