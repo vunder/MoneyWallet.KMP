@@ -14,7 +14,6 @@ import com.android.billingclient.api.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -294,7 +293,6 @@ class LicenseServiceImpl(
         //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
     }
 
-    @Suppress("DEPRECATION")
     private fun isNetworkEnabled(context: Context): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -305,9 +303,6 @@ class LicenseServiceImpl(
             return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
                 NetworkCapabilities.NET_CAPABILITY_VALIDATED
             )
-
-            val activeNetwork = connectivityManager.activeNetworkInfo
-            return activeNetwork != null && activeNetwork.isConnected
         }
         return false
     }
