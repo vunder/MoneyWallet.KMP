@@ -3,10 +3,11 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 
 class AccountListViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -31,7 +32,7 @@ class AccountListViewModel(
         }
         .filter { it.all { item -> item.account.balance != null } }
 
-    val groupDetails = database.accountRepo.groupsWithDetails
+    private val groupDetails = database.accountRepo.groupsWithDetails
         .onEach { items ->
             items
                 .flatMap { it.accounts }
@@ -53,4 +54,21 @@ class AccountListViewModel(
                 }
         }
         .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
+
+    val accountGroups = combine(
+        groupDetails,
+        database.currencyDao.observeAll(),
+        database.currencyRateDao.latestRates()
+    ) { groups, currencies, rates ->
+        val currenciesWithDetails = currencies.map {
+            CurrencyWithRate().apply {
+                currency = it
+                rate =
+                    rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
+            }
+        }
+
+        Pair(groups, currenciesWithDetails)
+    }
+
 }

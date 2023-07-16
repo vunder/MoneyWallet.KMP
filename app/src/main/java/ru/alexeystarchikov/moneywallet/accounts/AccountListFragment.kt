@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
@@ -280,37 +279,23 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                                 PreferencesHelper.getShowHiddenAccounts(requireContext())
                             it.filter { it.account.isOpen || showClosedAccounts }
                         }
-                        .collect {
-                            mAdapter?.setItems(it)
-                        }
+                        .collect { mAdapter?.setItems(it) }
                 }
 
             if (mViewGroups)
                 launch {
                     val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
                     merge(flowOf("Account"), mNotificationsFlow)
-                        .flatMapLatest {
-                            combine(
-                                viewModel.groupDetails,
-                                mDatabase.currencyDao.observeAll(),
-                                mDatabase.currencyRateDao.latestRates()
-                            ) { groups, currencies, rates ->
-                                val currenciesWithDetails = currencies.map {
-                                    it.setPreserveDecimals(preserveDecimals)
-                                    CurrencyWithRate().apply {
-                                        currency = it
-                                        rate =
-                                            rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
-                                    }
-                                }
-
-                                Pair(groups, currenciesWithDetails)
+                        .flatMapLatest { viewModel.accountGroups }
+                        .onEach {
+                            it.second.forEach { c ->
+                                c.currency.setPreserveDecimals(preserveDecimals)
                             }
                         }
-                        .collect { pair ->
-                            mGroupsAdapter?.setItems(pair.first, pair.second)
+                        .collect { (accounts, currencies) ->
+                            mGroupsAdapter?.setItems(accounts, currencies)
                             binding.noAccountGroups.visibility =
-                                if (mViewGroups && pair.first.isEmpty()) View.VISIBLE else View.GONE
+                                if (mViewGroups && accounts.isEmpty()) View.VISIBLE else View.GONE
                         }
                 }
         }
