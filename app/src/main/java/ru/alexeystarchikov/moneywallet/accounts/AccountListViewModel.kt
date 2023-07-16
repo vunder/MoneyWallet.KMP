@@ -10,9 +10,10 @@ import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.models.Account
+import javax.inject.Inject
 
 @HiltViewModel
-class AccountListViewModel(
+class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
