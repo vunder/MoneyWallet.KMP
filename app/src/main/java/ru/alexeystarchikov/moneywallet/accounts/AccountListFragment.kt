@@ -68,10 +68,16 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireActivity())
+        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         viewModel.setViewGroups(
             preferences.getBoolean(
                 PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS,
+                false
+            )
+        )
+        viewModel.setShowClosedAccounts(
+            preferences.getBoolean(
+                PreferencesHelper.SHOW_CLOSED_ACCOUNTS,
                 false
             )
         )
@@ -125,8 +131,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
         }
 
-//        updateList()
-
         return binding.root
     }
 
@@ -159,6 +163,13 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
+            viewModel.showClosedAccounts.collect {
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
+            }
+        }
+
+        lifecycleScope.launch {
             merge(flowOf("Account"), mNotificationsFlow)
                 .flatMapLatest {
                     viewModel.accounts.map { it.toMutableList() }
@@ -168,10 +179,10 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                     PreferencesHelper.reorderAccounts(it, requireContext())
                     it
                 }
-                .map {
+                .map { accounts ->
                     val showClosedAccounts =
                         PreferencesHelper.getShowHiddenAccounts(requireContext())
-                    it.filter { it.account.isOpen || showClosedAccounts }
+                    accounts.filter { it.account.isOpen || showClosedAccounts }
                 }
                 .collect { mAdapter.setItems(it) }
         }
@@ -272,24 +283,14 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
 
             R.id.menu_account_list_show_all -> {
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = false
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
-                    true
-                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
-                    putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
-                }
-                updateList()
+                PreferencesHelper.setShowHiddenAccounts(requireContext(), true)
+                viewModel.setShowClosedAccounts(true)
                 return true
             }
 
             R.id.menu_account_list_show_only_open -> {
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = true
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
-                    false
-                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
-                    putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, false)
-                }
-                updateList()
+                PreferencesHelper.setShowHiddenAccounts(requireContext(), false)
+                viewModel.setShowClosedAccounts(false)
                 return true
             }
 
@@ -361,7 +362,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         //Options
         switchOptionsToGroups()
-//        updateList()
     }
 
     private fun switchToAccounts() {
@@ -372,7 +372,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         //Options
         switchOptionsToAccounts()
-//        updateList()
     }
 
     private fun switchOptionsToAccounts() {

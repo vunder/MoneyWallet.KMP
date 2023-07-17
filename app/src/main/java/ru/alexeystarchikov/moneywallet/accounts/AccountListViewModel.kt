@@ -19,8 +19,17 @@ class AccountListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val viewModeFlow
-        get() = savedStateHandle.getStateFlow("view-groups", false)
-    private val groupDetails
+        get() = savedStateHandle.getStateFlow(VIEW_GROUPS, false)
+    private val showClosedAccountsFlow
+        get() = savedStateHandle.getStateFlow(SHOW_CLOSED_ACCOUNTS, true)
+    private val accountsFlow
+        get() = combine(
+            database.accountRepo.allWithCurrency,
+            showClosedAccountsFlow
+        ) { accounts, showClosed ->
+            accounts.filter { showClosed || it.account.isOpen }
+        }
+    private val groupDetailsFlow
         get() = database.accountRepo.groupsWithDetails
             .onEach { items ->
                 items
@@ -34,7 +43,7 @@ class AccountListViewModel @Inject constructor(
     val accounts
         get() = viewModeFlow
             .filter { !it }
-            .flatMapLatest { database.accountRepo.allWithCurrency }
+            .flatMapLatest { accountsFlow }
             .onEach { items ->
                 items.filter { it.account.balance == null }
                     .forEach { updateAccountBalance(it.account) }
@@ -43,7 +52,7 @@ class AccountListViewModel @Inject constructor(
 
     val accountGroups
         get() = combine(
-            viewModeFlow.filter { it }.flatMapLatest { groupDetails },
+            viewModeFlow.filter { it }.flatMapLatest { groupDetailsFlow },
             database.currencyDao.observeAll(),
             database.currencyRateDao.latestRates()
         ) { groups, currencies, rates ->
@@ -59,8 +68,11 @@ class AccountListViewModel @Inject constructor(
 
     val viewGroups
         get() = viewModeFlow
+    val showClosedAccounts
+        get() = showClosedAccountsFlow
 
-    fun setViewGroups(value: Boolean) = savedStateHandle.set("view-groups", value)
+    fun setViewGroups(value: Boolean) = savedStateHandle.set(VIEW_GROUPS, value)
+    fun setShowClosedAccounts(value: Boolean) = savedStateHandle.set(SHOW_CLOSED_ACCOUNTS, value)
 
     private fun updateAccountBalance(account: Account) {
         val balance = database.accountDao.getBalance(account.id)
@@ -75,5 +87,10 @@ class AccountListViewModel @Inject constructor(
             database.accountDao.update(account)
             account.balance = null
         }
+    }
+
+    companion object {
+        private const val VIEW_GROUPS = "view-groups"
+        private const val SHOW_CLOSED_ACCOUNTS = "show-closed-accounts"
     }
 }

@@ -125,6 +125,106 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
+        Mockito.`when`(accountDaoMock.allWithCurrency())
+            .thenReturn(
+                flowOf(
+                    listOf(
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                            currency = Currency()
+                        }
+                    )
+                )
+            )
+
+        val accounts = sut.accounts.first()
+
+        Assert.assertEquals(
+            "Have all accounts",
+            3,
+            accounts.size
+        )
+    }
+
+    @Test
+    fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
+        Mockito.`when`(accountDaoMock.allWithCurrency())
+            .thenReturn(
+                flowOf(
+                    listOf(
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                            currency = Currency()
+                        }
+                    )
+                )
+            )
+        sut.setShowClosedAccounts(true)
+
+        val accounts = sut.accounts.first()
+
+        Assert.assertEquals(
+            "Have all accounts",
+            3,
+            accounts.size
+        )
+    }
+
+    @Test
+    fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
+        Mockito.`when`(accountDaoMock.allWithCurrency())
+            .thenReturn(
+                flowOf(
+                    listOf(
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                            currency = Currency()
+                        },
+                        AccountWithCurrency().apply {
+                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                            currency = Currency()
+                        }
+                    )
+                )
+            )
+        sut.setShowClosedAccounts(false)
+
+        val accounts = sut.accounts.first()
+
+        Assert.assertEquals(
+            "Should have all accounts",
+            2,
+            accounts.size
+        )
+        Assert.assertArrayEquals(
+            "Should have open accounts",
+            arrayOf("a1", "a3"),
+            accounts.map { it.account.name }.toTypedArray()
+        )
+    }
+
+    @Test
     fun accountGroupsFetch_shouldUpdateNullBalance() = runTest {
         Mockito.`when`(accountDaoMock.groupsWithDetails())
             .thenReturn(
