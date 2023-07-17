@@ -284,7 +284,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                             .putBoolean("crash_reports_auto_send", false)
                             .apply()
                     }
-                    .setNegativeButton(R.string.prefs_app_analytics_ignore) { _,_->
+                    .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
                         PreferenceManager.getDefaultSharedPreferences(this)
                             .edit()
                             .putBoolean("analytics_enabled", false)
@@ -338,16 +338,16 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.main_top_menu, menu)
         syncMenuItem = menu.findItem(R.id.synchronize)
+        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
 
-        if (PreferencesHelper.getSyncEnabled(this)) {
-            syncMenuItem?.isVisible = true
-            lifecycleScope.launch {
-                authWrapper.state.collect {
-                    syncMenuItem?.isEnabled = it == AuthState.SignedIn
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    authWrapper.state.collect {
+                        syncMenuItem?.isEnabled = it == AuthState.SignedIn
+                    }
                 }
-            }
-            lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
                     SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
                         .collect {
                             val hasRunning =
@@ -363,8 +363,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                         }
                 }
             }
-        } else {
-            syncMenuItem?.isVisible = false
         }
     }
 
