@@ -42,6 +42,7 @@ fun String.parseReceipt(): ReceiptInfo {
                         return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }
                 }
+
                 name.lowercase(locale).compareTo("s") == 0 -> {
                     try {
                         result.amount = value.toDouble()
@@ -49,17 +50,29 @@ fun String.parseReceipt(): ReceiptInfo {
                         return ReceiptInfo.Error(R.string.qrcode_error_wrong_amount, value)
                     }
                 }
+
                 name.lowercase(locale).compareTo("fn") == 0 -> {
                     result.fn = value
                 }
+
                 name.lowercase(locale).compareTo("i") == 0 -> {
                     result.fd = value
                 }
+
                 name.lowercase(locale).compareTo("fp") == 0 -> {
                     result.fpd = value
                 }
+
                 name.lowercase(locale).compareTo("n") == 0 -> {
-                    result.type = value.toInt()
+                    try {
+                        result.type = value.toInt()
+                    } catch (ex: Exception) {
+                        CrashesHelper.logError(
+                            ex,
+                            "parseReceipt.type_value",
+                            mutableMapOf("input" to this, "n_value" to value)
+                        )
+                    }
                 }
             }
         }
