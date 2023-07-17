@@ -57,7 +57,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         ::deleteGroup
     )
     private var mOptionsMenu: Menu? = null
-    private var mViewGroups = false
 
     private var _binding: FragmentAccountListBinding? = null
     private val binding get() = _binding!!
@@ -126,7 +125,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
         }
 
-        updateList()
+//        updateList()
 
         return binding.root
     }
@@ -157,6 +156,41 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 //                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
                 }
             }
+        }
+
+        lifecycleScope.launch {
+            merge(flowOf("Account"), mNotificationsFlow)
+                .flatMapLatest {
+                    viewModel.accounts.map { it.toMutableList() }
+                }
+                .filter { context != null }
+                .map {
+                    PreferencesHelper.reorderAccounts(it, requireContext())
+                    it
+                }
+                .map {
+                    val showClosedAccounts =
+                        PreferencesHelper.getShowHiddenAccounts(requireContext())
+                    it.filter { it.account.isOpen || showClosedAccounts }
+                }
+                .collect { mAdapter.setItems(it) }
+        }
+
+        lifecycleScope.launch {
+            val preserveDecimals =
+                PreferencesHelper.getPreserveDecimals(requireContext())
+            merge(flowOf("Account"), mNotificationsFlow)
+                .flatMapLatest { viewModel.accountGroups }
+                .onEach {
+                    it.second.forEach { c ->
+                        c.currency.setPreserveDecimals(preserveDecimals)
+                    }
+                }
+                .collect { (accounts, currencies) ->
+                    mGroupsAdapter.setItems(accounts, currencies)
+                    binding.noAccountGroups.visibility =
+                        if (accounts.isEmpty()) View.VISIBLE else View.GONE
+                }
         }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
@@ -279,43 +313,44 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
     private fun updateList() {
         mDataJob?.cancel()
-        mDataJob = lifecycleScope.launch {
-            if (!mViewGroups)
-                launch {
-                    merge(flowOf("Account"), mNotificationsFlow)
-                        .flatMapLatest {
-                            viewModel.accounts.map { it.toMutableList() }
-                        }
-                        .filter { context != null }
-                        .map {
-                            PreferencesHelper.reorderAccounts(it, requireContext())
-                            it
-                        }
-                        .map {
-                            val showClosedAccounts =
-                                PreferencesHelper.getShowHiddenAccounts(requireContext())
-                            it.filter { it.account.isOpen || showClosedAccounts }
-                        }
-                        .collect { mAdapter?.setItems(it) }
-                }
-
-            if (mViewGroups)
-                launch {
-                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    merge(flowOf("Account"), mNotificationsFlow)
-                        .flatMapLatest { viewModel.accountGroups }
-                        .onEach {
-                            it.second.forEach { c ->
-                                c.currency.setPreserveDecimals(preserveDecimals)
-                            }
-                        }
-                        .collect { (accounts, currencies) ->
-                            mGroupsAdapter.setItems(accounts, currencies)
-                            binding.noAccountGroups.visibility =
-                                if (accounts.isEmpty()) View.VISIBLE else View.GONE
-                        }
-                }
-        }
+//        mDataJob = lifecycleScope.launch {
+//            if (!mViewGroups)
+//                launch {
+//                    merge(flowOf("Account"), mNotificationsFlow)
+//                        .flatMapLatest {
+//                            viewModel.accounts.map { it.toMutableList() }
+//                        }
+//                        .filter { context != null }
+//                        .map {
+//                            PreferencesHelper.reorderAccounts(it, requireContext())
+//                            it
+//                        }
+//                        .map {
+//                            val showClosedAccounts =
+//                                PreferencesHelper.getShowHiddenAccounts(requireContext())
+//                            it.filter { it.account.isOpen || showClosedAccounts }
+//                        }
+//                        .collect { mAdapter?.setItems(it) }
+//                }
+//
+//            if (mViewGroups)
+//                launch {
+//                    val preserveDecimals =
+//                        PreferencesHelper.getPreserveDecimals(requireContext())
+//                    merge(flowOf("Account"), mNotificationsFlow)
+//                        .flatMapLatest { viewModel.accountGroups }
+//                        .onEach {
+//                            it.second.forEach { c ->
+//                                c.currency.setPreserveDecimals(preserveDecimals)
+//                            }
+//                        }
+//                        .collect { (accounts, currencies) ->
+//                            mGroupsAdapter.setItems(accounts, currencies)
+//                            binding.noAccountGroups.visibility =
+//                                if (accounts.isEmpty()) View.VISIBLE else View.GONE
+//                        }
+//                }
+//        }
     }
 
     private fun switchToGroups() {
@@ -326,16 +361,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         //Options
         switchOptionsToGroups()
-        updateList()
-    }
-
-    private fun switchOptionsToGroups() {
-        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = false
-        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = false
-        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
-            setIcon(R.drawable.ic_anim_list_folder)
-            setTitle(R.string.account_group_view_accounts)
-        }
+//        updateList()
     }
 
     private fun switchToAccounts() {
@@ -346,7 +372,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         //Options
         switchOptionsToAccounts()
-        updateList()
+//        updateList()
     }
 
     private fun switchOptionsToAccounts() {
@@ -355,6 +381,15 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
             setIcon(R.drawable.ic_anim_folder_list)
             setTitle(R.string.account_group_view_groups)
+        }
+    }
+
+    private fun switchOptionsToGroups() {
+        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = false
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isEnabled = false
+        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.apply {
+            setIcon(R.drawable.ic_anim_list_folder)
+            setTitle(R.string.account_group_view_accounts)
         }
     }
 
