@@ -235,11 +235,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
         if (PreferencesHelper.getSyncEnabled(this)) {
             authWrapper.initialize(this, false)
-            lifecycleScope.launch {
-                authWrapper.state.collect {
-                    syncMenuItem?.isEnabled = it == AuthState.SignedIn
-                }
-            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -251,24 +246,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
-                    .collect {
-                        val hasRunning =
-                            it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
-
-                        (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                            if (hasRunning && !iconDrawable.isRunning)
-                                iconDrawable.start()
-                            else if (!hasRunning && iconDrawable.isRunning)
-                                iconDrawable.stop()
-                        }
-                        syncMenuItem?.isEnabled = !hasRunning
-                    }
-            }
-        }
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
 //            putExtra("navigateTo", "database_preferences")
@@ -361,7 +338,34 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.main_top_menu, menu)
         syncMenuItem = menu.findItem(R.id.synchronize)
-        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
+
+        if (PreferencesHelper.getSyncEnabled(this)) {
+            syncMenuItem?.isVisible = true
+            lifecycleScope.launch {
+                authWrapper.state.collect {
+                    syncMenuItem?.isEnabled = it == AuthState.SignedIn
+                }
+            }
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
+                        .collect {
+                            val hasRunning =
+                                it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+
+                            (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+                                if (hasRunning && !iconDrawable.isRunning)
+                                    iconDrawable.start()
+                                else if (!hasRunning && iconDrawable.isRunning)
+                                    iconDrawable.stop()
+                            }
+                            syncMenuItem?.isEnabled = !hasRunning
+                        }
+                }
+            }
+        } else {
+            syncMenuItem?.isVisible = false
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
