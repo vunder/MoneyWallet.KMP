@@ -240,20 +240,21 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 // Show toast with month of the top most transaction
                 val position =
                     (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
-                adapter.getItemAtPosition(position)?.let {
-                    val newDate = sdf.format(it.date)
-                    if (transactionsDate != newDate) {// || toast == null) {
-                        Log.d("transactions", "newDate=$newDate")
-                        transactionsDate = newDate
-                        transactionsDateToast?.cancel()
-                        transactionsDateToast = Toast.makeText(
-                            requireContext(),
-                            transactionsDate,
-                            Toast.LENGTH_LONG
-                        )
-                        transactionsDateToast?.show()
+                if (position >= 0)
+                    adapter.getItemAtPosition(position)?.let {
+                        val newDate = sdf.format(it.date)
+                        if (transactionsDate != newDate) {// || toast == null) {
+                            Log.d("transactions", "newDate=$newDate")
+                            transactionsDate = newDate
+                            transactionsDateToast?.cancel()
+                            transactionsDateToast = Toast.makeText(
+                                requireContext(),
+                                transactionsDate,
+                                Toast.LENGTH_LONG
+                            )
+                            transactionsDateToast?.show()
+                        }
                     }
-                }
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
