@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
@@ -26,7 +25,6 @@ import java.math.BigDecimal
 import java.util.*
 
 class AccountsGroupsAdapter internal constructor(
-    private val mDatabase: MoneyWalletDatabase,
     private val accountClickHandler: (View, AccountWithCurrency) -> Unit,
     private val contextMenuHandler: (AccountWithCurrency) -> Unit,
     private val groupEditHandler: (View, AccountsGroup) -> Unit,
@@ -54,11 +52,13 @@ class AccountsGroupsAdapter internal constructor(
                     false
                 )
             )
+
             1 -> AccountHolder(
                 ListItemAccountBinding.inflate(layoutInflater, parent, false),
                 accountClickHandler,
                 contextMenuHandler
             )
+
             2 -> EmptyHolder(ListItemNoAccountsBinding.inflate(layoutInflater, parent, false))
             else -> throw Exception("Unknown account group view holder type: $viewType")
         }
@@ -97,7 +97,6 @@ class AccountsGroupsAdapter internal constructor(
     fun setItems(items: List<AccountGroupDetails>, currencies: List<CurrencyWithRate>) {
         val newItems = ArrayList<ListItem>()
         mainCurrency = currencies.first { it.currency.isMain }.currency
-        val dao = mDatabase.accountDao
         for (group in items) {
             val item = HeaderItem(group.accountsGroup)
             newItems.add(item)
@@ -107,13 +106,7 @@ class AccountsGroupsAdapter internal constructor(
             for (account in group.accounts) {
                 val currency = currencies.firstOrNull { it.currency.id == account.currencyId }
                 val rate = currency?.rateValue ?: 1.0
-                balance = balance.add(
-                    if (account.balance != null) account.balance!!.multiply(
-                        BigDecimal.valueOf(
-                            rate
-                        )
-                    ) else dao.getBalance(account.id).multiply(BigDecimal.valueOf(rate))
-                )
+                balance = balance.add(account.balance!!.multiply(BigDecimal.valueOf(rate)))
                 newItems.add(AccountItem(account, currency?.currency ?: mainCurrency))
             }
             item.amount = balance
@@ -240,10 +233,6 @@ class AccountsGroupsAdapter internal constructor(
                     AccountType.Other -> R.string.account_type_other
                 }
             )
-            if (mAccount.balance == null) {
-                mAccount.balance = mDatabase.accountDao.getBalance(mAccount.id)
-                mDatabase.accountDao.update(mAccount)
-            }
             binding.accountBalance.text = mCurrency.amountToText(mAccount.balance)
             binding.accountBalance.setTextColor(
                 ContextCompat.getColor(

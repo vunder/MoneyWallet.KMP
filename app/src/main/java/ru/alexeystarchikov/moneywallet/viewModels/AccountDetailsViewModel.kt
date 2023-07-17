@@ -28,7 +28,7 @@ open class AccountDetailsViewModel @Inject constructor(
             ) {
                 Log.d(
                     "account details",
-                    "viewmodel: Updating balance from ${it.account.balance} to $balance"
+                    "viewmodel: [${it.account.name}] Updating balance from ${it.account.balance} to $balance"
                 )
                 it.account.balance = balance
                 database.accountDao.update(it.account)

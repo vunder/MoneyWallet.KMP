@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.holders
 import android.view.View
 import android.widget.TextView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -17,12 +16,8 @@ internal class DebitCardAccountHolder(
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
     private val availableValueTextView = itemView.findViewById<TextView>(R.id.available_value)
 
-    override fun bind(
-        account: AccountWithCurrency,
-        reorder: Boolean,
-        accountDao: AccountDao
-    ) {
-        super.bind(account, reorder, accountDao)
+    override fun bind(account: AccountWithCurrency, reorder: Boolean) {
+        super.bind(account, reorder)
 
         var overdraft =
             AccountHelper.getValue(account.account.additionalInfo, Account.OVERDRAFT_INFO, BigDecimal.ZERO)

@@ -41,12 +41,13 @@ class DashboardViewModel @Inject constructor(
         Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
     ).distinctUntilChangedBy { it.timeInMillis }
 
-    val mainCurrency = mDatabase.currencyRepo.mainCurrency
-    val changes = combine(
-        mainCurrency,
-        mChangesFlow,
-        _currentDate
-    ) { currency, _, _ -> currency }
+    val mainCurrency get() = mDatabase.currencyRepo.mainCurrency
+    val changes
+        get() = combine(
+            mainCurrency,
+            mChangesFlow,
+            _currentDate
+        ) { currency, _, _ -> currency }
 
     private fun raiseChanges() = viewModelScope.launch {
         mChangesFlow.emit(++mInternalCounter)
