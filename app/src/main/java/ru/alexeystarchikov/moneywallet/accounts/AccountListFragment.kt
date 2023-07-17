@@ -23,7 +23,6 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
@@ -63,7 +62,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>(1)
-    private var mDataJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -312,48 +310,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         _binding = null
     }
 
-    private fun updateList() {
-        mDataJob?.cancel()
-//        mDataJob = lifecycleScope.launch {
-//            if (!mViewGroups)
-//                launch {
-//                    merge(flowOf("Account"), mNotificationsFlow)
-//                        .flatMapLatest {
-//                            viewModel.accounts.map { it.toMutableList() }
-//                        }
-//                        .filter { context != null }
-//                        .map {
-//                            PreferencesHelper.reorderAccounts(it, requireContext())
-//                            it
-//                        }
-//                        .map {
-//                            val showClosedAccounts =
-//                                PreferencesHelper.getShowHiddenAccounts(requireContext())
-//                            it.filter { it.account.isOpen || showClosedAccounts }
-//                        }
-//                        .collect { mAdapter?.setItems(it) }
-//                }
-//
-//            if (mViewGroups)
-//                launch {
-//                    val preserveDecimals =
-//                        PreferencesHelper.getPreserveDecimals(requireContext())
-//                    merge(flowOf("Account"), mNotificationsFlow)
-//                        .flatMapLatest { viewModel.accountGroups }
-//                        .onEach {
-//                            it.second.forEach { c ->
-//                                c.currency.setPreserveDecimals(preserveDecimals)
-//                            }
-//                        }
-//                        .collect { (accounts, currencies) ->
-//                            mGroupsAdapter.setItems(accounts, currencies)
-//                            binding.noAccountGroups.visibility =
-//                                if (accounts.isEmpty()) View.VISIBLE else View.GONE
-//                        }
-//                }
-//        }
-    }
-
     private fun switchToGroups() {
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
             putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, true)
@@ -406,7 +362,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         binding.accountListReorderApply.setOnClickListener(null)
         binding.accountListReorderApply.visibility = View.GONE
         binding.buttonAdd.visibility = View.VISIBLE
-        updateList()
     }
 
     private fun accountClick(view: View, account: AccountWithCurrency) {
