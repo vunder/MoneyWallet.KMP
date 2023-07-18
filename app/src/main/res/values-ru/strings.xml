@@ -625,6 +625,7 @@
     <string name="account_details_debit_card_overdraft">Овердрафт</string>
     <string name="account_details_debit_card_available_balance">Доступный баланс</string>
     <string name="account_details_bank_account_interest">Проценты на остаток</string>
+    <string name="account_details_projection">Прогноз</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

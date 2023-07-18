@@ -109,5 +109,9 @@
         android:title="@string/transaction_remove_location"
         app:showAsAction="never"
         android:visible="false" />
+    <item
+        android:id="@+id/projection"
+        android:title="@string/account_details_projection"
+        app:showAsAction="never" />
 
 </menu>

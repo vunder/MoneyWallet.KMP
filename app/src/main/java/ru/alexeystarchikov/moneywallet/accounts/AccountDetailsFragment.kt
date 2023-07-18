@@ -935,6 +935,19 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             }
 
             R.id.show_details -> showAccountDetails()
+
+            R.id.projection -> {
+                lifecycleScope.launch {
+                    mViewModel.accountFlow.take(1).collect {
+                        startActivity(
+                            AccountProjectionActivity.newIntent(
+                                requireContext(),
+                                it.account.id
+                            )
+                        )
+                    }
+                }
+            }
         }
         return false
     }
