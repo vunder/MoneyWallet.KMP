@@ -110,7 +110,7 @@
         app:showAsAction="never"
         android:visible="false" />
     <item
-        android:id="@+id/projection"
+        android:id="@+id/menu_projection"
         android:title="@string/account_details_projection"
         app:showAsAction="never" />
 

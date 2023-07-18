@@ -555,6 +555,11 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             searchView.isFocusable = true
             searchMenuItem.expandActionView()
         }
+        lifecycleScope.launch {
+            mViewModel.hasProjection.collect {
+                optionsMenu?.findItem(R.id.menu_projection)?.isVisible = it
+            }
+        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -936,7 +941,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
             R.id.show_details -> showAccountDetails()
 
-            R.id.projection -> {
+            R.id.menu_projection -> {
                 lifecycleScope.launch {
                     mViewModel.accountFlow.take(1).collect {
                         startActivity(

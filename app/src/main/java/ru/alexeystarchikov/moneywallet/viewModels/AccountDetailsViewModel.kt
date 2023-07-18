@@ -53,6 +53,8 @@ open class AccountDetailsViewModel @Inject constructor(
     val hasAnyFiltering = combine(_accountFlow, filter, _searchPattern) { _, filter, pattern ->
         filter.isNotNone || pattern.isNotBlank()
     }
+    val hasProjection
+        get() = _accountIdFlow.flatMapLatest { database.accountDao.hasProjection(it) }
 
     fun getTransactions() = getCommonParameters()
         .flatMapLatest {

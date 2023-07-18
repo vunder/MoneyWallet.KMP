@@ -85,6 +85,12 @@ class AccountMenuBottomSheetFragment private constructor(
             }
         }
 
+        lifecycleScope.launch {
+            mViewModel.hasProjection.collect {
+                binding.projection.visibility = if (it) View.VISIBLE else View.GONE
+            }
+        }
+
         binding.projection.setOnClickListener {
             lifecycleScope.launch {
                 delay(200)
