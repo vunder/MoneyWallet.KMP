@@ -55,6 +55,12 @@
         app:dividerThickness="2dp"/>
 
     <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/projection"
+        style="@style/BottomSheetItem"
+        android:drawableStart="@drawable/ic_timelapse_black_24dp"
+        android:text="@string/account_details_projection" />
+
+    <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/edit"
         style="@style/BottomSheetItem"
         android:drawableStart="@drawable/ic_edit_black_24dp"

@@ -10,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.util.UUID
 
 @AndroidEntryPoint

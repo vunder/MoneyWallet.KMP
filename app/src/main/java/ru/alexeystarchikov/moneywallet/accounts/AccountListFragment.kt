@@ -385,22 +385,23 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun callAccountMenu(account: AccountWithCurrency) {
-        requireActivity().supportFragmentManager.let {
+        requireActivity().supportFragmentManager.let { fm ->
             AccountMenuBottomSheetFragment.newInstance(account).apply {
+                onProjection = { accountProjection(it) }
                 onEditAccount = { editAccount(it) }
                 onDeleteAccount = { deleteAccount(it) }
-                show(it, tag)
+                show(fm, tag)
             }
         }
     }
 
-    private fun editAccount(account: Account) {
-        val accountEditIntent =
-            AccountEditActivity.newIntent(context, account.id, account.type)
-        startActivity(accountEditIntent)
-    }
+    private fun accountProjection(account: Account) =
+        startActivity(AccountProjectionActivity.newIntent(requireContext(), account.id))
 
-    private fun deleteAccount(account: Account) {
+    private fun editAccount(account: Account) =
+        startActivity(AccountEditActivity.newIntent(context, account.id, account.type))
+
+    private fun deleteAccount(account: Account) =
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.account_delete_title)
             .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
@@ -433,7 +434,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 )
             )
             .show()
-    }
 
     private fun editGroup(view: View, group: AccountsGroup) {
         val accountGroupEditIntent =
