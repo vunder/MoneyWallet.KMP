@@ -24,7 +24,7 @@ class AccountProjectionFragment: FragmentBase() {
         _binging = FragmentAccountProjectionBinding.inflate(inflater, container, false)
         binging.projectionSlider.setLabelFormatter {
             val length = it.toInt()
-            if (length < 11) "$length month(s)" else "${length - 10} year(s)}"
+            if (length < 11) "${length + 1} month(s)" else "${length - 10} year(s)"
         }
         return binging.root
     }
