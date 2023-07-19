@@ -107,14 +107,14 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         binding.buttonAdd.setOnClickListener {
-            if (!mDatabase.accountDao.hasItems()) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_create_title)
-                    .setMessage(R.string.transaction_cannot_create_without_accounts)
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-                return@setOnClickListener
-            }
+//            if (!mDatabase.accountDao.hasItems()) {
+//                AlertDialog.Builder(requireContext())
+//                    .setTitle(R.string.transaction_create_title)
+//                    .setMessage(R.string.transaction_cannot_create_without_accounts)
+//                    .setPositiveButton(R.string.dialog_ok, null)
+//                    .show()
+//                return@setOnClickListener
+//            }
 
             lifecycleScope.launch {
                 viewModel.viewGroups.take(1).collect {
