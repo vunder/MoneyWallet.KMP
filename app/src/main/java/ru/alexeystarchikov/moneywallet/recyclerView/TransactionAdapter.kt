@@ -53,7 +53,7 @@ class TransactionAdapter(
         this.tracker = tracker
     }
 
-    fun getItemAtPosition(position: Int) = this.getItem(position)
+    fun getItemAtPosition(position: Int) = if (itemCount > 0) this.getItem(position) else null
 
     private fun processCurrencyForAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var currency = mCurrencies[accountId]
