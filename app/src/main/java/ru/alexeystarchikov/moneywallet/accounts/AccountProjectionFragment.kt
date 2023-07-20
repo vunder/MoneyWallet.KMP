@@ -1,31 +1,86 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountProjectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 
 @AndroidEntryPoint
-class AccountProjectionFragment: FragmentBase() {
+class AccountProjectionFragment : FragmentBase() {
     private var _binging: FragmentAccountProjectionBinding? = null
     private val binging get() = _binging!!
 
     private val viewModel by activityViewModels<AccountProjectionViewModel>()
+    private val monthsDebounceFlow = MutableStateFlow<Int?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        viewModel.setAccountId(requireArguments().getUUID(AccountProjectionActivity.EXTRA_ACCOUNT_ID))
+    }
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binging = FragmentAccountProjectionBinding.inflate(inflater, container, false)
         binging.projectionSlider.setLabelFormatter {
             val length = it.toInt()
             if (length < 11) "${length + 1} month(s)" else "${length - 10} year(s)"
         }
+        binging.projectionSlider.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) {
+                val length = value.toInt()
+                val monthCount = if (length < 12) length + 1 else (length - 10) * 12
+                monthsDebounceFlow.update { monthCount }
+            }
+        }
         return binging.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.monthsCount.take(1).collect {
+                    binging.projectionSlider.value =
+                        if (it < 12) (it - 1).toFloat() else (it / 12.0f) + 10
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            viewModel.schedules.collect {
+                it.forEach { x ->
+                    Log.d(
+                        "Projection", "${x.transaction.nextPayDate} - ${x.transaction.amount}"
+                    )
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            monthsDebounceFlow
+                .filterNotNull()
+                .debounce(500)
+                .distinctUntilChanged()
+                .collect { viewModel.setMonthCount(it) }
+        }
     }
 }
