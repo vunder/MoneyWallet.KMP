@@ -9,6 +9,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -28,6 +29,7 @@ class AccountProjectionFragment : FragmentBase() {
 
     private val viewModel by activityViewModels<AccountProjectionViewModel>()
     private val monthsDebounceFlow = MutableStateFlow<Int?>(null)
+    private val adapter = AccountProjectionAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +52,9 @@ class AccountProjectionFragment : FragmentBase() {
                 monthsDebounceFlow.update { monthCount }
             }
         }
+        binging.schedule.layoutManager = LinearLayoutManager(requireContext())
+        binging.schedule.adapter = adapter
+
         return binging.root
     }
 
@@ -67,6 +72,7 @@ class AccountProjectionFragment : FragmentBase() {
 
         lifecycleScope.launch {
             viewModel.schedules.collect {
+                adapter.submitList(it)
                 it.forEach { x ->
                     Log.d(
                         "Projection", "${x.transaction.nextPayDate} - ${x.transaction.amount}"
