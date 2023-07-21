@@ -5,6 +5,7 @@ import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -36,7 +37,11 @@ class ProjectionHolder(
         binding.transactionReceiver.text = schedule.receiver?.name
         binding.transactionReceiver.visibility =
             if (schedule.receiver?.name.isNullOrBlank()) View.GONE else View.VISIBLE
-        binding.transactionMemo.text = schedule.transaction.memo
+        binding.transactionMemo.text = MemoTemplatesHelper.processTemplates(
+            itemView.context,
+            schedule.transaction.memo,
+            schedule.transaction.nextPayDate
+        )
         binding.transactionMemo.visibility =
             if (schedule.transaction.memo.isNullOrBlank()) View.GONE else View.VISIBLE
     }

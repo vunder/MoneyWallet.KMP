@@ -78,14 +78,7 @@ class AccountProjectionFragment : FragmentBase() {
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             viewModel.schedules.collect {
-                it.forEach { x ->
-                    x.currency?.setPreserveDecimals(preserveDecimals)
-                    x.transaction.memo = MemoTemplatesHelper.processTemplates(
-                        requireContext(),
-                        x.transaction.memo,
-                        x.transaction.nextPayDate
-                    )
-                }
+                it.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
                 adapter.submitList(it)
                 it.forEach { x ->
                     Log.d(
