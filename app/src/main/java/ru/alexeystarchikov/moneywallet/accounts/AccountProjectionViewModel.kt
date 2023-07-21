@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -37,8 +38,9 @@ class AccountProjectionViewModel @Inject constructor(
             accountIdFlow
                 .filter { it.isNotEmpty() }
                 .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
-            monthsCountFlow
-        ) { schedules, months ->
+            monthsCountFlow,
+            database.accountRepo.allWithCurrency
+        ) { schedules, months, accounts ->
             val maxDate = Calendar.getInstance(Locale.getDefault()).apply {
                 resetTime()
                 set(Calendar.DATE, 1)
@@ -51,13 +53,22 @@ class AccountProjectionViewModel @Inject constructor(
                     list.add(item.copy(transaction = item.transaction.copy()))
                     continue
                 }
-                while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute())
-                {
+                while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {
                     list.add(item.copy(transaction = item.transaction.copy()))
                     item.transaction.apply {
                         ++payedCount
                         nextPayDate = this.getNextPayDate()
                     }
+                }
+            }
+            list.forEach {
+                it.currency = accounts.find { c -> c.account.id == it.account?.id }?.currency
+                if (it.transaction.otherTransactionId != null) {
+                    it.otherTransaction =
+                        database.scheduledTransactionDao.getFlow(it.transaction.otherTransactionId!!)
+                            .firstOrNull()
+                    it.otherAccount =
+                        accounts.find { c -> c.account.id == it.otherTransaction?.accountId }?.account
                 }
             }
             list.sortedBy { it.transaction.nextPayDate }
