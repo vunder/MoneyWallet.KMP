@@ -5,33 +5,33 @@ import androidx.room.Ignore
 import androidx.room.Relation
 import ru.alexeystarchikov.moneywallet.models.*
 
-class ScheduledTransactionDetails {
+data class ScheduledTransactionDetails(
     @Embedded
-    lateinit var transaction: ScheduledTransaction
+    var transaction: ScheduledTransaction = ScheduledTransaction(),
 
     @Relation(
         parentColumn = "AccountAccountID",
         entityColumn = "AccountID"
     )
-    var account: Account? = null
+    var account: Account? = null,
 
     @Relation(
         parentColumn = "ReceiverReceiverID",
         entityColumn = "ReceiverID"
     )
-    var receiver: Receiver? = null
+    var receiver: Receiver? = null,
 
     @Relation(
         parentColumn = "CategoryCategoryID",
         entityColumn = "CategoryID"
     )
-    var category: Category? = null
+    var category: Category? = null,
 
     @Relation(
         parentColumn = "ProjectProjectID",
         entityColumn = "ProjectID"
     )
-    var project: Project? = null
+    var project: Project? = null,
 
 //    @Relation(
 //        parentColumn = "AccountAccountID",
@@ -43,26 +43,26 @@ class ScheduledTransactionDetails {
 //        )
 //    )
     @Ignore
-    var currency: Currency? = null
+    var currency: Currency? = null,
 
     @Ignore
-    var rate = 1.0
+    var rate: Double = 1.0,
 
     @Ignore
-    var hasSplits = false
+    var hasSplits: Boolean = false,
 
     @Relation(
         parentColumn = "OtherTransactionScheduleID",
         entityColumn = "ScheduleID"
     )
-    var otherTransaction: ScheduledTransaction? = null
+    var otherTransaction: ScheduledTransaction? = null,
 
     @Ignore
-    var otherAccount: Account? = null
+    var otherAccount: Account? = null,
     @Ignore
-    var otherReceiver: Receiver? = null
+    var otherReceiver: Receiver? = null,
     @Ignore
-    var otherCategory: Category? = null
+    var otherCategory: Category? = null,
     @Ignore
     var otherProject: Project? = null
-}
+)
