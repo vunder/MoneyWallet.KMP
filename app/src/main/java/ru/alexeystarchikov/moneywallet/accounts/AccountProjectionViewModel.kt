@@ -69,8 +69,7 @@ class AccountProjectionViewModel @Inject constructor(
                     }
                 }
             }
-            val s = list.sortedBy { it.transaction.date }
-            s
+            list.sortedBy { it.transaction.date }
         }
 
     fun setAccountId(value: UUID) =
