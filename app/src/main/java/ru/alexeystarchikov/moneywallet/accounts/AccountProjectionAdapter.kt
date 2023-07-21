@@ -7,8 +7,9 @@ import androidx.recyclerview.widget.ListAdapter
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionBinding
 
-class AccountProjectionAdapter :
-    ListAdapter<ScheduledTransactionDetails, ProjectionHolder>(callback) {
+class AccountProjectionAdapter(
+    private val dateFormat: String
+) : ListAdapter<ScheduledTransactionDetails, ProjectionHolder>(callback) {
     companion object {
         val callback = object : DiffUtil.ItemCallback<ScheduledTransactionDetails>() {
             override fun areItemsTheSame(
@@ -32,7 +33,8 @@ class AccountProjectionAdapter :
                 LayoutInflater.from(parent.context),
                 parent,
                 false
-            )
+            ),
+            dateFormat
         )
 
 
