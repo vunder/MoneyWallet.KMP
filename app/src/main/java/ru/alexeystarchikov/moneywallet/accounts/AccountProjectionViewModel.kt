@@ -41,6 +41,14 @@ class AccountProjectionViewModel @Inject constructor(
             monthsCountFlow,
             database.accountRepo.allWithCurrency
         ) { schedules, months, accounts ->
+            schedules.forEach {
+                it.currency = accounts.find { c -> c.account.id == it.account?.id }?.currency
+                if (it.otherTransaction != null) {
+                    it.otherAccount =
+                        accounts.find { c -> c.account.id == it.otherTransaction?.accountId }?.account
+                }
+            }
+
             val maxDate = Calendar.getInstance(Locale.getDefault()).apply {
                 resetTime()
                 set(Calendar.DATE, 1)
@@ -49,29 +57,20 @@ class AccountProjectionViewModel @Inject constructor(
             val list = mutableListOf<ScheduledTransactionDetails>()
             for (schedule in schedules) {
                 val item = schedule.copy(transaction = schedule.transaction.copy())
-                if (item.transaction.type == ScheduleType.None) {
-                    list.add(item.copy(transaction = item.transaction.copy()))
+                if (item.transaction.type == ScheduleType.None || item.transaction.type == ScheduleType.Once) {
+                    list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
                     continue
                 }
                 while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {
-                    list.add(item.copy(transaction = item.transaction.copy()))
+                    list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
                     item.transaction.apply {
                         ++payedCount
                         nextPayDate = this.getNextPayDate()
                     }
                 }
             }
-            list.forEach {
-                it.currency = accounts.find { c -> c.account.id == it.account?.id }?.currency
-                if (it.transaction.otherTransactionId != null) {
-                    it.otherTransaction =
-                        database.scheduledTransactionDao.getFlow(it.transaction.otherTransactionId!!)
-                            .firstOrNull()
-                    it.otherAccount =
-                        accounts.find { c -> c.account.id == it.otherTransaction?.accountId }?.account
-                }
-            }
-            list.sortedBy { it.transaction.nextPayDate }
+            val s = list.sortedBy { it.transaction.date }
+            s
         }
 
     fun setAccountId(value: UUID) =
