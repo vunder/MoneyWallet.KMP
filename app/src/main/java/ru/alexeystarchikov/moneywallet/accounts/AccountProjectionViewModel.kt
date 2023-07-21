@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -66,7 +67,8 @@ class AccountProjectionViewModel @Inject constructor(
                     item.transaction.apply {
                         ++payedCount
                         nextPayDate = if (first)
-                            database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)?.nextPayDate
+                            database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
+                                .first()?.nextPayDate
                                 ?: this.getNextPayDate()
                         else
                             this.getNextPayDate()

@@ -77,7 +77,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         return Result.success(resultData)
     }
 
-    private fun processAutoExecution(database: MoneyWalletDatabase) {
+    private suspend fun processAutoExecution(database: MoneyWalletDatabase) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
         calendar.add(
