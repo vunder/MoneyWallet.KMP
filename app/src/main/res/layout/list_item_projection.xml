@@ -1,25 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:paddingHorizontal="8dp">
 
-    <TextView
-        android:id="@+id/date"
+    <LinearLayout
+        android:id="@+id/layout_transaction_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        tools:text="01.01.2000" />
+        android:orientation="vertical"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/transaction_date_year"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="2014"
+            android:textSize="9sp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:gravity="end"/>
+
+        <TextView
+            android:id="@+id/transaction_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="20.11"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="12sp"/>
+        <TextView
+            android:id="@+id/transaction_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="08:53"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="9sp"
+            android:visibility="gone" />
+
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/amount"
+        android:id="@+id/transaction_category"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        tools:text="Cat1:Cat2"
+        android:textColor="?android:attr/textColorPrimary"
+        app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transaction_date"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/transaction_receiver"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        tools:text="Some receiver"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:textColor="?android:attr/textColorPrimary"
+        app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transaction_date"
+        app:layout_constraintTop_toBottomOf="@id/transaction_category"/>
+
+    <TextView
+        android:id="@+id/transaction_project"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        tools:text="Project1:Project2"
+        app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transaction_date"
+        app:layout_constraintTop_toBottomOf="@id/transaction_receiver"/>
+
+    <TextView
+        android:id="@+id/transaction_memo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginStart="8dp"
+        tools:text="Some notes for transaction"
+        android:textSize="10sp"
+        app:layout_constraintEnd_toStartOf="@id/layout_transaction_account_amount"
+        app:layout_constraintStart_toEndOf="@id/layout_transaction_date"
+        app:layout_constraintTop_toBottomOf="@id/transaction_project"/>
+
+    <LinearLayout
+        android:id="@+id/layout_transaction_account_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        tools:text="-100.00" />
+        android:orientation="vertical"
+        android:gravity="end"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
+        <TextView
+            android:id="@+id/transaction_amount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="-$145.64"/>
+
+        <TextView
+            android:id="@+id/transaction_account_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            tools:text="My Cash"/>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

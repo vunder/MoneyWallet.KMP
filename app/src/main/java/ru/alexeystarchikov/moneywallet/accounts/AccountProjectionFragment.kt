@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountProjectionBinding
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 
@@ -77,7 +78,14 @@ class AccountProjectionFragment : FragmentBase() {
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
             viewModel.schedules.collect {
-                it.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
+                it.forEach { x ->
+                    x.currency?.setPreserveDecimals(preserveDecimals)
+                    x.transaction.memo = MemoTemplatesHelper.processTemplates(
+                        requireContext(),
+                        x.transaction.memo,
+                        x.transaction.nextPayDate
+                    )
+                }
                 adapter.submitList(it)
                 it.forEach { x ->
                     Log.d(
