@@ -288,9 +288,6 @@ class LicenseServiceImpl(
             return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
                 NetworkCapabilities.NET_CAPABILITY_VALIDATED
             )
-
-            val activeNetwork = connectivityManager.activeNetworkInfo
-            return activeNetwork != null && activeNetwork.isConnected
         }
         return false
     }
