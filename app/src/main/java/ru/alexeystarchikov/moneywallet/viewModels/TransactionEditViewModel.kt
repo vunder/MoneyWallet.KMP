@@ -15,6 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import okhttp3.internal.wait
 import ru.alexeystarchikov.moneywallet.NoAccountsException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -1327,7 +1328,8 @@ class TransactionEditViewModel @Inject constructor(
                         scheduledSplit.transactionId = mTransactionId
                         scheduledSplits.add(scheduledSplit)
                     }
-                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
+                    viewModelScope.launch { scheduledTransaction.skip(mDatabase, otherScheduledTransaction) }.wait()
+//                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
                 } else {
                     scheduledSplits =
                         mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()

@@ -27,6 +27,7 @@ import javax.inject.Inject
 class AccountMenuBottomSheetFragment private constructor(
     private val account: AccountWithCurrency
 ) : BottomSheetDialogFragment() {
+    var onProjection: ((Account) -> Unit)? = null
     var onEditAccount: ((Account) -> Unit)? = null
     var onDeleteAccount: ((Account) -> Unit)? = null
 
@@ -84,6 +85,19 @@ class AccountMenuBottomSheetFragment private constructor(
             }
         }
 
+        lifecycleScope.launch {
+            mViewModel.hasProjection.collect {
+                binding.projection.visibility = if (it) View.VISIBLE else View.GONE
+            }
+        }
+
+        binding.projection.setOnClickListener {
+            lifecycleScope.launch {
+                delay(200)
+                onProjection?.invoke(account.account)
+                dismissAllowingStateLoss()
+            }
+        }
         binding.edit.setOnClickListener {
             lifecycleScope.launch {
                 delay(200)

@@ -93,7 +93,7 @@ class CreditCardAccountDetailsViewModelUnitTest {
         }
         Mockito.`when`(timeServiceMock.getCurrent()).thenReturn(calendar)
         Mockito.`when`(daoMock.getBalanceBeforeDate(any(UUID::class.java), any(Date::class.java)))
-            .thenReturn(BigDecimal.valueOf(-10_000))
+            .thenReturn(flowOf(BigDecimal.valueOf(-10_000)))
         Mockito.`when`(
             daoMock.getIncomesBetween(
                 any(UUID::class.java),

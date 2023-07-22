@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import java.util.*
@@ -40,5 +41,5 @@ abstract class HistoryScheduledTransactionDao {
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
-    abstract fun getLastHistory(scheduledTransactionId: UUID): HistoryScheduledTransaction?
+    abstract fun getLastHistory(scheduledTransactionId: UUID): Flow<HistoryScheduledTransaction?>
 }

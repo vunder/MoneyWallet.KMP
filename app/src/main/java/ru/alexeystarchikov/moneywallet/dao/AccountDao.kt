@@ -86,7 +86,7 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getBalanceBeforeDate(accountId: UUID, date: Date): BigDecimal
+    abstract fun getBalanceBeforeDate(accountId: UUID, date: Date): Flow<BigDecimal>
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
@@ -129,4 +129,7 @@ abstract class AccountDao {
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
     abstract fun getAccountsWithCurrency(currencyId: UUID): List<Account>
+
+    @Query("SELECT COUNT(1) > 0 FROM ScheduledTransaction WHERE AccountAccountID=:accountId")
+    abstract fun hasProjection(accountId: UUID): Flow<Boolean>
 }

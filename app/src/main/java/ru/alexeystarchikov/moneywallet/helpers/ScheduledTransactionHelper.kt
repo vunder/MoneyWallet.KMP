@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
+import kotlinx.coroutines.flow.first
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.*
@@ -11,11 +12,11 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.*
 
-fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
+suspend fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
     return this.execute(context, database, false)
 }
 
-fun ScheduledTransaction.execute(
+suspend fun ScheduledTransaction.execute(
     context: Context,
     database: MoneyWalletDatabase,
     sync: Boolean = false
@@ -73,7 +74,7 @@ fun ScheduledTransaction.updateHistory(
     }
 }
 
-fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
+suspend fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
     this.payedCount = this.payedCount + 1
     if (otherModel != null) {
         otherModel.payedCount = this.payedCount
@@ -84,7 +85,7 @@ fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: Schedul
     } else {
         //Setting new execution date
         val historyItem = database.historyScheduledTransactionDao
-            .getLastHistory(this.id)
+            .getLastHistory(this.id).first()
         this.nextPayDate = if (historyItem != null) {
             this.getNextPayDate(historyItem.nextPayDate)
         } else {
@@ -107,7 +108,7 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
     dao.remove(this)
 }
 
-private fun doExecuteScheduledTransaction(
+private suspend fun doExecuteScheduledTransaction(
     context: Context,
     database: MoneyWalletDatabase,
     model: ScheduledTransaction,

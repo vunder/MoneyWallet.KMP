@@ -84,4 +84,8 @@ abstract class ScheduledTransactionDao {
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
     abstract fun getSplit(splitId: UUID): ScheduledSplit?
+
+    @Transaction
+    @Query("SELECT * FROM ScheduledTransaction WHERE AccountAccountID=:accountId ORDER BY NextPayDate")
+    abstract fun getProjectionFlow(accountId: UUID): Flow<List<ScheduledTransactionDetails>>
 }

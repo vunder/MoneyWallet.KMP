@@ -2,9 +2,11 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
@@ -64,39 +66,43 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun hasNoAccounts() = !mDatabase.accountDao.hasItems()
 
     fun execute(context: Context, transaction: ScheduledTransactionDetails) {
-        transaction.transaction.execute(
-            context,
-            mDatabase,
-            sync = true
-        )
+        viewModelScope.launch {
+            transaction.transaction.execute(
+                context,
+                mDatabase,
+                sync = true
+            )
+        }
     }
 
     fun skip(transaction: ScheduledTransactionDetails) {
-        //Skipping item
-        val scheduledSplits =
-            mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-        transaction.transaction.skip(mDatabase, transaction.otherTransaction)
-        //Updating history
-        transaction.transaction.updateHistory(
-            mDatabase,
-            transaction.otherTransaction,
-            scheduledSplits,
-            ScheduleEditHistory.Skip
-        )
-        if (transaction.transaction.isNothingToExecute()) {
+        viewModelScope.launch {
+            //Skipping item
+            val scheduledSplits =
+                mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
+            transaction.transaction.skip(mDatabase, transaction.otherTransaction)
+            //Updating history
             transaction.transaction.updateHistory(
                 mDatabase,
                 transaction.otherTransaction,
                 scheduledSplits,
-                ScheduleEditHistory.NothingToExecute
+                ScheduleEditHistory.Skip
+            )
+            if (transaction.transaction.isNothingToExecute()) {
+                transaction.transaction.updateHistory(
+                    mDatabase,
+                    transaction.otherTransaction,
+                    scheduledSplits,
+                    ScheduleEditHistory.NothingToExecute
+                )
+            }
+            GlobalBus.post(
+                DataChangeNotification(
+                    "ScheduledTransaction",
+                    transaction.transaction
+                )
             )
         }
-        GlobalBus.post(
-            DataChangeNotification(
-                "ScheduledTransaction",
-                transaction.transaction
-            )
-        )
     }
 
     fun postpone(transaction: ScheduledTransactionDetails, date: Date) {

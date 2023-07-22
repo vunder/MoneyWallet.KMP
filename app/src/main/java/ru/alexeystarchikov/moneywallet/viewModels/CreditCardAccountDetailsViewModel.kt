@@ -56,7 +56,7 @@ class CreditCardAccountDetailsViewModel @Inject constructor(
                         DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
             )
             val statementBalance =
-                database.accountDao.getBalanceBeforeDate(account.id, statementDate)
+                database.accountDao.getBalanceBeforeDate(account.id, statementDate).first()
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
                 result.add("statement_date_balance" to currency.amountToText(statementBalance))
