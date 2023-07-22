@@ -5,6 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?android:attr/colorPrimary"
     android:paddingTop="10dp"
     android:paddingBottom="10dp"
     android:paddingHorizontal="8dp">
@@ -16,6 +17,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        android:textColor="?android:attr/textColorPrimary"
         android:textSize="26sp"
         tools:text="April 2023"/>
 
@@ -25,6 +27,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/period_header"
         app:layout_constraintStart_toStartOf="parent"
+        android:textColor="?android:attr/textColorPrimary"
         tools:text="$100 500.12"/>
 
     <TextView
@@ -33,6 +36,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/period_header"
         app:layout_constraintEnd_toEndOf="parent"
+        android:textColor="?android:attr/textColorPrimary"
         tools:text="$534 012.87"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
