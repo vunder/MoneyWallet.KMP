@@ -66,11 +66,13 @@ class AccountProjectionViewModel @Inject constructor(
                     list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
                     item.transaction.apply {
                         ++payedCount
-                        nextPayDate = if (first)
-                            database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
-                                .first()?.nextPayDate
+                        nextPayDate = if (first) {
+                            val history =
+                                database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
+                                    .first()
+                            history?.let { this.getNextPayDate(it.nextPayDate) }
                                 ?: this.getNextPayDate()
-                        else
+                        } else
                             this.getNextPayDate()
                     }
                     first = false
