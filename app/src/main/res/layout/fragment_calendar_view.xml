@@ -4,25 +4,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.applandeo.materialcalendarview.CalendarView
+    <com.kizitonwose.calendar.view.CalendarView
         android:id="@+id/calendarView"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        app:abbreviationsBarColor="?android:attr/colorBackground"
-        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"
-        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"
-        app:daysLabelsColor="?android:attr/textColorPrimary"
-        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"
-        app:eventsEnabled="true"
-        app:headerColor="?android:attr/colorPrimary"
-        app:headerLabelColor="?android:attr/textColorPrimaryInverse"
-        app:highlightedDaysLabelsColor="#0acd01"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:cv_dayViewResource="@layout/calendar_day_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:pagesColor="?android:attr/colorBackground"
-        app:selectionColor="?android:attr/colorPrimary"
-        app:type="one_day_picker" />
+        app:layout_constraintTop_toTopOf="parent"/>
+<!--        app:abbreviationsBarColor="?android:attr/colorBackground"-->
+<!--        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"-->
+<!--        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"-->
+<!--        app:daysLabelsColor="?android:attr/textColorPrimary"-->
+<!--        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"-->
+<!--        app:eventsEnabled="true"-->
+<!--        app:headerColor="?android:attr/colorPrimary"-->
+<!--        app:headerLabelColor="?android:attr/textColorPrimaryInverse"-->
+<!--        app:highlightedDaysLabelsColor="#0acd01"-->
+<!--        app:pagesColor="?android:attr/colorBackground"-->
+<!--        app:selectionColor="?android:attr/colorPrimary"-->
+<!--        app:type="one_day_picker" />-->
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"

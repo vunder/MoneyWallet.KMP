@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
@@ -15,10 +16,10 @@ import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
-import com.applandeo.materialcalendarview.CalendarDay
-import com.applandeo.materialcalendarview.EventDay
-import com.applandeo.materialcalendarview.listeners.OnCalendarPageChangeListener
-import com.applandeo.materialcalendarview.listeners.OnDayClickListener
+import com.kizitonwose.calendar.core.CalendarDay
+import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
+import com.kizitonwose.calendar.view.MonthDayBinder
+import com.kizitonwose.calendar.view.ViewContainer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.CalendarViewModel
 import java.math.BigDecimal
+import java.time.YearMonth
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.min
@@ -58,35 +60,58 @@ class CalendarViewFragment : FragmentBase() {
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
     private lateinit var job: Job
 
+
+    class DayViewContainer(view: View) : ViewContainer(view) {
+        val textView = view.findViewById<TextView>(R.id.calendarDayText)
+
+        // With ViewBinding
+        // val textView = CalendarDayLayoutBinding.bind(view).calendarDayText
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
-        val pageListener = object : OnCalendarPageChangeListener {
-            override fun onChange() {
-                CoroutineScope(Dispatchers.IO).launch {
-                    refreshEvents()
-                }
-                CoroutineScope(Dispatchers.IO).launch {
-                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-                }
+        binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
+            override fun create(view: View): DayViewContainer = DayViewContainer(view)
+
+            override fun bind(container: DayViewContainer, data: CalendarDay) {
+                container.textView.text = data.date.dayOfMonth.toString()
             }
         }
-        binding.calendarView.setOnForwardPageChangeListener(pageListener)
-        binding.calendarView.setOnPreviousPageChangeListener(pageListener)
-        binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
-            override fun onDayClick(eventDay: EventDay) {
-                if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        showTransactionsForDay(eventDay.calendar.time)
-                    }
-                    val day = CalendarDay(eventDay.calendar)
-                    binding.calendarView.setCalendarDays(listOf(day))
-                }
-            }
-        })
+
+        val currentMonth = YearMonth.now()
+        val startMonth = currentMonth.minusMonths(100)  // Adjust as needed
+        val endMonth = currentMonth.plusMonths(100)  // Adjust as needed
+        val firstDayOfWeek = firstDayOfWeekFromLocale() // Available from the library
+        binding.calendarView.setup(startMonth, endMonth, firstDayOfWeek)
+        binding.calendarView.scrollToMonth(currentMonth)
+
+//        val pageListener = object : OnCalendarPageChangeListener {
+//            override fun onChange() {
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    refreshEvents()
+//                }
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+//                }
+//            }
+//        }
+//        binding.calendarView.setOnForwardPageChangeListener(pageListener)
+//        binding.calendarView.setOnPreviousPageChangeListener(pageListener)
+//        binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
+//            override fun onDayClick(eventDay: EventDay) {
+//                if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
+//                    CoroutineScope(Dispatchers.IO).launch {
+//                        showTransactionsForDay(eventDay.calendar.time)
+//                    }
+//                    val day = CalendarDay(eventDay.calendar)
+//                    binding.calendarView.setCalendarDays(listOf(day))
+//                }
+//            }
+//        })
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         transactionAdapter = TransactionAdapter(
             requireContext(),
@@ -106,7 +131,7 @@ class CalendarViewFragment : FragmentBase() {
                 return@setOnClickListener
             }
 
-            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
+//            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
 //            addScheduledTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
         }
         return binding.root
@@ -119,7 +144,7 @@ class CalendarViewFragment : FragmentBase() {
             refreshEvents()
         }
         CoroutineScope(Dispatchers.IO).launch {
-            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
 
@@ -141,55 +166,55 @@ class CalendarViewFragment : FragmentBase() {
             refreshEvents()
         }
         CoroutineScope(Dispatchers.IO).launch {
-            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
         }
     }
 
     private suspend fun refreshEvents() {
-        val events = ArrayList<EventDay>()
-        for (i in -6..43) {
-            val c = binding.calendarView.currentPageDate.clone() as Calendar
-            c.add(Calendar.DATE, i)
-            val e = getEvents(c.time)
-            if (e != null)
-                events.add(e)
-        }
-        withContext(Dispatchers.Main) {
-            binding.calendarView.setEvents(events)
-        }
+//        val events = ArrayList<EventDay>()
+//        for (i in -6..43) {
+//            val c = binding.calendarView.currentPageDate.clone() as Calendar
+//            c.add(Calendar.DATE, i)
+//            val e = getEvents(c.time)
+//            if (e != null)
+//                events.add(e)
+//        }
+//        withContext(Dispatchers.Main) {
+//            binding.calendarView.setEvents(events)
+//        }
     }
 
-    private fun getEvents(date: Date): EventDay? {
-        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
-//            .filter { x -> x.otherTransactionId == null }
-        val schedules =
-            database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
-        val count = min(9, transactions.size + schedules.size)
-        val paths = ArrayList<VectorDrawableCreator.PathData>()
-        for (i in 0 until count) {
-            val color = when {
-                i < schedules.size -> R.color.colorAccentLight// R.color.colorAccent
-                transactions[i - schedules.size].otherTransactionId != null -> R.color.amountTransfer
-                transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
-                else -> R.color.amountNegative
-            }
-            paths.add(
-                getDot(
-                    i / 3,
-                    i % 3,
-                    getColor(requireContext(), color)
-                )
-            )
-        }
-        if (paths.isEmpty())
-            return null
-        val drawable =
-            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
-                ?: return null
-        val calendar = Calendar.getInstance()
-        calendar.time = date
-        return EventDay(calendar, drawable)
-    }
+//    private fun getEvents(date: Date): EventDay? {
+//        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
+////            .filter { x -> x.otherTransactionId == null }
+//        val schedules =
+//            database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
+//        val count = min(9, transactions.size + schedules.size)
+//        val paths = ArrayList<VectorDrawableCreator.PathData>()
+//        for (i in 0 until count) {
+//            val color = when {
+//                i < schedules.size -> R.color.colorAccentLight// R.color.colorAccent
+//                transactions[i - schedules.size].otherTransactionId != null -> R.color.amountTransfer
+//                transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
+//                else -> R.color.amountNegative
+//            }
+//            paths.add(
+//                getDot(
+//                    i / 3,
+//                    i % 3,
+//                    getColor(requireContext(), color)
+//                )
+//            )
+//        }
+//        if (paths.isEmpty())
+//            return null
+//        val drawable =
+//            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
+//                ?: return null
+//        val calendar = Calendar.getInstance()
+//        calendar.time = date
+//        return EventDay(calendar, drawable)
+//    }
 
     override fun onDestroyView() {
         super.onDestroyView()
