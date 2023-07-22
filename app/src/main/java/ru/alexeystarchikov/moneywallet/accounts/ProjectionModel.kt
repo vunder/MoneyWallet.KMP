@@ -21,6 +21,7 @@ sealed class ProjectionModel {
     data class ProjectionHeader(
         val date: Date,
         val amount: BigDecimal,
-        val balance: BigDecimal
+        val balance: BigDecimal,
+        val currency: Currency
     ) : ProjectionModel(), StickyHeader
 }

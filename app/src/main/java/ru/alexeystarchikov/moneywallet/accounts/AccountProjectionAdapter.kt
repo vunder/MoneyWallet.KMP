@@ -4,12 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionHeaderBinding
 
 class AccountProjectionAdapter(
     private val dateFormat: String
-) : ListAdapter<ProjectionModel, ProjectionHolder>(callback), StickyHeaderHandler {
+) : ListAdapter<ProjectionModel, RecyclerView.ViewHolder>(callback), StickyHeaderHandler {
     companion object {
         val callback = object : DiffUtil.ItemCallback<ProjectionModel>() {
             override fun areItemsTheSame(
@@ -36,24 +38,35 @@ class AccountProjectionAdapter(
     }
 
     override fun getItemViewType(position: Int): Int =
-        if (getItem(position) is ProjectionModel.ProjectionData)
-            0
+        if (getItem(position) is ProjectionModel.ProjectionData) 0 else 1
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
+        if (viewType == 0)
+            ProjectionHolder(
+                ListItemProjectionBinding.inflate(
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false
+                ),
+                dateFormat
+            )
         else
-            1
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectionHolder =
-        ProjectionHolder(
-            ListItemProjectionBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false
-            ),
-            dateFormat
-        )
+            ProjectionHeaderHolder(
+                ListItemProjectionHeaderBinding.inflate(
+                    LayoutInflater.from(parent.context),
+                    parent,
+                    false
+                )
+            )
 
 
-    override fun onBindViewHolder(holder: ProjectionHolder, position: Int) =
-        holder.bind(getItem(position) as ProjectionModel.ProjectionData)
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = getItem(position)
+        if (item is ProjectionModel.ProjectionData)
+            (holder as ProjectionHolder).bind(item)
+        else if (item is ProjectionModel.ProjectionHeader)
+            (holder as ProjectionHeaderHolder).bind(item)
+    }
 
     override fun getAdapterData(): MutableList<*> = currentList
 }
