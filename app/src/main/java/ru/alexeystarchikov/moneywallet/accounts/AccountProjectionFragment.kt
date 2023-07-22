@@ -21,10 +21,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountProjectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import java.math.BigDecimal
 import java.util.Calendar
 
 @AndroidEntryPoint
@@ -82,7 +80,11 @@ class AccountProjectionFragment : FragmentBase() {
 
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            combine(viewModel.schedules, viewModel.mainCurrency) { list, mainCurrency ->
+            combine(
+                viewModel.schedules,
+                viewModel.accountBalance,
+                viewModel.mainCurrency
+            ) { list, accountBalance, mainCurrency ->
                 list.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
                 val data = list.map {
                     ProjectionModel.ProjectionData(
@@ -104,16 +106,20 @@ class AccountProjectionFragment : FragmentBase() {
                         set(Calendar.DATE, 1)
                     }.time
                 }
-                groups.map {
+                var balance = accountBalance
+                val projection = groups.map {
+                    val amount = it.value.sumOf { x -> x.amount }
+                    balance += amount
                     listOf(
                         ProjectionModel.ProjectionHeader(
                             it.key,
-                            it.value.sumOf { x -> x.amount },
-                            BigDecimal.TEN,
+                            amount,
+                            balance,
                             mainCurrency
                         )
                     ) + it.value
                 }.flatten()
+                projection
             }.collect { adapter.submitList(it) }
         }
 

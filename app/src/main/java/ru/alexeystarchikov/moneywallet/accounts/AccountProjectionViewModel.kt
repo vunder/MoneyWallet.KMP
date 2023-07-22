@@ -82,6 +82,13 @@ class AccountProjectionViewModel @Inject constructor(
     val mainCurrency
         get() = database.currencyDao.mainCurrency()
 
+    val accountBalance
+        get() = accountIdFlow.flatMapLatest {
+            database.accountDao.getBalanceBeforeDate(
+                it, Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
+            )
+        }
+
     fun setAccountId(value: UUID) =
         accountIdFlow.update { value }
 
