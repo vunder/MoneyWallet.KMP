@@ -65,12 +65,12 @@ fun String.parseReceipt(): ReceiptInfo {
 
                 name.lowercase(locale).compareTo("n") == 0 -> {
                     try {
-                        result.type = value.toInt()
+                        result.type = value.trim().toInt()
                     } catch (ex: Exception) {
                         CrashesHelper.logError(
                             ex,
                             "parseReceipt.type_value",
-                            mutableMapOf("input" to this, "n_value" to value)
+                            mutableMapOf("input" to this, "n_value" to "`${value}`")
                         )
                     }
                 }
