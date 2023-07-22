@@ -11,6 +11,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -20,7 +21,11 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountProjectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import java.math.BigDecimal
+import java.util.Calendar
 
 @AndroidEntryPoint
 class AccountProjectionFragment : FragmentBase() {
@@ -56,7 +61,7 @@ class AccountProjectionFragment : FragmentBase() {
             }
         }
         binging.schedule.layoutManager = StickyLayoutManager(context, adapter).apply {
-            elevateHeaders(true)
+            elevateHeaders(false)
         }
         binging.schedule.adapter = adapter
 
@@ -77,7 +82,7 @@ class AccountProjectionFragment : FragmentBase() {
 
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            viewModel.schedules.collect { list ->
+            combine(viewModel.schedules, viewModel.mainCurrency) { list, mainCurrency ->
                 list.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
                 val data = list.map {
                     ProjectionModel.ProjectionData(
@@ -92,8 +97,24 @@ class AccountProjectionFragment : FragmentBase() {
                         it.transaction.memo
                     )
                 }
-                adapter.submitList(data)
-            }
+                val groups = data.groupBy {
+                    Calendar.getInstance().apply {
+                        time = it.date
+                        resetTime()
+                        set(Calendar.DATE, 1)
+                    }.time
+                }
+                groups.map {
+                    listOf(
+                        ProjectionModel.ProjectionHeader(
+                            it.key,
+                            it.value.sumOf { x -> x.amount },
+                            BigDecimal.TEN,
+                            mainCurrency
+                        )
+                    ) + it.value
+                }.flatten()
+            }.collect { adapter.submitList(it) }
         }
 
         lifecycleScope.launch {

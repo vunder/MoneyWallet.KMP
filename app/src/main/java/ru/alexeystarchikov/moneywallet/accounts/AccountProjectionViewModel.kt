@@ -79,6 +79,9 @@ class AccountProjectionViewModel @Inject constructor(
             list.sortedBy { it.transaction.date }
         }
 
+    val mainCurrency
+        get() = database.currencyDao.mainCurrency()
+
     fun setAccountId(value: UUID) =
         accountIdFlow.update { value }
 
