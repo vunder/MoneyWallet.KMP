@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,7 +8,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
+import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -56,7 +55,9 @@ class AccountProjectionFragment : FragmentBase() {
                 monthsDebounceFlow.update { monthCount }
             }
         }
-        binging.schedule.layoutManager = LinearLayoutManager(requireContext())
+        binging.schedule.layoutManager = StickyLayoutManager(context, adapter).apply {
+            elevateHeaders(true)
+        }
         binging.schedule.adapter = adapter
 
         return binging.root
@@ -76,14 +77,22 @@ class AccountProjectionFragment : FragmentBase() {
 
         lifecycleScope.launch {
             val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            viewModel.schedules.collect {
-                it.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
-                adapter.submitList(it)
-                it.forEach { x ->
-                    Log.d(
-                        "Projection", "${x.transaction.nextPayDate} - ${x.transaction.amount}"
+            viewModel.schedules.collect { list ->
+                list.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
+                val data = list.map {
+                    ProjectionModel.ProjectionData(
+                        it.transaction.date,
+                        it.transaction.amount,
+                        it.currency!!,
+                        it.account!!.name,
+                        it.project?.fullName,
+                        it.category?.fullName,
+                        it.receiver?.name,
+                        it.otherAccount?.name,
+                        it.transaction.memo
                     )
                 }
+                adapter.submitList(data)
             }
         }
 

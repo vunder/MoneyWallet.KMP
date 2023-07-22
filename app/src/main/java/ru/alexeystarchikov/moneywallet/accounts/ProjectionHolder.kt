@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
@@ -18,40 +17,39 @@ class ProjectionHolder(
 ) : ViewHolder(binding.root) {
     private val dateFormatter = SimpleDateFormat(dateFormat, Locale.getDefault())
 
-    fun bind(schedule: ScheduledTransactionDetails) {
-        val year = schedule.transaction.date.getDateYear()
+    fun bind(data: ProjectionModel.ProjectionData) {
+        val year = data.date.getDateYear()
         if (year != DateTimeHelper.year) {
             binding.transactionDateYear.text = year.toString()
             binding.transactionDateYear.visibility = View.VISIBLE
         } else {
             binding.transactionDateYear.visibility = View.GONE
         }
-        binding.transactionDate.text = dateFormatter.format(schedule.transaction.nextPayDate)
-        binding.transactionAmount.text =
-            schedule.currency?.amountToText(schedule.transaction.amount)
-        binding.transactionAccountName.text = schedule.account?.name
-        binding.transactionProject.text = schedule.project?.fullName
+        binding.transactionDate.text = dateFormatter.format(data.date)
+        binding.transactionAmount.text = data.currency.amountToText(data.amount)
+        binding.transactionAccountName.text = data.account
+        binding.transactionProject.text = data.project
         binding.transactionProject.visibility =
-            if (schedule.project?.fullName.isNullOrBlank()) View.GONE else View.VISIBLE
-        if (schedule.otherAccount == null) {
-            binding.transactionCategory.text = schedule.category?.fullName
+            if (data.project.isNullOrBlank()) View.GONE else View.VISIBLE
+        if (data.otherAccount.isNullOrBlank()) {
+            binding.transactionCategory.text = data.category
             binding.transactionCategory.visibility =
-                if (schedule.category?.fullName.isNullOrBlank()) View.GONE else View.VISIBLE
+                if (data.category.isNullOrBlank()) View.GONE else View.VISIBLE
         } else {
-            binding.transactionCategory.text = if (schedule.transaction.amount > BigDecimal.ZERO)
-                itemView.context.getString(R.string.transfer_source, schedule.otherAccount?.name)
+            binding.transactionCategory.text = if (data.amount > BigDecimal.ZERO)
+                itemView.context.getString(R.string.transfer_source, data.otherAccount)
             else
-                itemView.context.getString(R.string.transfer_dest, schedule.otherAccount?.name)
+                itemView.context.getString(R.string.transfer_dest, data.otherAccount)
         }
-        binding.transactionReceiver.text = schedule.receiver?.name
+        binding.transactionReceiver.text = data.receiver
         binding.transactionReceiver.visibility =
-            if (schedule.receiver?.name.isNullOrBlank()) View.GONE else View.VISIBLE
+            if (data.receiver.isNullOrBlank()) View.GONE else View.VISIBLE
         binding.transactionMemo.text = MemoTemplatesHelper.processTemplates(
             itemView.context,
-            schedule.transaction.memo,
-            schedule.transaction.date
+            data.memo,
+            data.date
         )
         binding.transactionMemo.visibility =
-            if (schedule.transaction.memo.isNullOrBlank()) View.GONE else View.VISIBLE
+            if (data.memo.isNullOrBlank()) View.GONE else View.VISIBLE
     }
 }
