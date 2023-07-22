@@ -79,8 +79,9 @@ class AccountProjectionViewModel @Inject constructor(
             list.sortedBy { it.transaction.date }
         }
 
-    val mainCurrency
-        get() = database.currencyDao.mainCurrency()
+    val currency
+        get() = accountIdFlow
+            .flatMapLatest { database.currencyRepo.getForAccountFlow(it) }
 
     val accountBalance
         get() = accountIdFlow.flatMapLatest {

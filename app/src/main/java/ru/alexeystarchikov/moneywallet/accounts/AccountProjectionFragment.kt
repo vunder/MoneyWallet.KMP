@@ -83,8 +83,8 @@ class AccountProjectionFragment : FragmentBase() {
             combine(
                 viewModel.schedules,
                 viewModel.accountBalance,
-                viewModel.mainCurrency
-            ) { list, accountBalance, mainCurrency ->
+                viewModel.currency
+            ) { list, accountBalance, currency ->
                 list.forEach { x -> x.currency?.setPreserveDecimals(preserveDecimals) }
                 val data = list.map {
                     ProjectionModel.ProjectionData(
@@ -115,7 +115,7 @@ class AccountProjectionFragment : FragmentBase() {
                             it.key,
                             amount,
                             balance,
-                            mainCurrency
+                            currency
                         )
                     ) + it.value
                 }.flatten()
