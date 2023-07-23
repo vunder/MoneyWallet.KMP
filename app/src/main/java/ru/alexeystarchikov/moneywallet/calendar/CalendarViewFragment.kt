@@ -157,6 +157,7 @@ class CalendarViewFragment : FragmentBase() {
                     container.imageView.visibility = View.GONE
                 }
                 container.view.setOnClickListener {
+//                    container.textView.setBackgroundColor(it.context.systemPrimaryColor)
                     CoroutineScope(Dispatchers.IO).launch {
                         val selectedDate = Date.from(
                             data.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
