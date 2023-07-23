@@ -144,10 +144,10 @@ class CalendarViewFragment : FragmentBase() {
                     binding.calendarView.notifyDateChanged(selectedDate!!)
                     oldDate?.let { d -> binding.calendarView.notifyDateChanged(d) }
                     CoroutineScope(Dispatchers.IO).launch {
-                        val selectedDate = Date.from(
+                        val transactionsDate = Date.from(
                             day.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
                         )
-                        showTransactionsForDay(selectedDate)
+                        showTransactionsForDay(transactionsDate)
                     }
                 }
 
