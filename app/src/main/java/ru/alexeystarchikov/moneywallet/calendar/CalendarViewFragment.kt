@@ -35,17 +35,20 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLayoutBinding
 import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLegendContainerBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import ru.alexeystarchikov.moneywallet.viewModels.CalendarViewModel
 import java.math.BigDecimal
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.*
 import javax.inject.Inject
@@ -60,7 +63,7 @@ class CalendarViewFragment : FragmentBase() {
     private var _binding: FragmentCalendarViewBinding? = null
     private val binding get() = _binding!!
     private lateinit var transactionAdapter: TransactionAdapter
-    private var scheduledTransactionAdapter: ScheduledTransactionAdapter? = null
+    private lateinit var scheduledTransactionAdapter: ScheduledTransactionAdapter
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
     private val editScheduledTransactionObserver =
@@ -77,10 +80,7 @@ class CalendarViewFragment : FragmentBase() {
     }
 
     class DayViewContainer(view: View) : ViewContainer(view) {
-        val textView = view.findViewById<TextView>(R.id.calendarDayText)
-
-        // With ViewBinding
-        // val textView = CalendarDayLayoutBinding.bind(view).calendarDayText
+        val textView = CalendarDayLayoutBinding.bind(view).calendarDayText
     }
 
     override fun onCreateView(
@@ -117,12 +117,33 @@ class CalendarViewFragment : FragmentBase() {
 
             override fun bind(container: DayViewContainer, data: CalendarDay) {
                 container.textView.text = data.date.dayOfMonth.toString()
+                container.view.setOnClickListener {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val selectedDate = Date.from(
+                            data.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                        )
+                        showTransactionsForDay(selectedDate)
+                    }
+//                    val day = CalendarDay(eventDay.calendar)
+//                    binding.calendarView.setCalendarDays(listOf(day))
+                }
             }
         }
 
         binding.calendarView.monthScrollListener = { month ->
             binding.monthYearText.text =
-                "${month.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.yearMonth.year}"
+                "${
+                    month.yearMonth.month.getDisplayName(
+                        TextStyle.FULL,
+                        Locale.getDefault()
+                    )
+                } ${month.yearMonth.year}"
+            CoroutineScope(Dispatchers.IO).launch {
+                refreshEvents()
+            }
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+//                }
         }
 
         binding.nextMonthImage.setOnClickListener {
@@ -144,36 +165,22 @@ class CalendarViewFragment : FragmentBase() {
         binding.calendarView.setup(startMonth, endMonth, firstDayOfWeek)
         binding.calendarView.scrollToMonth(currentMonth)
 
-//        val pageListener = object : OnCalendarPageChangeListener {
-//            override fun onChange() {
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    refreshEvents()
-//                }
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-//                }
-//            }
-//        }
-//        binding.calendarView.setOnForwardPageChangeListener(pageListener)
-//        binding.calendarView.setOnPreviousPageChangeListener(pageListener)
-//        binding.calendarView.setOnDayClickListener(object : OnDayClickListener {
-//            override fun onDayClick(eventDay: EventDay) {
-//                if (binding.calendarView.selectedDates.isEmpty() || binding.calendarView.firstSelectedDate != eventDay.calendar) {
-//                    CoroutineScope(Dispatchers.IO).launch {
-//                        showTransactionsForDay(eventDay.calendar.time)
-//                    }
-//                    val day = CalendarDay(eventDay.calendar)
-//                    binding.calendarView.setCalendarDays(listOf(day))
-//                }
-//            }
-//        })
-        binding.recyclerView.layoutManager = LinearLayoutManager(context)
         transactionAdapter = TransactionAdapter(
             requireContext(),
             database,
             { editTransactionObserver.launch(it) },
             null
         )
+        scheduledTransactionAdapter = ScheduledTransactionAdapter(
+            Currency(),
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            { id -> editScheduledTransactionObserver.launch(id) }
+        )
+        binding.recyclerView.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
+        }
+
         binding.addButton.setOnClickListener {
             if (!database.accountDao.hasItems()) {
                 if (context != null) {
@@ -187,7 +194,6 @@ class CalendarViewFragment : FragmentBase() {
             }
 
 //            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
-//            addScheduledTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
         }
 
         // Setting toolbar color programmatically
@@ -199,12 +205,12 @@ class CalendarViewFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        CoroutineScope(Dispatchers.IO).launch {
-            refreshEvents()
-        }
-        CoroutineScope(Dispatchers.IO).launch {
+//        CoroutineScope(Dispatchers.IO).launch {
+//            refreshEvents()
+//        }
+//        CoroutineScope(Dispatchers.IO).launch {
 //            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-        }
+//        }
     }
 
     override fun onDestroy() {
@@ -290,24 +296,6 @@ class CalendarViewFragment : FragmentBase() {
         if (::job.isInitialized)
             job.cancel()
         job = Job()
-
-        if (scheduledTransactionAdapter == null)
-            database.currencyRepo.mainCurrency
-                .take(1)
-                .collect { mainCurrency ->
-                    val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-                    mainCurrency.setPreserveDecimals(preserveDecimals)
-                    scheduledTransactionAdapter = ScheduledTransactionAdapter(
-                        mainCurrency,
-                        PreferencesHelper.getTransactionDateFormat(requireContext()),
-                        { id -> editScheduledTransactionObserver.launch(id) }
-                    )
-                    withContext(Dispatchers.Main) {
-                        if (binding.recyclerView.adapter == null)
-                            binding.recyclerView.adapter =
-                                ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
-                    }
-                }
 
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
         CoroutineScope(Dispatchers.IO).launch {
