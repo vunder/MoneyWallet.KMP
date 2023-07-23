@@ -119,18 +119,19 @@ class CalendarViewFragment : FragmentBase() {
                 container.textView.text = data.date.dayOfMonth.toString()
             }
         }
+
         binding.calendarView.monthScrollListener = { month ->
-            binding.exFiveMonthYearText.text =
+            binding.monthYearText.text =
                 "${month.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.yearMonth.year}"
         }
 
-        binding.exFiveNextMonthImage.setOnClickListener {
+        binding.nextMonthImage.setOnClickListener {
             binding.calendarView.findFirstVisibleMonth()?.let {
                 binding.calendarView.smoothScrollToMonth(it.yearMonth.nextMonth)
             }
         }
 
-        binding.exFivePreviousMonthImage.setOnClickListener {
+        binding.previousMonthImage.setOnClickListener {
             binding.calendarView.findFirstVisibleMonth()?.let {
                 binding.calendarView.smoothScrollToMonth(it.yearMonth.previousMonth)
             }
