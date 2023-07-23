@@ -117,7 +117,8 @@
         <activity
             android:name=".calendar.CalendarViewActivity"
             android:exported="false"
-            android:label="@string/calendar_view_title" />
+            android:label="@string/calendar_view_title"
+            android:theme="@style/AppTheme.NoActionBar"/>
         <activity
             android:name=".map.MapViewActivity"
             android:label="@string/transactions_on_map"

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat.getColor
+import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -17,8 +19,11 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.kizitonwose.calendar.core.CalendarDay
+import com.kizitonwose.calendar.core.CalendarMonth
+import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
 import com.kizitonwose.calendar.view.MonthDayBinder
+import com.kizitonwose.calendar.view.MonthHeaderFooterBinder
 import com.kizitonwose.calendar.view.ViewContainer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
@@ -27,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLegendContainerBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
@@ -36,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.Schedu
 import ru.alexeystarchikov.moneywallet.viewModels.CalendarViewModel
 import java.math.BigDecimal
 import java.time.YearMonth
+import java.time.format.TextStyle
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.min
@@ -61,6 +68,10 @@ class CalendarViewFragment : FragmentBase() {
     private lateinit var job: Job
 
 
+    class MonthViewContainer(view: View) : ViewContainer(view) {
+        val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
+    }
+
     class DayViewContainer(view: View) : ViewContainer(view) {
         val textView = view.findViewById<TextView>(R.id.calendarDayText)
 
@@ -74,6 +85,26 @@ class CalendarViewFragment : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
+
+        binding.calendarView.monthHeaderBinder = object :
+            MonthHeaderFooterBinder<MonthViewContainer> {
+            override fun create(view: View): MonthViewContainer = MonthViewContainer(view)
+
+            override fun bind(container: MonthViewContainer, data: CalendarMonth) {
+                // Setup each header day text if we have not done that already.
+                if (container.legendLayout.tag == null) {
+                    container.legendLayout.tag = data.yearMonth
+                    val daysOfWeek = daysOfWeek()
+                    container.legendLayout.children.map { it as TextView }
+                        .forEachIndexed { index, tv ->
+                            tv.text = daysOfWeek[index].getDisplayName(TextStyle.SHORT, Locale.getDefault())//.uppercase()
+//                            tv.setTextColorRes(R.color.white)
+                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+//                            tv.typeface = typeFace
+                        }
+                }
+            }
+        }
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
             override fun create(view: View): DayViewContainer = DayViewContainer(view)
 
