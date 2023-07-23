@@ -7,47 +7,19 @@
 
     <TextView
         android:id="@+id/calendarDayText"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:textSize="16sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:textSize="18sp"
         tools:text="22" />
 
-    <TextView
-        android:id="@+id/schedulesCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textColor="@color/colorAccent"
-        tools:text="2" />
-
-    <TextView
-        android:id="@+id/transfersCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignTop="@id/schedulesCount"
-        android:layout_toEndOf="@id/schedulesCount"
-        android:textSize="14sp"
-        android:textColor="@color/amountTransfer"
-        tools:text="1" />
-
-    <TextView
-        android:id="@+id/incomesCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/transfersCount"
-        android:textSize="14sp"
-        android:textColor="@color/amountPositive"
-        tools:text="0" />
-
-    <TextView
-        android:id="@+id/expensesCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignTop="@id/incomesCount"
-        android:layout_toEndOf="@id/incomesCount"
-        android:textSize="14sp"
-        android:textColor="@color/amountNegative"
-        tools:text="5" />
+    <ImageView
+        android:id="@+id/calendarDayImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/calendarDayText"
+        android:layout_toStartOf="@id/calendarDayText"
+        tools:src="@drawable/ic_location_on_black_24dp"
+        />
 
 </RelativeLayout>
