@@ -6,20 +6,20 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -132,7 +132,7 @@ class CalendarViewFragment : FragmentBase() {
                                 Locale.getDefault()
                             )//.uppercase()
 //                            tv.setTextColorRes(R.color.white)
-                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+//                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
 //                            tv.typeface = typeFace
                         }
                 }
@@ -150,26 +150,13 @@ class CalendarViewFragment : FragmentBase() {
                         container.textView.setTextColor(primaryColor)
                 }
                 info[data.date]?.let {
-                    container.textView.gravity = Gravity.END or Gravity.TOP
-                    container.textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     getDrawable(it)?.let { src ->
                         container.imageView.setImageDrawable(src)
                         container.imageView.visibility = View.VISIBLE
                     } ?: run {
                         container.imageView.visibility = View.GONE
                     }
-                    (container.textView.layoutParams as RelativeLayout.LayoutParams).apply {
-                        removeRule(RelativeLayout.CENTER_IN_PARENT)
-                        addRule(RelativeLayout.ALIGN_PARENT_END)
-                        addRule(RelativeLayout.ALIGN_PARENT_TOP)
-                    }
                 } ?: run {
-                    (container.textView.layoutParams as RelativeLayout.LayoutParams).apply {
-                        removeRule(RelativeLayout.ALIGN_PARENT_END)
-                        removeRule(RelativeLayout.ALIGN_PARENT_TOP)
-                        addRule(RelativeLayout.CENTER_IN_PARENT)
-                    }
-                    container.textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                     container.imageView.visibility = View.GONE
                 }
                 container.view.setOnClickListener {
@@ -186,6 +173,10 @@ class CalendarViewFragment : FragmentBase() {
         }
 
         binding.calendarView.monthScrollListener = { month ->
+            lifecycleScope.launch {
+                scheduledTransactionAdapter.setItems(emptyList(), false, requireContext())
+                transactionAdapter.submitData(PagingData.empty())
+            }
             binding.monthYearText.text =
                 "${
                     month.yearMonth.month.getDisplayName(
@@ -329,8 +320,12 @@ class CalendarViewFragment : FragmentBase() {
         (sg.keys + tg.keys).forEach {
             val sc = sg[it]?.count() ?: 0
             val tc = tg[it]?.count { i -> i.otherTransactionId != null } ?: 0
-            val ic = tg[it]?.count { i -> i.amount > BigDecimal.ZERO } ?: 0
-            val ec = tg[it]?.count { i -> i.amount <= BigDecimal.ZERO } ?: 0
+            val ic =
+                tg[it]?.count { i -> i.otherTransactionId == null && i.amount > BigDecimal.ZERO }
+                    ?: 0
+            val ec =
+                tg[it]?.count { i -> i.otherTransactionId == null && i.amount <= BigDecimal.ZERO }
+                    ?: 0
             val data = DayInfo(sc, tc, ic, ec)
             if ((sc + tc + ic + ec) > 0)
                 info[it] = data
