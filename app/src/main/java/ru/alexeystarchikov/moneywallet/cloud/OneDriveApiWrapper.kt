@@ -242,6 +242,7 @@ class OneDriveApiWrapper(
                         // Part upload error
                         // The uploaded fragment has already been received
                         // Sending request to get session information
+                        response.close()
                         val sessionInfoRequest = chain.request().newBuilder()
                             .removeHeader("AuthHeader")
                             .header("Authorization", authHeader)
