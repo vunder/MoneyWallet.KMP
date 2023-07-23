@@ -170,6 +170,7 @@ class CalendarViewFragment : FragmentBase() {
                 info[data.date]?.let {
                     getDrawable(it)?.let { src ->
                         container.binding.calendarDayImage.setImageDrawable(src)
+                        container.binding.calendarDayImage.imageAlpha = if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) 30 else 255
                         container.binding.calendarDayImage.visibility = View.VISIBLE
                     } ?: run {
                         container.binding.calendarDayImage.visibility = View.GONE
