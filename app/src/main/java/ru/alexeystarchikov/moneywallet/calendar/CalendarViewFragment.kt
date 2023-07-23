@@ -127,13 +127,11 @@ class CalendarViewFragment : FragmentBase() {
                     val daysOfWeek = daysOfWeek()
                     container.legendLayout.children.map { it as TextView }
                         .forEachIndexed { index, tv ->
-                            tv.text = daysOfWeek[index].getDisplayName(
+                            val weekDayText = daysOfWeek[index].getDisplayName(
                                 TextStyle.SHORT,
                                 Locale.getDefault()
-                            )//.uppercase()
-//                            tv.setTextColorRes(R.color.white)
-//                            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-//                            tv.typeface = typeFace
+                            ).replaceFirstChar { it.uppercaseChar() }
+                            tv.text = weekDayText
                         }
                 }
             }
