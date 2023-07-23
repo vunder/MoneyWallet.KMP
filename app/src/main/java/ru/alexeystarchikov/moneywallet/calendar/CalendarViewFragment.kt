@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -22,6 +23,8 @@ import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.CalendarMonth
 import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
+import com.kizitonwose.calendar.core.nextMonth
+import com.kizitonwose.calendar.core.previousMonth
 import com.kizitonwose.calendar.view.MonthDayBinder
 import com.kizitonwose.calendar.view.MonthHeaderFooterBinder
 import com.kizitonwose.calendar.view.ViewContainer
@@ -36,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLegendContainerBin
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
@@ -97,7 +101,10 @@ class CalendarViewFragment : FragmentBase() {
                     val daysOfWeek = daysOfWeek()
                     container.legendLayout.children.map { it as TextView }
                         .forEachIndexed { index, tv ->
-                            tv.text = daysOfWeek[index].getDisplayName(TextStyle.SHORT, Locale.getDefault())//.uppercase()
+                            tv.text = daysOfWeek[index].getDisplayName(
+                                TextStyle.SHORT,
+                                Locale.getDefault()
+                            )//.uppercase()
 //                            tv.setTextColorRes(R.color.white)
                             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
 //                            tv.typeface = typeFace
@@ -110,6 +117,22 @@ class CalendarViewFragment : FragmentBase() {
 
             override fun bind(container: DayViewContainer, data: CalendarDay) {
                 container.textView.text = data.date.dayOfMonth.toString()
+            }
+        }
+        binding.calendarView.monthScrollListener = { month ->
+            binding.exFiveMonthYearText.text =
+                "${month.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.yearMonth.year}"
+        }
+
+        binding.exFiveNextMonthImage.setOnClickListener {
+            binding.calendarView.findFirstVisibleMonth()?.let {
+                binding.calendarView.smoothScrollToMonth(it.yearMonth.nextMonth)
+            }
+        }
+
+        binding.exFivePreviousMonthImage.setOnClickListener {
+            binding.calendarView.findFirstVisibleMonth()?.let {
+                binding.calendarView.smoothScrollToMonth(it.yearMonth.previousMonth)
             }
         }
 
@@ -165,6 +188,10 @@ class CalendarViewFragment : FragmentBase() {
 //            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
 //            addScheduledTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
         }
+
+        // Setting toolbar color programmatically
+        binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
+
         return binding.root
     }
 
