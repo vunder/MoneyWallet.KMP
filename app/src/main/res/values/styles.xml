@@ -22,7 +22,8 @@
 
     <style name="Widget.App.TextInputLayout" parent="Widget.Design.TextInputLayout"></style>
 
-    <style name="AppTheme.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="AppTheme.NoActionBar">
+<!--    <style name="AppTheme.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">-->
         <!-- Customize your theme here. -->
 <!--        <item name="colorPrimary">@color/colorPrimary</item>-->
 <!--        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>-->
@@ -37,9 +38,9 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <style name="ToolbarColoredBackArrow" parent="AppTheme">
-        <item name="android:textColorSecondary">@android:color/white</item>
-    </style>
+<!--    <style name="ToolbarColoredBackArrow" parent="AppTheme">-->
+<!--        <item name="android:textColorSecondary">@android:color/white</item>-->
+<!--    </style>-->
 
     <style name="ReviewTitle" parent="android:TextAppearance">
     </style>
