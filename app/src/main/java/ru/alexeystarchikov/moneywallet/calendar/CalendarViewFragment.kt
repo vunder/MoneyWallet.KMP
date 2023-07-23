@@ -5,7 +5,6 @@ import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -276,6 +275,7 @@ class CalendarViewFragment : FragmentBase() {
         }
         CoroutineScope(Dispatchers.IO).launch {
 //            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
+            binding.calendarView.notifyCalendarChanged()
         }
     }
 
@@ -308,7 +308,7 @@ class CalendarViewFragment : FragmentBase() {
 
         info.clear()
         val sg = schedules.groupBy {
-            it.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
+            it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
                 .toLocalDate()
         }
         val tg = transactions.groupBy {
