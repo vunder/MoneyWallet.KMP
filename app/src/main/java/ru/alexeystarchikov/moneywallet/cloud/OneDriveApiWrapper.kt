@@ -237,7 +237,15 @@ class OneDriveApiWrapper(
                         .message(response.message)
                         .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                         .build()
-                    401 -> throw UnauthorizedException()
+
+                    401 -> {
+                        CrashesHelper.logError(
+                            response,
+                            "OneDriveClientWrapper.request.unauthorized"
+                        )
+                        throw UnauthorizedException()
+                    }
+
                     416 -> {
                         // Part upload error
                         // The uploaded fragment has already been received
