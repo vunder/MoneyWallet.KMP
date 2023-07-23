@@ -362,38 +362,6 @@ class CalendarViewFragment : FragmentBase() {
         return drawable
     }
 
-//    private fun getEvents(date: Date): EventDay? {
-//        val transactions = database.transactionDao.getTransactions(DateTypeConverter.toString(date))
-////            .filter { x -> x.otherTransactionId == null }
-//        val schedules =
-//            database.scheduledTransactionDao.getSchedule(DateTypeConverter.toString(date))
-//        val count = min(9, transactions.size + schedules.size)
-//        val paths = ArrayList<VectorDrawableCreator.PathData>()
-//        for (i in 0 until count) {
-//            val color = when {
-//                i < schedules.size -> R.color.colorAccentLight// R.color.colorAccent
-//                transactions[i - schedules.size].otherTransactionId != null -> R.color.amountTransfer
-//                transactions[i - schedules.size].amount > BigDecimal.ZERO -> R.color.amountPositive
-//                else -> R.color.amountNegative
-//            }
-//            paths.add(
-//                getDot(
-//                    i / 3,
-//                    i % 3,
-//                    getColor(requireContext(), color)
-//                )
-//            )
-//        }
-//        if (paths.isEmpty())
-//            return null
-//        val drawable =
-//            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
-//                ?: return null
-//        val calendar = Calendar.getInstance()
-//        calendar.time = date
-//        return EventDay(calendar, drawable)
-//    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -411,7 +379,7 @@ class CalendarViewFragment : FragmentBase() {
         job = Job()
 
         val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(Dispatchers.IO + job).launch {
             combine(
                 database.scheduledTransactionDao
                     .getScheduleOnDate(DateTypeConverter.toString(selectedDate)),
@@ -434,7 +402,7 @@ class CalendarViewFragment : FragmentBase() {
                 }
         }
 
-        CoroutineScope(Dispatchers.IO).launch(job) {
+        CoroutineScope(Dispatchers.IO + job).launch {
             val query = SimpleSQLiteQuery(
                 "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
                 arrayOf(DateTypeConverter.toString(selectedDate))
