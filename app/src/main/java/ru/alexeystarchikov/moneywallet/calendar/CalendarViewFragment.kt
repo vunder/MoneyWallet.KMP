@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -58,6 +59,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.exp
 
 
 @AndroidEntryPoint
@@ -86,7 +88,20 @@ class CalendarViewFragment : FragmentBase() {
     }
 
     class DayViewContainer(view: View) : ViewContainer(view) {
-        val textView = CalendarDayLayoutBinding.bind(view).calendarDayText
+        val textView: TextView
+        val schedulesTextView: TextView
+        val transfersTextView: TextView
+        val incomesTextView: TextView
+        val expensesTextView: TextView
+
+        init {
+            val binding = CalendarDayLayoutBinding.bind(view)
+            textView = binding.calendarDayText
+            schedulesTextView = binding.schedulesCount
+            transfersTextView = binding.transfersCount
+            incomesTextView = binding.incomesCount
+            expensesTextView = binding.expensesCount
+        }
     }
 
     override fun onCreateView(
@@ -124,9 +139,13 @@ class CalendarViewFragment : FragmentBase() {
             override fun bind(container: DayViewContainer, data: CalendarDay) {
                 container.textView.text = data.date.dayOfMonth.toString()
                 if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) {
-                    val primaryColor = container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
+                    val primaryColor =
+                        container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
                     if (primaryColor != -1)
                         container.textView.setTextColor(primaryColor)
+                } else {
+//                    container.textView.gravity = Gravity.END or Gravity.TOP
+//                    container.textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
                 }
                 container.view.setOnClickListener {
                     CoroutineScope(Dispatchers.IO).launch {
