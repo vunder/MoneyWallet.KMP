@@ -8,17 +8,14 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import androidx.paging.PagingData
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -91,20 +88,22 @@ class CalendarViewFragment : FragmentBase() {
     private lateinit var job: Job
 
     private val info = mutableMapOf<LocalDate, DayInfo>()
+    private var selectedDate: LocalDate? = null
 
 
     class MonthViewContainer(view: View) : ViewContainer(view) {
         val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
     }
 
-    class DayViewContainer(view: View) : ViewContainer(view) {
-        val textView: TextView
-        val imageView: ImageView
+    class DayViewContainer(
+        view: View,
+        onClick: (CalendarDay) -> Unit
+    ) : ViewContainer(view) {
+        val binding = CalendarDayLayoutBinding.bind(view)
+        lateinit var day: CalendarDay
 
         init {
-            val binding = CalendarDayLayoutBinding.bind(view)
-            textView = binding.calendarDayText
-            imageView = binding.calendarDayImage
+            view.setOnClickListener { onClick.invoke(day) }
         }
     }
 
@@ -136,45 +135,60 @@ class CalendarViewFragment : FragmentBase() {
             }
         }
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
-            override fun create(view: View): DayViewContainer = DayViewContainer(view)
+            override fun create(view: View): DayViewContainer = DayViewContainer(
+                view
+            ) { day ->
+                if (selectedDate != day.date) {
+                    val oldDate = selectedDate
+                    selectedDate = day.date
+                    binding.calendarView.notifyDateChanged(selectedDate!!)
+                    oldDate?.let { d -> binding.calendarView.notifyDateChanged(d) }
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val selectedDate = Date.from(
+                            day.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                        )
+                        showTransactionsForDay(selectedDate)
+                    }
+                }
+
+            }
 
             override fun bind(container: DayViewContainer, data: CalendarDay) {
-                container.textView.text = data.date.dayOfMonth.toString()
+                container.day = data
+                container.binding.calendarDayText.text = data.date.dayOfMonth.toString()
+
                 if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) {
                     val primaryColor =
                         container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
                     if (primaryColor != -1)
-                        container.textView.setTextColor(primaryColor)
+                        container.binding.calendarDayText.setTextColor(primaryColor)
                 }
+
+                container.binding.layout.setBackgroundResource(if (selectedDate == data.date) R.drawable.calendar_day_selected_background else 0)
+
+                // Icons
                 info[data.date]?.let {
                     getDrawable(it)?.let { src ->
-                        container.imageView.setImageDrawable(src)
-                        container.imageView.visibility = View.VISIBLE
+                        container.binding.calendarDayImage.setImageDrawable(src)
+                        container.binding.calendarDayImage.visibility = View.VISIBLE
                     } ?: run {
-                        container.imageView.visibility = View.GONE
+                        container.binding.calendarDayImage.visibility = View.GONE
                     }
                 } ?: run {
-                    container.imageView.visibility = View.GONE
-                }
-                container.view.setOnClickListener {
-//                    container.textView.setBackgroundColor(it.context.systemPrimaryColor)
-                    CoroutineScope(Dispatchers.IO).launch {
-                        val selectedDate = Date.from(
-                            data.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-                        )
-                        showTransactionsForDay(selectedDate)
-                    }
-//                    val day = CalendarDay(eventDay.calendar)
-//                    binding.calendarView.setCalendarDays(listOf(day))
+                    container.binding.calendarDayImage.visibility = View.GONE
                 }
             }
         }
 
         binding.calendarView.monthScrollListener = { month ->
-            lifecycleScope.launch {
-                scheduledTransactionAdapter.setItems(emptyList(), false, requireContext())
-                transactionAdapter.submitData(PagingData.empty())
-            }
+//            selectedDate?.let {
+//                selectedDate = null
+//                binding.calendarView.notifyDateChanged(it)
+//            }
+//            lifecycleScope.launch {
+//                scheduledTransactionAdapter.setItems(emptyList(), false, requireContext())
+//                transactionAdapter.submitData(PagingData.empty())
+//            }
             binding.monthYearText.text =
                 "${
                     month.yearMonth.month.getDisplayName(
@@ -237,7 +251,10 @@ class CalendarViewFragment : FragmentBase() {
                 return@setOnClickListener
             }
 
-//            addTransactionObserver.launch(binding.calendarView.firstSelectedDate.time)
+            val date = selectedDate?.let {
+                Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+            } ?: Date()
+            addTransactionObserver.launch(date)
         }
 
         // Setting toolbar color programmatically
