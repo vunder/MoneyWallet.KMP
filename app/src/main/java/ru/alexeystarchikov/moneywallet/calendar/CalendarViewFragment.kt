@@ -137,6 +137,11 @@ class CalendarViewFragment : FragmentBase() {
                 }
             }
         }
+        val selectionDrawable =
+            ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_selected_background)
+                ?.apply {
+                    alpha = 80
+                }
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
             override fun create(view: View): DayViewContainer = DayViewContainer(
                 view
@@ -167,7 +172,16 @@ class CalendarViewFragment : FragmentBase() {
                         container.binding.calendarDayText.setTextColor(primaryColor)
                 }
 
-                container.binding.layout.setBackgroundResource(if (selectedDate == data.date) R.drawable.calendar_day_selected_background else 0)
+                container.binding.selection.background =
+                    if (selectedDate == data.date) selectionDrawable else null
+//                if (selectedDate == data.date) {
+//                    container.binding.calendarDayText.setTextColor(container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse))
+//                    container.binding.selection.setBackgroundResource(R.drawable.calendar_day_selected_background)
+//                    container.binding.selection.background = selectionDrawable
+//                } else {
+//                    container.binding.calendarDayText.setTextColor(container.view.context.getResourceColor(android.R.attr.textColorPrimary))
+//                    container.binding.selection.background = null
+//                }
 
                 // Icons
                 info[data.date]?.let {
