@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.calendar
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel

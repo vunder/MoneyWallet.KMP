@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
+import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -49,12 +50,12 @@ abstract class ScheduledTransactionDao {
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
 
-    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
-    abstract fun getSchedule(date: String): List<ScheduledTransaction>
-
     @Transaction
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 AND date(NextPayDate)=date(:date) ORDER BY NextPayDate")
-    abstract fun getScheduleFlow(date: String): Flow<List<ScheduledTransactionDetails>>
+    abstract fun getScheduleOnDate(date: String): Flow<List<ScheduledTransactionDetails>>
+
+    @RawQuery(observedEntities = [ScheduledTransaction::class])
+    abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
 
     /**
      * Returns list of actual recurrences with details

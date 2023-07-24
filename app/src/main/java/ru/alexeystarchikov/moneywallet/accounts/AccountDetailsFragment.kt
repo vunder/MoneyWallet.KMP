@@ -3,12 +3,10 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
-import android.util.TypedValue
 import android.view.*
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -214,16 +212,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
 
         // Setting toolbar color programmatically
-        val typedValue = TypedValue()
-        val typedArray = requireContext().obtainStyledAttributes(
-            typedValue.data,
-            intArrayOf(R.attr.colorPrimary)
-        )
-        val color = typedArray.getColor(0, 0)
-        val alphaColor =
-            Color.argb(30, Color.red(color), Color.green(color), Color.blue(color))
-        binding.toolbar.setBackgroundColor(alphaColor)
-        typedArray.recycle()
+        binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
 
         (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
 

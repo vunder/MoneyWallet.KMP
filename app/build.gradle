@@ -83,6 +83,7 @@ android {
         }
         resConfigs 'en', 'ru', 'cs'
         manifestPlaceholders = [YANDEX_CLIENT_ID: "4abd8c6ecda64839a6b98469effa898b"]
+        multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
     }
     signingConfigs {
         release {
@@ -152,6 +153,7 @@ android {
     }
 
     compileOptions {
+        coreLibraryDesugaringEnabled true // Enable support for the new language APIs - for Calendar lib (when minSdkVersion<26)
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
@@ -244,6 +246,7 @@ kapt {
 }
 
 dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'// for Calendar lib (when minSdkVersion<26)
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     androidTestImplementation('androidx.test.espresso:espresso-core:3.5.1', {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -375,8 +378,8 @@ dependencies {
     implementation 'com.brandongogetap:stickyheaders:0.6.2'
     implementation 'com.github.PhilJay:MPAndroidChart:3.1.0'
     implementation 'com.jaredrummler:colorpicker:1.1.0'
-    implementation 'com.applandeo:material-calendar-view:1.9.0-rc06'
     implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.9.1'
+    implementation 'com.kizitonwose.calendar:view:2.3.0'
     //FlowBus
     implementation 'com.github.Kosert.FlowBus:FlowBus:1.1'
     implementation 'com.github.Kosert.FlowBus:FlowBus-android:1.1'
