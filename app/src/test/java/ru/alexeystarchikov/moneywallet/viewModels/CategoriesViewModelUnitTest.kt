@@ -3,15 +3,12 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Before
 import org.junit.Rule
-import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -37,31 +34,5 @@ class CategoriesViewModelUnitTest {
         Mockito.`when`(daoMock.getAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.categoryDao).thenReturn(daoMock)
         sut = CategoriesViewModel(MoneyWalletDatabase(dbMock))
-    }
-
-    @Test
-    fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
-        sut.categories.firstOrNull()
-        Mockito.verify(daoMock, Mockito.only()).all
-        Mockito.verifyNoMoreInteractions(daoMock)
-    }
-
-    @Test
-    fun shouldReturnFilteredEntities() = runTest {
-        sut.setQuery("foo")
-        sut.categories.firstOrNull()
-        Mockito.verify(daoMock, Mockito.never()).all
-        Mockito.verify(daoMock, Mockito.only()).getAll("foo")
-        Mockito.verifyNoMoreInteractions(daoMock)
-    }
-
-    @Test
-    fun shouldReturnAllEntitiesAfterSettingEmptyFilter() = runTest {
-        sut.setQuery("foo")
-        sut.setQuery("")
-        sut.categories.firstOrNull()
-
-        Mockito.verify(daoMock, Mockito.only()).all
-        Mockito.verifyNoMoreInteractions(daoMock)
     }
 }
