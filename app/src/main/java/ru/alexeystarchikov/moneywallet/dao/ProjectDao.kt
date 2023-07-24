@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.util.*
 
@@ -32,6 +33,21 @@ abstract class ProjectDao {
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     abstract fun getAll(query: String): Flow<List<Project>>
+
+    @Query(
+        "WITH RECURSIVE\n" +
+                "  project_levels(n, Level) AS (\n" +
+                "    SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL\n" +
+                "    UNION ALL\n" +
+                "    SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n\n" +
+                "  )\n" +
+                "\n" +
+                "SELECT Level, Project.* FROM project_levels\n" +
+                "JOIN Project ON Project.ProjectID=project_levels.n\n" +
+                "WHERE Project.FullName LIKE '%' || :query || '%'\n" +
+                "ORDER BY Project.FullName"
+    )
+    abstract fun getOrdered(query: String): Flow<List<ProjectWithLevel>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String): Project?

@@ -11,13 +11,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
     val categoriesTree: Flow<List<Category>>
         get() = query.map { it.trim() }
-            .flatMapLatest { mDatabase.categoryDao.getOrdered(it) }
+            .flatMapLatest { database.categoryDao.getOrdered(it) }
             .map { list ->
                 list.map {
                     Category(
@@ -34,9 +34,9 @@ class CategoriesViewModel @Inject constructor(
         query.update { text }
 
     fun update(category: Category) {
-        mDatabase.runInTransaction {
-            val sourceCategory = mDatabase.categoryDao[category.id]
-            mDatabase.categoryDao.update(category)
+        database.runInTransaction {
+            val sourceCategory = database.categoryDao[category.id]
+            database.categoryDao.update(category)
             if (sourceCategory!!.fullName != category.fullName) {
                 updateFullNameOnDelete(category, category)
             }
@@ -45,24 +45,24 @@ class CategoriesViewModel @Inject constructor(
     }
 
     fun delete(category: Category) {
-        mDatabase.runInTransaction {
-            val dbCategory = mDatabase.categoryDao[category.id] ?: return@runInTransaction
+        database.runInTransaction {
+            val dbCategory = database.categoryDao[category.id] ?: return@runInTransaction
             val parent =
-                if (dbCategory.parentId != null) mDatabase.categoryDao[dbCategory.parentId] else null
+                if (dbCategory.parentId != null) database.categoryDao[dbCategory.parentId] else null
             updateFullNameOnDelete(dbCategory, parent)
             //Удаляем категорию из базы
-            mDatabase.categoryDao.delete(dbCategory)
+            database.categoryDao.delete(dbCategory)
             GlobalBus.post(DataChangeNotification("Category", category))
         }
     }
 
     private fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {
-        for (subCategory in mDatabase.categoryDao.getSubcategories(category!!.id)) {
+        for (subCategory in database.categoryDao.getSubcategories(category!!.id)) {
             val prefix =
                 if (parentCategory != null) parentCategory.fullName + ":" else ""
             subCategory.fullName = prefix + subCategory.name
             subCategory.parentId = parentCategory?.id
-            mDatabase.categoryDao.update(subCategory)
+            database.categoryDao.update(subCategory)
             updateFullNameOnDelete(subCategory, subCategory)
         }
     }
