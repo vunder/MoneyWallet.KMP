@@ -1,2 +1,3 @@
 Added account projection
+App icon supports adaptive colors
 Improved app stability in some cases
