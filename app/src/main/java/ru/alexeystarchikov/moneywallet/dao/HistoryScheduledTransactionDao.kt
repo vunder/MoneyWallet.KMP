@@ -42,4 +42,6 @@ abstract class HistoryScheduledTransactionDao {
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistory(scheduledTransactionId: UUID): Flow<HistoryScheduledTransaction?>
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
+    abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
 }

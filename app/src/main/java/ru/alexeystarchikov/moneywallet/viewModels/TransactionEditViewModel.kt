@@ -12,6 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -1328,8 +1330,7 @@ class TransactionEditViewModel @Inject constructor(
                         scheduledSplit.transactionId = mTransactionId
                         scheduledSplits.add(scheduledSplit)
                     }
-                    viewModelScope.launch { scheduledTransaction.skip(mDatabase, otherScheduledTransaction) }.wait()
-//                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
+                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
                 } else {
                     scheduledSplits =
                         mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()

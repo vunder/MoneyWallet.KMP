@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
-import kotlinx.coroutines.flow.first
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.*
@@ -12,11 +11,11 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNot
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.*
 
-suspend fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
+fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
     return this.execute(context, database, false)
 }
 
-suspend fun ScheduledTransaction.execute(
+fun ScheduledTransaction.execute(
     context: Context,
     database: MoneyWalletDatabase,
     sync: Boolean = false
@@ -74,7 +73,7 @@ fun ScheduledTransaction.updateHistory(
     }
 }
 
-suspend fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
+fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
     this.payedCount = this.payedCount + 1
     if (otherModel != null) {
         otherModel.payedCount = this.payedCount
@@ -85,7 +84,7 @@ suspend fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel:
     } else {
         //Setting new execution date
         val historyItem = database.historyScheduledTransactionDao
-            .getLastHistory(this.id).first()
+            .getLastHistoryBlocking(this.id)
         this.nextPayDate = if (historyItem != null) {
             this.getNextPayDate(historyItem.nextPayDate)
         } else {
@@ -108,7 +107,7 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
     dao.remove(this)
 }
 
-private suspend fun doExecuteScheduledTransaction(
+private fun doExecuteScheduledTransaction(
     context: Context,
     database: MoneyWalletDatabase,
     model: ScheduledTransaction,
