@@ -140,29 +140,28 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
             .take(1)
             .collect { items ->
-                adapter.submitList(items) {
-                    if (categoryId.isNotEmpty()) {
-                        //If category in top frequent list then no scroll
-                        if (!topFrequentCategories.any { it.id == categoryId }) {
-                            val index =
-                                items.indexOfFirst { it is CategoryItem.CategoryData && it.category.id == categoryId }
+                adapter.submitList(items)
+                if (categoryId.isNotEmpty()) {
+                    //If category in top frequent list then no scroll
+                    if (!topFrequentCategories.any { it.id == categoryId }) {
+                        val index =
+                            items.indexOfFirst { it is CategoryItem.CategoryData && it.category.id == categoryId }
+                        (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                            topFrequentCategories.size + index,
+                            20
+                        )
+                    }
+                    categoryId = emptyGuid()
+                } else if (items.any { it is CategoryItem.AccountData }) {
+                    if (accountId.isNotEmpty()) {
+                        val index =
+                            items.indexOfFirst { it is CategoryItem.AccountData && it.account.id == accountId }
+                        if (index >= 0)
                             (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                                 topFrequentCategories.size + index,
                                 20
                             )
-                        }
-                        categoryId = emptyGuid()
-                    } else if (items.any { it is CategoryItem.AccountData }) {
-                        if (accountId.isNotEmpty()) {
-                            val index =
-                                items.indexOfFirst { it is CategoryItem.AccountData && it.account.id == accountId }
-                            if (index >= 0)
-                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                    topFrequentCategories.size + index,
-                                    20
-                                )
-                            accountId = emptyGuid()
-                        }
+                        accountId = emptyGuid()
                     }
                 }
             }
