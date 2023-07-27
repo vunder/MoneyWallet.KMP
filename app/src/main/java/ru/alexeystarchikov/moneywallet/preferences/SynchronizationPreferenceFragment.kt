@@ -638,10 +638,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun updateLastSyncStatus(work: Work?, worklog: Worklog?) {
-        if (work == null) {
-            findPreference<Preference>("last_sync_status")?.isVisible = false
+        findPreference<Preference>("last_sync_status")?.isVisible = work != null
+        findPreference<Preference>("view_sync_log")?.isVisible = work != null
+        if (work == null)
             return
-        }
 
         val syncResultString = worklog?.value
         val totalChanges = if (!syncResultString.isNullOrBlank()) {
