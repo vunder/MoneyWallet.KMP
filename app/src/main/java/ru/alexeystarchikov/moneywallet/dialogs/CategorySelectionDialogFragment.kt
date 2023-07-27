@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dialogs
 import android.app.Dialog
 import android.graphics.Typeface
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
@@ -124,6 +125,11 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 database
                     .accountDao
                     .queryWithCurrency(searchText)
+                    .onEach { items ->
+                        items.filter { it.account.balance == null }
+                            .forEach { updateAccountBalance(it.account) }
+                    }
+                    .filter { it.all { item -> item.account.balance != null } }
                     .map { it.toMutableList() }
             else
                 flowOf(mutableListOf())
@@ -160,6 +166,21 @@ class CategorySelectionDialogFragment : DialogFragment() {
                     }
                 }
             }
+    }
+
+    private fun updateAccountBalance(account: Account) {
+        val balance = database.accountDao.getBalance(account.id)
+        if (account.balance == null || account.balance!!.subtract(balance).abs()
+                .toDouble() > 1e-6
+        ) {
+            Log.d(
+                "accounts list",
+                "viewmodel: [${account.name}] Updating balance from ${account.balance} to $balance"
+            )
+            account.balance = balance
+            database.accountDao.update(account)
+            account.balance = null
+        }
     }
 
     private fun setSelectedCategory(category: Category?) {

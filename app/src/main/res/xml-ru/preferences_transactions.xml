@@ -62,7 +62,7 @@
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="default_location_usage"
-            app:summary="@string/prefs_trn_default_location_usage" />
+            app:title="@string/prefs_trn_default_location_usage" />
 
         <!--<CheckBoxPreference-->
         <!--app:title="edit amount after reconciliation"/>-->
@@ -77,25 +77,25 @@
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="activate_receiver_search"
-            app:summary="@string/prefs_trn_activate_receiver_search" />
+            app:title="@string/prefs_trn_activate_receiver_search" />
 
         <SwitchPreference
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="activate_category_search"
-            app:summary="@string/prefs_trn_activate_category_search" />
+            app:title="@string/prefs_trn_activate_category_search" />
 
         <SwitchPreference
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="activate_project_search"
-            app:summary="@string/prefs_trn_activate_project_search" />
+            app:title="@string/prefs_trn_activate_project_search" />
 
         <SwitchPreference
             app:defaultValue="true"
             app:iconSpaceReserved="false"
             app:key="use_contacts"
-            app:summary="@string/prefs_trn_use_contacts" />
+            app:title="@string/prefs_trn_use_contacts" />
 
         <SwitchPreference
             app:defaultValue="false"
