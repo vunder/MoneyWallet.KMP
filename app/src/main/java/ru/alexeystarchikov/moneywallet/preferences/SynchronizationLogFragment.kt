@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.os.Bundle
-import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,21 +10,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSyncWorklogBinding
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.Period
-import java.time.ZoneId
-import java.util.Locale
-import java.util.zip.Inflater
 
 @AndroidEntryPoint
 class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
@@ -48,20 +39,45 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
 
     private class WorkHolder(private val binding: ListItemSyncWorklogBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        private val formatter = DateFormat.getDateTimeInstance()//(DateFormat.LONG, Locale.getDefault())
+        private val formatter =
+            DateFormat.getDateTimeInstance()//(DateFormat.LONG, Locale.getDefault())
 
         fun bind(data: Work) {
             binding.startDate.text = formatter.format(data.startDate)
             if (data.finishDate != null) {
-                binding.duration.text = DateUtils.getRelativeTimeSpanString(
-                    data.startDate.time,
-                    data.finishDate!!.time,
-                    DateUtils.SECOND_IN_MILLIS,
-                    DateUtils.FORMAT_ABBREV_ALL
-                ).toString()
+                val duration = getVConfDuration(data.startDate.time, data.finishDate!!.time)
+                binding.duration.text = duration
             }
             binding.launchType.text = data.type.name
             binding.status.text = data.status.name
+        }
+
+        fun getVConfDuration(startTime: Long, endTime: Long): String {
+            val duration = endTime - startTime
+            if (duration <= 0) {
+                return "00:00:00"
+            } /*from ww w.j a v  a2 s  .  co  m*/
+            val h = duration / 60 / 60 / 1000
+            val moH = duration % (60 * 60 * 1000)
+            val m = moH / 60 / 1000
+            val moM = moH % (60 * 1000)
+            val s = moM / 1000
+            val sb = StringBuffer(20)
+            if (h < 10) {
+                sb.append(0)
+            }
+            sb.append(h)
+            sb.append(":")
+            if (m < 10) {
+                sb.append(0)
+            }
+            sb.append(m)
+            sb.append(":")
+            if (s < 10) {
+                sb.append(0)
+            }
+            sb.append(s)
+            return sb.toString()
         }
     }
 
