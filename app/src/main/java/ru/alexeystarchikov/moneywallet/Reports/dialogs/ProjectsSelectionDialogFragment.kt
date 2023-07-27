@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -141,6 +142,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
 
         lifecycleScope.launch {
             database.projectDao.getStructured("")
+                .take(1)
                 .collect { list ->
                     items = list
                     adapter.submitList(list)

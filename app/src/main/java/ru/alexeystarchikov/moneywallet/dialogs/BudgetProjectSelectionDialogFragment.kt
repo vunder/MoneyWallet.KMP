@@ -115,6 +115,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             database
                 .projectDao
                 .getStructured("")
+                .take(1)
                 .collect { list ->
                     mProjects = list
                     if (ids.isEmpty()) {

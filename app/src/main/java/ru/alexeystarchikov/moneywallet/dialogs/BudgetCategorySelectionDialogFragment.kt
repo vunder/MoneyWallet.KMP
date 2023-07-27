@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
@@ -88,6 +89,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         lifecycleScope.launch {
             mDatabase.categoryDao
                 .getStructured("")
+                .take(1)
                 .collect { categories ->
                     mCategories = categories
                     if (ids.isEmpty()) {

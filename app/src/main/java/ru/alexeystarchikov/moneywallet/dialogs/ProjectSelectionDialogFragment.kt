@@ -63,6 +63,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             mDatabase
                 .projectDao
                 .getStructured("")
+                .take(1)
                 .collect { list ->
                     mAdapter?.submitList(list) {
                         val projectId = arguments?.getUUID(ARG_PROJECT_ID)
