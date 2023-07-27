@@ -264,7 +264,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
 //                database.accountDao.update(mAccount!!)
 //            }
             mBalanceTextView.text = currency!!.amountToText(mAccount!!.balance)
-            if (mAccount!!.balance!! < BigDecimal.ZERO) {
+            if ((mAccount!!.balance ?: BigDecimal.ZERO) < BigDecimal.ZERO) {
                 mBalanceTextView.setTextColor(
                     ContextCompat.getColor(
                         itemView.context,
