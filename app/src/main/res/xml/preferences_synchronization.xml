@@ -92,6 +92,9 @@
             app:key="view_sync_log"
             app:title="@string/prefs_sync_view_sync_log"
             app:isPreferenceVisible="false"/>
+
+        <Preference app:enabled="false"/>
+
     </PreferenceCategory>
 
 </PreferenceScreen>
