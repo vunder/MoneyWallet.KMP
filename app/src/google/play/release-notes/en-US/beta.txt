@@ -1,3 +1,2 @@
 Added account projection
-App icon supports there color (Android 12+)
 Improved app stability in some cases
