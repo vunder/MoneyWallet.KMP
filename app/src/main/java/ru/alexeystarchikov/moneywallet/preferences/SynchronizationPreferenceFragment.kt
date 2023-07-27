@@ -293,7 +293,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 val checked = (preference as? SwitchPreference)?.isChecked == true
                 if (checked && licenseData?.isValid == true) {
                     // Data processing information
-                    val prefs = requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
+                    val prefs =
+                        requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
                     if (prefs.getLong("ever_asked", 0L) == 0L)
                         AlertDialog.Builder(requireContext())
                             .setTitle(R.string.prefs_sync_data_processing)
@@ -380,6 +381,14 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             return@collect
                         }
                 }
+                return true
+            }
+
+            "view_sync_log" -> {
+                requireActivity().supportFragmentManager
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, SynchronizationLogFragment())
+                    .commit()
                 return true
             }
         }

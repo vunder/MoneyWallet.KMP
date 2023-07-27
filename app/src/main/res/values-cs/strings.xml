@@ -314,6 +314,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_summary_changes">Total changes: %1$d</string>
     <string name="prefs_sync_summary_error">Finished with error</string>
     <string name="prefs_sync_last_sync_status">Last sync status</string>
+    <string name="prefs_sync_view_sync_log">View sync log</string>
     <string name="prefs_sync_provider">Provider</string>
     <string name="prefs_sync_sign_in">Sign In</string>
     <string name="prefs_sync_sign_out">Sign Out</string>
