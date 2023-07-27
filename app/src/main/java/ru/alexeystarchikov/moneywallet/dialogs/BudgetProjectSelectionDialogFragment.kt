@@ -26,9 +26,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemReportProjectBinding
-import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -41,7 +41,7 @@ import kotlin.collections.ArrayList
 class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private var mCanHasEmptyProject = false
     private var mIncludeEmptyProject = false
-    private var mProjects = emptyList<Project>()
+    private var mProjects = emptyList<ProjectWithLevel>()
     private var mSelected = mutableSetOf<UUID>()
     private var _binding: DialogReportProjectSelectionBinding? = null
     private val binding get() = _binding!!
@@ -113,8 +113,9 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
         lifecycleScope.launch {
             database
-                .projectRepo
-                .all
+                .projectDao
+                .getStructured("")
+                .take(1)
                 .collect { list ->
                     mProjects = list
                     if (ids.isEmpty()) {
@@ -122,7 +123,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                     } else {
                         mSelected.addAll(ids.filterNotNull())
                     }
-                    mAdapter.setItems(list)
+                    mAdapter.submitList(list)
                     raiseNoneSelected()
                 }
         }
@@ -131,8 +132,8 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { database.projectDao.getAll(it) }
-                    .collectLatest(mAdapter::setItems)
+                    .flatMapMerge { database.projectDao.getStructured(it) }
+                    .collectLatest(mAdapter::submitList)
             }
         }
 
@@ -142,12 +143,12 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
             visibility = if (mCanHasEmptyProject) View.VISIBLE else View.GONE
         }
         binding.checkAll.setOnClickListener {
-            mSelected.addAll(mAdapter.currentList.map { it.project.id })
+            mSelected.addAll(mAdapter.currentList.map { it.id })
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
         binding.uncheckAll.setOnClickListener {
-            mSelected.removeAll(mAdapter.currentList.map { it.project.id }.toSet())
+            mSelected.removeAll(mAdapter.currentList.map { it.id }.toSet())
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
             raiseNoneSelected()
         }
@@ -158,7 +159,15 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         if (!mIncludeEmptyProject || mSelected.size != mProjects.size) {
             if (mIncludeEmptyProject)
                 selected.add(null)
-            selected.addAll(mProjects.filter { mSelected.contains(it.id) })
+            selected.addAll(mProjects.filter { mSelected.contains(it.id) }.map {
+                Project(
+                    id = it.id,
+                    name = it.name,
+                    fullName = it.fullName,
+                    description = it.description,
+                    parentId = it.parentId
+                )
+            })
         }
         return selected
     }
@@ -189,7 +198,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
     private fun getAllChildren(id: UUID): Set<UUID> {
         val localIds = mutableSetOf(id)
-        val queue: MutableList<Project> = ArrayList()
+        val queue = mutableListOf<ProjectWithLevel>()
         for (item in mProjects) {
             if (item.id == id) {
                 queue.add(item)
@@ -220,14 +229,14 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     ) : RecyclerView.ViewHolder(ListItemReportProjectBinding.inflate(inflater, parent, false).root),
         CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        lateinit var mProject: Project
+        lateinit var mProject: ProjectWithLevel
 
-        fun bind(project: Project, level: Int, isActivated: Boolean) {
+        fun bind(project: ProjectWithLevel, isActivated: Boolean) {
             mCheckBox.setOnCheckedChangeListener(null)
             mProject = project
             mCheckBox.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
+                String(CharArray(project.level * 5)).replace('\u0000', ' '),
                 project.name
             )
             mCheckBox.isChecked = isActivated
@@ -235,7 +244,10 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            if (isChecked) mSelect(mProject.id, bindingAdapterPosition) else mDeselect(mProject.id, bindingAdapterPosition)
+            if (isChecked) mSelect(mProject.id, bindingAdapterPosition) else mDeselect(
+                mProject.id,
+                bindingAdapterPosition
+            )
         }
     }
 
@@ -243,71 +255,34 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         private val mSelect: (UUID, Int) -> Unit,
         private val mDeselect: (UUID, Int) -> Unit,
         private val mIsSelected: (UUID) -> Boolean
-    ) : ListAdapter<ProjectAdapter.ProjectItem, ProjectHolder>(callback) {
+    ) : ListAdapter<ProjectWithLevel, ProjectHolder>(callback) {
         companion object {
-            val callback = object : DiffUtil.ItemCallback<ProjectItem>() {
-                override fun areItemsTheSame(oldItem: ProjectItem, newItem: ProjectItem) =
-                    oldItem.project.id == newItem.project.id
+            val callback = object : DiffUtil.ItemCallback<ProjectWithLevel>() {
+                override fun areItemsTheSame(oldItem: ProjectWithLevel, newItem: ProjectWithLevel) =
+                    oldItem.id == newItem.id
 
-                override fun areContentsTheSame(oldItem: ProjectItem, newItem: ProjectItem) =
-                    oldItem.project.name == newItem.project.name
-                            && oldItem.project.description == newItem.project.description
-                            && oldItem.project.fullName == newItem.project.fullName
-                            && oldItem.project.parentId == newItem.project.parentId
+                override fun areContentsTheSame(
+                    oldItem: ProjectWithLevel,
+                    newItem: ProjectWithLevel
+                ) =
+                    oldItem.name == newItem.name
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+                            && oldItem.parentId == newItem.parentId
             }
         }
 
-        class ProjectItem(val project: Project, val level: Int)
-
         override fun getItemId(position: Int): Long =
-            getItem(position).project.run { id.mostSignificantBits xor id.leastSignificantBits }
+            getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
             val project = getItem(position)
-            holder.bind(
-                project.project,
-                project.level,
-                mIsSelected(project.project.id)
-            )
+            holder.bind(project, mIsSelected(project.id))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return ProjectHolder(mSelect, mDeselect, layoutInflater, parent)
-        }
-
-        fun setItems(projects: List<Project>) {
-            val newItems: MutableList<ProjectItem> = ArrayList()
-            val sorted = projects.sortedWith(compareBy {
-                if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
-                    it,
-                    projects
-                )
-            })
-            for (i in sorted.indices) {
-                if (sorted[i].parentId == null) {
-                    fillProjects(sorted[i], 0, sorted, newItems)
-                }
-            }
-
-            submitList(newItems)
-        }
-
-        private fun fillProjects(
-            item: Project,
-            level: Int,
-            projects: List<Project>,
-            results: MutableList<ProjectItem>
-        ) {
-            if (level > MAX_PARENT_LEVEL) {
-                return
-            }
-            results.add(ProjectItem(item, level))
-            for (subItem in projects) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    fillProjects(subItem, level + 1, projects, results)
-                }
-            }
         }
     }
 

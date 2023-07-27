@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -15,17 +14,18 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -41,6 +41,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
     private var categorySelectionDialogListener: CategorySelectionDialogListener? = null
     private lateinit var adapter: CategoryAdapter
     private lateinit var frequentAdapter: FrequentCategoryAdapter
+    private var showAccounts: Boolean = false
+    private var categoryId = emptyGuid()
+    private var accountId = emptyGuid()
 
     interface CategorySelectionDialogListener {
         fun onCategorySelected(category: Category?)
@@ -62,80 +65,31 @@ class CategorySelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog(binding: DialogCategorySelectionBinding, bundle: Bundle) {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        adapter = CategoryAdapter()
-        frequentAdapter = FrequentCategoryAdapter()
+        adapter = CategoryAdapter(::setSelectedCategory, ::setSelectedAccount)
+        frequentAdapter = FrequentCategoryAdapter(::setSelectedCategory)
         binding.recyclerView.adapter = ConcatAdapter(frequentAdapter, adapter)
+
+        showAccounts = bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        val topFrequentCategories = database.categoryDao.topFrequentCategories
-        frequentAdapter.setCategories(topFrequentCategories)
+        if (bundle.containsKey(ARG_CATEGORY_ID)) {
+            categoryId = bundle.getUUID(ARG_CATEGORY_ID)
+        } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains("last_used_category_id")) {
+            categoryId = preferences.getUUID("last_used_category_id")
+        }
+        if (bundle.containsKey(ARG_ACCOUNT_ID)) {
+            accountId = bundle.getUUID(ARG_ACCOUNT_ID)
+        } else if (preferences.contains("last_used_transfer_account_id")) {
+            accountId = preferences.getUUID("last_used_transfer_account_id")
+        }
 
         lifecycleScope.launch {
-            database.categoryRepo.all
-                .take(1)
-                .collect { categories: List<Category> ->
-                    adapter.setCategories(categories, "")
-                    var categoryId = emptyGuid()
-                    if (bundle.containsKey(ARG_CATEGORY_ID)) {
-                        categoryId = bundle.getUUID(ARG_CATEGORY_ID)
-                    } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains("last_used_category_id")) {
-                        categoryId = preferences.getUUID("last_used_category_id")
-                    }
-                    if (categoryId.isNotEmpty()) {
-                        //If category in top frequent list then no scroll
-                        var needToScroll = true
-                        for ((id) in topFrequentCategories) {
-                            if (id == categoryId) {
-                                needToScroll = false
-                                break
-                            }
-                        }
-                        if (needToScroll) for (i in categories.indices) {
-                            if (categories[i].id == categoryId) {
-                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                    i + topFrequentCategories.size,
-                                    20
-                                )
-                                break
-                            }
-                        }
-                    }
-                    if (bundle.getBoolean(ARG_SHOW_ACCOUNTS, false)) {
-                        val finalCategoryId = categoryId
-                        database
-                            .accountRepo
-                            .allWithCurrency
-                            .take(1)
-                            .map { it.toMutableList() }
-                            .collect { accounts ->
-                                PreferencesHelper.reorderAccountList(accounts, requireContext())
-                                adapter.setAccounts(accounts)
-                                if (finalCategoryId.isEmpty()) {
-                                    var accountId = emptyGuid()
-                                    if (bundle.containsKey(ARG_ACCOUNT_ID)) {
-                                        accountId = bundle.getUUID(ARG_ACCOUNT_ID)
-                                    } else if (preferences.contains("last_used_transfer_account_id")) {
-                                        accountId =
-                                            preferences.getUUID("last_used_transfer_account_id")
-                                    }
-                                    if (accountId.isNotEmpty()) {
-                                        for (i in accounts.indices) {
-                                            if (accounts[i].account.id == accountId) {
-                                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                                    topFrequentCategories.size + categories.size + i,
-                                                    20
-                                                )
-                                                break
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                    }
-                }
+            queryCategories("", binding)
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.searchView.collectLatestChange(::queryCategories)
+                binding.searchView.collectLatestChange {
+                    queryCategories(it, binding)
+                }
             }
         }
         if (preferences.getBoolean("activate_category_search", false)) {
@@ -154,41 +108,58 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private fun queryCategories(searchText: String) {
-        if (searchText.isBlank()) {
-            val topFrequentCategories = database.categoryDao.topFrequentCategories
-            frequentAdapter.setCategories(topFrequentCategories)
-        } else {
-            frequentAdapter.setCategories(null)
-        }
+    private suspend fun queryCategories(
+        searchText: String,
+        binding: DialogCategorySelectionBinding
+    ) {
+        val topFrequentCategories = if (searchText.isBlank())
+            database.categoryDao.topFrequentCategories
+        else
+            emptyList()
+        frequentAdapter.submitList(topFrequentCategories)
 
-        lifecycleScope.launch {
-            database.categoryRepo.all
-                .take(1)
-                .collect { categories: List<Category> ->
-                    adapter.setCategories(categories, searchText)
-                    if (arguments?.getBoolean(ARG_SHOW_ACCOUNTS, false) == true) {
-                        database.accountRepo.allWithCurrency
-                            .take(1)
-                            .map { it.toMutableList() }
-                            .collect { accounts ->
-                                PreferencesHelper.reorderAccountList(accounts, requireContext())
-                                var i = 0
-                                val text = searchText.lowercase(Locale.getDefault())
-                                while (i < accounts.size) {
-                                    if (!accounts[i].account.name.lowercase(Locale.getDefault())
-                                            .contains(text)
-                                    ) {
-                                        accounts.removeAt(i)
-                                    } else {
-                                        ++i
-                                    }
-                                }
-                                adapter.setAccounts(accounts)
-                            }
+        combine(
+            database.categoryDao.getStructured(searchText),
+            if (showAccounts)
+                database
+                    .accountDao
+                    .queryWithCurrency(searchText)
+                    .map { it.toMutableList() }
+            else
+                flowOf(mutableListOf())
+        ) { categories, accounts ->
+            PreferencesHelper.reorderAccountList(accounts, requireContext())
+            categories.map { CategoryItem.CategoryData(it) } +
+                    accounts.map { CategoryItem.AccountData(it.account, it.currency) }
+        }
+            .take(1)
+            .collect { items ->
+                adapter.submitList(items) {
+                    if (categoryId.isNotEmpty()) {
+                        //If category in top frequent list then no scroll
+                        if (!topFrequentCategories.any { it.id == categoryId }) {
+                            val index =
+                                items.indexOfFirst { it is CategoryItem.CategoryData && it.category.id == categoryId }
+                            (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                topFrequentCategories.size + index,
+                                20
+                            )
+                        }
+                        categoryId = emptyGuid()
+                    } else if (items.any { it is CategoryItem.AccountData }) {
+                        if (accountId.isNotEmpty()) {
+                            val index =
+                                items.indexOfFirst { it is CategoryItem.AccountData && it.account.id == accountId }
+                            if (index >= 0)
+                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
+                                    topFrequentCategories.size + index,
+                                    20
+                                )
+                            accountId = emptyGuid()
+                        }
                     }
                 }
-        }
+            }
     }
 
     private fun setSelectedCategory(category: Category?) {
@@ -219,59 +190,64 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_simple_category,
-                parent,
-                false
-            )
-        ), View.OnClickListener {
-        private val mNameTextView: TextView
-        private val mTypeTextView: TextView
-        private var mCategory: Category? = null
-        fun bind(category: Category?, level: Int) {
+    private class CategoryHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        categorySelect: (Category) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(R.layout.list_item_simple_category, parent, false)
+    ) {
+        private val mNameTextView: TextView = itemView.findViewById(R.id.category_name)
+        private val mTypeTextView: TextView = itemView.findViewById(R.id.category_type)
+        private var mCategory: CategoryWithLevel? = null
+
+        fun bind(category: CategoryWithLevel) {
             mCategory = category
             mNameTextView.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
+                String(CharArray(category.level * 5)).replace('\u0000', ' '),
                 mCategory!!.name
             )
-            if (context != null) {
-                if (mCategory!!.isIncome) {
-                    mTypeTextView.setText(R.string.category_type_income_short)
-                    mTypeTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            android.R.color.holo_green_dark
-                        )
-                    )
-                } else {
-                    mTypeTextView.setText(R.string.category_type_expense_short)
-                    mTypeTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            android.R.color.holo_red_light
-                        )
-                    )
-                }
+            if (mCategory!!.isIncome) {
+                mTypeTextView.setText(R.string.category_type_income_short)
+                mTypeTextView.setTextColor(
+                    ContextCompat.getColor(itemView.context, android.R.color.holo_green_dark)
+                )
+            } else {
+                mTypeTextView.setText(R.string.category_type_expense_short)
+                mTypeTextView.setTextColor(
+                    ContextCompat.getColor(itemView.context, android.R.color.holo_red_light)
+                )
             }
         }
 
-        override fun onClick(view: View) {
-            setSelectedCategory(mCategory)
-        }
-
         init {
-            itemView.setOnClickListener(this)
-            mNameTextView = itemView.findViewById(R.id.category_name)
-            mTypeTextView = itemView.findViewById(R.id.category_type)
+            itemView.setOnClickListener {
+                categorySelect.invoke(mCategory!!.let {
+                    Category(
+                        id = it.id,
+                        name = it.name,
+                        isIncome = it.isIncome,
+                        description = it.description,
+                        fullName = it.fullName,
+                        parentId = it.parentId
+                    )
+                })
+            }
         }
     }
 
-    private inner class AccountHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_account, parent, false)),
-        View.OnClickListener {
+    private class AccountHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        onAccountSelect: (Account) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(
+            R.layout.list_item_simple_account,
+            parent,
+            false
+        )
+    ) {
         private val mNameTextView: TextView
         private val mBalanceTextView: TextView
         private var mAccount: Account? = null
@@ -279,11 +255,14 @@ class CategorySelectionDialogFragment : DialogFragment() {
         fun bind(account: Account?, currency: Currency?) {
             mAccount = account
             mNameTextView.text =
-                String.format(getString(R.string.category_transfer), mAccount!!.name)
-            if (mAccount!!.balance == null) {
-                mAccount!!.balance = database.accountDao.getBalance(mAccount!!.id)
-                database.accountDao.update(mAccount!!)
-            }
+                String.format(
+                    itemView.context.getString(R.string.category_transfer),
+                    mAccount!!.name
+                )
+//            if (mAccount!!.balance == null) {
+//                mAccount!!.balance = database.accountDao.getBalance(mAccount!!.id)
+//                database.accountDao.update(mAccount!!)
+//            }
             mBalanceTextView.text = currency!!.amountToText(mAccount!!.balance)
             if (mAccount!!.balance!! < BigDecimal.ZERO) {
                 mBalanceTextView.setTextColor(
@@ -302,192 +281,88 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
-        override fun onClick(view: View) {
-            setSelectedAccount(mAccount)
-        }
-
         init {
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener { onAccountSelect.invoke(mAccount!!) }
             mNameTextView = itemView.findViewById(R.id.account_simple_name)
             mBalanceTextView = itemView.findViewById(R.id.account_simple_balance)
         }
     }
 
-    internal class CategoryItem(
-        var Category: Category?,
-        var Level: Int,
-        var Subcategories: List<Category>?,
-        var Account: Account? = null,
-        var Currency: Currency? = null
-    ) {
-        constructor(account: Account, currency: Currency?) : this(null, 0, null, account, currency)
+    internal sealed class CategoryItem {
+        class CategoryData(val category: CategoryWithLevel) : CategoryItem()
+        class AccountData(val account: Account, val currency: Currency) : CategoryItem()
     }
 
-    private inner class CategoryAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        private val mCategories = ArrayList<CategoryItem>()
-        override fun getItemCount(): Int {
-            return mCategories.size
+    private class CategoryAdapter(
+        private val onCategorySelect: (Category) -> Unit,
+        private val onAccountSelect: (Account) -> Unit,
+    ) : ListAdapter<CategoryItem, RecyclerView.ViewHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
+                override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
+                    oldItem is CategoryItem.CategoryData && newItem is CategoryItem.CategoryData && oldItem.category.id == newItem.category.id
+                            || oldItem is CategoryItem.AccountData && newItem is CategoryItem.AccountData && oldItem.account.id == newItem.account.id
+
+                override fun areContentsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
+                    oldItem is CategoryItem.CategoryData && newItem is CategoryItem.CategoryData && oldItem.category == newItem.category
+                            || oldItem is CategoryItem.AccountData && newItem is CategoryItem.AccountData && oldItem.account == newItem.account
+            }
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val category = mCategories[position]
-            if (category.Category != null) {
-                (holder as CategoryHolder).bind(category.Category, category.Level)
-            } else if (category.Account != null) {
-                (holder as AccountHolder).bind(category.Account, category.Currency)
+            val item = getItem(position)
+            if (item is CategoryItem.CategoryData) {
+                (holder as CategoryHolder).bind(item.category)
+            } else if (item is CategoryItem.AccountData) {
+                (holder as AccountHolder).bind(item.account, item.currency)
             }
         }
 
         override fun getItemViewType(position: Int): Int {
-            return if (mCategories[position].Account != null) 1 else 0
+            return if (getItem(position) is CategoryItem.CategoryData) 0 else 1
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return if (viewType == 1) AccountHolder(layoutInflater, parent) else CategoryHolder(
-                layoutInflater,
-                parent
-            )
-        }
-
-        fun setCategories(categories: List<Category>, filter: String) {
-            var filterValue = filter
-            while (mCategories.size > 0 && mCategories[0].Category != null) {
-                mCategories.removeAt(0)
-            }
-            val sorted =
-                categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy {
-                    if (!it.fullName.isNullOrBlank()) it.fullName else getFullName(
-                        it,
-                        categories
-                    )
-                })
-            val result: MutableList<CategoryItem> = ArrayList()
-            for (category in sorted) {
-                if (category.parentId == null) {
-                    fillCategories(result, category, 0, categories)
-                }
-            }
-            var index = 0
-            if (filterValue.isNotEmpty()) {
-                filterValue = filterValue.lowercase(Locale.getDefault())
-            }
-            for (i in result.indices) {
-                val has = categoryHasText(result[i], filterValue, result)
-                if (has) {
-                    mCategories.add(index++, result[i])
-                }
-            }
-            notifyDataSetChanged()
-        }
-
-        private fun categoryHasText(
-            item: CategoryItem,
-            filter: String,
-            allItems: List<CategoryItem>
-        ): Boolean {
-            var result = hasFilter(filter, item.Category!!.name.lowercase(Locale.getDefault()))
-            if (!result) {
-                val subs = item.Subcategories
-                for (i in subs!!.indices) {
-                    val (id) = subs[i]
-                    var ci: CategoryItem? = null
-                    for (j in allItems.indices) {
-                        if (allItems[j].Category!!.id == id) {
-                            ci = allItems[j]
-                            break
-                        }
-                    }
-                    if (ci != null) {
-                        result = categoryHasText(ci, filter, allItems)
-                    }
-                    if (result) break
-                }
-            }
-            return result
-        }
-
-        private fun hasFilter(pattern: String, name: String): Boolean {
-            val filters = pattern.split(" ").toTypedArray()
-            if (filters.size > 2) {
-                for (filter in filters) {
-                    if (name.contains(filter)) {
-                        return true
-                    }
-                }
-            } else if (filters.isNotEmpty()) {
-                return name.contains(filters[0])
-            }
-            return false
-        }
-
-        private fun fillCategories(
-            result: MutableList<CategoryItem>,
-            item: Category,
-            level: Int,
-            categories: List<Category>?
-        ) {
-            if (level > MAX_PARENT_LEVEL) {
-                return
-            }
-            val subs: MutableList<Category> = ArrayList()
-            result.add(CategoryItem(item, level, subs))
-            for (subItem in categories!!) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    subs.add(subItem)
-                    fillCategories(result, subItem, level + 1, categories)
-                }
-            }
-        }
-
-        fun setAccounts(accounts: List<AccountWithCurrency>) {
-            val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-            accounts.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
-            while (mCategories.size > 0 && mCategories[mCategories.size - 1].Account != null) {
-                mCategories.removeAt(mCategories.size - 1)
-            }
-            val shift = mCategories.size
-            for (i in accounts.indices) {
-                mCategories.add(i + shift, CategoryItem(accounts[i].account, accounts[i].currency))
-            }
-            notifyDataSetChanged()
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return if (viewType == 1)
+                AccountHolder(layoutInflater, parent, onAccountSelect)
+            else
+                CategoryHolder(layoutInflater, parent, onCategorySelect)
         }
     }
 
-    private inner class TopCategoryHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_simple_category,
-                parent,
-                false
-            )
-        ), View.OnClickListener {
+    private class TopCategoryHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        onClick: (Category) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(R.layout.list_item_simple_category, parent, false)
+    ) {
         private val mNameTextView: TextView
         private val mTypeTextView: TextView
         private var mCategory: Category? = null
         private val nameBold: Float
         private val typeBold: Float
+
         fun bind(category: Category?) {
             mCategory = category
             mNameTextView.text = mCategory!!.name
-            if (context != null) {
-                if (mCategory!!.isIncome) {
-                    mTypeTextView.setText(R.string.category_type_income_short)
-                    mTypeTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            android.R.color.holo_green_dark
-                        )
+            if (mCategory!!.isIncome) {
+                mTypeTextView.setText(R.string.category_type_income_short)
+                mTypeTextView.setTextColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        android.R.color.holo_green_dark
                     )
-                } else {
-                    mTypeTextView.setText(R.string.category_type_expense_short)
-                    mTypeTextView.setTextColor(
-                        ContextCompat.getColor(
-                            context!!,
-                            android.R.color.holo_red_light
-                        )
+                )
+            } else {
+                mTypeTextView.setText(R.string.category_type_expense_short)
+                mTypeTextView.setTextColor(
+                    ContextCompat.getColor(
+                        itemView.context,
+                        android.R.color.holo_red_light
                     )
-                }
+                )
             }
             mNameTextView.textSize = nameBold
             mNameTextView.setTypeface(null, Typeface.BOLD)
@@ -495,39 +370,36 @@ class CategorySelectionDialogFragment : DialogFragment() {
             mTypeTextView.setTypeface(null, Typeface.BOLD)
         }
 
-        override fun onClick(view: View) {
-            setSelectedCategory(mCategory)
-        }
-
         init {
-            itemView.setOnClickListener(this)
+            itemView.setOnClickListener { onClick.invoke(mCategory!!) }
             mNameTextView = itemView.findViewById(R.id.category_name)
             mTypeTextView = itemView.findViewById(R.id.category_type)
-            nameBold = mNameTextView.textSize / resources.displayMetrics.density * 1.2f
-            typeBold = mTypeTextView.textSize / resources.displayMetrics.density * 1.2f
+            nameBold = mNameTextView.textSize / itemView.resources.displayMetrics.density * 1.2f
+            typeBold = mTypeTextView.textSize / itemView.resources.displayMetrics.density * 1.2f
         }
     }
 
-    private inner class FrequentCategoryAdapter : RecyclerView.Adapter<TopCategoryHolder>() {
-        private val mCategories = ArrayList<Category>()
-        override fun getItemCount(): Int {
-            return mCategories.size
+    private class FrequentCategoryAdapter(
+        private val onClick: (Category) -> Unit
+    ) : ListAdapter<Category, TopCategoryHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<Category>() {
+                override fun areItemsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem.id == newItem.id
+
+                override fun areContentsTheSame(oldItem: Category, newItem: Category) =
+                    oldItem == newItem
+            }
         }
 
         override fun onBindViewHolder(holder: TopCategoryHolder, position: Int) {
-            val category = mCategories[position]
+            val category = getItem(position)
             holder.bind(category)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopCategoryHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return TopCategoryHolder(layoutInflater, parent)
-        }
-
-        fun setCategories(categories: List<Category>?) {
-            mCategories.clear()
-            if (categories != null) mCategories.addAll(categories)
-            notifyDataSetChanged()
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return TopCategoryHolder(layoutInflater, parent, onClick)
         }
     }
 
@@ -538,7 +410,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             CategorySelectionDialogFragment::class.java.name + ".ACCOUNT_ID"
         private val ARG_SHOW_ACCOUNTS =
             CategorySelectionDialogFragment::class.java.name + ".SHOW_ACCOUNTS"
-        private const val MAX_PARENT_LEVEL = 128
+
         fun newInstance(
             category: Category?,
             account: Account?,

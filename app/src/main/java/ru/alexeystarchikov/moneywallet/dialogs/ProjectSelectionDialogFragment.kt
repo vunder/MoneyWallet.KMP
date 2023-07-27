@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -13,7 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -54,27 +56,22 @@ class ProjectSelectionDialogFragment : DialogFragment() {
 
     private fun setupDialog() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        mAdapter = ProjectAdapter()
+        mAdapter = ProjectAdapter(::setSelectedProject)
         binding.recyclerView.adapter = mAdapter
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         lifecycleScope.launch {
             mDatabase
-                .projectRepo
-                .all
+                .projectDao
+                .getStructured("")
+                .take(1)
                 .collect { list ->
-                    mAdapter?.setItems(list, "")
-                    val projectId = arguments?.getUUID(ARG_PROJECT_ID)
-                        ?: preferences.getUUID("last_used_project_id")
-                    if (projectId.isNotEmpty()) {
-                        for (i in list.indices) {
-                            if (list[i].id == projectId) {
-                                (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
-                                    i,
-                                    20
-                                )
-                                break
-                            }
-                        }
+                    mAdapter?.submitList(list) {
+                        val projectId = arguments?.getUUID(ARG_PROJECT_ID)
+                            ?: preferences.getUUID("last_used_project_id")
+                        val index = list.indexOfFirst { it.id == projectId }
+                        if (index >= 0)
+                            (binding.recyclerView.layoutManager as? LinearLayoutManager)
+                                ?.scrollToPositionWithOffset(index, 20)
                     }
                 }
         }
@@ -83,8 +80,8 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { mDatabase.projectRepo.all.map { list -> Pair(list, it) } }
-                    .collectLatest { mAdapter?.setItems(it.first, it.second) }
+                    .flatMapMerge { mDatabase.projectDao.getStructured(it) }
+                    .collectLatest { mAdapter?.submitList(it) }
             }
         }
         if (preferences.getBoolean("activate_project_search", false)) {
@@ -118,128 +115,67 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         dismiss()
     }
 
-    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_simple_project, parent, false)),
-        View.OnClickListener {
-        private val mNameTextView: TextView
-        var mProject: Project? = null
+    private class ProjectHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        onClick: (Project) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(R.layout.list_item_simple_project, parent, false)
+    ) {
+        private val mNameTextView: TextView = itemView.findViewById(R.id.project_name)
+        var mProject: ProjectWithLevel? = null
 
-        fun bind(project: Project?, level: Int) {
+        fun bind(project: ProjectWithLevel) {
             mProject = project
             mNameTextView.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
+                String(CharArray(project.level * 5)).replace('\u0000', ' '),
                 mProject!!.name
             )
         }
 
-        override fun onClick(view: View) {
-            setSelectedProject(mProject!!)
-        }
-
         init {
-            itemView.setOnClickListener(this)
-            mNameTextView = itemView.findViewById(R.id.project_name)
+            itemView.setOnClickListener {
+                onClick.invoke(mProject!!.let {
+                    Project(
+                        id = it.id,
+                        name = it.name,
+                        fullName = it.fullName,
+                        description = it.description,
+                        parentId = it.parentId
+                    )
+                })
+            }
         }
     }
 
-    internal inner class ProjectItem(
-        var Project: Project,
-        var Level: Int,
-        var Subprojects: List<Project>
-    )
+    private class ProjectAdapter(
+        private val onClick: (Project) -> Unit
+    ) : ListAdapter<ProjectWithLevel, ProjectHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<ProjectWithLevel>() {
+                override fun areItemsTheSame(oldItem: ProjectWithLevel, newItem: ProjectWithLevel) =
+                    oldItem.id == newItem.id
 
-    private inner class ProjectAdapter : RecyclerView.Adapter<ProjectHolder>() {
-        private val mProjects: MutableList<ProjectItem> = ArrayList()
-        override fun getItemCount(): Int {
-            return mProjects.size
+                override fun areContentsTheSame(
+                    oldItem: ProjectWithLevel,
+                    newItem: ProjectWithLevel
+                ) =
+                    oldItem.name == newItem.name
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+                            && oldItem.parentId == newItem.parentId
+            }
         }
 
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
-            val projectItem = mProjects[position]
-            holder.bind(projectItem.Project, projectItem.Level)
+            val projectItem = getItem(position)
+            holder.bind(projectItem)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ProjectHolder(layoutInflater, parent)
-        }
-
-        fun setItems(projects: List<Project>?, filter: String) {
-            var filterString = filter
-            mProjects.clear()
-
-            val sorted = projects!!.sortedWith(compareBy {
-                if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
-                    it,
-                    projects
-                )
-            })
-
-            val result: MutableList<ProjectItem> = ArrayList()
-            for (i in sorted.indices) {
-                if (sorted[i].parentId == null) {
-                    fillProjects(result, sorted[i], 0, sorted)
-                }
-            }
-            var index = 0
-            if (filterString.isNotEmpty()) {
-                filterString = filterString.lowercase(Locale.getDefault())
-            }
-            for (i in result.indices) {
-                val (id, name) = result[i].Project
-                var has = hasFilter(filterString, name.lowercase(Locale.getDefault()))
-                if (!has) {
-                    val subs = result[i].Subprojects
-                    for (j in subs.indices) {
-                        val subitem = subs[j]
-                        has = subitem.parentId != null && subitem.parentId == id && hasFilter(
-                            filterString,
-                            subitem.name.lowercase(Locale.getDefault())
-                        )
-                        if (has) {
-                            break
-                        }
-                    }
-                }
-                if (has) {
-                    mProjects.add(index++, result[i])
-                }
-            }
-            notifyDataSetChanged()
-        }
-
-        private fun hasFilter(pattern: String, name: String): Boolean {
-            val filters = pattern.split(" ".toRegex()).toTypedArray()
-            if (filters.size > 2) {
-                for (filter in filters) {
-                    if (name.contains(filter)) {
-                        return true
-                    }
-                }
-            } else if (filters.isNotEmpty()) {
-                return name.contains(filters[0])
-            }
-            return false
-        }
-
-        private fun fillProjects(
-            result: MutableList<ProjectItem>,
-            item: Project,
-            level: Int,
-            projects: List<Project>?
-        ) {
-            if (level > MAX_PARENT_LEVEL) {
-                return
-            }
-            val subs: MutableList<Project> = ArrayList()
-            result.add(ProjectItem(item, level, subs))
-            for (subItem in projects!!) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    subs.add(subItem)
-                    fillProjects(result, subItem, level + 1, projects)
-                }
-            }
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return ProjectHolder(layoutInflater, parent, onClick)
         }
     }
 
@@ -250,14 +186,13 @@ class ProjectSelectionDialogFragment : DialogFragment() {
             return newInstance(project?.id)
         }
 
-        fun newInstance(projectId: UUID?): ProjectSelectionDialogFragment {
-            val fragment = ProjectSelectionDialogFragment()
-            val args = Bundle()
-            if (projectId != null && projectId.isNotEmpty()) {
-                args.putUUID(ARG_PROJECT_ID, projectId)
+        fun newInstance(projectId: UUID?): ProjectSelectionDialogFragment =
+            ProjectSelectionDialogFragment().apply {
+                arguments = Bundle().apply {
+                    if (projectId != null && projectId.isNotEmpty()) {
+                        putUUID(ARG_PROJECT_ID, projectId)
+                    }
+                }
             }
-            fragment.arguments = args
-            return fragment
-        }
     }
 }

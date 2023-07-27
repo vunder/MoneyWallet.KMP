@@ -57,6 +57,10 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun allWithCurrency(): Flow<List<AccountWithCurrency>>
 
+    @Transaction
+    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
+    abstract fun queryWithCurrency(query: String): Flow<List<AccountWithCurrency>>
+
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun all(): List<Account>
 

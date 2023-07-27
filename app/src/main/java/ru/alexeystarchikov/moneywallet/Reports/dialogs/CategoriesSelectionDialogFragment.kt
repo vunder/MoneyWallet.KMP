@@ -25,22 +25,22 @@ import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
 import androidx.recyclerview.selection.StorageStrategy
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportCategorySelectionBinding
-import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper.getFullName
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.Category
 import java.util.*
 import javax.inject.Inject
 
@@ -61,7 +61,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
     private var reportSettings: ReportSettings? = null
     private var maxCount = 0
     private var tracker: SelectionTracker<String>? = null
-    private var items: List<Category>? = null
+    private var items: List<CategoryWithLevel> = emptyList()
     private var ignoreRecursiveSelection = false
     private var _binding: DialogReportCategorySelectionBinding? = null
     private val binding get() = _binding!!
@@ -127,7 +127,7 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
         binding.checkAll.setOnClickListener {
             ignoreRecursiveSelection = maxCount > 0
-            tracker?.setItemsSelected(items!!.map { it.id.asString() }, true)
+            tracker?.setItemsSelected(items.map { it.id.asString() }, true)
             ignoreRecursiveSelection = false
             raiseNoneSelected()
         }
@@ -138,141 +138,144 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         val adapter = CategoryAdapter()
         binding.recyclerView.adapter = adapter
-        if (database.categoryDao.hasItems()) {
-            val list = when (reportSettings) {
-                ReportSettings.Categories, ReportSettings.SeveralCategories -> database.categoryDao.all()
-                ReportSettings.IncomeCategories -> database.categoryDao.allIncome()
-                ReportSettings.ExpenseCategories -> database.categoryDao.allExpense()
-                else -> emptyList()
+        lifecycleScope.launch {
+            val list = database.categoryDao.getStructured("").first().filter {
+                reportSettings == ReportSettings.Categories ||
+                        reportSettings == ReportSettings.SeveralCategories ||
+                        reportSettings == ReportSettings.IncomeCategories && it.isIncome ||
+                        reportSettings == ReportSettings.ExpenseCategories && !it.isIncome
             }
-            if (list.isNotEmpty()) {
-                items = list
-                adapter.setItems(list)
-                tracker = SelectionTracker.Builder(
-                    "mySelection",
-                    binding.recyclerView,
-                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                        override fun getKey(position: Int): String =
-                            (binding.recyclerView.adapter as CategoryAdapter).mCategories[position].category.id.asString()
-
-                        override fun getPosition(key: String): Int {
-                            val id = key.toUUID()
-                            return (binding.recyclerView.adapter as CategoryAdapter).mCategories.indexOfFirst { it.category.id == id }
-                        }
-                    },
-                    object : ItemDetailsLookup<String>() {
-                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                            val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                            if (view != null) {
-                                val vh = binding.recyclerView.getChildViewHolder(view)
-                                if (vh is CategoryHolder) {
-                                    return object : ItemDetails<String>() {
-                                        override fun getPosition(): Int =
-                                            vh.bindingAdapterPosition
-
-                                        override fun getSelectionKey(): String =
-                                            vh.category!!.id.asString()
-                                    }
-                                }
-                            }
-                            return null
-                        }
-                    },
-                    StorageStrategy.createStringStorage()
-                )
-                    .withSelectionPredicate(object : SelectionPredicate<String>() {
-                        override fun canSetStateForKey(key: String, nextState: Boolean): Boolean {
-                            if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
-                                Toast.makeText(
-                                    context,
-                                    "You cannot select more than 5 categories",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                            return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
-                        }
-
-                        override fun canSetStateAtPosition(
-                            position: Int,
-                            nextState: Boolean
-                        ): Boolean {
-                            if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
-                                Toast.makeText(
-                                    context,
-                                    "You cannot select more than 5 categories",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                            return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
-                        }
-
-                        override fun canSelectMultiple(): Boolean {
-                            return true
-                        }
-                    })
-                    .build()
-                var ids = viewModel!!.configuration.categories
-                if (reportSettings == ReportSettings.SeveralCategories && ids == null) {
-                    //Getting top 5 most frequently used categories for Dynamics in Categories report
-                    val topCategories = database.categoryDao.getTopFrequentCategories(5)
-                    if (topCategories.isNotEmpty()) {
-                        ids = topCategories.map { it.id }
+            items = list
+            adapter.submitList(list)
+            tracker = SelectionTracker.Builder(
+                "mySelection",
+                binding.recyclerView,
+                object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+                    override fun getKey(position: Int): String {
+                        val viewHolder =
+                            binding.recyclerView.findViewHolderForAdapterPosition(position) as CategoryHolder
+                        return viewHolder.category.id.asString()
                     }
-                }
-                if (ids != null) {
-                    ids.forEach { tracker!!.select(it.asString()) }
-                } else {
-                    for (i in 0 until if (maxCount > 0) maxCount else list.size) {
-                        tracker!!.select(list[i].id.asString())
-                    }
-                }
-                tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
-                    override fun onItemStateChanged(key: String, selected: Boolean) {
-                        if (ignoreRecursiveSelection) return
-                        ignoreRecursiveSelection = true
-                        val localIds: MutableList<String> = ArrayList()
-                        val queue: MutableList<Category> = ArrayList()
+
+                    override fun getPosition(key: String): Int {
                         val id = key.toUUID()
-                        for (item in items!!) {
-                            if (item.id == id) {
-                                queue.add(item)
-                                break
-                            }
-                        }
-                        var selectedCount = tracker!!.selection.size()
-                        while (queue.isNotEmpty()) {
-                            val (id1) = queue[0]
-                            queue.removeAt(0)
-                            for (i in items!!.indices) {
-                                if (selected && maxCount > 0 && selectedCount >= maxCount) break
-                                if (items!![i].parentId == id1) {
-                                    queue.add(items!![i])
-                                    localIds.add(items!![i].id.asString())
-                                    ++selectedCount
+                        return items.indexOfFirst { it.id == id }
+                    }
+                },
+                object : ItemDetailsLookup<String>() {
+                    override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
+                        val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
+                        if (view != null) {
+                            val vh = binding.recyclerView.getChildViewHolder(view)
+                            if (vh is CategoryHolder) {
+                                return object : ItemDetails<String>() {
+                                    override fun getPosition(): Int =
+                                        vh.bindingAdapterPosition
+
+                                    override fun getSelectionKey(): String = vh.category.id.asString()
                                 }
                             }
-                            if (selected && maxCount > 0 && selectedCount >= maxCount) break
                         }
-                        if (localIds.isNotEmpty()) tracker!!.setItemsSelected(localIds, selected)
-                        ignoreRecursiveSelection = false
+                        return null
+                    }
+                },
+                StorageStrategy.createStringStorage()
+            )
+                .withSelectionPredicate(object : SelectionPredicate<String>() {
+                    override fun canSetStateForKey(
+                        key: String,
+                        nextState: Boolean
+                    ): Boolean {
+                        if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
+                            Toast.makeText(
+                                context,
+                                "You cannot select more than 5 categories",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
                     }
 
-                    override fun onSelectionChanged() {
-                        raiseNoneSelected()
+                    override fun canSetStateAtPosition(
+                        position: Int,
+                        nextState: Boolean
+                    ): Boolean {
+                        if (nextState && maxCount > 0 && tracker!!.selection.size() >= maxCount) {
+                            Toast.makeText(
+                                context,
+                                "You cannot select more than 5 categories",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        return !nextState || maxCount <= 0 || tracker!!.selection.size() < maxCount
+                    }
+
+                    override fun canSelectMultiple(): Boolean {
+                        return true
                     }
                 })
-                adapter.setTracker(tracker)
+                .build()
+            var ids = viewModel!!.configuration.categories
+            if (reportSettings == ReportSettings.SeveralCategories && ids == null) {
+                //Getting top 5 most frequently used categories for Dynamics in Categories report
+                val topCategories = database.categoryDao.getTopFrequentCategories(5)
+                if (topCategories.isNotEmpty()) {
+                    ids = topCategories.map { it.id }
+                }
             }
-        } else {
-            val list: List<Category> = ArrayList()
-            adapter.setItems(list)
+            if (ids != null) {
+                ids.forEach { tracker!!.select(it.asString()) }
+            } else {
+                for (i in 0 until if (maxCount > 0) maxCount else list.size) {
+                    tracker!!.select(list[i].id.asString())
+                }
+            }
+            tracker!!.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+                override fun onItemStateChanged(key: String, selected: Boolean) {
+                    if (ignoreRecursiveSelection) return
+                    ignoreRecursiveSelection = true
+                    val localIds = mutableListOf<String>()
+                    val queue: MutableList<CategoryWithLevel> = ArrayList()
+                    val id = key.toUUID()
+                    for (item in items) {
+                        if (item.id == id) {
+                            queue.add(item)
+                            break
+                        }
+                    }
+                    var selectedCount = tracker!!.selection.size()
+                    while (queue.isNotEmpty()) {
+                        val (id1) = queue[0]
+                        queue.removeAt(0)
+                        for (i in items.indices) {
+                            if (selected && maxCount > 0 && selectedCount >= maxCount) break
+                            if (items[i].parentId == id1) {
+                                queue.add(items[i])
+                                localIds.add(items[i].id.asString())
+                                ++selectedCount
+                            }
+                        }
+                        if (selected && maxCount > 0 && selectedCount >= maxCount) break
+                    }
+                    if (localIds.isNotEmpty()) tracker!!.setItemsSelected(
+                        localIds,
+                        selected
+                    )
+                    ignoreRecursiveSelection = false
+                }
+
+                override fun onSelectionChanged() {
+                    raiseNoneSelected()
+                }
+            })
+            adapter.setTracker(tracker)
         }
         raiseNoneSelected()
     }
 
     private fun saveState() {
         if (tracker != null) {
-            if (tracker!!.selection.size() != items!!.size) {
+            if (tracker!!.selection.size() != items.size) {
                 //Selected some categories
                 if (!tracker!!.hasSelection() && !canIncludeEmptyCategory) {
                     viewModel!!.configuration.categories = null
@@ -289,30 +292,33 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class CategoryHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_report_category,
-                parent,
-                false
-            )
-        ), CompoundButton.OnCheckedChangeListener {
+    private class CategoryHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        private val onChecked: (key: String, isChecked: Boolean) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(
+            R.layout.list_item_report_category,
+            parent,
+            false
+        )
+    ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        var category: Category? = null
+        lateinit var category: CategoryWithLevel
 
-        fun bind(category: Category?, level: Int, isActivated: Boolean) {
+        fun bind(category: CategoryWithLevel, isActivated: Boolean) {
             this.category = category
             mCheckBox.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
-                category!!.name
+                String(CharArray(category.level * 5)).replace('\u0000', ' '),
+                category.name
             )
             mCheckBox.isChecked = isActivated
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = category!!.id.asString()
-            if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
+            val key = category.id.asString()
+            onChecked(key, isChecked)
         }
 
         init {
@@ -320,96 +326,46 @@ class CategoriesSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class CategoryAdapter : RecyclerView.Adapter<CategoryHolder>() {
-        var mCategories = emptyList<CategoryItem>()
+    private class CategoryAdapter : ListAdapter<CategoryWithLevel, CategoryHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<CategoryWithLevel>() {
+                override fun areItemsTheSame(
+                    oldItem: CategoryWithLevel,
+                    newItem: CategoryWithLevel
+                ) =
+                    oldItem.id == newItem.id
+
+                override fun areContentsTheSame(
+                    oldItem: CategoryWithLevel,
+                    newItem: CategoryWithLevel
+                ) =
+                    oldItem.name == newItem.name
+                            && oldItem.isIncome == newItem.isIncome
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+            }
+        }
+
         private var tracker: SelectionTracker<String>? = null
 
         fun setTracker(tracker: SelectionTracker<String>?) {
             this.tracker = tracker
         }
 
-        override fun getItemCount(): Int {
-            return mCategories.size
-        }
-
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val category = mCategories[position]
-            if (tracker != null) {
-                holder.bind(
-                    category.category,
-                    category.level,
-                    tracker!!.isSelected(category.category.id.asString())
-                )
-            }
+            val category = getItem(position)
+            holder.bind(category, tracker?.isSelected(category.id.asString()) ?: false)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return CategoryHolder(layoutInflater, parent)
-        }
-
-        fun setItems(categories: List<Category>) {
-            val newItems: MutableList<CategoryItem> = ArrayList()
-
-            val sorted =
-                categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy {
-                    if (!it.fullName.isNullOrBlank()) it.fullName else getFullName(
-                        it,
-                        categories
-                    )
-                })
-            for (i in sorted.indices) {
-                if (sorted[i].parentId == null) {
-                    fillCategories(sorted[i], 0, sorted, newItems)
-                }
-            }
-
-            val diffResult = DiffUtil.calculateDiff(CategoryDiffCallback(mCategories, newItems))
-            mCategories = newItems.toList()
-            diffResult.dispatchUpdatesTo(this)
-        }
-
-        private fun fillCategories(
-            item: Category,
-            level: Int,
-            categories: List<Category>,
-            results: MutableList<CategoryItem>
-        ) {
-            if (level > MAX_PARENT_LEVEL) {
-                return
-            }
-            results.add(CategoryItem(item, level))
-            for (subItem in categories) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    fillCategories(subItem, level + 1, categories, results)
-                }
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return CategoryHolder(layoutInflater, parent) { key, isChecked ->
+                if (isChecked) tracker?.select(key) else tracker?.deselect(key)
             }
         }
 
         override fun getItemId(position: Int): Long =
-            mCategories[position].category.run { id.mostSignificantBits xor id.leastSignificantBits }
-
-        inner class CategoryItem(var category: Category, var level: Int)
-
-        inner class CategoryDiffCallback(
-            private val oldItems: List<CategoryItem>,
-            private var newItems: List<CategoryItem>
-        ) : DiffUtil.Callback() {
-            override fun getOldListSize(): Int = oldItems.size
-
-            override fun getNewListSize(): Int = newItems.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean =
-                oldItems[oldItemPosition].category.id == newItems[newItemPosition].category.id
-
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                val oldItem = oldItems[oldItemPosition].category
-                val newItem = newItems[newItemPosition].category
-                return oldItem.name == newItem.name
-                        && oldItem.description == newItem.description
-                        && oldItem.parentId == newItem.parentId
-            }
-        }
+            getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         init {
             setHasStableIds(true)

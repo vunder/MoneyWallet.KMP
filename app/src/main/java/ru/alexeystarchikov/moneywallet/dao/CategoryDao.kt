@@ -4,6 +4,7 @@ import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
@@ -38,6 +39,21 @@ abstract class CategoryDao {
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
     abstract fun getAll(query: String): Flow<List<Category>>
+
+    @Query(
+        "WITH RECURSIVE\n" +
+                "  category_levels(n, Level) AS (\n" +
+                "    SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL\n" +
+                "    UNION ALL\n" +
+                "    SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n\n" +
+                "  )\n" +
+                "\n" +
+                "SELECT Level, Category.* FROM category_levels\n" +
+                "JOIN Category ON Category.CategoryID=category_levels.n\n" +
+                "WHERE Category.FullName LIKE '%' || :query || '%'\n" +
+                "ORDER BY Category.IsIncome DESC, Category.FullName"
+    )
+    abstract fun getStructured(query: String): Flow<List<CategoryWithLevel>>
 
     @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
     abstract fun hasItems(): Boolean
