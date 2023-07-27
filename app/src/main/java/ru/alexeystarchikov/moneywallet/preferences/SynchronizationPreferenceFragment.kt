@@ -388,6 +388,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 requireActivity().supportFragmentManager
                     .beginTransaction()
                     .replace(R.id.fragment_container, SynchronizationLogFragment())
+                    .addToBackStack("sync log")
                     .commit()
                 return true
             }

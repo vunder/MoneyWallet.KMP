@@ -15,8 +15,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSyncWorklogBinding
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.text.DateFormat
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
@@ -49,11 +51,17 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
                 binding.duration.text = duration
             }
             binding.launchType.text = data.type.name
-            binding.status.text = data.status.name
+            binding.statusIcon.setImageResource(
+                when (data.status) {
+                    Status.Success -> R.drawable.baseline_check_24
+                    Status.Failure -> R.drawable.baseline_cancel_24
+                    else -> 0
+                }
+            )
         }
 
         fun getVConfDuration(startTime: Long, endTime: Long): String {
-            val duration = endTime - startTime
+            val duration = abs(endTime - startTime)
             if (duration <= 0) {
                 return "00:00:00"
             } /*from ww w.j a v  a2 s  .  co  m*/
