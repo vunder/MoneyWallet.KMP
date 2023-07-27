@@ -28,9 +28,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogBudgetCategorySelectionBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSelectableCategoryBinding
-import ru.alexeystarchikov.moneywallet.helpers.CategoryHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -40,7 +40,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetCategorySelectionDialogFragment : DialogFragment() {
-    private var mCategories = emptyList<Category>()
+    private var mCategories = emptyList<CategoryWithLevel>()
     private var mSelected = mutableSetOf<UUID>()
     private var _binding: DialogBudgetCategorySelectionBinding? = null
     private val binding get() = _binding!!
@@ -86,8 +86,8 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         }
 
         lifecycleScope.launch {
-            mDatabase.categoryRepo
-                .all
+            mDatabase.categoryDao
+                .getStructured("")
                 .collect { categories ->
                     mCategories = categories
                     if (ids.isEmpty()) {
@@ -95,7 +95,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                     } else {
                         mSelected.addAll(ids)
                     }
-                    mAdapter.setItems(mCategories)
+                    mAdapter.submitList(mCategories)
                 }
         }
         lifecycleScope.launch {
@@ -103,23 +103,32 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { mDatabase.categoryDao.getAll(it) }
-                    .collectLatest(mAdapter::setItems)
+                    .flatMapMerge { mDatabase.categoryDao.getStructured(it) }
+                    .collectLatest(mAdapter::submitList)
             }
         }
 
         binding.checkAll.setOnClickListener {
-            mSelected.addAll(mAdapter.currentList.map { it.category.id })
+            mSelected.addAll(mAdapter.currentList.map { it.id })
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
         }
         binding.uncheckAll.setOnClickListener {
-            mSelected.removeAll(mAdapter.currentList.map { it.category.id }.toSet())
+            mSelected.removeAll(mAdapter.currentList.map { it.id }.toSet())
             mAdapter.notifyItemRangeChanged(0, mAdapter.currentList.size)
         }
     }
 
     private fun getSelectedCategories(): List<Category> =
-        mCategories.filter { mSelected.contains(it.id) }
+        mCategories.filter { mSelected.contains(it.id) }.map {
+            Category(
+                id = it.id,
+                name = it.name,
+                isIncome = it.isIncome,
+                description = it.description,
+                fullName = it.fullName,
+                parentId = it.parentId
+            )
+        }
 
     private fun select(id: UUID, position: Int) {
         mSelected.add(id)
@@ -143,7 +152,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     private fun getAllChildren(id: UUID): Set<UUID> {
         val localIds = mutableSetOf(id)
-        val queue: MutableList<Category> = ArrayList()
+        val queue = mutableListOf<CategoryWithLevel>()
         for (item in mCategories) {
             if (item.id == id) {
                 queue.add(item)
@@ -178,15 +187,15 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             false
         ).root
     ), CompoundButton.OnCheckedChangeListener {
-        lateinit var mCategory: Category
+        lateinit var mCategory: CategoryWithLevel
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.selector)
 
-        fun bind(item: Category, level: Int, isActivated: Boolean) {
+        fun bind(item: CategoryWithLevel, isActivated: Boolean) {
             mCheckBox.setOnCheckedChangeListener(null)
             mCategory = item
             mCheckBox.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
+                String(CharArray(mCategory.level * 5)).replace('\u0000', ' '),
                 mCategory.name
             )
             mCheckBox.isChecked = isActivated
@@ -205,73 +214,40 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
         private val mSelect: (UUID, Int) -> Unit,
         private val mDeselect: (UUID, Int) -> Unit,
         private val mIsSelected: (UUID) -> Boolean
-    ) : ListAdapter<CategoryAdapter.CategoryItem, CategoryHolder>(callback) {
+    ) : ListAdapter<CategoryWithLevel, CategoryHolder>(callback) {
         companion object {
-            val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
-                override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
-                    oldItem.category.id == newItem.category.id
+            val callback = object : DiffUtil.ItemCallback<CategoryWithLevel>() {
+                override fun areItemsTheSame(
+                    oldItem: CategoryWithLevel,
+                    newItem: CategoryWithLevel
+                ) =
+                    oldItem.id == newItem.id
 
-                override fun areContentsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
-                    oldItem.category.isIncome == newItem.category.isIncome
-                            && oldItem.category.description == newItem.category.description
-                            && oldItem.category.fullName == newItem.category.fullName
-                            && oldItem.category.parentId == newItem.category.parentId
+                override fun areContentsTheSame(
+                    oldItem: CategoryWithLevel,
+                    newItem: CategoryWithLevel
+                ) =
+                    oldItem.isIncome == newItem.isIncome
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+                            && oldItem.parentId == newItem.parentId
             }
         }
 
-        class CategoryItem(var category: Category, var level: Int)
-
         override fun getItemId(position: Int): Long =
-            getItem(position).category.run { id.mostSignificantBits xor id.leastSignificantBits }
+            getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
             val category = getItem(position)
             holder.bind(
-                category.category,
-                category.level,
-                mIsSelected(category.category.id)
+                category,
+                mIsSelected(category.id)
             )
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return CategoryHolder(mSelect, mDeselect, layoutInflater, parent)
-        }
-
-        fun setItems(categories: List<Category>) {
-            val newItems: MutableList<CategoryItem> = ArrayList()
-
-            val sorted =
-                categories.sortedWith(compareBy<Category> { if (it.isIncome) 0 else 1 }.thenBy {
-                    if (!it.fullName.isNullOrBlank()) it.fullName else CategoryHelper.getFullName(
-                        it,
-                        categories
-                    )
-                })
-            for (i in sorted.indices) {
-                if (sorted[i].parentId == null) {
-                    fillCategories(sorted[i], 0, sorted, newItems)
-                }
-            }
-
-            submitList(newItems)
-        }
-
-        private fun fillCategories(
-            item: Category,
-            level: Int,
-            categories: List<Category>,
-            results: MutableList<CategoryItem>
-        ) {
-            if (level > 128) {
-                return
-            }
-            results.add(CategoryItem(item, level))
-            for (subItem in categories) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    fillCategories(subItem, level + 1, categories, results)
-                }
-            }
         }
     }
 
@@ -283,17 +259,18 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
             fragmentManager: FragmentManager,
             categories: List<Category>
         ) = callbackFlow {
-            val dialog = BudgetCategorySelectionDialogFragment()
-            dialog.arguments = Bundle().apply {
-                putStringArray(
-                    ARG_CATEGORIES,
-                    categories.map { it.id.asString() }.toTypedArray()
-                )
+            BudgetCategorySelectionDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putStringArray(
+                        ARG_CATEGORIES,
+                        categories.map { it.id.asString() }.toTypedArray()
+                    )
+                }
+                okListener = { trySend(getSelectedCategories()) }
+                dismissListener = { close() }
+                show(fragmentManager, "BudgetCategoriesEditDialog${Date().time}")
+                awaitClose()
             }
-            dialog.okListener = { trySend(dialog.getSelectedCategories()) }
-            dialog.dismissListener = { close() }
-            dialog.show(fragmentManager, "BudgetCategoriesEditDialog${Date().time}")
-            awaitClose()
         }
     }
 }
