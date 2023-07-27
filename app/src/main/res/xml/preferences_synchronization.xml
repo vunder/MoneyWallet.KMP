@@ -84,7 +84,17 @@
         <Preference
             app:icon="@drawable/ic_info_outline_black_24dp"
             app:key="last_sync_status"
-            app:title="@string/prefs_sync_last_sync_status" />
+            app:title="@string/prefs_sync_last_sync_status"
+            app:isPreferenceVisible="false"/>
+
+        <Preference
+            app:icon="@drawable/baseline_format_list_bulleted_24"
+            app:key="view_sync_log"
+            app:title="@string/prefs_sync_view_sync_log"
+            app:isPreferenceVisible="false"/>
+
+        <Preference app:enabled="false"/>
+
     </PreferenceCategory>
 
 </PreferenceScreen>

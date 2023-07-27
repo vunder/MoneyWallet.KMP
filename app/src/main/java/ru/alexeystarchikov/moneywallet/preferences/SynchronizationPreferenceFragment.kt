@@ -293,7 +293,8 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 val checked = (preference as? SwitchPreference)?.isChecked == true
                 if (checked && licenseData?.isValid == true) {
                     // Data processing information
-                    val prefs = requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
+                    val prefs =
+                        requireContext().getSharedPreferences("sync_data", Context.MODE_PRIVATE)
                     if (prefs.getLong("ever_asked", 0L) == 0L)
                         AlertDialog.Builder(requireContext())
                             .setTitle(R.string.prefs_sync_data_processing)
@@ -380,6 +381,15 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             return@collect
                         }
                 }
+                return true
+            }
+
+            "view_sync_log" -> {
+                requireActivity().supportFragmentManager
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, SynchronizationLogFragment())
+                    .addToBackStack("sync log")
+                    .commit()
                 return true
             }
         }
@@ -629,10 +639,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private fun updateLastSyncStatus(work: Work?, worklog: Worklog?) {
-        if (work == null) {
-            findPreference<Preference>("last_sync_status")?.isVisible = false
+        findPreference<Preference>("last_sync_status")?.isVisible = work != null
+        findPreference<Preference>("view_sync_log")?.isVisible = work != null
+        if (work == null)
             return
-        }
 
         val syncResultString = worklog?.value
         val totalChanges = if (!syncResultString.isNullOrBlank()) {
