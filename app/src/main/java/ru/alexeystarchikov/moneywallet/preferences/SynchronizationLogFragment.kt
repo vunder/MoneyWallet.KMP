@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -11,13 +12,19 @@ import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSyncWorklogBinding
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import java.text.DateFormat
+import java.util.UUID
 import kotlin.math.abs
 
 @AndroidEntryPoint
@@ -27,7 +34,17 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val workAdapter = Adapter()
+        val workAdapter = Adapter { id ->
+            lifecycleScope.launch {
+                val syncResult = viewModel.getSyncResult(id)
+                if (syncResult.isNotBlank())
+                    Toast.makeText(
+                        requireContext(),
+                        syncResult,
+                        Toast.LENGTH_SHORT
+                    ).show()
+            }
+        }
         view.findViewById<RecyclerView>(R.id.sync_log).apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = workAdapter
@@ -39,12 +56,17 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
         }
     }
 
-    private class WorkHolder(private val binding: ListItemSyncWorklogBinding) :
+    private class WorkHolder(
+        private val binding: ListItemSyncWorklogBinding,
+        private val clickHandler: (UUID) -> Unit
+    ) :
         RecyclerView.ViewHolder(binding.root) {
         private val formatter =
             DateFormat.getDateTimeInstance()//(DateFormat.LONG, Locale.getDefault())
+        private var id = emptyGuid()
 
         fun bind(data: Work) {
+            id = data.id
             binding.startDate.text = formatter.format(data.startDate)
             if (data.finishDate != null) {
                 val duration = getVConfDuration(data.startDate.time, data.finishDate!!.time)
@@ -87,9 +109,15 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
             sb.append(s)
             return sb.toString()
         }
+
+        init {
+            itemView.setOnClickListener { clickHandler.invoke(id) }
+        }
     }
 
-    private class Adapter : PagingDataAdapter<Work, WorkHolder>(callback) {
+    private class Adapter(
+        private val clickHandler: (UUID) -> Unit
+    ) : PagingDataAdapter<Work, WorkHolder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<Work>() {
                 override fun areItemsTheSame(oldItem: Work, newItem: Work) =
@@ -106,7 +134,8 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
                     LayoutInflater.from(parent.context),
                     parent,
                     false
-                )
+                ),
+                clickHandler
             )
 
         override fun onBindViewHolder(holder: WorkHolder, position: Int) {
