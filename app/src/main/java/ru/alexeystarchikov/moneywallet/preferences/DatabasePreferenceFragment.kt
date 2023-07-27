@@ -58,6 +58,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     private var backupContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
+    private var shrinkJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -166,25 +167,35 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     .show()
                 return true
             }
+
             "button_database_restore" -> {
                 backupContentObserver.launch("*/*")
                 return true
             }
+
             "button_database_shrink" -> {
-                val oldLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
-                mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
-                val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
-                refreshShrink()
-                Toast
-                    .makeText(
+                if (shrinkJob?.isActive == true)
+                    Toast.makeText(
+                        requireContext(),
+                        requireContext().getString(R.string.prefs_database_shrink_in_progress),
+                        Toast.LENGTH_SHORT
+                    )
+                        .show()
+                shrinkJob?.cancel()
+                shrinkJob = CoroutineScope(Dispatchers.Default).launch {
+                    val oldLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
+                    mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
+                    val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
+                    refreshShrink()
+                    Toast.makeText(
                         requireContext(),
                         requireContext().getString(
                             R.string.prefs_database_shrink_complete,
                             (oldLength - newLength) / 1024.0
                         ),
                         Toast.LENGTH_LONG
-                    )
-                    .show()
+                    ).show()
+                }
                 return true
             }
             /*"database_import_csv",*/ "database_export_excel", "database_export_csv" -> {
@@ -206,10 +217,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             }
             return true
         }
+
             "run_database_check" -> {
                 DatabaseMaintenanceWorker.runManually(requireContext())
                 return true
             }
+
             else -> {
                 if (preference.key.startsWith("saved_backup_")) {
                     val filename = preference.key.removePrefix("saved_backup_")
@@ -430,6 +443,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             when (val error = checkDatabase(requireActivity(), "temp.sqlite")) {
                 DatabaseHelper.Error.NoError ->
                     doDatabaseRestore()
+
                 DatabaseHelper.Error.IncompatibleVersion ->
                     AlertDialog.Builder(requireActivity())
                         .setTitle(R.string.prefs_database_section_restoring)
@@ -442,6 +456,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         }
                         .create()
                         .show()
+
                 else -> {
                     val errorDetails = when (error) {
                         DatabaseHelper.Error.RunMigration -> getString(R.string.prefs_restore_restore_error_run_migration)
