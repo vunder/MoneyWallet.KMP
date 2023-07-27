@@ -65,14 +65,13 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                 .getStructured("")
                 .take(1)
                 .collect { list ->
-                    mAdapter?.submitList(list) {
-                        val projectId = arguments?.getUUID(ARG_PROJECT_ID)
-                            ?: preferences.getUUID("last_used_project_id")
-                        val index = list.indexOfFirst { it.id == projectId }
-                        if (index >= 0)
-                            (binding.recyclerView.layoutManager as? LinearLayoutManager)
-                                ?.scrollToPositionWithOffset(index, 20)
-                    }
+                    mAdapter?.submitList(list)
+                    val projectId = arguments?.getUUID(ARG_PROJECT_ID)
+                        ?: preferences.getUUID("last_used_project_id")
+                    val index = list.indexOfFirst { it.id == projectId }
+                    if (index >= 0)
+                        (binding.recyclerView.layoutManager as? LinearLayoutManager)
+                            ?.scrollToPositionWithOffset(index, 20)
                 }
         }
         lifecycleScope.launch {
