@@ -21,7 +21,7 @@ class ProjectsViewModel @Inject constructor(
 
     val projectsTree: Flow<List<Project>>
         get() = query.map { it.trim() }
-            .flatMapLatest { database.projectDao.getOrdered(it) }
+            .flatMapLatest { database.projectDao.getStructured(it) }
             .map { list ->
                 list.map {
                     Project(

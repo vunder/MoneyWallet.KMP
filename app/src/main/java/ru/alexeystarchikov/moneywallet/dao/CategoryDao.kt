@@ -53,7 +53,7 @@ abstract class CategoryDao {
                 "WHERE Category.FullName LIKE '%' || :query || '%'\n" +
                 "ORDER BY Category.IsIncome DESC, Category.FullName"
     )
-    abstract fun getOrdered(query: String): Flow<List<CategoryWithLevel>>
+    abstract fun getStructured(query: String): Flow<List<CategoryWithLevel>>
 
     @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
     abstract fun hasItems(): Boolean

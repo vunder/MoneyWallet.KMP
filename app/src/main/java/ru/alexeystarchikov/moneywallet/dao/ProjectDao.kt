@@ -47,7 +47,7 @@ abstract class ProjectDao {
                 "WHERE Project.FullName LIKE '%' || :query || '%'\n" +
                 "ORDER BY Project.FullName"
     )
-    abstract fun getOrdered(query: String): Flow<List<ProjectWithLevel>>
+    abstract fun getStructured(query: String): Flow<List<ProjectWithLevel>>
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String): Project?
