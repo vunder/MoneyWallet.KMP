@@ -23,7 +23,9 @@ import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionTracker
 import androidx.recyclerview.selection.StorageStrategy
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
@@ -38,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportProjectSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.ProjectHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -59,7 +63,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
     private var canHasEmptyProject = false
     private var includeEmptyProject = false
     private var tracker: SelectionTracker<String>? = null
-    private var items: List<Project>? = null
+    private var items: List<ProjectWithLevel>? = null
     private var ignoreRecursiveSelection = false
     private var okListener: (() -> Unit)? = null
     private var cancelListener: (() -> Unit)? = null
@@ -136,21 +140,26 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         binding.recyclerView.adapter = adapter
 
         lifecycleScope.launch {
-            database.projectRepo.all
+            database.projectDao.getStructured("")
                 .collect { list ->
                     items = list
-                    adapter.setItems(list)
+                    adapter.submitList(list)
                     if (list.isNotEmpty()) {
                         tracker = SelectionTracker.Builder(
                             "mySelection",
                             binding.recyclerView,
                             object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                                override fun getKey(position: Int): String =
-                                    (binding.recyclerView.adapter as ProjectAdapter).mProjects[position].project.id.asString()
+                                override fun getKey(position: Int): String {
+                                    val viewHolder =
+                                        binding.recyclerView.findViewHolderForAdapterPosition(
+                                            position
+                                        ) as ProjectHolder
+                                    return viewHolder.project.id.asString()
+                                }
 
                                 override fun getPosition(key: String): Int {
                                     val id = key.toUUID()
-                                    return (binding.recyclerView.adapter as ProjectAdapter).mProjects.indexOfFirst { it.project.id == id }
+                                    return items!!.indexOfFirst { it.id == id }
                                 }
                             },
                             object : ItemDetailsLookup<String>() {
@@ -164,7 +173,7 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                                                     vh.bindingAdapterPosition
 
                                                 override fun getSelectionKey(): String =
-                                                    vh.project!!.id.asString()
+                                                    vh.project.id.asString()
                                             }
                                         }
                                     }
@@ -185,8 +194,8 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                             override fun onItemStateChanged(key: String, selected: Boolean) {
                                 if (ignoreRecursiveSelection) return
                                 ignoreRecursiveSelection = true
-                                val localIds: MutableList<String> = ArrayList()
-                                val queue: MutableList<Project> = ArrayList()
+                                val localIds = mutableListOf<String>()
+                                val queue = mutableListOf<ProjectWithLevel>()
                                 val id = key.toUUID()
                                 for (item in items!!) {
                                     if (item.id == id) {
@@ -225,8 +234,8 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { database.projectDao.getAll(it) }
-                    .collect(adapter::setItems)
+                    .flatMapMerge { database.projectDao.getStructured(it) }
+                    .collect(adapter::submitList)
             }
         }
     }
@@ -246,30 +255,33 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class ProjectHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        RecyclerView.ViewHolder(
-            inflater.inflate(
-                R.layout.list_item_report_project,
-                parent,
-                false
-            )
-        ), CompoundButton.OnCheckedChangeListener {
+    private class ProjectHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        private val onChecked: (key: String, isChecked: Boolean) -> Unit
+    ) : RecyclerView.ViewHolder(
+        inflater.inflate(
+            R.layout.list_item_report_project,
+            parent,
+            false
+        )
+    ), CompoundButton.OnCheckedChangeListener {
         private val mCheckBox: CheckBox = itemView.findViewById(R.id.checkBox)
-        var project: Project? = null
+        lateinit var project: ProjectWithLevel
 
-        fun bind(project: Project?, level: Int, isActivated: Boolean) {
+        fun bind(project: ProjectWithLevel, isActivated: Boolean) {
             this.project = project
             mCheckBox.text = String.format(
                 "%s%s",
-                String(CharArray(level * 5)).replace('\u0000', ' '),
-                project!!.name
+                String(CharArray(project.level * 5)).replace('\u0000', ' '),
+                project.name
             )
             mCheckBox.isChecked = isActivated
         }
 
         override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-            val key = project!!.id.asString()
-            if (isChecked) tracker!!.select(key) else tracker!!.deselect(key)
+            val key = project.id.asString()
+            onChecked(key, isChecked)
         }
 
         init {
@@ -277,71 +289,45 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private inner class ProjectAdapter : RecyclerView.Adapter<ProjectHolder>() {
-        var mProjects: List<ProjectItem> = ArrayList()
+    private class ProjectAdapter : ListAdapter<ProjectWithLevel, ProjectHolder>(callback) {
+        companion object {
+            val callback = object : DiffUtil.ItemCallback<ProjectWithLevel>() {
+                override fun areItemsTheSame(oldItem: ProjectWithLevel, newItem: ProjectWithLevel) =
+                    oldItem.id == newItem.id
+
+                override fun areContentsTheSame(
+                    oldItem: ProjectWithLevel,
+                    newItem: ProjectWithLevel
+                ) =
+                    oldItem.name == newItem.name
+                            && oldItem.description == newItem.description
+                            && oldItem.fullName == newItem.fullName
+            }
+        }
+
         private var mTracker: SelectionTracker<String>? = null
+
         fun setTracker(tracker: SelectionTracker<String>?) {
             mTracker = tracker
         }
 
-        override fun getItemCount(): Int {
-            return mProjects.size
-        }
-
         override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
-            val project = mProjects[position]
-            if (mTracker != null) {
-                holder.bind(
-                    project.project,
-                    project.level,
-                    mTracker!!.isSelected(project.project.id.asString())
-                )
-            }
+            val project = getItem(position)
+            holder.bind(
+                project,
+                mTracker?.isSelected(project.id.asString()) ?: false
+            )
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ProjectHolder(layoutInflater, parent)
-        }
-
-        fun setItems(projects: List<Project>) {
-            val newItems: MutableList<ProjectItem> = ArrayList()
-            val sorted = projects.sortedWith(compareBy {
-                if (!it.fullName.isNullOrBlank()) it.fullName else ProjectHelper.getFullName(
-                    it,
-                    projects
-                )
-            })
-            for (i in sorted.indices) {
-                if (sorted[i].parentId == null) {
-                    fillProjects(sorted[i], 0, sorted, newItems)
-                }
-            }
-            mProjects = newItems
-            notifyDataSetChanged()
-        }
-
-        private fun fillProjects(
-            item: Project,
-            level: Int,
-            projects: List<Project>,
-            results: MutableList<ProjectItem>
-        ) {
-            if (level > MAX_PARENT_LEVEL) {
-                return
-            }
-            results.add(ProjectItem(item, level))
-            for (subItem in projects) {
-                if (subItem.parentId != null && subItem.parentId == item.id) {
-                    fillProjects(subItem, level + 1, projects, results)
-                }
+            val layoutInflater = LayoutInflater.from(parent.context)
+            return ProjectHolder(layoutInflater, parent) { key, isChecked ->
+                if (isChecked) mTracker!!.select(key) else mTracker!!.deselect(key)
             }
         }
 
         override fun getItemId(position: Int): Long =
-            mProjects[position].project.run { id.mostSignificantBits xor id.leastSignificantBits }
-
-        inner class ProjectItem(val project: Project, val level: Int)
+            getItem(position).run { id.mostSignificantBits xor id.leastSignificantBits }
 
         init {
             setHasStableIds(true)
@@ -352,7 +338,11 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         private const val CAN_HAS_EMPTY_PROJECT = "CAN_HAS_EMPTY_PROJECT"
         private const val MAX_PARENT_LEVEL = 128
 
-        fun select(presenter: ReportPresenter, fragmentManager: FragmentManager?, canHasEmptyProject: Boolean) = channelFlow {
+        fun select(
+            presenter: ReportPresenter,
+            fragmentManager: FragmentManager?,
+            canHasEmptyProject: Boolean
+        ) = channelFlow {
             val dialog = ProjectsSelectionDialogFragment()
             val args = bundleOf("presenter" to presenter)
             args.putBoolean(CAN_HAS_EMPTY_PROJECT, canHasEmptyProject)
