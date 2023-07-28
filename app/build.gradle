@@ -230,13 +230,14 @@ huaweiPublish {
                     'ta-IN': 'ta_IN',
                     'te-IN': 'te_IN',
             ]
-            def files = fileTree(dir: "$projectDir/src/google/play/listings",
-                    include: '**/release-notes.txt')
+            def files = fileTree(dir: "$projectDir/src/google/play/release-notes",
+                    include: '**/beta.txt')
             files.each { File file ->
                 def path = file.getPath()
                 def locale = file.parentFile.getName()
                 locale = localeOverride.get(locale, locale)
                 releaseNotes.add(new ReleaseNote(locale, path))
+                println locale + ':' + path
             }
         }
     }
