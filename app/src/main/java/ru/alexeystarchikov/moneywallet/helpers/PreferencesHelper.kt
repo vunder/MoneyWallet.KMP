@@ -52,7 +52,7 @@ object PreferencesHelper {
     private const val PRO_VERSION_AVAILABILITY = "has_pro_version"
     private const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
-    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
+    private const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"
@@ -1135,6 +1135,14 @@ object PreferencesHelper {
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
+
+    fun getShowGroupOfAccounts(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
+
+    fun setShowGroupOfAccounts(context: Context, value: Boolean) =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
 
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {

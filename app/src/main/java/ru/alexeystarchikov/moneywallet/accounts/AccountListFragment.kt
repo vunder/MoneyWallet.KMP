@@ -66,19 +66,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        viewModel.setViewGroups(
-            preferences.getBoolean(
-                PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS,
-                false
-            )
-        )
-        viewModel.setShowClosedAccounts(
-            preferences.getBoolean(
-                PreferencesHelper.SHOW_CLOSED_ACCOUNTS,
-                false
-            )
-        )
+        viewModel.setViewGroups(PreferencesHelper.getShowGroupOfAccounts(requireContext()))
+        viewModel.setShowClosedAccounts(PreferencesHelper.getShowHiddenAccounts(requireContext()))
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
@@ -302,9 +291,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun switchToGroups() {
-        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
-            putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, true)
-        }
+        PreferencesHelper.setShowGroupOfAccounts(requireContext(), true)
         viewModel.setViewGroups(true)
 
         //Options
@@ -312,9 +299,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     }
 
     private fun switchToAccounts() {
-        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
-            putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
-        }
+        PreferencesHelper.setShowGroupOfAccounts(requireContext(), false)
         viewModel.setViewGroups(false)
 
         //Options
