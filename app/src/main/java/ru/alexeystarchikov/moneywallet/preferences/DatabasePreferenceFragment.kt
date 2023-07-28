@@ -187,14 +187,16 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
                     val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                     refreshShrink()
-                    Toast.makeText(
-                        requireContext(),
-                        requireContext().getString(
-                            R.string.prefs_database_shrink_complete,
-                            (oldLength - newLength) / 1024.0
-                        ),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(
+                            requireContext(),
+                            requireContext().getString(
+                                R.string.prefs_database_shrink_complete,
+                                (oldLength - newLength) / 1024.0
+                            ),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
                 return true
             }
