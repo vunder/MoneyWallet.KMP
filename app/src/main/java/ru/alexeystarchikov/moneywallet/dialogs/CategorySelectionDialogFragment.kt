@@ -120,7 +120,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         frequentAdapter.submitList(topFrequentCategories)
 
         combine(
-            database.categoryDao.getStructured(searchText),
+            database.categoryDao.getStructured(""),
             if (showAccounts)
                 database
                     .accountDao
@@ -135,7 +135,10 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 flowOf(mutableListOf())
         ) { categories, accounts ->
             PreferencesHelper.reorderAccountList(accounts, requireContext())
-            categories.map { CategoryItem.CategoryData(it) } +
+            categories
+                .toMutableList()
+                .apply { filterCategories(this, searchText) }
+                .map { CategoryItem.CategoryData(it) } +
                     accounts.map { CategoryItem.AccountData(it.account, it.currency) }
         }
             .take(1)
@@ -207,6 +210,30 @@ class CategorySelectionDialogFragment : DialogFragment() {
         if (categorySelectionDialogListener != null) {
             categorySelectionDialogListener!!.onAccountSelected(account)
             dismiss()
+        }
+    }
+
+    private fun filterCategories(categories: MutableList<CategoryWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = categories.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (categories[i].name.contains(query, true)) {// Found matching item
+                parentId = categories[i].parentId
+                while (--i >= 0 && categories[i].level != 0) {// Going up until parent
+                    if (categories[i].id == parentId) {
+                        parentId = categories[i].parentId
+                    } else {
+                        categories.removeAt(i)
+                    }
+                }
+            } else {
+                categories.removeAt(i)
+            }
         }
     }
 
