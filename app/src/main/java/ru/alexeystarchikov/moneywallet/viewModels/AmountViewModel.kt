@@ -40,7 +40,8 @@ class AmountViewModel @Inject constructor(
     private var mHistory = StringBuilder()
     private var mOperation = ""
     private var mStartInput = true
-    private val signUsageFlow = savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
+    private val signUsageFlow =
+        savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
     private val currencyIdFlow = savedStateHandle.getStateFlow("currency-id", emptyGuid())
     private val currencyFlow = currencyIdFlow.filter { it.isNotEmpty() }
         .flatMapLatest { database.currencyRepo.byId(it) }
@@ -151,33 +152,31 @@ class AmountViewModel @Inject constructor(
 
     //"Minus" operation
     fun minus() {
-        viewModelScope.launch { operation("-")}
+        viewModelScope.launch { operation("-") }
     }
 
     //"Multiply" operation
     fun multiply() {
-        viewModelScope.launch { operation("×")}
+        viewModelScope.launch { operation("×") }
     }
 
     //"Divide" operation
     fun divide() {
-        viewModelScope.launch { operation("÷")}
+        viewModelScope.launch { operation("÷") }
     }
 
     //"Equals" operation
-    fun equals() {
-        viewModelScope.launch {
-            if (calculate()) {
-                currentNumber = mAmount!!
-                mAmount = null
-                mDigits = currentNumber.unscaledValue().toString().length
-                mFraction = currentNumber.scale()
-                mHasFraction = mFraction > 0
-                mHistory = StringBuilder()
-                mStartInput = true
-                raiseCurrentNumber()
-                raiseHistory()
-            }
+    suspend fun equals() {
+        if (calculate()) {
+            currentNumber = mAmount!!
+            mAmount = null
+            mDigits = currentNumber.unscaledValue().toString().length
+            mFraction = currentNumber.scale()
+            mHasFraction = mFraction > 0
+            mHistory = StringBuilder()
+            mStartInput = true
+            raiseCurrentNumber()
+            raiseHistory()
         }
     }
 

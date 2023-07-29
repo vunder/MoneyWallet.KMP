@@ -54,7 +54,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel.sign() }
         binding.dialogCalculatorClear.setOnClickListener { mViewModel.reset() }
         binding.dialogCalculatorBackspace.setOnClickListener { mViewModel.back() }
-        binding.dialogCalculatorEquals.setOnClickListener { mViewModel.equals() }
+        binding.dialogCalculatorEquals.setOnClickListener { lifecycleScope.launch { mViewModel.equals() } }
         binding.dialogCalculatorAdd.setOnClickListener { mViewModel.plus() }
         binding.dialogCalculatorSubstract.setOnClickListener { mViewModel.minus() }
         binding.dialogCalculatorMultiply.setOnClickListener { mViewModel.multiply() }
@@ -65,9 +65,11 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
         return AlertDialog.Builder(requireContext())
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                mViewModel.equals()
-                amountDialogListener?.invoke(mViewModel.currentNumber)
-                dialogInterface.dismiss()
+                lifecycleScope.launch {
+                    mViewModel.equals()
+                    amountDialogListener?.invoke(mViewModel.currentNumber)
+                    dialogInterface.dismiss()
+                }
             }
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             .setOnKeyListener(this)
@@ -110,7 +112,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                         mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
 
                     KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
-                        mViewModel.equals()
+                        lifecycleScope.launch { mViewModel.equals() }
 
                     KeyEvent.KEYCODE_PLUS ->
                         mViewModel.plus()
@@ -134,9 +136,11 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                         dialog.dismiss()
 
                     KeyEvent.KEYCODE_ENTER -> {
-                        mViewModel.equals()
-                        amountDialogListener?.invoke(mViewModel.currentNumber)
-                        dialog.dismiss()
+                        lifecycleScope.launch {
+                            mViewModel.equals()
+                            amountDialogListener?.invoke(mViewModel.currentNumber)
+                            dialog.dismiss()
+                        }
                     }
 
                     else -> return false
