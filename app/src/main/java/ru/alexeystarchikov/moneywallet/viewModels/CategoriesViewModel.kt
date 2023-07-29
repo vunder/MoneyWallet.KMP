@@ -5,8 +5,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -17,7 +19,10 @@ class CategoriesViewModel @Inject constructor(
 
     val categoriesTree: Flow<List<Category>>
         get() = query.map { it.trim() }
-            .flatMapLatest { database.categoryDao.getStructured(it) }
+            .flatMapLatest { query ->
+                database.categoryDao.getStructured("")
+                    .map { it.toMutableList().apply { filterCategories(this, query) } }
+            }
             .map { list ->
                 list.map {
                     Category(
@@ -64,6 +69,30 @@ class CategoriesViewModel @Inject constructor(
             subCategory.parentId = parentCategory?.id
             database.categoryDao.update(subCategory)
             updateFullNameOnDelete(subCategory, subCategory)
+        }
+    }
+
+    private fun filterCategories(categories: MutableList<CategoryWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = categories.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (categories[i].name.contains(query, true)) {// Found matching item
+                parentId = categories[i].parentId
+                while (--i >= 0 && categories[i].level != 0) {// Going up until parent
+                    if (categories[i].id == parentId) {
+                        parentId = categories[i].parentId
+                    } else {
+                        categories.removeAt(i)
+                    }
+                }
+            } else {
+                categories.removeAt(i)
+            }
         }
     }
 }
