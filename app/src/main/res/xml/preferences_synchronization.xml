@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <Preference
         app:iconSpaceReserved="false"
@@ -93,8 +94,20 @@
             app:title="@string/prefs_sync_view_sync_log"
             app:isPreferenceVisible="false"/>
 
-        <Preference app:enabled="false"/>
+    </PreferenceCategory>
 
+    <PreferenceCategory
+        app:key="sync_notifications"
+        app:initialExpandedChildrenCount="0">
+        <SwitchPreference
+            app:key="sync_show_notifications"
+            android:title="Show notifications"/>
+<!--        <SwitchPreference-->
+<!--            app:key="sync_notifications_vibration"-->
+<!--            android:title="Vibration"/>-->
+        <SwitchPreference
+            app:key="sync_notifications_show_changes_only"
+            android:title="Show only changes"/>
     </PreferenceCategory>
 
 </PreferenceScreen>
