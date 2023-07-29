@@ -1544,37 +1544,6 @@ object PreferencesHelper {
         }
     }
 
-    fun reorderAccounts(list: MutableList<AccountWithCurrency>, context: Context) {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
-        if (orderValue.isNotBlank()) {
-            val itemsList = ArrayList(listOf(*orderValue.split(",".toRegex()).toTypedArray()))
-            if (itemsList.isNotEmpty()) {
-                var i = 0
-                var changed = false
-                while (i < itemsList.size) {
-                    val account = list.firstOrNull { it.account.id.asString() == itemsList[i] }
-                    if (account != null) {
-                        list.remove(account)
-                        list.add(i, account)
-                        ++i
-                    } else {
-                        itemsList.removeAt(i)
-                        changed = true
-                    }
-                }
-                if (changed) {
-                    sharedPreferences.edit {
-                        putString(
-                            ACCOUNTS_ORDER,
-                            itemsList.joinToString(",")
-                        )
-                    }
-                }
-            }
-        }
-    }
-
     fun reorderAccountList(
         list: MutableList<AccountWithCurrency>,
         context: Context,

@@ -154,13 +154,13 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 }
                 .filter { context != null }
                 .map {
-                    PreferencesHelper.reorderAccounts(it, requireContext())
+                    PreferencesHelper.reorderAccountList(it, requireContext(), false)
                     it
                 }
                 .map { accounts ->
                     val showClosedAccounts =
                         PreferencesHelper.getShowHiddenAccounts(requireContext())
-                    accounts.filter { it.account.isOpen || showClosedAccounts }
+                    accounts.filter { showClosedAccounts || it.account.isOpen }
                 }
                 .collect { mAdapter.setItems(it) }
         }
