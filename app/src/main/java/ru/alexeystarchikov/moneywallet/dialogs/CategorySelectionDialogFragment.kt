@@ -316,7 +316,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
     private class CategoryAdapter(
         private val onCategorySelect: (Category) -> Unit,
         private val onAccountSelect: (Account) -> Unit,
-    ) : ListAdapter<CategoryItem, RecyclerView.ViewHolder>(callback) {
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        private val categories = mutableListOf<CategoryItem>()
+
         companion object {
             val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
                 override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
@@ -329,8 +331,10 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
+        override fun getItemCount(): Int = categories.size
+
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val item = getItem(position)
+            val item = categories[position]
             if (item is CategoryItem.CategoryData) {
                 (holder as CategoryHolder).bind(item.category)
             } else if (item is CategoryItem.AccountData) {
@@ -339,7 +343,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun getItemViewType(position: Int): Int {
-            return if (getItem(position) is CategoryItem.CategoryData) 0 else 1
+            return if (categories[position] is CategoryItem.CategoryData) 0 else 1
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -348,6 +352,12 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 AccountHolder(layoutInflater, parent, onAccountSelect)
             else
                 CategoryHolder(layoutInflater, parent, onCategorySelect)
+        }
+
+        fun submitList(list: List<CategoryItem>) {
+            categories.clear()
+            categories.addAll(list)
+            notifyDataSetChanged()
         }
     }
 
@@ -401,7 +411,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
 
     private class FrequentCategoryAdapter(
         private val onClick: (Category) -> Unit
-    ) : ListAdapter<Category, TopCategoryHolder>(callback) {
+    ) : RecyclerView.Adapter<TopCategoryHolder>() {
+        private val categories = mutableListOf<Category>()
+
         companion object {
             val callback = object : DiffUtil.ItemCallback<Category>() {
                 override fun areItemsTheSame(oldItem: Category, newItem: Category) =
@@ -412,14 +424,22 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
+        override fun getItemCount(): Int = categories.size
+
         override fun onBindViewHolder(holder: TopCategoryHolder, position: Int) {
-            val category = getItem(position)
+            val category = categories[position]
             holder.bind(category)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopCategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return TopCategoryHolder(layoutInflater, parent, onClick)
+        }
+
+        fun submitList(list: List<Category>) {
+            categories.clear()
+            categories.addAll(list)
+            notifyDataSetChanged()
         }
     }
 
