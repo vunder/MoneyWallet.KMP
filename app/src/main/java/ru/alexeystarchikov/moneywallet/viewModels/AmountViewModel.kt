@@ -49,7 +49,7 @@ class AmountViewModel @Inject constructor(
     val canHaveDecimalsFlow = currencyDigits > 0
 
     //RxJava sources
-    private val _currentNumberSubjectFlow = MutableStateFlow("")
+    private val _currentNumberSubjectFlow = MutableStateFlow(currentNumber.toString())
     private val _historySubjectFlow = MutableStateFlow("")
 
     suspend fun setup(
