@@ -162,13 +162,14 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     else
                         "com.android.vending"
                     try {
-                        this.startActivity(
-                            Intent().apply {
-                                action = Intent.ACTION_VIEW
-                                data = Uri.parse("$prefix://details?id=$packageName")
-                                setPackage(intentPackage)
-                            }
-                        )
+                        Intent().apply {
+                            action = Intent.ACTION_VIEW
+                            data = Uri.parse("$prefix://details?id=$packageName")
+                            setPackage(intentPackage)
+                        }.let {
+                            if (it.resolveActivity(this@MainActivity.packageManager) != null)
+                                this@MainActivity.startActivity(it)
+                        }
                     } catch (ex: Exception) {
                         val props = mutableMapOf(
                             "prefix" to prefix,
