@@ -98,16 +98,20 @@
 
     <PreferenceCategory
         app:key="sync_notifications"
+        app:title="@string/prefs_sync_notifications_settings"
+        android:icon="@drawable/ic_notifications_black_24dp"
         app:initialExpandedChildrenCount="0">
         <SwitchPreference
-            app:key="sync_show_notifications"
-            android:title="Show notifications"/>
-<!--        <SwitchPreference-->
-<!--            app:key="sync_notifications_vibration"-->
-<!--            android:title="Vibration"/>-->
+            app:key="sync_show_results"
+            app:title="@string/prefs_sync_notifications_show_results"
+            app:summary="@string/prefs_sync_notifications_show_results_summary"
+            app:defaultValue="true" />
         <SwitchPreference
-            app:key="sync_notifications_show_changes_only"
-            android:title="Show only changes"/>
+            app:key="sync_show_notifications_with_results_only"
+            app:dependency="sync_show_results"
+            app:title="@string/prefs_sync_notifications_show_only_with_results"
+            app:summary="@string/prefs_sync_notifications_show_only_with_results_summary"
+            app:defaultValue="false" />
     </PreferenceCategory>
 
 </PreferenceScreen>
