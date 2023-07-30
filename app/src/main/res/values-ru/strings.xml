@@ -269,6 +269,11 @@
     <string name="prefs_sync_button_progress">Идет процесс синхронизации…</string>
     <string name="prefs_sync_min_sdk_title">Несовместимая версия Android</string>
     <string name="prefs_sync_min_sdk_message">Функция Синхронизации Базы данных требует наличия Android 7.0 или более новой.\nНа вашем устройстве установлен Android %1$s</string>
+    <string name="prefs_sync_notifications_settings">Уведомления синхронизации</string>
+    <string name="prefs_sync_notifications_show_results">Показывать результаты синхронизации</string>
+    <string name="prefs_sync_notifications_show_results_summary">Отображать результаты синхронизации в уведомлении</string>
+    <string name="prefs_sync_notifications_show_only_with_results">Отображать только с результатами</string>
+    <string name="prefs_sync_notifications_show_only_with_results_summary">Отображать уведомление только если какие-либо данные были синхронизированы</string>
     <string name="title_schedule">План</string>
     <string name="schedule_transaction_create_title">Новый план</string>
     <string name="schedule_group_expired">Просрочены</string>

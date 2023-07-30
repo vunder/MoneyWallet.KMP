@@ -248,8 +248,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         checkForUpdate(this)
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
-//            putExtra("navigateTo", "database_preferences")
-//            putExtra("scrollTo", "saved_backups")
+//            putExtra("navigateTo", "sync_preferences")
+//            putExtra("scrollTo", "sync_notifications")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
             if (PreferencesHelper.isProVersion(this)) {

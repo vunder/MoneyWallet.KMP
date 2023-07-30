@@ -80,6 +80,8 @@ class SynchronizationWorker @AssistedInject constructor(
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
+    private var showSyncResults = false
+    private var showWithResultsOnly = false
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder
@@ -138,13 +140,15 @@ class SynchronizationWorker @AssistedInject constructor(
         //Creating notification
         createNotificationChannel()
 
+        showSyncResults = PreferencesHelper.getSyncShowResults(applicationContext)
+        showWithResultsOnly = PreferencesHelper.getSyncShowWithResultsOnly(applicationContext)
+
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setProgress(0, 0, true)
                 .build()
@@ -193,7 +197,6 @@ class SynchronizationWorker @AssistedInject constructor(
 
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
                             .setContentTitle(getString(R.string.notifications_sync_failed))
                             .setStyle(
                                 Notification.BigTextStyle()
@@ -243,7 +246,6 @@ class SynchronizationWorker @AssistedInject constructor(
                     CrashesHelper.logError(exception, "SynchronizationWorker.license")
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
                             .setContentTitle(getString(R.string.notifications_sync_failed))
                             .setStyle(
                                 Notification.BigTextStyle()
@@ -302,7 +304,6 @@ class SynchronizationWorker @AssistedInject constructor(
 
                 if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_failed))
                         .setStyle(
                             Notification.BigTextStyle()
@@ -335,7 +336,6 @@ class SynchronizationWorker @AssistedInject constructor(
                             )
                             if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                                    .setSmallIcon(R.drawable.ic_stat_tile)
                                     .setContentTitle(getString(R.string.notifications_sync_title))
                                     .setStyle(
                                         Notification.BigTextStyle()
@@ -428,7 +428,6 @@ class SynchronizationWorker @AssistedInject constructor(
                     Log.e("sync", "Unique keys error", exception)
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
                             .setContentTitle(getString(R.string.notifications_sync_title))
                             .setSubText(getString(R.string.notifications_sync_failed))
                             .setContentText("${exception.getCauseException().message ?: exception.message}")
@@ -463,11 +462,15 @@ class SynchronizationWorker @AssistedInject constructor(
                             putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
                             putExtra(
                                 HIDE_EMPTY_NOTIFICATION,
-                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
+                                inputData.getBoolean(
+                                    HIDE_EMPTY_NOTIFICATION,
+                                    false
+                                ) || showWithResultsOnly
                             )
                             putExtra(
                                 FORCE_HIDE_NOTIFICATION,
-                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
+                                        !showSyncResults
                             )
                             putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
                         }
@@ -492,7 +495,8 @@ class SynchronizationWorker @AssistedInject constructor(
                             )
                             putExtra(
                                 FORCE_HIDE_NOTIFICATION,
-                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false)
+                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
+                                        !showSyncResults
                             )
                             putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
                         }
@@ -503,7 +507,6 @@ class SynchronizationWorker @AssistedInject constructor(
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                        .setSmallIcon(R.drawable.ic_stat_tile)
                         .setContentTitle(getString(R.string.notifications_sync_title))
                         .setContentText(getString(R.string.notifications_sync_data))
                         .setSubText(getString(R.string.notifications_sync_data_conflict))
@@ -685,7 +688,6 @@ class SynchronizationWorker @AssistedInject constructor(
                                 CrashesHelper.logError(exception, "SynchronizationWorker.sync")
                             if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                                    .setSmallIcon(R.drawable.ic_stat_tile)
                                     .setContentTitle(getString(R.string.notifications_sync_title))
                                     .setStyle(
                                         Notification.BigTextStyle()
@@ -734,7 +736,7 @@ class SynchronizationWorker @AssistedInject constructor(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_sync_channel_name)
             val descriptionText = getString(R.string.notifications_sync_channel_description)
-            val importance = NotificationManager.IMPORTANCE_LOW
+            val importance = NotificationManager.IMPORTANCE_MIN
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 setShowBadge(false)
                 description = descriptionText
@@ -742,8 +744,6 @@ class SynchronizationWorker @AssistedInject constructor(
             // Register the channel with the system
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.deleteNotificationChannel("database_full_sync_channel")
-            notificationManager.deleteNotificationChannel("database_full_sync_channel1")
             notificationManager.createNotificationChannel(channel)
         }
     }
@@ -773,12 +773,10 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
-        if (this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-            (this.inputData.getBoolean(
-                HIDE_EMPTY_NOTIFICATION,
-                false
-            ) && !syncResult.hasChanges)
-        ) {
+        val dontShow = this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
+        val hideEmpty =
+            this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) || showWithResultsOnly
+        if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
             notificationManager.cancel(notificationId)
         } else if (ActivityCompat.checkSelfPermission(
@@ -787,7 +785,6 @@ class SynchronizationWorker @AssistedInject constructor(
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                .setSmallIcon(R.drawable.ic_stat_tile)
                 .setContentTitle(getString(R.string.notifications_sync_title))
                 .setStyle(
                     Notification.BigTextStyle()
@@ -833,8 +830,14 @@ class SynchronizationWorker @AssistedInject constructor(
             putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
             putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.SYNC_NORMAL)
             putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-            putExtra(HIDE_EMPTY_NOTIFICATION, inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false))
-            putExtra(FORCE_HIDE_NOTIFICATION, inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false))
+            putExtra(
+                HIDE_EMPTY_NOTIFICATION,
+                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) || showWithResultsOnly
+            )
+            putExtra(
+                FORCE_HIDE_NOTIFICATION,
+                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
+            )
         }
         val resultPendingIntent = PendingIntent.getActivity(
             applicationContext,
@@ -844,7 +847,6 @@ class SynchronizationWorker @AssistedInject constructor(
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setStyle(
                 Notification.BigTextStyle()
@@ -883,7 +885,6 @@ class SynchronizationWorker @AssistedInject constructor(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(getString(R.string.notifications_sync_failed_license_check))
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
@@ -939,7 +940,6 @@ class SynchronizationWorker @AssistedInject constructor(
             )!!
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(
                 getString(
@@ -984,7 +984,6 @@ class SynchronizationWorker @AssistedInject constructor(
         }
 
         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setStyle(
                 Notification.BigTextStyle()
@@ -1021,7 +1020,7 @@ class SynchronizationWorker @AssistedInject constructor(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
-        const val CHANNEL_ID = "database_sync_channel"
+        const val CHANNEL_ID = "database_sync_channel11"
         private const val GROUP_ID = "Sync"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"

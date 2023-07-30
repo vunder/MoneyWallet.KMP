@@ -1,3 +1,4 @@
 Added account projection
 Synchronization log view
+Ability to hide sync results notification
 Improved app stability in some cases
