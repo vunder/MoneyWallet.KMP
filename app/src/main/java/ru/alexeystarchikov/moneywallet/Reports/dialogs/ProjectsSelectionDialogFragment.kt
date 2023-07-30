@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -236,7 +237,10 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { database.projectDao.getStructured(it) }
+                    .flatMapMerge { query ->
+                        database.projectDao.getStructured("")
+                            .map { it.toMutableList().apply { filterProjects(this, query) } }
+                    }
                     .collect(adapter::submitList)
             }
         }
@@ -254,6 +258,30 @@ class ProjectsSelectionDialogFragment : DialogFragment() {
         }
         if (canHasEmptyProject) {
             viewModel!!.configuration.setConsiderEmptyProject(includeEmptyProject)
+        }
+    }
+
+    private fun filterProjects(projects: MutableList<ProjectWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = projects.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (projects[i].name.contains(query, true)) {// Found matching item
+                parentId = projects[i].parentId
+                while (--i >= 0 && projects[i].level != 0) {// Going up until parent
+                    if (projects[i].id == parentId) {
+                        parentId = projects[i].parentId
+                    } else {
+                        projects.removeAt(i)
+                    }
+                }
+            } else {
+                projects.removeAt(i)
+            }
         }
     }
 

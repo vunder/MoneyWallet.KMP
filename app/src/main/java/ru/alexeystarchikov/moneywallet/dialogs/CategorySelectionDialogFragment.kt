@@ -120,7 +120,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         frequentAdapter.submitList(topFrequentCategories)
 
         combine(
-            database.categoryDao.getStructured(searchText),
+            database.categoryDao.getStructured(""),
             if (showAccounts)
                 database
                     .accountDao
@@ -135,7 +135,10 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 flowOf(mutableListOf())
         ) { categories, accounts ->
             PreferencesHelper.reorderAccountList(accounts, requireContext())
-            categories.map { CategoryItem.CategoryData(it) } +
+            categories
+                .toMutableList()
+                .apply { filterCategories(this, searchText) }
+                .map { CategoryItem.CategoryData(it) } +
                     accounts.map { CategoryItem.AccountData(it.account, it.currency) }
         }
             .take(1)
@@ -207,6 +210,30 @@ class CategorySelectionDialogFragment : DialogFragment() {
         if (categorySelectionDialogListener != null) {
             categorySelectionDialogListener!!.onAccountSelected(account)
             dismiss()
+        }
+    }
+
+    private fun filterCategories(categories: MutableList<CategoryWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = categories.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (categories[i].name.contains(query, true)) {// Found matching item
+                parentId = categories[i].parentId
+                while (--i >= 0 && categories[i].level != 0) {// Going up until parent
+                    if (categories[i].id == parentId) {
+                        parentId = categories[i].parentId
+                    } else {
+                        categories.removeAt(i)
+                    }
+                }
+            } else {
+                categories.removeAt(i)
+            }
         }
     }
 
@@ -316,7 +343,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
     private class CategoryAdapter(
         private val onCategorySelect: (Category) -> Unit,
         private val onAccountSelect: (Account) -> Unit,
-    ) : ListAdapter<CategoryItem, RecyclerView.ViewHolder>(callback) {
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        private val categories = mutableListOf<CategoryItem>()
+
         companion object {
             val callback = object : DiffUtil.ItemCallback<CategoryItem>() {
                 override fun areItemsTheSame(oldItem: CategoryItem, newItem: CategoryItem) =
@@ -329,8 +358,10 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
+        override fun getItemCount(): Int = categories.size
+
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val item = getItem(position)
+            val item = categories[position]
             if (item is CategoryItem.CategoryData) {
                 (holder as CategoryHolder).bind(item.category)
             } else if (item is CategoryItem.AccountData) {
@@ -339,7 +370,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
 
         override fun getItemViewType(position: Int): Int {
-            return if (getItem(position) is CategoryItem.CategoryData) 0 else 1
+            return if (categories[position] is CategoryItem.CategoryData) 0 else 1
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -348,6 +379,12 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 AccountHolder(layoutInflater, parent, onAccountSelect)
             else
                 CategoryHolder(layoutInflater, parent, onCategorySelect)
+        }
+
+        fun submitList(list: List<CategoryItem>) {
+            categories.clear()
+            categories.addAll(list)
+            notifyDataSetChanged()
         }
     }
 
@@ -401,7 +438,9 @@ class CategorySelectionDialogFragment : DialogFragment() {
 
     private class FrequentCategoryAdapter(
         private val onClick: (Category) -> Unit
-    ) : ListAdapter<Category, TopCategoryHolder>(callback) {
+    ) : RecyclerView.Adapter<TopCategoryHolder>() {
+        private val categories = mutableListOf<Category>()
+
         companion object {
             val callback = object : DiffUtil.ItemCallback<Category>() {
                 override fun areItemsTheSame(oldItem: Category, newItem: Category) =
@@ -412,14 +451,22 @@ class CategorySelectionDialogFragment : DialogFragment() {
             }
         }
 
+        override fun getItemCount(): Int = categories.size
+
         override fun onBindViewHolder(holder: TopCategoryHolder, position: Int) {
-            val category = getItem(position)
+            val category = categories[position]
             holder.bind(category)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopCategoryHolder {
             val layoutInflater = LayoutInflater.from(parent.context)
             return TopCategoryHolder(layoutInflater, parent, onClick)
+        }
+
+        fun submitList(list: List<Category>) {
+            categories.clear()
+            categories.addAll(list)
+            notifyDataSetChanged()
         }
     }
 

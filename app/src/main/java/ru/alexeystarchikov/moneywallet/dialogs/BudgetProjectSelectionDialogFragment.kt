@@ -132,7 +132,10 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { database.projectDao.getStructured(it) }
+                    .flatMapMerge { query ->
+                        database.projectDao.getStructured("")
+                            .map { it.toMutableList().apply { filterProjects(this, query) } }
+                    }
                     .collectLatest(mAdapter::submitList)
             }
         }
@@ -220,6 +223,30 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
 
     private fun isSelected(id: UUID): Boolean =
         mSelected.contains(id)
+
+    private fun filterProjects(projects: MutableList<ProjectWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = projects.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (projects[i].name.contains(query, true)) {// Found matching item
+                parentId = projects[i].parentId
+                while (--i >= 0 && projects[i].level != 0) {// Going up until parent
+                    if (projects[i].id == parentId) {
+                        parentId = projects[i].parentId
+                    } else {
+                        projects.removeAt(i)
+                    }
+                }
+            } else {
+                projects.removeAt(i)
+            }
+        }
+    }
 
     private class ProjectHolder(
         private val mSelect: (UUID, Int) -> Unit,

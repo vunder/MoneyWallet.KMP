@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -105,7 +106,10 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                 binding.searchView.queryTextChangeFlow()
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
-                    .flatMapMerge { mDatabase.categoryDao.getStructured(it) }
+                    .flatMapMerge { query ->
+                        mDatabase.categoryDao.getStructured("")
+                            .map { it.toMutableList().apply { filterCategories(this, query) } }
+                    }
                     .collectLatest(mAdapter::submitList)
             }
         }
@@ -176,6 +180,30 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
     private fun isSelected(id: UUID): Boolean =
         mSelected.contains(id)
+
+    private fun filterCategories(categories: MutableList<CategoryWithLevel>, query: String) {
+        if (query.isBlank())
+            return
+
+        // Going from the bottom to the top because items will be sorted in a tree:
+        // children will always follow right after the parent
+        var i = categories.size
+        var parentId: UUID? = null
+        while (--i >= 0) {
+            if (categories[i].name.contains(query, true)) {// Found matching item
+                parentId = categories[i].parentId
+                while (--i >= 0 && categories[i].level != 0) {// Going up until parent
+                    if (categories[i].id == parentId) {
+                        parentId = categories[i].parentId
+                    } else {
+                        categories.removeAt(i)
+                    }
+                }
+            } else {
+                categories.removeAt(i)
+            }
+        }
+    }
 
     private class CategoryHolder(
         private val mSelect: (UUID, Int) -> Unit,

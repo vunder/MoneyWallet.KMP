@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -40,20 +41,18 @@ class AmountViewModel @Inject constructor(
     private var mHistory = StringBuilder()
     private var mOperation = ""
     private var mStartInput = true
-    private val signUsageFlow = savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
-    private val currencyIdFlow = savedStateHandle.getStateFlow("currency-id", emptyGuid())
-    private val currencyFlow = currencyIdFlow.filter { it.isNotEmpty() }
-        .flatMapLatest { database.currencyRepo.byId(it) }
-        .filterNotNull()
+    private var currencyDigits = 2
+    private val signUsageFlow =
+        savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
 
     val canChangeSignFlow = signUsageFlow.map { it == NegativeSignUsage.DontCare }
-    val canHaveDecimalsFlow = currencyFlow.map { it.digits > 0 }
+    val canHaveDecimalsFlow = currencyDigits > 0
 
     //RxJava sources
     private val _currentNumberSubjectFlow = MutableStateFlow("")
     private val _historySubjectFlow = MutableStateFlow("")
 
-    fun setup(
+    suspend fun setup(
         amount: BigDecimal,
         currencyId: UUID,
         isNegative: Boolean,
@@ -61,7 +60,9 @@ class AmountViewModel @Inject constructor(
     ) {
         mAmount = null
         savedStateHandle["sign-usage"] = signUsage
-        savedStateHandle["currency-id"] = currencyId
+        currencyDigits =
+            (database.currencyDao.byId(currencyId).first() ?: database.currencyDao.mainCurrency()
+                .first()).digits
         mIsNegative = isNegative || amount < BigDecimal.ZERO
         currentNumber = amount
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
@@ -151,33 +152,31 @@ class AmountViewModel @Inject constructor(
 
     //"Minus" operation
     fun minus() {
-        viewModelScope.launch { operation("-")}
+        viewModelScope.launch { operation("-") }
     }
 
     //"Multiply" operation
     fun multiply() {
-        viewModelScope.launch { operation("×")}
+        viewModelScope.launch { operation("×") }
     }
 
     //"Divide" operation
     fun divide() {
-        viewModelScope.launch { operation("÷")}
+        viewModelScope.launch { operation("÷") }
     }
 
     //"Equals" operation
     fun equals() {
-        viewModelScope.launch {
-            if (calculate()) {
-                currentNumber = mAmount!!
-                mAmount = null
-                mDigits = currentNumber.unscaledValue().toString().length
-                mFraction = currentNumber.scale()
-                mHasFraction = mFraction > 0
-                mHistory = StringBuilder()
-                mStartInput = true
-                raiseCurrentNumber()
-                raiseHistory()
-            }
+        if (calculate()) {
+            currentNumber = mAmount!!
+            mAmount = null
+            mDigits = currentNumber.unscaledValue().toString().length
+            mFraction = currentNumber.scale()
+            mHasFraction = mFraction > 0
+            mHistory = StringBuilder()
+            mStartInput = true
+            raiseCurrentNumber()
+            raiseHistory()
         }
     }
 
@@ -202,7 +201,7 @@ class AmountViewModel @Inject constructor(
         raiseHistory()
     }
 
-    private suspend fun operation(operation: String) {
+    private fun operation(operation: String) {
         if (mAmount != null) {
             if (!mStartInput && !calculate())
                 return
@@ -224,7 +223,7 @@ class AmountViewModel @Inject constructor(
         raiseHistory()
     }
 
-    private suspend fun calculate(): Boolean {
+    private fun calculate(): Boolean {
         if (mOperation.isNotBlank()) {
             when (mOperation) {
                 "+" -> mAmount = mAmount!!.add(currentNumber)
@@ -235,9 +234,8 @@ class AmountViewModel @Inject constructor(
                         return false
                     }
                     mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)
-                    val currency = currencyFlow.first()
-                    if (mAmount!!.scale() > currency.digits) {
-                        mAmount = mAmount!!.setScale(currency.digits, RoundingMode.HALF_EVEN)
+                    if (mAmount!!.scale() > currencyDigits) {
+                        mAmount = mAmount!!.setScale(currencyDigits, RoundingMode.HALF_EVEN)
                     }
                 }
             }
