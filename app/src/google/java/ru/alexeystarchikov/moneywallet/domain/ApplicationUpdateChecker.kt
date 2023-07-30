@@ -56,7 +56,9 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                     "Application was not installed not from the Google Play store\nIt may affect some features",
                     Snackbar.LENGTH_SHORT
                 ).show()
-            } else if (it.message != "Failed to bind to the service.")
+            } else if (it.message != "Failed to bind to the service." && (it as? InstallException)?.errorCode != InstallErrorCode.ERROR_INSTALL_NOT_ALLOWED
+            /** -6 **/
+            )
                 CrashesHelper.logError(it, "Check for app update (Google)")
         }
     }
