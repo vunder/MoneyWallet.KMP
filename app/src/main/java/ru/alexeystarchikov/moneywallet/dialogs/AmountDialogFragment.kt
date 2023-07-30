@@ -182,16 +182,19 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                         binding.dialogCalculatorChangeSign.isEnabled = it
                     }
                 }
-                launch {
-                    mViewModel.canHaveDecimalsFlow.collect {
-                        binding.dialogCalculatorSeparator.isEnabled = it
-                    }
+//                launch {
+//                    mViewModel.canHaveDecimalsFlow.collect {
+//                        binding.dialogCalculatorSeparator.isEnabled = it
+//                    }
+//                }
+            }
+            launch {
+                if (!mInitialized) {
+                    mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
+                    binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
+                    mInitialized = true
                 }
             }
-        }
-        if (!mInitialized) {
-            mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
-            mInitialized = true
         }
     }
 
