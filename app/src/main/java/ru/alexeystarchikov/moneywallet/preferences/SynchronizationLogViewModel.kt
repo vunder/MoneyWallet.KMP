@@ -34,12 +34,23 @@ class SynchronizationLogViewModel @Inject constructor(
     suspend fun getSyncResult(workId: UUID): String {
         val log = database.worklogDao.get(workId)
             .map { log -> log.firstOrNull { x -> x.name == "SyncResult.finish" } }
-            .firstOrNull() ?: return ""
+            .firstOrNull()
 
-        return if (log.value.isNullOrBlank())
-            "<empty>"
-        else
-            Json.decodeFromString<SyncResult>(log.value ?: return "")
+        return if (log?.value.isNullOrBlank()) {
+            val errors = database.worklogDao.get(workId)
+                .map {
+                    it.filter { x ->
+                        (x.name != null) && (
+                                x.name!!.contains(".exception.")
+                                        || x.name!!.endsWith(".reason")
+                                )
+                    }
+                }
+                .firstOrNull()
+                ?.map { it.value }
+            return errors?.joinToString("\n") ?: "<empty>"
+        } else
+            Json.decodeFromString<SyncResult>(log?.value ?: return "")
                 .toString()
     }
 }
