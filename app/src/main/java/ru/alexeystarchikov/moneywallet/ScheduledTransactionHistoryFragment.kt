@@ -47,9 +47,11 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         binding.history.let {
             it.layoutManager = LinearLayoutManager(requireContext())
             it.adapter = adapter
-            it.addItemDecoration(TimelineDecorator(
-                position = TimelineDecorator.Position.Left
-            ))
+            it.addItemDecoration(
+                TimelineDecorator(
+                    position = TimelineDecorator.Position.Left
+                )
+            )
         }
         return binding.root
     }
@@ -94,10 +96,36 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
         override fun getLineStyle(position: Int): TimelineView.LineStyle {
             val item = getItem(position)
-            return if (item.editMode == ScheduleEditHistory.Edit)
-                TimelineView.LineStyle.Dashed
-            else
-                TimelineView.LineStyle.Normal
+            return when (item.editMode) {
+                ScheduleEditHistory.Skip,
+                ScheduleEditHistory.Postpone,
+                ScheduleEditHistory.NothingToExecute,
+                ScheduleEditHistory.NothingToExecuteAutomatically ->
+                    TimelineView.LineStyle.Dashed
+
+                else -> TimelineView.LineStyle.Normal
+            }
+        }
+
+        override fun getIndicatorStyle(position: Int): TimelineView.IndicatorStyle {
+            val item = getItem(position)
+            return when (item.editMode) {
+                ScheduleEditHistory.Execute,
+                ScheduleEditHistory.EditAndExecute,
+                ScheduleEditHistory.ExecuteAutomatically ->
+                    TimelineView.IndicatorStyle.Filled
+
+                ScheduleEditHistory.Create,
+                ScheduleEditHistory.Delete,
+                ScheduleEditHistory.NothingToExecute,
+                ScheduleEditHistory.NothingToExecuteAutomatically ->
+                    TimelineView.IndicatorStyle.Empty
+
+                ScheduleEditHistory.Edit,
+                ScheduleEditHistory.Skip,
+                ScheduleEditHistory.Postpone ->
+                    TimelineView.IndicatorStyle.Checked
+            }
         }
     }
 
@@ -105,6 +133,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         RecyclerView.ViewHolder(binding.root) {
         fun bind(data: HistoryScheduledTransaction) {
             binding.date.text = data.processingDate?.toString() ?: data.id.asString()
+            binding.type.text = data.editMode.toString()
         }
     }
 }
