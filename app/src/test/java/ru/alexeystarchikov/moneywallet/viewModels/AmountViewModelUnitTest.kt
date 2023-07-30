@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -35,7 +36,7 @@ class AmountViewModelUnitTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
-    fun setup() {
+    fun setup() = runBlocking {
         Dispatchers.setMain(testDispatcher)
 
         currency = Currency(digits = 2)
@@ -294,7 +295,7 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun backAfterSetup() {
+    fun backAfterSetup() = runTest {
         viewModel.setup(
             BigDecimal.valueOf(144.55),
             UUID.randomUUID(),
@@ -453,7 +454,7 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun shouldGetFloatAfterSeparator() {
+    fun shouldGetFloatAfterSeparator() = runTest {
         viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.separator()
         viewModel.inputNumber("1")
