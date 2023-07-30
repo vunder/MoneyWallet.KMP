@@ -11,13 +11,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.lriccardo.timelineview.TimelineAdapter
+import com.lriccardo.timelineview.TimelineDecorator
+import com.lriccardo.timelineview.TimelineView
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 
 @AndroidEntryPoint
 class ScheduledTransactionHistoryFragment : FragmentBase() {
@@ -41,9 +44,12 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentScheduledTransactionHistoryBinding.inflate(inflater, container, false)
-        binding.history.apply {
-            layoutManager = LinearLayoutManager(requireContext())
-            adapter = this.adapter
+        binding.history.let {
+            it.layoutManager = LinearLayoutManager(requireContext())
+            it.adapter = adapter
+            it.addItemDecoration(TimelineDecorator(
+                position = TimelineDecorator.Position.Left
+            ))
         }
         return binding.root
     }
@@ -57,7 +63,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
     }
 
     private class Adapter :
-        ListAdapter<HistoryScheduledTransaction, Holder>(callback) {
+        ListAdapter<HistoryScheduledTransaction, Holder>(callback), TimelineAdapter {
         companion object {
             val callback = object : DiffUtil.ItemCallback<HistoryScheduledTransaction>() {
                 override fun areItemsTheSame(
@@ -85,12 +91,20 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
         override fun onBindViewHolder(holder: Holder, position: Int) =
             holder.bind(getItem(position))
+
+        override fun getLineStyle(position: Int): TimelineView.LineStyle {
+            val item = getItem(position)
+            return if (item.editMode == ScheduleEditHistory.Edit)
+                TimelineView.LineStyle.Dashed
+            else
+                TimelineView.LineStyle.Normal
+        }
     }
 
     private class Holder(private val binding: ListItemScheduledTransactionHistoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(data: HistoryScheduledTransaction) {
-            binding.date.text = data.processingDate?.toString()
+            binding.date.text = data.processingDate?.toString() ?: data.id.asString()
         }
     }
 }
