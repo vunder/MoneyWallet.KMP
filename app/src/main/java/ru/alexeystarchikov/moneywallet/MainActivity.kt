@@ -247,10 +247,10 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 
-        startActivity(Intent(this, SettingsActivity::class.java).apply {
-            putExtra("navigateTo", "sync_preferences")
-            putExtra("scrollTo", "sync_notifications")
-        })
+//        startActivity(Intent(this, SettingsActivity::class.java).apply {
+//            putExtra("navigateTo", "sync_preferences")
+//            putExtra("scrollTo", "sync_notifications")
+//        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
             if (PreferencesHelper.isProVersion(this)) {
                 startScanQrCode(this)
