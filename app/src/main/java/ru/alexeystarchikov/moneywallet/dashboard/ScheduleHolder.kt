@@ -17,6 +17,7 @@ import kotlin.math.abs
 class ScheduleHolder(
     dateFormat: String,
     contextMenuListener: (ScheduledTransactionDetails) -> Unit,
+    clickHandler: (UUID) -> Unit,
     private val mBinding: ListItemDashboardScheduleBinding
 ) : RecyclerView.ViewHolder(mBinding.root) {
     private lateinit var transaction: ScheduledTransactionDetails
@@ -161,6 +162,7 @@ class ScheduleHolder(
     }
 
     init {
+        itemView.setOnClickListener { clickHandler(transaction.transaction.id) }
         itemView.setOnCreateContextMenuListener { _, _, _ -> contextMenuListener(transaction) }
     }
 }

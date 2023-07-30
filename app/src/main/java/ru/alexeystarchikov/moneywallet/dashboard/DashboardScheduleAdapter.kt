@@ -6,10 +6,12 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemDashboardScheduleBinding
+import java.util.UUID
 
 class DashboardScheduleAdapter(
     private val mDateFormat: String,
-    private val mContextMenuListener: (ScheduledTransactionDetails) -> Unit
+    private val mContextMenuListener: (ScheduledTransactionDetails) -> Unit,
+    private val clickHandler: (UUID) -> Unit
 ) : ListAdapter<ScheduledTransactionDetails, ScheduleHolder>(callback) {
     companion object {
         val callback = object : DiffUtil.ItemCallback<ScheduledTransactionDetails>() {
@@ -41,6 +43,7 @@ class DashboardScheduleAdapter(
         return ScheduleHolder(
             mDateFormat,
             mContextMenuListener,
+            clickHandler,
             ListItemDashboardScheduleBinding.inflate(
                 layoutInflater,
                 parent,

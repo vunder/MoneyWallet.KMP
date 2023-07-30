@@ -57,8 +57,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
     }
 
     private class Adapter :
-        ListAdapter<HistoryScheduledTransaction, Holder>(callback),
-        TimelineAdapter {
+        ListAdapter<HistoryScheduledTransaction, Holder>(callback) {
         companion object {
             val callback = object : DiffUtil.ItemCallback<HistoryScheduledTransaction>() {
                 override fun areItemsTheSame(
@@ -90,6 +89,8 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
     private class Holder(private val binding: ListItemScheduledTransactionHistoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(data: HistoryScheduledTransaction) {}
+        fun bind(data: HistoryScheduledTransaction) {
+            binding.date.text = data.processingDate?.toString()
+        }
     }
 }
