@@ -1,16 +1,24 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.util.Log
+import androidx.core.content.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
+import java.util.ArrayList
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,15 +26,27 @@ class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
-    private val viewModeFlow
-        get() = savedStateHandle.getStateFlow(VIEW_GROUPS, false)
-    private val showClosedAccountsFlow
-        get() = savedStateHandle.getStateFlow(SHOW_CLOSED_ACCOUNTS, true)
+    private val viewModeFlow = MutableSharedFlow<Boolean>(1)
+    private val showClosedAccountsFlow = MutableSharedFlow<Boolean>(1)
+    private val accountsOrderFlow = MutableSharedFlow<String>(1)
     private val accountsFlow
         get() = combine(
-            database.accountRepo.allWithCurrency,
+            database.accountRepo.allWithCurrency.map { it.toMutableList() },
+            accountsOrderFlow,
             showClosedAccountsFlow
-        ) { accounts, showClosed ->
+        ) { accounts, orderString, showClosed ->
+            if (orderString.isNotEmpty()) {
+                val order = orderString
+                    .split(",".toRegex())
+                    .filter { it.isNotBlank() }
+                    .map { it.toUUID() }
+                for ((index, id) in order.withIndex()) {
+                    accounts.find { it.account.id == id }?.let {
+                        accounts.remove(it)
+                        accounts.add(index, it)
+                    }
+                }
+            }
             accounts.filter { showClosed || it.account.isOpen }
         }
     private val groupDetailsFlow
@@ -71,8 +91,9 @@ class AccountListViewModel @Inject constructor(
     val showClosedAccounts
         get() = showClosedAccountsFlow
 
-    fun setViewGroups(value: Boolean) = savedStateHandle.set(VIEW_GROUPS, value)
-    fun setShowClosedAccounts(value: Boolean) = savedStateHandle.set(SHOW_CLOSED_ACCOUNTS, value)
+    fun setViewGroups(value: Boolean) = viewModeFlow.tryEmit(value)
+    fun setAccountsOrder(value: String) = accountsOrderFlow.tryEmit(value)
+    fun setShowClosedAccounts(value: Boolean) = showClosedAccountsFlow.tryEmit(value)
 
     private fun updateAccountBalance(account: Account) {
         val balance = database.accountDao.getBalance(account.id)
@@ -87,10 +108,5 @@ class AccountListViewModel @Inject constructor(
             database.accountDao.update(account)
             account.balance = null
         }
-    }
-
-    companion object {
-        private const val VIEW_GROUPS = "view-groups"
-        private const val SHOW_CLOSED_ACCOUNTS = "show-closed-accounts"
     }
 }

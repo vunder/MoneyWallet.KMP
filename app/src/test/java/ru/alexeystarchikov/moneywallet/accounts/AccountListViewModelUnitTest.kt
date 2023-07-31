@@ -60,6 +60,9 @@ class AccountListViewModelUnitTest {
         Mockito.`when`(dbMock.currencyRateDao).thenReturn(currencyRateDaoMock)
 
         sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock))
+        sut.setAccountsOrder("")
+        sut.setShowClosedAccounts(true)
+        sut.setViewGroups(false)
     }
 
     @Test

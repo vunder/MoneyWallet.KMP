@@ -1145,6 +1145,10 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
+    fun getAccountsOrder(context: Context): String =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(ACCOUNTS_ORDER, "") ?: ""
+
     fun getShowGroupOfAccounts(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
@@ -1556,8 +1560,7 @@ object PreferencesHelper {
     fun reorderAccountList(
         list: MutableList<AccountWithCurrency>,
         context: Context,
-        filterHidden: Boolean = true,
-        saveChanges: Boolean = true
+        filterHidden: Boolean = true
     ) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
@@ -1577,7 +1580,7 @@ object PreferencesHelper {
                         changed = true
                     }
                 }
-                if (changed && saveChanges) {
+                if (changed) {
                     sharedPreferences.edit {
                         putString(
                             ACCOUNTS_ORDER,
