@@ -124,7 +124,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
             if (showAccounts)
                 database
                     .accountDao
-                    .queryWithCurrency(searchText)
+                    .allWithCurrency()
                     .onEach { items ->
                         items.filter { it.account.balance == null }
                             .forEach { updateAccountBalance(it.account) }
@@ -137,7 +137,14 @@ class CategorySelectionDialogFragment : DialogFragment() {
             PreferencesHelper.reorderAccountList(accounts, requireContext())
             filterCategories(categories, searchText)
                 .map { CategoryItem.CategoryData(it) } +
-                    accounts.map { CategoryItem.AccountData(it.account, it.currency) }
+                    accounts
+                        .filter {
+                            searchText.isBlank() || it.account.name.contains(
+                                searchText,
+                                true
+                            )
+                        }
+                        .map { CategoryItem.AccountData(it.account, it.currency) }
         }
             .take(1)
             .collect { items ->
