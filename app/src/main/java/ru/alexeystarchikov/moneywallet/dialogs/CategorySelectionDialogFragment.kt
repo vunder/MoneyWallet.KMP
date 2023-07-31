@@ -135,9 +135,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
                 flowOf(mutableListOf())
         ) { categories, accounts ->
             PreferencesHelper.reorderAccountList(accounts, requireContext())
-            categories
-                .toMutableList()
-                .apply { filterCategories(this, searchText) }
+            filterCategories(categories, searchText)
                 .map { CategoryItem.CategoryData(it) } +
                     accounts.map { CategoryItem.AccountData(it.account, it.currency) }
         }
@@ -213,28 +211,25 @@ class CategorySelectionDialogFragment : DialogFragment() {
         }
     }
 
-    private fun filterCategories(categories: MutableList<CategoryWithLevel>, query: String) {
+    private fun filterCategories(
+        categories: List<CategoryWithLevel>,
+        query: String
+    ): List<CategoryWithLevel> {
         if (query.isBlank())
-            return
+            return categories
 
-        // Going from the bottom to the top because items will be sorted in a tree:
-        // children will always follow right after the parent
-        var i = categories.size
-        var parentId: UUID? = null
-        while (--i >= 0) {
-            if (categories[i].name.contains(query, true)) {// Found matching item
-                parentId = categories[i].parentId
-                while (--i >= 0 && categories[i].level != 0) {// Going up until parent
-                    if (categories[i].id == parentId) {
-                        parentId = categories[i].parentId
-                    } else {
-                        categories.removeAt(i)
-                    }
-                }
-            } else {
-                categories.removeAt(i)
+        val directMatches = categories.filter { it.name.contains(query, true) }
+        val result = mutableListOf<CategoryWithLevel>()
+        for (match in directMatches) {
+            result.add(match)
+            var parentId = match.parentId
+            while (parentId != null) {
+                val p = categories.find { it.id == parentId }
+                p?.let { result.add(it) }
+                parentId = p?.parentId
             }
         }
+        return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 
     private class CategoryHolder(
