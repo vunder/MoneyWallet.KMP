@@ -67,6 +67,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         super.onCreate(savedInstanceState)
 
         viewModel.setViewGroups(PreferencesHelper.getShowGroupOfAccounts(requireContext()))
+        viewModel.setAccountsOrder(PreferencesHelper.getAccountsOrder(requireContext()))
         viewModel.setShowClosedAccounts(PreferencesHelper.getShowHiddenAccounts(requireContext()))
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
@@ -149,19 +150,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
         lifecycleScope.launch {
             merge(flowOf("Account"), mNotificationsFlow)
-                .flatMapLatest {
-                    viewModel.accounts.map { it.toMutableList() }
-                }
-                .filter { context != null }
-                .map {
-                    PreferencesHelper.reorderAccountList(it, requireContext(), false)
-                    it
-                }
-                .map { accounts ->
-                    val showClosedAccounts =
-                        PreferencesHelper.getShowHiddenAccounts(requireContext())
-                    accounts.filter { showClosedAccounts || it.account.isOpen }
-                }
+                .flatMapLatest { viewModel.accounts }
                 .collect { mAdapter.setItems(it) }
         }
 
@@ -188,9 +177,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
-        val showClosedAccounts = PreferencesHelper.getShowHiddenAccounts(requireContext())
-        menu.findItem(R.id.menu_account_list_show_all).isVisible = !showClosedAccounts
-        menu.findItem(R.id.menu_account_list_show_only_open).isVisible = showClosedAccounts
 
         lifecycleScope.launch {
             viewModel.viewGroups.collect {
@@ -199,6 +185,12 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 } else {
                     switchOptionsToAccounts()
                 }
+            }
+        }
+        lifecycleScope.launch {
+            viewModel.showClosedAccounts.collect {
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
+                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
             }
         }
     }
@@ -327,10 +319,13 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private fun reorderAccount(apply: Boolean) {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
+            val orderString = mAdapter.mAccounts.joinToString(",") { it.account.id.asString() }
+            viewModel.setAccountsOrder(orderString)
             PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
                 putString(
                     PreferencesHelper.ACCOUNTS_ORDER,
-                    mAdapter.mAccounts.joinToString(",") { it.account.id.asString() })
+                    orderString
+                )
             }
         }
         mAdapter.reorderMode = false

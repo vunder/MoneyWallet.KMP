@@ -188,12 +188,12 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 //                    }
 //                }
             }
-            launch {
-                if (!mInitialized) {
-                    mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
-                    binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
-                    mInitialized = true
-                }
+        }
+        lifecycleScope.launch {
+            if (!mInitialized) {
+                mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
+                binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
+                mInitialized = true
             }
         }
     }

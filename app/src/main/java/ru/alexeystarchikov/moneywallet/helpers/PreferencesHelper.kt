@@ -89,6 +89,8 @@ object PreferencesHelper {
     const val AUTO_SYNC = "auto_sync"
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
     const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
+    private const val SYNC_SHOW_RESULTS = "sync_show_results"
+    private const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
@@ -1116,6 +1118,13 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
 
+    fun getSyncShowResults(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_SHOW_RESULTS, true)
+
+    fun getSyncShowWithResultsOnly(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(SYNC_SHOW_WITH_RESULTS_ONLY, false)
+
     fun getAutogenerateTransactionNumber(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
@@ -1135,6 +1144,10 @@ object PreferencesHelper {
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
+
+    fun getAccountsOrder(context: Context): String =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(ACCOUNTS_ORDER, "") ?: ""
 
     fun getShowGroupOfAccounts(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

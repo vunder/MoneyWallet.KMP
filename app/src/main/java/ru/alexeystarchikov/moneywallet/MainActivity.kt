@@ -162,13 +162,14 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     else
                         "com.android.vending"
                     try {
-                        this.startActivity(
-                            Intent().apply {
-                                action = Intent.ACTION_VIEW
-                                data = Uri.parse("$prefix://details?id=$packageName")
-                                setPackage(intentPackage)
-                            }
-                        )
+                        Intent().apply {
+                            action = Intent.ACTION_VIEW
+                            data = Uri.parse("$prefix://details?id=$packageName")
+                            setPackage(intentPackage)
+                        }.let {
+                            if (it.resolveActivity(this@MainActivity.packageManager) != null)
+                                this@MainActivity.startActivity(it)
+                        }
                     } catch (ex: Exception) {
                         val props = mutableMapOf(
                             "prefix" to prefix,
@@ -248,8 +249,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         checkForUpdate(this)
 
 //        startActivity(Intent(this, SettingsActivity::class.java).apply {
-//            putExtra("navigateTo", "database_preferences")
-//            putExtra("scrollTo", "saved_backups")
+//            putExtra("navigateTo", "sync_preferences")
+//            putExtra("scrollTo", "sync_notifications")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
             if (PreferencesHelper.isProVersion(this)) {
