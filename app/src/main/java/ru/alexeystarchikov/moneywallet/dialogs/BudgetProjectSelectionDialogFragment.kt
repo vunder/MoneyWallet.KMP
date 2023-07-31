@@ -134,7 +134,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                     .distinctUntilChanged()
                     .flatMapMerge { query ->
                         database.projectDao.getStructured("")
-                            .map { it.toMutableList().apply { filterProjects(this, query) } }
+                            .map { filterProjects(it, query) }
                     }
                     .collectLatest(mAdapter::submitList)
             }
@@ -224,28 +224,25 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
     private fun isSelected(id: UUID): Boolean =
         mSelected.contains(id)
 
-    private fun filterProjects(projects: MutableList<ProjectWithLevel>, query: String) {
+    private fun filterProjects(
+        projects: List<ProjectWithLevel>,
+        query: String
+    ): List<ProjectWithLevel> {
         if (query.isBlank())
-            return
+            return projects
 
-        // Going from the bottom to the top because items will be sorted in a tree:
-        // children will always follow right after the parent
-        var i = projects.size
-        var parentId: UUID? = null
-        while (--i >= 0) {
-            if (projects[i].name.contains(query, true)) {// Found matching item
-                parentId = projects[i].parentId
-                while (--i >= 0 && projects[i].level != 0) {// Going up until parent
-                    if (projects[i].id == parentId) {
-                        parentId = projects[i].parentId
-                    } else {
-                        projects.removeAt(i)
-                    }
-                }
-            } else {
-                projects.removeAt(i)
+        val directMatches = projects.filter { it.name.contains(query, true) }
+        val result = mutableListOf<ProjectWithLevel>()
+        for (match in directMatches) {
+            result.add(match)
+            var parentId = match.parentId
+            while (parentId != null) {
+                val p = projects.find { it.id == parentId }
+                p?.let { result.add(it) }
+                parentId = p?.parentId
             }
         }
+        return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
 
     private class ProjectHolder(

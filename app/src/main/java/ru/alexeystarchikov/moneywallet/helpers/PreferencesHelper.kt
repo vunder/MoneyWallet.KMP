@@ -1137,26 +1137,31 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTORUN_DATABASE_CHECK, true)
 
+    fun getShowHiddenAccounts(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
+
     fun getShowHiddenAccounts(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SHOW_CLOSED_ACCOUNTS, true)
+        getShowHiddenAccounts(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
+    fun getAccountsOrder(prefs: SharedPreferences): String =
+        prefs.getString(ACCOUNTS_ORDER, "") ?: ""
+
     fun getAccountsOrder(context: Context): String =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(ACCOUNTS_ORDER, "") ?: ""
+        getAccountsOrder(PreferenceManager.getDefaultSharedPreferences(context))
+
+    fun getShowGroupOfAccounts(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
 
     fun getShowGroupOfAccounts(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
+        getShowGroupOfAccounts(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun setShowGroupOfAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
-
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {

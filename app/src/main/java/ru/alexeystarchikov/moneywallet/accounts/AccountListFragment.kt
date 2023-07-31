@@ -66,9 +66,10 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.setViewGroups(PreferencesHelper.getShowGroupOfAccounts(requireContext()))
-        viewModel.setAccountsOrder(PreferencesHelper.getAccountsOrder(requireContext()))
-        viewModel.setShowClosedAccounts(PreferencesHelper.getShowHiddenAccounts(requireContext()))
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        viewModel.setViewGroups(PreferencesHelper.getShowGroupOfAccounts(prefs))
+        viewModel.setAccountsOrder(PreferencesHelper.getAccountsOrder(prefs))
+        viewModel.setShowClosedAccounts(PreferencesHelper.getShowHiddenAccounts(prefs))
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
