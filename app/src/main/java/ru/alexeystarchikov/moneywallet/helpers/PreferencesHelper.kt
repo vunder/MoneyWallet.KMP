@@ -1556,7 +1556,8 @@ object PreferencesHelper {
     fun reorderAccountList(
         list: MutableList<AccountWithCurrency>,
         context: Context,
-        filterHidden: Boolean = true
+        filterHidden: Boolean = true,
+        saveChanges: Boolean = true
     ) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
@@ -1576,7 +1577,7 @@ object PreferencesHelper {
                         changed = true
                     }
                 }
-                if (changed) {
+                if (changed && saveChanges) {
                     sharedPreferences.edit {
                         putString(
                             ACCOUNTS_ORDER,

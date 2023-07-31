@@ -154,7 +154,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 }
                 .filter { context != null }
                 .map {
-                    PreferencesHelper.reorderAccountList(it, requireContext(), false)
+                    PreferencesHelper.reorderAccountList(it, requireContext(), false, false)
                     it
                 }
                 .map { accounts ->
