@@ -1567,6 +1567,8 @@ object PreferencesHelper {
         context: Context,
         filterHidden: Boolean = true
     ) {
+        if (list.isEmpty())
+            return
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
         if (orderValue.isNotBlank()) {
@@ -1586,13 +1588,12 @@ object PreferencesHelper {
                     }
                 }
                 if (changed) {
-                    CrashesHelper.d("account order change", "saving new order")
-//                    sharedPreferences.edit {
-//                        putString(
-//                            ACCOUNTS_ORDER,
-//                            itemsList.joinToString(",")
-//                        )
-//                    }
+                    sharedPreferences.edit {
+                        putString(
+                            ACCOUNTS_ORDER,
+                            itemsList.joinToString(",")
+                        )
+                    }
                 }
             }
         }
