@@ -1586,12 +1586,13 @@ object PreferencesHelper {
                     }
                 }
                 if (changed) {
-                    sharedPreferences.edit {
-                        putString(
-                            ACCOUNTS_ORDER,
-                            itemsList.joinToString(",")
-                        )
-                    }
+                    CrashesHelper.d("account order change", "saving new order")
+//                    sharedPreferences.edit {
+//                        putString(
+//                            ACCOUNTS_ORDER,
+//                            itemsList.joinToString(",")
+//                        )
+//                    }
                 }
             }
         }
