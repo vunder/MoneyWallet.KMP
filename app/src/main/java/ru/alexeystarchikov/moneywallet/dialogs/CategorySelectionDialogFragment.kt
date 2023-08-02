@@ -123,8 +123,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
             database.categoryDao.getStructured(""),
             if (showAccounts)
                 database
-                    .accountDao
-                    .allWithCurrency()
+                    .accountRepo
+                    .allWithCurrency
                     .onEach { items ->
                         items.filter { it.account.balance == null }
                             .forEach { updateAccountBalance(it.account) }
