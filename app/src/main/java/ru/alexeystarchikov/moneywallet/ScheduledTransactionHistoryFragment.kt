@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -49,7 +50,11 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             it.adapter = adapter
             it.addItemDecoration(
                 TimelineDecorator(
-                    position = TimelineDecorator.Position.Left
+//                    position = TimelineDecorator.Position.Left,
+                    indicatorColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
+                    lineColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
+//                    indicatorSize = 23f,
+                    lineWidth = 12f
                 )
             )
         }
