@@ -123,8 +123,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
             database.categoryDao.getStructured(""),
             if (showAccounts)
                 database
-                    .accountDao
-                    .allWithCurrency()
+                    .accountRepo
+                    .allWithCurrency
                     .onEach { items ->
                         items.filter { it.account.balance == null }
                             .forEach { updateAccountBalance(it.account) }
@@ -134,7 +134,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
             else
                 flowOf(mutableListOf())
         ) { categories, accounts ->
-            PreferencesHelper.reorderAccountList(accounts, requireContext())
+            if (accounts.isNotEmpty())
+                PreferencesHelper.reorderAccountList(accounts, requireContext())
             filterCategories(categories, searchText)
                 .map { CategoryItem.CategoryData(it) } +
                     accounts

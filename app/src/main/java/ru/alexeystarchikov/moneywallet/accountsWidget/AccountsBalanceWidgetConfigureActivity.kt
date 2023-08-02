@@ -118,7 +118,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
 
     private fun updateView() {
         lifecycleScope.launch {
-            mDatabase.accountDao.allWithCurrency()
+            mDatabase.accountRepo.allWithCurrency
                 .collect { list ->
                     val accounts = list.toMutableList()
                     PreferencesHelper.reorderAccountList(

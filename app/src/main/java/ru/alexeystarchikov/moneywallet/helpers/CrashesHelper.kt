@@ -7,13 +7,13 @@ import okhttp3.Response
 import retrofit2.HttpException
 
 object CrashesHelper {
-    fun d(source: String, message: String) {
-        val throwable: Throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace
+    fun d(source: String, message: String, props: Map<String, String>? = null) {
+        val exception = Exception(message)
+        exception.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
             .dropWhile { it.className == CrashesHelper::class.java.name }
             .toTypedArray()
-        logError(throwable, source, mutableMapOf("message" to message))
+        logError(exception, source, (props ?: emptyMap()).toMutableMap())
     }
 
     @JvmStatic
@@ -160,7 +160,8 @@ object CrashesHelper {
         }
         var requestBody = ""
         if (response.raw().request.body != null) {
-            properties["Request body size"] = response.raw().request.body?.contentLength()?.toString() ?: ""
+            properties["Request body size"] =
+                response.raw().request.body?.contentLength()?.toString() ?: ""
             requestBody = response.raw().request.readBodyString()
             properties["Request body"] = requestBody
         }

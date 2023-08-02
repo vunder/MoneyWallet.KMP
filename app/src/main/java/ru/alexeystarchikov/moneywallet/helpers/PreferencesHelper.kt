@@ -1567,6 +1567,8 @@ object PreferencesHelper {
         context: Context,
         filterHidden: Boolean = true
     ) {
+        if (list.isEmpty())
+            return
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
         if (orderValue.isNotBlank()) {
