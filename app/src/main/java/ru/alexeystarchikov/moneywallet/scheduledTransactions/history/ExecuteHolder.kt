@@ -16,7 +16,7 @@ class ExecuteHolder(
     ) {
         binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
         if (prevSchedule != null) {
-            binding.plannedDate.text = formatDateTime(prevSchedule.schedule.nextPayDate)
+            binding.plannedDate.text = formatDate(prevSchedule.schedule.nextPayDate)
             binding.plannedDateLayout.visibility = View.VISIBLE
         } else {
             binding.plannedDateLayout.visibility = View.GONE
