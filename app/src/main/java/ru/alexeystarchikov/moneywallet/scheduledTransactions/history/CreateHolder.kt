@@ -15,6 +15,8 @@ class CreateHolder(
         schedule: ScheduleHistoryDetails,
         prevSchedule: ScheduleHistoryDetails?
     ) {
+        binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
+
         val once = schedule.schedule.type === ScheduleType.Once
         binding.scheduleIcon.setImageResource(
             if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
@@ -35,7 +37,6 @@ class CreateHolder(
         binding.scheduleProject.text = schedule.project?.fullName
         binding.scheduleProject.visibility = if (schedule.project != null) View.VISIBLE else View.GONE
 
-        binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
         binding.scheduleAmount.text = schedule.currency.amountToText(schedule.schedule.amount)
         binding.scheduleMemo.text = MemoTemplatesHelper.processTemplates(
             itemView.context,

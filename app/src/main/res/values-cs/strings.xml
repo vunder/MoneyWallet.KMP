@@ -692,6 +692,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_history_edit_type_skip">Přeskočit</string>
     <string name="schedule_history_edit_type_skip_next">Next time at: </string>
     <string name="schedule_history_edit_type_postpone">Odložit</string>
+    <string name="schedule_history_edit_type_execute">Vykonat</string>
 
     <!-- Review -->
     <string name="review_incomes">Příjmy</string>

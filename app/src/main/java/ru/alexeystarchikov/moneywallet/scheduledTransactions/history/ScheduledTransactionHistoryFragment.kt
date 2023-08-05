@@ -19,11 +19,11 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryPostponeBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistorySkipBinding
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 
 @AndroidEntryPoint
@@ -113,6 +113,14 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
                 ScheduleEditHistory.Postpone.ordinal -> PostponeHolder(
                     ListItemScheduledTransactionHistoryPostponeBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.Execute.ordinal -> ExecuteHolder(
+                    ListItemScheduledTransactionHistoryExecuteBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
                         false
