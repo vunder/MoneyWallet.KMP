@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel

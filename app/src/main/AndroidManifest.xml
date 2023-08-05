@@ -82,7 +82,7 @@
 
         <activity android:name=".AppAboutActivity" android:exported="false" />
         <activity
-            android:name=".ScheduledTransactionHistoryActivity"
+            android:name=".scheduledTransactions.history.ScheduledTransactionHistoryActivity"
             android:exported="false" />
         <activity
             android:name=".LoanCalculatorActivity"

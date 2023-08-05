@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,6 +15,7 @@ import com.lriccardo.timelineview.TimelineDecorator
 import com.lriccardo.timelineview.TimelineView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -87,6 +88,9 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             }
         }
 
+        override fun getItemViewType(position: Int): Int =
+            getItem(position).editMode.ordinal
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
             Holder(
                 ListItemScheduledTransactionHistoryBinding.inflate(
@@ -138,7 +142,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         RecyclerView.ViewHolder(binding.root) {
         fun bind(data: HistoryScheduledTransaction) {
             binding.date.text = data.processingDate?.toString() ?: data.id.asString()
-            binding.type.text = data.editMode.toString()
+            binding.type.text = data.editMode.name
         }
     }
 }
