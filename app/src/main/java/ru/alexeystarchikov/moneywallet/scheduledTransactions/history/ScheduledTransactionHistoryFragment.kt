@@ -15,6 +15,7 @@ import com.lriccardo.timelineview.TimelineView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
@@ -55,7 +56,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     position = TimelineDecorator.Position.Left,
                     indicatorColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
                     lineColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
-                    indicatorSize = 20f,
+                    indicatorSize = 18f,
                     lineWidth = 10f
                 )
             )
@@ -72,25 +73,25 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
     }
 
     private class Adapter :
-        ListAdapter<HistoryScheduledTransaction, HolderBase>(callback), TimelineAdapter {
+        ListAdapter<ScheduleHistoryDetails, HolderBase>(callback), TimelineAdapter {
         companion object {
-            val callback = object : DiffUtil.ItemCallback<HistoryScheduledTransaction>() {
+            val callback = object : DiffUtil.ItemCallback<ScheduleHistoryDetails>() {
                 override fun areItemsTheSame(
-                    oldItem: HistoryScheduledTransaction,
-                    newItem: HistoryScheduledTransaction
+                    oldItem: ScheduleHistoryDetails,
+                    newItem: ScheduleHistoryDetails
                 ) =
-                    oldItem.id == newItem.id
+                    oldItem.schedule.id == newItem.schedule.id
 
                 override fun areContentsTheSame(
-                    oldItem: HistoryScheduledTransaction,
-                    newItem: HistoryScheduledTransaction
+                    oldItem: ScheduleHistoryDetails,
+                    newItem: ScheduleHistoryDetails
                 ) =
-                    oldItem == newItem
+                    oldItem.schedule == newItem.schedule
             }
         }
 
         override fun getItemViewType(position: Int): Int =
-            getItem(position).editMode.ordinal
+            getItem(position).schedule.editMode.ordinal
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HolderBase =
             when (viewType) {
@@ -133,7 +134,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
         override fun getLineStyle(position: Int): TimelineView.LineStyle {
             val item = getItem(position)
-            return when (item.editMode) {
+            return when (item.schedule.editMode) {
                 ScheduleEditHistory.Skip,
                 ScheduleEditHistory.Postpone,
                 ScheduleEditHistory.NothingToExecute,
@@ -146,7 +147,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
         override fun getIndicatorStyle(position: Int): TimelineView.IndicatorStyle {
             val item = getItem(position)
-            return when (item.editMode) {
+            return when (item.schedule.editMode) {
                 ScheduleEditHistory.Execute,
                 ScheduleEditHistory.EditAndExecute,
                 ScheduleEditHistory.ExecuteAutomatically ->

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
-import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import java.text.DateFormat
 import java.util.Date
 
@@ -11,8 +11,8 @@ abstract class HolderBase(itemView: View) : RecyclerView.ViewHolder(itemView) {
     private val dateFormatter = DateFormat.getDateInstance()
 
     abstract fun bind(
-        schedule: HistoryScheduledTransaction,
-        prevSchedule: HistoryScheduledTransaction?
+        schedule: ScheduleHistoryDetails,
+        prevSchedule: ScheduleHistoryDetails?
     )
 
     protected fun formatDateTime(value: Date) = dateTimeFormatter.format(value)

@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import java.util.*
@@ -33,8 +35,9 @@ abstract class HistoryScheduledTransactionDao {
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
     abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
+    @Transaction
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId ORDER BY ProcessingDate DESC")
-    abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<HistoryScheduledTransaction>>
+    abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<ScheduleHistoryDetails>>
 
     @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
     abstract fun getHistorySplits(historyScheduledTransactionId: UUID): List<HistoryScheduledSplit>
