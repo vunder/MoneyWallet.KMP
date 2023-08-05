@@ -688,7 +688,7 @@
     <string name="schedule_delete_message">Платеж от %1$s на сумму %2$s</string>
 
     <!-- Scheduled transaction history -->
-    <string name="schedule_history_edit_type_create">Новый</string>
+    <string name="schedule_history_edit_type_create">Создать</string>
     <string name="schedule_history_edit_type_edit">Изменить</string>
     <string name="schedule_history_edit_type_delete">Удалить</string>
     <string name="schedule_history_edit_type_skip">Пропустить</string>

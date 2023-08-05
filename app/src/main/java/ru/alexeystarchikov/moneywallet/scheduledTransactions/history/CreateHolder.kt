@@ -16,6 +16,7 @@ class CreateHolder(
         prevSchedule: ScheduleHistoryDetails?
     ) {
         binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
+        binding.nextDate.text = formatDate(schedule.schedule.nextPayDate)
 
         val once = schedule.schedule.type === ScheduleType.Once
         binding.scheduleIcon.setImageResource(

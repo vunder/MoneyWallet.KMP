@@ -184,7 +184,8 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         override fun onBindViewHolder(holder: HolderBase, position: Int) =
             holder.bind(
                 getItem(position),
-                if (position > 0) getItem(position - 1) else null
+                // Because history is in descent mode - previous item in the next one
+                if (position < (itemCount - 1)) getItem(position + 1) else null
             )
 
         override fun getLineStyle(position: Int): TimelineView.LineStyle {
