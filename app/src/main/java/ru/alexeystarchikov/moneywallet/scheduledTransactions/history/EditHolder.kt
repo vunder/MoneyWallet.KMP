@@ -150,7 +150,7 @@ class EditHolder(
                 .append("->")
                 .append(schedule.schedule.isGenerateNumber).appendLine()
         if (schedule.schedule.nextPayDate != prevSchedule?.schedule?.nextPayDate)
-            builder.append(getString(R.string.schedule_history_planned_date)).append(": ")
+            builder.append(getString(R.string.schedule_history_planned_date)).append(" ")
                 .append(if (prevSchedule?.schedule?.nextPayDate != null) formatDate(prevSchedule.schedule.nextPayDate) else null)
                 .append("->")
                 .append(formatDate(schedule.schedule.nextPayDate)).appendLine()
