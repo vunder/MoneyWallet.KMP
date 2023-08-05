@@ -20,25 +20,25 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionH
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 
 class HistoryAdapter
-    : ListAdapter<ScheduleHistoryDetails, HolderBase>(callback), TimelineAdapter {
+    : ListAdapter<HistoryDataModel, HolderBase>(callback), TimelineAdapter {
     companion object {
-        val callback = object : DiffUtil.ItemCallback<ScheduleHistoryDetails>() {
+        val callback = object : DiffUtil.ItemCallback<HistoryDataModel>() {
             override fun areItemsTheSame(
-                oldItem: ScheduleHistoryDetails,
-                newItem: ScheduleHistoryDetails
+                oldItem: HistoryDataModel,
+                newItem: HistoryDataModel
             ) =
-                oldItem.schedule.id == newItem.schedule.id
+                oldItem.current.schedule.id == newItem.current.schedule.id
 
             override fun areContentsTheSame(
-                oldItem: ScheduleHistoryDetails,
-                newItem: ScheduleHistoryDetails
+                oldItem: HistoryDataModel,
+                newItem: HistoryDataModel
             ) =
-                oldItem.schedule == newItem.schedule
+                oldItem.current.schedule == newItem.current.schedule
         }
     }
 
     override fun getItemViewType(position: Int): Int =
-        getItem(position).schedule.editMode.ordinal
+        getItem(position).current.schedule.editMode.ordinal
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HolderBase =
         when (ScheduleEditHistory.values()[viewType]) {
@@ -124,15 +124,11 @@ class HistoryAdapter
         }
 
     override fun onBindViewHolder(holder: HolderBase, position: Int) =
-        holder.bind(
-            getItem(position),
-            // Because history is in descent mode - previous item in the next one
-            if (position < (itemCount - 1)) getItem(position + 1) else null
-        )
+        getItem(position).let { holder.bind(it.current, it.previous) }
 
     override fun getLineStyle(position: Int): TimelineView.LineStyle {
         val item = getItem(position)
-        return when (item.schedule.editMode) {
+        return when (item.current.schedule.editMode) {
             ScheduleEditHistory.Skip,
             ScheduleEditHistory.Postpone,
             ScheduleEditHistory.NothingToExecute,
@@ -145,7 +141,7 @@ class HistoryAdapter
 
     override fun getIndicatorStyle(position: Int): TimelineView.IndicatorStyle {
         val item = getItem(position)
-        return when (item.schedule.editMode) {
+        return when (item.current.schedule.editMode) {
             ScheduleEditHistory.Execute,
             ScheduleEditHistory.EditAndExecute,
             ScheduleEditHistory.ExecuteAutomatically ->

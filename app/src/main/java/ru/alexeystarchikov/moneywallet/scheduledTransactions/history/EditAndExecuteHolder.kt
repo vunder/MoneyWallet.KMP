@@ -12,7 +12,7 @@ class EditAndExecuteHolder(
 ) : HolderBase(binding.root) {
     override fun bind(
         schedule: ScheduleHistoryDetails,
-        prevSchedule: ScheduleHistoryDetails?
+        prevSchedule: ScheduleHistoryDetails? // Must be current schedule, not previous history item
     ) {
         binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
         if (prevSchedule != null) {
