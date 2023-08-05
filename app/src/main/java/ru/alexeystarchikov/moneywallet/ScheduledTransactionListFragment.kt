@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactions
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.text.SimpleDateFormat
@@ -106,6 +107,7 @@ class ScheduledTransactionListFragment : FragmentBase() {
                                                 onPostpone = ::postpone
                                                 onDelete = ::delete
                                                 onDuplicate = ::duplicate
+                                                onShowHistory = ::showHistory
                                                 show(it, tag)
                                             }
                                     }
@@ -259,6 +261,14 @@ class ScheduledTransactionListFragment : FragmentBase() {
             )
         startActivity(scheduledTransactionIntent)
     }
+
+    private fun showHistory(transaction: ScheduledTransactionDetails) =
+        startActivity(
+            ScheduledTransactionHistoryActivity.newIntent(
+                requireContext(),
+                transaction.transaction.id
+            )
+        )
 
     inner class ScheduleEditActivityContract : ActivityResultContract<UUID, String?>() {
         override fun createIntent(context: Context, input: UUID): Intent {
