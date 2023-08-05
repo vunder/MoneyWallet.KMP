@@ -9,54 +9,53 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 
 data class ScheduleHistoryDetails(
     @Embedded
-    var schedule: HistoryScheduledTransaction,
+    var schedule: HistoryScheduledTransaction = HistoryScheduledTransaction(),
 
     @Relation(
         parentColumn = "AccountAccountID",
         entityColumn = "AccountID"
     )
-    var account: Account,
+    var account: Account = Account(),
 
     @Relation(
         parentColumn = "ReceiverReceiverID",
         entityColumn = "ReceiverID"
     )
-    var receiver: Receiver?,
+    var receiver: Receiver? = null,
 
     @Relation(
         parentColumn = "CategoryCategoryID",
         entityColumn = "CategoryID"
     )
-    var category: Category?,
+    var category: Category? = null,
 
     @Relation(
         parentColumn = "ProjectProjectID",
         entityColumn = "ProjectID"
     )
-    var project: Project?,
+    var project: Project? = null,
 
     @Ignore
-    var currency: Currency,
+    var currency: Currency = Currency(),
 
     @Ignore
-    var hasSplits: Boolean,
+    var hasSplits: Boolean = false,
 
     @Relation(
-        parentColumn = "OtherTransactionScheduleID",
-        entityColumn = "ScheduleID"
+        parentColumn = "OtherTransactionHistoryScheduleID",
+        entityColumn = "HistoryScheduleID"
     )
-    var otherTransaction: ScheduledTransaction? = null,
+    var otherTransaction: HistoryScheduledTransaction? = null,
 
     @Ignore
-    var otherAccount: Account?,
+    var otherAccount: Account? = null,
     @Ignore
-    var otherReceiver: Receiver?,
+    var otherReceiver: Receiver? = null,
     @Ignore
-    var otherCategory: Category?,
+    var otherCategory: Category? = null,
     @Ignore
-    var otherProject: Project?
+    var otherProject: Project? = null
 )

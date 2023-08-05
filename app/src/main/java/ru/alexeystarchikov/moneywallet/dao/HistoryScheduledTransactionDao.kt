@@ -36,7 +36,7 @@ abstract class HistoryScheduledTransactionDao {
     abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
     @Transaction
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId ORDER BY ProcessingDate DESC")
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND Type>0 ORDER BY ProcessingDate DESC")
     abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<ScheduleHistoryDetails>>
 
     @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
