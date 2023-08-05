@@ -9,7 +9,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.lriccardo.timelineview.TimelineAdapter
 import com.lriccardo.timelineview.TimelineDecorator
 import com.lriccardo.timelineview.TimelineView
@@ -19,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryPostponeBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistorySkipBinding
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -52,11 +52,11 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             it.adapter = adapter
             it.addItemDecoration(
                 TimelineDecorator(
-//                    position = TimelineDecorator.Position.Left,
+                    position = TimelineDecorator.Position.Left,
                     indicatorColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
                     lineColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
-//                    indicatorSize = 23f,
-                    lineWidth = 12f
+                    indicatorSize = 20f,
+                    lineWidth = 10f
                 )
             )
         }
@@ -104,6 +104,14 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
 
                 ScheduleEditHistory.Skip.ordinal -> SkipHolder(
                     ListItemScheduledTransactionHistorySkipBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.Postpone.ordinal -> PostponeHolder(
+                    ListItemScheduledTransactionHistoryPostponeBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
                         false
