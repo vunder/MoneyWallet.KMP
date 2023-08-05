@@ -31,6 +31,24 @@
             tools:text="01.02.2023 12:49"
             android:textSize="16sp"/>
 
+        <LinearLayout
+            android:id="@+id/planned_date_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/schedule_history_planned_date"
+                android:paddingStart="0dp"
+                android:paddingEnd="4dp"/>
+            <TextView
+                android:id="@+id/planned_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="01.02.2023"/>
+        </LinearLayout>
+
     </LinearLayout>
 
     <TextView
