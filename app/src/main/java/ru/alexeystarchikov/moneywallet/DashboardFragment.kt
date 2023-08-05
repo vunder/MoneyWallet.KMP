@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
@@ -278,19 +279,28 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
                         mAdapter.addAdapter(1, mScheduleTitleAdapter)
                         mScheduleAdapter = DashboardScheduleAdapter(
-                            PreferencesHelper.getTransactionDateFormat(requireContext())
-                        ) { details ->
-                            requireActivity().supportFragmentManager.let {
-                                ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-                                    .apply {
-                                        onExecute = ::execute
-                                        onEditAndExecute = ::editAndExecute
-                                        onSkip = ::skip
-                                        onPostpone = ::postpone
-                                        show(it, tag)
-                                    }
+                            PreferencesHelper.getTransactionDateFormat(requireContext()),
+                            { details ->
+                                requireActivity().supportFragmentManager.let {
+                                    ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
+                                        .apply {
+                                            onExecute = ::execute
+                                            onEditAndExecute = ::editAndExecute
+                                            onSkip = ::skip
+                                            onPostpone = ::postpone
+                                            show(it, tag)
+                                        }
+                                }
+                            },
+                            { id ->
+                                startActivity(
+                                    ScheduledTransactionHistoryActivity.newIntent(
+                                        requireContext(),
+                                        id
+                                    )
+                                )
                             }
-                        }
+                        )
                         mScheduleAdapter.registerAdapterDataObserver(_scheduleObserver)
                         mAdapter.addAdapter(2, mScheduleAdapter)
 
@@ -363,7 +373,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
                 launch {
                     _notificationsFlow.filter { it == "Budget" }
-                        .flatMapLatest { mBudgetsViewModel.budgets.onEach { Log.d("dashboard", "mBudgetsViewModel.budgets") } }
+                        .flatMapLatest {
+                            mBudgetsViewModel.budgets.onEach {
+                                Log.d(
+                                    "dashboard",
+                                    "mBudgetsViewModel.budgets"
+                                )
+                            }
+                        }
                         .map {
                             it.filter { b ->
                                 (b.balance

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room.ColumnInfo
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.SyncModel
 import java.util.UUID
 
 data class ProjectWithLevel(
@@ -22,4 +23,4 @@ data class ProjectWithLevel(
 
     @ColumnInfo(name = "Level")
     var level: Int = -1
-)
+) : SyncModel()

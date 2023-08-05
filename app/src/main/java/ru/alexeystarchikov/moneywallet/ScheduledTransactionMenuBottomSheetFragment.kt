@@ -22,6 +22,7 @@ class ScheduledTransactionMenuBottomSheetFragment private constructor(
     var onPostpone: ((ScheduledTransactionDetails) -> Unit)? = null
     var onDelete: ((ScheduledTransactionDetails) -> Unit)? = null
     var onDuplicate: ((ScheduledTransactionDetails) -> Unit)? = null
+    var onShowHistory: ((ScheduledTransactionDetails) -> Unit)? = null
 
     @SuppressLint("SetTextI18n")
     override fun onCreateView(
@@ -45,6 +46,8 @@ class ScheduledTransactionMenuBottomSheetFragment private constructor(
         binding.delete.setOnClickListener { execute(onDelete) }
         binding.duplicate.visibility = if (onDuplicate != null) View.VISIBLE else View.GONE
         binding.duplicate.setOnClickListener { execute(onDuplicate) }
+        binding.history.visibility = if (onShowHistory != null) View.VISIBLE else View.GONE
+        binding.history.setOnClickListener { execute(onShowHistory) }
 
         return binding.root
     }

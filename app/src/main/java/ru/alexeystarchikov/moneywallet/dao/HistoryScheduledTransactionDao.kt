@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import java.util.*
@@ -33,8 +35,9 @@ abstract class HistoryScheduledTransactionDao {
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
     abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId")
-    abstract fun getHistory(scheduledTransactionId: UUID): List<HistoryScheduledTransaction>
+    @Transaction
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND Type>0 ORDER BY ProcessingDate DESC")
+    abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<ScheduleHistoryDetails>>
 
     @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
     abstract fun getHistorySplits(historyScheduledTransactionId: UUID): List<HistoryScheduledSplit>
@@ -42,6 +45,10 @@ abstract class HistoryScheduledTransactionDao {
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistory(scheduledTransactionId: UUID): Flow<HistoryScheduledTransaction?>
+
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyId)")
+    abstract fun hasSplits(historyId: UUID): Boolean
 }

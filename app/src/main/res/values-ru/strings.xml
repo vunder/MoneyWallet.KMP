@@ -686,6 +686,21 @@
     <string name="schedule_postpone_wrong_date_message">Новое значение даты выполнения запланированного платежа не может быть меньше или равно текущему значению</string>
     <string name="schedule_delete_title">Удалить запланированный платеж</string>
     <string name="schedule_delete_message">Платеж от %1$s на сумму %2$s</string>
+    <string name="schedule_show_history">История изменений</string>
+
+    <!-- Scheduled transaction history -->
+    <string name="schedule_history_edit_type_create">Создать</string>
+    <string name="schedule_history_edit_type_edit">Изменить</string>
+    <string name="schedule_history_edit_type_delete">Удалить</string>
+    <string name="schedule_history_edit_type_skip">Пропустить</string>
+    <string name="schedule_history_edit_type_skip_next">Следующий раз:</string>
+    <string name="schedule_history_edit_type_postpone">Отложить</string>
+    <string name="schedule_history_edit_type_execute">Выполнить</string>
+    <string name="schedule_history_edit_type_edit_and_execute">Изменить и выполнить</string>
+    <string name="schedule_history_planned_date">Запланировано на:</string>
+    <string name="schedule_history_edit_type_execute_automatically">Выполнить автоматически</string>
+    <string name="schedule_history_edit_type_nothing_to_execute">Нечего выполнять</string>
+    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Нечего выполнять (автоматические)</string>
 
     <!-- Review -->
     <string name="review_incomes">Доходы</string>

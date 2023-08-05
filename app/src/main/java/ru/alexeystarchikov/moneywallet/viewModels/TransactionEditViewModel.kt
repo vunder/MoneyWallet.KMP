@@ -1339,6 +1339,31 @@ class TransactionEditViewModel @Inject constructor(
                 //Updating history
                 val editMode =
                     if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
+                if (mEditAndExecute) {
+                    mDatabase.transactionDao[transactionId]?.let { transaction ->
+                        scheduledTransaction.accountId = transaction.accountId
+                        scheduledTransaction.amount = transaction.amount
+                        scheduledTransaction.memo = transaction.memo
+                        scheduledTransaction.contact = transaction.contact
+                        scheduledTransaction.receiverId = transaction.receiverId
+                        scheduledTransaction.categoryId = transaction.categoryId
+                        scheduledTransaction.projectId = transaction.projectId
+                        scheduledTransaction.isConfirmed = transaction.isConfirmed
+                        scheduledTransaction.number = transaction.number
+                        if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
+                            mDatabase.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
+                                otherScheduledTransaction.accountId = otherTransaction.accountId
+                                otherScheduledTransaction.amount = otherTransaction.amount
+                                otherScheduledTransaction.memo = otherTransaction.memo
+                                otherScheduledTransaction.contact = otherTransaction.contact
+                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
+                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
+                                otherScheduledTransaction.projectId = otherTransaction.projectId
+                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
+                                otherScheduledTransaction.number = otherTransaction.number
+                            }
+                    }
+                }
                 scheduledTransaction.updateHistory(
                     mDatabase,
                     otherScheduledTransaction,

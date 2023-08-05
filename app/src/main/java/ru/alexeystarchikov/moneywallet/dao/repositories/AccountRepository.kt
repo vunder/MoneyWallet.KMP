@@ -4,9 +4,11 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.models.Account
 
 class AccountRepository(private val dao: AccountDao) {
     val all
@@ -23,11 +25,34 @@ class AccountRepository(private val dao: AccountDao) {
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.allWithCurrency after sharing") }
 
+    val allWithCurrencyAndBalance
+        get() = allWithCurrency
+            .onEach { items ->
+                items.filter { it.account.balance == null }
+                    .forEach { updateAccountBalance(it.account) }
+            }
+            .filter { it.all { item -> item.account.balance != null } }
+
     val groupsWithDetails
         get() = dao.groupsWithDetails()
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
+
+    private fun updateAccountBalance(account: Account) {
+        val balance = dao.getBalance(account.id)
+        if (account.balance == null || account.balance!!.subtract(balance).abs()
+                .toDouble() > 1e-6
+        ) {
+            Log.d(
+                "accounts list",
+                "viewmodel: [${account.name}] Updating balance from ${account.balance} to $balance"
+            )
+            account.balance = balance
+            dao.update(account)
+            account.balance = null
+        }
+    }
 
     init {
         Log.d("dao", "AccountRepository ctor")
