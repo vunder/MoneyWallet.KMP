@@ -20,12 +20,12 @@ class CreateHolder(
         )
 
         if (schedule.otherTransaction == null) {
+            binding.scheduleCategory.text = schedule.category?.fullName
+        } else {
             binding.scheduleCategory.text = itemView.context.getString(
                 if (schedule.schedule.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
                 schedule.otherAccount?.name ?: "???"
             )
-        } else {
-            binding.scheduleCategory.text = schedule.category?.fullName
         }
         binding.scheduleReceiver.text = schedule.receiver?.name
         binding.scheduleProject.text = schedule.project?.fullName
