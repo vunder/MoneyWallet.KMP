@@ -147,7 +147,10 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             }
 
         override fun onBindViewHolder(holder: HolderBase, position: Int) =
-            holder.bind(getItem(position), null)
+            holder.bind(
+                getItem(position),
+                if (position > 0) getItem(position - 1) else null
+            )
 
         override fun getLineStyle(position: Int): TimelineView.LineStyle {
             val item = getItem(position)
