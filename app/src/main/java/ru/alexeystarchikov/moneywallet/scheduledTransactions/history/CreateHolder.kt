@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
+import android.view.View
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
@@ -21,14 +22,18 @@ class CreateHolder(
 
         if (schedule.otherTransaction == null) {
             binding.scheduleCategory.text = schedule.category?.fullName
+            binding.scheduleCategory.visibility = if (schedule.category != null) View.VISIBLE else View.GONE
         } else {
             binding.scheduleCategory.text = itemView.context.getString(
                 if (schedule.schedule.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
                 schedule.otherAccount?.name ?: "???"
             )
+            binding.scheduleCategory.visibility = View.VISIBLE
         }
         binding.scheduleReceiver.text = schedule.receiver?.name
+        binding.scheduleReceiver.visibility = if (schedule.receiver != null) View.VISIBLE else View.GONE
         binding.scheduleProject.text = schedule.project?.fullName
+        binding.scheduleProject.visibility = if (schedule.project != null) View.VISIBLE else View.GONE
 
         binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
         binding.scheduleAmount.text = schedule.currency.amountToText(schedule.schedule.amount)
