@@ -701,6 +701,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <!-- Scheduled transaction history -->
     <string name="schedule_history_edit_type_create">Create</string>
     <string name="schedule_history_edit_type_edit">Edit</string>
+    <string name="schedule_history_edit_type_delete">Delete</string>
     <string name="schedule_history_edit_type_skip">Skip</string>
     <string name="schedule_history_edit_type_skip_next">Next time at:</string>
     <string name="schedule_history_edit_type_postpone">Postpone</string>
