@@ -21,6 +21,8 @@ import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionH
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryNothingToExecuteAutomaticallyBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryNothingToExecuteBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryPostponeBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistorySkipBinding
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
@@ -128,8 +130,24 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
+                ScheduleEditHistory.NothingToExecute.ordinal -> NothingToExecuteHolder(
+                    ListItemScheduledTransactionHistoryNothingToExecuteBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
                 ScheduleEditHistory.ExecuteAutomatically.ordinal -> ExecuteAutomaticallyHolder(
                     ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.NothingToExecuteAutomatically.ordinal -> NothingToExecuteAutomaticallyHolder(
+                    ListItemScheduledTransactionHistoryNothingToExecuteAutomaticallyBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
                         false

@@ -706,6 +706,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="schedule_history_edit_type_execute">Execute</string>
     <string name="schedule_history_planned_date">Scheduled for:</string>
     <string name="schedule_history_edit_type_execute_automatically">Execute automatically</string>
+    <string name="schedule_history_edit_type_nothing_to_execute">Nothing to execute</string>
+    <string name="schedule_history_edit_type_nothing_to_execute_automatically">Nothing to execute (automatically)</string>
 
     <!-- Review -->
     <string name="review_incomes">Incomes</string>
