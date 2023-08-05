@@ -23,8 +23,17 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
         get() = scheduleIdFlow
             .flatMapLatest { database.historyScheduledTransactionDao.getHistory(it) }
             .onEach {list ->
-                val currencies = database.currencyRepo.observeAll.first().associateBy { it.id }
-                list.forEach { it.currency = currencies[it.account.currencyId] ?: Currency() }
+                val accounts = database.accountRepo.allWithCurrencyAndBalance.first().associateBy { it.account.id }
+                val categories = database.categoryRepo.all.first().associateBy { it.id }
+                val receivers = database.receiverDao.all.first().associateBy { it.id }
+                val projects = database.projectDao.all.first().associateBy { it.id }
+                list.forEach {
+                    it.currency = accounts[it.schedule.accountId]?.currency ?: Currency()
+                    it.otherCategory = categories[it.otherTransaction?.categoryId]
+                    it.otherReceiver = receivers[it.otherTransaction?.receiverId]
+                    it.otherProject = projects[it.otherTransaction?.projectId]
+                    it.otherAccount = accounts[it.otherTransaction?.accountId]?.account
+                }
             }
 
     fun setScheduleId(id: UUID) = scheduleIdFlow.update { id }
