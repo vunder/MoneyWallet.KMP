@@ -48,4 +48,7 @@ abstract class HistoryScheduledTransactionDao {
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyId)")
+    abstract fun hasSplits(historyId: UUID): Boolean
 }

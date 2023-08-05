@@ -22,8 +22,9 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
     val history
         get() = scheduleIdFlow
             .flatMapLatest { database.historyScheduledTransactionDao.getHistory(it) }
-            .onEach {list ->
-                val accounts = database.accountRepo.allWithCurrencyAndBalance.first().associateBy { it.account.id }
+            .onEach { list ->
+                val accounts = database.accountRepo.allWithCurrencyAndBalance.first()
+                    .associateBy { it.account.id }
                 val categories = database.categoryRepo.all.first().associateBy { it.id }
                 val receivers = database.receiverDao.all.first().associateBy { it.id }
                 val projects = database.projectDao.all.first().associateBy { it.id }
@@ -33,6 +34,7 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
                     it.otherReceiver = receivers[it.otherTransaction?.receiverId]
                     it.otherProject = projects[it.otherTransaction?.projectId]
                     it.otherAccount = accounts[it.otherTransaction?.accountId]?.account
+                    it.hasSplits = database.historyScheduledTransactionDao.hasSplits(it.schedule.id)
                 }
             }
 
