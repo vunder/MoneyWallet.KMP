@@ -39,11 +39,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/schedule_history_planned_date"
+                android:text="@string/schedule_history_edit_type_skip_next"
                 android:paddingStart="0dp"
                 android:paddingEnd="4dp"/>
             <TextView
-                android:id="@+id/planned_date"
+                android:id="@+id/next_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 tools:text="01.02.2023"/>

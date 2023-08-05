@@ -15,7 +15,7 @@ class EditHolder(
         prevSchedule: ScheduleHistoryDetails?
     ) {
         binding.processingDate.text = formatDateTime(schedule.schedule.processingDate!!)
-        binding.plannedDate.text = formatDate(schedule.schedule.nextPayDate)
+        binding.nextDate.text = formatDate(schedule.schedule.nextPayDate)
 
         bindChangelog(schedule, prevSchedule)
 

@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryDeleteBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryEditAndExecuteBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryEditBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteBinding
@@ -98,8 +99,8 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             getItem(position).schedule.editMode.ordinal
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HolderBase =
-            when (viewType) {
-                ScheduleEditHistory.Create.ordinal -> CreateHolder(
+            when (ScheduleEditHistory.values()[viewType]) {
+                ScheduleEditHistory.Create -> CreateHolder(
                     ListItemScheduledTransactionHistoryCreateBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -107,7 +108,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.Edit.ordinal -> EditHolder(
+                ScheduleEditHistory.Edit -> EditHolder(
                     ListItemScheduledTransactionHistoryEditBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -115,7 +116,15 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.Skip.ordinal -> SkipHolder(
+                ScheduleEditHistory.Delete -> DeleteHolder(
+                    ListItemScheduledTransactionHistoryDeleteBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.Skip -> SkipHolder(
                     ListItemScheduledTransactionHistorySkipBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -123,7 +132,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.Postpone.ordinal -> PostponeHolder(
+                ScheduleEditHistory.Postpone -> PostponeHolder(
                     ListItemScheduledTransactionHistoryPostponeBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -131,7 +140,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.Execute.ordinal -> ExecuteHolder(
+                ScheduleEditHistory.Execute -> ExecuteHolder(
                     ListItemScheduledTransactionHistoryExecuteBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -139,7 +148,15 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.NothingToExecute.ordinal -> NothingToExecuteHolder(
+                ScheduleEditHistory.EditAndExecute -> EditAndExecuteHolder(
+                    ListItemScheduledTransactionHistoryEditAndExecuteBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.NothingToExecute -> NothingToExecuteHolder(
                     ListItemScheduledTransactionHistoryNothingToExecuteBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -147,7 +164,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.ExecuteAutomatically.ordinal -> ExecuteAutomaticallyHolder(
+                ScheduleEditHistory.ExecuteAutomatically -> ExecuteAutomaticallyHolder(
                     ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
@@ -155,22 +172,13 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     )
                 )
 
-                ScheduleEditHistory.NothingToExecuteAutomatically.ordinal -> NothingToExecuteAutomaticallyHolder(
+                ScheduleEditHistory.NothingToExecuteAutomatically -> NothingToExecuteAutomaticallyHolder(
                     ListItemScheduledTransactionHistoryNothingToExecuteAutomaticallyBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
                         false
                     )
                 )
-
-                else ->
-                    BasicHolder(
-                        ListItemScheduledTransactionHistoryBinding.inflate(
-                            LayoutInflater.from(parent.context),
-                            parent,
-                            false
-                        )
-                    )
             }
 
         override fun onBindViewHolder(holder: HolderBase, position: Int) =

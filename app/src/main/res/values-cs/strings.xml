@@ -695,6 +695,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_history_edit_type_skip_next">Příště:</string>
     <string name="schedule_history_edit_type_postpone">Odložit</string>
     <string name="schedule_history_edit_type_execute">Provést</string>
+    <string name="schedule_history_edit_type_edit_and_execute">Upravit a provést</string>
     <string name="schedule_history_planned_date">Naplánováno na:</string>
     <string name="schedule_history_edit_type_execute_automatically">Provést automaticky</string>
     <string name="schedule_history_edit_type_nothing_to_execute">Nothing to execute</string>
