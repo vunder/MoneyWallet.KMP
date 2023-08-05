@@ -19,9 +19,13 @@ class EditHolder(
         bindChangelog(schedule, prevSchedule)
 
         if (schedule.otherTransaction == null) {
-            binding.scheduleCategory.text = schedule.category?.fullName
+            binding.scheduleCategory.text =
+                if (schedule.hasSplits)
+                    getString(R.string.has_splits_text)
+                else
+                    schedule.category?.fullName
             binding.scheduleCategory.visibility =
-                if (schedule.category != null) View.VISIBLE else View.GONE
+                if (schedule.hasSplits || schedule.category != null) View.VISIBLE else View.GONE
         } else {
             binding.scheduleCategory.text = itemView.context.getString(
                 if (schedule.schedule.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
@@ -32,9 +36,13 @@ class EditHolder(
         binding.scheduleReceiver.text = schedule.receiver?.name
         binding.scheduleReceiver.visibility =
             if (schedule.receiver != null) View.VISIBLE else View.GONE
-        binding.scheduleProject.text = schedule.project?.fullName
+        binding.scheduleProject.text =
+            if (schedule.hasSplits)
+                getString(R.string.has_splits_text)
+            else
+                schedule.project?.fullName
         binding.scheduleProject.visibility =
-            if (schedule.project != null) View.VISIBLE else View.GONE
+            if (schedule.hasSplits || schedule.project != null) View.VISIBLE else View.GONE
 
         binding.scheduleAmount.text = schedule.currency.amountToText(schedule.schedule.amount)
         binding.scheduleMemo.text = MemoTemplatesHelper.processTemplates(
