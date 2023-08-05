@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryEditBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryNothingToExecuteAutomaticallyBinding
@@ -100,6 +101,14 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
             when (viewType) {
                 ScheduleEditHistory.Create.ordinal -> CreateHolder(
                     ListItemScheduledTransactionHistoryCreateBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                ScheduleEditHistory.Edit.ordinal -> EditHolder(
+                    ListItemScheduledTransactionHistoryEditBinding.inflate(
                         LayoutInflater.from(parent.context),
                         parent,
                         false
