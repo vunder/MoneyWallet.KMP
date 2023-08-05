@@ -22,7 +22,7 @@ class CreateHolder(
         binding.scheduleReceiver.text = schedule.receiverId?.toString()
         binding.scheduleProject.text = schedule.projectId?.toString()
 
-        binding.processingDate.text = dateFormatter.format(schedule.processingDate!!)
+        binding.processingDate.text = formatDateTime(schedule.processingDate!!)
         binding.scheduleAmount.text = schedule.amount.toString()
         binding.scheduleMemo.text = MemoTemplatesHelper.processTemplates(
             itemView.context,

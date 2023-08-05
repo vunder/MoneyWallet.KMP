@@ -5,11 +5,12 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 
 class SkipHolder(
     private val binding: ListItemScheduledTransactionHistorySkipBinding
-):HolderBase(binding.root) {
+) : HolderBase(binding.root) {
     override fun bind(
         schedule: HistoryScheduledTransaction,
         prevSchedule: HistoryScheduledTransaction?
     ) {
-        binding.processingDate.text = dateFormatter.format(schedule.processingDate!!)
+        binding.processingDate.text = formatDateTime(schedule.processingDate!!)
+        binding.nextDate.text = formatDate(schedule.nextPayDate)
     }
 }

@@ -10,7 +10,7 @@ class BasicHolder(
         schedule: HistoryScheduledTransaction,
         prevSchedule: HistoryScheduledTransaction?
     ) {
-        binding.date.text = dateFormatter.format(schedule.processingDate!!)
+        binding.date.text = formatDateTime(schedule.processingDate!!)
         binding.type.text = schedule.editMode.name
     }
 }

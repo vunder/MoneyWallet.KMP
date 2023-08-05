@@ -690,6 +690,8 @@
     <!-- Scheduled transaction history -->
     <string name="schedule_history_edit_type_create">Новый</string>
     <string name="schedule_history_edit_type_skip">Пропустить</string>
+    <string name="schedule_history_edit_type_skip_next">Следующий раз: </string>
+    <string name="schedule_history_edit_type_postpone">Отложить</string>
 
     <!-- Review -->
     <string name="review_incomes">Доходы</string>
