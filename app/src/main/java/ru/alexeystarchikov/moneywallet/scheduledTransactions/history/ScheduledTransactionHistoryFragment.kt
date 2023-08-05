@@ -57,8 +57,8 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                     position = TimelineDecorator.Position.Left,
                     indicatorColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
                     lineColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
-                    indicatorSize = 18f,
-                    lineWidth = 10f
+//                    indicatorSize = 18f,
+//                    lineWidth = 10f
                 )
             )
         }
