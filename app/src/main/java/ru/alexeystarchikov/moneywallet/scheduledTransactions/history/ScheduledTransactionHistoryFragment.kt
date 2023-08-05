@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryBinding
-import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
+import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistorySkipBinding
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
@@ -71,7 +72,7 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
     }
 
     private class Adapter :
-        ListAdapter<HistoryScheduledTransaction, Holder>(callback), TimelineAdapter {
+        ListAdapter<HistoryScheduledTransaction, HolderBase>(callback), TimelineAdapter {
         companion object {
             val callback = object : DiffUtil.ItemCallback<HistoryScheduledTransaction>() {
                 override fun areItemsTheSame(
@@ -91,17 +92,36 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         override fun getItemViewType(position: Int): Int =
             getItem(position).editMode.ordinal
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
-            Holder(
-                ListItemScheduledTransactionHistoryBinding.inflate(
-                    LayoutInflater.from(parent.context),
-                    parent,
-                    false
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HolderBase =
+            when (viewType) {
+                ScheduleEditHistory.Create.ordinal -> CreateHolder(
+                    ListItemScheduledTransactionHistoryCreateBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
                 )
-            )
 
-        override fun onBindViewHolder(holder: Holder, position: Int) =
-            holder.bind(getItem(position))
+                ScheduleEditHistory.Skip.ordinal -> SkipHolder(
+                    ListItemScheduledTransactionHistorySkipBinding.inflate(
+                        LayoutInflater.from(parent.context),
+                        parent,
+                        false
+                    )
+                )
+
+                else ->
+                    BasicHolder(
+                        ListItemScheduledTransactionHistoryBinding.inflate(
+                            LayoutInflater.from(parent.context),
+                            parent,
+                            false
+                        )
+                    )
+            }
+
+        override fun onBindViewHolder(holder: HolderBase, position: Int) =
+            holder.bind(getItem(position), null)
 
         override fun getLineStyle(position: Int): TimelineView.LineStyle {
             val item = getItem(position)
@@ -135,14 +155,6 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
                 ScheduleEditHistory.Postpone ->
                     TimelineView.IndicatorStyle.Checked
             }
-        }
-    }
-
-    private class Holder(private val binding: ListItemScheduledTransactionHistoryBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        fun bind(data: HistoryScheduledTransaction) {
-            binding.date.text = data.processingDate?.toString() ?: data.id.asString()
-            binding.type.text = data.editMode.name
         }
     }
 }
