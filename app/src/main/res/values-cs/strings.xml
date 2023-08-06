@@ -981,6 +981,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_database_check_transaction_account_message">Transaction is inconsistent: linked account is not present in current database</string>
     <string name="notifications_database_check_transaction_account_message_details">Transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
 	<string name="notifications_database_check_no_error">No error found</string>
+    <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
 
     <!-- Sync notifications -->
     <string name="notifications_sync_channel_name">Database synchronization</string>
