@@ -1,2 +1,3 @@
 Viewing history of scheduled transaction
+Improved database integrity check function
 Improved app stability in some cases
