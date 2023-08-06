@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -59,6 +60,14 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         createNotificationChannel()
         val helper = mwdb.openHelper.writableDatabase
         var hasError: Boolean
+        try {
+            integrityCheck(helper,wdb, work)
+        } catch (e: Throwable) {
+            if (e !is CancellationException)
+                CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
+            hasError = true
+            finishWithError(wdb, work, "db-maintenance.integrity", e)
+        }
         helper.beginTransaction()
         try {
             checkCategoriesFullName(helper)
@@ -76,15 +85,16 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
             if (e !is CancellationException)
                 CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
+            finishWithError(wdb, work, "db-maintenance", e)
         } finally {
             if (helper.inTransaction())
                 helper.endTransaction()
         }
-        if (!hasError)
+        if (!hasError) {
             helper.execSQL("VACUUM;")
-        finishWithSuccess(wdb, work, "db-maintenance", hasError.toString())
-        if (!hasError && inputData.getBoolean(IS_MANUAL_LAUNCH, false)) {
-            notifySuccessCheck()
+            finishWithSuccess(wdb, work, "db-maintenance", "DB is OK")
+            if (inputData.getBoolean(IS_MANUAL_LAUNCH, false))
+                notifySuccessCheck()
         }
         return Result.success(resultData)
     }
@@ -103,6 +113,44 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
+    }
+
+    private fun integrityCheck(helper: SupportSQLiteDatabase,wdb: WorkDatabase, work: Work) {
+        var checkResult = helper.query("PRAGMA integrity_check;").use { cursor ->
+            cursor.moveToNext()
+            cursor.getString(0)
+        }
+        if (checkResult.lowercase() != "ok") {
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "db-maintenance.integrity.check-result",
+                    value = checkResult
+                )
+            )
+        }
+        if (checkResult.lowercase().contains("wrong # of entries in index")) {
+            notifyAboutReindexOperation()
+            helper.execSQL("REINDEX")
+            checkResult = helper.query("PRAGMA integrity_check;").use { cursor ->
+                cursor.moveToNext()
+                cursor.getString(0)
+            }
+        }
+
+        if (checkResult.lowercase() == "ok")
+            return
+
+        if (checkResult.isBlank()) {
+            checkResult = helper.query("PRAGMA quick_check;").use { cursor ->
+                cursor.moveToNext()
+                cursor.getString(0)
+            }
+            if (checkResult.isBlank() || checkResult.lowercase() == "ok")
+                return
+        }
+        throw Exception("Integrity check: $checkResult")
     }
 
     private fun checkCategoriesFullName(database: SupportSQLiteDatabase) {
@@ -167,7 +215,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         ) == PackageManager.PERMISSION_GRANTED
                     ) {
                         val builder = createNotificationBuilder(CHANNEL_ID)
-                            .setSmallIcon(R.drawable.ic_stat_tile)
                             .setContentTitle(getString(R.string.notifications_database_check_splits_title))
                             .setAutoCancel(true)
                             .setStyle(
@@ -358,7 +405,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_database_check_transfer_title))
             .setAutoCancel(true)
             .setStyle(
@@ -399,7 +445,6 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         )
 
         val builder = createNotificationBuilder(CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_database_check_transaction_account_title))
             .setAutoCancel(true)
             .setStyle(
@@ -451,11 +496,26 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
 
         val builder = createNotificationBuilder(CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_database_check_channel_name))
             .setContentText(getString(R.string.notifications_database_check_no_error))
             .setAutoCancel(true)
         notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun notifyAboutReindexOperation() {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            return
+
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setContentTitle(getString(R.string.notifications_database_check_channel_name))
+            .setContentText(getString(R.string.notifications_database_check_no_error))
+            .setAutoCancel(true)
+        notificationManager.notify(id.hashCode(), builder.build())
     }
 
     companion object {
