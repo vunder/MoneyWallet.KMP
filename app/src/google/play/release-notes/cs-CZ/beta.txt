@@ -1,5 +1,2 @@
-Added account projection
-Synchronization log view
-Ability to hide sync results notification
 Viewing history of scheduled transaction
 Improved app stability in some cases
