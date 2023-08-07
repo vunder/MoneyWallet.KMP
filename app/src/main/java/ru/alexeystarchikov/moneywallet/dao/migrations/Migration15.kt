@@ -34,7 +34,7 @@ object Migration15 {
         }
 
         override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 1, 15)
+            database.updateDb(3, 3, 15)
         }
     }
 }
