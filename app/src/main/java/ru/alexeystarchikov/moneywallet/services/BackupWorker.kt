@@ -474,7 +474,7 @@ class BackupWorker @AssistedInject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
@@ -491,7 +491,7 @@ class BackupWorker @AssistedInject constructor(
                     pendingIntent
                 )
             )
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun quotaReachedErrorNotification(required: Int, available: Long) {
@@ -515,7 +515,7 @@ class BackupWorker @AssistedInject constructor(
         )
 
         val megabytesDivider = 1024.0 * 1024.0
-        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(
@@ -538,7 +538,7 @@ class BackupWorker @AssistedInject constructor(
                     pendingIntent
                 )
             )
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private suspend fun initOneDrive(): Boolean {
