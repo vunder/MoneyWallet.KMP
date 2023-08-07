@@ -19,6 +19,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.BackupHandlerActivity
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
@@ -81,19 +82,20 @@ class BackupWorker @AssistedInject constructor(
         notificationManager = NotificationManagerCompat.from(applicationContext)
         updateNotification(R.string.notifications_backup_preparing)
 
-        try {
-            var authHeader = inputData.getString(AUTH_HEADER)
-            if (authHeader.isNullOrBlank()) {
-                if (!initOneDrive()) {
-                    signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                    finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
-                    return Result.failure(resultData)
-                } else {
-                    authHeader = authenticator.authHeader
-                }
+        var authHeader = inputData.getString(AUTH_HEADER)
+        if (authHeader.isNullOrBlank()) {
+            if (!initOneDrive()) {
+                signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
+                finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
+                return Result.failure(resultData)
+            } else {
+                authHeader = authenticator.authHeader
             }
-            val wrapper = OneDriveApiWrapper(authHeader)
+        }
+        val wrapper = OneDriveApiWrapper(authHeader)
+        var uploadUrl = ""
 
+        try {
             setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
             //Uploading file
@@ -154,6 +156,7 @@ class BackupWorker @AssistedInject constructor(
                 finishWithError(wdb, work, "createUploadSession", e)
                 return Result.retry()
             }
+            uploadUrl = uploadSession.uploadUrl
             //Uploading data by SESSION_PART_SIZE
             file.inputStream().use { inputStream ->
                 var position = 0
@@ -172,6 +175,11 @@ class BackupWorker @AssistedInject constructor(
                             length,
                             fileLength
                         )
+                    } catch (_: CancellationException) {
+                        wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                        notificationManager?.cancel(notificationId)
+                        finishWithError(wdb, work, "task", "Task was cancelled")
+                        return Result.failure(resultData)
                     } catch (e: SocketTimeoutException) {
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
@@ -216,7 +224,7 @@ class BackupWorker @AssistedInject constructor(
                         }
                         position = chunks[0]
                     }
-                    progressNotification(position, fileLength)
+                    progressNotification(position, fileLength, uploadSession.uploadUrl)
                     setProgress(
                         resultDataBuilder
                             .putInt(PROGRESS, min((position * 100.0 / fileLength).toInt(), 100))
@@ -236,6 +244,14 @@ class BackupWorker @AssistedInject constructor(
                 is UnauthorizedException -> {
                     signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
                     finishWithError(wdb, work, "unauthorized", "Need to signin")
+                    return Result.failure(resultData)
+                }
+
+                is CancellationException -> {
+                    if (uploadUrl.isNotBlank())
+                        wrapper.cancelUploadSession(uploadUrl)
+                    notificationManager?.cancel(notificationId)
+                    finishWithError(wdb, work, "task", "Task was cancelled")
                     return Result.failure(resultData)
                 }
 
@@ -349,10 +365,25 @@ class BackupWorker @AssistedInject constructor(
             .setContentText(getString(messageId))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .addAction(createNotificationAction(0, R.string.dialog_cancel, createCancelIndent()))
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 
-    private fun progressNotification(progress: Int, max: Int) {
+    private fun createCancelIndent(sessionUrl: String? = null) =
+        PendingIntent.getActivity(
+            applicationContext,
+            Date().time.toInt(),
+            Intent(applicationContext, BackupHandlerActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                putExtra(BackupHandlerActivity.WORK_ID, this@BackupWorker.id)
+                if (!sessionUrl.isNullOrBlank())
+                    putExtra(BackupHandlerActivity.SESSION_URL, sessionUrl)
+
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    private fun progressNotification(progress: Int, max: Int, sessionUrl: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -366,6 +397,13 @@ class BackupWorker @AssistedInject constructor(
             .setProgress(max, progress, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.dialog_cancel,
+                    createCancelIndent(sessionUrl)
+                )
+            )
         notificationManager!!.notify(notificationId, builder!!.build())
     }
 

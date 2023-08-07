@@ -152,6 +152,12 @@
             android:taskAffinity=""
             android:excludeFromRecents="true"/>
 
+        <activity android:name=".BackupHandlerActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"/>
+
         <receiver
             android:name=".accountsWidget.AccountsBalanceWidget"
             android:label="@string/widget_accounts_label"
