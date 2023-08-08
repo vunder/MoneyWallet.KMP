@@ -11,8 +11,8 @@ object Migration16 {
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(15, 16) {
         override fun doMigrate(database: SupportSQLiteDatabase) {
             database.execSQL("UPDATE Category SET ParentCategoryCategoryID=upper(ParentCategoryCategoryID) WHERE ParentCategoryCategoryID IS NOT NULL")
-            database.execSQL("UPDATE Version SET Minor=2 WHERE Android=14")
-            database.execSQL("UPDATE Version SET Minor=3 WHERE Android=15")
+            database.execSQL("UPDATE Version SET VersionMinor=2 WHERE Android=14")
+            database.execSQL("UPDATE Version SET VersionMinor=3 WHERE Android=15")
         }
 
         override fun doUpdateVersion(database: SupportSQLiteDatabase) {
