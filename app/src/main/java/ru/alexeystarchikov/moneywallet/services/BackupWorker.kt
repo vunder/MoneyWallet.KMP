@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
@@ -54,7 +55,6 @@ class BackupWorker @AssistedInject constructor(
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
-    private var builder: Notification.Builder? = null
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
 
@@ -74,41 +74,33 @@ class BackupWorker @AssistedInject constructor(
         setProgress(resultData)
         //Creating notification
         createNotificationChannel()
-        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setProgress(0, 0, true)
         notificationManager = NotificationManagerCompat.from(applicationContext)
         updateNotification(R.string.notifications_backup_preparing)
 
-        try {
-            var authHeader = inputData.getString(AUTH_HEADER)
-            if (authHeader.isNullOrBlank()) {
-                if (!initOneDrive()) {
-                    signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
-                    finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
-                    return Result.failure(resultData)
-                } else {
-                    authHeader = authenticator.authHeader
-                }
+        var authHeader = inputData.getString(AUTH_HEADER)
+        if (authHeader.isNullOrBlank()) {
+            if (!initOneDrive()) {
+                signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
+                finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
+                return Result.failure(resultData)
+            } else {
+                authHeader = authenticator.authHeader
             }
-            val wrapper = OneDriveApiWrapper(authHeader)
+        }
+        val wrapper = OneDriveApiWrapper(authHeader)
+        var uploadUrl = ""
+        var needDeleteFile = false
+        var file: File? = null
 
+        try {
             setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
-            //Uploading file
-            updateNotification(R.string.notifications_backup_sending_file)
             val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-
             val timestamp = sdf.format(Calendar.getInstance(Locale.getDefault()).time)
-            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
-                "$timestamp-auto.sqlite"
-            else
-                "$timestamp.sqlite"
 
+            // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
             val sourceFilename = inputData.getString(FILENAME)
-            var needDeleteFile = false
-            val file = if (sourceFilename.isNullOrBlank()) {
+            file = if (sourceFilename.isNullOrBlank()) {
                 needDeleteFile = true
                 val encryptedBackup =
                     File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
@@ -128,8 +120,8 @@ class BackupWorker @AssistedInject constructor(
                 File(sourceFilename)
             }
 
-            val fileLength = file.length().toInt()
-
+            // Checking available space
+            val fileLength = file!!.length().toInt()
             val quotaInfo = wrapper.getQuota()
             if (quotaInfo.remaining < fileLength) {
                 if (needDeleteFile) {
@@ -140,20 +132,29 @@ class BackupWorker @AssistedInject constructor(
                 return Result.failure(resultData)
             }
 
+            //Uploading file
+            updateNotification(R.string.notifications_backup_sending_file)
+            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
+                "$timestamp-auto.sqlite"
+            else
+                "$timestamp.sqlite"
+
             //Creating upload session
             val uploadSession = try {
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
             } catch (e: Throwable) {
-                if (needDeleteFile) {
+                if (needDeleteFile)
                     file.delete()
-                }
-                errorNotification(R.string.notifications_backup_error_session_request_error)
-                if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException) {
+                if (e is CancellationException)
+                    notificationManager?.cancel(notificationId)
+                else
+                    errorNotification(R.string.notifications_backup_error_session_request_error)
+                if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException)
                     CrashesHelper.logError(e, "Create session exception")
-                }
                 finishWithError(wdb, work, "createUploadSession", e)
                 return Result.retry()
             }
+            uploadUrl = uploadSession.uploadUrl
             //Uploading data by SESSION_PART_SIZE
             file.inputStream().use { inputStream ->
                 var position = 0
@@ -172,6 +173,14 @@ class BackupWorker @AssistedInject constructor(
                             length,
                             fileLength
                         )
+                    } catch (_: CancellationException) {
+                        if (needDeleteFile)
+                            file.delete()
+                        notificationManager?.cancel(notificationId)
+                        wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                        finishWithError(wdb, work, "backup", "Task was cancelled")
+                        Log.d("backup", "CancellationException during session upload")
+                        return Result.failure(resultData)
                     } catch (e: SocketTimeoutException) {
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
@@ -232,14 +241,24 @@ class BackupWorker @AssistedInject constructor(
             finishWithSuccess(wdb, work, "backup", fileLength.toString())
             return Result.success(resultData)
         } catch (exception: Throwable) {
+            if (needDeleteFile)
+                file?.delete()
             when (exception) {
                 is UnauthorizedException -> {
                     signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
-                    finishWithError(wdb, work, "unauthorized", "Need to signin")
+                    finishWithError(wdb, work, "unauthorized", "Need to sign-in")
+                }
+
+                is CancellationException -> {
+                    notificationManager?.cancel(notificationId)
+                    if (uploadUrl.isNotBlank())
+                        wrapper.cancelUploadSession(uploadUrl)
+                    finishWithError(wdb, work, "task", "Task was cancelled")
                     return Result.failure(resultData)
                 }
 
                 !is CancellationException -> {
+                    finishWithError(wdb, work, "backup", exception)
                     if (exception !is SocketTimeoutException && exception !is ConnectException)
                         CrashesHelper.logError(exception, "BackupWorker.exception")
 
@@ -248,30 +267,18 @@ class BackupWorker @AssistedInject constructor(
                             Manifest.permission.POST_NOTIFICATIONS
                         ) == PackageManager.PERMISSION_GRANTED
                     ) {
-                        builder!!
+                        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+                            .setContentTitle(getString(R.string.notifications_backup_title))
                             .setContentText("Unknown error: ${exception.message}")
-                            .setProgress(0, 0, false)
                             .setOngoing(false)
                             .setOnlyAlertOnce(false)
                             .setAutoCancel(true)
-                        notificationManager!!.notify(notificationId, builder!!.build())
+                        notificationManager?.notify(notificationId, builder.build())
                     } else {
                         notificationManager?.cancel(notificationId)
                     }
                 }
-
-                else -> if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
-                    builder!!
-                        .setProgress(0, 0, false)
-                        .setOngoing(false)
-                        .setOnlyAlertOnce(false)
-                        .setAutoCancel(true)
-                    notificationManager!!.notify(notificationId, builder!!.build())
-                } else {
-                    notificationManager?.cancel(notificationId)
-                }
             }
-            finishWithError(wdb, work, "backup", exception)
             return Result.failure(resultData)
         }
     }
@@ -292,45 +299,58 @@ class BackupWorker @AssistedInject constructor(
     }
 
     private fun prepareDatabaseBackup(outputFile: File): Boolean {
+        Log.d("backup", "prepare: start")
         PreferencesHelper.check(applicationContext, database)
         PreferencesHelper.backupValues(applicationContext, database.optionDao)
 
+        Log.d("backup", "prepare: file copy start")
         val databaseCopyFile =
             File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
         applicationContext.getDatabasePath("moneywallet.sqlite")
             .copyTo(databaseCopyFile, overwrite = true)
+        Log.d("backup", "prepare: file copy finish")
 
         try {
+            Log.d("backup", "prepare: disableSync start")
             DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
                 .use { it.disableSync() }
+            Log.d("backup", "prepare: disableSync finish")
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
             databaseCopyFile.delete()
             File(databaseCopyFile.path + "-journal").delete()
+            Log.d("backup", "prepare: error")
             return false
         }
 
-        try {
-            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
-                .use { it.writableDatabase.execSQL("VACUUM;") }
-        } catch (e: Exception) {
-            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.vacuum")
-            databaseCopyFile.delete()
-            File(databaseCopyFile.path + "-journal").delete()
-            return false
-        }
+//        try {
+//            Log.d("backup", "prepare: vacuum start")
+//            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
+//                .use { it.writableDatabase.execSQL("VACUUM;") }
+//            Log.d("backup", "prepare: vacuum finish")
+//        } catch (e: Exception) {
+//            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.vacuum")
+//            databaseCopyFile.delete()
+//            File(databaseCopyFile.path + "-journal").delete()
+//            Log.d("backup", "prepare: error")
+//            return false
+//        }
 
         val inputStream: InputStream
         return try {
+            Log.d("backup", "prepare: encrypt start")
             inputStream =
                 FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
             outputFile.outputStream().use { outputStream -> encrypt(inputStream, outputStream) }
             inputStream.close()
             databaseCopyFile.delete()
             File(databaseCopyFile.path + "-journal").delete()
+            Log.d("backup", "prepare: encrypt finish")
+            Log.d("backup", "prepare: finish")
             true
         } catch (e: Exception) {
             CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup")
+            Log.d("backup", "prepare: error")
             false
         }
     }
@@ -345,12 +365,18 @@ class BackupWorker @AssistedInject constructor(
             return
         }
 
-        builder!!
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+            .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
+            .setProgress(0, 0, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-        notificationManager!!.notify(notificationId, builder!!.build())
+            .addAction(createNotificationAction(0, R.string.dialog_cancel, createCancelIndent()))
+        notificationManager!!.notify(notificationId, builder.build())
     }
+
+    private fun createCancelIndent() =
+        WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
 
     private fun progressNotification(progress: Int, max: Int) {
         if (ActivityCompat.checkSelfPermission(
@@ -362,11 +388,20 @@ class BackupWorker @AssistedInject constructor(
             return
         }
 
-        builder!!
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+            .setContentTitle(getString(R.string.notifications_backup_title))
+            .setContentText(getString(R.string.notifications_backup_sending_file))
             .setProgress(max, progress, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-        notificationManager!!.notify(notificationId, builder!!.build())
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.dialog_cancel,
+                    createCancelIndent()
+                )
+            )
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun finishNotification(filename: String, size: Int) {
@@ -379,7 +414,8 @@ class BackupWorker @AssistedInject constructor(
             return
         }
 
-        builder!!
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+            .setContentTitle(getString(R.string.notifications_backup_title))
             .setSubText(getString(R.string.notifications_backup_done))
             .setContentText(
                 applicationContext.getString(
@@ -388,11 +424,10 @@ class BackupWorker @AssistedInject constructor(
                     filename
                 )
             )
-            .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun errorNotification(messageId: Int) {
@@ -405,13 +440,13 @@ class BackupWorker @AssistedInject constructor(
             return
         }
 
-        builder!!
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+            .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
-            .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun signInErrorNotification(messageId: Int) {
@@ -436,7 +471,7 @@ class BackupWorker @AssistedInject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(getString(messageId))
@@ -453,7 +488,7 @@ class BackupWorker @AssistedInject constructor(
                     pendingIntent
                 )
             )
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun quotaReachedErrorNotification(required: Int, available: Long) {
@@ -477,7 +512,7 @@ class BackupWorker @AssistedInject constructor(
         )
 
         val megabytesDivider = 1024.0 * 1024.0
-        builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
             .setContentText(
@@ -500,7 +535,7 @@ class BackupWorker @AssistedInject constructor(
                     pendingIntent
                 )
             )
-        notificationManager!!.notify(notificationId, builder!!.build())
+        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private suspend fun initOneDrive(): Boolean {
