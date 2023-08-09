@@ -146,6 +146,9 @@ class CalendarViewFragment : FragmentBase() {
             ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_today_background)
         val today = LocalDate.now()
         selectedDate = today
+        val textColorActive = binding.root.context.getResourceColor(android.R.attr.textColorPrimary)
+        val textColorInactive =
+            binding.root.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
             override fun create(view: View): DayViewContainer = DayViewContainer(
                 view
@@ -168,12 +171,12 @@ class CalendarViewFragment : FragmentBase() {
                 container.day = data
                 container.binding.calendarDayText.text = data.date.dayOfMonth.toString()
 
-                if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) {
-                    val primaryColor =
-                        container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
-                    if (primaryColor != -1)
-                        container.binding.calendarDayText.setTextColor(primaryColor)
-                }
+                container.binding.calendarDayText.setTextColor(
+                    if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate)
+                        textColorInactive
+                    else
+                        textColorActive
+                )
 
                 container.binding.selection.background = when {
                     selectedDate == data.date -> selectionDrawable
