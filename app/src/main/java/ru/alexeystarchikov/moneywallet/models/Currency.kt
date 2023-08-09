@@ -86,4 +86,15 @@ data class Currency(
                         isoCode.isBlank() ||
                         suffix.isNullOrBlank()
                 )
+
+    companion object {
+        val UNKNOWN = Currency(
+            name = "<unknown currency>",
+            suffix = "?",
+            digits = 2,
+            isoCode = "???",
+            isPrefix = false,
+            isMain = false
+        )
+    }
 }

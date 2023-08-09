@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Currency
 import javax.inject.Inject
 
 @HiltViewModel
@@ -70,7 +71,11 @@ class MapViewModel @Inject constructor(
             ).combine(mDatabase.accountRepo.allWithCurrency) { list, accounts ->
                 val map = accounts.associate { it.account.id to it.currency }
                 return@combine list.map {
-                    TransactionInfo(it.transaction, map[it.transaction.accountId]!!, it.location)
+                    TransactionInfo(
+                        it.transaction,
+                        map[it.transaction.accountId] ?: Currency.UNKNOWN,
+                        it.location
+                    )
                 }
             }
     }
