@@ -35,5 +35,9 @@ object Migration14 {
 
             restoreTriggersAndIndices(database)
         }
+
+        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
+            database.updateDb(3, 2, 14)
+        }
     }
 }

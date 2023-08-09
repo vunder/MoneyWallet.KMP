@@ -700,7 +700,7 @@ internal class DatabasePopulator {
                 name,
                 "$parentFullName:$name",
                 income,
-                parentId,
+                parentId.asString(),
             )
         )
     }

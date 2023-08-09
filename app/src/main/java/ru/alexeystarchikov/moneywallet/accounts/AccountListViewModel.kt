@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.util.Log
-import androidx.core.content.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,13 +12,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
-import java.util.ArrayList
-import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
 
 @HiltViewModel
 class AccountListViewModel @Inject constructor(
@@ -43,7 +40,8 @@ class AccountListViewModel @Inject constructor(
                 for ((index, id) in order.withIndex()) {
                     accounts.find { it.account.id == id }?.let {
                         accounts.remove(it)
-                        accounts.add(index, it)
+                        val newIndex = max(0, min(index, accounts.size - 1))
+                        accounts.add(newIndex, it)
                     }
                 }
             }

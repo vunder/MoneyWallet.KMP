@@ -145,6 +145,10 @@ class CalendarViewFragment : FragmentBase() {
         val todayDrawable =
             ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_today_background)
         val today = LocalDate.now()
+        selectedDate = today
+        val textColorActive = binding.root.context.getResourceColor(android.R.attr.textColorPrimary)
+        val textColorInactive =
+            binding.root.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
             override fun create(view: View): DayViewContainer = DayViewContainer(
                 view
@@ -153,7 +157,16 @@ class CalendarViewFragment : FragmentBase() {
                     val oldDate = selectedDate
                     selectedDate = day.date
                     binding.calendarView.notifyDateChanged(selectedDate!!)
-                    oldDate?.let { d -> binding.calendarView.notifyDateChanged(d) }
+                    oldDate?.let { d ->
+                        binding.calendarView.notifyDateChanged(
+                            d,
+                            when {
+                                d.month > day.date.month -> DayPosition.OutDate
+                                d.month < day.date.month -> DayPosition.InDate
+                                else -> DayPosition.MonthDate
+                            }
+                        )
+                    }
                     CoroutineScope(Dispatchers.IO).launch {
                         val transactionsDate = Date.from(
                             day.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
@@ -161,19 +174,18 @@ class CalendarViewFragment : FragmentBase() {
                         showTransactionsForDay(transactionsDate)
                     }
                 }
-
             }
 
             override fun bind(container: DayViewContainer, data: CalendarDay) {
                 container.day = data
                 container.binding.calendarDayText.text = data.date.dayOfMonth.toString()
 
-                if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) {
-                    val primaryColor =
-                        container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
-                    if (primaryColor != -1)
-                        container.binding.calendarDayText.setTextColor(primaryColor)
-                }
+                container.binding.calendarDayText.setTextColor(
+                    if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate)
+                        textColorInactive
+                    else
+                        textColorActive
+                )
 
                 container.binding.selection.background = when {
                     selectedDate == data.date -> selectionDrawable
@@ -222,11 +234,18 @@ class CalendarViewFragment : FragmentBase() {
                     )
                 } ${month.yearMonth.year}"
             CoroutineScope(Dispatchers.IO).launch {
-                refreshEvents()
+                refreshEvents(month.yearMonth)
             }
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-//                }
+        }
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val date = LocalDate.now()
+            CoroutineScope(Dispatchers.IO).launch {
+                val transactionsDate = Date.from(
+                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                )
+                showTransactionsForDay(transactionsDate)
+            }
         }
 
         binding.nextMonthImage.setOnClickListener {
@@ -314,7 +333,9 @@ class CalendarViewFragment : FragmentBase() {
 
     private fun refreshCalendar() {
         CoroutineScope(Dispatchers.IO).launch {
-            refreshEvents()
+            binding.calendarView.findFirstVisibleMonth()?.let {
+                refreshEvents(it.yearMonth)
+            }
         }
         CoroutineScope(Dispatchers.IO).launch {
 //            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
@@ -322,20 +343,29 @@ class CalendarViewFragment : FragmentBase() {
         }
     }
 
-    private suspend fun refreshEvents() {
-        if (_binding == null)
-            return
-        Log.d("Calendar", "${binding.calendarView.findFirstVisibleDay()}")
-        Log.d("Calendar", "${binding.calendarView.findLastVisibleDay()}")
-
+    private suspend fun refreshEvents(month: YearMonth) {
         val startDate = Date.from(
-            binding.calendarView.findFirstVisibleDay()?.date?.atStartOfDay()
-                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
+            month.atDay(1).minusDays(13).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
         )
         val endDate = Date.from(
-            binding.calendarView.findLastVisibleDay()?.date?.atStartOfDay()
-                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
+            month.atDay(month.month.maxLength()).plusDays(13).atStartOfDay()
+                .atZone(ZoneId.systemDefault()).toInstant()
         )
+        Log.d("Calendar", "startDate=$startDate")
+        Log.d("Calendar", "endDate=$endDate")
+
+
+//        Log.d("Calendar", "${binding.calendarView.findFirstVisibleDay()}")
+//        Log.d("Calendar", "${binding.calendarView.findLastVisibleDay()}")
+//
+//        val startDate = Date.from(
+//            binding.calendarView.findFirstVisibleDay()?.date?.atStartOfDay()
+//                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
+//        )
+//        val endDate = Date.from(
+//            binding.calendarView.findLastVisibleDay()?.date?.atStartOfDay()
+//                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
+//        )
 
         val transactionQuery = SimpleSQLiteQuery(
             "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
@@ -373,7 +403,6 @@ class CalendarViewFragment : FragmentBase() {
         }
         withContext(Dispatchers.Main) {
             binding.calendarView.notifyCalendarChanged()
-//            info.forEach { binding.calendarView.notifyDateChanged() }
         }
     }
 

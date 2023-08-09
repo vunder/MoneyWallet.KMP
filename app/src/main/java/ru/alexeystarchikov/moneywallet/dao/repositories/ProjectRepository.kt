@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 
 class ProjectRepository(private val dao: ProjectDao) {
-    val all
-        get() = dao.all
+    val all by lazy {
+        dao.all
 //        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+    }
 }
