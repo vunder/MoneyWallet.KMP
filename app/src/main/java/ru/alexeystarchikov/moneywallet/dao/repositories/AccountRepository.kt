@@ -11,19 +11,21 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.models.Account
 
 class AccountRepository(private val dao: AccountDao) {
-    val all
-        get() = dao.all
+    val all by lazy {
+        dao.all
             .onEach { Log.d("dao", "AccountRepository.all before sharing") }
             // disabled
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.all after sharing") }
+    }
 
-    val allWithCurrency
-        get() = dao.allWithCurrency()
+    val allWithCurrency by lazy {
+        dao.allWithCurrency()
             .onEach { Log.d("dao", "AccountRepository.allWithCurrency before sharing") }
             // disabled
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.allWithCurrency after sharing") }
+    }
 
     val allWithCurrencyAndBalance
         get() = allWithCurrency
@@ -33,11 +35,12 @@ class AccountRepository(private val dao: AccountDao) {
             }
             .filter { it.all { item -> item.account.balance != null } }
 
-    val groupsWithDetails
-        get() = dao.groupsWithDetails()
+    val groupsWithDetails by lazy {
+        dao.groupsWithDetails()
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
+    }
 
     private fun updateAccountBalance(account: Account) {
         val balance = dao.getBalance(account.id)
