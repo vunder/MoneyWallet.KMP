@@ -145,6 +145,7 @@ class CalendarViewFragment : FragmentBase() {
         val todayDrawable =
             ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_today_background)
         val today = LocalDate.now()
+        selectedDate = today
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
             override fun create(view: View): DayViewContainer = DayViewContainer(
                 view
@@ -161,7 +162,6 @@ class CalendarViewFragment : FragmentBase() {
                         showTransactionsForDay(transactionsDate)
                     }
                 }
-
             }
 
             override fun bind(container: DayViewContainer, data: CalendarDay) {
@@ -224,9 +224,15 @@ class CalendarViewFragment : FragmentBase() {
             CoroutineScope(Dispatchers.IO).launch {
                 refreshEvents()
             }
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-//                }
+            CoroutineScope(Dispatchers.IO).launch {
+                val date = LocalDate.now()
+                CoroutineScope(Dispatchers.IO).launch {
+                    val transactionsDate = Date.from(
+                        date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                    )
+                    showTransactionsForDay(transactionsDate)
+                }
+            }
         }
 
         binding.nextMonthImage.setOnClickListener {
