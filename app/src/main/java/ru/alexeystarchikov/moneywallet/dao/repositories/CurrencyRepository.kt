@@ -49,10 +49,10 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun hasItems(): Boolean =
         mDao.hasItems()
 
-    val mainCurrency
-        get() =
-            observeAll
-                .map { it.first { i -> i.isMain } }
+    val mainCurrency by lazy {
+        observeAll
+            .map { it.first { i -> i.isMain } }
+    }
 
     fun getRates(currencyId: UUID): List<CurrencyRate> =
         mDao.getRates(currencyId)

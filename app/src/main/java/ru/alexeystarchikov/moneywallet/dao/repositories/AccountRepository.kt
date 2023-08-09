@@ -27,13 +27,14 @@ class AccountRepository(private val dao: AccountDao) {
             .onEach { Log.d("dao", "AccountRepository.allWithCurrency after sharing") }
     }
 
-    val allWithCurrencyAndBalance
-        get() = allWithCurrency
+    val allWithCurrencyAndBalance by lazy {
+        allWithCurrency
             .onEach { items ->
                 items.filter { it.account.balance == null }
                     .forEach { updateAccountBalance(it.account) }
             }
             .filter { it.all { item -> item.account.balance != null } }
+    }
 
     val groupsWithDetails by lazy {
         dao.groupsWithDetails()
