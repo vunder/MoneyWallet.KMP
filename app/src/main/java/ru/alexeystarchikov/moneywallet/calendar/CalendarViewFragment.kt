@@ -65,8 +65,6 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
-data class DayInfo(val schedule: Int, val transfer: Int, val income: Int, val expense: Int)
-
 @AndroidEntryPoint
 class CalendarViewFragment : FragmentBase() {
     @Inject
@@ -87,7 +85,7 @@ class CalendarViewFragment : FragmentBase() {
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
     private lateinit var job: Job
 
-    private val info = mutableMapOf<LocalDate, DayInfo>()
+    private val info = mutableMapOf<LocalDate, List<Pair<Date, Int>>>()
     private var selectedDate: LocalDate? = null
 
 
@@ -307,17 +305,6 @@ class CalendarViewFragment : FragmentBase() {
         return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-//        CoroutineScope(Dispatchers.IO).launch {
-//            refreshEvents()
-//        }
-//        CoroutineScope(Dispatchers.IO).launch {
-//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
-//        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         addTransactionObserver.unregister()
@@ -338,34 +325,21 @@ class CalendarViewFragment : FragmentBase() {
             }
         }
         CoroutineScope(Dispatchers.IO).launch {
-//            showTransactionsForDay(binding.calendarView.firstSelectedDate.time)
             binding.calendarView.notifyCalendarChanged()
         }
     }
 
     private suspend fun refreshEvents(month: YearMonth) {
         val startDate = Date.from(
-            month.atDay(1).minusDays(13).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+            month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
         )
         val endDate = Date.from(
-            month.atDay(month.month.maxLength()).plusDays(13).atStartOfDay()
+            month.atDay(month.lengthOfMonth()).plusDays(6).atStartOfDay()
                 .atZone(ZoneId.systemDefault()).toInstant()
         )
         Log.d("Calendar", "startDate=$startDate")
         Log.d("Calendar", "endDate=$endDate")
 
-
-//        Log.d("Calendar", "${binding.calendarView.findFirstVisibleDay()}")
-//        Log.d("Calendar", "${binding.calendarView.findLastVisibleDay()}")
-//
-//        val startDate = Date.from(
-//            binding.calendarView.findFirstVisibleDay()?.date?.atStartOfDay()
-//                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
-//        )
-//        val endDate = Date.from(
-//            binding.calendarView.findLastVisibleDay()?.date?.atStartOfDay()
-//                ?.atZone(ZoneId.systemDefault())?.toInstant() ?: Instant.now()
-//        )
 
         val transactionQuery = SimpleSQLiteQuery(
             "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
@@ -373,7 +347,7 @@ class CalendarViewFragment : FragmentBase() {
         )
         val transactions = database.transactionDao.getTransactionsFlow(transactionQuery).first()
         val scheduledTransactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) ORDER BY NextPayDate",
+            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type<>0 ORDER BY NextPayDate",
             arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
         )
         val schedules =
@@ -389,32 +363,33 @@ class CalendarViewFragment : FragmentBase() {
                 .toLocalDate()
         }
         (sg.keys + tg.keys).forEach {
-            val sc = sg[it]?.count() ?: 0
-            val tc = tg[it]?.count { i -> i.otherTransactionId != null } ?: 0
-            val ic =
-                tg[it]?.count { i -> i.otherTransactionId == null && i.amount > BigDecimal.ZERO }
-                    ?: 0
-            val ec =
-                tg[it]?.count { i -> i.otherTransactionId == null && i.amount <= BigDecimal.ZERO }
-                    ?: 0
-            val data = DayInfo(sc, tc, ic, ec)
-            if ((sc + tc + ic + ec) > 0)
-                info[it] = data
+            val sl = sg[it]?.map { x -> x.date to 0 } ?: emptyList()
+            val tl = tg[it]?.map { x ->
+                val key = when {
+                    x.otherTransactionId != null -> 1
+                    x.otherTransactionId == null && x.amount > BigDecimal.ZERO -> 2
+                    x.otherTransactionId == null && x.amount <= BigDecimal.ZERO -> 3
+                    else -> 4
+                }
+                x.date to key
+            } ?: emptyList()
+            info[it] = (sl + tl).sortedBy { x -> x.first }
         }
         withContext(Dispatchers.Main) {
             binding.calendarView.notifyCalendarChanged()
         }
     }
 
-    private fun getDrawable(data: DayInfo): Drawable? {
-        val count = min(9, data.schedule + data.transfer + data.income + data.expense)
+    private fun getDrawable(data: List<Pair<Date, Int>>): Drawable? {
+        val count = min(9, data.size)
         val paths = ArrayList<VectorDrawableCreator.PathData>()
         for (i in 0 until count) {
-            val color = when {
-                i < data.schedule -> R.color.colorAccentLight// R.color.colorAccent
-                i < data.schedule + data.transfer -> R.color.amountTransfer
-                i < data.schedule + data.transfer + data.income -> R.color.amountPositive
-                else -> R.color.amountNegative
+            val color = when (data[i].second) {
+                0 -> R.color.colorAccentLight// R.color.colorAccent
+                1 -> R.color.amountTransfer
+                2 -> R.color.amountPositive
+                3 -> R.color.amountNegative
+                else -> R.color.colorPrimary
             }
             paths.add(
                 getDot(
