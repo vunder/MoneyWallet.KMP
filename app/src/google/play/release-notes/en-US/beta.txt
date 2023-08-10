@@ -1,3 +1,4 @@
 Viewing history of scheduled transaction
 Improved database integrity check function
+Ability to cancel ongoing database backup
 Improved app stability in some cases
