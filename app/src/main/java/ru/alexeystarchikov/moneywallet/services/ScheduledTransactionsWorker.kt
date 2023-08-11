@@ -14,6 +14,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.*
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -85,21 +87,17 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             1
         ) // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = calendar.time
-        var executed = false
         val schedules = database.scheduledTransactionDao.schedule
         for (scheduledTransaction in schedules) {
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
-            executed = true
             val id = scheduledTransaction.execute(applicationContext, database)
+            val transactionNotification = toNotification(database, database.transactionDao[id])!!
             if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
-                val newTransaction =
-                    toTransactionModel(toNotification(database, database.transactionDao[id])!!)
+                val newTransaction = toTransactionModel(transactionNotification)
                 saveToCache(applicationContext, null, newTransaction)
             }
+            GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             notifyAutoExecutedTransaction(id, database)
-        }
-        if (executed) {
-            PreferencesHelper.resetDashboard(applicationContext)
         }
     }
 
@@ -367,12 +365,15 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                         || abs(hours - 15) < limit
                         || abs(hours - 18) < limit
                         || abs(hours - 21) < limit
+
             today > 0 ->
                 //12:00, 18:00
                 abs(hours - 12) < limit || abs(hours - 18) < limit
+
             execute > 0 ->
                 //12:00
                 abs(hours - 12) < limit
+
             else -> false
         }
     }
@@ -394,12 +395,15 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             expired > 0 ->
                 //9:00, 12:00, 15:00, 18:00, 21:00
                 hours == 9 || hours == 12 || hours == 15 || hours == 18 || hours == 21
+
             today > 0 ->
                 //12:00, 15:00, 18:00
                 hours == 12 || hours == 18
+
             execute > 0 ->
                 //12:00
                 hours == 12
+
             else -> false
         }
     }

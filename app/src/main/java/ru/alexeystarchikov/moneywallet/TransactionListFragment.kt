@@ -421,11 +421,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                                 transaction?.let { deleteTransaction(it) }
                             }
                             tracker.clearSelection()
-                            val activity: Activity? = activity
-                            if (activity != null) {
-                                PreferencesHelper.resetDashboard(activity)
-                                updateAllWidgets(activity)
-                            }
+                            activity?.let { updateAllWidgets(it) }
                         }
                         .show()
                 }

@@ -755,7 +755,6 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                             adapter.waitForList(maxPosition - tracker.selection.size() + 1)
                             tracker.clearSelection()
 //                                adapter?.refresh()
-                            PreferencesHelper.resetDashboard(requireContext())
                             updateAllWidgets(requireContext())
                         }
                         .show()
