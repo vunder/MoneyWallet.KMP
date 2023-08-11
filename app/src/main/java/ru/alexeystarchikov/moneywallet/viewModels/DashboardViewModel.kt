@@ -35,6 +35,13 @@ class DashboardViewModel @Inject constructor(
     var mTotalBalanceOld = BigDecimal.ZERO
     private var mInternalCounter = 0
     private val mChangesFlow = MutableStateFlow(mInternalCounter)
+    private val dailyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
+    private val dailyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
+    private val weeklyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
+    private val weeklyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
+    private val monthlyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
+    private val monthlyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
+    private val totalBalanceFlow = MutableSharedFlow<BigDecimal>(1)
 
     private val _currentDate = mSavedStateHandle.getStateFlow(
         "Date",
@@ -112,6 +119,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mDayIncomeOld = mDayIncome
                         mDayIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        dailyIncomeFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_day_income", mDayIncome.toString())
                     }
                 }
@@ -125,6 +133,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mDayExpenseOld = mDayExpense
                         mDayExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        dailyExpenseFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_day_expense", mDayExpense.toString())
                     }
                 }
@@ -140,6 +149,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mWeekIncomeOld = mWeekIncome
                         mWeekIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        weeklyIncomeFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_week_income", mWeekIncome.toString())
                     }
                 }
@@ -153,6 +163,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mWeekExpenseOld = mWeekExpense
                         mWeekExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        weeklyExpenseFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_week_expense", mWeekExpense.toString())
                     }
                 }
@@ -168,6 +179,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mMonthIncomeOld = mMonthIncome
                         mMonthIncome = BigDecimal.valueOf(cursor.getDouble(0))
+                        monthlyIncomeFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_month_income", mMonthIncome.toString())
                     }
                 }
@@ -181,6 +193,7 @@ class DashboardViewModel @Inject constructor(
                     if (cursor.moveToNext()) {
                         mMonthExpenseOld = mMonthExpense
                         mMonthExpense = BigDecimal.valueOf(cursor.getDouble(0))
+                        monthlyExpenseFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                         editor.putString("review_month_expense", mMonthExpense.toString())
                     }
                 }
@@ -200,6 +213,7 @@ class DashboardViewModel @Inject constructor(
                 if (cursor.moveToNext()) {
                     mTotalBalanceOld = mTotalBalance
                     mTotalBalance = BigDecimal.valueOf(cursor.getDouble(0))
+                    totalBalanceFlow.tryEmit(BigDecimal.valueOf(cursor.getDouble(0)))
                     editor.putString("review_total_balance", mTotalBalance.toString())
                 }
             }
@@ -221,5 +235,19 @@ class DashboardViewModel @Inject constructor(
         mMonthIncomeOld = mMonthIncome
         mMonthExpenseOld = mMonthExpense
         mTotalBalanceOld = mTotalBalance
+        dailyIncomeFlow.resetFlow()
+        dailyExpenseFlow.resetFlow()
+        weeklyIncomeFlow.resetFlow()
+        weeklyExpenseFlow.resetFlow()
+        monthlyIncomeFlow.resetFlow()
+        monthlyExpenseFlow.resetFlow()
+        totalBalanceFlow.resetFlow()
+    }
+
+    private fun MutableSharedFlow<BigDecimal>.resetFlow() {
+        this.asSharedFlow().replayCache.let {
+            if (it.isNotEmpty())
+                this.tryEmit(it.last())
+        }
     }
 }

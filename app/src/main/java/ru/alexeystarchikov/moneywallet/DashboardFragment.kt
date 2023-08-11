@@ -215,10 +215,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             startActivity(transactionIntent)
         }
         binding.buttonReviewAddTransaction.setOnLongClickListener {
-            if (Locale.getDefault().language.lowercase().startsWith("ru"))
-                return@setOnLongClickListener startQrScanFlow()
-
-            return@setOnLongClickListener false
+            return@setOnLongClickListener if (Locale.getDefault().language.lowercase()
+                    .startsWith("ru")
+            )
+                startQrScanFlow()
+            else
+                false
         }
 
         return binding.root
