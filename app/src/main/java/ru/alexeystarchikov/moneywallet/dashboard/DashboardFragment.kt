@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.DialogInterface
 import android.content.Intent
@@ -26,12 +26,13 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.ScheduledTransactionMenuBottomSheetFragment
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.dashboard.DashboardBudgetsAdapter
-import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
-import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -40,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
 import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
-import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat

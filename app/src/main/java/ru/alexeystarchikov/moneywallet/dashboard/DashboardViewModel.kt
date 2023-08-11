@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.SharedPreferences
 import androidx.lifecycle.SavedStateHandle
@@ -61,9 +61,13 @@ class DashboardViewModel @Inject constructor(
             mChangesFlow,
             _currentDate
         ) { currency, _, _ -> currency }
-    val totalBalance = totalBalanceFlow
-        .asSharedFlow()
-        .runningHistory()
+    val dailyIncome = dailyIncomeFlow.asSharedFlow().runningHistory()
+    val dailyExpense = dailyExpenseFlow.asSharedFlow().runningHistory()
+    val weeklyIncome = weeklyIncomeFlow.asSharedFlow().runningHistory()
+    val weeklyExpense = weeklyExpenseFlow.asSharedFlow().runningHistory()
+    val monthlyIncome = monthlyIncomeFlow.asSharedFlow().runningHistory()
+    val monthlyExpense = monthlyExpenseFlow.asSharedFlow().runningHistory()
+    val totalBalance = totalBalanceFlow.asSharedFlow().runningHistory()
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
