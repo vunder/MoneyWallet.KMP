@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
+import kotlin.math.pow
 
 data class History(val previous: BigDecimal, val current: BigDecimal)
 
@@ -44,13 +45,16 @@ class DashboardViewModel @Inject constructor(
     private val monthlyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
     private val monthlyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
     private val totalBalanceFlow = MutableSharedFlow<BigDecimal>(1)
+    private var amountDifference = 1e-6
 
     private val _currentDate = mSavedStateHandle.getStateFlow(
         "Date",
         Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
     ).distinctUntilChangedBy { it.timeInMillis }
 
-    val mainCurrency get() = mDatabase.currencyRepo.mainCurrency
+    val mainCurrency
+        get() = mDatabase.currencyRepo.mainCurrency
+            .onEach { amountDifference = 10.0.pow(-it.digits * 2.0) }
     val changes
         get() = combine(
             mainCurrency,
@@ -60,7 +64,6 @@ class DashboardViewModel @Inject constructor(
     val totalBalance = totalBalanceFlow
         .asSharedFlow()
         .runningHistory()
-        .filter { it.previous.subtract(it.current).abs().toDouble() > 1e-6 }
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
@@ -262,4 +265,5 @@ class DashboardViewModel @Inject constructor(
             initial = History(BigDecimal.ZERO, BigDecimal.ZERO),
             operation = { accumulator, new -> History(accumulator.current, new) }
         )
+            .filter { it.previous.subtract(it.current).abs().toDouble() > amountDifference }
 }
