@@ -14,6 +14,8 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
+data class History(val previous: BigDecimal, val current: BigDecimal)
+
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
@@ -55,10 +57,10 @@ class DashboardViewModel @Inject constructor(
             mChangesFlow,
             _currentDate
         ) { currency, _, _ -> currency }
-
-    private fun raiseChanges() = viewModelScope.launch {
-        mChangesFlow.emit(++mInternalCounter)
-    }
+    val totalBalance = totalBalanceFlow
+        .asSharedFlow()
+        .runningHistory()
+        .filter { it.previous.subtract(it.current).abs().toDouble() > 1e-6 }
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
@@ -244,10 +246,20 @@ class DashboardViewModel @Inject constructor(
         totalBalanceFlow.resetFlow()
     }
 
+    private fun raiseChanges() = viewModelScope.launch {
+        mChangesFlow.emit(++mInternalCounter)
+    }
+
     private fun MutableSharedFlow<BigDecimal>.resetFlow() {
         this.asSharedFlow().replayCache.let {
             if (it.isNotEmpty())
                 this.tryEmit(it.last())
         }
     }
+
+    private fun Flow<BigDecimal>.runningHistory(): Flow<History> =
+        runningFold(
+            initial = History(BigDecimal.ZERO, BigDecimal.ZERO),
+            operation = { accumulator, new -> History(accumulator.current, new) }
+        )
 }
