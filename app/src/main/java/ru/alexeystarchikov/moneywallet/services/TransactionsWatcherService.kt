@@ -77,67 +77,70 @@ class TransactionsWatcherService(
             }
             cursor.close()
         }
-        val positiveAmount = amount!! > BigDecimal.ZERO
         val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
-        val reviewHelper = DashboardHelper()
-        val editor = preferences.edit()
-        if (!isTransfer) {
-            var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
-            var dayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
-            var weekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
-            var weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
-            var monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
-            var monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
-            //Day
-            if (transaction.Date!!.after(reviewHelper.dayStart) && transaction.Date!!.before(
-                    reviewHelper.dayEnd
-                )
-            ) {
-                if (positiveAmount) {
-                    dayIncome = if (negative) dayIncome.subtract(amount) else dayIncome.add(amount)
-                    editor.putString("review_day_income", dayIncome.toString())
-                } else {
-                    dayExpense =
-                        if (negative) dayExpense.subtract(amount) else dayExpense.add(amount)
-                    editor.putString("review_day_expense", dayExpense.toString())
+        if (preferences.contains("review_total_balance")) {
+            val positiveAmount = amount!! > BigDecimal.ZERO
+            val reviewHelper = DashboardHelper()
+            val editor = preferences.edit()
+            if (!isTransfer) {
+                var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
+                var dayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
+                var weekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
+                var weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
+                var monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
+                var monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
+                //Day
+                if (transaction.Date!!.after(reviewHelper.dayStart) && transaction.Date!!.before(
+                        reviewHelper.dayEnd
+                    )
+                ) {
+                    if (positiveAmount) {
+                        dayIncome =
+                            if (negative) dayIncome.subtract(amount) else dayIncome.add(amount)
+                        editor.putString("review_day_income", dayIncome.toString())
+                    } else {
+                        dayExpense =
+                            if (negative) dayExpense.subtract(amount) else dayExpense.add(amount)
+                        editor.putString("review_day_expense", dayExpense.toString())
+                    }
+                }
+                //Week
+                if (transaction.Date!!.after(reviewHelper.weekStart) && transaction.Date!!.before(
+                        reviewHelper.weekEnd
+                    )
+                ) {
+                    if (positiveAmount) {
+                        weekIncome =
+                            if (negative) weekIncome.subtract(amount) else weekIncome.add(amount)
+                        editor.putString("review_week_income", weekIncome.toString())
+                    } else {
+                        weekExpense =
+                            if (negative) weekExpense.subtract(amount) else weekExpense.add(amount)
+                        editor.putString("review_week_expense", weekExpense.toString())
+                    }
+                }
+                //Month
+                if (transaction.Date!!.after(reviewHelper.monthStart) && transaction.Date!!.before(
+                        reviewHelper.monthEnd
+                    )
+                ) {
+                    if (positiveAmount) {
+                        monthIncome =
+                            if (negative) monthIncome.subtract(amount) else monthIncome.add(amount)
+                        editor.putString("review_month_income", monthIncome.toString())
+                    } else {
+                        monthExpense =
+                            if (negative) monthExpense.subtract(amount) else monthExpense.add(amount)
+                        editor.putString("review_month_expense", monthExpense.toString())
+                    }
                 }
             }
-            //Week
-            if (transaction.Date!!.after(reviewHelper.weekStart) && transaction.Date!!.before(
-                    reviewHelper.weekEnd
-                )
-            ) {
-                if (positiveAmount) {
-                    weekIncome =
-                        if (negative) weekIncome.subtract(amount) else weekIncome.add(amount)
-                    editor.putString("review_week_income", weekIncome.toString())
-                } else {
-                    weekExpense =
-                        if (negative) weekExpense.subtract(amount) else weekExpense.add(amount)
-                    editor.putString("review_week_expense", weekExpense.toString())
-                }
-            }
-            //Month
-            if (transaction.Date!!.after(reviewHelper.monthStart) && transaction.Date!!.before(
-                    reviewHelper.monthEnd
-                )
-            ) {
-                if (positiveAmount) {
-                    monthIncome =
-                        if (negative) monthIncome.subtract(amount) else monthIncome.add(amount)
-                    editor.putString("review_month_income", monthIncome.toString())
-                } else {
-                    monthExpense =
-                        if (negative) monthExpense.subtract(amount) else monthExpense.add(amount)
-                    editor.putString("review_month_expense", monthExpense.toString())
-                }
-            }
+            //Total balance
+            var totalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
+            totalBalance = if (negative) totalBalance.subtract(amount) else totalBalance.add(amount)
+            editor.putString("review_total_balance", totalBalance.toString())
+            editor.apply()
         }
-        //Total balance
-        var totalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
-        totalBalance = if (negative) totalBalance.subtract(amount) else totalBalance.add(amount)
-        editor.putString("review_total_balance", totalBalance.toString())
-        editor.apply()
     }
 
     private fun processTransactionForBudgets(
