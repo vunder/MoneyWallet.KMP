@@ -38,7 +38,9 @@
                 app:layout_constraintTop_toTopOf="parent">
 
                 <!-- Daily income -->
-                <com.google.android.material.card.MaterialCardView style="@style/IncomeCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/daily_income_card"
+                    style="@style/IncomeCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -74,7 +76,9 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Daily expense -->
-                <com.google.android.material.card.MaterialCardView style="@style/ExpenseCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/daily_expense_card"
+                    style="@style/ExpenseCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -109,7 +113,9 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Weekly income -->
-                <com.google.android.material.card.MaterialCardView style="@style/IncomeCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/weekly_income_card"
+                    style="@style/IncomeCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -145,7 +151,9 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Weekly expense -->
-                <com.google.android.material.card.MaterialCardView style="@style/ExpenseCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/weekly_expense_card"
+                    style="@style/ExpenseCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -179,9 +187,10 @@
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-
                 <!-- Monthly income -->
-                <com.google.android.material.card.MaterialCardView style="@style/IncomeCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/monthly_income_card"
+                    style="@style/IncomeCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -217,7 +226,9 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Monthly expense -->
-                <com.google.android.material.card.MaterialCardView style="@style/ExpenseCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/monthly_expense_card"
+                    style="@style/ExpenseCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -252,7 +263,9 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Total balance -->
-                <com.google.android.material.card.MaterialCardView style="@style/TotalBalanceCard">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/total_balance_card"
+                    style="@style/TotalBalanceCard">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"

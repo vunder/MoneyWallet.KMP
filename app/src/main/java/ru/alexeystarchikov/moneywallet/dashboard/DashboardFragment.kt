@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionMenuBottomSheetFragment
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
@@ -36,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
@@ -114,6 +116,52 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
+        binding.dailyIncomeCard.setOnClickListener {
+            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.DayIncome))
+        }
+        binding.dailyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.DayExpense
+                )
+            )
+        }
+        binding.weeklyIncomeCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.WeekIncome
+                )
+            )
+        }
+        binding.weeklyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.WeekExpense
+                )
+            )
+        }
+        binding.monthlyIncomeCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.MonthIncome
+                )
+            )
+        }
+        binding.monthlyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.MonthExpense
+                )
+            )
+        }
+        binding.totalBalanceCard.setOnClickListener {
+            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.Total))
+        }
         binding.buttonReviewAddTransaction.setOnClickListener {
             if (mViewModel.noAccounts()) {
                 AlertDialog.Builder(requireContext())
