@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -62,12 +63,19 @@ class DashboardViewModel @Inject constructor(
             _currentDate
         ) { currency, _, _ -> currency }
     val dailyIncome = dailyIncomeFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach dailyIncome ${it.previous} - ${it.current}") }
     val dailyExpense = dailyExpenseFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach dailyExpense ${it.previous} - ${it.current}") }
     val weeklyIncome = weeklyIncomeFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach weeklyIncome ${it.previous} - ${it.current}") }
     val weeklyExpense = weeklyExpenseFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach weeklyExpense ${it.previous} - ${it.current}") }
     val monthlyIncome = monthlyIncomeFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach monthlyIncome ${it.previous} - ${it.current}") }
     val monthlyExpense = monthlyExpenseFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach monthlyExpense ${it.previous} - ${it.current}") }
     val totalBalance = totalBalanceFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach totalBalance ${it.previous} - ${it.current}") }
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
@@ -76,6 +84,7 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun readValues(preferences: SharedPreferences) {
+        Log.d("dashboard", "readValues: mDayIncome=$mDayIncome")
         mDayIncomeOld = mDayIncome
         mDayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
         mDayExpenseOld = mDayExpense
@@ -90,6 +99,13 @@ class DashboardViewModel @Inject constructor(
         mMonthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
         mTotalBalanceOld = mTotalBalance
         mTotalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
+        dailyIncomeFlow.tryEmit(mDayIncome)
+        dailyExpenseFlow.tryEmit(mDayExpense)
+        weeklyIncomeFlow.tryEmit(mWeekIncome)
+        weeklyExpenseFlow.tryEmit(mWeekExpense)
+        monthlyIncomeFlow.tryEmit(mMonthIncome)
+        monthlyExpenseFlow.tryEmit(mMonthExpense)
+        totalBalanceFlow.tryEmit(mTotalBalance)
     }
 
     fun updateValues(preferences: SharedPreferences) {
@@ -269,5 +285,5 @@ class DashboardViewModel @Inject constructor(
             initial = History(BigDecimal.ZERO, BigDecimal.ZERO),
             operation = { accumulator, new -> History(accumulator.current, new) }
         )
-            .filter { it.previous.subtract(it.current).abs().toDouble() > amountDifference }
+//            .filter { it.previous.subtract(it.current).abs().toDouble() > amountDifference }
 }
