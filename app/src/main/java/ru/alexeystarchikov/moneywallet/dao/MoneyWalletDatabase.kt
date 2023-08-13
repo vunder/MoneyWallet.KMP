@@ -80,6 +80,9 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         return mDatabaseInternal.query(query!!)
     }
 
+    fun notifyTableChange(tableName: String) =
+        mDatabaseInternal.invalidationTracker.notifyObserversByTableNames(tableName)
+
     companion object {
         @Synchronized
         fun createInstance(context: Context): MoneyWalletDatabase {

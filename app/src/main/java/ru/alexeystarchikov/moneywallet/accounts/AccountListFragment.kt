@@ -122,6 +122,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             .subscribe<SyncNotification> {
                 if (it.tableName == "Account")
                     mNotificationsFlow.emit(it.tableName)
+                mDatabase.notifyTableChange(it.tableName)
             }
 
         lifecycleScope.launch {

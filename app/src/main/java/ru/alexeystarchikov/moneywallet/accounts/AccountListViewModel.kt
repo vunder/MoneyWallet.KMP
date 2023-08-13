@@ -28,7 +28,8 @@ class AccountListViewModel @Inject constructor(
     private val accountsOrderFlow = MutableSharedFlow<String>(1)
     private val accountsFlow
         get() = combine(
-            database.accountRepo.allWithCurrency.map { it.toMutableList() },
+//            database.accountRepo.allWithCurrency.map { it.toMutableList() },
+            database.accountDao.allWithCurrency().map { it.toMutableList() },
             accountsOrderFlow,
             showClosedAccountsFlow
         ) { accounts, orderString, showClosed ->
