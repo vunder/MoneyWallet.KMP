@@ -310,7 +310,8 @@
                 android:textSize="22sp"
                 android:gravity="center"
                 android:layout_marginTop="8dp"
-                android:text="@string/title_schedule" />
+                android:text="@string/title_schedule"
+                android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/schedule"
@@ -329,7 +330,8 @@
                 android:textSize="22sp"
                 android:gravity="center"
                 android:layout_marginTop="8dp"
-                android:text="@string/title_budgets" />
+                android:text="@string/title_budgets"
+                android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/budgets"
