@@ -554,16 +554,19 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     }
 
     private fun animateValueChange(value: History, currency: Currency, textView: MaterialTextView) {
-        val interpolator = DecelerateInterpolator()
-        val animator = ValueAnimator.ofFloat(value.previous.toFloat(), value.current.toFloat())
-        animator.duration = 500
-        animator.interpolator = interpolator
-        animator.addUpdateListener { valueAnimator: ValueAnimator ->
-            val f = valueAnimator.animatedValue as Float
-            if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f))
-                textView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
-        }
-        animator.start()
+        if (!value.init) {
+            val interpolator = DecelerateInterpolator()
+            val animator = ValueAnimator.ofFloat(value.previous.toFloat(), value.current.toFloat())
+            animator.duration = 500
+            animator.interpolator = interpolator
+            animator.addUpdateListener { valueAnimator: ValueAnimator ->
+                val f = valueAnimator.animatedValue as Float
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f))
+                    textView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
+            }
+            animator.start()
+        } else
+            textView.text = currency.amountToText(value.current)
     }
 
     companion object {

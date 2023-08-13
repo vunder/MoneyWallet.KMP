@@ -15,8 +15,10 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
+import kotlin.time.Duration.Companion.ZERO
+import kotlin.time.Duration.Companion.milliseconds
 
-data class History(val previous: BigDecimal, val current: BigDecimal)
+data class History(val previous: BigDecimal, val current: BigDecimal, val init: Boolean = false)
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -239,8 +241,15 @@ class DashboardViewModel @Inject constructor(
 
     private fun Flow<BigDecimal>.runningHistory(): Flow<History> =
         runningFold(
-            initial = History(BigDecimal.ZERO, BigDecimal.ZERO),
-            operation = { accumulator, new -> History(accumulator.current, new) }
+            initial = History(BigDecimal.ZERO, BigDecimal.ZERO, true),
+            operation = { accumulator, new ->
+                History(
+                    accumulator.current,
+                    new,
+                    accumulator.init && accumulator.previous == BigDecimal.ZERO && accumulator.current == BigDecimal.ZERO
+                )
+            }
         )
+            .debounce(150.milliseconds)
 //            .filter { it.previous.subtract(it.current).abs().toDouble() > amountDifference }
 }
