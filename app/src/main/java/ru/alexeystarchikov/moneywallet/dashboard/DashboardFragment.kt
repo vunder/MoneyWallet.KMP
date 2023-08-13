@@ -1,13 +1,14 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.dashboard
 
+import android.animation.ValueAnimator
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.view.*
+import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.MenuProvider
@@ -16,9 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.textview.MaterialTextView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -26,26 +25,26 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.ScheduledTransactionMenuBottomSheetFragment
+import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.dashboard.DashboardBudgetsAdapter
-import ru.alexeystarchikov.moneywallet.dashboard.DashboardScheduleAdapter
-import ru.alexeystarchikov.moneywallet.dashboard.TitleAdapter
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TileType
-import ru.alexeystarchikov.moneywallet.recyclerView.dashboard.TilesAdapter
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
-import ru.alexeystarchikov.moneywallet.viewModels.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.math.min
+import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
@@ -54,60 +53,18 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
     private val _eventsReceiver = EventsReceiver()
     private val _notificationsFlow = MutableSharedFlow<String>(2)
-    private val _reviewInitFlow = MutableStateFlow(false)
-    private val _scheduleInitFlow = MutableStateFlow(false)
-    private val _budgetsInitFlow = MutableStateFlow(false)
 
-    private var mCurrency: Currency? = null
     private val mPreferencesChannel = Channel<String>()
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
-    private val mTilesAdapter: TilesAdapter = TilesAdapter()
-    private lateinit var mScheduleTitleAdapter: TitleAdapter
     private lateinit var mScheduleAdapter: DashboardScheduleAdapter
-    private lateinit var mBudgetsTitleAdapter: TitleAdapter
     private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
-    private val mAdapter = ConcatAdapter(mTilesAdapter)
     private lateinit var sdf: SimpleDateFormat
-    private val _reviewObserver = object : RecyclerView.AdapterDataObserver() {
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            Log.d(
-                "dashboard",
-                "_reviewObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
-            )
-            _reviewInitFlow.update { true }
-            _notificationsFlow.tryEmit("ScheduledTransaction")
-//            mTilesAdapter.unregisterAdapterDataObserver(this)
-        }
-    }
-    private val _scheduleObserver = object : RecyclerView.AdapterDataObserver() {
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            Log.d(
-                "dashboard",
-                "_scheduleObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
-            )
-            if (itemCount > 0)
-                _scheduleInitFlow.update { true }
-//            mScheduleAdapter.unregisterAdapterDataObserver(this)
-        }
-    }
-    private val _budgetsObserver = object : RecyclerView.AdapterDataObserver() {
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            Log.d(
-                "dashboard",
-                "_budgetsObserver onItemRangeInserted positionStart=$positionStart itemCount=$itemCount"
-            )
-            if (itemCount > 0)
-                _budgetsInitFlow.update { true }
-//            mBudgetsAdapter.unregisterAdapterDataObserver(this)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mTilesAdapter.registerAdapterDataObserver(_reviewObserver)
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
         lifecycleScope.launch {
@@ -124,7 +81,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         } else {
                             mViewModel.updateValues(preferences)
                         }
-                        updateView()
                     }
             }
         }
@@ -153,47 +109,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             .unregisterOnSharedPreferenceChangeListener(this)
     }
 
-    private fun updateView() {
-        if (mCurrency == null)
-            return
-
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        val daily = SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
-        val weekly = String.format(
-            Locale.getDefault(),
-            getString(R.string.review_week_text),
-            calendar[Calendar.WEEK_OF_YEAR]
-        )
-        val monthly = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
-
-        mTilesAdapter.setData(
-            mapOf(
-                TileType.DailyIncome to daily,
-                TileType.DailyExpense to daily,
-                TileType.WeeklyIncome to weekly,
-                TileType.WeeklyExpense to weekly,
-                TileType.MonthlyIncome to monthly,
-                TileType.MonthlyExpense to monthly,
-            ),
-            mapOf(
-                TileType.DailyIncome to Pair(mViewModel.mDayIncomeOld, mViewModel.mDayIncome),
-                TileType.DailyExpense to Pair(mViewModel.mDayExpenseOld, mViewModel.mDayExpense),
-                TileType.WeeklyIncome to Pair(mViewModel.mWeekIncomeOld, mViewModel.mWeekIncome),
-                TileType.WeeklyExpense to Pair(mViewModel.mWeekExpenseOld, mViewModel.mWeekExpense),
-                TileType.MonthlyIncome to Pair(mViewModel.mMonthIncomeOld, mViewModel.mMonthIncome),
-                TileType.MonthlyExpense to Pair(
-                    mViewModel.mMonthExpenseOld,
-                    mViewModel.mMonthExpense
-                ),
-                TileType.TotalBalance to Pair(
-                    mViewModel.mTotalBalanceOld,
-                    mViewModel.mTotalBalance
-                ),
-            ),
-            mCurrency!!
-        )
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -201,6 +116,52 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
+        binding.dailyIncomeCard.setOnClickListener {
+            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.DayIncome))
+        }
+        binding.dailyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.DayExpense
+                )
+            )
+        }
+        binding.weeklyIncomeCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.WeekIncome
+                )
+            )
+        }
+        binding.weeklyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.WeekExpense
+                )
+            )
+        }
+        binding.monthlyIncomeCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.MonthIncome
+                )
+            )
+        }
+        binding.monthlyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.MonthExpense
+                )
+            )
+        }
+        binding.totalBalanceCard.setOnClickListener {
+            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.Total))
+        }
         binding.buttonReviewAddTransaction.setOnClickListener {
             if (mViewModel.noAccounts()) {
                 AlertDialog.Builder(requireContext())
@@ -215,19 +176,15 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             startActivity(transactionIntent)
         }
         binding.buttonReviewAddTransaction.setOnLongClickListener {
-            if (Locale.getDefault().language.lowercase().startsWith("ru"))
-                return@setOnLongClickListener startQrScanFlow()
-
-            return@setOnLongClickListener false
+            return@setOnLongClickListener if (Locale.getDefault().language.lowercase()
+                    .startsWith("ru")
+            )
+                startQrScanFlow()
+            else
+                false
         }
 
         return binding.root
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-
-        updateTilesLayout(newConfig.orientation)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -237,47 +194,125 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
-        updateTilesLayout(this.resources.configuration.orientation)
+//        binding.tilesView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+//            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+//                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonReviewAddTransaction.show()
+//                super.onScrollStateChanged(recyclerView, newState)
+//            }
+//
+//            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+//                if (dy > 0 || dy < 0 && _binding?.buttonReviewAddTransaction?.isShown == true) _binding?.buttonReviewAddTransaction?.hide()
+//            }
+//        })
 
-        binding.tilesView.adapter = mAdapter
-        binding.tilesView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonReviewAddTransaction.show()
-                super.onScrollStateChanged(recyclerView, newState)
-            }
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && _binding?.buttonReviewAddTransaction?.isShown == true) _binding?.buttonReviewAddTransaction?.hide()
-            }
-        })
+        val scrollFlow = MutableStateFlow(binding.scroll.scrollY)
+        binding.scroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            scrollFlow.tryEmit(scrollY)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
+            launch {
+                mViewModel.changes.take(1).collect {
+                    _notificationsFlow.tryEmit("ScheduledTransaction")
+                }
+            }
+
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
+                    scrollFlow.collect { _binding?.buttonReviewAddTransaction?.hide() }
+                }
+                launch {
+                    scrollFlow.debounce(500.milliseconds)
+                        .collect { _binding?.buttonReviewAddTransaction?.show() }
+                }
+
+                launch {
                     mViewModel.changes.collect {
-                        mCurrency = it
-                        mCurrency?.setPreserveDecimals(
-                            PreferencesHelper.getPreserveDecimals(requireContext())
-                        )
+                        it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                         val preferences =
                             PreferenceManager.getDefaultSharedPreferences(requireContext())
                         mViewModel.updateValues(preferences)
                         mViewModel.readValues(preferences)
                         //Reassigning values to avoid animation at startup
                         mViewModel.resetChanges()
-                        updateView()
+                        _notificationsFlow.tryEmit("ScheduledTransaction")
                     }
+                }
+
+                launch {
+                    mViewModel.changes.collect {
+                        val calendar = Calendar.getInstance(Locale.getDefault())
+                        val dailyText =
+                            SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
+                        val weeklyText = String.format(
+                            Locale.getDefault(),
+                            getString(R.string.review_week_text),
+                            calendar[Calendar.WEEK_OF_YEAR]
+                        )
+                        val monthlyText =
+                            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+
+                        binding.dailyIncomeTitle.text = dailyText
+                        binding.dailyExpenseTitle.text = dailyText
+                        binding.weeklyIncomeTitle.text = weeklyText
+                        binding.weeklyExpenseTitle.text = weeklyText
+                        binding.monthlyIncomeTitle.text = monthlyText
+                        binding.monthlyExpenseTitle.text = monthlyText
+                    }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.dailyIncome) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.dailyIncomeValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.dailyExpense) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.dailyExpenseValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.weeklyIncome) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.weeklyIncomeValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.weeklyExpense) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.weeklyExpenseValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.monthlyIncome) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.monthlyIncomeValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.monthlyExpense) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.monthlyExpenseValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.totalBalance) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.totalBalanceValue)
+                        }
                 }
 
                 launch {
                     mViewModel.mainCurrency.collect {
                         // Schedule
-                        if (::mScheduleTitleAdapter.isInitialized)
-                            mAdapter.removeAdapter(mScheduleTitleAdapter)
-                        if (::mScheduleAdapter.isInitialized)
-                            mAdapter.removeAdapter(mScheduleAdapter)
-                        mScheduleTitleAdapter = TitleAdapter(getString(R.string.title_schedule))
-                        mAdapter.addAdapter(1, mScheduleTitleAdapter)
                         mScheduleAdapter = DashboardScheduleAdapter(
                             PreferencesHelper.getTransactionDateFormat(requireContext()),
                             { details ->
@@ -301,19 +336,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                                 )
                             }
                         )
-                        mScheduleAdapter.registerAdapterDataObserver(_scheduleObserver)
-                        mAdapter.addAdapter(2, mScheduleAdapter)
+                        binding.schedule.adapter = mScheduleAdapter
 
                         // Budgets
-                        if (::mBudgetsTitleAdapter.isInitialized)
-                            mAdapter.removeAdapter(mBudgetsTitleAdapter)
-                        if (::mBudgetsAdapter.isInitialized)
-                            mAdapter.removeAdapter(mBudgetsAdapter)
-                        mBudgetsTitleAdapter = TitleAdapter(getString(R.string.title_budgets))
-                        mAdapter.addAdapter(
-                            min(3, mAdapter.adapters.size),
-                            mBudgetsTitleAdapter
-                        )
                         mBudgetsAdapter = DashboardBudgetsAdapter(it) { view, budget ->
                             val intent =
                                 BudgetDetailsActivity.newIntent(requireContext(), budget.id)
@@ -340,8 +365,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                                 )
                             startActivity(intent, activityOptions.toBundle())
                         }
-                        mBudgetsAdapter.registerAdapterDataObserver(_budgetsObserver)
-                        mAdapter.addAdapter(min(4, mAdapter.adapters.size), mBudgetsAdapter)
+                        binding.budgets.adapter = mBudgetsAdapter
                     }
                 }
 
@@ -361,11 +385,11 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mScheduleAdapter.isInitialized }
                         .collect {
-                            mScheduleTitleAdapter.setItems(it.isNotEmpty())
+                            binding.scheduleTitle.visibility =
+                                if (it.isNotEmpty()) View.VISIBLE else View.GONE
                             mScheduleAdapter.submitList(it)
                             if (it.isEmpty()) {
                                 Log.d("dashboard", "_scheduleInitFlow with empty list")
-                                _scheduleInitFlow.update { true }
                             }
                             _notificationsFlow.emit("Budget")
                         }
@@ -391,25 +415,12 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         }
                         .filter { ::mBudgetsAdapter.isInitialized }
                         .collect {
-                            mBudgetsTitleAdapter.setItems(it.isNotEmpty())
+                            binding.budgetsTitle.visibility =
+                                if (it.isNotEmpty()) View.VISIBLE else View.GONE
                             mBudgetsAdapter.submitList(it)
                             if (it.isEmpty()) {
                                 Log.d("dashboard", "_budgetsInitFlow with empty list")
-                                _budgetsInitFlow.update { true }
                             }
-                        }
-                }
-
-                launch {
-                    combine(
-                        _reviewInitFlow,
-                        _scheduleInitFlow,
-                        _budgetsInitFlow
-                    ) { i1, i2, i3 -> i1 && i2 && i3 }
-                        .filter { it }
-                        .take(1)
-                        .collect {
-                            _binding?.tilesView?.layoutManager?.scrollToPosition(0)
                         }
                 }
             }
@@ -442,23 +453,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             ))
         ) {
             lifecycleScope.launch { mPreferencesChannel.send(key) }
-        }
-    }
-
-    private fun updateTilesLayout(orientation: Int) {
-        binding.tilesView.layoutManager = GridLayoutManager(
-            requireContext(),
-            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 2,
-            if (orientation == Configuration.ORIENTATION_PORTRAIT) GridLayoutManager.VERTICAL else GridLayoutManager.HORIZONTAL,
-            false
-        ).apply {
-            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int {
-                    if (position >= 6)
-                        return 2
-                    return 1
-                }
-            }
         }
     }
 
@@ -557,6 +551,22 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             }
         }
         dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
+    }
+
+    private fun animateValueChange(value: History, currency: Currency, textView: MaterialTextView) {
+        if (!value.init) {
+            val interpolator = DecelerateInterpolator()
+            val animator = ValueAnimator.ofFloat(value.previous.toFloat(), value.current.toFloat())
+            animator.duration = 500
+            animator.interpolator = interpolator
+            animator.addUpdateListener { valueAnimator: ValueAnimator ->
+                val f = valueAnimator.animatedValue as Float
+                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f))
+                    textView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
+            }
+            animator.start()
+        } else
+            textView.text = currency.amountToText(value.current)
     }
 
     companion object {

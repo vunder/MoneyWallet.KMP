@@ -12,28 +12,335 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:contentDescription="@string/transaction_create_title"
-        app:srcCompat="@drawable/ic_add_black_24dp"/>
+        app:srcCompat="@drawable/ic_add_black_24dp" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:paddingLeft="@dimen/activity_horizontal_margin"
-        android:paddingTop="@dimen/activity_vertical_margin"
-        android:paddingRight="@dimen/activity_horizontal_margin"
-        android:paddingBottom="@dimen/activity_vertical_margin">
+        android:layout_height="match_parent">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tiles_view"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:listitem="@layout/tile_daily_income" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:paddingLeft="@dimen/activity_horizontal_margin"
+            android:paddingTop="@dimen/activity_vertical_margin"
+            android:paddingRight="@dimen/activity_horizontal_margin"
+            android:paddingBottom="@dimen/activity_vertical_margin">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <GridLayout
+                android:id="@+id/cards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <!-- Daily income -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/daily_income_card"
+                    style="@style/IncomeCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/daily_income_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountPositive1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/daily_income_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountPositive"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/daily_income_title"
+                            tools:text="$100.12" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Daily expense -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/daily_expense_card"
+                    style="@style/ExpenseCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/daily_expense_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountNegative1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/daily_expense_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountNegative"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/daily_expense_title"
+                            tools:text="$-100.12" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Weekly income -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/weekly_income_card"
+                    style="@style/IncomeCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/weekly_income_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountPositive1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/weekly_income_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountPositive"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/weekly_income_title"
+                            tools:text="$100.12" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Weekly expense -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/weekly_expense_card"
+                    style="@style/ExpenseCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/weekly_expense_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountNegative1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/weekly_expense_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountNegative"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/weekly_expense_title"
+                            tools:text="$-100.12" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Monthly income -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/monthly_income_card"
+                    style="@style/IncomeCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/monthly_income_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountPositive1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/monthly_income_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountPositive"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/monthly_income_title"
+                            tools:text="$100.12" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Monthly expense -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/monthly_expense_card"
+                    style="@style/ExpenseCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/monthly_expense_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@color/amountNegative1"
+                            android:gravity="center"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            tools:text="Dec 1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/monthly_expense_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            android:textColor="@color/amountNegative"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/monthly_expense_title"
+                            tools:text="$-100.12" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Total balance -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/total_balance_card"
+                    style="@style/TotalBalanceCard">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:foreground="?android:attr/selectableItemBackground">
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/total_balance_title"
+                            style="@style/ReviewTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="@string/review_total_balance"
+                            android:textSize="16sp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/total_balance_value"
+                            style="@style/ReviewValue"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:gravity="center"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/total_balance_title"
+                            tools:text="$15044.31" />
+
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+            </GridLayout>
+
+            <TextView
+                android:id="@+id/schedule_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/cards"
+                android:textSize="22sp"
+                android:gravity="center"
+                android:layout_marginTop="8dp"
+                android:text="@string/title_schedule" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/schedule"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/schedule_title"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <TextView
+                android:id="@+id/budgets_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/schedule"
+                android:textSize="22sp"
+                android:gravity="center"
+                android:layout_marginTop="8dp"
+                android:text="@string/title_budgets" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/budgets"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/budgets_title"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
 
 </FrameLayout>
