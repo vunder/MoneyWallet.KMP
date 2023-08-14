@@ -342,6 +342,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                 adapter.setPagedList(it)
                                 adapter.getItemAtPosition(0)?.let { transaction ->
                                     transactionsDate = sdf.format(transaction.date)
+                                } ?: run {
+                                    transactionsDate = ""
                                 }
                             }
                     }
