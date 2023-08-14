@@ -186,8 +186,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                     val oldLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
                     mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
                     val newLength = requireContext().getDatabasePath("moneywallet.sqlite").length()
-                    refreshShrink()
                     withContext(Dispatchers.Main) {
+                        refreshShrink()
                         Toast.makeText(
                             requireContext(),
                             requireContext().getString(
