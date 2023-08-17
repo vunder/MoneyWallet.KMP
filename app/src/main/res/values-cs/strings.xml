@@ -904,6 +904,10 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="widget_report_label">Reports</string>
     <string name="widget_report_title">Report widget config</string>
 
+    <!-- Account widget -->
+    <string name="widget_account_label">Account</string>
+    <string name="widget_account_title">Account widget config</string>
+
     <!-- QR Scanner -->
     <string name="qrcode_scan">Prohlídnout příjem</string>
     <string name="qrcode_error">Error processing qr-code</string>
