@@ -64,7 +64,7 @@ class DepositAccountDetailsViewModel @Inject constructor(
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
                 result.add("possible_interest" to currency.amountToText(interest))
                 val daysDifference =
-                    endDate.time - timeService.getCurrent().timeInMillis / 1000.0 / 60.0 / 60.0 / 24.0
+                    (endDate.time - timeService.getCurrent().timeInMillis) / 1000.0 / 60.0 / 60.0 / 24.0
                 result.add(
                     "interest_after" to (DateUtils.getRelativeTimeSpanString(
                         endDate.time,
