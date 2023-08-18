@@ -134,14 +134,15 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
         }
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         val deviceName =
             sharedPreferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "")
         if (deviceName.isNullOrBlank())
             return
         when (key) {
             PreferencesHelper.SHARED_DATA_ENABLED -> {
-                val prefs = requireContext().getSharedPreferences("shared_data", Context.MODE_PRIVATE)
+                val prefs =
+                    requireContext().getSharedPreferences("shared_data", Context.MODE_PRIVATE)
                 if (prefs.getLong("ever_asked", 0L) == 0L)
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.prefs_shared_data_data_processing)

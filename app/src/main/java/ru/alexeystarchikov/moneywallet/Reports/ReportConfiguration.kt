@@ -301,7 +301,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(SplitProjectsName, value).apply()
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         changed = true
         raiseChanged()
     }

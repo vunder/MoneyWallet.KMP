@@ -261,7 +261,7 @@ open class App : Application(),
     //                return Arrays.asList(textLog, binaryLog);
     //            }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         if (key == PreferencesHelper.SYNC_ENABLED || key == PreferencesHelper.AUTO_SYNC) {
             if (sharedPreferences.getBoolean(
                     PreferencesHelper.SYNC_ENABLED,
