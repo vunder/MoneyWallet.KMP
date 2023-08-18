@@ -68,7 +68,7 @@ android {
     defaultConfig {
         applicationId 'ru.alexeystarchikov.moneywallet'
         minSdkVersion 23
-        targetSdkVersion 33
+        targetSdkVersion 34
         multiDexEnabled true
         versionCode getVersionCode()
         versionName getFullVersion()
@@ -159,11 +159,11 @@ android {
     compileOptions {
         coreLibraryDesugaringEnabled true
         // Enable support for the new language APIs - for Calendar lib (when minSdkVersion<26)
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8.toString()
+        jvmTarget = JavaVersion.VERSION_17.toString()
 //        useIR = true
     }
     sourceSets {
@@ -364,7 +364,7 @@ dependencies {
     huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.302'
     huaweiImplementation 'com.huawei.hms:scanplus:2.11.0.301'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
-    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.9.0.300'
+    huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.9.1.300'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
     huaweiImplementation 'com.huawei.agconnect:agconnect-apms:1.6.2.300'
     //Google

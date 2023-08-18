@@ -15,7 +15,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.4.2'
+        classpath 'com.android.tools.build:gradle:8.1.0'
 
         classpath 'de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
@@ -38,7 +38,7 @@ buildscript {
 
         // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         if (taskName.contains("huawei"))
-            classpath 'com.huawei.agconnect:agcp:1.9.0.300'
+            classpath 'com.huawei.agconnect:agcp:1.9.1.300'
     }
 }
 
