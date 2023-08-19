@@ -110,16 +110,17 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                                             it[AccountWidget.ACCOUNT_ID_KEY] =
                                                 checkedState.value.asString()
                                         }
+                                        widget.update(this@AccountWidgetConfigureActivity, glanceId)
                                     }
-                                }
 
-                                val resultValue = Intent()
-                                resultValue.putExtra(
-                                    AppWidgetManager.EXTRA_APPWIDGET_ID,
-                                    appWidgetId
-                                )
-                                setResult(RESULT_OK, resultValue)
-                                finish()
+                                    val resultValue = Intent()
+                                    resultValue.putExtra(
+                                        AppWidgetManager.EXTRA_APPWIDGET_ID,
+                                        appWidgetId
+                                    )
+                                    setResult(RESULT_OK, resultValue)
+                                    finish()
+                                }
                             },
                             enabled = checkedState.value.isNotEmpty()
                         ) {

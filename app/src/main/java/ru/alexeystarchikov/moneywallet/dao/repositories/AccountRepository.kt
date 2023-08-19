@@ -5,10 +5,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.models.Account
+import java.util.UUID
 
 class AccountRepository(private val dao: AccountDao) {
     val all by lazy {
@@ -57,6 +59,9 @@ class AccountRepository(private val dao: AccountDao) {
             account.balance = null
         }
     }
+
+    fun getWithCurrency(id: UUID) = allWithCurrencyAndBalance
+        .map { it.first { x -> x.account.id == id } }
 
     init {
         Log.d("dao", "AccountRepository ctor")
