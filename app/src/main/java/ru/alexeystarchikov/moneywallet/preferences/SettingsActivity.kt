@@ -83,7 +83,7 @@ class SettingsActivity : SingleFragmentActivity(),
     }
 
     @SuppressLint("VisibleForTests")
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
             "app_theme" ->                 //Recreating app main activity when changing theme
                 TaskStackBuilder.create(this)

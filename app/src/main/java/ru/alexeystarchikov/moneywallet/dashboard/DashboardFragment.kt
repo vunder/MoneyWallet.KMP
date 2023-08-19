@@ -447,7 +447,10 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         return true
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String) {
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
+        if (key.isNullOrBlank())
+            return
+
         if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith(
                 "_balance"
             ))
