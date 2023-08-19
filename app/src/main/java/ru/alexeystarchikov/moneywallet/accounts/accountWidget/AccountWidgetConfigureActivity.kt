@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -32,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Inject
     lateinit var database: MoneyWalletDatabase
@@ -42,8 +44,20 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        mAppWidgetId = intent?.extras?.getInt(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
+
+        // If this activity was started with an intent without an app widget ID, finish with an error.
+        if (mAppWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            finish()
+            return
+        }
+
         setContent {
-            ListOfAccounts()
+            Content()
         }
     }
 
@@ -60,7 +74,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     private fun ListOfAccounts(accounts: List<AccountWithCurrency> = emptyList()) {
         LazyColumn {
             items(accounts) { item ->
-                Text("1 - $item")
+                AccountItem(item)
             }
         }
     }
@@ -74,7 +88,9 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         }
     ) {
         Row(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 8.dp)
         ) {
             RadioButton(selected = false, onClick = { /*TODO*/ })
             Image(
