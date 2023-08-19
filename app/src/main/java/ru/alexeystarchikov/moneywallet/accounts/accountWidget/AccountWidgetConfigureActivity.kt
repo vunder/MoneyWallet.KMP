@@ -5,9 +5,9 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,24 +25,29 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -80,6 +85,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         val accounts by database.accountRepo.allWithCurrencyAndBalance.collectAsStateWithLifecycle(
             emptyList()
         )
+        val checkedState = remember { mutableStateOf(emptyGuid()) }
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -87,7 +93,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     actions = {
                         IconButton(
                             onClick = { /*TODO*/ },
-                            enabled = false
+                            enabled = checkedState.value.isNotEmpty()
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_save_black_24dp),
@@ -100,23 +106,14 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                 )
             }
         ) { contentPadding ->
-            ListOfAccounts(accounts, contentPadding)
-        }
-    }
-
-    @Preview
-    @Composable
-    private fun ListOfAccounts(
-        accounts: List<AccountWithCurrency> = emptyList(),
-        contentPadding: PaddingValues = PaddingValues()
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-        ) {
-            items(accounts) { item ->
-                AccountItem(item)
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+            ) {
+                items(accounts) { item ->
+                    AccountItem(item, checkedState)
+                }
             }
         }
     }
@@ -127,14 +124,19 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         data: AccountWithCurrency = AccountWithCurrency().apply {
             account = Account(name = "My account")
             currency = Currency(suffix = "$")
-        }
+        },
+        checkedState: MutableState<UUID> = mutableStateOf(emptyGuid())
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(vertical = 8.dp)
+                .clickable { checkedState.value = data.account.id }
         ) {
-            RadioButton(selected = false, onClick = { /*TODO*/ })
+            RadioButton(
+                selected = checkedState.value == data.account.id,
+                onClick = { checkedState.value = data.account.id }
+            )
             Image(
                 painter = painterResource(id = R.drawable.account_type_bankaccount),
                 modifier = Modifier.size(40.dp),
