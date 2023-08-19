@@ -38,12 +38,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
@@ -96,19 +98,18 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     actions = {
                         IconButton(
                             onClick = {
-                                Prefs.saveAccountId(
-                                    this@AccountWidgetConfigureActivity,
-                                    appWidgetId,
-                                    checkedState.value
-                                )
-
                                 coroutineScope.launch {
                                     val manager =
                                         GlanceAppWidgetManager(this@AccountWidgetConfigureActivity)
                                     val widget = AccountWidget()
                                     val glanceIds = manager.getGlanceIds(widget.javaClass)
                                     glanceIds.forEach { glanceId ->
-                                        widget.update(this@AccountWidgetConfigureActivity, glanceId)
+                                        updateAppWidgetState(
+                                            this@AccountWidgetConfigureActivity, glanceId
+                                        ) {
+                                            it[AccountWidget.ACCOUNT_ID_KEY] =
+                                                checkedState.value.asString()
+                                        }
                                     }
                                 }
 
