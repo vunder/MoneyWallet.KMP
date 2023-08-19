@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -23,12 +24,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,8 +37,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -55,20 +58,19 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    private var mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-    private lateinit var mAccounts: List<AccountWithCurrency>
+    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mAppWidgetId = intent?.extras?.getInt(
+        appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         )
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
         // If this activity was started with an intent without an app widget ID, finish with an error.
-        if (mAppWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
             return
         }
@@ -86,13 +88,38 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
             emptyList()
         )
         val checkedState = remember { mutableStateOf(emptyGuid()) }
+        val coroutineScope = rememberCoroutineScope()
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = { Text(LocalContext.current.getString(R.string.widget_account_title)) },
                     actions = {
                         IconButton(
-                            onClick = { /*TODO*/ },
+                            onClick = {
+                                Prefs.saveAccountId(
+                                    this@AccountWidgetConfigureActivity,
+                                    appWidgetId,
+                                    checkedState.value
+                                )
+
+                                coroutineScope.launch {
+                                    val manager =
+                                        GlanceAppWidgetManager(this@AccountWidgetConfigureActivity)
+                                    val widget = AccountWidget()
+                                    val glanceIds = manager.getGlanceIds(widget.javaClass)
+                                    glanceIds.forEach { glanceId ->
+                                        widget.update(this@AccountWidgetConfigureActivity, glanceId)
+                                    }
+                                }
+
+                                val resultValue = Intent()
+                                resultValue.putExtra(
+                                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                                    appWidgetId
+                                )
+                                setResult(RESULT_OK, resultValue)
+                                finish()
+                            },
                             enabled = checkedState.value.isNotEmpty()
                         ) {
                             Icon(
