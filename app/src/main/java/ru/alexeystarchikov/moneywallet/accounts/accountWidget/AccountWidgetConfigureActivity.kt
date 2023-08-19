@@ -1,6 +1,101 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
+import android.appwidget.AppWidgetManager
+import android.os.Bundle
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+import javax.inject.Inject
 
-class AccountWidgetConfigureActivity: AppCompatActivity() {
+class AccountWidgetConfigureActivity : AppCompatActivity() {
+    @Inject
+    lateinit var database: MoneyWalletDatabase
+
+    private var mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private lateinit var mAccounts: List<AccountWithCurrency>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            ListOfAccounts()
+        }
+    }
+
+    @Composable
+    private fun Content() {
+        val accounts by database.accountRepo.allWithCurrencyAndBalance.collectAsStateWithLifecycle(
+            emptyList()
+        )
+        ListOfAccounts(accounts)
+    }
+
+    @Preview
+    @Composable
+    private fun ListOfAccounts(accounts: List<AccountWithCurrency> = emptyList()) {
+        LazyColumn {
+            items(accounts) { item ->
+                Text("1 - $item")
+            }
+        }
+    }
+
+    @Preview(heightDp = 50)
+    @Composable
+    private fun AccountItem(
+        data: AccountWithCurrency = AccountWithCurrency().apply {
+            account = Account(name = "My account")
+            currency = Currency(suffix = "$")
+        }
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            RadioButton(selected = false, onClick = { /*TODO*/ })
+            Image(
+                painter = painterResource(id = R.drawable.account_type_bankaccount),
+                modifier = Modifier.size(40.dp),
+                contentDescription = null
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(start = 8.dp),
+                verticalArrangement = Arrangement.Top,
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = data.account.name
+                )
+                Text(
+                    text = data.currency.amountToText(data.account.balance ?: BigDecimal.ZERO)
+                )
+            }
+        }
+    }
 }

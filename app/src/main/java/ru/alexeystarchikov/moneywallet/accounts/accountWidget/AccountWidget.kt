@@ -17,6 +17,7 @@ import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import ru.alexeystarchikov.moneywallet.R
@@ -58,7 +59,7 @@ class AccountWidget : GlanceAppWidget() {
             }
 
             Column(
-//                modifier = GlanceModifier.fillMaxHeight(),
+                modifier = GlanceModifier.wrapContentWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.Horizontal.End
             ) {
