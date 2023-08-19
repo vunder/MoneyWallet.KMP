@@ -181,7 +181,7 @@
                 android:resource="@xml/report_widget_info" />
         </receiver>
         <receiver
-            android:name=".accounts.accountWidget.AccountWidget"
+            android:name=".accounts.accountWidget.AccountWidgetReceiver"
             android:label="@string/widget_account_label"
             android:exported="false">
             <intent-filter>
