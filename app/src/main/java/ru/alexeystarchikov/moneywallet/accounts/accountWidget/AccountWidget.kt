@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -29,7 +28,6 @@ class AccountWidget : GlanceAppWidget() {
         }
     }
 
-    @Preview
     @Composable
     private fun WidgetContent() {
         Row(
@@ -66,7 +64,7 @@ class AccountWidget : GlanceAppWidget() {
             ) {
                 Image(
                     modifier = GlanceModifier.size(64.dp),
-                    provider = ImageProvider(R.drawable.ic_add_black_24dp),
+                    provider = ImageProvider(R.drawable.ic_add_white_24dp),
                     contentDescription = null
                 )
             }
