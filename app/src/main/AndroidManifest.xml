@@ -106,8 +106,10 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <activity android:name=".accounts.accountWidget.AccountWidgetConfigureActivity"
-            android:exported="false">
+        <activity
+            android:name=".accounts.accountWidget.AccountWidgetConfigureActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
