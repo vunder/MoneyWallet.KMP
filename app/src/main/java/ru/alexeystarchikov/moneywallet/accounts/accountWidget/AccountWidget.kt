@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
@@ -67,7 +68,16 @@ class AccountWidget : GlanceAppWidget() {
         ) {
             Image(
                 modifier = GlanceModifier.size(64.dp),
-                provider = ImageProvider(account.account.type.getImageResource()),
+                provider = if (account.account.hasImage())
+                    ImageProvider(
+                        decodeSampledBitmapFromResource(
+                            account.account.image!!,
+                            100,
+                            100
+                        )
+                    )
+                else
+                    ImageProvider(account.account.type.getImageResource()),
                 contentDescription = null
             )
             Column(
