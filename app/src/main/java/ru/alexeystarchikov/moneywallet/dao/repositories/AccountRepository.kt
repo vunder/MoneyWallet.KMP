@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.UUID
 
@@ -51,8 +52,8 @@ class AccountRepository(private val dao: AccountDao) {
                 .toDouble() > 1e-6
         ) {
             Log.d(
-                "accounts list",
-                "viewmodel: [${account.name}] Updating balance from ${account.balance} to $balance"
+                "dao",
+                "updateAccountBalance: [${account.name}] Updating balance from ${account.balance} to $balance"
             )
             account.balance = balance
             dao.update(account)
@@ -60,8 +61,20 @@ class AccountRepository(private val dao: AccountDao) {
         }
     }
 
-    fun getWithCurrency(id: UUID) = allWithCurrencyAndBalance
-        .map { it.first { x -> x.account.id == id } }
+    fun getWithCurrency(id: UUID): AccountWithCurrency? {
+        val data = dao.getWithCurrency(id) ?: return null
+        val account = data.account
+        if (account.balance == null) {
+            val balance = dao.getBalance(account.id)
+            Log.d(
+                "dao",
+                "getWithCurrency: [${account.name}] Updating balance from ${account.balance} to $balance"
+            )
+            account.balance = balance
+            dao.update(account)
+        }
+        return data
+    }
 
     init {
         Log.d("dao", "AccountRepository ctor")

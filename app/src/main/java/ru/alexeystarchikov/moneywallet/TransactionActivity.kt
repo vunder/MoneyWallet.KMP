@@ -17,7 +17,7 @@ import java.util.*
 class TransactionActivity : SingleFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1) {
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             val shortcutId = intent.extras?.getString(ShortcutsHelper.ID)
             if (!shortcutId.isNullOrBlank()) {
                 getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(shortcutId)
@@ -104,7 +104,7 @@ class TransactionActivity : SingleFragmentActivity() {
             TransactionActivity::class.java.name + ".EDIT_AND_EXECUTE"
         private val EXTRA_DATE = TransactionActivity::class.java.name + ".DATE"
         private val EXTRA_AMOUNT = TransactionActivity::class.java.name + ".AMOUNT"
-        private val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
+        val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
         val EXTRA_RECEIPT_INFO = TransactionActivity::class.java.name + ".RECEIPT_INFO"
 
         fun newIntentForAccount(packageContext: Context, accountId: UUID): Intent {

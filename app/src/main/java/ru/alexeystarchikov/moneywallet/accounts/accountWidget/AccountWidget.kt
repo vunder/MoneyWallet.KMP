@@ -2,14 +2,20 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
@@ -23,38 +29,45 @@ import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.glance.unit.ColorProvider
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
 import java.util.UUID
 
 
-class AccountWidget() : GlanceAppWidget() {
+class AccountWidget : GlanceAppWidget() {
+    internal var database: MoneyWalletDatabase? = null
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val accountId = currentState(key = ACCOUNT_ID_KEY)?.toUUID() ?: emptyGuid()
-//            database.accountRepo.getWithCurrency(accountId)
-            WidgetContent(accountId)
+            GlanceTheme {
+                WidgetContent(accountId)
+            }
         }
     }
 
     @Composable
     private fun WidgetContent(accountId: UUID = emptyGuid()) {
-//        val account by database.accountRepo.getWithCurrency(accountId)
-//            .collectAsStateWithLifecycle(null)
-//        if (account == null)
-//            return
+        if (database == null || accountId.isEmpty())
+            return
+        val account = database!!.accountRepo.getWithCurrency(accountId) ?: return
 
         Row(
             modifier = GlanceModifier.fillMaxSize()
         ) {
             Image(
                 modifier = GlanceModifier.size(64.dp),
-                provider = ImageProvider(R.drawable.account_type_bankaccount),
+                provider = ImageProvider(account.account.type.getImageResource()),
                 contentDescription = null
             )
             Column(
@@ -62,19 +75,33 @@ class AccountWidget() : GlanceAppWidget() {
                 verticalAlignment = Alignment.Vertical.Top,
                 horizontalAlignment = Alignment.Horizontal.Start
             ) {
+                val textColor =
+                    ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
                 Text(
-                    style = TextStyle(fontSize = 18.sp),
-                    text = "account"//account!!.account.name
+                    style = TextStyle(fontSize = 18.sp, color = textColor),
+                    text = account.account.name
                 )
                 Text(
-                    style = TextStyle(fontSize = 11.sp),
-                    text = accountId.asString()// account!!.account.type.toString()
+                    style = TextStyle(fontSize = 11.sp, color = textColor),
+                    text = LocalContext.current.getString(
+                        when (account.account.type) {
+                            AccountType.BankAccount -> R.string.account_type_bankaccount
+                            AccountType.Cash -> R.string.account_type_cash
+                            AccountType.Credit -> R.string.account_type_credit
+                            AccountType.CreditCard -> R.string.account_type_creditcard
+                            AccountType.DebitCard -> R.string.account_type_debitcard
+                            AccountType.Investments -> R.string.account_type_investments
+                            AccountType.Loan -> R.string.account_type_loan
+                            AccountType.Deposit -> R.string.account_type_deposit
+                            AccountType.Other -> R.string.account_type_other
+                        }
+                    )
                 )
                 Text(
-                    style = TextStyle(fontSize = 18.sp),
-                    text = "$0"
-                    //account!!.currency.amountToText(
-                    //account!!.account.balance ?: BigDecimal.ZERO)
+                    style = TextStyle(fontSize = 18.sp, color = textColor),
+                    text = account.currency.amountToText(
+                        account.account.balance ?: BigDecimal.ZERO
+                    )
                 )
             }
 
@@ -84,7 +111,9 @@ class AccountWidget() : GlanceAppWidget() {
                 horizontalAlignment = Alignment.Horizontal.End
             ) {
                 Image(
-                    modifier = GlanceModifier.size(64.dp),
+                    modifier = GlanceModifier.size(64.dp).clickable(
+                        actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
+                    ),
                     provider = ImageProvider(R.drawable.ic_add_white_24dp),
                     contentDescription = null
                 )
@@ -94,5 +123,6 @@ class AccountWidget() : GlanceAppWidget() {
 
     companion object {
         val ACCOUNT_ID_KEY = stringPreferencesKey("ACCOUNT_ID")
+        private val ID_KEY = ActionParameters.Key<String>(TransactionActivity.EXTRA_ACCOUNT_ID)
     }
 }
