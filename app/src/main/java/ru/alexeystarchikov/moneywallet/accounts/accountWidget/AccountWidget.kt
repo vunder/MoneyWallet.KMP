@@ -18,6 +18,7 @@ import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
@@ -35,6 +36,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
@@ -72,7 +74,15 @@ class AccountWidget : GlanceAppWidget() {
                 .fillMaxSize()
                 .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp)
+                .clickable(
+                    actionStartActivity<AccountDetailsActivity>(
+                        actionParametersOf(
+                            ActionParameters.Key<String>(AccountDetailsActivity.EXTRA_ACCOUNT_ID) to accountId.asString(),
+                            ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.account.type.value
+                        )
+                    )
+                ).cornerRadius(20.dp),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             val textColor =
@@ -91,10 +101,10 @@ class AccountWidget : GlanceAppWidget() {
                     ImageProvider(account.account.type.getImageResource()),
                 contentDescription = null,
                 colorFilter =
-                    if (account.account.hasImage())
-                        null
-                    else
-                        ColorFilter.tint(textColor)
+                if (account.account.hasImage())
+                    null
+                else
+                    ColorFilter.tint(textColor)
             )
             Column(
                 modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),

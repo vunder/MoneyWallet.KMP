@@ -905,7 +905,7 @@
     <string name="widget_report_title">Параметры виджета отчета</string>
 
     <!-- Account widget -->
-    <string name="widget_account_label">Cxgn</string>
+    <string name="widget_account_label">Счет</string>
     <string name="widget_account_title">Параметры виджета счета</string>
 
     <!-- QR Scanner -->
