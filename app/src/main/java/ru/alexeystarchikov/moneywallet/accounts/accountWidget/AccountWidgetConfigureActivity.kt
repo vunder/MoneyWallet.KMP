@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,7 +47,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -166,11 +169,22 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                 selected = checkedState.value == data.account.id,
                 onClick = { checkedState.value = data.account.id }
             )
-            Image(
-                painter = painterResource(id = R.drawable.account_type_bankaccount),
-                modifier = Modifier.size(40.dp),
-                contentDescription = null
-            )
+            if (data.account.hasImage())
+                Image(
+                    bitmap = decodeSampledBitmapFromResource(
+                        data.account.image!!,
+                        100,
+                        100
+                    ).asImageBitmap(),
+                    modifier = Modifier.size(40.dp),
+                    contentDescription = null
+                )
+            else
+                Image(
+                    painter = painterResource(id = data.account.type.getImageResource()),
+                    modifier = Modifier.size(40.dp),
+                    contentDescription = null
+                )
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
