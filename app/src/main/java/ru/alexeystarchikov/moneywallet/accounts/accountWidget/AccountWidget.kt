@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -41,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
@@ -68,11 +70,13 @@ class AccountWidget : GlanceAppWidget() {
         Row(
             modifier = GlanceModifier
                 .fillMaxSize()
-//                .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
-                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
+                .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
+//                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
+            val textColor =
+                ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary)))
             Image(
                 modifier = GlanceModifier.size(64.dp),
                 provider = if (account.account.hasImage())
@@ -85,15 +89,18 @@ class AccountWidget : GlanceAppWidget() {
                     )
                 else
                     ImageProvider(account.account.type.getImageResource()),
-                contentDescription = null
+                contentDescription = null,
+                colorFilter =
+                    if (account.account.hasImage())
+                        null
+                    else
+                        ColorFilter.tint(textColor)
             )
             Column(
                 modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),
                 verticalAlignment = Alignment.Vertical.CenterVertically,
                 horizontalAlignment = Alignment.Horizontal.Start
             ) {
-//                val textColor =
-//                    ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
                 Text(
                     style = TextStyle(fontSize = 18.sp),
                     text = account.account.name
@@ -132,7 +139,8 @@ class AccountWidget : GlanceAppWidget() {
                         actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
                     ),
                     provider = ImageProvider(R.drawable.ic_add_black_24dp),
-                    contentDescription = null
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(textColor)
                 )
             }
         }
