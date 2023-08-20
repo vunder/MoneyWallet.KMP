@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,16 +125,14 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                                     val manager =
                                         GlanceAppWidgetManager(this@AccountWidgetConfigureActivity)
                                     val widget = AccountWidget()
-                                    val glanceIds = manager.getGlanceIds(widget.javaClass)
-                                    glanceIds.forEach { glanceId ->
-                                        updateAppWidgetState(
-                                            this@AccountWidgetConfigureActivity, glanceId
-                                        ) {
-                                            it[AccountWidget.ACCOUNT_ID_KEY] =
-                                                checkedState.value.asString()
-                                        }
-                                        widget.update(this@AccountWidgetConfigureActivity, glanceId)
+                                    val glanceId = manager.getGlanceIdBy(appWidgetId)
+                                    updateAppWidgetState(
+                                        this@AccountWidgetConfigureActivity, glanceId
+                                    ) {
+                                        it[AccountWidget.ACCOUNT_ID_KEY] =
+                                            checkedState.value.asString()
                                     }
+                                    widget.update(this@AccountWidgetConfigureActivity, glanceId)
 
                                     val resultValue = Intent()
                                     resultValue.putExtra(

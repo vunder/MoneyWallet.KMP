@@ -18,12 +18,14 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
@@ -64,7 +66,12 @@ class AccountWidget : GlanceAppWidget() {
         val account = database!!.accountRepo.getWithCurrency(accountId) ?: return
 
         Row(
-            modifier = GlanceModifier.fillMaxSize()
+            modifier = GlanceModifier
+                .fillMaxSize()
+//                .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
+                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             Image(
                 modifier = GlanceModifier.size(64.dp),
@@ -81,18 +88,18 @@ class AccountWidget : GlanceAppWidget() {
                 contentDescription = null
             )
             Column(
-                modifier = GlanceModifier.fillMaxHeight().padding(start = 8.dp),
-                verticalAlignment = Alignment.Vertical.Top,
+                modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),
+                verticalAlignment = Alignment.Vertical.CenterVertically,
                 horizontalAlignment = Alignment.Horizontal.Start
             ) {
-                val textColor =
-                    ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
+//                val textColor =
+//                    ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
                 Text(
-                    style = TextStyle(fontSize = 18.sp, color = textColor),
+                    style = TextStyle(fontSize = 18.sp),
                     text = account.account.name
                 )
                 Text(
-                    style = TextStyle(fontSize = 11.sp, color = textColor),
+                    style = TextStyle(fontSize = 11.sp),
                     text = LocalContext.current.getString(
                         when (account.account.type) {
                             AccountType.BankAccount -> R.string.account_type_bankaccount
@@ -108,7 +115,7 @@ class AccountWidget : GlanceAppWidget() {
                     )
                 )
                 Text(
-                    style = TextStyle(fontSize = 18.sp, color = textColor),
+                    style = TextStyle(fontSize = 18.sp),
                     text = account.currency.amountToText(
                         account.account.balance ?: BigDecimal.ZERO
                     )
@@ -116,7 +123,7 @@ class AccountWidget : GlanceAppWidget() {
             }
 
             Column(
-                modifier = GlanceModifier.wrapContentWidth(),
+                modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.Horizontal.End
             ) {
@@ -124,7 +131,7 @@ class AccountWidget : GlanceAppWidget() {
                     modifier = GlanceModifier.size(64.dp).clickable(
                         actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
                     ),
-                    provider = ImageProvider(R.drawable.ic_add_white_24dp),
+                    provider = ImageProvider(R.drawable.ic_add_black_24dp),
                     contentDescription = null
                 )
             }
