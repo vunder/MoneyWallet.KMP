@@ -82,7 +82,7 @@ class AccountWidget : GlanceAppWidget() {
                             ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.account.type.value
                         )
                     )
-                ).cornerRadius(20.dp),
+                ),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
             val textColor =
