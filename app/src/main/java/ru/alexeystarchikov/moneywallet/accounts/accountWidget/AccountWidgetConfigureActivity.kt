@@ -46,17 +46,21 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
 
 @AndroidEntryPoint
 class AccountWidgetConfigureActivity : AppCompatActivity() {
@@ -89,9 +93,24 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Preview
     @Composable
     private fun Content() {
-        val accounts by database.accountRepo.allWithCurrencyAndBalance.collectAsStateWithLifecycle(
+        val sourceAccounts by database.accountRepo.allWithCurrencyAndBalance.collectAsStateWithLifecycle(
             emptyList()
         )
+        val accounts = sourceAccounts.toMutableList()
+        val orderString = PreferencesHelper.getAccountsOrder(LocalContext.current)
+        if (orderString.isNotEmpty()) {
+            val order = orderString
+                .split(",".toRegex())
+                .filter { it.isNotBlank() }
+                .map { it.toUUID() }
+            for ((index, id) in order.withIndex()) {
+                accounts.find { it.account.id == id }?.let {
+                    accounts.remove(it)
+                    val newIndex = max(0, min(index, accounts.size - 1))
+                    accounts.add(newIndex, it)
+                }
+            }
+        }
         val checkedState = remember { mutableStateOf(emptyGuid()) }
         val coroutineScope = rememberCoroutineScope()
         Scaffold(
