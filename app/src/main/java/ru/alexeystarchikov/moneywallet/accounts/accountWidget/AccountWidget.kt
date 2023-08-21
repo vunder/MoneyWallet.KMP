@@ -220,10 +220,10 @@ class AccountWidget : GlanceAppWidget() {
                 ImageProvider(account.type.getImageResource()),
             contentDescription = null,
             colorFilter =
-            if (account.hasImage())
-                null
-            else
-                ColorFilter.tint(getTextColor())
+                if (account.hasImage())
+                    null
+                else
+                    ColorFilter.tint(getTextColor())
         )
     }
 
