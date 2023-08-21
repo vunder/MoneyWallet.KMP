@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -29,6 +30,7 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -60,7 +62,10 @@ open class App : Application(),
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
     private val mSyncFlow = MutableSharedFlow<Long>()
-    private var mJob: Job? = null
+    private val transactionChangeFlow = MutableSharedFlow<Long>()
+    private val changedAccounts = mutableSetOf<UUID>()
+    private var job4Sync: Job? = null
+    private var job4Changes: Job? = null
     private val mEventsReceiver = EventsReceiver()
 
     @Inject
@@ -108,9 +113,7 @@ open class App : Application(),
         PreferenceManager.getDefaultSharedPreferences(this)
             .registerOnSharedPreferenceChangeListener(this)
 
-        if (PreferencesHelper.getAutoSyncEnabled(this)) {
-            subscribe()
-        }
+        subscribe()
 
         triggerWidgetsOnAppUpdate(this)
 
@@ -268,9 +271,10 @@ open class App : Application(),
                     false
                 ) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
             ) {
+                unsubscribe()
                 subscribe()
             } else {
-                unsubscribe()
+                unsubscribe(false)
             }
         }
     }
@@ -342,22 +346,55 @@ open class App : Application(),
     }
 
     private fun subscribe() {
-        mJob = CoroutineScope(Dispatchers.IO).launch {
-            mSyncFlow
-                .debounce(10.seconds)
-                .collect { onTransactionNotification() }
+        if (PreferencesHelper.getAutoSyncEnabled(this))
+            job4Sync = CoroutineScope(Dispatchers.IO).launch {
+                mSyncFlow
+                    .debounce(10.seconds)
+                    .collect { onTransactionNotification() }
+            }
+        job4Changes = CoroutineScope(Dispatchers.IO).launch {
+            transactionChangeFlow
+                .debounce(5.seconds)
+                .collect { onAccountUpdated() }
         }
 
         mEventsReceiver
-            .subscribe<TransactionNotificationPair> { mSyncFlow.emit(Date().time) }
+            .subscribe<TransactionNotificationPair> {
+                mSyncFlow.emit(Date().time)
+                val oldSize = changedAccounts.size
+                if (it.first?.Transaction?.Amount != it.second?.Transaction?.Amount) {
+                    it.first?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                    it.second?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                }
+                if (it.first?.OtherTransaction?.Amount != it.second?.OtherTransaction?.Amount) {
+                    it.first?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                    it.second?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                }
+                if (it.first?.Transaction?.Account?.id != it.second?.Transaction?.Account?.id) {
+                    it.first?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                    it.second?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                }
+                if (it.first?.OtherTransaction?.Account?.id != it.second?.OtherTransaction?.Account?.id) {
+                    it.first?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                    it.second?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
+                }
+                if (oldSize != changedAccounts.size) {
+                    Log.d("app", "pushing transactionChangeFlow")
+                    transactionChangeFlow.emit(Date().time)
+                }
+            }
         mEventsReceiver
             .subscribe<DataChangeNotification> { mSyncFlow.emit(Date().time) }
     }
 
-    private fun unsubscribe() {
-        mJob?.cancel()
-        mJob = null
-        mEventsReceiver.unsubscribe()
+    private fun unsubscribe(fullUnsubscribe: Boolean = true) {
+        job4Sync?.cancel()
+        job4Sync = null
+        if (fullUnsubscribe) {
+            job4Changes?.cancel()
+            job4Changes = null
+            mEventsReceiver.unsubscribe()
+        }
     }
 
     private fun onTransactionNotification() {
@@ -369,6 +406,15 @@ open class App : Application(),
                 autoLaunch = true,
                 wifiOnly = PreferencesHelper.getAutoSyncWifiOnly(this)
             )
+        }
+    }
+
+    private fun onAccountUpdated() {
+        Log.d("app", "onAccountUpdated $changedAccounts")
+        val tempSet = changedAccounts.toSet()
+        changedAccounts.clear()
+        CoroutineScope(Dispatchers.Default).launch {
+            this@App.applicationContext.updateAccountWidgets(tempSet)
         }
     }
 
