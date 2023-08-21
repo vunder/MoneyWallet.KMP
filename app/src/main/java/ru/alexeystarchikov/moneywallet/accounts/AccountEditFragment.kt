@@ -39,10 +39,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -51,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.math.BigDecimal
@@ -345,7 +348,11 @@ class AccountEditFragment : FragmentBase() {
         } else {
             binding.nameLayout.error = null
         }
-        viewModel.save(requireContext())
+        val updatedAccount = viewModel.save(requireContext())
+        GlobalBus.post(DataChangeNotification("AccountWithCurrency", AccountWithCurrency().apply {
+            account = updatedAccount
+            currency = viewModel.currency!!
+        }))
         if (viewModel.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
             updateAllWidgets(context)
         }

@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -45,22 +43,16 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.math.BigDecimal
 import javax.inject.Inject
 import kotlin.math.max
@@ -133,33 +125,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                                         this@AccountWidgetConfigureActivity, glanceId
                                     ) {
                                         val data = checkedState.value!!
-                                        it[AccountWidget.ACCOUNT_ID_KEY] =
-                                            data.account.id.asString()
-                                        it[AccountWidget.ACCOUNT] = Json.encodeToString(
-                                            AccountModel(
-                                                name = data.account.name,
-                                                type = data.account.type,
-                                                balance = data.account.balance!!.toDouble()
-                                            )
-                                        )
-                                        if (data.account.hasImage()) {
-                                            val bitmap = decodeSampledBitmapFromResource(
-                                                data.account.image!!,
-                                                200,
-                                                200
-                                            )
-                                            it[AccountWidget.ACCOUNT_IMAGE] = Json.encodeToString(
-                                                bitmapToPNGByteArray(bitmap)
-                                            )
-                                            bitmap.recycle()
-                                        }
-                                        it[AccountWidget.CURRENCY] = Json.encodeToString(
-                                            CurrencyModel(
-                                                suffix = data.currency.suffix!!,
-                                                isPrefix = data.currency.isPrefix,
-                                                digits = data.currency.digits
-                                            )
-                                        )
+                                        it.saveAccount(data.account, data.currency)
                                     }
                                     widget.update(this@AccountWidgetConfigureActivity, glanceId)
 
@@ -246,45 +212,6 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     text = data.currency.amountToText(data.account.balance ?: BigDecimal.ZERO)
                 )
             }
-        }
-    }
-
-    private fun doResize(bitmap: Bitmap): ByteArray {
-        var bytes: ByteArray?
-        var scale = max(1f, bitmap.byteCount / 2_000_000f)
-        do {
-            //Reducing by 10% until we'd fix image size limit
-            val reducedBitmap = reduceSize(bitmap, scale)
-            bytes = bitmapToPNGByteArray(reducedBitmap)
-            reducedBitmap.recycle()
-            scale *= 0.9f
-        } while (bytes!!.size > 2_000_000)
-        bitmap.recycle()
-        return bytes
-    }
-
-    private fun reduceSize(bitmap: Bitmap, scale: Float): Bitmap {
-        val width = bitmap.width
-        val height = bitmap.height
-        // CREATE A MATRIX FOR THE MANIPULATION
-        val matrix = Matrix()
-        // RESIZE THE BIT MAP
-        matrix.postScale(scale, scale)
-
-        // "RECREATE" THE NEW BITMAP
-        return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false)
-    }
-
-    private fun bitmapToPNGByteArray(bitmap: Bitmap): ByteArray? {
-        return try {
-            val stream = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-            val bytes = stream.toByteArray()
-            stream.close()
-            bytes
-        } catch (e: IOException) {
-            CrashesHelper.logError(e, "AccountWidgetConfigureActivity.bitmapToJPEGByteArray")
-            null
         }
     }
 }

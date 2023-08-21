@@ -25,15 +25,18 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -354,7 +357,7 @@ open class App : Application(),
             }
         job4Changes = CoroutineScope(Dispatchers.IO).launch {
             transactionChangeFlow
-                .debounce(5.seconds)
+                .debounce(1.seconds)
                 .collect { onAccountUpdated() }
         }
 
@@ -384,7 +387,13 @@ open class App : Application(),
                 }
             }
         mEventsReceiver
-            .subscribe<DataChangeNotification> { mSyncFlow.emit(Date().time) }
+            .subscribe<DataChangeNotification> {
+                mSyncFlow.emit(Date().time)
+                if (it.dataTable == "AccountWithCurrency") {
+                    val data = it.model as AccountWithCurrency
+                    this.updateAccountWidget(data.account, data.currency)
+                }
+            }
     }
 
     private fun unsubscribe(fullUnsubscribe: Boolean = true) {
@@ -413,8 +422,10 @@ open class App : Application(),
         Log.d("app", "onAccountUpdated $changedAccounts")
         val tempSet = changedAccounts.toSet()
         changedAccounts.clear()
-        CoroutineScope(Dispatchers.Default).launch {
-            this@App.applicationContext.updateAccountWidgets(tempSet)
+        CoroutineScope(Dispatchers.IO).launch {
+            val accounts = mDatabase.accountRepo.allWithCurrency.first()
+                .filter { tempSet.contains(it.account.id) }
+            this@App.applicationContext.updateAccountWidgets(accounts)
         }
     }
 
