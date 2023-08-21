@@ -227,7 +227,7 @@ class AccountEditViewModel @Inject constructor(
         }
     }
 
-    fun save(context: Context) {
+    fun save(context: Context): Account {
         val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         account!!.name = name!!
         account.type = type
@@ -257,5 +257,7 @@ class AccountEditViewModel @Inject constructor(
             }
         }
         GlobalBus.post(DataChangeNotification("Account", account))
+
+        return account
     }
 }

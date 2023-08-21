@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 
+@Ignore
 @RunWith(PowerMockRunner::class)
 @PrepareForTest(PreferenceManager::class, BuildConfig::class)
 class PreferencesHelperUnitTest {

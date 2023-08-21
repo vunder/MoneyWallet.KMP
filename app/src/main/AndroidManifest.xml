@@ -106,6 +106,14 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".accounts.accountWidget.AccountWidgetConfigureActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <uses-library
             android:name="org.apache.http.legacy"
@@ -173,6 +181,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/report_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".accounts.accountWidget.AccountWidgetReceiver"
+            android:label="@string/widget_account_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/account_widget_info" />
         </receiver>
         <receiver android:name=".ActionReceiver" android:exported="false"/>
 

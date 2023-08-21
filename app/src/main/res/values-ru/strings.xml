@@ -904,6 +904,10 @@
     <string name="widget_report_label">Отчеты</string>
     <string name="widget_report_title">Параметры виджета отчета</string>
 
+    <!-- Account widget -->
+    <string name="widget_account_label">Счет</string>
+    <string name="widget_account_title">Параметры виджета счета</string>
+
     <!-- QR Scanner -->
     <string name="qrcode_scan">Сканировать</string>
     <string name="qrcode_error">Ошибка обработки QR-кода</string>
