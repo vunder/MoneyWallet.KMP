@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -18,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -26,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.Date
-import java.util.UUID
 
 suspend fun Context.updateAllAccountWidgets() {
     val manager = GlanceAppWidgetManager(this)
@@ -54,7 +51,6 @@ suspend fun Context.updateAccountWidgets(accounts: List<AccountWithCurrency>) {
             accounts.firstOrNull { it.account.id == id }?.let { data ->
                 updateAppWidgetState(this, glanceId) {
                     it.saveAccount(data.account, data.currency)
-                    //                it[longPreferencesKey("date")] = Date().time
                 }
                 widget.update(this, glanceId)
             }
@@ -74,7 +70,6 @@ suspend fun Context.updateAccountWidget(account: Account, currency: Currency) {
         if (id.isNotEmpty() && account.id == id) {
             updateAppWidgetState(this, glanceId) {
                 it.saveAccount(account, currency)
-//                it[longPreferencesKey("date")] = Date().time
             }
             widget.update(this, glanceId)
         }

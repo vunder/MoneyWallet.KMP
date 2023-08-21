@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -111,10 +112,11 @@ class AccountWidget : GlanceAppWidget() {
         }
     }
 
+    @Composable
     private fun commonWidgetModifier(account: Account) = GlanceModifier
         .fillMaxSize()
-        .background(ColorProvider(Color.White))
-//                .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
+//        .background(ColorProvider(Color.White))
+        .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
         .padding(8.dp)
         .clickable(
