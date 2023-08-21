@@ -141,22 +141,20 @@ class AccountWidget : GlanceAppWidget() {
             Column(
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                Row {
-                    AccountImage(account, 20)
-                    Text(
-                        modifier = GlanceModifier.padding(start = 8.dp),
-                        style = TextStyle(fontSize = 15.sp),
-                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
-                    )
-                }
+                AccountImage(account, 25)
                 Text(
                     style = TextStyle(fontSize = 14.sp),
                     text = account.name
                 )
+                Text(
+                    modifier = GlanceModifier.padding(start = 8.dp),
+                    style = TextStyle(fontSize = 15.sp),
+                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                )
             }
             Box(
                 modifier = GlanceModifier.fillMaxSize(),
-                contentAlignment = Alignment.BottomEnd
+                contentAlignment = Alignment.TopEnd
             ) {
                 AddTransactionImage(accountId = account.id, size = 20)
             }
