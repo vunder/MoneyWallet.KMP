@@ -236,16 +236,6 @@ class CalendarViewFragment : FragmentBase() {
             }
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
-            val date = LocalDate.now()
-            CoroutineScope(Dispatchers.IO).launch {
-                val transactionsDate = Date.from(
-                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-                )
-                showTransactionsForDay(transactionsDate)
-            }
-        }
-
         binding.nextMonthImage.setOnClickListener {
             binding.calendarView.findFirstVisibleMonth()?.let {
                 binding.calendarView.smoothScrollToMonth(it.yearMonth.nextMonth)
@@ -302,8 +292,32 @@ class CalendarViewFragment : FragmentBase() {
         // Setting toolbar color programmatically
         binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
 
+        CoroutineScope(Dispatchers.IO).launch {
+            val date = LocalDate.now()
+            CoroutineScope(Dispatchers.IO).launch {
+                val transactionsDate = Date.from(
+                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                )
+                showTransactionsForDay(transactionsDate)
+            }
+        }
+
         return binding.root
     }
+
+//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+//        super.onViewCreated(view, savedInstanceState)
+//
+//        CoroutineScope(Dispatchers.IO).launch {
+//            val date = LocalDate.now()
+//            CoroutineScope(Dispatchers.IO).launch {
+//                val transactionsDate = Date.from(
+//                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+//                )
+//                showTransactionsForDay(transactionsDate)
+//            }
+//        }
+//    }
 
     override fun onDestroy() {
         super.onDestroy()
