@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -35,10 +36,12 @@ import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -47,43 +50,64 @@ import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 
 
 class AccountWidget : GlanceAppWidget() {
-    internal var database: MoneyWalletDatabase? = null
-
     override val sizeMode: SizeMode
         get() = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val accountId = currentState(key = ACCOUNT_ID_KEY)?.toUUID() ?: emptyGuid()
+            if (accountId.isEmpty())
+                return@provideContent
+
+            val accountJson = currentState(key = ACCOUNT) ?: ""
+            val account = Json.decodeFromString<AccountModel>(accountJson)
+            val accountImageJson = currentState(key = ACCOUNT_IMAGE) ?: ""
+            val accountImage = if (accountImageJson.isNotBlank())
+                Json.decodeFromString<ByteArray>(accountImageJson)
+            else
+                null
+            val currencyJson = currentState(key = CURRENCY) ?: ""
+            val currency = Json.decodeFromString<CurrencyModel>(currencyJson)
             GlanceTheme {
-                WidgetContent(accountId)
+                WidgetContent(
+                    Account(
+                        id = accountId,
+                        name = account.name,
+                        type = account.type,
+                        balance = BigDecimal(account.balance),
+                        image = accountImage
+                    ),
+                    Currency(
+                        suffix = currency.suffix,
+                        isPrefix = currency.isPrefix,
+                        digits = currency.digits
+                    )
+                )
             }
         }
     }
 
     @Composable
-    private fun WidgetContent(accountId: UUID = emptyGuid()) {
-        if (database == null || accountId.isEmpty())
-            return
-        val account = database!!.accountRepo.getWithCurrency(accountId) ?: return
+    private fun WidgetContent(account: Account, currency: Currency) {
         val size = LocalSize.current
         Log.d("account widget", "$size")
 
         if (size.width > 250.dp) {
             Log.d("account widget", "wide")
-            WideWidget(account.account, account.currency)
+            WideWidget(account, currency)
         } else if (size.width > 200.dp) {
             Log.d("account widget", "medium")
-            MediumWidget(account.account, account.currency)
+            MediumWidget(account, currency)
         } else {
             Log.d("account widget", "small")
-            SmallWidget(account.account, account.currency)
+            SmallWidget(account, currency)
         }
     }
 
@@ -220,10 +244,10 @@ class AccountWidget : GlanceAppWidget() {
                 ImageProvider(account.type.getImageResource()),
             contentDescription = null,
             colorFilter =
-                if (account.hasImage())
-                    null
-                else
-                    ColorFilter.tint(getTextColor())
+            if (account.hasImage())
+                null
+            else
+                ColorFilter.tint(getTextColor())
         )
     }
 
@@ -243,6 +267,9 @@ class AccountWidget : GlanceAppWidget() {
 
     companion object {
         val ACCOUNT_ID_KEY = stringPreferencesKey("ACCOUNT_ID")
+        val ACCOUNT = stringPreferencesKey("ACCOUNT_JSON")
+        val ACCOUNT_IMAGE = stringPreferencesKey("ACCOUNT_IMAGE")
+        val CURRENCY = stringPreferencesKey("CURRENCY_JSON")
         private val ID_KEY = ActionParameters.Key<String>(TransactionActivity.EXTRA_ACCOUNT_ID)
     }
 }
