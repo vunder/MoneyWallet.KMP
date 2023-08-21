@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -13,15 +14,19 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
@@ -42,15 +47,19 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 
 
 class AccountWidget : GlanceAppWidget() {
     internal var database: MoneyWalletDatabase? = null
+
+    override val sizeMode: SizeMode
+        get() = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -66,93 +75,173 @@ class AccountWidget : GlanceAppWidget() {
         if (database == null || accountId.isEmpty())
             return
         val account = database!!.accountRepo.getWithCurrency(accountId) ?: return
+        val size = LocalSize.current
+        Log.d("account widget", "$size")
 
-        Row(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(ColorProvider(Color.White))
+        if (size.width > 250.dp) {
+            Log.d("account widget", "wide")
+            WideWidget(account.account, account.currency)
+        } else if (size.width > 200.dp) {
+            Log.d("account widget", "medium")
+            MediumWidget(account.account, account.currency)
+        } else {
+            Log.d("account widget", "small")
+            SmallWidget(account.account, account.currency)
+        }
+    }
+
+    private fun commonWidgetModifier(account: Account) = GlanceModifier
+        .fillMaxSize()
+        .background(ColorProvider(Color.White))
 //                .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
-                .padding(horizontal = 8.dp)
-                .clickable(
-                    actionStartActivity<AccountDetailsActivity>(
-                        actionParametersOf(
-                            ActionParameters.Key<String>(AccountDetailsActivity.EXTRA_ACCOUNT_ID) to accountId.asString(),
-                            ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.account.type.value
-                        )
-                    )
-                ),
-            verticalAlignment = Alignment.Vertical.CenterVertically
-        ) {
-            val textColor =
-                ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary)))
-            Image(
-                modifier = GlanceModifier.size(64.dp),
-                provider = if (account.account.hasImage())
-                    ImageProvider(
-                        decodeSampledBitmapFromResource(
-                            account.account.image!!,
-                            100,
-                            100
-                        )
-                    )
-                else
-                    ImageProvider(account.account.type.getImageResource()),
-                contentDescription = null,
-                colorFilter =
-                if (account.account.hasImage())
-                    null
-                else
-                    ColorFilter.tint(textColor)
+        .padding(8.dp)
+        .clickable(
+            actionStartActivity<AccountDetailsActivity>(
+                actionParametersOf(
+                    ActionParameters.Key<String>(AccountDetailsActivity.EXTRA_ACCOUNT_ID) to account.id.asString(),
+                    ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.type.value
+                )
             )
+        )
+
+    @Composable
+    private fun getTextColor() =
+        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary)))
+
+    @Composable
+    private fun SmallWidget(account: Account, currency: Currency) {
+        Box(
+            modifier = commonWidgetModifier(account),
+            contentAlignment = Alignment.CenterStart
+        ) {
             Column(
-                modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),
-                verticalAlignment = Alignment.Vertical.CenterVertically,
-                horizontalAlignment = Alignment.Horizontal.Start
+                verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                Text(
-                    style = TextStyle(fontSize = 18.sp),
-                    text = account.account.name
-                )
-                Text(
-                    style = TextStyle(fontSize = 11.sp),
-                    text = LocalContext.current.getString(
-                        when (account.account.type) {
-                            AccountType.BankAccount -> R.string.account_type_bankaccount
-                            AccountType.Cash -> R.string.account_type_cash
-                            AccountType.Credit -> R.string.account_type_credit
-                            AccountType.CreditCard -> R.string.account_type_creditcard
-                            AccountType.DebitCard -> R.string.account_type_debitcard
-                            AccountType.Investments -> R.string.account_type_investments
-                            AccountType.Loan -> R.string.account_type_loan
-                            AccountType.Deposit -> R.string.account_type_deposit
-                            AccountType.Other -> R.string.account_type_other
-                        }
+                Row {
+                    AccountImage(account, 20)
+                    Text(
+                        modifier = GlanceModifier.padding(start = 8.dp),
+                        style = TextStyle(fontSize = 15.sp),
+                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                     )
-                )
+                }
                 Text(
-                    style = TextStyle(fontSize = 18.sp),
-                    text = account.currency.amountToText(
-                        account.account.balance ?: BigDecimal.ZERO
-                    )
+                    style = TextStyle(fontSize = 14.sp),
+                    text = account.name
                 )
             }
-
-            Column(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalAlignment = Alignment.Horizontal.End
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomEnd
             ) {
-                Image(
-                    modifier = GlanceModifier.size(64.dp).clickable(
-                        actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
-                    ),
-                    provider = ImageProvider(R.drawable.ic_add_black_24dp),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(textColor)
-                )
+                AddTransactionImage(accountId = account.id, size = 20)
             }
         }
+    }
+
+    @Composable
+    private fun MediumWidget(account: Account, currency: Currency) {
+        Box(
+            modifier = commonWidgetModifier(account),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Column(
+                verticalAlignment = Alignment.Vertical.CenterVertically
+            ) {
+                Row {
+                    AccountImage(account, 20)
+                    Text(
+                        modifier = GlanceModifier.padding(start = 8.dp),
+                        style = TextStyle(fontSize = 15.sp),
+                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                    )
+                }
+                Text(
+                    style = TextStyle(fontSize = 14.sp),
+                    text = account.name
+                )
+            }
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.TopEnd
+            ) {
+                AddTransactionImage(accountId = account.id, size = 30)
+            }
+        }
+    }
+
+    @Composable
+    private fun WideWidget(account: Account, currency: Currency) {
+        Box(
+            modifier = commonWidgetModifier(account),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Row(
+                verticalAlignment = Alignment.Vertical.CenterVertically
+            ) {
+                AccountImage(account, 64)
+                Column(
+                    modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),
+                    verticalAlignment = Alignment.Vertical.CenterVertically,
+                    horizontalAlignment = Alignment.Horizontal.Start
+                ) {
+                    Text(
+                        style = TextStyle(fontSize = 17.sp),
+                        text = account.name,
+                        maxLines = 2
+                    )
+                    Text(
+                        style = TextStyle(fontSize = 18.sp),
+                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                    )
+                }
+            }
+
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomEnd
+            ) {
+                AddTransactionImage(accountId = account.id, size = 30)
+            }
+        }
+    }
+
+    @Composable
+    private fun AccountImage(account: Account, dpSize: Int) {
+        Image(
+            modifier = GlanceModifier.size(dpSize.dp),
+            provider = if (account.hasImage())
+                ImageProvider(
+                    decodeSampledBitmapFromResource(
+                        account.image!!,
+                        dpSize * 2,
+                        dpSize * 2
+                    )
+                )
+            else
+                ImageProvider(account.type.getImageResource()),
+            contentDescription = null,
+            colorFilter =
+            if (account.hasImage())
+                null
+            else
+                ColorFilter.tint(getTextColor())
+        )
+    }
+
+    @Composable
+    private fun AddTransactionImage(accountId: UUID, size: Int) {
+        Image(
+            modifier = GlanceModifier
+                .size(size.dp)
+                .clickable(
+                    actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
+                ),
+            provider = ImageProvider(R.drawable.ic_add_black_24dp),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(getTextColor())
+        )
     }
 
     companion object {
