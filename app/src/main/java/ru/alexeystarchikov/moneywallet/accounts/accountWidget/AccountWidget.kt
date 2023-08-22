@@ -228,7 +228,21 @@ class AccountWidget : GlanceAppWidget() {
                     Text(
                         style = TextStyle(fontSize = 17.sp),
                         text = account.name,
-                        maxLines = 2
+                        maxLines = 1
+                    )
+                    Text(
+                        style = TextStyle(fontSize = 10.sp),
+                        text = LocalContext.current.getString(when (account.type) {
+                            AccountType.BankAccount -> R.string.account_type_bankaccount
+                            AccountType.Cash -> R.string.account_type_cash
+                            AccountType.Credit -> R.string.account_type_credit
+                            AccountType.CreditCard -> R.string.account_type_creditcard
+                            AccountType.DebitCard -> R.string.account_type_debitcard
+                            AccountType.Investments -> R.string.account_type_investments
+                            AccountType.Loan -> R.string.account_type_loan
+                            AccountType.Deposit -> R.string.account_type_deposit
+                            AccountType.Other -> R.string.account_type_other
+                        })
                     )
                     Text(
                         style = TextStyle(fontSize = 18.sp),
