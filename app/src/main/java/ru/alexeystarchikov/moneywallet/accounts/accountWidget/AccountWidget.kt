@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -30,6 +29,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
@@ -40,8 +40,6 @@ import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -139,15 +137,35 @@ class AccountWidget : GlanceAppWidget() {
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
+                modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                AccountImage(account, 25)
                 Text(
-                    style = TextStyle(fontSize = 14.sp),
-                    text = account.name
+                    modifier = GlanceModifier.padding(top = (-4).dp),
+                    style = TextStyle(fontSize = 10.sp),
+                    text = LocalContext.current.getString(when (account.type) {
+                        AccountType.BankAccount -> R.string.account_type_bankaccount
+                        AccountType.Cash -> R.string.account_type_cash
+                        AccountType.Credit -> R.string.account_type_credit
+                        AccountType.CreditCard -> R.string.account_type_creditcard
+                        AccountType.DebitCard -> R.string.account_type_debitcard
+                        AccountType.Investments -> R.string.account_type_investments
+                        AccountType.Loan -> R.string.account_type_loan
+                        AccountType.Deposit -> R.string.account_type_deposit
+                        AccountType.Other -> R.string.account_type_other
+                    })
                 )
+                Row (verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    AccountImage(account, 30)
+                    Text(
+                        modifier = GlanceModifier.padding(start = 4.dp),
+                        style = TextStyle(fontSize = 14.sp),
+                        text = account.name,
+                        maxLines = 2
+                    )
+                }
                 Text(
-                    modifier = GlanceModifier.padding(start = 8.dp),
+                    modifier = GlanceModifier.padding(top = 4.dp),
                     style = TextStyle(fontSize = 15.sp),
                     text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                 )
@@ -221,7 +239,7 @@ class AccountWidget : GlanceAppWidget() {
 
             Box(
                 modifier = GlanceModifier.fillMaxSize(),
-                contentAlignment = Alignment.BottomEnd
+                contentAlignment = Alignment.TopEnd
             ) {
                 AddTransactionImage(accountId = account.id, size = 30)
             }
