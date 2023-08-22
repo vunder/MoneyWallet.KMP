@@ -143,19 +143,21 @@ class AccountWidget : GlanceAppWidget() {
                 Text(
                     modifier = GlanceModifier.padding(top = (-4).dp),
                     style = TextStyle(fontSize = 10.sp),
-                    text = LocalContext.current.getString(when (account.type) {
-                        AccountType.BankAccount -> R.string.account_type_bankaccount
-                        AccountType.Cash -> R.string.account_type_cash
-                        AccountType.Credit -> R.string.account_type_credit
-                        AccountType.CreditCard -> R.string.account_type_creditcard
-                        AccountType.DebitCard -> R.string.account_type_debitcard
-                        AccountType.Investments -> R.string.account_type_investments
-                        AccountType.Loan -> R.string.account_type_loan
-                        AccountType.Deposit -> R.string.account_type_deposit
-                        AccountType.Other -> R.string.account_type_other
-                    })
+                    text = LocalContext.current.getString(
+                        when (account.type) {
+                            AccountType.BankAccount -> R.string.account_type_bankaccount
+                            AccountType.Cash -> R.string.account_type_cash
+                            AccountType.Credit -> R.string.account_type_credit
+                            AccountType.CreditCard -> R.string.account_type_creditcard
+                            AccountType.DebitCard -> R.string.account_type_debitcard
+                            AccountType.Investments -> R.string.account_type_investments
+                            AccountType.Loan -> R.string.account_type_loan
+                            AccountType.Deposit -> R.string.account_type_deposit
+                            AccountType.Other -> R.string.account_type_other
+                        }
+                    )
                 )
-                Row (verticalAlignment = Alignment.Vertical.CenterVertically) {
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
                     AccountImage(account, 30)
                     Text(
                         modifier = GlanceModifier.padding(start = 4.dp),
@@ -186,19 +188,42 @@ class AccountWidget : GlanceAppWidget() {
             contentAlignment = Alignment.CenterStart
         ) {
             Column(
+                modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                Row {
-                    AccountImage(account, 20)
-                    Text(
-                        modifier = GlanceModifier.padding(start = 8.dp),
-                        style = TextStyle(fontSize = 15.sp),
-                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
-                    )
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    AccountImage(account, 40)
+                    Column(
+                        modifier = GlanceModifier.padding(start = 4.dp)
+                    ) {
+                        Text(
+//                            modifier = GlanceModifier.padding(top = (-4).dp),
+                            style = TextStyle(fontSize = 10.sp),
+                            text = LocalContext.current.getString(
+                                when (account.type) {
+                                    AccountType.BankAccount -> R.string.account_type_bankaccount
+                                    AccountType.Cash -> R.string.account_type_cash
+                                    AccountType.Credit -> R.string.account_type_credit
+                                    AccountType.CreditCard -> R.string.account_type_creditcard
+                                    AccountType.DebitCard -> R.string.account_type_debitcard
+                                    AccountType.Investments -> R.string.account_type_investments
+                                    AccountType.Loan -> R.string.account_type_loan
+                                    AccountType.Deposit -> R.string.account_type_deposit
+                                    AccountType.Other -> R.string.account_type_other
+                                }
+                            )
+                        )
+                        Text(
+                            style = TextStyle(fontSize = 14.sp),
+                            text = account.name,
+                            maxLines = 1
+                        )
+                    }
                 }
                 Text(
-                    style = TextStyle(fontSize = 14.sp),
-                    text = account.name
+                    modifier = GlanceModifier.padding(top = 4.dp),
+                    style = TextStyle(fontSize = 16.sp),
+                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                 )
             }
             Box(
@@ -232,17 +257,19 @@ class AccountWidget : GlanceAppWidget() {
                     )
                     Text(
                         style = TextStyle(fontSize = 10.sp),
-                        text = LocalContext.current.getString(when (account.type) {
-                            AccountType.BankAccount -> R.string.account_type_bankaccount
-                            AccountType.Cash -> R.string.account_type_cash
-                            AccountType.Credit -> R.string.account_type_credit
-                            AccountType.CreditCard -> R.string.account_type_creditcard
-                            AccountType.DebitCard -> R.string.account_type_debitcard
-                            AccountType.Investments -> R.string.account_type_investments
-                            AccountType.Loan -> R.string.account_type_loan
-                            AccountType.Deposit -> R.string.account_type_deposit
-                            AccountType.Other -> R.string.account_type_other
-                        })
+                        text = LocalContext.current.getString(
+                            when (account.type) {
+                                AccountType.BankAccount -> R.string.account_type_bankaccount
+                                AccountType.Cash -> R.string.account_type_cash
+                                AccountType.Credit -> R.string.account_type_credit
+                                AccountType.CreditCard -> R.string.account_type_creditcard
+                                AccountType.DebitCard -> R.string.account_type_debitcard
+                                AccountType.Investments -> R.string.account_type_investments
+                                AccountType.Loan -> R.string.account_type_loan
+                                AccountType.Deposit -> R.string.account_type_deposit
+                                AccountType.Other -> R.string.account_type_other
+                            }
+                        )
                     )
                     Text(
                         style = TextStyle(fontSize = 18.sp),
