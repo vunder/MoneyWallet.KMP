@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -16,34 +15,50 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
 import android.view.*
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.AppCompatImageView
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.MenuProvider
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.selection.ItemDetailsLookup
-import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.SelectionTracker.SelectionPredicate
-import androidx.recyclerview.selection.StorageStrategy
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.channelFlow
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.MyStableIdKeyProvider
-import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionImagesBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
@@ -56,12 +71,9 @@ import java.io.IOException
 import java.util.*
 
 @AndroidEntryPoint
-class TransactionImagesFragment : FragmentBase(), MenuProvider {
+class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
     private val viewModel: TransactionEditViewModel by activityViewModels()
 
-    private var adapter: ImagesAdapter? = null
-    private var tracker: SelectionTracker<Long>? = null
-    private var selectionMode = false
     private var mMenu: Menu? = null
     private var permissionsObserver =
         registerForActivityResult(RequestMultiplePermissions()) { map: Map<String, Boolean> ->
@@ -94,17 +106,9 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (selectionMode) {
-                val positions = IntArray(tracker!!.selection.size())
-                var i = 0
-                for (pos in tracker!!.selection) {
-                    positions[i++] = pos.toInt()
-                }
-                selectionMode = false
-                tracker!!.clearSelection()
-                for (pos in positions) {
-                    adapter!!.notifyItemChanged(pos)
-                }
+            if (selectedImagesState.isNotEmpty()) {
+                selectedImagesState.clear()
+                updateSelectionMode()
             } else {
                 this.remove()
                 activity?.onBackPressedDispatcher?.onBackPressed()
@@ -112,102 +116,95 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        val binding = FragmentTransactionImagesBinding.inflate(inflater, container, false)
-        val orientation = resources.configuration.orientation
-        val layout = GridLayoutManager(
-            activity,
-            if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4
-        )
-        binding.recyclerView.layoutManager = layout
-        adapter = ImagesAdapter(
-            { pos: Long ->
-                if (!selectionMode) {
-                    val transactionImage = adapter!!.images[pos.toInt()]
-                    viewImage(transactionImage, requireActivity())
-                }
-            },
-            { pos: Long ->
-                if (!selectionMode) {
-                    selectionMode = true
-                    tracker!!.select(pos)
-                }
-            }
-        )
-        binding.recyclerView.adapter = adapter
-        tracker = SelectionTracker.Builder(
-            "mySelection",
-            binding.recyclerView,
-            MyStableIdKeyProvider(binding.recyclerView),
-            object : ItemDetailsLookup<Long>() {
-                override fun getItemDetails(e: MotionEvent): ItemDetails<Long>? {
-                    val view = binding.recyclerView.findChildViewUnder(e.x, e.y)
-                    if (view != null) {
-                        val vh = binding.recyclerView.getChildViewHolder(view)
-                        if (vh != null) {
-                            return object : ItemDetails<Long>() {
-                                override fun getPosition(): Int {
-                                    return vh.bindingAdapterPosition
-                                }
+    private val selectedImagesState = mutableStateListOf<TransactionImage>()
 
-                                override fun getSelectionKey(): Long {
-                                    return vh.itemId
-                                } //                                        @Override
-                                //                                        public boolean inSelectionHotspot(@NonNull MotionEvent e) {
-                                //                                            return selectionMode;
-                                //                                        }
-                                //
-                                //                                        @Override
-                                //                                        public boolean inDragRegion(@NonNull MotionEvent e) {
-                                //                                            return false;
-                                //                                        }
-                            }
+    @Composable
+    override fun ComposableContent() {
+        val images by viewModel.images().collectAsStateWithLifecycle(emptyList())
+        val selectedImages = remember { selectedImagesState }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(count = 2)
+        ) {
+            items(
+                count = images.size,
+//                items = images,
+                key = { images[it].id }
+            ) { i ->
+                if (i >= images.size)
+                    return@items
+                val image = images[i]
+                ImageItem(
+                    image,
+                    isSelected = selectedImages.contains(image),
+                    onClick = {
+                        if (selectedImages.isNotEmpty()) {
+                            if (selectedImages.contains(image))
+                                selectedImages.remove(image)
+                            else
+                                selectedImages.add(image)
+                            updateSelectionMode()
+                        } else {
+                            viewImage(image, requireActivity())
+                        }
+                    },
+                    onLongClick = {
+                        if (selectedImages.isEmpty()) {
+                            selectedImages.add(image)
+                            updateSelectionMode()
                         }
                     }
-                    return null
-                }
-            },
-            StorageStrategy.createLongStorage()
-        ).withSelectionPredicate(object : SelectionPredicate<Long>() {
-            override fun canSetStateForKey(key: Long, nextState: Boolean): Boolean {
-                return selectionMode
+                )
             }
+        }
+    }
 
-            override fun canSetStateAtPosition(position: Int, nextState: Boolean): Boolean {
-                return selectionMode
+    @OptIn(ExperimentalFoundationApi::class)
+    @Composable
+    private fun ImageItem(
+        image: TransactionImage,
+        isSelected: Boolean,
+        onClick: () -> Unit,
+        onLongClick: () -> Unit
+    ) {
+        Box(
+            modifier = Modifier
+                .height(180.dp)
+                .padding(5.dp)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick
+                )
+        ) {
+            Column {
+                val bitmap = decodeSampledBitmapFromResource(image.image!!, 100, 100)
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    text = "Width=${bitmap.width} Height=${bitmap.height}"
+                )
+                Image(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .scale(if (isSelected) 0.75f else 1f),
+                    bitmap = bitmap.asImageBitmap(),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = null
+                )
             }
-
-            override fun canSelectMultiple(): Boolean {
-                return true
-            }
-        }).build()
-        tracker!!.addObserver(object : SelectionTracker.SelectionObserver<Long>() {
-            override fun onItemStateChanged(key: Long, selected: Boolean) {
-                if (!tracker!!.hasSelection()) {
-                    selectionMode = false
-                }
-                updateSelectionMode()
-            }
-        })
-        adapter!!.setTracker(tracker)
-
-        return binding.root
+            if (isSelected)
+                Icon(
+                    modifier = Modifier.align(Alignment.TopStart),
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = colorResource(id = R.color.colorPrimary)
+                )
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.images().collect {
-                    adapter?.setItems(it)
-                }
-            }
-        }
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
@@ -225,28 +222,27 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
                 selectImage(false)
                 return true
             }
+
             R.id.menu_image_add_camera -> {
                 selectImage(true)
                 return true
             }
+
             R.id.menu_image_delete -> {
-                if (tracker!!.hasSelection()) {
+                if (selectedImagesState.isNotEmpty()) {
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.transaction_editor_images_delete_title)
                         .setMessage(
                             getString(
                                 R.string.transaction_editor_images_delete_message,
-                                tracker!!.selection.size()
+                                selectedImagesState.size
                             )
                         )
                         .setNegativeButton(R.string.dialog_no, null)
                         .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                            val images: MutableList<TransactionImage> = ArrayList()
-                            for (pos in tracker!!.selection) {
-                                images.add(adapter!!.images[pos.toInt()])
-                            }
-                            tracker!!.clearSelection()
-                            viewModel.deleteImages(images)
+                            viewModel.deleteImages(selectedImagesState)
+                            selectedImagesState.clear()
+                            updateSelectionMode()
                         }
                         .show()
                 }
@@ -313,10 +309,13 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
 
     private fun updateSelectionMode() {
         val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar ?: return
+        val selectionMode = selectedImagesState.isNotEmpty()
         actionBar.title =
-            if (!selectionMode) getString(R.string.transaction_editor_images) else tracker!!.selection.size()
-                .toString()
-        actionBar.setHomeAsUpIndicator(if (!selectionMode) R.drawable.ic_arrow_back_black_24dp else R.drawable.ic_clear_black_24dp)
+            if (selectionMode)
+                selectedImagesState.size.toString()
+            else
+                getString(R.string.transaction_editor_images)
+        actionBar.setHomeAsUpIndicator(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
         mMenu?.findItem(R.id.menu_image_add)?.isVisible = !selectionMode
         mMenu?.findItem(R.id.menu_image_delete)?.isVisible = selectionMode
     }
@@ -340,7 +339,7 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
             if (ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.CAMERA
-                ) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.shouldShowRequestPermissionRationale(
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
                     requireActivity(),
                     Manifest.permission.READ_EXTERNAL_STORAGE
                 )
@@ -396,12 +395,15 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
             ExifInterface.ORIENTATION_ROTATE_90 -> {
                 90
             }
+
             ExifInterface.ORIENTATION_ROTATE_180 -> {
                 180
             }
+
             ExifInterface.ORIENTATION_ROTATE_270 -> {
                 270
             }
+
             else -> 0
         }
     }
@@ -544,7 +546,7 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
         }
         try {
             val os = FileOutputStream(imagesFolder.path + "/" + filename)
-            os.write(transactionImage.image!!, 0, transactionImage.image!!.size)
+            os.write(transactionImage.image, 0, transactionImage.image!!.size)
             os.close()
         } catch (e: Exception) {
             val properties = mutableMapOf(
@@ -581,98 +583,6 @@ class TransactionImagesFragment : FragmentBase(), MenuProvider {
             )
         }
         activity.startActivity(shareIntent)
-    }
-
-    private class ImageViewHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
-        clickListener: ((Long) -> Unit),
-        longClickListener: ((Long) -> Unit)
-    ) : RecyclerView.ViewHolder(
-        inflater.inflate(
-            R.layout.list_item_transaction_image,
-            parent,
-            false
-        )
-    ) {
-        private val iv: AppCompatImageView
-        private val tv: TextView
-        fun bind(image: TransactionImage, active: Boolean) {
-            if (image.image != null) {
-//                Bitmap bitmap = BitmapFactory.decodeByteArray(image.getImage(), 0, image.getImage().length);
-                try {
-                    val bitmap = decodeSampledBitmapFromResource(image.image!!, 100, 100)
-                    iv.setImageBitmap(bitmap)
-                    tv.text = String.format(
-                        Locale.getDefault(),
-                        "Width=%d Height=%d",
-                        bitmap.width,
-                        bitmap.height
-                    )
-                } catch (e: Exception) {
-//                    val properties = hashMapOf(
-//                            "Source" to "AccountDetailsFragment account image",
-//                            "Image size" to mAccount?.image?.size?.toString()
-//                            )
-//                    CrashesHelper.logError(e, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(mAccount?.image, "image.dat", "application/octet-stream")))
-                    iv.setImageResource(android.R.color.transparent)
-                    tv.text = ""
-                }
-            }
-            itemView.isActivated = active
-        }
-
-        init {
-            itemView.setOnClickListener { clickListener.invoke(bindingAdapterPosition.toLong()) }
-            itemView.setOnLongClickListener {
-                longClickListener.invoke(bindingAdapterPosition.toLong())
-                true
-            }
-            iv = itemView.findViewById(R.id.image)
-            tv = itemView.findViewById(R.id.image_text)
-        }
-    }
-
-    private inner class ImagesAdapter(
-        private val clickListener: ((Long) -> Unit),
-        private val longClickListener: ((Long) -> Unit)
-    ) : RecyclerView.Adapter<ImageViewHolder>() {
-        val images: MutableList<TransactionImage> = ArrayList()
-        private var mTracker: SelectionTracker<Long>? = null
-
-        fun setTracker(tracker: SelectionTracker<Long>?) {
-            mTracker = tracker
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageViewHolder {
-            val layoutInflater = LayoutInflater.from(context)
-            return ImageViewHolder(layoutInflater, parent, clickListener, longClickListener)
-        }
-
-        override fun onBindViewHolder(holder: ImageViewHolder, position: Int) {
-            holder.bind(
-                images[position],
-                mTracker != null && mTracker!!.isSelected(position.toLong())
-            )
-        }
-
-        override fun getItemCount(): Int {
-            return images.size
-        }
-
-        override fun getItemId(position: Int): Long {
-            return position.toLong()
-        }
-
-        fun setItems(images: List<TransactionImage>?) {
-            this.images.clear()
-            this.images.addAll(images!!)
-            notifyDataSetChanged()
-        }
-
-        init {
-            setHasStableIds(true)
-        }
     }
 
     // Using standard picker
