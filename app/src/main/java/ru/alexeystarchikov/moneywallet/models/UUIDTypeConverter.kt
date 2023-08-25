@@ -6,9 +6,11 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
 object UUIDTypeConverter {
+    @JvmStatic
     @TypeConverter
     fun fromUUID(value: UUID?): String? = value?.toString()?.uppercase()
 
+    @JvmStatic
     @TypeConverter
     fun toUUID(value: String?): UUID? = if (value.isNullOrBlank()) null else {
         try {
