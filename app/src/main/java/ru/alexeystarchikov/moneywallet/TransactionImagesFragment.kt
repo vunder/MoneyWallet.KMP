@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -43,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -123,8 +126,9 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
         val images by viewModel.images().collectAsStateWithLifecycle(emptyList())
         val selectedImages = remember { selectedImagesState }
 
+        val orientation = LocalContext.current.resources.configuration.orientation
         LazyVerticalGrid(
-            columns = GridCells.Fixed(count = 2)
+            columns = GridCells.Fixed(count = if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
         ) {
             items(
                 count = images.size,
@@ -169,7 +173,6 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
     ) {
         Box(
             modifier = Modifier
-                .height(180.dp)
                 .padding(5.dp)
                 .combinedClickable(
                     onClick = onClick,
@@ -178,18 +181,19 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
         ) {
             Column {
                 val bitmap = decodeSampledBitmapFromResource(image.image!!, 100, 100)
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    text = "Width=${bitmap.width} Height=${bitmap.height}"
-                )
                 Image(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(max = 160.dp)
                         .scale(if (isSelected) 0.75f else 1f),
                     bitmap = bitmap.asImageBitmap(),
                     contentScale = ContentScale.Crop,
                     contentDescription = null
+                )
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    text = "Width=${bitmap.width} Height=${bitmap.height}"
                 )
             }
             if (isSelected)
