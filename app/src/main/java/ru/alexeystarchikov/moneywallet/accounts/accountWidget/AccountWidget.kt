@@ -141,7 +141,7 @@ class AccountWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
                 Text(
-                    modifier = GlanceModifier.padding(top = (-4).dp),
+                    modifier = GlanceModifier.padding(top = (-3).dp),
                     style = TextStyle(fontSize = 10.sp),
                     text = getAccountType(account.type)
                 )
