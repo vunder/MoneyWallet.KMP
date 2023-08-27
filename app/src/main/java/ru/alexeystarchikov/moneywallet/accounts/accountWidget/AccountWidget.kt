@@ -129,7 +129,7 @@ class AccountWidget : GlanceAppWidget() {
 
     @Composable
     private fun getTextColor() = //GlanceTheme.colors.background
-        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary)))
+        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
 
     @Composable
     private fun WidgetText(
