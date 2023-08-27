@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -116,7 +117,7 @@ class AccountWidget : GlanceAppWidget() {
 //        .background(ColorProvider(Color.White))
         .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
-        .padding(8.dp)
+        .padding(6.dp)
         .clickable(
             actionStartActivity<AccountDetailsActivity>(
                 actionParametersOf(
@@ -127,8 +128,22 @@ class AccountWidget : GlanceAppWidget() {
         )
 
     @Composable
-    private fun getTextColor() =
+    private fun getTextColor() = //GlanceTheme.colors.background
         ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary)))
+
+    @Composable
+    private fun WidgetText(
+        modifier: GlanceModifier = GlanceModifier,
+        fontSize: TextUnit,
+        text: String,
+        maxLines: Int = Int.MAX_VALUE
+    ) =
+        Text(
+            text = text,
+            modifier = modifier,
+            style = TextStyle(fontSize = fontSize, color = getTextColor()),
+            maxLines = maxLines
+        )
 
     @Composable
     private fun SmallWidget(account: Account, currency: Currency) {
@@ -140,23 +155,23 @@ class AccountWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
-                Text(
+                WidgetText(
                     modifier = GlanceModifier.padding(top = (-3).dp),
-                    style = TextStyle(fontSize = 10.sp),
+                    fontSize = 10.sp,
                     text = getAccountType(account.type)
                 )
                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
                     AccountImage(account, 30)
-                    Text(
+                    WidgetText(
                         modifier = GlanceModifier.padding(start = 4.dp),
-                        style = TextStyle(fontSize = 14.sp),
+                        fontSize = 14.sp,
                         text = account.name,
                         maxLines = 2
                     )
                 }
-                Text(
-                    modifier = GlanceModifier.padding(top = 4.dp),
-                    style = TextStyle(fontSize = 15.sp),
+                WidgetText(
+                    modifier = GlanceModifier.padding(top = 2.dp),
+                    fontSize = 15.sp,
                     text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                 )
             }
@@ -184,20 +199,19 @@ class AccountWidget : GlanceAppWidget() {
                     Column(
                         modifier = GlanceModifier.padding(start = 4.dp)
                     ) {
-                        Text(
-                            style = TextStyle(fontSize = 10.sp),
+                        WidgetText(
+                            fontSize = 10.sp,
                             text = getAccountType(account.type)
                         )
-                        Text(
-                            style = TextStyle(fontSize = 14.sp),
-                            text = account.name,
-                            maxLines = 1
+                        WidgetText(
+                            fontSize = 14.sp,
+                            text = account.name
                         )
                     }
                 }
-                Text(
+                WidgetText(
                     modifier = GlanceModifier.padding(top = 4.dp),
-                    style = TextStyle(fontSize = 16.sp),
+                    fontSize = 16.sp,
                     text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                 )
             }
@@ -225,17 +239,17 @@ class AccountWidget : GlanceAppWidget() {
                     verticalAlignment = Alignment.Vertical.CenterVertically,
                     horizontalAlignment = Alignment.Horizontal.Start
                 ) {
-                    Text(
-                        style = TextStyle(fontSize = 17.sp),
+                    WidgetText(
+                        fontSize = 17.sp,
                         text = account.name,
                         maxLines = 1
                     )
-                    Text(
-                        style = TextStyle(fontSize = 10.sp),
+                    WidgetText(
+                        fontSize = 10.sp,
                         text = getAccountType(account.type)
                     )
-                    Text(
-                        style = TextStyle(fontSize = 18.sp),
+                    WidgetText(
+                        fontSize = 18.sp,
                         text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                     )
                 }
