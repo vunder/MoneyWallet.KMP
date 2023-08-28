@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -435,6 +436,9 @@ open class App : Application(),
         val latestVersion = preferences.getString(key, "")
         if (latestVersion != BuildConfig.VERSION_NAME) {
             WidgetHelper.updateAllWidgets(context)
+            CoroutineScope(Dispatchers.IO).launch {
+                context.updateAllAccountWidgets()
+            }
             preferences.edit()
                 .putString(key, BuildConfig.VERSION_NAME)
                 .apply()
