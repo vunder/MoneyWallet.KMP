@@ -45,9 +45,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
-import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -114,9 +112,16 @@ class AccountWidget : GlanceAppWidget() {
     @Composable
     private fun commonWidgetModifier(account: Account) = GlanceModifier
         .fillMaxSize()
-//        .background(ColorProvider(Color.White))
-        .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
+//        .background(ColorProvider(Color(LocalContext.current.systemPrimaryColor)))
+//        .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimaryInverse))))
+//        .background(ColorProvider(Color(ColorUtils.setAlphaComponent(GlanceTheme.colors.primaryContainer.getColor(
+//            LocalContext.current).value.toInt(), 200))))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
+        .background(
+            GlanceTheme.colors.onPrimary.getColor(LocalContext.current).let { color ->
+                Color(color.red, color.green, color.blue, 0.5f)
+            }
+        )
         .padding(6.dp)
         .clickable(
             actionStartActivity<AccountDetailsActivity>(
@@ -129,7 +134,8 @@ class AccountWidget : GlanceAppWidget() {
 
     @Composable
     private fun getTextColor() = //GlanceTheme.colors.background
-        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
+        GlanceTheme.colors.onBackground
+//        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
 
     @Composable
     private fun WidgetText(
