@@ -119,7 +119,7 @@ class AccountWidget : GlanceAppWidget() {
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
         .background(
             GlanceTheme.colors.onPrimary.getColor(LocalContext.current).let { color ->
-                Color(color.red, color.green, color.blue, 0.5f)
+                Color(color.red, color.green, color.blue, 0.7f)
             }
         )
         .padding(6.dp)

@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 finish()
                 return
             }
-            WidgetHelper.updateAllWidgets(this)
+            WidgetHelper.updateAllWidgets(this, true)
             PreferencesHelper.restoreDone(this)
         }
 

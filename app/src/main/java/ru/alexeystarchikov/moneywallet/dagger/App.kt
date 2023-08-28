@@ -435,10 +435,7 @@ open class App : Application(),
         val key = "APP_VERSION_TO_CHECK"
         val latestVersion = preferences.getString(key, "")
         if (latestVersion != BuildConfig.VERSION_NAME) {
-            WidgetHelper.updateAllWidgets(context)
-            CoroutineScope(Dispatchers.IO).launch {
-                context.updateAllAccountWidgets()
-            }
+            WidgetHelper.updateAllWidgets(context, true)
             preferences.edit()
                 .putString(key, BuildConfig.VERSION_NAME)
                 .apply()
