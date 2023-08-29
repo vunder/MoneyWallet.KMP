@@ -12,12 +12,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import okhttp3.internal.wait
 import ru.alexeystarchikov.moneywallet.NoAccountsException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -128,11 +125,9 @@ class TransactionEditViewModel @Inject constructor(
     private var tagsList: MutableList<String> = ArrayList()
     private var mAutoGenerateNumber = false
 
-    val accountFlow = mAccountFlow.asStateFlow()
-    val currencyFlow = mAccountFlow.flatMapLatest {
-        if (it == null)
-            mDatabase.currencyRepo.mainCurrency
-        mDatabase.currencyDao.getForAccountFlow(it!!.id)
+    val accountFlow = mAccountFlow.filterNotNull()
+    val currencyFlow = accountFlow.flatMapLatest {
+        mDatabase.currencyDao.getForAccountFlow(it.id)
     }
     val receiverFlow = mReceiverFlow.asStateFlow()
     val categoryFlow = mCategoryDataFlow.asStateFlow()
@@ -342,7 +337,9 @@ class TransactionEditViewModel @Inject constructor(
             mNumber = getNextNumber(mAccount?.id ?: emptyGuid())
         }
         raiseDate()
-        raiseAccount()
+        viewModelScope.launch {
+            raiseAccount()
+        }
         raiseReceiver()
         raiseCategory()
         raiseProject()
@@ -393,7 +390,9 @@ class TransactionEditViewModel @Inject constructor(
         mAmount = transaction.amount
         raiseAmount()
         mAccount = mDatabase.accountDao[transaction.accountId]
-        raiseAccount()
+        viewModelScope.launch {
+            raiseAccount()
+        }
         mContact = transaction.contact
         raiseContact()
         this.tagsList.addAll(tags ?: ArrayList())
@@ -426,7 +425,9 @@ class TransactionEditViewModel @Inject constructor(
                 } else {
                     setNumber("")
                 }
-                raiseAccount()
+                viewModelScope.launch {
+                    raiseAccount()
+                }
                 raiseSplitsSum()
                 raiseChanged()
             }
@@ -1426,18 +1427,14 @@ class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun raiseAccount() {
-        viewModelScope.launch {
-            refreshCurrentCurrency()
-        }
+    private suspend fun raiseAccount() {
+        refreshCurrentCurrency()
         if (mAccount!!.balance == null) {
             val balance = mDatabase.accountDao.getBalance(mAccount!!.id)
             mAccount!!.balance = balance
             mDatabase.accountDao.update(mAccount!!)
         }
-        viewModelScope.launch {
-            mAccountFlow.emit(mAccount!!)
-        }
+        mAccountFlow.emit(mAccount!!)
         raiseAmount()
     }
 
@@ -1527,7 +1524,9 @@ class TransactionEditViewModel @Inject constructor(
                         setNumber("")
                     }
                     this.account = account
-                    raiseAccount()
+                    viewModelScope.launch {
+                        raiseAccount()
+                    }
                 }
                 //Amount
                 if (mAmount!!.compareTo(BigDecimal.ZERO) == 0 && (helper.allFields() || helper.amount())) {
@@ -1596,24 +1595,19 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun raiseSplitsSum() {
-        var sum = BigDecimal.ZERO
-        for ((_, amount1) in mSplits) {
-            sum = sum.add(amount1)
+        val sum = mSplits.sumOf { it.amount }
+        _splitsSumFlow.update { sum }
+        //Calculating extra
+        val extra = mAmount!!.subtract(sum)
+        _splitsExtraFlow.update { extra.abs() }
+        val exceeded = (mAmount!! > BigDecimal.ZERO && extra < BigDecimal.ZERO
+                || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
+        _splitsExceededFlow.update { exceeded }
+        _splitsHasExtraFlow.update {
+            mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(1e-6)
         }
-        if (mCurrency != null) {
-            _splitsSumFlow.update { sum }
-            //Calculating extra
-            val extra = mAmount!!.subtract(sum)
-            _splitsExtraFlow.update { extra.abs() }
-            val exceeded = (mAmount!! > BigDecimal.ZERO && extra < BigDecimal.ZERO
-                    || mAmount!! < BigDecimal.ZERO && extra > BigDecimal.ZERO)
-            _splitsExceededFlow.update { exceeded }
-            _splitsHasExtraFlow.update {
-                mSplits.isNotEmpty() && extra.abs() > BigDecimal.valueOf(1e-6)
-            }
-            _splitsSplitAmountFlow.update {
-                mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
-            }
+        _splitsSplitAmountFlow.update {
+            mSplits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
         }
     }
 
