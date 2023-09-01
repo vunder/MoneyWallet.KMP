@@ -94,6 +94,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     private val sdf = SimpleDateFormat("MMMM yy", Locale.getDefault())
     private var transactionsDate: String = ""
     private var transactionsDateToast: Toast? = null
+    private var forceGoBack = false
 
     private fun accountSelectAndSearchFlow() = combine(
         _searchModeFlow,
@@ -185,9 +186,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 "account details",
                 "onBackPressedCallback tracker.hasSelection()=${if (::tracker.isInitialized) tracker.hasSelection() else null} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
             )
-            if (::tracker.isInitialized && tracker.hasSelection()) {
+            if (!forceGoBack && ::tracker.isInitialized && tracker.hasSelection()) {
                 tracker.clearSelection()
-            } else if (mViewModel.hasAnyFilter()) {
+            } else if (!forceGoBack && mViewModel.hasAnyFilter()) {
                 mViewModel.resetFilters()
             } else {
                 this.remove()
@@ -681,6 +682,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                 //Clearing "Review" data
                                 requireActivity().apply {
                                     PreferencesHelper.resetDashboard(this)
+                                    forceGoBack = true
                                     this.onBackPressedDispatcher.onBackPressed()
                                 }
                             }
