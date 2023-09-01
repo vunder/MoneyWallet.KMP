@@ -15,12 +15,9 @@
         <!--        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>-->
         <!--        <item name="colorAccent">@color/colorAccent</item>-->
         <item name="android:forceDarkAllowed">true</item>
-        <item name="textInputStyle">@style/Widget.App.TextInputLayout</item>
         <item name="materialCardViewStyle">@style/cardViewStyle</item>
         <item name="android:windowContentTransitions">true</item>
     </style>
-
-    <style name="Widget.App.TextInputLayout" parent="Widget.Design.TextInputLayout"></style>
 
     <style name="AppTheme.NoActionBar">
 <!--    <style name="AppTheme.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">-->
@@ -43,7 +40,7 @@
     <!--    </style>-->
 
     <style name="DashboardCard" parent="cardViewStyle">
-        <item name="android:layout_width">170dp</item>
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">70dp</item>
         <item name="cardCornerRadius">10dp</item>
         <item name="cardElevation">0dp</item>
@@ -65,8 +62,6 @@
     <style name="TotalBalanceCard" parent="DashboardCard">
         <item name="strokeColor">@color/cardview_shadow_start_color</item>
     </style>
-
-    <style name="ReviewTitle" parent="android:TextAppearance"></style>
 
     <style name="ReviewPeriodTitle" parent="android:TextAppearance">
         <item name="android:textColor">@color/tab_indicator_text</item>

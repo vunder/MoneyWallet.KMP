@@ -1,1 +1,2 @@
+Updated dashboard layout
 Improved app stability in some cases

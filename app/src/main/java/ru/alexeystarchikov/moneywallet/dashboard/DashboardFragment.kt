@@ -116,10 +116,10 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
-        binding.dailyIncomeCard.setOnClickListener {
+        binding.cards.dailyIncomeCard.setOnClickListener {
             startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.DayIncome))
         }
-        binding.dailyExpenseCard.setOnClickListener {
+        binding.cards.dailyExpenseCard.setOnClickListener {
             startActivity(
                 TransactionListActivity.newIntent(
                     requireContext(),
@@ -127,7 +127,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
-        binding.weeklyIncomeCard.setOnClickListener {
+        binding.cards.weeklyIncomeCard.setOnClickListener {
             startActivity(
                 TransactionListActivity.newIntent(
                     requireContext(),
@@ -135,7 +135,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
-        binding.weeklyExpenseCard.setOnClickListener {
+        binding.cards.weeklyExpenseCard.setOnClickListener {
             startActivity(
                 TransactionListActivity.newIntent(
                     requireContext(),
@@ -143,7 +143,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
-        binding.monthlyIncomeCard.setOnClickListener {
+        binding.cards.monthlyIncomeCard.setOnClickListener {
             startActivity(
                 TransactionListActivity.newIntent(
                     requireContext(),
@@ -151,7 +151,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
-        binding.monthlyExpenseCard.setOnClickListener {
+        binding.cards.monthlyExpenseCard.setOnClickListener {
             startActivity(
                 TransactionListActivity.newIntent(
                     requireContext(),
@@ -159,7 +159,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
-        binding.totalBalanceCard.setOnClickListener {
+        binding.cards.totalBalanceCard.setOnClickListener {
             startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.Total))
         }
         binding.buttonReviewAddTransaction.setOnClickListener {
@@ -252,61 +252,61 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         val monthlyText =
                             SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
 
-                        binding.dailyIncomeTitle.text = dailyText
-                        binding.dailyExpenseTitle.text = dailyText
-                        binding.weeklyIncomeTitle.text = weeklyText
-                        binding.weeklyExpenseTitle.text = weeklyText
-                        binding.monthlyIncomeTitle.text = monthlyText
-                        binding.monthlyExpenseTitle.text = monthlyText
+                        binding.cards.dailyIncomeTitle.text = dailyText
+                        binding.cards.dailyExpenseTitle.text = dailyText
+                        binding.cards.weeklyIncomeTitle.text = weeklyText
+                        binding.cards.weeklyExpenseTitle.text = weeklyText
+                        binding.cards.monthlyIncomeTitle.text = monthlyText
+                        binding.cards.monthlyExpenseTitle.text = monthlyText
                     }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.dailyIncome) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.dailyIncomeValue)
+                            animateValueChange(value, currency, binding.cards.dailyIncomeValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.dailyExpense) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.dailyExpenseValue)
+                            animateValueChange(value, currency, binding.cards.dailyExpenseValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.weeklyIncome) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.weeklyIncomeValue)
+                            animateValueChange(value, currency, binding.cards.weeklyIncomeValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.weeklyExpense) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.weeklyExpenseValue)
+                            animateValueChange(value, currency, binding.cards.weeklyExpenseValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.monthlyIncome) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.monthlyIncomeValue)
+                            animateValueChange(value, currency, binding.cards.monthlyIncomeValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.monthlyExpense) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.monthlyExpenseValue)
+                            animateValueChange(value, currency, binding.cards.monthlyExpenseValue)
                         }
                 }
 
                 launch {
                     combine(mViewModel.changes, mViewModel.totalBalance) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
-                            animateValueChange(value, currency, binding.totalBalanceValue)
+                            animateValueChange(value, currency, binding.cards.totalBalanceValue)
                         }
                 }
 

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Daily income -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/daily_income_card"
+            style="@style/IncomeCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/daily_income_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountPositive1"
+                    android:gravity="center"
+                    tools:text="Dec 1" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/daily_income_value"
+                    style="@style/ReviewIncomesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$100.12" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Daily expense -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/daily_expense_card"
+            style="@style/ExpenseCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/daily_expense_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountNegative1"
+                    android:gravity="center"
+                    tools:text="Dec 1" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/daily_expense_value"
+                    style="@style/ReviewExpensesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$-100.12" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Total balance -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/total_balance_card"
+            style="@style/TotalBalanceCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/total_balance_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/review_total_balance"
+                    android:textSize="16sp" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/total_balance_value"
+                    style="@style/ReviewValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$15044.31" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Weekly income -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/weekly_income_card"
+            android:layout_weight="1"
+            style="@style/IncomeCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/weekly_income_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountPositive1"
+                    android:gravity="center"
+                    tools:text="Week 13" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/weekly_income_value"
+                    style="@style/ReviewIncomesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$100.12" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Weekly expense -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/weekly_expense_card"
+            android:layout_weight="1"
+            style="@style/ExpenseCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/weekly_expense_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountNegative1"
+                    android:gravity="center"
+                    tools:text="Week 13" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/weekly_expense_value"
+                    style="@style/ReviewExpensesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$-100.12" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Monthly income -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/monthly_income_card"
+            android:layout_weight="1"
+            style="@style/IncomeCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/monthly_income_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountPositive1"
+                    android:gravity="center"
+                    tools:text="September 23" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/monthly_income_value"
+                    style="@style/ReviewIncomesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$100.12" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Monthly expense -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/monthly_expense_card"
+            android:layout_weight="1"
+            style="@style/ExpenseCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/monthly_expense_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountNegative1"
+                    android:gravity="center"
+                    tools:text="September 23" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/monthly_expense_value"
+                    style="@style/ReviewExpensesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$-100.12" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+</LinearLayout>
