@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel.Companion.t
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
@@ -103,7 +104,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
     private fun notifyAutoExecutedTransaction(id: UUID, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
-        val currency = database.currencyDao.getForAccount(transaction!!.accountId)
+        val currency =
+            database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         val activityIntent = TransactionActivity.newIntent(applicationContext, id)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -197,7 +199,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                     ++executeCount
             }
 
-            val currency = database.currencyDao.getForAccount(schedule.accountId)
+            val currency =
+                database.currencyDao.getForAccount(schedule.accountId) ?: Currency.UNKNOWN
             //
             val nextPayDateCalendar = Calendar.getInstance(Locale.getDefault()).apply {
                 time = schedule.nextPayDate

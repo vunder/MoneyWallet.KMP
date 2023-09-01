@@ -35,7 +35,7 @@ abstract class CurrencyDao {
     abstract fun byId(id: UUID): Flow<Currency?>
 
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
-    abstract fun getForAccount(accountId: UUID): Currency
+    abstract fun getForAccount(accountId: UUID): Currency?
 
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
     abstract fun getForAccountFlow(accountId: UUID): Flow<Currency>

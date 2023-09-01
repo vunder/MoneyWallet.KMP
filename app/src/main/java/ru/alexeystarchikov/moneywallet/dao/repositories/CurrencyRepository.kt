@@ -40,7 +40,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun byId(id: UUID): Flow<Currency?> =
         mDao.byId(id)
 
-    fun getForAccount(accountId: UUID): Currency =
+    fun getForAccount(accountId: UUID): Currency? =
         mDao.getForAccount(accountId)
 
     fun getForAccountFlow(accountId: UUID): Flow<Currency> =

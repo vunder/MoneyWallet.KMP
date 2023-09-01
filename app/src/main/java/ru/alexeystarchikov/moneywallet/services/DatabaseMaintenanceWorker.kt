@@ -61,7 +61,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         val helper = mwdb.openHelper.writableDatabase
         var hasError: Boolean
         try {
-            integrityCheck(helper,wdb, work)
+            integrityCheck(helper, wdb, work)
         } catch (e: Throwable) {
             if (e !is CancellationException)
                 CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
@@ -115,7 +115,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         }
     }
 
-    private fun integrityCheck(helper: SupportSQLiteDatabase,wdb: WorkDatabase, work: Work) {
+    private fun integrityCheck(helper: SupportSQLiteDatabase, wdb: WorkDatabase, work: Work) {
         var checkResult = helper.query("PRAGMA integrity_check;").use { cursor ->
             cursor.moveToNext()
             cursor.getString(0)
@@ -253,6 +253,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                         notifyWrongTransfer(
                             transaction,
                             database.currencyDao.getForAccount(transaction.accountId)
+                                ?: Currency.UNKNOWN
                         )
                     }
                     ++errorCount

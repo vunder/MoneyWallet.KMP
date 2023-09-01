@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.*
 
@@ -63,7 +64,8 @@ class TransactionsWatcherService(
             return
         }
         var amount = transaction.Amount
-        val currency = mDatabase.currencyDao.getForAccount(transaction.Account!!.id)
+        val currency =
+            mDatabase.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {
             val cursor = mDatabase.query(
                 SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"),

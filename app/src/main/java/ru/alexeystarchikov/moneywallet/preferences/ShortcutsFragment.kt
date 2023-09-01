@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemShortcutBinding
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.util.*
@@ -244,7 +245,8 @@ class ShortcutsFragment : FragmentBase() {
             } else {
                 binding.memo.visibility = View.GONE
             }
-            val currency = database.currencyDao.getForAccount(transaction.accountId)
+            val currency =
+                database.currencyDao.getForAccount(transaction.accountId) ?: Currency.UNKNOWN
             binding.amount.text = currency.amountToText(transaction.amount)
             val account = database.accountDao[transaction.accountId]
             if (account != null) {
