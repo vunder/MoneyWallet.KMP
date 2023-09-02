@@ -33,6 +33,7 @@ class AccountListViewModel @Inject constructor(
             accountsOrderFlow,
             showClosedAccountsFlow
         ) { accounts, orderString, showClosed ->
+            Log.d("accounts list", "viewmodel: New list of accounts from repo")
             if (orderString.isNotEmpty()) {
                 val order = orderString
                     .split(",".toRegex())
