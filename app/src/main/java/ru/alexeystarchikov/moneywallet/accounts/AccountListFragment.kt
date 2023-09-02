@@ -153,9 +153,17 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            merge(flowOf("Account"), mNotificationsFlow)
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow.onEach {
+                    Log.d("accounts", "New item in mNotificationsFlow: '${it}'")
+                }
+            )
                 .flatMapLatest { viewModel.accounts }
-                .collect { mAdapter.setItems(it) }
+                .collect {
+                    Log.d("accounts", "Setting accounts")
+                    mAdapter.setItems(it)
+                }
         }
 
         lifecycleScope.launch {
