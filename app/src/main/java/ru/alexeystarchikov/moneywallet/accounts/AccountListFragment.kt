@@ -6,6 +6,7 @@ import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.util.Log
 import android.view.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
@@ -117,9 +118,11 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        Log.d("accounts", "Subscribing to bus events")
         mEventsReceiver
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> {
+                Log.d("accounts", "SyncNotification for '${it.tableName}'")
                 if (it.tableName == "Account")
                     mNotificationsFlow.emit(it.tableName)
                 mDatabase.notifyTableChange(it.tableName)
@@ -151,9 +154,18 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            merge(flowOf("Account"), mNotificationsFlow)
+            Log.d("accounts", "Subscribing to list of accounts")
+            merge(
+                flowOf("Account"),
+                mNotificationsFlow.onEach {
+                    Log.d("accounts", "New item in mNotificationsFlow: '${it}'")
+                }
+            )
                 .flatMapLatest { viewModel.accounts }
-                .collect { mAdapter.setItems(it) }
+                .collect {
+                    Log.d("accounts", "Setting accounts")
+                    mAdapter.setItems(it)
+                }
         }
 
         lifecycleScope.launch {

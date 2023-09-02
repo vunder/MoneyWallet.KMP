@@ -178,11 +178,11 @@ class ProjectDialogFragment : DialogFragment() {
         project!!.name = name
         if (parentProject != null) {
             val allProjects = mDatabase.projectDao.all.first()
-            project.fullName = getFullName(project, allProjects)
             project.parentId = parentProject.id
+            project.fullName = getFullName(project, allProjects)
         } else {
-            project.fullName = name
             project.parentId = null
+            project.fullName = name
         }
         if (!description.isNullOrBlank()) {
             project.description = description

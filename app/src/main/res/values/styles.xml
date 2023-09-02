@@ -5,10 +5,6 @@
         <!-- Customize your light theme here. -->
     </style>
 
-    <style name="cardViewStyle" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/cardview_light_background</item>
-    </style>
-
     <style name="AppTheme" parent="Base.Theme.MyApplication">
         <!-- Customize your theme here. -->
         <!--        <item name="colorPrimary">@color/colorPrimary</item>-->
@@ -16,7 +12,7 @@
         <!--        <item name="colorAccent">@color/colorAccent</item>-->
         <item name="android:forceDarkAllowed">true</item>
         <item name="textInputStyle">@style/Widget.Design.TextInputLayout</item>
-        <item name="materialCardViewStyle">@style/cardViewStyle</item>
+<!--        <item name="materialCardViewStyle">@style/cardViewStyle</item>-->
         <item name="android:windowContentTransitions">true</item>
     </style>
 
@@ -36,11 +32,11 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!--    <style name="ToolbarColoredBackArrow" parent="AppTheme">-->
-    <!--        <item name="android:textColorSecondary">@android:color/white</item>-->
-    <!--    </style>-->
+    <style name="DashboardCardBase" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/cardview_light_background</item>
+    </style>
 
-    <style name="DashboardCard" parent="cardViewStyle">
+    <style name="DashboardCard" parent="DashboardCardBase">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">70dp</item>
         <item name="cardCornerRadius">10dp</item>
