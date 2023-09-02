@@ -717,8 +717,10 @@ class SynchronizationWorker @AssistedInject constructor(
                 WidgetHelper.updateAllWidgets(applicationContext)
             }
 
-            if (accountsUpdated)
+            if (accountsUpdated) {
+                Log.d("sync", "Sending accounts change notification")
                 GlobalBus.post(SyncNotification("Account"))
+            }
             if (schedulesUpdated)
                 GlobalBus.post(SyncNotification("ScheduledTransaction"))
             if (budgetsUpdated)
