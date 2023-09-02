@@ -506,7 +506,7 @@ class SynchronizationWorker @AssistedInject constructor(
                         processIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                    val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
                         .setContentTitle(getString(R.string.notifications_sync_title))
                         .setContentText(getString(R.string.notifications_sync_data))
                         .setSubText(getString(R.string.notifications_sync_data_conflict))
@@ -747,6 +747,15 @@ class SynchronizationWorker @AssistedInject constructor(
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
+
+            // Important messages channel
+            notificationManager.createNotificationChannel(
+                NotificationChannel(
+                    IMPORTANT_CHANNEL_ID, getString(R.string.notifications_sync_important_channel_name), NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = getString(R.string.notifications_sync_important_channel_description)
+                }
+            )
         }
     }
 
@@ -848,7 +857,7 @@ class SynchronizationWorker @AssistedInject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
             .setContentTitle(getString(R.string.notifications_sync_title))
             .setStyle(
                 Notification.BigTextStyle()
@@ -886,7 +895,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 resultIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(getString(R.string.notifications_sync_failed_license_check))
             .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
@@ -941,7 +950,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )!!
 
-        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
             .setContentTitle(getString(R.string.notifications_sync_failed))
             .setContentText(
                 getString(
@@ -1022,7 +1031,8 @@ class SynchronizationWorker @AssistedInject constructor(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
-        const val CHANNEL_ID = "database_sync_channel11"
+        const val CHANNEL_ID = "database_sync_channel"
+        const val IMPORTANT_CHANNEL_ID = "database_sync_channel_important"
         private const val GROUP_ID = "Sync"
         private const val USER_ID = "UserId"
         private const val AUTH_HEADER = "AuthHeader"

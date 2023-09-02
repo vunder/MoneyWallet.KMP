@@ -1002,6 +1002,8 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <!-- Sync notifications -->
     <string name="notifications_sync_channel_name">Database synchronization</string>
     <string name="notifications_sync_channel_description">Database synchronization notifications</string>
+    <string name="notifications_sync_important_channel_name">Synchronization notifications</string>
+    <string name="notifications_sync_important_channel_description">Important synchronization notifications</string>
     <string name="notifications_sync_title">Synchronizing database</string>
     <string name="notifications_sync_done">Synchronization successfully complete</string>
     <string name="notifications_sync_failed">Synchronization failed</string>
