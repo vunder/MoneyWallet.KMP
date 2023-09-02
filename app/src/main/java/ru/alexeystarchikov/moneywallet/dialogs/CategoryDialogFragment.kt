@@ -237,8 +237,8 @@ class CategoryDialogFragment : DialogFragment() {
         category?.name = name
         if (parentCategory != null) {
             val allCategories = mDatabase.categoryDao.all()
+            category?.parentId = parentCategory.id
             category?.fullName = getFullName(category!!, allCategories)
-            category.parentId = parentCategory.id
         } else {
             category?.fullName = name
             category?.parentId = null
