@@ -46,6 +46,7 @@ import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -727,6 +728,10 @@ class SynchronizationWorker @AssistedInject constructor(
                 GlobalBus.post(SyncNotification("ScheduledTransaction"))
             if (budgetsUpdated)
                 GlobalBus.post(SyncNotification("Budget"))
+            if (clearCurrentData) {
+                PreferencesHelper.readyToRestore(applicationContext)
+                AppHelper.triggerRebirth(applicationContext, MainActivity::class.java)
+            }
         }
 
         return Result.success(resultData)

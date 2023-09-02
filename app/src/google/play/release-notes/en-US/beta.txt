@@ -1,2 +1,3 @@
 Updated dashboard layout
+Restoring app settings on initial sync from server
 Improved app stability in some cases
