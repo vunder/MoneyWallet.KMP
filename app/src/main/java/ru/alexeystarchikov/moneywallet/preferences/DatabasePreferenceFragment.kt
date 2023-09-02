@@ -31,8 +31,6 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -504,7 +502,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             Toast.LENGTH_LONG
         ).show()
         PreferencesHelper.resetDashboard(requireContext())
-        triggerRebirth(requireActivity(), MainActivity::class.java)
+        AppHelper.triggerRebirth(requireActivity(), MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(requireActivity().getDatabasePath("temp.sqlite"))
     }
 

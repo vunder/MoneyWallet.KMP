@@ -1,3 +1,4 @@
 Updated dashboard layout
+Restoring app settings on initial sync from server
 Fixed project full name after edit
 Improved app stability in some cases
