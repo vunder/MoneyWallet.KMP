@@ -118,6 +118,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        Log.d("accounts", "Subscribing to bus events")
         mEventsReceiver
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> {
@@ -153,6 +154,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
+            Log.d("accounts", "Subscribing to list of accounts")
             merge(
                 flowOf("Account"),
                 mNotificationsFlow.onEach {
