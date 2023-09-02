@@ -243,17 +243,21 @@ class SynchronizationWorker @AssistedInject constructor(
                 is SocketTimeoutException, is SocketException -> networkErrorNotification(exception)
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
-                    CrashesHelper.logError(exception, "SynchronizationWorker.license")
-                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
-                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-                            .setContentTitle(getString(R.string.notifications_sync_failed))
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
-                            )
-                        notificationManager.notify(notificationId, builder.build())
-                    } else {
-                        notificationManager.cancel(notificationId)
+                    if (exception is HttpException && exception.code() == 401)
+                        authErrorNotification()
+                    else {
+                        CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                        if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+                                .setContentTitle(getString(R.string.notifications_sync_failed))
+                                .setStyle(
+                                    Notification.BigTextStyle()
+                                        .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
+                                )
+                            notificationManager.notify(notificationId, builder.build())
+                        } else {
+                            notificationManager.cancel(notificationId)
+                        }
                     }
                 }
             }
