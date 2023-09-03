@@ -988,7 +988,7 @@
     <string name="notifications_database_check_scheduled_transaction_account_message">Данные планового платежа не согласованы: связанный счет не существует</string>
     <string name="notifications_database_check_scheduled_transaction_account_message_details">Плановый платеж от %1$s с суммой %2$s указывает на несуществующий счет</string>
     <string name="notifications_database_check_account_title">Ошибка в счете</string>
-    <string name="notifications_database_check_account_message">Данные счета не согласованы: связанная валюты не существует</string>
+    <string name="notifications_database_check_account_message">Данные счета не согласованы: связанная валюта не существует</string>
     <string name="notifications_database_check_account_message_details">Счет [%1$s] указывает на несуществующeю валюту</string>
     <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
     <string name="notifications_database_check_running_reindex">Обнаружена ошибка индексов базы данных. Выполняется операция восстановления целостности</string>

@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -196,24 +196,24 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
-    private suspend fun checkAccount(database: MoneyWalletDatabase): Int {
+    private fun checkAccount(database: MoneyWalletDatabase): Int {
         var errorCount = 0
         val db = database.openHelper.readableDatabase
-        val mainCurrency = database.currencyDao.mainCurrency().first()
         db.query(
-            "SELECT c.CurrencyID cid, a.AccountID aid FROM `Account` a " +
+            "SELECT a.AccountID id, a.Type type, a.Name name FROM `Account` a " +
                     "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
                     "WHERE aid IS NULL"
         ).use { cursor ->
-            val idColumn: Int
-            if (cursor.moveToNext()) {
-                idColumn = cursor.getColumnIndex("aid")
-                do {
-                    database.accountDao[cursor.getUUID(idColumn)!!]?.let { account ->
-                        notifyWrongAccountWithoutCurrency(account, mainCurrency)
-                    }
-                    ++errorCount
-                } while (cursor.moveToNext())
+            val idColumn = cursor.getColumnIndex("id")
+            val typeColumn = cursor.getColumnIndex("type")
+            val nameColumn = cursor.getColumnIndex("name")
+            while (cursor.moveToNext()) {
+                notifyWrongAccountWithoutCurrency(
+                    cursor.getUUID(idColumn) ?: emptyGuid(),
+                    AccountType.fromInt(cursor.getInt(typeColumn)),
+                    cursor.getString(nameColumn)
+                )
+                ++errorCount
             }
         }
         return errorCount
@@ -438,7 +438,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
-    private fun notifyWrongAccountWithoutCurrency(account: Account, currency: Currency) {
+    private fun notifyWrongAccountWithoutCurrency(id: UUID, type: AccountType, name: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -446,13 +446,13 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         ) return
 
         val activityIntent =
-            AccountDetailsActivity.newIntent(applicationContext, account.id, account.type)
+            AccountDetailsActivity.newIntent(applicationContext, id, type)
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
-            account.id.hashCode(),
+            id.hashCode(),
             activityIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -466,13 +466,13 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     .bigText(
                         applicationContext.getString(
                             R.string.notifications_database_check_account_message_details,
-                            account.name
+                            name
                         )
                     )
             )
             .setContentIntent(contentIntent)
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        notificationManager.notify(account.id.hashCode(), builder.build())
+        notificationManager.notify(id.hashCode(), builder.build())
     }
 
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
