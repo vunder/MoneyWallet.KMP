@@ -23,7 +23,7 @@ open class AccountDetailsViewModel @Inject constructor(
         .filterNotNull()
         .onEach {
             if (it.hasNoCurrency())
-                it.currency = database.currencyRepo.mainCurrency.first()
+                it.currency = Currency.UNKNOWN
         }
         .onEach {
             val balance = database.accountDao.getBalance(it.account.id)
