@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -69,6 +70,11 @@ class AccountListViewModel @Inject constructor(
                     .forEach { updateAccountBalance(it.account) }
             }
             .filter { it.all { item -> item.account.balance != null } }
+            .onEach {
+                it
+                    .filter { account -> account.hasNoCurrency() }
+                    .forEach { account -> account.currency = Currency.UNKNOWN }
+            }
 
     val accountGroups
         get() = combine(

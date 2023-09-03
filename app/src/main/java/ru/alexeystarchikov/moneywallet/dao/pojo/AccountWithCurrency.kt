@@ -22,5 +22,5 @@ class AccountWithCurrency {
                 && otherInfo.currency.id == currency.id
     }
 
-    fun hasNoCurrency() = ::currency.isInitialized
+    fun hasNoCurrency() = !::currency.isInitialized
 }
