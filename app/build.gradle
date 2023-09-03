@@ -357,7 +357,7 @@ dependencies {
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    // to prompt to download HMS Core
+    // to prompt to download HMS Core (https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/integrate-sdk-0000001167185652)
     huaweiImplementation 'com.huawei.hms:hmscoreinstaller:6.8.0.300'
     huaweiImplementation 'com.huawei.hms:location:6.11.0.301'
     huaweiImplementation 'com.huawei.hms:maps:6.11.0.304'
@@ -365,7 +365,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation 'com.huawei.hms:appservice:6.10.0.301'
     huaweiImplementation 'com.huawei.hms:push:6.11.0.300'
-    huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.302'
+    huaweiImplementation 'com.huawei.hms:hianalytics:6.10.0.303'
     huaweiImplementation 'com.huawei.hms:scanplus:2.11.0.301'
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation 'com.huawei.agconnect:agconnect-crash:1.9.1.300'
