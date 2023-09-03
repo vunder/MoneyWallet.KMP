@@ -66,7 +66,7 @@ class AccountEditViewModel @Inject constructor(
         initialBalance = BigDecimal.ZERO
         if (accountId.isNotEmpty()) {
             val account = database.accountDao[accountId]
-            currency = database.currencyDao.getForAccount(accountId)
+            currency = database.currencyRepo.getForAccount(accountId) ?: Currency.UNKNOWN
             name = account!!.name
             type = account.type
             opened = account.isOpen
@@ -126,6 +126,7 @@ class AccountEditViewModel @Inject constructor(
         combine(_currencyFlow.filterNotNull(), _initialBalanceFlow) { currency, amount ->
             currency.amountToText(amount)
         }
+
     fun opened() = _openedFlow.asStateFlow()
     fun considered() = _consideredFlow.asStateFlow()
     fun description() = _descriptionFlow.asStateFlow()

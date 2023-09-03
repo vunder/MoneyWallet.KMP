@@ -21,10 +21,13 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -72,9 +75,11 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         try {
             checkCategoriesFullName(helper)
             checkProjectsFullName(helper)
-            hasError = checkSplitsSum(helper) > 0
+            hasError = checkAccount(mwdb) > 0
+            hasError = checkSplitsSum(helper) > 0 || hasError
             hasError = checkTransfers(mwdb) > 0 || hasError
             hasError = checkTransactionAccount(mwdb) > 0 || hasError
+            hasError = checkScheduledTransactionAccount(mwdb) > 0 || hasError
             checkBudgetCategoriesDuplicates(helper)
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
@@ -191,6 +196,29 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
+    private suspend fun checkAccount(database: MoneyWalletDatabase): Int {
+        var errorCount = 0
+        val db = database.openHelper.readableDatabase
+        val mainCurrency = database.currencyDao.mainCurrency().first()
+        db.query(
+            "SELECT c.CurrencyID cid, a.AccountID aid FROM `Account` a " +
+                    "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
+                    "WHERE aid IS NULL"
+        ).use { cursor ->
+            val idColumn: Int
+            if (cursor.moveToNext()) {
+                idColumn = cursor.getColumnIndex("aid")
+                do {
+                    database.accountDao[cursor.getUUID(idColumn)!!]?.let { account ->
+                        notifyWrongAccountWithoutCurrency(account, mainCurrency)
+                    }
+                    ++errorCount
+                } while (cursor.moveToNext())
+            }
+        }
+        return errorCount
+    }
+
     private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
@@ -278,6 +306,29 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 do {
                     database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
                         notifyWrongTransactionAccount(transaction, mainCurrency.digits)
+                    }
+                    ++errorCount
+                } while (cursor.moveToNext())
+            }
+        }
+        return errorCount
+    }
+
+    private suspend fun checkScheduledTransactionAccount(database: MoneyWalletDatabase): Int {
+        var errorCount = 0
+        val db = database.openHelper.readableDatabase
+        val mainCurrency = database.currencyDao.mainCurrency().first()
+        db.query(
+            "SELECT a.AccountID aid, t.ScheduleID tid FROM `ScheduledTransaction` t " +
+                    "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
+                    "WHERE aid IS NULL"
+        ).use { cursor ->
+            val idColumn: Int
+            if (cursor.moveToNext()) {
+                idColumn = cursor.getColumnIndex("tid")
+                do {
+                    database.scheduledTransactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
+                        notifyWrongScheduledTransactionAccount(transaction, mainCurrency.digits)
                     }
                     ++errorCount
                 } while (cursor.moveToNext())
@@ -387,6 +438,43 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
+    private fun notifyWrongAccountWithoutCurrency(account: Account, currency: Currency) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val activityIntent =
+            AccountDetailsActivity.newIntent(applicationContext, account.id, account.type)
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            account.id.hashCode(),
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setContentTitle(getString(R.string.notifications_database_check_account_title))
+            .setAutoCancel(true)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .setSummaryText(getString(R.string.notifications_database_check_account_message))
+                    .bigText(
+                        applicationContext.getString(
+                            R.string.notifications_database_check_account_message_details,
+                            account.name
+                        )
+                    )
+            )
+            .setContentIntent(contentIntent)
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        notificationManager.notify(account.id.hashCode(), builder.build())
+    }
+
     private fun notifyWrongTransfer(transaction: Transaction, currency: Currency) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -458,6 +546,53 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                                 "dd.MM.yyyy",
                                 Locale.getDefault()
                             ).format(transaction.date),
+                            NumberFormat.getInstance().format(
+                                transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
+                                    .toDouble()
+                            )
+                        )
+                    )
+            )
+            .setContentIntent(contentIntent)
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        notificationManager.notify(transaction.id.hashCode(), builder.build())
+    }
+
+    private fun notifyWrongScheduledTransactionAccount(
+        transaction: ScheduledTransaction,
+        digits: Int
+    ) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val activityIntent =
+            TransactionActivity.newScheduledIntent(applicationContext, transaction.id)
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            transaction.id.hashCode(),
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setContentTitle(getString(R.string.notifications_database_check_scheduled_transaction_account_title))
+            .setAutoCancel(true)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .setSummaryText(getString(R.string.notifications_database_check_scheduled_transaction_account_message))
+                    .bigText(
+                        applicationContext.getString(
+                            R.string.notifications_database_check_scheduled_transaction_account_message_details,
+                            SimpleDateFormat(
+                                "dd.MM.yyyy",
+                                Locale.getDefault()
+                            ).format(transaction.nextPayDate),
                             NumberFormat.getInstance().format(
                                 transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
                                     .toDouble()

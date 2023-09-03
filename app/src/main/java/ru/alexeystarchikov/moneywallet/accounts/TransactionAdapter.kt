@@ -337,7 +337,7 @@ class TransactionAdapter(
     private fun processCurrencyForAccount(accountId: UUID, db: MoneyWalletDatabase) {
         var currency = mCurrencies[accountId]
         if (currency == null) {
-            currency = db.currencyDao.getForAccount(accountId)
+            currency = db.currencyDao.getForAccount(accountId) ?: Currency.UNKNOWN
             currency.setPreserveDecimals(preserveDecimals)
             mCurrencies.put(accountId, currency)
         }

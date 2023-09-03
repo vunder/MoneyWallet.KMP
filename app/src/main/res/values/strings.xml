@@ -996,6 +996,12 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_database_check_transaction_account_title">Error in transaction</string>
     <string name="notifications_database_check_transaction_account_message">Transaction is inconsistent: linked account is not present in current database</string>
     <string name="notifications_database_check_transaction_account_message_details">Transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
+    <string name="notifications_database_check_scheduled_transaction_account_title">Error in scheduled transaction</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message">Scheduled transaction is inconsistent: linked account is not present in current database</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message_details">Scheduled transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
+    <string name="notifications_database_check_account_title">Error in account</string>
+    <string name="notifications_database_check_account_message">Account is inconsistent: linked currency is not present in the current database</string>
+    <string name="notifications_database_check_account_message_details">Account [%1$s] is pointing to the currency that does not exists</string>
     <string name="notifications_database_check_no_error">No error found</string>
     <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
 
