@@ -125,7 +125,7 @@ abstract class AccountDao {
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
     abstract fun getGroup(id: UUID): AccountsGroup?
 
-    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
+    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
     abstract fun getGroupAccounts(groupId: UUID): List<Account>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
