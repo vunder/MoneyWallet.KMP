@@ -3,8 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Fix error in Category.ParentCategoryCategoryID values
- * After database population it will get values in lower-case, but should be in upper-case
+ * Added `Order` to `AccountGroupPair` to support accounts ordering in group of accounts
  */
 object Migration17 {
     @JvmStatic
