@@ -22,6 +22,10 @@ open class AccountDetailsViewModel @Inject constructor(
         .flatMapLatest(database.accountDao::getWithCurrencyFlow)
         .filterNotNull()
         .onEach {
+            if (it.hasNoCurrency())
+                it.currency = database.currencyRepo.mainCurrency.first()
+        }
+        .onEach {
             val balance = database.accountDao.getBalance(it.account.id)
             if (it.account.balance == null || it.account.balance!!.subtract(balance).abs()
                     .toDouble() > 1e-6
