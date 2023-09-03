@@ -21,4 +21,6 @@ class AccountWithCurrency {
         return otherInfo?.account == this.account
                 && otherInfo.currency.id == currency.id
     }
+
+    fun hasNoCurrency() = ::currency.isInitialized
 }
