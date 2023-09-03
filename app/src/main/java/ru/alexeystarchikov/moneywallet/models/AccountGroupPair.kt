@@ -24,10 +24,14 @@ data class AccountGroupPair(
     var accountGroupId: UUID,// = 0,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID// = 0
+    var accountId: UUID,// = 0
+
+    @ColumnInfo(name = "Order", defaultValue = "0")
+    var order: Int = 0
 ) : SyncModel() {
     constructor(groupId: UUID, accountId: UUID) : this(
         accountGroupId = groupId,
-        accountId = accountId
+        accountId = accountId,
+        order = 0
     )
 }
