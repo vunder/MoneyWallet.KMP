@@ -66,8 +66,7 @@ class AccountEditViewModel @Inject constructor(
         initialBalance = BigDecimal.ZERO
         if (accountId.isNotEmpty()) {
             val account = database.accountDao[accountId]
-            currency = database.currencyRepo.getForAccount(accountId)
-                ?: database.currencyRepo.mainCurrency.first()
+            currency = database.currencyRepo.getForAccount(accountId) ?: Currency.UNKNOWN
             name = account!!.name
             type = account.type
             opened = account.isOpen
