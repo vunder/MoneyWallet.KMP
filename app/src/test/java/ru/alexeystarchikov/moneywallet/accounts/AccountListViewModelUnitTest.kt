@@ -235,9 +235,11 @@ class AccountListViewModelUnitTest {
                     listOf(
                         AccountGroupDetails().apply {
                             accounts = listOf(Account(name = "a1", balance = null))
+                            pairs = emptyList()
                         },
                         AccountGroupDetails().apply {
                             accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
+                            pairs = emptyList()
                         }
                     ),
                     // Pushing empty list to avoid staled coroutine
@@ -262,9 +264,11 @@ class AccountListViewModelUnitTest {
                     listOf(
                         AccountGroupDetails().apply {
                             accounts = listOf(Account(name = "a1", balance = BigDecimal(1)))
+                            pairs = emptyList()
                         },
                         AccountGroupDetails().apply {
                             accounts = listOf(Account(name = "a2", balance = BigDecimal(2)))
+                            pairs = emptyList()
                         }
                     )
                 )
