@@ -21,4 +21,10 @@ class AccountGroupDetails {
         )
     )
     lateinit var accounts: List<Account>
+
+    @Relation(
+        parentColumn = "AccountsGroupID",
+        entityColumn = "ParentGroupAccountsGroupID",
+    )
+    lateinit var pairs: List<AccountGroupPair>
 }
