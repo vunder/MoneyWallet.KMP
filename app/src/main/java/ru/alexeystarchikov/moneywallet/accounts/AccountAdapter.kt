@@ -128,7 +128,7 @@ internal class AccountAdapter(
             notifyItemRangeChanged(0, mAccounts.size)
         }
 
-    private class AccountWithCurrencyDiffCallback(
+    class AccountWithCurrencyDiffCallback(
         val oldItems: List<AccountWithCurrency>,
         var newItems: List<AccountWithCurrency>
     ) : DiffUtil.Callback() {

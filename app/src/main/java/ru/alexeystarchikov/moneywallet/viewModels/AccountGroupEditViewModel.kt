@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
@@ -22,16 +23,16 @@ class AccountGroupEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     private var mGroup: AccountsGroup? = null
-    private var mAccounts = mutableListOf<Account>()
+    private var mAccounts = mutableListOf<AccountWithCurrency>()
     private var mChanged = false
     private val _nameFlow = MutableStateFlow("")
-    private val _accountsFlow = MutableStateFlow<List<Account>>(emptyList())
+    private val _accountsFlow = MutableStateFlow<List<AccountWithCurrency>>(emptyList())
 
     fun setGroupId(id: UUID) {
         if (mGroup == null || mGroup!!.id != id) {
             if (id.isNotEmpty()) {
                 mGroup = mDatabase.accountDao.getGroup(id)
-                mAccounts = mDatabase.accountDao.getGroupAccounts(id).toMutableList()
+                mAccounts = mDatabase.accountDao.getGroupAccountsWithCurrencies(id).toMutableList()
             }
             if (mGroup == null) {
                 mGroup = AccountsGroup()
@@ -47,13 +48,14 @@ class AccountGroupEditViewModel @Inject constructor(
         if (account == null) {
             return
         }
-        val localChanged = mAccounts.add(account)
+
+        val localChanged = mAccounts.add(mDatabase.accountDao.getWithCurrency(account.id)!!)
         mChanged = mChanged || localChanged
         if (localChanged)
             raiseAccount(mAccounts)
     }
 
-    fun deleteAccount(account: Account?) {
+    fun deleteAccount(account: AccountWithCurrency?) {
         if (account == null) {
             return
         }
@@ -73,7 +75,15 @@ class AccountGroupEditViewModel @Inject constructor(
                 dao.add(mGroup!!)
             }
             dao.clearGroup(mGroup!!.id)
-            mAccounts.forEach { dao.add(AccountGroupPair(mGroup!!.id, it.id)) }
+            mAccounts.forEachIndexed { index, account ->
+                dao.add(
+                    AccountGroupPair(
+                        mGroup!!.id,
+                        account.account.id,
+                        index
+                    )
+                )
+            }
             GlobalBus.post(DataChangeNotification("AccountsGroup", mGroup))
         }
         mChanged = false
@@ -96,11 +106,13 @@ class AccountGroupEditViewModel @Inject constructor(
         _nameFlow.update { value ?: "" }
     }
 
-    private fun raiseAccount(accounts: List<Account>) {
+    private fun raiseAccount(accounts: List<AccountWithCurrency>) {
         viewModelScope.launch {
-            accounts.filter { it.balance == null }.forEach {
-                it.balance = mDatabase.accountDao.getBalance(it.id)
-            }
+            accounts
+                .filter { it.account.balance == null }
+                .forEach {
+                    it.account.balance = mDatabase.accountDao.getBalance(it.account.id)
+                }
             _accountsFlow.emit(accounts.toList())
         }
     }

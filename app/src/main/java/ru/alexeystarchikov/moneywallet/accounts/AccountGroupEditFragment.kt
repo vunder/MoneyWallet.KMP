@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -106,7 +108,7 @@ class AccountGroupEditFragment : FragmentBase() {
             } catch (e: Exception) {
                 return super.onContextItemSelected(item)
             }
-            val account = mAdapter.currentList[position]
+            val account = mAdapter.accounts[position]
             mViewModel.deleteAccount(account)
             return true
         }
@@ -119,7 +121,7 @@ class AccountGroupEditFragment : FragmentBase() {
     }
 
     private fun addAccount() {
-        val ids = mViewModel.accounts().value.map { it.id }
+        val ids = mViewModel.accounts().value.map { it.account.id }
         lifecycleScope.launch {
             AccountSelectionDialogFragment.select(parentFragmentManager, ids)
                 .collect { mViewModel.addAccount(it) }
@@ -168,7 +170,7 @@ class AccountGroupEditFragment : FragmentBase() {
                         },
                         mViewModel.accounts()
                     ) { _, accounts -> accounts }.collect {
-                        mAdapter.submitList(it)
+                        mAdapter.setItems(it)
                         _binding?.noAccounts?.visibility =
                             if (it.isEmpty()) View.VISIBLE else View.GONE
                     }
@@ -279,36 +281,17 @@ class AccountGroupEditFragment : FragmentBase() {
     private class AccountAdapter(
         private val mCurrencies: Map<UUID, Currency>,
         private val onContextMenu: (ContextMenu?) -> Unit
-    ) : ListAdapter<Account, AccountHolder>(callback) {
-        companion object {
-            val callback = object : DiffUtil.ItemCallback<Account>() {
-                override fun areItemsTheSame(
-                    oldItem: Account,
-                    newItem: Account
-                ) =
-                    oldItem.id == newItem.id
-
-                override fun areContentsTheSame(
-                    oldItem: Account,
-                    newItem: Account
-                ) = oldItem.name == newItem.name
-                        && oldItem.type == newItem.type
-                        && oldItem.balance == newItem.balance
-                        && oldItem.description == newItem.description
-                        && oldItem.isOpen == newItem.isOpen
-                        && oldItem.isConsiderBalance == newItem.isConsiderBalance
-                        && oldItem.currencyId == newItem.currencyId
-                        && oldItem.additionalInfo == newItem.additionalInfo
-            }
-        }
-
+    ) : RecyclerView.Adapter<AccountHolder>(), TouchHelper.ActionCompletionContract {
+        val accounts = mutableListOf<AccountWithCurrency>()
         var position = 0
+        var touchHelper: ItemTouchHelper? = null
+
+        override fun getItemCount(): Int = accounts.size
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
-            val account = getItem(position)
-            val currency = mCurrencies[account.currencyId]
-            holder.bind(account, currency)
+            val account = accounts[position]
+            holder.bind(account.account, account.currency)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
@@ -325,8 +308,34 @@ class AccountGroupEditFragment : FragmentBase() {
             return viewHolder
         }
 
-        override fun getItemViewType(position: Int): Int {
-            return getItem(position).type.int
+        override fun getItemViewType(position: Int): Int =
+            accounts[position].account.type.int
+
+        override fun onViewMoved(oldPosition: Int, newPosition: Int) {
+            val target = accounts[oldPosition]
+            accounts.removeAt(oldPosition)
+            accounts.add(newPosition, target)
+            notifyItemMoved(oldPosition, newPosition)
+        }
+
+        override fun onViewSwiped(position: Int) {}
+
+        fun setItems(list: List<AccountWithCurrency>) {
+            val diffResult =
+                DiffUtil.calculateDiff(
+                    ru.alexeystarchikov.moneywallet.accounts.AccountAdapter.AccountWithCurrencyDiffCallback(
+                        accounts,
+                        list
+                    )
+                )
+            accounts.clear()
+            accounts.addAll(list.map {
+                AccountWithCurrency().apply {
+                    account = it.account.copy()
+                    currency = it.currency
+                }
+            })
+            diffResult.dispatchUpdatesTo(this)
         }
     }
 

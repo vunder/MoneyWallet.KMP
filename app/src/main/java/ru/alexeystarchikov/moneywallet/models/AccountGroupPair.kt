@@ -29,9 +29,9 @@ data class AccountGroupPair(
     @ColumnInfo(name = "Order", defaultValue = "0")
     var order: Int = 0
 ) : SyncModel() {
-    constructor(groupId: UUID, accountId: UUID) : this(
+    constructor(groupId: UUID, accountId: UUID, order: Int) : this(
         accountGroupId = groupId,
         accountId = accountId,
-        order = 0
+        order = order
     )
 }

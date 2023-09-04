@@ -128,6 +128,10 @@ abstract class AccountDao {
     @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
     abstract fun getGroupAccounts(groupId: UUID): List<Account>
 
+    @Transaction
+    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
+    abstract fun getGroupAccountsWithCurrencies(groupId: UUID): List<AccountWithCurrency>
+
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
     abstract fun clearGroup(groupId: UUID)
 
