@@ -390,7 +390,7 @@ class CalendarViewFragment : FragmentBase() {
             info[it] = (sl + tl).sortedBy { x -> x.first }
         }
         withContext(Dispatchers.Main) {
-            binding.calendarView.notifyCalendarChanged()
+            _binding?.calendarView?.notifyCalendarChanged()
         }
     }
 
