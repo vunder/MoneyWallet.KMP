@@ -41,6 +41,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     private var mAccountSelectionDialogListener: ((Account?) -> Unit)? = null
     private var mAdapter: AccountAdapter? = null
     private var _binding: DialogAccountSelectionBinding? = null
+    private var setAccountAsDefault = true
     private val binding get() = _binding!!
 
     private fun setOnAccountSelectionDialogListener(listener: ((Account?) -> Unit)?) {
@@ -114,6 +115,8 @@ class AccountSelectionDialogFragment : DialogFragment() {
                 ?: emptyList()
         mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
 
+        setAccountAsDefault = arguments?.getBoolean(ARG_SET_SELECTED_AS_DEFAULT, true) ?: true
+
         if (scrollList) {
             arguments?.getUUID(ARG_ACCOUNT_ID)?.let {
                 for (i in list.indices) {
@@ -131,7 +134,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
 
     private fun setSelectedAccount(account: Account?) {
         mAccountSelectionDialogListener?.let {
-            if (account != null) {
+            if (account != null && setAccountAsDefault) {
                 val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
                 preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
                     .apply()
@@ -256,6 +259,8 @@ class AccountSelectionDialogFragment : DialogFragment() {
     companion object {
         private val ARG_ACCOUNT_ID = AccountSelectionDialogFragment::class.java.name + ".ACCOUNT_ID"
         private val ARG_EXCLUDE = AccountSelectionDialogFragment::class.java.name + ".EXCLUDE"
+        private val ARG_SET_SELECTED_AS_DEFAULT =
+            AccountSelectionDialogFragment::class.java.name + ".SET_SELECTED_AS_DEFAULT"
 
         fun select(fragmentManager: FragmentManager, selected: Account?) =
             select(fragmentManager, selected?.id ?: emptyGuid(), null)
@@ -263,26 +268,33 @@ class AccountSelectionDialogFragment : DialogFragment() {
         fun select(fragmentManager: FragmentManager, selectedId: UUID) =
             select(fragmentManager, selectedId, null)
 
-        fun select(fragmentManager: FragmentManager, exclude: List<UUID>?) =
-            select(fragmentManager, emptyGuid(), exclude)
+        fun selectForGroup(fragmentManager: FragmentManager, exclude: List<UUID>?) =
+            select(
+                fragmentManager,
+                accountId = emptyGuid(),
+                exclude = exclude,
+                setSelectedAsDefault = false
+            )
 
         fun select(
             fragmentManager: FragmentManager,
             accountId: UUID,
-            exclude: List<UUID>?
+            exclude: List<UUID>?,
+            setSelectedAsDefault: Boolean = true
         ) = channelFlow {
             val fragment = AccountSelectionDialogFragment()
-            val args = Bundle()
-            if (accountId.isNotEmpty()) {
-                args.putUUID(ARG_ACCOUNT_ID, accountId)
+            fragment.arguments = Bundle().apply {
+                if (accountId.isNotEmpty()) {
+                    putUUID(ARG_ACCOUNT_ID, accountId)
+                }
+                if (!exclude.isNullOrEmpty()) {
+                    putStringArray(
+                        ARG_EXCLUDE,
+                        exclude.map { it.asString() }.toTypedArray()
+                    )
+                }
+                putBoolean(ARG_SET_SELECTED_AS_DEFAULT, setSelectedAsDefault)
             }
-            if (exclude != null && exclude.isNotEmpty()) {
-                args.putStringArray(
-                    ARG_EXCLUDE,
-                    exclude.map { it.asString() }.toTypedArray()
-                )
-            }
-            fragment.arguments = args
             fragment.show(fragmentManager, "AccountSelectionDialog")
             fragment.setOnAccountSelectionDialogListener { account ->
                 if (account != null)
