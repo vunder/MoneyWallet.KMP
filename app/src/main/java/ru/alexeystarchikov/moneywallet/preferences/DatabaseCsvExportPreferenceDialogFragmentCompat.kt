@@ -154,6 +154,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     )
                 }
             } catch (e: Exception) {
+                exportJob.cancel()
                 exportSnackbar.dismiss()
                 val dateFormat = if (context != null) DateFormat.getDateFormat(context) else null
                 val properties = mutableMapOf<String, String>(
@@ -171,40 +172,41 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     )
                 )
                 CrashesHelper.logError(e, properties)
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.prefs_database_export_csv_title)
-                    .setMessage(getString(R.string.prefs_database_export_csv_error, e.message))
-                    .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
-                        val emailIntent = Intent(Intent.ACTION_SENDTO)
-                        emailIntent.type = "plain/text"
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
-                        emailIntent.putExtra(
-                            Intent.EXTRA_SUBJECT,
-                            String.format(
-                                "#MoneyWallet %s support request",
-                                BuildConfig.VERSION_NAME
+                withContext(Dispatchers.Main) {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.prefs_database_export_csv_title)
+                        .setMessage(getString(R.string.prefs_database_export_csv_error, e.message))
+                        .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
+                            val emailIntent = Intent(Intent.ACTION_SENDTO)
+                            emailIntent.type = "plain/text"
+                            emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                            emailIntent.putExtra(
+                                Intent.EXTRA_SUBJECT,
+                                String.format(
+                                    "#MoneyWallet %s support request",
+                                    BuildConfig.VERSION_NAME
+                                )
                             )
-                        )
-                        emailIntent.putExtra(
-                            Intent.EXTRA_TEXT,
-                            String.format(
-                                Locale.getDefault(),
-                                "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while CSV export (%s)",
-                                BuildConfig.VERSION_NAME,
-                                Build.VERSION.RELEASE,
-                                Build.VERSION.SDK_INT,
-                                BuildConfig.FLAVOR,
-                                Build.MANUFACTURER,
-                                Build.MODEL,
-                                e.message
+                            emailIntent.putExtra(
+                                Intent.EXTRA_TEXT,
+                                String.format(
+                                    Locale.getDefault(),
+                                    "App %s\nAndroid %s SDK%d Platform %s\n%s, %s\nError while CSV export (%s)",
+                                    BuildConfig.VERSION_NAME,
+                                    Build.VERSION.RELEASE,
+                                    Build.VERSION.SDK_INT,
+                                    BuildConfig.FLAVOR,
+                                    Build.MANUFACTURER,
+                                    Build.MODEL,
+                                    e.message
+                                )
                             )
-                        )
-                        startActivity(Intent.createChooser(emailIntent, "Send email..."))
-                    }
-                    .setNegativeButton(R.string.dialog_ignore, null)
-                    .create()
-                    .show()
-                exportJob.cancel()
+                            startActivity(Intent.createChooser(emailIntent, "Send email..."))
+                        }
+                        .setNegativeButton(R.string.dialog_ignore, null)
+                        .create()
+                        .show()
+                }
             } finally {
                 exportSnackbar.dismiss()
                 if (exportJob.isCancelled)
