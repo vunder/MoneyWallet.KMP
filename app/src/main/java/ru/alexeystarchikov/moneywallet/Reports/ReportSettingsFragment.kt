@@ -193,7 +193,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         items,
                         configuration.confirmation().ordinal
                     ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setConfirmStatus(ConfirmStatus.values()[what])
+                        configuration.setConfirmStatus(ConfirmStatus.entries[what])
                         dialogInterface.dismiss()
                         refresh(reportSettings)
                     }
@@ -239,7 +239,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         items,
                         viewModel!!.frequency.ordinal
                     ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setReportFrequency(ReportFrequency.values()[what])
+                        configuration.setReportFrequency(ReportFrequency.entries[what])
                         dialogInterface.dismiss()
                         refresh(reportSettings)
                     }

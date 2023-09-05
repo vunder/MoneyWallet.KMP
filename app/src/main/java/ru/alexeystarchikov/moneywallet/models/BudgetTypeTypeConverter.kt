@@ -12,6 +12,6 @@ object BudgetTypeTypeConverter {
     @JvmStatic
     @TypeConverter
     fun toEnum(value: Int): BudgetType {
-        return BudgetType.values()[value]
+        return BudgetType.entries[value]
     }
 }

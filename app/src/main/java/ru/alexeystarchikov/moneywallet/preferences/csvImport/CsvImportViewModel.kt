@@ -71,11 +71,11 @@ class CsvImportViewModel @Inject constructor(
     }
 
     fun goBack() {
-        setStep(CsvImportConfigurationStep.values()[mStepFlow.value.ordinal - 1], true)
+        setStep(CsvImportConfigurationStep.entries[mStepFlow.value.ordinal - 1], true)
     }
 
     fun goForward() {
-        setStep(CsvImportConfigurationStep.values()[mStepFlow.value.ordinal + 1])
+        setStep(CsvImportConfigurationStep.entries[mStepFlow.value.ordinal + 1])
     }
 
     fun setClearDatabase(value: Boolean) {
@@ -147,7 +147,7 @@ class CsvImportViewModel @Inject constructor(
 
     private suspend fun checkIfHasNextOrPrev(step: CsvImportConfigurationStep) {
         mHasPrevFlow.emit(step.ordinal > 0)
-        mHasNextFlow.emit(step.ordinal < CsvImportConfigurationStep.values().size - 1)
+        mHasNextFlow.emit(step.ordinal < CsvImportConfigurationStep.entries.size - 1)
     }
 
     private suspend fun checkIfCanNextOrPrev(step: CsvImportConfigurationStep) {

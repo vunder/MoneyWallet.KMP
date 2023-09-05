@@ -9,5 +9,5 @@ object StatusTypeConverter {
 
     @JvmStatic
     @TypeConverter
-    fun toAccountType(value: Int): Status = Status.values()[value]
+    fun toAccountType(value: Int): Status = Status.entries[value]
 }

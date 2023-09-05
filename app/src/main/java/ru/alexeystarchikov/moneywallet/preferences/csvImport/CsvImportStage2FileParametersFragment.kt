@@ -107,7 +107,7 @@ class CsvImportStage2FileParametersFragment : FragmentBase() {
             val adapter = ArrayAdapter(
                 binding.root.context,
                 android.R.layout.simple_list_item_1,
-                DataField.values().map { it.toString() }
+                DataField.entries.map { it.toString() }
             )
             binding.field.adapter = adapter
         }

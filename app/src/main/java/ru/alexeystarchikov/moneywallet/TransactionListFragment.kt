@@ -91,7 +91,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val reviewType = ReviewType.values()[arguments?.getInt(ARG_REVIEW_TYPE)
+        val reviewType = ReviewType.entries[arguments?.getInt(ARG_REVIEW_TYPE)
             ?: ReviewType.MonthExpense.ordinal]
         mViewModel.setReviewType(reviewType)
         (activity as? SingleFragmentActivity)?.supportActionBar?.title = getTitle(reviewType)

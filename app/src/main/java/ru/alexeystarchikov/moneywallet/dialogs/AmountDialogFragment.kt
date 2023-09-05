@@ -159,7 +159,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
             else
                 bundle.getSerializable(ARG_AMOUNT) as? BigDecimal
         if (amount == null) amount = BigDecimal.ZERO
-        val signUsage = NegativeSignUsage.values()[bundle.getInt(ARG_SIGN_USAGE, 0)]
+        val signUsage = NegativeSignUsage.entries[bundle.getInt(ARG_SIGN_USAGE, 0)]
         val isNegative = bundle.getBoolean(ARG_IS_NEGATIVE, amount!! < BigDecimal.ZERO)
         amount = if (isNegative) amount.abs().negate() else amount.abs()
         val d = String(charArrayOf(decimalSeparator))

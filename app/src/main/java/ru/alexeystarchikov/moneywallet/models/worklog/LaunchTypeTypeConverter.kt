@@ -9,5 +9,5 @@ object LaunchTypeTypeConverter {
 
     @JvmStatic
     @TypeConverter
-    fun toAccountType(value: Int): LaunchType = LaunchType.values()[value]
+    fun toAccountType(value: Int): LaunchType = LaunchType.entries[value]
 }

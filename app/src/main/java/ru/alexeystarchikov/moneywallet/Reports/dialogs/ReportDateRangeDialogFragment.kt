@@ -106,7 +106,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
                 position: Int,
                 id: Long
             ) {
-                mDateRange = ReportDateRange.values()[position]
+                mDateRange = ReportDateRange.entries[position]
                 updateDateInputs()
             }
 

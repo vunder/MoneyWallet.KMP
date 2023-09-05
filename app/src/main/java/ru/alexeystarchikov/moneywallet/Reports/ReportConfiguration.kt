@@ -16,7 +16,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
 
     fun getDateRange(defaultRange: ReportDateRange): ReportDateRange {
         val range =
-            ReportDateRange.values()[preferences.getInt(DateRangeName, defaultRange.ordinal)]
+            ReportDateRange.entries[preferences.getInt(DateRangeName, defaultRange.ordinal)]
         return if (range == ReportDateRange.Custom &&
             (!preferences.contains(DateRangeStartName) || !preferences.contains(DateRangeEndName))
         ) {
@@ -253,7 +253,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     fun confirmation(): ConfirmStatus {
-        return ConfirmStatus.values()[preferences.getInt(ConfirmStatusName, 0)]
+        return ConfirmStatus.entries[preferences.getInt(ConfirmStatusName, 0)]
     }
 
     fun setConfirmStatus(value: ConfirmStatus) {
@@ -261,7 +261,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     fun reportFrequency(defaultFrequency: ReportFrequency): ReportFrequency {
-        return ReportFrequency.values()[preferences.getInt(
+        return ReportFrequency.entries[preferences.getInt(
             ReportFrequencyName,
             defaultFrequency.ordinal
         )]

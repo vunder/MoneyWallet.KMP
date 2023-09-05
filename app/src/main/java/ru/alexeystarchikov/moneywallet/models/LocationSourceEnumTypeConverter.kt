@@ -12,6 +12,6 @@ object LocationSourceEnumTypeConverter {
     @JvmStatic
     @TypeConverter
     fun toEnum(value: Int): LocationSourceEnum {
-        return LocationSourceEnum.values()[value]
+        return LocationSourceEnum.entries[value]
     }
 }

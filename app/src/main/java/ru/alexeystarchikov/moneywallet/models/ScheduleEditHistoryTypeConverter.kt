@@ -12,6 +12,6 @@ object ScheduleEditHistoryTypeConverter {
     @JvmStatic
     @TypeConverter
     fun toEnum(value: Int): ScheduleEditHistory {
-        return ScheduleEditHistory.values()[value]
+        return ScheduleEditHistory.entries[value]
     }
 }

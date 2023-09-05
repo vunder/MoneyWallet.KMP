@@ -41,7 +41,7 @@ class HistoryAdapter
         getItem(position).current.schedule.editMode.ordinal
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HolderBase =
-        when (ScheduleEditHistory.values()[viewType]) {
+        when (ScheduleEditHistory.entries[viewType]) {
             ScheduleEditHistory.Create -> CreateHolder(
                 ListItemScheduledTransactionHistoryCreateBinding.inflate(
                     LayoutInflater.from(parent.context),

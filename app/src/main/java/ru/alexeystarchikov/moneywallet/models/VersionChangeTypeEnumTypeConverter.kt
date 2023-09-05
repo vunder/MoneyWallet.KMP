@@ -12,6 +12,6 @@ object VersionChangeTypeEnumTypeConverter {
     @JvmStatic
     @TypeConverter
     fun toEnum(value: Int): VersionChangeTypeEnum {
-        return VersionChangeTypeEnum.values()[value]
+        return VersionChangeTypeEnum.entries[value]
     }
 }
