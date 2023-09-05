@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.accounts.groups
 
 import android.annotation.SuppressLint
 import android.content.DialogInterface
@@ -17,19 +17,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.viewModels.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -91,9 +87,16 @@ class AccountGroupEditFragment : FragmentBase() {
     ): View {
         _binding = FragmentAccountGroupEditBinding.inflate(inflater, container, false)
 
-        binding.accountGroupAccounts.layoutManager = LinearLayoutManager(context)
         binding.accountGroupAddAccount.setOnClickListener { addAccount() }
         binding.accountGroupSave.setOnClickListener { saveGroup() }
+
+        mAdapter = AccountAdapter { menu ->
+            activity?.menuInflater?.inflate(
+                R.menu.context_menu_group_edit_account_item,
+                menu
+            )
+        }
+        binding.accountGroupAccounts.adapter = mAdapter
 
         ViewCompat.setTransitionName(binding.accountGroupName, "group_name")
 //        ViewCompat.setTransitionName(binding.accountGroupAccounts, "accounts")
@@ -121,20 +124,21 @@ class AccountGroupEditFragment : FragmentBase() {
     }
 
     private fun addAccount() {
-        val ids = mViewModel.accounts().value.map { it.account.id }
         lifecycleScope.launch {
-            AccountSelectionDialogFragment.select(parentFragmentManager, ids)
+            val ids = mViewModel.uiState.first().accounts.map { it.account.id }
+            AccountSelectionDialogFragment.selectForGroup(parentFragmentManager, ids)
                 .collect { mViewModel.addAccount(it) }
         }
     }
 
     private fun saveGroup() {
-        if (mViewModel.name().value.isBlank()) {
+        if (binding.accountGroupName.text.isNullOrBlank()) {
             binding.accountGroupName.error = getString(R.string.account_group_edit_name_empty_error)
             return
         } else {
             binding.accountGroupName.error = null
         }
+
         mViewModel.save()
         activity?.onBackPressedDispatcher?.onBackPressed()
     }
@@ -145,34 +149,21 @@ class AccountGroupEditFragment : FragmentBase() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    binding.accountGroupName.collectLatestChange(mViewModel::raiseName)
+                    binding.accountGroupName.collectLatestChange(mViewModel::setName)
                 }
                 launch {
-                    mViewModel.name().collect { text ->
+                    mViewModel.uiState.collect {
                         val name = binding.accountGroupName.text?.toString() ?: ""
-                        if (text != name)
-                            binding.accountGroupName.setText(text)
-                    }
-                }
-                launch {
-                    combine(
-                        mViewModel.currencies.onEach { list ->
-                            val preserveDecimals =
-                                PreferencesHelper.getPreserveDecimals(requireContext())
-                            list.forEach { it.setPreserveDecimals(preserveDecimals) }
-                            mAdapter = AccountAdapter(list.associateBy { it.id }) { menu ->
-                                activity?.menuInflater?.inflate(
-                                    R.menu.context_menu_group_edit_account_item,
-                                    menu
-                                )
-                            }
-                            binding.accountGroupAccounts.adapter = mAdapter
-                        },
-                        mViewModel.accounts()
-                    ) { _, accounts -> accounts }.collect {
-                        mAdapter.setItems(it)
+                        if (it.name != name)
+                            binding.accountGroupName.setText(it.name)
+
+                        val preserveDecimals =
+                            PreferencesHelper.getPreserveDecimals(requireContext())
+                        it.accounts.forEach { i -> i.currency.setPreserveDecimals(preserveDecimals) }
+
+                        mAdapter.setItems(it.accounts)
                         _binding?.noAccounts?.visibility =
-                            if (it.isEmpty()) View.VISIBLE else View.GONE
+                            if (it.accounts.isEmpty()) View.VISIBLE else View.GONE
                     }
                 }
             }
@@ -279,7 +270,6 @@ class AccountGroupEditFragment : FragmentBase() {
     }
 
     private class AccountAdapter(
-        private val mCurrencies: Map<UUID, Currency>,
         private val onContextMenu: (ContextMenu?) -> Unit
     ) : RecyclerView.Adapter<AccountHolder>(), TouchHelper.ActionCompletionContract {
         val accounts = mutableListOf<AccountWithCurrency>()
