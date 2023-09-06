@@ -36,7 +36,7 @@ import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class AccountGroupEditFragment : FragmentBase() {
+class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionContract {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -97,6 +97,10 @@ class AccountGroupEditFragment : FragmentBase() {
             )
         }
         binding.accountGroupAccounts.adapter = mAdapter
+        val helper = TouchHelper(this)
+        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
+            attachToRecyclerView(binding.accountGroupAccounts)
+        }
 
         ViewCompat.setTransitionName(binding.accountGroupName, "group_name")
 //        ViewCompat.setTransitionName(binding.accountGroupAccounts, "accounts")
@@ -271,7 +275,7 @@ class AccountGroupEditFragment : FragmentBase() {
 
     private class AccountAdapter(
         private val onContextMenu: (ContextMenu?) -> Unit
-    ) : RecyclerView.Adapter<AccountHolder>(), TouchHelper.ActionCompletionContract {
+    ) : RecyclerView.Adapter<AccountHolder>() {
         val accounts = mutableListOf<AccountWithCurrency>()
         var position = 0
         var touchHelper: ItemTouchHelper? = null
@@ -282,6 +286,12 @@ class AccountGroupEditFragment : FragmentBase() {
         override fun onBindViewHolder(holder: AccountHolder, position: Int) {
             val account = accounts[position]
             holder.bind(account.account, account.currency)
+            holder.mBalanceTextView.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    touchHelper?.startDrag(holder)
+                }
+                false
+            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
@@ -301,15 +311,6 @@ class AccountGroupEditFragment : FragmentBase() {
         override fun getItemViewType(position: Int): Int =
             accounts[position].account.type.int
 
-        override fun onViewMoved(oldPosition: Int, newPosition: Int) {
-            val target = accounts[oldPosition]
-            accounts.removeAt(oldPosition)
-            accounts.add(newPosition, target)
-            notifyItemMoved(oldPosition, newPosition)
-        }
-
-        override fun onViewSwiped(position: Int) {}
-
         fun setItems(list: List<AccountWithCurrency>) {
             val diffResult =
                 DiffUtil.calculateDiff(
@@ -327,6 +328,13 @@ class AccountGroupEditFragment : FragmentBase() {
             })
             diffResult.dispatchUpdatesTo(this)
         }
+    }
+
+    override fun onViewMoved(oldPosition: Int, newPosition: Int) =
+        mViewModel.moveAccount(oldPosition, newPosition)
+
+    override fun onViewSwiped(position: Int) {
+//        TODO("Not yet implemented")
     }
 
     companion object {

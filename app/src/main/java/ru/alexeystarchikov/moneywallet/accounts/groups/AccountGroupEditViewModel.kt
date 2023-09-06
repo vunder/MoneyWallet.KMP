@@ -74,6 +74,16 @@ class AccountGroupEditViewModel @Inject constructor(
         _changed = true
     }
 
+    fun moveAccount(fromPosition: Int, toPosition: Int) {
+        _uiState.update {
+            it.copy(accounts = it.accounts.toMutableList().apply {
+                val item = this.removeAt(fromPosition)
+                this.add(toPosition, item)
+            })
+        }
+        _changed = true
+    }
+
     fun save() {
         if (!_changed)
             return
