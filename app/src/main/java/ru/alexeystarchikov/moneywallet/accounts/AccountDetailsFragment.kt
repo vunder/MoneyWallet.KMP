@@ -514,18 +514,18 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_details, menu)
         optionsMenu = menu
-        val searchMenuItem = menu.findItem(R.id.account_details_menu_search)
-        val searchView = searchMenuItem.actionView as SearchView
+        val searchMenuItem = optionsMenu?.findItem(R.id.account_details_menu_search)
+        val searchView = searchMenuItem?.actionView as? SearchView
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                searchView.collectLatestChange {
+                searchView?.collectLatestChange {
                     Log.d("account details", "searchView.collectLatestChange=$it")
                     mViewModel.setSearchPattern(it)
                 }
             }
         }
-        menu.findItem(R.id.account_details_menu_search)
-            .setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+        optionsMenu?.findItem(R.id.account_details_menu_search)
+            ?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
                 override fun onMenuItemActionExpand(item: MenuItem): Boolean {
                     searchActive = true
                     updateSelectionMode()
@@ -541,11 +541,11 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 }
             })
         if (mViewModel.hasSearchPattern()) {
-            searchView.isIconified = true
-            searchView.onActionViewExpanded()
-            searchView.setQuery(mViewModel.getSearchPattern(), false)
-            searchView.isFocusable = true
-            searchMenuItem.expandActionView()
+            searchView?.isIconified = true
+            searchView?.onActionViewExpanded()
+            searchView?.setQuery(mViewModel.getSearchPattern(), false)
+            searchView?.isFocusable = true
+            searchMenuItem?.expandActionView()
         }
         lifecycleScope.launch {
             mViewModel.hasProjection.collect {
