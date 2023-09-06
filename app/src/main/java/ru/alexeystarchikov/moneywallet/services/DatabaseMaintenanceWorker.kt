@@ -202,7 +202,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         db.query(
             "SELECT a.AccountID id, a.Type type, a.Name name FROM `Account` a " +
                     "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
-                    "WHERE aid IS NULL"
+                    "WHERE c.CurrencyID IS NULL"
         ).use { cursor ->
             val idColumn = cursor.getColumnIndex("id")
             val typeColumn = cursor.getColumnIndex("type")
