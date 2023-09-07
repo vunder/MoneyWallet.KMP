@@ -19,8 +19,8 @@ import ru.alexeystarchikov.moneywallet.helpers.TouchHelper.ActionCompletionContr
 import ru.alexeystarchikov.moneywallet.models.AccountType
 
 internal class AccountAdapter(
-    private val clickHandler: (View, AccountWithCurrency) -> Unit,
-    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)
+    private val clickHandler: ((View, AccountWithCurrency) -> Unit)? = null,
+    private val contextMenuHandler: ((AccountWithCurrency) -> Unit)? = null
 ) : RecyclerView.Adapter<AccountHolder>(), ActionCompletionContract {
     var mAccounts = mutableListOf<AccountWithCurrency>()
     var position = 0

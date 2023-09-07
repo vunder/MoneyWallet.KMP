@@ -10,7 +10,7 @@ import java.math.BigDecimal
 
 internal class DebitCardAccountHolder(
     view: View,
-    clickHandler: (View, AccountWithCurrency) -> Unit,
+    clickHandler: ((View, AccountWithCurrency) -> Unit)?,
     contextMenuHandler: ((AccountWithCurrency) -> Unit)?
 ) : AccountHolder(view, clickHandler, contextMenuHandler) {
     private val availableTitleTextView = itemView.findViewById<TextView>(R.id.available_title)
