@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.groups
 import android.content.DialogInterface
 import android.graphics.Canvas
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
@@ -42,7 +44,6 @@ class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionCon
     lateinit var mDatabase: MoneyWalletDatabase
 
     private lateinit var mAdapter: AccountAdapter
-    private var mGroupId = emptyGuid()
     private val mViewModel: AccountGroupEditViewModel by activityViewModels()
     private var _binding: FragmentAccountGroupEditBinding? = null
     private val binding get() = _binding!!
@@ -50,11 +51,10 @@ class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionCon
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mGroupId = arguments?.getUUID(ARG_ACCOUNT_GROUP_ID) ?: emptyGuid()
+        val groupId = arguments?.getUUID(ARG_ACCOUNT_GROUP_ID) ?: emptyGuid()
 
-        activity?.setTitle(if (mGroupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
-
-        mViewModel.setGroupId(mGroupId)
+        activity?.setTitle(if (groupId.isNotEmpty()) R.string.account_group_edit_title else R.string.account_group_create_title)
+        mViewModel.setGroupId(groupId)
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
@@ -176,7 +176,8 @@ class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionCon
                     binding.accountGroupName.collectLatestChange(mViewModel::setName)
                 }
                 launch {
-                    mViewModel.uiState.collect {
+                    mViewModel.uiState.debounce(100).collect {
+                        Log.d("accounts", "Accounts group uiState: $it")
                         val name = binding.accountGroupName.text?.toString() ?: ""
                         if (it.name != name)
                             binding.accountGroupName.setText(it.name)
