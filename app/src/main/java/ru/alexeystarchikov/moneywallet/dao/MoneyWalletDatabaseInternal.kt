@@ -27,7 +27,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.random.Random
 
-const val DB_VERSION = 16
+const val DB_VERSION = 17
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -43,7 +43,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration13.MIGRATION,
     Migration14.MIGRATION,
     Migration15.MIGRATION,
-    Migration16.MIGRATION
+    Migration16.MIGRATION,
+    Migration17.MIGRATION
 )
 
 @Database(

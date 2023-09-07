@@ -123,10 +123,24 @@ abstract class AccountDao {
     abstract fun groupsWithDetails(): Flow<List<AccountGroupDetails>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
-    abstract fun getGroup(id: UUID): AccountsGroup?
+    abstract fun getGroup(id: UUID): Flow<AccountsGroup?>
 
-    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId")
-    abstract fun getGroupAccounts(groupId: UUID): List<Account>
+    @Transaction
+    @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
+    abstract fun getGroupDetails(id: UUID): Flow<AccountGroupDetails?>
+
+//    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
+//    abstract fun getGroupAccounts(groupId: UUID): Flow<List<Account>>
+
+    @Query("SELECT Account.AccountID FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
+    abstract fun getGroupAccountsIds(groupId: UUID): Flow<List<UUID>>
+
+//    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
+//    abstract fun getAccounts(ids: List<UUID>): Flow<List<AccountWithCurrency>>
+
+    @Transaction
+    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
+    abstract fun getGroupAccountsWithCurrencies(groupId: UUID): Flow<List<AccountWithCurrency>>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
     abstract fun clearGroup(groupId: UUID)

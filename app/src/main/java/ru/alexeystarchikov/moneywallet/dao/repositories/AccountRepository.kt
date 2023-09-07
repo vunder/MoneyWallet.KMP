@@ -42,6 +42,12 @@ class AccountRepository(private val dao: AccountDao) {
     val groupsWithDetails by lazy {
         dao.groupsWithDetails()
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
+            .onEach { groups ->
+                groups.forEach { group ->
+                    val pairs = group.pairs.associateBy { it.accountId }
+                    group.accounts = group.accounts.sortedBy { a -> pairs[a.id]?.order ?: 0 }
+                }
+            }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
     }
