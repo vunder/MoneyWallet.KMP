@@ -1,39 +1,40 @@
 package ru.alexeystarchikov.moneywallet.accounts.groups
 
-import android.annotation.SuppressLint
 import android.content.DialogInterface
+import android.graphics.Canvas
 import android.os.Bundle
-import android.view.*
-import android.widget.ImageView
-import android.widget.TextView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.accounts.AccountAdapter
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
-import java.util.*
+import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.TouchHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionContract {
@@ -90,36 +91,55 @@ class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionCon
         binding.accountGroupAddAccount.setOnClickListener { addAccount() }
         binding.accountGroupSave.setOnClickListener { saveGroup() }
 
-        mAdapter = AccountAdapter { menu ->
-            activity?.menuInflater?.inflate(
-                R.menu.context_menu_group_edit_account_item,
-                menu
-            )
-        }
-        binding.accountGroupAccounts.adapter = mAdapter
-        val helper = TouchHelper(this)
-        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
-            attachToRecyclerView(binding.accountGroupAccounts)
+        /// TODO: Remove @string/account_group_edit_delete_account
+        mAdapter = AccountAdapter().apply {
+            binding.accountGroupAccounts.adapter = this
+//            val helper = TouchHelper(this@AccountGroupEditFragment)
+//            ItemTouchHelper(helper).apply {
+//                attachToRecyclerView(binding.accountGroupAccounts)
+//            }
+            val touchCallback = object : ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP or ItemTouchHelper.DOWN,
+                ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+            ) {
+                override fun onMove(
+                    recyclerView: RecyclerView,
+                    viewHolder: RecyclerView.ViewHolder,
+                    target: RecyclerView.ViewHolder
+                ): Boolean {
+                    mViewModel.moveAccount(
+                        viewHolder.bindingAdapterPosition,
+                        target.bindingAdapterPosition
+                    )
+                    return true
+                }
+
+                override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) =
+                    mViewModel.deleteAccount(this@apply.mAccounts[viewHolder.bindingAdapterPosition])
+
+                override fun onChildDraw(canvas: Canvas,
+                                         recyclerView: RecyclerView,
+                                         viewHolder: RecyclerView.ViewHolder,
+                                         dX: Float,
+                                         dY: Float,
+                                         actionState: Int,
+                                         isCurrentlyActive: Boolean) {
+                    if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                        val alpha = 1 - abs(dX) / recyclerView.width
+                        viewHolder.itemView.alpha = alpha
+                    }
+                    super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+                }
+            }
+            ItemTouchHelper(touchCallback).apply {
+                attachToRecyclerView(binding.accountGroupAccounts)
+            }
         }
 
         ViewCompat.setTransitionName(binding.accountGroupName, "group_name")
 //        ViewCompat.setTransitionName(binding.accountGroupAccounts, "accounts")
 
         return binding.root
-    }
-
-    override fun onContextItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.account_group_edit_delete) {
-            val position = try {
-                mAdapter.position
-            } catch (e: Exception) {
-                return super.onContextItemSelected(item)
-            }
-            val account = mAdapter.accounts[position]
-            mViewModel.deleteAccount(account)
-            return true
-        }
-        return super.onContextItemSelected(item)
     }
 
     override fun onDestroyView() {
@@ -171,162 +191,6 @@ class AccountGroupEditFragment : FragmentBase(), TouchHelper.ActionCompletionCon
                     }
                 }
             }
-        }
-    }
-
-    private open class AccountHolder(
-        onContextMenu: (ContextMenu?) -> Unit,
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_account, parent, false)) {
-        private val mImageView = itemView.findViewById<ImageView>(R.id.account_image)
-        private val mNameTextView = itemView.findViewById<TextView>(R.id.account_name)
-        private val mTypeTextView = itemView.findViewById<TextView>(R.id.account_type)
-        private val mStatusTextView = itemView.findViewById<TextView>(R.id.account_closed)
-        val mBalanceTextView = itemView.findViewById<TextView>(R.id.account_balance)!!
-
-        //        private val mImageView: ImageView
-//        private val mNameTextView: TextView
-//        private val mTypeTextView: TextView
-//        private val mStatusTextView: TextView
-//        var mBalanceTextView: TextView
-        open fun bind(account: Account, currency: Currency?) {
-            if (account.hasImage()) {
-//                val bmp = BitmapFactory.decodeByteArray(account.image, 0,
-//                        account.image?.size ?: 0)
-                try {
-                    val bmp = decodeSampledBitmapFromResource(account.image!!, 100, 100)
-                    mImageView.setImageBitmap(bmp)
-                } catch (exception: Throwable) {
-//                    val properties: MutableMap<String, String> = HashMap()
-//                    properties["Source"] = "AccountGroupEditFragment AccountHolder.bind"
-//                    properties["Image size"] = account.image?.size?.toString() ?: ""
-//                    CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(account.image, "image.dat", "application/octet-stream")))
-                    mImageView.setImageResource(account.type.getImageResource())
-                }
-            } else {
-                mImageView.setImageResource(account.type.getImageResource())
-            }
-            mStatusTextView.visibility = if (account.isOpen) View.GONE else View.VISIBLE
-            mNameTextView.text = account.name
-            when (account.type) {
-                AccountType.BankAccount -> mTypeTextView.setText(R.string.account_type_bankaccount)
-                AccountType.Cash -> mTypeTextView.setText(R.string.account_type_cash)
-                AccountType.Credit -> mTypeTextView.setText(R.string.account_type_credit)
-                AccountType.CreditCard -> mTypeTextView.setText(R.string.account_type_creditcard)
-                AccountType.DebitCard -> mTypeTextView.setText(R.string.account_type_debitcard)
-                AccountType.Investments -> mTypeTextView.setText(R.string.account_type_investments)
-                AccountType.Loan -> mTypeTextView.setText(R.string.account_type_loan)
-                AccountType.Deposit -> mTypeTextView.setText(R.string.account_type_deposit)
-                AccountType.Other -> mTypeTextView.setText(R.string.account_type_other)
-            }
-            mBalanceTextView.text = currency!!.amountToText(account.balance)
-            if (account.balance!! < BigDecimal.ZERO) {
-                mBalanceTextView.setTextColor(
-                    ContextCompat.getColor(
-                        itemView.context,
-                        R.color.accountNegativeBalance
-                    )
-                )
-            } else {
-                mBalanceTextView.setTextColor(
-                    ContextCompat.getColor(
-                        itemView.context,
-                        R.color.accountPositiveBalance
-                    )
-                )
-            }
-        }
-
-        init {
-            itemView.setOnCreateContextMenuListener { menu, _, _ -> onContextMenu(menu) }
-        }
-    }
-
-    private class LoanAccountHolder(
-        onContextMenu: (ContextMenu?) -> Unit,
-        inflater: LayoutInflater,
-        parent: ViewGroup?
-    ) : AccountHolder(onContextMenu, inflater, parent) {
-        private val mBalanceCaption: TextView = itemView.findViewById(R.id.account_balance_caption)
-
-        override fun bind(account: Account, currency: Currency?) {
-            super.bind(account, currency)
-
-            mBalanceTextView.text = currency!!.amountToText(account.balance!!.abs())
-            mBalanceTextView.visibility = View.VISIBLE
-            when {
-                account.balance!! > BigDecimal.ZERO -> {
-                    mBalanceCaption.setText(R.string.account_loan_owes_you)
-                }
-
-                account.balance!! < BigDecimal.ZERO -> {
-                    mBalanceCaption.setText(R.string.account_loan_you_owe)
-                }
-
-                else -> {
-                    mBalanceCaption.setText(R.string.dialog_ok)
-                    mBalanceTextView.visibility = View.GONE
-                }
-            }
-        }
-
-    }
-
-    private class AccountAdapter(
-        private val onContextMenu: (ContextMenu?) -> Unit
-    ) : RecyclerView.Adapter<AccountHolder>() {
-        val accounts = mutableListOf<AccountWithCurrency>()
-        var position = 0
-        var touchHelper: ItemTouchHelper? = null
-
-        override fun getItemCount(): Int = accounts.size
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onBindViewHolder(holder: AccountHolder, position: Int) {
-            val account = accounts[position]
-            holder.bind(account.account, account.currency)
-            holder.mBalanceTextView.setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                    touchHelper?.startDrag(holder)
-                }
-                false
-            }
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AccountHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            val viewHolder: AccountHolder = if (AccountType.fromInt(viewType) == AccountType.Loan) {
-                LoanAccountHolder(onContextMenu, layoutInflater, parent)
-            } else {
-                AccountHolder(onContextMenu, layoutInflater, parent)
-            }
-            viewHolder.itemView.setOnLongClickListener {
-                position = viewHolder.bindingAdapterPosition
-                false
-            }
-            return viewHolder
-        }
-
-        override fun getItemViewType(position: Int): Int =
-            accounts[position].account.type.int
-
-        fun setItems(list: List<AccountWithCurrency>) {
-            val diffResult =
-                DiffUtil.calculateDiff(
-                    ru.alexeystarchikov.moneywallet.accounts.AccountAdapter.AccountWithCurrencyDiffCallback(
-                        accounts,
-                        list
-                    )
-                )
-            accounts.clear()
-            accounts.addAll(list.map {
-                AccountWithCurrency().apply {
-                    account = it.account.copy()
-                    currency = it.currency
-                }
-            })
-            diffResult.dispatchUpdatesTo(this)
         }
     }
 
