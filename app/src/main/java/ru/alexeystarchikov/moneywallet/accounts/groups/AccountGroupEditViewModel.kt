@@ -33,6 +33,7 @@ class AccountGroupEditViewModel @Inject constructor(
             accounts = emptyList()
         )
     )
+    private var _lastDeleteOperation: Triple<AccountWithCurrency, Int, Boolean>? = null
 
     val uiState = _uiState.asStateFlow()
 
@@ -63,15 +64,36 @@ class AccountGroupEditViewModel @Inject constructor(
         val accountInfo = database.accountRepo.getWithCurrency(account.id) ?: return
         _uiState.update { it.copy(accounts = it.accounts.toList() + listOf(accountInfo)) }
         _changed = true
+        _lastDeleteOperation = null
     }
 
+    /**
+     * @return Previous "has changes" value in order to perform correct "undo" operation
+     */
     fun deleteAccount(account: AccountWithCurrency?) {
+        val prevChangedState = _changed
         if (account == null) {
             return
         }
 
-        _uiState.update { it.copy(accounts = it.accounts.toList() - setOf(account)) }
+        var pos = -1
+        _uiState.update {
+            pos = it.accounts.indexOf(account)
+            it.copy(accounts = it.accounts.toList() - setOf(account))
+        }
         _changed = true
+
+        _lastDeleteOperation = Triple(account, pos, prevChangedState)
+    }
+
+    fun undoDelete() {
+        _lastDeleteOperation?.let { op ->
+            _uiState.update {
+                it.copy(accounts = it.accounts.toMutableList().apply { add(op.second, op.first) })
+            }
+            _changed = op.third
+        }
+        _lastDeleteOperation = null
     }
 
     fun moveAccount(fromPosition: Int, toPosition: Int) {
@@ -82,6 +104,7 @@ class AccountGroupEditViewModel @Inject constructor(
             })
         }
         _changed = true
+        _lastDeleteOperation = null
     }
 
     fun save() {
