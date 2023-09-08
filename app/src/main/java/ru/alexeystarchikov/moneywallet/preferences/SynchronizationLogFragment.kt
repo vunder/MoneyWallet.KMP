@@ -12,12 +12,9 @@ import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.mimetis.dotmim.sync.SyncResult
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSyncWorklogBinding
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -38,8 +35,8 @@ class SynchronizationLogFragment : Fragment(R.layout.fragment_sync_log) {
             lifecycleScope.launch {
                 val syncResult = viewModel.getSyncResult(id)
                 if (syncResult.isNotBlank())
-                    Toast.makeText(
-                        requireContext(),
+                    Snackbar.make(
+                        view,
                         syncResult,
                         Toast.LENGTH_SHORT
                     ).show()
