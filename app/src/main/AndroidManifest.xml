@@ -217,6 +217,9 @@
             tools:node="merge">
             <!-- If you are using androidx.startup to initialize other components -->
             <meta-data
+                android:name="ru.alexeystarchikov.moneywallet.dagger.initializers.DatabaseInitializer"
+                android:value="androidx.startup" />
+            <meta-data
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
