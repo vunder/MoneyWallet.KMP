@@ -328,6 +328,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 findPreference<Preference>("auto_sync_section")?.isVisible = checked
                 findPreference<Preference>("sync_button")?.isVisible = checked
                 findPreference<Preference>("sync_status")?.isVisible = checked
+                findPreference<Preference>("sync_notifications")?.isVisible = checked
             }
 
             PreferencesHelper.AUTO_SYNC -> {
@@ -434,6 +435,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
         findPreference<Preference>("sync_button")?.isVisible = syncEnabled
         findPreference<Preference>("sync_status")?.isVisible = syncEnabled
+        findPreference<Preference>("sync_notifications")?.isVisible = syncEnabled
     }
 
     private fun signedOutState() {
@@ -461,6 +463,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync_section")?.isVisible = false
         findPreference<Preference>("sync_button")?.isVisible = false
         findPreference<Preference>("sync_status")?.isVisible = false
+        findPreference<Preference>("sync_notifications")?.isVisible = false
     }
 
     private var progress: Snackbar? = null
