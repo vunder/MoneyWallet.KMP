@@ -100,7 +100,8 @@
         app:key="sync_notifications"
         app:title="@string/prefs_sync_notifications_settings"
         android:icon="@drawable/ic_notifications_black_24dp"
-        app:initialExpandedChildrenCount="0">
+        app:initialExpandedChildrenCount="0"
+        app:isPreferenceVisible="false">
         <SwitchPreference
             app:key="sync_show_results"
             app:title="@string/prefs_sync_notifications_show_results"

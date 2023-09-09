@@ -10,7 +10,6 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -328,6 +327,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 findPreference<Preference>("auto_sync_section")?.isVisible = checked
                 findPreference<Preference>("sync_button")?.isVisible = checked
                 findPreference<Preference>("sync_status")?.isVisible = checked
+                findPreference<Preference>("sync_notifications")?.isVisible = checked
             }
 
             PreferencesHelper.AUTO_SYNC -> {
@@ -371,12 +371,11 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             else
                                 Json.decodeFromString<SyncResult>(log.value ?: return@collect)
                                     .toString()
-                            Toast.makeText(
-                                requireContext(),
+                            Snackbar.make(
+                                requireActivity().findViewById<View>(android.R.id.content).rootView,
                                 syncResult,
-                                Toast.LENGTH_SHORT
-                            )
-                                .show()
+                                Snackbar.LENGTH_SHORT
+                            ).show()
 
                             return@collect
                         }
@@ -434,6 +433,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync_wifi_only")?.isEnabled = true
         findPreference<Preference>("sync_button")?.isVisible = syncEnabled
         findPreference<Preference>("sync_status")?.isVisible = syncEnabled
+        findPreference<Preference>("sync_notifications")?.isVisible = syncEnabled
     }
 
     private fun signedOutState() {
@@ -461,6 +461,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("auto_sync_section")?.isVisible = false
         findPreference<Preference>("sync_button")?.isVisible = false
         findPreference<Preference>("sync_status")?.isVisible = false
+        findPreference<Preference>("sync_notifications")?.isVisible = false
     }
 
     private var progress: Snackbar? = null
