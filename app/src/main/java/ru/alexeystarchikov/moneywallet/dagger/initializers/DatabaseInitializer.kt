@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dagger.initializers
 
 import android.content.Context
+import android.util.Log
 import androidx.startup.Initializer
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dagger.InitializerEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
@@ -11,7 +14,12 @@ class DatabaseInitializer : Initializer<MoneyWalletDatabase> {
     lateinit var database: MoneyWalletDatabase
 
     override fun create(context: Context): MoneyWalletDatabase {
+        Log.d("initializer", "DatabaseInitializer ctor")
         InitializerEntryPoint.resolve(context).inject(this)
+        runBlocking {
+            database.currencyRepo.observeAll.first()
+            database.accountRepo.allWithCurrency.first()
+        }
         return database
     }
 
