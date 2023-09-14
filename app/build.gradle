@@ -267,14 +267,14 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization"
 
     //AndroidX
-    implementation 'androidx.core:core-ktx:1.10.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.vectordrawable:vectordrawable:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.4'
     implementation 'androidx.datastore:datastore-preferences:1.0.0'
 
     //Lifecycle
-    def lifecycle_version = "2.6.1"
+    def lifecycle_version = "2.6.2"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version"
@@ -291,6 +291,7 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.7.2'
     implementation 'androidx.fragment:fragment-ktx:1.6.1'
     implementation 'androidx.paging:paging-runtime-ktx:3.2.0'
+    implementation 'androidx.startup:startup-runtime:1.1.1'
 
     //Room
     implementation "androidx.room:room-runtime:$room"
@@ -434,9 +435,9 @@ dependencies {
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.5'
 }
 
-configurations.all {
-    resolutionStrategy {
-        failOnChangingVersions()
-        force 'androidx.core:core-ktx:1.10.1'
-    }
-}
+//configurations.all {
+//    resolutionStrategy {
+//        failOnChangingVersions()
+//        force 'androidx.core:core-ktx:1.12.0'
+//    }
+//}
