@@ -21,6 +21,17 @@ plugins {
 }
 
 val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDefault())
+if (taskName.contains("google") || taskName.contains("rustore")) {
+//    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
+    apply(plugin = "com.google.gms.google-services")
+}
+if (taskName.contains("huawei")) {
+//    apply<com.huawei.agconnect.agcp.AGCPlugin>()
+    apply(plugin = "com.huawei.agconnect")
+//    agcp {
+//        enableAPMS true
+//    }
+}
 
 fun String.runCommand(workingDir: File = file("./")): String {
     val parts = this.split("\\s".toRegex())
@@ -291,20 +302,10 @@ huaweiPublish {
     }
 }
 
-class RoomSchemaArgProvider(
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    val schemaDir: File
-) : CommandLineArgumentProvider {
-
-    override fun asArguments(): Iterable<String> {
-        return listOf("room.schemaLocation=${schemaDir.path}", "room.incremental=true")
-    }
-}
-
 ksp {
     // ROOM arguments for migrations
-    arg(RoomSchemaArgProvider(File(projectDir, "schemas")))
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")
 }
 
 val googleImplementation by configurations

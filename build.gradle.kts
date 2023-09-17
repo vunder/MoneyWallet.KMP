@@ -33,7 +33,6 @@ buildscript {
 
         classpath("de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1")
 
-        //TODO: Fix
         val taskName =
             gradle.startParameter.taskNames.toString().lowercase(java.util.Locale.getDefault())
 //        // NOTE: Do not place your application dependencies here; they belong
@@ -41,18 +40,13 @@ buildscript {
 
         // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         // TODO: Apply conditionally
-//        if (taskName.contains("huawei")) {
-        classpath("com.huawei.agconnect:agcp:1.9.1.300")
-//        }
+        if (taskName.contains("huawei")) {
+            classpath("com.huawei.agconnect:agcp:1.9.1.300")
+        }
     }
 }
 
 val taskName = gradle.startParameter.taskNames.toString().lowercase(java.util.Locale.getDefault())
-if (taskName.contains("google") || taskName.contains("rustore"))
-    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
-if (taskName.contains("huawei")) {
-    apply<com.huawei.agconnect.agcp.AGCPlugin>()
-}
 
 tasks.register("clean", Delete::class) {
     delete(rootProject.buildDir)
