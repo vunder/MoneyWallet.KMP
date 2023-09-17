@@ -113,7 +113,7 @@ android {
             val RELEASE_KEY_ALIAS: String by project
             val RELEASE_KEY_PASSWORD: String by project
 
-            storeFile = File(RELEASE_STORE_FILE)
+            storeFile = file(RELEASE_STORE_FILE)
             storePassword = RELEASE_STORE_PASSWORD
             keyAlias = RELEASE_KEY_ALIAS
             keyPassword = RELEASE_KEY_PASSWORD
