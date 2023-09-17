@@ -262,7 +262,7 @@ play {
 huaweiPublish {
     instances {
         create("huaweiRelease") {
-            credentialsPath = "$rootDir/app/huawei-appgallery-builds-upload-key.json"
+            credentialsPath = "$rootDir\\app\\huawei-appgallery-builds-upload-key.json"
             buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
             deployType = ru.cian.huawei.publish.DeployType.PUBLISH // confirm manually
             val localeOverride = mapOf(
