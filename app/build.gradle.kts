@@ -249,11 +249,12 @@ android {
         abortOnError = false
         checkReleaseBuilds = false
     }
-    //TODO: Fix
-//    tasks.withType(Test) {
-//        useJUnitPlatform()
-//        reports { junitXml.getRequired().set(true) } //instead of junitXml.setEnabled(true)
-//    }
+    tasks.withType<Test> {
+        useJUnitPlatform()
+        reports {
+            junitXml.required.set(true)
+        }
+    }
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
