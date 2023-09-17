@@ -4,12 +4,9 @@ plugins {
     id("com.android.application")
     kotlin("android")
     kotlin("plugin.serialization")
+    kotlin("plugin.parcelize")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
-    //TODO: Do I need this?
-    id("kotlin-android")
-    id("kotlin-parcelize")
-    id("kotlinx-serialization")
     id("de.mannodermaus.android-junit5")
 
 //    id("com.google.gms.google-services") apply false
