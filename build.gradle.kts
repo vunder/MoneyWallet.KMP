@@ -26,20 +26,10 @@ buildscript {
         val coroutines = "1.7.1"
         val serialization = "1.5.1"
 
-//        classpath("com.android.tools.build:gradle:8.1.1")
-
         classpath("de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1")
 //        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
         classpath("org.jetbrains.kotlin:kotlin-serialization:$kotlin_version")
         classpath("com.google.dagger:hilt-android-gradle-plugin:$hilt_version")
-
-        // Gradle dependency check plugin
-//        classpath("com.github.ben-manes:gradle-versions-plugin:0.47.0")
-
-        // Google Play publish plugin
-//        classpath("com.github.triplet.gradle:play-publisher:3.8.4")
-        // Huawei AppGallery publish plugin
-//        classpath("ru.cian:huawei-publish-gradle-plugin:1.3.6")
 
         //TODO: Fix
 //        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
