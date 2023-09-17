@@ -5,8 +5,8 @@ plugins {
     kotlin("android")
     kotlin("plugin.serialization")
     kotlin("plugin.parcelize")
+    id("dagger.hilt.android.plugin")
     id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
     id("de.mannodermaus.android-junit5")
 
 //    id("com.google.gms.google-services") apply false
@@ -261,7 +261,7 @@ play {
 
 huaweiPublish {
     instances {
-        create("release") {
+        create("huaweiRelease") {
             credentialsPath = "$rootDir/app/huawei-appgallery-builds-upload-key.json"
             buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
             deployType = ru.cian.huawei.publish.DeployType.PUBLISH // confirm manually
