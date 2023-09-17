@@ -42,27 +42,31 @@ data class ScheduledTransactionDetails(
 //            entityColumn = "CurrencyCurrencyID"
 //        )
 //    )
-    @Ignore
-    var currency: Currency? = null,
-
-    @Ignore
-    var rate: Double = 1.0,
-
-    @Ignore
-    var hasSplits: Boolean = false,
 
     @Relation(
         parentColumn = "OtherTransactionScheduleID",
         entityColumn = "ScheduleID"
     )
-    var otherTransaction: ScheduledTransaction? = null,
+    var otherTransaction: ScheduledTransaction? = null
+) {
+    @Ignore
+    var currency: Currency? = null
 
     @Ignore
-    var otherAccount: Account? = null,
+    var rate: Double = 1.0
+
     @Ignore
-    var otherReceiver: Receiver? = null,
+    var hasSplits: Boolean = false
+
     @Ignore
-    var otherCategory: Category? = null,
+    var otherAccount: Account? = null
+
+    @Ignore
+    var otherReceiver: Receiver? = null
+
+    @Ignore
+    var otherCategory: Category? = null
+
     @Ignore
     var otherProject: Project? = null
-)
+}
