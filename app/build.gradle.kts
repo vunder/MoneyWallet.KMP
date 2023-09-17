@@ -118,7 +118,7 @@ android {
             keyAlias = RELEASE_KEY_ALIAS
             keyPassword = RELEASE_KEY_PASSWORD
             // TODO: Fix
-//            v2SigningEnabled = true
+            enableV2Signing = true
         }
     }
     flavorDimensions.add("store")
