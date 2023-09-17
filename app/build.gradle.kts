@@ -3,6 +3,7 @@ import java.util.Locale
 plugins {
     id("com.android.application")
     kotlin("android")
+    kotlin("plugin.serialization")
     id("com.google.dagger.hilt.android")
     id("kotlin-android")
     id("kotlin-parcelize")
@@ -19,14 +20,6 @@ plugins {
 }
 
 val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDefault())
-//if (taskName.contains("google") || taskName.contains("rustore"))
-//    apply<GooglePlayPlugin>()// id("com.google.gms.google-services") apply false
-//if (taskName.contains("huawei")) {
-//    apply<HuaweiAgPlugin>() //id("com.huawei.agconnect") apply false
-////    agcp {
-////        enableAPMS = true
-////    }
-//}
 
 fun String.runCommand(workingDir: File = file("./")): String {
     val parts = this.split("\\s".toRegex())

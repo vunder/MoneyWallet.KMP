@@ -2,8 +2,11 @@
 plugins {
     id("com.android.application") version "8.1.1" apply false
     kotlin("android") version "1.9.0" apply false
+    kotlin("plugin.serialization") version "1.9.0" apply false
 
-//    id("com.google.gms.google-services") version "4.3.14" apply false
+    id("com.google.dagger.hilt.android") version "2.47" apply false
+
+    id("com.google.gms.google-services") version "4.3.14" apply false
 
     id("com.github.ben-manes.versions") version "0.47.0" apply false
     id("com.github.triplet.play") version "3.8.4" apply false
@@ -28,21 +31,26 @@ buildscript {
         val serialization = "1.5.1"
 
         classpath("de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1")
-//        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
-        classpath("org.jetbrains.kotlin:kotlin-serialization:$kotlin_version")
-        classpath("com.google.dagger:hilt-android-gradle-plugin:$hilt_version")
 
         //TODO: Fix
-//        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
+        val taskName =
+            gradle.startParameter.taskNames.toString().lowercase(java.util.Locale.getDefault())
 //        // NOTE: Do not place your application dependencies here; they belong
 //        // in the individual module build.gradle files
-//        if (taskName.contains("google") || taskName.contains("rustore"))
-//            classpath("com.google.gms:google-services:4.3.14")
-//
-//        // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
-//        if (taskName.contains("huawei"))
-//            classpath("com.huawei.agconnect:agcp:1.9.1.300")
+
+        // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
+        // TODO: Apply conditionally
+//        if (taskName.contains("huawei")) {
+        classpath("com.huawei.agconnect:agcp:1.9.1.300")
+//        }
     }
+}
+
+val taskName = gradle.startParameter.taskNames.toString().lowercase(java.util.Locale.getDefault())
+if (taskName.contains("google") || taskName.contains("rustore"))
+    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
+if (taskName.contains("huawei")) {
+    apply<com.huawei.agconnect.agcp.AGCPlugin>()
 }
 
 tasks.register("clean", Delete::class) {
