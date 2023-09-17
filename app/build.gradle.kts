@@ -117,11 +117,11 @@ android {
             storePassword = RELEASE_STORE_PASSWORD
             keyAlias = RELEASE_KEY_ALIAS
             keyPassword = RELEASE_KEY_PASSWORD
-            // TODO: Fix
+
             enableV2Signing = true
         }
     }
-    flavorDimensions.add("store")
+    flavorDimensions += "store"
     productFlavors {
         val GOOGLE_MAPS_API_KEY: String by project
 

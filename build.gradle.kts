@@ -41,15 +41,16 @@ buildscript {
         // Huawei AppGallery publish plugin
 //        classpath("ru.cian:huawei-publish-gradle-plugin:1.3.6")
 
-        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
-        if (taskName.contains("google") || taskName.contains("rustore"))
-            classpath("com.google.gms:google-services:4.3.14")
-
-        // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
-        if (taskName.contains("huawei"))
-            classpath("com.huawei.agconnect:agcp:1.9.1.300")
+        //TODO: Fix
+//        var taskName = getGradle().getStartParameter().getTaskNames().toString().toLowerCase()
+//        // NOTE: Do not place your application dependencies here; they belong
+//        // in the individual module build.gradle files
+//        if (taskName.contains("google") || taskName.contains("rustore"))
+//            classpath("com.google.gms:google-services:4.3.14")
+//
+//        // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
+//        if (taskName.contains("huawei"))
+//            classpath("com.huawei.agconnect:agcp:1.9.1.300")
     }
 }
 
