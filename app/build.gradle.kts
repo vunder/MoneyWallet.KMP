@@ -103,7 +103,7 @@ android {
                 )
             }
         }
-        resConfigs("en", "ru", "cs")
+        resourceConfigurations += listOf("en", "ru", "cs")
         manifestPlaceholders["YANDEX_CLIENT_ID"] = "4abd8c6ecda64839a6b98469effa898b"
         multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
     }
