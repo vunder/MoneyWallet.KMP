@@ -4,7 +4,9 @@ plugins {
     id("com.android.application")
     kotlin("android")
     kotlin("plugin.serialization")
+    id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+    //TODO: Do I need this?
     id("kotlin-android")
     id("kotlin-parcelize")
     id("kotlin-kapt")
@@ -88,14 +90,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
         vectorDrawables.useSupportLibrary = true
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += mapOf(
-                    "room.schemaLocation" to "$projectDir/schemas",
-                    "room.incremental" to "true"
-                )
-            }
-        }
         resourceConfigurations += listOf("en", "ru", "cs")
         manifestPlaceholders["YANDEX_CLIENT_ID"] = "4abd8c6ecda64839a6b98469effa898b"
         multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
@@ -302,6 +296,22 @@ kapt {
     correctErrorTypes = true
 }
 
+class RoomSchemaArgProvider(
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val schemaDir: File
+) : CommandLineArgumentProvider {
+
+    override fun asArguments(): Iterable<String> {
+        return listOf("room.schemaLocation=${schemaDir.path}", "room.incremental=true")
+    }
+}
+
+ksp {
+    // ROOM arguments for migrations
+    arg(RoomSchemaArgProvider(File(projectDir, "schemas")))
+}
+
 val googleImplementation by configurations
 val huaweiImplementation by configurations
 val amazonImplementation by configurations
@@ -358,7 +368,7 @@ dependencies {
 
     //Room
     implementation("androidx.room:room-runtime:$room")
-    kapt("androidx.room:room-compiler:$room")
+    ksp("androidx.room:room-compiler:$room")
     androidTestImplementation("androidx.room:room-testing:$room")
     implementation("androidx.room:room-ktx:$room")
 
