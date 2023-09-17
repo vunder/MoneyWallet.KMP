@@ -271,33 +271,36 @@ play {
 
 huaweiPublish {
     instances {
-        //TODO: Fix
-//        huaweiRelease {
-//            credentialsPath = "$rootDir/app/huawei-appgallery-builds-upload-key.json"
-//            buildFormat = "aab"
-//            deployType = "draft" // confirm manually
-//            val localeOverride = mapOf(
-//                "am" to "am-ET",
-//                "gu" to "gu_IN",
-//                "iw-IL" to "he_IL",
-//                "kn-IN" to "kn_IN",
-//                "ml-IN" to "ml_IN",
-//                "mn-MN" to "mn_MN",
-//                "mr-IN" to "mr_IN",
-//                "ta-IN" to "ta_IN",
-//                "te-IN" to "te_IN",
-//            )
-//            val files = fileTree(
-//                dir = "$projectDir/src/google/play/release-notes",
-//                include = "**/beta.txt"
-//            )
-//            releaseNotes = files.map { file ->
-//                val path = file.getPath()
-//                val locale = file.parentFile.getName()
-//                locale = localeOverride.get(locale, locale)
-//                ReleaseNote(lang = locale, filePath = path)
-//            }
-//        }
+        create("release") {
+            credentialsPath = "$rootDir/app/huawei-appgallery-builds-upload-key.json"
+            buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
+            deployType = ru.cian.huawei.publish.DeployType.PUBLISH // confirm manually
+            val localeOverride = mapOf(
+                "am" to "am-ET",
+                "gu" to "gu_IN",
+                "iw-IL" to "he_IL",
+                "kn-IN" to "kn_IN",
+                "ml-IN" to "ml_IN",
+                "mn-MN" to "mn_MN",
+                "mr-IN" to "mr_IN",
+                "ta-IN" to "ta_IN",
+                "te-IN" to "te_IN",
+            )
+            val files = fileTree(
+                mapOf(
+                    "dir" to "$projectDir/src/google/play/release-notes",
+                    "include" to "**/beta.txt"
+                )
+            )
+            releaseNotes = files.map { file ->
+                val path = file.path
+                val locale = file.parentFile.name
+                ru.cian.huawei.publish.ReleaseNote(
+                    lang = localeOverride[locale] ?: locale,
+                    filePath = path
+                )
+            }
+        }
     }
 }
 
