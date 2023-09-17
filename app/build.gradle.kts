@@ -94,12 +94,13 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
-        vectorDrawables { useSupportLibrary = true }
+        vectorDrawables.useSupportLibrary = true
         javaCompileOptions {
             annotationProcessorOptions {
-                //TODO: Fix
-//                arguments += ["room.schemaLocation": "$projectDir/schemas".toString(),
-//                "room.incremental"   : "true"]
+                arguments += mapOf(
+                    "room.schemaLocation" to "$projectDir/schemas",
+                    "room.incremental" to "true"
+                )
             }
         }
         resConfigs("en", "ru", "cs")

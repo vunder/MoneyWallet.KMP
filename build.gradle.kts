@@ -2,6 +2,7 @@
 plugins {
     id("com.android.application") version "8.1.1" apply false
     kotlin("android") version "1.9.0" apply false
+
 //    id("com.google.gms.google-services") version "4.3.14" apply false
 
     id("com.github.ben-manes.versions") version "0.47.0" apply false
