@@ -313,7 +313,7 @@ dependencies {
     }
 
     val kotlinVersion = "1.9.0"
-    val hiltVersion = "2.47"
+    val hiltVersion = "2.48"
     val junit = "5.10.0"
     val room = "2.5.2"
     val coroutines = "1.7.3"
