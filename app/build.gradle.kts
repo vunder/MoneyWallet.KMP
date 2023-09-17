@@ -374,15 +374,15 @@ dependencies {
 
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hilt_version")
-    kapt("com.google.dagger:hilt-android-compiler:$hilt_version")
+    ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
     implementation("androidx.hilt:hilt-work:1.0.0") // for WorkManager injection
-    kapt("androidx.hilt:hilt-compiler:1.0.0") // for WorkManager injection
+    ksp("androidx.hilt:hilt-compiler:1.0.0") // for WorkManager injection
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kaptAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
     // Hilt For local unit tests
     testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kaptAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
 
     //Unit tests
     testImplementation("androidx.arch.core:core-testing:2.2.0")
