@@ -9,7 +9,6 @@ plugins {
     //TODO: Do I need this?
     id("kotlin-android")
     id("kotlin-parcelize")
-    id("kotlin-kapt")
     id("kotlinx-serialization")
     id("de.mannodermaus.android-junit5")
 
@@ -290,10 +289,6 @@ huaweiPublish {
             }
         }
     }
-}
-
-kapt {
-    correctErrorTypes = true
 }
 
 class RoomSchemaArgProvider(
