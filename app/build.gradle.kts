@@ -103,58 +103,53 @@ android {
     }
     signingConfigs {
         create("release") {
-            val RELEASE_STORE_FILE: String by project
-            val RELEASE_STORE_PASSWORD: String by project
-            val RELEASE_KEY_ALIAS: String by project
-            val RELEASE_KEY_PASSWORD: String by project
-
-            storeFile = file(RELEASE_STORE_FILE)
-            storePassword = RELEASE_STORE_PASSWORD
-            keyAlias = RELEASE_KEY_ALIAS
-            keyPassword = RELEASE_KEY_PASSWORD
+            storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
+            storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
+            keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
+            keyPassword = project.properties["RELEASE_KEY_PASSWORD"] as String
 
             enableV2Signing = true
         }
     }
     flavorDimensions += "store"
     productFlavors {
-        val GOOGLE_MAPS_API_KEY: String by project
+        val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
 
         create("google") {
-            val AzureHubName: String by project
-            val AzureHubConnectionString: String by project
+            val azureHubName = project.properties["AzureHubName"] as String
+            val azureHubConnectionString = project.properties["AzureHubConnectionString"] as String
 
             isDefault = true
             dimension = "store"
-            buildConfigField("String", "MapsApiKey", GOOGLE_MAPS_API_KEY)
-            buildConfigField("String", "AzureHubName", AzureHubName)
-            buildConfigField("String", "AzureHubConnectionString", AzureHubConnectionString)
-            resValue("string", "maps_api_key", GOOGLE_MAPS_API_KEY)
+            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            buildConfigField("String", "AzureHubName", azureHubName)
+            buildConfigField("String", "AzureHubConnectionString", azureHubConnectionString)
+            resValue("string", "maps_api_key", googleMapsApiKey)
         }
         create("huawei") {
             dimension = "store"
         }
         create("amazon") {
             dimension = "store"
-            buildConfigField("String", "MapsApiKey", GOOGLE_MAPS_API_KEY)
-            resValue("string", "maps_api_key", GOOGLE_MAPS_API_KEY)
+            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            resValue("string", "maps_api_key", googleMapsApiKey)
         }
         create("rustore") {
             dimension = "store"
-            buildConfigField("String", "MapsApiKey", GOOGLE_MAPS_API_KEY)
-            resValue("string", "maps_api_key", GOOGLE_MAPS_API_KEY)
+            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            resValue("string", "maps_api_key", googleMapsApiKey)
 //            buildConfigField "String", "MapsApiKey", RU_STORE_MAPS_TOKEN
 //            resValue "string", "maps_api_key", RU_STORE_MAPS_TOKEN
         }
     }
     buildTypes {
         all {
-            val APP_CENTER_SECRET: String by project
-            val FnsClientSecret: String by project
+            val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
+            val fnsClientSecret = project.properties["FnsClientSecret"] as String
 
             buildConfigField("String", "ShortVersion", getVersionTag())
-            buildConfigField("String", "AppCenterSecret", APP_CENTER_SECRET)
-            buildConfigField("String", "FnsClientSecret", FnsClientSecret)
+            buildConfigField("String", "AppCenterSecret", appCenterSecret)
+            buildConfigField("String", "FnsClientSecret", fnsClientSecret)
             resValue("string", "full_version", getFullVersion())
             resValue("string", "short_version", getVersionTag())
             resValue("string", "app_copyright", "Copyright © 2018-2023")
