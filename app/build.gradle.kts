@@ -233,7 +233,7 @@ android {
     // Excel libs from https://github.com/andruhon/android5xlsx
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
-        noCompress("db")
+        noCompress += "db"
     }
     lint {
         abortOnError = false
@@ -302,7 +302,7 @@ ksp {
 
 val googleImplementation by configurations
 val huaweiImplementation by configurations
-val amazonImplementation by configurations
+//val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
@@ -312,15 +312,15 @@ dependencies {
         exclude(group = "com.android.support", module = "support-annotations")
     }
 
-    val kotlin_version = "1.9.0"
-    val hilt_version = "2.47"
+    val kotlinVersion = "1.9.0"
+    val hiltVersion = "2.47"
     val junit = "5.10.0"
     val room = "2.5.2"
-    val coroutines = "1.7.1"
+    val coroutines = "1.7.3"
     val serialization = "1.5.1"
 
     //Kotlin
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization")
@@ -335,11 +335,11 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.0.0")
 
     //Lifecycle
-    val lifecycle_version = "2.6.2"
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycle_version")
+    val lifecycleVersion = "2.6.2"
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycleVersion")
 
     implementation("androidx.recyclerview:recyclerview:1.3.1")
     implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
@@ -361,16 +361,16 @@ dependencies {
     implementation("androidx.room:room-ktx:$room")
 
     // Hilt (IoC)
-    implementation("com.google.dagger:hilt-android:$hilt_version")
-    ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
+    implementation("com.google.dagger:hilt-android:$hiltVersion")
+    ksp("com.google.dagger:hilt-android-compiler:$hiltVersion")
     implementation("androidx.hilt:hilt-work:1.0.0") // for WorkManager injection
     ksp("androidx.hilt:hilt-compiler:1.0.0") // for WorkManager injection
     // Hilt For instrumentation tests
-    androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    androidTestImplementation("com.google.dagger:hilt-android-testing:$hiltVersion")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hiltVersion")
     // Hilt For local unit tests
-    testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    testImplementation("com.google.dagger:hilt-android-testing:$hiltVersion")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hiltVersion")
 
     //Unit tests
     testImplementation("androidx.arch.core:core-testing:2.2.0")
@@ -410,8 +410,8 @@ dependencies {
     // Optional - Integration with activities
     implementation("androidx.activity:activity-compose:1.7.2")
     // Optional - Integration with ViewModels
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycleVersion")
 
     //Glance
     implementation("androidx.glance:glance-appwidget:1.0.0")
@@ -447,9 +447,9 @@ dependencies {
     googleImplementation("com.google.android.play:review-ktx:2.0.1")
     googleImplementation("com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6")
     //Amazon
-    amazonImplementation("com.google.android.gms:play-services-maps:18.1.0")
-    amazonImplementation("com.google.maps.android:android-maps-utils:3.5.2")
-    amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
+    "amazonImplementation"("com.google.android.gms:play-services-maps:18.1.0")
+    "amazonImplementation"("com.google.maps.android:android-maps-utils:3.5.2")
+    "amazonImplementation"("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
     rustoreImplementation("ru.rustore.sdk:billingclient:1.1.1")
     rustoreImplementation("ru.rustore.sdk:pushclient:0.1.9")
