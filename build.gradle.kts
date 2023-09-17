@@ -1,4 +1,15 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    id("com.android.application") version "8.1.1" apply false
+    kotlin("android") version "1.9.0" apply false
+//    id("com.google.gms.google-services") version "4.3.14" apply false
+
+    id("com.github.ben-manes.versions") version "0.47.0" apply false
+    id("com.github.triplet.play") version "3.8.4" apply false
+    id("ru.cian.huawei-publish-gradle-plugin") version "1.3.6" apply false
+}
+
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     repositories {
         google()
@@ -15,15 +26,15 @@ buildscript {
         val coroutines = "1.7.1"
         val serialization = "1.5.1"
 
-        classpath("com.android.tools.build:gradle:8.1.1")
+//        classpath("com.android.tools.build:gradle:8.1.1")
 
         classpath("de.mannodermaus.gradle.plugins:android-junit5:1.8.2.1")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+//        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
         classpath("org.jetbrains.kotlin:kotlin-serialization:$kotlin_version")
         classpath("com.google.dagger:hilt-android-gradle-plugin:$hilt_version")
 
         // Gradle dependency check plugin
-        classpath("com.github.ben-manes:gradle-versions-plugin:0.47.0")
+//        classpath("com.github.ben-manes:gradle-versions-plugin:0.47.0")
 
         // Google Play publish plugin
 //        classpath("com.github.triplet.gradle:play-publisher:3.8.4")

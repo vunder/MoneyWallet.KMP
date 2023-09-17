@@ -14,8 +14,8 @@ plugins {
 //    id("com.huawei.agconnect") apply false
 
     id("com.github.ben-manes.versions")
-    id("com.github.triplet.play") version "3.8.4"
-    id("ru.cian.huawei-publish-gradle-plugin") version "1.3.6"
+    id("com.github.triplet.play")
+    id("ru.cian.huawei-publish-gradle-plugin")
 }
 
 val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDefault())
