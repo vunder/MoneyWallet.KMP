@@ -38,24 +38,22 @@ data class ScheduleHistoryDetails(
     )
     var project: Project? = null,
 
-    @Ignore
-    var currency: Currency = Currency(),
-
-    @Ignore
-    var hasSplits: Boolean = false,
-
     @Relation(
         parentColumn = "OtherTransactionHistoryScheduleID",
         entityColumn = "HistoryScheduleID"
     )
-    var otherTransaction: HistoryScheduledTransaction? = null,
-
+    var otherTransaction: HistoryScheduledTransaction? = null
+) {
     @Ignore
-    var otherAccount: Account? = null,
+    var currency: Currency = Currency()
     @Ignore
-    var otherReceiver: Receiver? = null,
+    var hasSplits: Boolean = false
     @Ignore
-    var otherCategory: Category? = null,
+    var otherAccount: Account? = null
+    @Ignore
+    var otherReceiver: Receiver? = null
+    @Ignore
+    var otherCategory: Category? = null
     @Ignore
     var otherProject: Project? = null
-)
+}
