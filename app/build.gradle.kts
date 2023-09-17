@@ -207,7 +207,7 @@ android {
             getByName("main").jniLibs.srcDirs("libs-amazon")
         }
     }
-    packagingOptions {
+    packaging {
         jniLibs {
             excludes += listOf("repackage/**", "META-INF/maven/**", "META-INF/maven/**")
         }
