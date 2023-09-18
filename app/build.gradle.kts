@@ -487,12 +487,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.2")
     implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
 
-    //AppCenter
-    implementation("com.microsoft.appcenter:appcenter-analytics:5.0.2")
-    implementation("com.microsoft.appcenter:appcenter-crashes:5.0.2")
-    //GoogleAnalytics
-    implementation("com.google.firebase:firebase-analytics-ktx:21.3.0")
-
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
 
