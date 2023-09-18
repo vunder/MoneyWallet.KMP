@@ -54,7 +54,7 @@ fun startScanQrCode(activity: FragmentActivity) {
                 )
             )
         }
-        ScanUtil.CAMERA_ININT_ERROR -> {
+        ScanUtil.CAMERA_INIT_ERROR -> {
             Snackbar.make(
                 activity.findViewById(android.R.id.content),
                 "Error while starting QR-code scan. Please contact support",
