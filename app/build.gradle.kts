@@ -317,7 +317,7 @@ dependencies {
     val junit = "5.10.0"
     val room = "2.5.2"
     val coroutines = "1.7.3"
-    val serialization = "1.5.1"
+    val serialization = "1.6.0"
 
     //Kotlin
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinVersion")
