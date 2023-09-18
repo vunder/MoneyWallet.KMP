@@ -452,14 +452,14 @@ dependencies {
     amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
     rustoreImplementation("ru.rustore.sdk:billingclient:1.1.1")
-    rustoreImplementation("ru.rustore.sdk:pushclient:0.1.9")
+    rustoreImplementation("ru.rustore.sdk:pushclient:0.6.0")
     rustoreImplementation("ru.rustore.sdk:review:0.1.6")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     rustoreImplementation("com.google.android.gms:play-services-maps:18.1.0")
     rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     rustoreImplementation("com.google.android.gms:play-services-location:21.0.1")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
-    rustoreImplementation("ru.rustore.sdk:appupdate:0.1.1")
+    rustoreImplementation("ru.rustore.sdk:appupdate:0.2.0")
 
     // MS Auth
     implementation("com.microsoft.identity.client:msal:4.7.0")
