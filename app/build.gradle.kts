@@ -302,7 +302,7 @@ ksp {
 
 val googleImplementation by configurations
 val huaweiImplementation by configurations
-//val amazonImplementation by configurations
+val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
@@ -394,7 +394,7 @@ dependencies {
     implementation("com.google.android.material:material:1.9.0")
 
     //Compose
-    val composeBom = platform("androidx.compose:compose-bom:2023.08.00")
+    val composeBom = platform("androidx.compose:compose-bom:2023.09.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
     //To combine View and Compose
@@ -436,7 +436,7 @@ dependencies {
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.2.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.1.0")
-    googleImplementation("com.google.maps.android:android-maps-utils:3.5.2")
+    googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     googleImplementation("com.google.android.gms:play-services-basement:18.2.0")
     googleImplementation("com.google.android.gms:play-services-location:21.0.1")
     googleImplementation("com.android.billingclient:billing-ktx:6.0.1")
@@ -447,16 +447,16 @@ dependencies {
     googleImplementation("com.google.android.play:review-ktx:2.0.1")
     googleImplementation("com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6")
     //Amazon
-    "amazonImplementation"("com.google.android.gms:play-services-maps:18.1.0")
-    "amazonImplementation"("com.google.maps.android:android-maps-utils:3.5.2")
-    "amazonImplementation"("com.amazon.device:amazon-appstore-sdk:3.0.4")
+    amazonImplementation("com.google.android.gms:play-services-maps:18.1.0")
+    amazonImplementation("com.google.maps.android:android-maps-utils:3.5.3")
+    amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
     rustoreImplementation("ru.rustore.sdk:billingclient:1.1.1")
     rustoreImplementation("ru.rustore.sdk:pushclient:0.1.9")
     rustoreImplementation("ru.rustore.sdk:review:0.1.6")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     rustoreImplementation("com.google.android.gms:play-services-maps:18.1.0")
-    rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.2")
+    rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     rustoreImplementation("com.google.android.gms:play-services-location:21.0.1")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
     rustoreImplementation("ru.rustore.sdk:appupdate:0.1.1")
