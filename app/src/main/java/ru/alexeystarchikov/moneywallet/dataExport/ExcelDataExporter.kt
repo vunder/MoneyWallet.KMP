@@ -7,7 +7,7 @@ import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter

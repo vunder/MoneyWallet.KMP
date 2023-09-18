@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.*
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream

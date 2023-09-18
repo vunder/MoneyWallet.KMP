@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper

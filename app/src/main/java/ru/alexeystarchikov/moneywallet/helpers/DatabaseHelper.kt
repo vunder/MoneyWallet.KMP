@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase

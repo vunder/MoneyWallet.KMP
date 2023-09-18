@@ -18,6 +18,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.dialogs.viewModels.CurrencyConvertViewModel
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.databinding.DialogCurrencyTransferBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository

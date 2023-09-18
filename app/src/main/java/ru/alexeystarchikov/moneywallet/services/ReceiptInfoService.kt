@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.services
 import android.content.Context
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -14,9 +13,8 @@ import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
-import ru.alexeystarchikov.moneywallet.helpers.readBodyString
-import ru.alexeystarchikov.moneywallet.helpers.readString
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.core.helpers.readString
 
 // https://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // https://leftjoin.ru/all/nalog-ru-client/

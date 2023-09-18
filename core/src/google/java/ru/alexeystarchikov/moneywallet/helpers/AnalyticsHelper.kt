@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.helpers
+package ru.alexeystarchikov.moneywallet.core.helpers
 
 import android.content.Context
 import com.google.android.gms.common.GoogleApiAvailability

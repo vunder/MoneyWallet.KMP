@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInt
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity.Companion.loadBackgroundColor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper.logError
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream

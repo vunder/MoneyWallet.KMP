@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.helpers
+package ru.alexeystarchikov.moneywallet.core.helpers
 
 import android.util.Log
 import com.microsoft.appcenter.crashes.Crashes

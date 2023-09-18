@@ -9,8 +9,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.*
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.readByteArray
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.readByteArray
 
 /**
  * Wraps retrofit and REST calls into user methods

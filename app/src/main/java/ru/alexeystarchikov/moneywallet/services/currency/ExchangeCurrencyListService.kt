@@ -10,7 +10,7 @@ import okhttp3.Protocol
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.GET
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
 import java.net.SocketTimeoutException
 import java.util.*

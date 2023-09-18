@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.PreferenceManager
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import java.util.*
 
 object AppLanguageHelper {

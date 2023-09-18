@@ -5,6 +5,7 @@ import com.huawei.agconnect.apms.APMS
 import com.huawei.agconnect.crash.AGConnectCrash
 import com.huawei.hms.analytics.HiAnalytics
 import com.huawei.hms.analytics.HiAnalyticsTools
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 
 object AnalyticsHelper {
     fun configureAnalytics(

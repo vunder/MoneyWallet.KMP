@@ -9,9 +9,6 @@ plugins {
     id("com.google.devtools.ksp")
     id("de.mannodermaus.android-junit5")
 
-//    id("com.google.gms.google-services") apply false
-//    id("com.huawei.agconnect") apply false
-
     id("com.github.ben-manes.versions")
     id("com.github.triplet.play")
     id("ru.cian.huawei-publish-gradle-plugin")
@@ -21,13 +18,6 @@ val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDe
 if (taskName.contains("google") || taskName.contains("rustore")) {
 //    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
     apply(plugin = "com.google.gms.google-services")
-}
-if (taskName.contains("huawei")) {
-//    apply<com.huawei.agconnect.agcp.AGCPlugin>()
-    apply(plugin = "com.huawei.agconnect")
-//    agcp {
-//        enableAPMS true
-//    }
 }
 
 fun String.runCommand(workingDir: File = file("./")): String {
@@ -306,6 +296,7 @@ val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
+//    googleCompile project { path: ":core", configuration: "googleRelease" }
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")// for Calendar lib (when minSdkVersion<26)
     implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1") {
@@ -419,20 +410,13 @@ dependencies {
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    // to prompt to download HMS Core (https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/integrate-sdk-installer-0000001271165922)
-    huaweiImplementation("com.huawei.hms:hmscoreinstaller:6.12.0.300")
     huaweiImplementation("com.huawei.hms:location:6.11.0.301")
     huaweiImplementation("com.huawei.hms:maps:6.11.2.300")
     huaweiImplementation("com.huawei.hms:iap:6.13.0.300")
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation("com.huawei.hms:appservice:6.10.0.301")
     huaweiImplementation("com.huawei.hms:push:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:hianalytics:6.12.0.300")
     huaweiImplementation("com.huawei.hms:scanplus:2.12.0.300")
-    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
-    huaweiImplementation("com.huawei.agconnect:agconnect-crash:1.9.1.301")
-    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
-    huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.2.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.1.0")
@@ -488,6 +472,8 @@ dependencies {
     implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
+
+    implementation(project(":core"))
 }
 
 //configurations.all {

@@ -34,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInte
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import java.io.File
 import java.util.*
 import javax.inject.Inject
