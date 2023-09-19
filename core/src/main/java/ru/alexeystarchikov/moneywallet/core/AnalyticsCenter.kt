@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.core
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.content.DialogInterface
@@ -11,6 +12,7 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
+import ru.alexeystarchikov.moneywallet.core.helpers.AnalyticsHelper
 
 object AnalyticsCenter {
     fun initialize(app: Application, appSecret: String) {
@@ -22,6 +24,25 @@ object AnalyticsCenter {
             Analytics::class.java,
             Crashes::class.java
         )
+    }
+
+    fun configure(context: Context, analyticsEnabled: Boolean, crashReportsEnabled: Boolean, autoSend: Boolean) {
+        // AppCenter
+        Analytics.setEnabled(analyticsEnabled)
+        Crashes.setEnabled(crashReportsEnabled)
+        configureAutoSend(context, autoSend)
+
+        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
+    }
+
+    @SuppressLint("VisibleForTests")
+    fun configureAutoSend(context: Context, value: Boolean) {
+        if (value) {
+            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+        } else {
+            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
+                .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+        }
     }
 
     private fun createCrashesListener(context: Context): AbstractCrashesListener =

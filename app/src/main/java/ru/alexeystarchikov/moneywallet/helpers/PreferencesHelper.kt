@@ -11,9 +11,6 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
@@ -24,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.core.AnalyticsCenter
 import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
@@ -298,10 +296,7 @@ object PreferencesHelper {
                             CrashesHelper.logError(
                                 ex,
                                 mutableMapOf("source" to "Prefs migration 9: prefsFileName"),
-                                ErrorAttachmentLog.attachmentWithText(
-                                    file.readText(),
-                                    "$prefsFileName.xml"
-                                )
+                                Pair("$prefsFileName.xml", file.readText())
                             )
                         }
                     }
@@ -879,7 +874,7 @@ object PreferencesHelper {
                 "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties, null)
+            CrashesHelper.logError(e, properties)
         }
     }
 
@@ -895,7 +890,7 @@ object PreferencesHelper {
                 "Source" to "PreferencesHelper.extractIntFromXml",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties, null)
+            CrashesHelper.logError(e, properties)
             -1
         }
     }
@@ -1011,11 +1006,10 @@ object PreferencesHelper {
         return accountId
     }
 
-    fun getTransactionDateFormat(preferences: SharedPreferences): String {
-        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
-    }
+    private fun getTransactionDateFormat(preferences: SharedPreferences) =
+        preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
 
-    fun getTransactionDateFormat(context: Context): String =
+    fun getTransactionDateFormat(context: Context) =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun getExportDateFormat(context: Context): String {
@@ -1612,18 +1606,8 @@ object PreferencesHelper {
         val analyticsEnabled = preferences.getBoolean("analytics_enabled", true)
         val crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true)
         val autoSend = preferences.getBoolean("crash_reports_auto_send", false)
-        // AppCenter
-        Analytics.setEnabled(analyticsEnabled)
-        Crashes.setEnabled(crashReportsEnabled)
-        if (autoSend) {
-            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-        } else {
-            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit {
-                remove(Crashes.PREF_KEY_ALWAYS_SEND)
-            }
-        }
 
-        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
+        AnalyticsCenter.configure(context, analyticsEnabled, crashReportsEnabled, autoSend)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
