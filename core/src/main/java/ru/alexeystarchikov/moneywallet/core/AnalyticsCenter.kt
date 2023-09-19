@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.DialogInterface
 import android.widget.Toast
+import androidx.annotation.StyleRes
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import com.microsoft.appcenter.AppCenter
@@ -16,9 +18,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 
 object AnalyticsCenter {
-    fun initialize(app: Application, appSecret: String) {
+    fun initialize(app: Application, appSecret: String, activityGetter: () -> Activity?) {
         // AppCenter
-        Crashes.setListener(createCrashesListener(app))
+        Crashes.setListener(createCrashesListener(app.applicationContext, activityGetter))
         AppCenter.start(
             app,
             appSecret,
@@ -27,7 +29,12 @@ object AnalyticsCenter {
         )
     }
 
-    fun configure(context: Context, analyticsEnabled: Boolean, crashReportsEnabled: Boolean, autoSend: Boolean) {
+    fun configure(
+        context: Context,
+        analyticsEnabled: Boolean,
+        crashReportsEnabled: Boolean,
+        autoSend: Boolean
+    ) {
         // AppCenter
         Analytics.setEnabled(analyticsEnabled)
         Crashes.setEnabled(crashReportsEnabled)
@@ -46,10 +53,13 @@ object AnalyticsCenter {
         }
     }
 
-    private fun createCrashesListener(context: Context): AbstractCrashesListener =
+    private fun createCrashesListener(
+        context: Context,
+        activityGetter: () -> Activity?
+    ): AbstractCrashesListener =
         object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
-                AlertDialog.Builder(context)
+                AlertDialog.Builder(activityGetter() ?: return true)
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->

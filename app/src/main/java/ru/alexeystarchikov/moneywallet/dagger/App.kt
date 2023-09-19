@@ -83,7 +83,7 @@ open class App : Application(),
     override fun onCreate() {
         super.onCreate()
 
-        AnalyticsCenter.initialize(this, BuildConfig.AppCenterSecret)
+        AnalyticsCenter.initialize(this, BuildConfig.AppCenterSecret) { this.activity }
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
 
