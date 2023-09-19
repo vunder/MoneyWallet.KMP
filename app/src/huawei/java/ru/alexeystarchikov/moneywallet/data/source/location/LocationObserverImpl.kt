@@ -8,8 +8,8 @@ import androidx.core.app.ActivityCompat
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.location.*
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.core.helpers.fillOSProperties
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 
 class LocationObserverImpl(
     private val activity: Activity,

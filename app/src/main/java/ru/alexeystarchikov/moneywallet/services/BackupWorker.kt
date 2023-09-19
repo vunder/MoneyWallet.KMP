@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase

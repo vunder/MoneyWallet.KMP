@@ -29,7 +29,7 @@ import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.io.File

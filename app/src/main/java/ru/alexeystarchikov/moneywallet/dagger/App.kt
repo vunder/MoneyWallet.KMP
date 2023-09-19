@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidge
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.core.AnalyticsCenter
+import ru.alexeystarchikov.moneywallet.AnalyticsCenter
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment

@@ -13,7 +13,7 @@ import androidx.glance.appwidget.updateAll
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid

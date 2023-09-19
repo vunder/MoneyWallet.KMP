@@ -28,8 +28,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.http.GET
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.core.helpers.readString
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.Calendar
 import java.util.Date

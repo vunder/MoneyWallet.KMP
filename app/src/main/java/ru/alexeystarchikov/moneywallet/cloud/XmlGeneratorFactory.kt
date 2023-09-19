@@ -5,7 +5,7 @@ import org.w3c.dom.Element
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
 import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
 import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.ByteArrayOutputStream
 import java.util.*
 import javax.xml.parsers.DocumentBuilderFactory

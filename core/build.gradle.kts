@@ -18,7 +18,7 @@ if (taskName.contains("huawei")) {
 }
 
 android {
-    namespace = "ru.alexeystarchikov.moneywallet.core"
+    namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk = 34
 
     defaultConfig {
@@ -45,7 +45,6 @@ android {
         jvmTarget = "1.8"
     }
 
-    setPublishNonDefault(true)
     flavorDimensions += "store"
     productFlavors {
         create("google") {
@@ -106,6 +105,7 @@ dependencies {
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
     huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
+    googleImplementation("com.google.android.gms:play-services-base:18.2.0")
     //Amazon
     //RuStore
 }

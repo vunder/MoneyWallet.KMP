@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.core.helpers
+package ru.alexeystarchikov.moneywallet.helpers
 
 import okhttp3.Request
 import okhttp3.ResponseBody

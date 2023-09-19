@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.util.Base64
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.charset.StandardCharsets

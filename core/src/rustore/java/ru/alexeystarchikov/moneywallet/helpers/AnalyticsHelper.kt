@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.core.helpers
+package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
 import com.google.firebase.analytics.ktx.analytics

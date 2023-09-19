@@ -5,7 +5,7 @@ import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat

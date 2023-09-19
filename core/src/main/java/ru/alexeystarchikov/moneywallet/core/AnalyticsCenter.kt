@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.core
+package ru.alexeystarchikov.moneywallet
 
 import android.annotation.SuppressLint
 import android.app.Application
@@ -12,7 +12,8 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import ru.alexeystarchikov.moneywallet.core.helpers.AnalyticsHelper
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.AnalyticsHelper
 
 object AnalyticsCenter {
     fun initialize(app: Application, appSecret: String) {

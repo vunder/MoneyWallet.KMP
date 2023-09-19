@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 

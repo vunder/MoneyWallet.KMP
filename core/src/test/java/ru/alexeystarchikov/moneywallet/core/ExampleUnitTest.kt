@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.core
+package ru.alexeystarchikov.moneywallet
 
 import org.junit.Test
 

@@ -13,8 +13,8 @@ import retrofit2.Retrofit
 import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper.logError
-import ru.alexeystarchikov.moneywallet.core.helpers.readString
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.readString
 
 // https://leftjoin.ru/all/sobiraem-dannye-s-chekov-gipermarketov-na-python/
 // https://leftjoin.ru/all/nalog-ru-client/

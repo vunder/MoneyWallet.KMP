@@ -418,7 +418,7 @@ dependencies {
     huaweiImplementation("com.huawei.hms:push:6.12.0.300")
     huaweiImplementation("com.huawei.hms:scanplus:2.12.0.300")
     //Google
-    googleImplementation("com.google.android.gms:play-services-base:18.2.0")
+//    googleImplementation("com.google.android.gms:play-services-base:18.2.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.1.0")
     googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     googleImplementation("com.google.android.gms:play-services-basement:18.2.0")
