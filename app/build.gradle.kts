@@ -315,7 +315,7 @@ dependencies {
     val kotlinVersion = "1.9.0"
     val hiltVersion = "2.48"
     val junit = "5.10.0"
-    val room = "2.5.2"
+    val room = "2.6.0-beta01"
     val coroutines = "1.7.3"
     val serialization = "1.6.0"
 
@@ -363,8 +363,8 @@ dependencies {
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hiltVersion")
     ksp("com.google.dagger:hilt-android-compiler:$hiltVersion")
-    implementation("androidx.hilt:hilt-work:1.0.0") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.0.0") // for WorkManager injection
+    implementation("androidx.hilt:hilt-work:1.1.0-alpha01") // for WorkManager injection
+    ksp("androidx.hilt:hilt-compiler:1.1.0-alpha01") // for WorkManager injection
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hiltVersion")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hiltVersion")
