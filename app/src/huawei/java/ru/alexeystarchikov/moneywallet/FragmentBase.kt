@@ -1,20 +1,20 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.fragment.app.Fragment
-import com.huawei.hms.analytics.HiAnalytics
+import ru.alexeystarchikov.moneywallet.helpers.AnalyticsWrapper
 
 open class FragmentBase: Fragment() {
-    private val hiAnalyticsInstance by lazy {
-        HiAnalytics.getInstance(requireContext())
+    private val wrapperInstance by lazy {
+        AnalyticsWrapper(requireContext())
     }
 
     override fun onStart() {
         super.onStart()
-        hiAnalyticsInstance.pageStart(this.javaClass.simpleName, this.javaClass.name)
+        wrapperInstance.pageStart(this.javaClass.simpleName, this.javaClass.name)
     }
 
     override fun onStop() {
         super.onStop()
-        hiAnalyticsInstance.pageEnd(this.javaClass.simpleName)
+        wrapperInstance.pageEnd(this.javaClass.simpleName)
     }
 }
