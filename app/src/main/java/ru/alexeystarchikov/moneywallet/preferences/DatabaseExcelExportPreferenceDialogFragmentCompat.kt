@@ -165,7 +165,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     "endDate" to dateFormat.format(endDate),
                     "Filename" to filename
                 )
-                CrashesHelper.logError(e, properties, null)
+                CrashesHelper.logError(e, properties)
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.prefs_database_export_excel_title)
                     .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))

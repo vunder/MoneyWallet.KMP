@@ -11,6 +11,7 @@ import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.*
 import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.core.helpers.fillOSProperties
 
 class BillingHelper(
     private val activity: Activity

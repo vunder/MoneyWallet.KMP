@@ -23,7 +23,7 @@ internal fun MutableMap<String, String>.fillDeviceProperties() {
 }
 
 @SuppressLint("PrivateApi")
-internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
+fun MutableMap<String, String>.fillOSProperties(context: Context) {
     this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.core.BuildConfig.FLAVOR
 
     val clazz = Class.forName("android.os.SystemProperties")

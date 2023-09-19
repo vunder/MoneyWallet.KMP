@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.core.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -57,21 +56,25 @@ object DatabaseHelper {
                 version = db.openHelper.readableDatabase.version
                 db.close()
             } catch (exception: Exception) {
-                CrashesHelper.logError(
-                    exception,
-                    mutableMapOf(
-                        "source" to "DatabaseHelper.checkDatabase.getting_version",
-                        "databaseName" to databaseName
-                    ),
-                    if (File(databaseName).exists())
-                        ErrorAttachmentLog.attachmentWithBinary(
-                            File(databaseName).readBytes(),
-                            databaseName,
-                            "application/octet-stream"
+                if (File(databaseName).exists())
+                    CrashesHelper.logErrorWithAttachment(
+                        exception,
+                        mutableMapOf(
+                            "source" to "DatabaseHelper.checkDatabase.getting_version",
+                            "databaseName" to databaseName
+                        ),
+                        databaseName,
+                        "application/octet-stream",
+                        File(databaseName).readBytes()
+                    )
+                else
+                    CrashesHelper.logError(
+                        exception,
+                        mutableMapOf(
+                            "source" to "DatabaseHelper.checkDatabase.getting_version",
+                            "databaseName" to databaseName
                         )
-                    else
-                        null
-                )
+                    )
             }
         }
         if (version > DB_VERSION)

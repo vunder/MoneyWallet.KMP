@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.preference.PreferenceManager
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
@@ -220,12 +219,9 @@ class SharedDataService(
                                     "File" to file.name
                                 )
                                 CrashesHelper.logError(
-                                    java.lang.Exception("Did not find Dest"),
+                                    Exception("Did not find Dest"),
                                     properties,
-                                    ErrorAttachmentLog.attachmentWithText(
-                                        text,
-                                        file.absolutePath
-                                    )
+                                    Pair(file.absolutePath, text)
                                 )
                                 file.delete()
                             } else {
@@ -420,10 +416,7 @@ class SharedDataService(
             CrashesHelper.logError(
                 e,
                 properties,
-                ErrorAttachmentLog.attachmentWithText(
-                    String(data, StandardCharsets.UTF_8),
-                    "data.xml"
-                )
+                Pair("data.xml", String(data, StandardCharsets.UTF_8))
             )
         }
     }
