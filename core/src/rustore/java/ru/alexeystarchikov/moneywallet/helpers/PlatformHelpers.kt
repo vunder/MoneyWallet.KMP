@@ -11,7 +11,7 @@ internal fun MutableMap<String, String>.fillDeviceProperties() {
         "Android ${Build.VERSION.CODENAME} ${Build.VERSION.RELEASE} ${Build.VERSION.SDK_INT}"
 }
 
-internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
+fun MutableMap<String, String>.fillOSProperties(context: Context) {
     this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildConfig.FLAVOR
 
     val source = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)

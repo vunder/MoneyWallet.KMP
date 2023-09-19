@@ -11,5 +11,6 @@ object AnalyticsHelper {
         crashReportsEnabled: Boolean
     ) {
         Firebase.analytics.setAnalyticsCollectionEnabled(analyticsEnabled)
+        Firebase.app.setDataCollectionDefaultEnabled(analyticsEnabled)
     }
 }
