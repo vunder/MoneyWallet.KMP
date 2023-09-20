@@ -4,22 +4,14 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
-import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
 import androidx.work.Configuration
-import com.microsoft.appcenter.AppCenter
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.AbstractCrashesListener
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.model.ErrorReport
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,11 +22,11 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.AnalyticsCenter
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -91,14 +83,7 @@ open class App : Application(),
     override fun onCreate() {
         super.onCreate()
 
-        // AppCenter
-        Crashes.setListener(createCrashesListener())
-        AppCenter.start(
-            this,
-            BuildConfig.AppCenterSecret,
-            Analytics::class.java,
-            Crashes::class.java
-        )
+        AnalyticsCenter.initialize(this, BuildConfig.AppCenterSecret) { this.activity }
         // Configuring crashes and analytics
         PreferencesHelper.configureAnalytics(this)
 
@@ -281,59 +266,6 @@ open class App : Application(),
             }
         }
     }
-
-    private fun createCrashesListener(): AbstractCrashesListener =
-        object : AbstractCrashesListener() {
-            override fun shouldAwaitUserConfirmation(): Boolean {
-                if (activity == null) return true
-
-                AlertDialog.Builder(activity!!)
-                    .setTitle(R.string.crash_confirmation_dialog_title)
-                    .setMessage(R.string.crash_confirmation_dialog_message)
-                    .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.SEND)
-                    }
-                    .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
-                    }
-                    .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", true).apply()
-                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                    }
-                    .create().show()
-
-                return true
-            }
-
-            override fun onBeforeSending(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_before_sending, Toast.LENGTH_SHORT)
-                        .show()
-                }
-            }
-
-            override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_sent_failed, Toast.LENGTH_SHORT)
-                        .show()
-                }
-            }
-
-            override fun onSendingSucceeded(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(
-                        it,
-                        getString(R.string.crash_sent_succeeded, report.id),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
 
     private fun createRateAppReminder(activity: Activity) {
         AppRate(activity)

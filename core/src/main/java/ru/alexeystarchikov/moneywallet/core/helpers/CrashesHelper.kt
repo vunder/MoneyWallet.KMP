@@ -72,7 +72,25 @@ object CrashesHelper {
         logError(throwable, properties, null)
 
     @JvmStatic
+    fun logErrorWithAttachment(throwable: Throwable, properties: MutableMap<String, String>, fileName: String, contextType: String, data: ByteArray) =
+        logErrorWithAttachments(throwable, properties, ErrorAttachmentLog.attachmentWithBinary(data, fileName, contextType))
+
+    @JvmStatic
     fun logError(
+        throwable: Throwable,
+        properties: MutableMap<String, String>,
+        vararg textAttachments: Pair<String, String>?
+    ) =
+        logErrorWithAttachments(
+            throwable,
+            properties,
+            *textAttachments.filterNotNull().map {
+                ErrorAttachmentLog.attachmentWithText(it.first, it.second)
+            }.toTypedArray()
+        )
+
+    @JvmStatic
+    private fun logErrorWithAttachments(
         throwable: Throwable,
         properties: MutableMap<String, String>,
         vararg attachments: ErrorAttachmentLog?

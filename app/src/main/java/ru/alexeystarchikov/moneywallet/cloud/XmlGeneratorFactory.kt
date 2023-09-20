@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
@@ -63,7 +62,7 @@ object XmlGeneratorFactory {
                         "OldModel" to (oldModel != null).toString(),
                         "NewModel" to (newModel != null).toString()
                 )
-                val attachments = ArrayList<ErrorAttachmentLog>()
+                val attachments = ArrayList<Pair<String, String>>()
                 if (oldModel != null) {
                     attachments.add(serialize(oldModel, "old-model.txt"))
                 }
@@ -81,7 +80,7 @@ object XmlGeneratorFactory {
                     "OldModel" to (oldModel != null).toString(),
                     "NewModel" to (newModel != null).toString()
             )
-            val attachments = ArrayList<ErrorAttachmentLog>()
+            val attachments = ArrayList<Pair<String, String>>()
             if (oldModel != null) {
                 attachments.add(serialize(oldModel, "old-model.txt"))
             }
@@ -93,11 +92,11 @@ object XmlGeneratorFactory {
         }
     }
 
-    private fun serialize(model: TransactionModel, filename: String): ErrorAttachmentLog {
+    private fun serialize(model: TransactionModel, filename: String): Pair<String, String> {
         val sb = StringBuilder(1000)
         serialize(model, sb, "")
         if (model.OtherTransaction != null) serialize(model, sb, "Other.")
-        return ErrorAttachmentLog.attachmentWithText(sb.toString(), filename)
+        return Pair(filename, sb.toString())
     }
 
     private fun serialize(model: TransactionModel, builder: StringBuilder, prefix: String) {

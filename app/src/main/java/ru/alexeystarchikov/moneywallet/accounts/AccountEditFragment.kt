@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditBinding
@@ -513,7 +514,7 @@ class AccountEditFragment : FragmentBase() {
                     "ViewType" to viewModel.type.name,
                     "class" to klass.name
                 )
-                CrashesHelper.logError(e, properties, null)
+                CrashesHelper.logError(e, properties)
             } catch (e: java.lang.InstantiationException) {
                 val properties: MutableMap<String, String> = hashMapOf(
                     "Source" to "AccountEditFragment.updateAccountTypeView",

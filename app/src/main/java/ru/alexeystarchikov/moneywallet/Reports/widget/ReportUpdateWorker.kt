@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInt
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity.Companion.loadBackgroundColor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -115,7 +115,7 @@ class ReportUpdateWorker @AssistedInject constructor(
                 stream = FileOutputStream(file)
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
             } catch (e: FileNotFoundException) {
-                logError(e, "ReportUpdateWorker.saveImageToFile")
+                CrashesHelper.logError(e, "ReportUpdateWorker.saveImageToFile")
                 return Result.failure()
             }
         } finally {

@@ -17,13 +17,13 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.work.*
-import com.microsoft.appcenter.crashes.Crashes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
+import ru.alexeystarchikov.moneywallet.AnalyticsCenter
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -101,12 +101,7 @@ class SettingsActivity : SingleFragmentActivity(),
 
             "crash_reports_auto_send" -> {
                 val autoSend = sharedPreferences.getBoolean(key, false)
-                if (autoSend) {
-                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                } else {
-                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
-                }
+                AnalyticsCenter.configureAutoSend(this, autoSend)
             }
 
             "analytics_enabled", "crash_reports_enabled" -> {

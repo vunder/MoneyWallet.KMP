@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.lang.ref.WeakReference
-import java.util.*
 
 class CloudServiceWrapper(
     app: App,
