@@ -188,7 +188,7 @@ android {
     sourceSets {
 //        main.java.srcDirs += "src/main/kotlin"
 //        test.java.srcDirs += "src/test/kotlin"
-        getByName("androidTest").assets.srcDirs("$projectDir/schemas".toString())
+        getByName("androidTest").assets.srcDirs("$projectDir/schemas")
         getByName("google").java.srcDirs("src/google/java")
         getByName("huawei").java.srcDirs("src/huawei/java")
         getByName("amazon").java.srcDirs("src/amazon/java")
