@@ -18,7 +18,7 @@ if (taskName.contains("huawei")) {
 }
 
 android {
-    namespace = "ru.alexeystarchikov.moneywallet"
+    namespace = "ru.alexeystarchikov.moneywallet.core"
     compileSdk = 34
 
     defaultConfig {
