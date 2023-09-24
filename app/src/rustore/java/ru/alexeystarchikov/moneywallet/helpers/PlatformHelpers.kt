@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 
 internal fun MutableMap<String, String>.fillDeviceProperties() {
-    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.core.BuildConfig.FLAVOR
+    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildConfig.FLAVOR
 
     this["Device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
     this["OSVersion"] =
