@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:601339078171:android:865fbcb04a4b0e7bf4fabe",
         "android_client_info": {
-          "package_name": "ru.alexeystarchikov.moneywallet"
+          "package_name": "ru.alexeystarchikov.moneywallet.core"
         }
       },
       "oauth_client": [
