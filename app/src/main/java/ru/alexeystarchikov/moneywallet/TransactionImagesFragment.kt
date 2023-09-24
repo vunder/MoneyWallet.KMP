@@ -27,6 +27,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -56,6 +57,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
@@ -556,12 +558,14 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
                 "filename" to filename,
                 "imagesFolder" to imagesFolder.path
             )
-            CrashesHelper.logErrorWithAttachment(
+            CrashesHelper.logError(
                 e,
                 properties,
-                "image.img",
-                "image/png",
-                transactionImage.image!!
+                ErrorAttachmentLog.attachmentWithBinary(
+                    transactionImage.image,
+                    "image.img",
+                    "image/png"
+                )
             )
             return
         }

@@ -30,4 +30,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "MoneyWallet.Android"
 include(":app")
-include(":core")

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
@@ -56,13 +57,13 @@ object XmlGeneratorFactory {
                 }
             } catch (e: Exception) {
                 val properties = mutableMapOf(
-                        "Source" to "Transform DOM to byte array",
-                        "Sender" to sender,
-                        "Receiver" to receiver,
-                        "OldModel" to (oldModel != null).toString(),
-                        "NewModel" to (newModel != null).toString()
+                    "Source" to "Transform DOM to byte array",
+                    "Sender" to sender,
+                    "Receiver" to receiver,
+                    "OldModel" to (oldModel != null).toString(),
+                    "NewModel" to (newModel != null).toString()
                 )
-                val attachments = ArrayList<Pair<String, String>>()
+                val attachments = ArrayList<ErrorAttachmentLog>()
                 if (oldModel != null) {
                     attachments.add(serialize(oldModel, "old-model.txt"))
                 }
@@ -74,13 +75,13 @@ object XmlGeneratorFactory {
             }
         } catch (e: Exception) {
             val properties = mutableMapOf(
-                    "Source" to "Transform DOM",
-                    "Sender" to sender,
-                    "Receiver" to receiver,
-                    "OldModel" to (oldModel != null).toString(),
-                    "NewModel" to (newModel != null).toString()
+                "Source" to "Transform DOM",
+                "Sender" to sender,
+                "Receiver" to receiver,
+                "OldModel" to (oldModel != null).toString(),
+                "NewModel" to (newModel != null).toString()
             )
-            val attachments = ArrayList<Pair<String, String>>()
+            val attachments = ArrayList<ErrorAttachmentLog>()
             if (oldModel != null) {
                 attachments.add(serialize(oldModel, "old-model.txt"))
             }
@@ -92,11 +93,11 @@ object XmlGeneratorFactory {
         }
     }
 
-    private fun serialize(model: TransactionModel, filename: String): Pair<String, String> {
+    private fun serialize(model: TransactionModel, filename: String): ErrorAttachmentLog {
         val sb = StringBuilder(1000)
         serialize(model, sb, "")
         if (model.OtherTransaction != null) serialize(model, sb, "Other.")
-        return Pair(filename, sb.toString())
+        return ErrorAttachmentLog.attachmentWithText(sb.toString(), filename)
     }
 
     private fun serialize(model: TransactionModel, builder: StringBuilder, prefix: String) {
