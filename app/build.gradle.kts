@@ -290,6 +290,14 @@ ksp {
     arg("room.incremental", "true")
 }
 
+val kotlin_version: String by project
+val hilt_version: String by project
+val junit_version: String by project
+val room_version: String by project
+val coroutines_version: String by project
+val serialization_version: String by project
+val lifecycle_version: String by project
+
 val googleImplementation by configurations
 val huaweiImplementation by configurations
 val amazonImplementation by configurations
@@ -303,20 +311,13 @@ dependencies {
         exclude(group = "com.android.support", module = "support-annotations")
     }
 
-    val kotlinVersion = "1.9.0"
-    val hiltVersion = "2.48"
-    val junit = "5.10.0"
-    val room = "2.6.0-beta01"
-    val coroutines = "1.7.3"
-    val serialization = "1.6.0"
-
     //Kotlin
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinVersion")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines_version")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization_version")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization_version")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization_version")
 
     //AndroidX
     implementation("androidx.core:core-ktx:1.12.0")
@@ -326,11 +327,10 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.0.0")
 
     //Lifecycle
-    val lifecycleVersion = "2.6.2"
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycleVersion")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycleVersion")
-    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycle_version")
 
     implementation("androidx.recyclerview:recyclerview:1.3.1")
     implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
@@ -346,32 +346,32 @@ dependencies {
     implementation("androidx.startup:startup-runtime:1.1.1")
 
     //Room
-    implementation("androidx.room:room-runtime:$room")
-    ksp("androidx.room:room-compiler:$room")
-    androidTestImplementation("androidx.room:room-testing:$room")
-    implementation("androidx.room:room-ktx:$room")
+    implementation("androidx.room:room-runtime:$room_version")
+    ksp("androidx.room:room-compiler:$room_version")
+    androidTestImplementation("androidx.room:room-testing:$room_version")
+    implementation("androidx.room:room-ktx:$room_version")
 
     // Hilt (IoC)
-    implementation("com.google.dagger:hilt-android:$hiltVersion")
-    ksp("com.google.dagger:hilt-android-compiler:$hiltVersion")
+    implementation("com.google.dagger:hilt-android:$hilt_version")
+    ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
     implementation("androidx.hilt:hilt-work:1.1.0-alpha01") // for WorkManager injection
     ksp("androidx.hilt:hilt-compiler:1.1.0-alpha01") // for WorkManager injection
     // Hilt For instrumentation tests
-    androidTestImplementation("com.google.dagger:hilt-android-testing:$hiltVersion")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hiltVersion")
+    androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
     // Hilt For local unit tests
-    testImplementation("com.google.dagger:hilt-android-testing:$hiltVersion")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hiltVersion")
+    testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
+    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
 
     //Unit tests
     testImplementation("androidx.arch.core:core-testing:2.2.0")
     testImplementation("androidx.test:runner:1.5.2")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:$junit")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-api:$junit")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junit")
-    testImplementation("org.junit.jupiter:junit-jupiter-params:$junit")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-params:$junit")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junit")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
+    androidTestImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junit_version")
+    testImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
+    androidTestImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junit_version")
     testImplementation("org.junit.platform:junit-platform-launcher:1.10.0")
     testImplementation("org.powermock:powermock-module-junit4:2.0.9")
     testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
@@ -379,7 +379,7 @@ dependencies {
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
     androidTestImplementation("de.mannodermaus.junit5:android-test-core:1.3.0")
     androidTestRuntimeOnly("de.mannodermaus.junit5:android-test-runner:1.3.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
 
     //Material
     implementation("com.google.android.material:material:1.9.0")
@@ -401,8 +401,8 @@ dependencies {
     // Optional - Integration with activities
     implementation("androidx.activity:activity-compose:1.7.2")
     // Optional - Integration with ViewModels
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVersion")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
 
     //Glance
     implementation("androidx.glance:glance-appwidget:1.0.0")
