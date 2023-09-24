@@ -3,7 +3,12 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
@@ -11,18 +16,22 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.AnalyticsCenter
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -296,7 +305,10 @@ object PreferencesHelper {
                             CrashesHelper.logError(
                                 ex,
                                 mutableMapOf("source" to "Prefs migration 9: prefsFileName"),
-                                Pair("$prefsFileName.xml", file.readText())
+                                ErrorAttachmentLog.attachmentWithText(
+                                    file.readText(),
+                                    "$prefsFileName.xml"
+                                )
                             )
                         }
                     }
@@ -874,7 +886,7 @@ object PreferencesHelper {
                 "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties)
+            CrashesHelper.logError(e, properties, null)
         }
     }
 
@@ -890,7 +902,7 @@ object PreferencesHelper {
                 "Source" to "PreferencesHelper.extractIntFromXml",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties)
+            CrashesHelper.logError(e, properties, null)
             -1
         }
     }
@@ -1006,10 +1018,11 @@ object PreferencesHelper {
         return accountId
     }
 
-    private fun getTransactionDateFormat(preferences: SharedPreferences) =
-        preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
+    fun getTransactionDateFormat(preferences: SharedPreferences): String {
+        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
+    }
 
-    fun getTransactionDateFormat(context: Context) =
+    fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun getExportDateFormat(context: Context): String {
@@ -1606,8 +1619,18 @@ object PreferencesHelper {
         val analyticsEnabled = preferences.getBoolean("analytics_enabled", true)
         val crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true)
         val autoSend = preferences.getBoolean("crash_reports_auto_send", false)
+        // AppCenter
+        Analytics.setEnabled(analyticsEnabled)
+        Crashes.setEnabled(crashReportsEnabled)
+        if (autoSend) {
+            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+        } else {
+            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit {
+                remove(Crashes.PREF_KEY_ALWAYS_SEND)
+            }
+        }
 
-        AnalyticsCenter.configure(context, analyticsEnabled, crashReportsEnabled, autoSend)
+        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {

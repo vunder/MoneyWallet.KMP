@@ -10,7 +10,7 @@ const val UNKNOWN_API_LEVEL = -1
 
 @SuppressLint("PrivateApi")
 internal fun MutableMap<String, String>.fillDeviceProperties() {
-    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.core.BuildConfig.FLAVOR
+    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildConfig.FLAVOR
 
     this["Device"] = "${Build.MANUFACTURER} ${Build.MODEL}"
     this["OSVersion"] =
@@ -23,8 +23,8 @@ internal fun MutableMap<String, String>.fillDeviceProperties() {
 }
 
 @SuppressLint("PrivateApi")
-fun MutableMap<String, String>.fillOSProperties(context: Context) {
-    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.core.BuildConfig.FLAVOR
+internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
+    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildConfig.FLAVOR
 
     val clazz = Class.forName("android.os.SystemProperties")
     val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
