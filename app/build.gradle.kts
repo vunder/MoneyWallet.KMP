@@ -254,7 +254,7 @@ huaweiPublish {
         create("huaweiRelease") {
             credentialsPath = "$rootDir\\app\\huawei-appgallery-builds-upload-key.json"
             buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
-            deployType = ru.cian.huawei.publish.DeployType.PUBLISH // confirm manually
+            deployType = ru.cian.huawei.publish.DeployType.DRAFT // confirm manually
             val localeOverride = mapOf(
                 "am" to "am-ET",
                 "gu" to "gu_IN",
