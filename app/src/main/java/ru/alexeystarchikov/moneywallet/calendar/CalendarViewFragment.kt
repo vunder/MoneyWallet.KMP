@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -66,7 +68,7 @@ import javax.inject.Inject
 import kotlin.math.min
 
 @AndroidEntryPoint
-class CalendarViewFragment : FragmentBase() {
+class CalendarViewFragment : ComposableFragmentBase() {// FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -108,6 +110,12 @@ class CalendarViewFragment : FragmentBase() {
         }
     }
 
+    @Composable
+    override fun ComposableContent() {
+        //
+    }
+
+    /*
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -304,20 +312,7 @@ class CalendarViewFragment : FragmentBase() {
 
         return binding.root
     }
-
-//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-//        super.onViewCreated(view, savedInstanceState)
-//
-//        CoroutineScope(Dispatchers.IO).launch {
-//            val date = LocalDate.now()
-//            CoroutineScope(Dispatchers.IO).launch {
-//                val transactionsDate = Date.from(
-//                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-//                )
-//                showTransactionsForDay(transactionsDate)
-//            }
-//        }
-//    }
+     */
 
     override fun onDestroy() {
         super.onDestroy()
