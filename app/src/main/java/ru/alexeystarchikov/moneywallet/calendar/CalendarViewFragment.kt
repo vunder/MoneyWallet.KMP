@@ -192,21 +192,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
                     val count = min(9, info.size)
                     for (i in 0 until count) {
-                        val color = when (info[i].second) {
-                            0 -> R.color.colorAccentLight// R.color.colorAccent
-                            1 -> R.color.amountTransfer
-                            2 -> R.color.amountPositive
-                            3 -> R.color.amountNegative
-                            else -> R.color.colorPrimary
-                        }
                         drawPath(
                             path = Path().apply {
                                 addOval(
                                     Rect(
-                                        center = Offset(
-                                            centers[i % 3],
-                                            centers[i / 3]
-                                        ),
+                                        center = Offset(centers[i % 3], centers[i / 3]),
                                         radius = 3f
                                     )
                                 )
