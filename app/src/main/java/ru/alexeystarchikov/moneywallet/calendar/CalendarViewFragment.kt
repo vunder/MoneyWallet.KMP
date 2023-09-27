@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
@@ -94,6 +104,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         Calendar()
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Calendar() {
         val uiState = viewModel.state
@@ -113,7 +124,28 @@ class CalendarViewFragment : ComposableFragmentBase() {
         if (!calendarState.isScrollInProgress)
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
+        val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
+            "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+        }
         Column {
+            TopAppBar(
+                title = {
+                    Row {
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                        }
+                        Text(
+//                            modifier = Modifier.fillMaxWidth(),
+                            text = monthYearText,
+                            textAlign = TextAlign.Center
+                        )
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor))
+            )
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
