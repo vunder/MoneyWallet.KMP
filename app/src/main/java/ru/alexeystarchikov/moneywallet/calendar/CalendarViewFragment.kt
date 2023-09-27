@@ -21,11 +21,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ConcatAdapter
@@ -85,8 +89,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     lateinit var database: MoneyWalletDatabase
 
     private val viewModel: CalendarViewModel by activityViewModels()
-    private var _binding: FragmentCalendarViewBinding? = null
-    private val binding get() = _binding!!
     private lateinit var transactionAdapter: TransactionAdapter
     private lateinit var scheduledTransactionAdapter: ScheduledTransactionAdapter
     private val addScheduledTransactionObserver =
@@ -129,25 +131,24 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun Calendar() {
+        val uiState = viewModel.state
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
-        val firstDayOfWeek = remember { firstDayOfWeekFromLocale() } // Available from the library
+        val daysOfWeek = daysOfWeek()
 
-        val state = rememberCalendarState(
+        val calendarState = rememberCalendarState(
             startMonth = startMonth,
             endMonth = endMonth,
-            firstVisibleMonth = currentMonth,
-            firstDayOfWeek = firstDayOfWeek
+            firstVisibleMonth = uiState.currentMonth,
+            firstDayOfWeek = daysOfWeek.first()
         )
-
-        val daysOfWeek = daysOfWeek()
 
         Column {
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
-                state = state,
-                dayContent = { Day(it) }
+                state = calendarState,
+                dayContent = { Day(it, uiState.currentDate) }
             )
         }
     }
@@ -162,19 +163,29 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     text = weekDayText,
+                    fontSize = 12.sp
                 )
             }
         }
     }
 
     @Composable
-    fun Day(day: CalendarDay) {
+    fun Day(day: CalendarDay, currentDay: LocalDate) {
+        Color.Blue
+        val textColorActive =
+            Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary))
+        val textColorInactive = Color(
+            LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)
+        )
         Box(
             modifier = Modifier
                 .aspectRatio(1f), // This is important for square sizing!
             contentAlignment = Alignment.Center
         ) {
-            Text(text = day.date.dayOfMonth.toString())
+            Text(
+                text = day.date.dayOfMonth.toString(),
+                color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
+            )
         }
     }
 
@@ -485,11 +496,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 ?: return null
 
         return drawable
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     private fun getDot(row: Int, col: Int, color: Int): VectorDrawableCreator.PathData {
