@@ -11,7 +11,14 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
@@ -20,6 +27,8 @@ import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
+import com.kizitonwose.calendar.compose.HorizontalCalendar
+import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.CalendarMonth
 import com.kizitonwose.calendar.core.DayPosition
@@ -27,9 +36,6 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
-import com.kizitonwose.calendar.view.MonthDayBinder
-import com.kizitonwose.calendar.view.MonthHeaderFooterBinder
-import com.kizitonwose.calendar.view.ViewContainer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,28 +97,65 @@ class CalendarViewFragment : ComposableFragmentBase() {// FragmentBase() {
     private var selectedDate: LocalDate? = null
 
 
-    class MonthViewContainer(view: View) : ViewContainer(view) {
-        val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
-    }
-
-    class DayViewContainer(
-        view: View,
-        onClick: (CalendarDay) -> Unit
-    ) : ViewContainer(view) {
-        val binding = CalendarDayLayoutBinding.bind(view)
-        lateinit var day: CalendarDay
-
-        init {
-            view.setOnClickListener {
-                if (day.position == DayPosition.MonthDate)
-                    onClick.invoke(day)
-            }
-        }
-    }
+//    class MonthViewContainer(view: View) : ViewContainer(view) {
+//        val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
+//    }
+//
+//    class DayViewContainer(
+//        view: View,
+//        onClick: (CalendarDay) -> Unit
+//    ) : ViewContainer(view) {
+//        val binding = CalendarDayLayoutBinding.bind(view)
+//        lateinit var day: CalendarDay
+//
+//        init {
+//            view.setOnClickListener {
+//                if (day.position == DayPosition.MonthDate)
+//                    onClick.invoke(day)
+//            }
+//        }
+//    }
 
     @Composable
     override fun ComposableContent() {
-        //
+        Calendar()
+    }
+
+    @Composable
+    fun Calendar() {
+        val currentMonth = remember { YearMonth.now() }
+        val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
+        val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
+        val firstDayOfWeek = remember { firstDayOfWeekFromLocale() } // Available from the library
+
+        val state = rememberCalendarState(
+            startMonth = startMonth,
+            endMonth = endMonth,
+            firstVisibleMonth = currentMonth,
+            firstDayOfWeek = firstDayOfWeek
+        )
+
+        HorizontalCalendar(
+            state = state,
+            dayContent = { Day(it) }
+        )
+    }
+
+    @Composable
+    fun Day(day: CalendarDay) {
+        Box(
+            modifier = Modifier
+                .aspectRatio(1f), // This is important for square sizing!
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = day.date.dayOfMonth.toString())
+        }
+    }
+
+    @Preview
+    @Composable
+    fun CalendarPreview() {
+        Calendar()
     }
 
     /*
@@ -328,14 +371,14 @@ class CalendarViewFragment : ComposableFragmentBase() {// FragmentBase() {
     }
 
     private fun refreshCalendar() {
-        CoroutineScope(Dispatchers.IO).launch {
-            binding.calendarView.findFirstVisibleMonth()?.let {
-                refreshEvents(it.yearMonth)
-            }
-        }
-        CoroutineScope(Dispatchers.IO).launch {
-            binding.calendarView.notifyCalendarChanged()
-        }
+//        CoroutineScope(Dispatchers.IO).launch {
+//            binding.calendarView.findFirstVisibleMonth()?.let {
+//                refreshEvents(it.yearMonth)
+//            }
+//        }
+//        CoroutineScope(Dispatchers.IO).launch {
+//            binding.calendarView.notifyCalendarChanged()
+//        }
     }
 
     private suspend fun refreshEvents(month: YearMonth) {
@@ -385,7 +428,7 @@ class CalendarViewFragment : ComposableFragmentBase() {// FragmentBase() {
             info[it] = (sl + tl).sortedBy { x -> x.first }
         }
         withContext(Dispatchers.Main) {
-            _binding?.calendarView?.notifyCalendarChanged()
+//            _binding?.calendarView?.notifyCalendarChanged()
         }
     }
 

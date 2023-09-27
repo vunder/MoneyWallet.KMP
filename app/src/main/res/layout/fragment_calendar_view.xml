@@ -61,27 +61,32 @@
 
     </RelativeLayout>
 
-    <com.kizitonwose.calendar.view.CalendarView
+<!--    <com.kizitonwose.calendar.view.CalendarView-->
+<!--        android:id="@+id/calendarView"-->
+<!--        android:layout_width="0dp"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        app:cv_dayViewResource="@layout/calendar_day_layout"-->
+<!--        app:cv_monthHeaderResource="@layout/calendar_day_legend_container"-->
+    <Space
         android:id="@+id/calendarView"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:cv_dayViewResource="@layout/calendar_day_layout"
-        app:cv_monthHeaderResource="@layout/calendar_day_legend_container"
+        android:layout_height="0dp"
+
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar"/>
-<!--        app:abbreviationsBarColor="?android:attr/colorBackground"-->
-<!--        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"-->
-<!--        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"-->
-<!--        app:daysLabelsColor="?android:attr/textColorPrimary"-->
-<!--        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"-->
-<!--        app:eventsEnabled="true"-->
-<!--        app:headerColor="?android:attr/colorPrimary"-->
-<!--        app:headerLabelColor="?android:attr/textColorPrimaryInverse"-->
-<!--        app:highlightedDaysLabelsColor="#0acd01"-->
-<!--        app:pagesColor="?android:attr/colorBackground"-->
-<!--        app:selectionColor="?android:attr/colorPrimary"-->
-<!--        app:type="one_day_picker" />-->
+<!--&lt;!&ndash;        app:abbreviationsBarColor="?android:attr/colorBackground"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:abbreviationsLabelsColor="?android:attr/textColorPrimary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:anotherMonthsDaysLabelsColor="?android:attr/textColorSecondary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:daysLabelsColor="?android:attr/textColorPrimary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:disabledDaysLabelsColor="?android:attr/textColorSecondary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:eventsEnabled="true"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:headerColor="?android:attr/colorPrimary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:headerLabelColor="?android:attr/textColorPrimaryInverse"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:highlightedDaysLabelsColor="#0acd01"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:pagesColor="?android:attr/colorBackground"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:selectionColor="?android:attr/colorPrimary"&ndash;&gt;-->
+<!--&lt;!&ndash;        app:type="one_day_picker" />&ndash;&gt;-->
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view"
