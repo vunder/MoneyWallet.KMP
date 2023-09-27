@@ -164,11 +164,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
         Box(
             modifier = Modifier
-                .clickable {
-                    if (day.position == DayPosition.MonthDate) viewModel.onEvent(
-                        CalendarEvent.SelectDay(day.date)
-                    )
-                }
+                .clickable(
+                    enabled = day.position == DayPosition.MonthDate,
+                    onClick = { viewModel.onEvent(CalendarEvent.SelectDay(day.date)) }
+                )
                 .drawBehind {
                     val radius = this.size.minDimension / 2 - 1
                     if (selectedDay == day.date)
