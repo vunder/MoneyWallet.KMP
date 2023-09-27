@@ -5,12 +5,9 @@ import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
+import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,29 +18,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.core.view.children
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
-import com.kizitonwose.calendar.core.CalendarMonth
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
-import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
-import com.kizitonwose.calendar.core.nextMonth
-import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,24 +47,16 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
-import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLayoutBinding
-import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLegendContainerBinding
-import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
-import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
-import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import java.math.BigDecimal
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -143,12 +128,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
             firstVisibleMonth = uiState.currentMonth,
             firstDayOfWeek = daysOfWeek.first()
         )
+        val today = remember { LocalDate.now() }
 
         Column {
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
-                dayContent = { Day(it, uiState.currentDate) }
+                dayContent = { Day(it, uiState.currentDate, today) }
             )
         }
     }
@@ -170,15 +156,30 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun Day(day: CalendarDay, currentDay: LocalDate) {
-        Color.Blue
-        val textColorActive =
-            Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimary))
-        val textColorInactive = Color(
-            LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)
-        )
+    fun Day(day: CalendarDay, selectedDay: LocalDate, today: LocalDate) {
+        val textColorActive = getColor(android.R.attr.textColorPrimary)
+        val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
+        val selectionColor = getColor(color = android.R.attr.colorPrimary).copy(alpha = 0.2f)
+        val todayColor = getColor(android.R.attr.textColorPrimary)
+
         Box(
             modifier = Modifier
+                .clickable {
+                    if (day.position == DayPosition.MonthDate) viewModel.onEvent(
+                        CalendarEvent.SelectDay(day.date)
+                    )
+                }
+                .drawBehind {
+                    val radius = this.size.minDimension / 2 - 1
+                    if (selectedDay == day.date)
+                        drawCircle(color = selectionColor, radius = radius)
+                    else if (today == day.date)
+                        drawCircle(
+                            color = todayColor,
+                            radius = radius,
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                }
                 .aspectRatio(1f), // This is important for square sizing!
             contentAlignment = Alignment.Center
         ) {
@@ -186,6 +187,17 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 text = day.date.dayOfMonth.toString(),
                 color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
             )
+        }
+    }
+
+    @Composable
+    fun getColor(color: Int): Color {
+        return colorResource(LocalContext.current.getColorFromAttrs(color).resourceId)
+    }
+
+    private fun Context.getColorFromAttrs(attr: Int): TypedValue {
+        return TypedValue().apply {
+            theme.resolveAttribute(attr, this, true)
         }
     }
 
