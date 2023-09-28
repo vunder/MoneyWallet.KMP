@@ -7,19 +7,32 @@ import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -52,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
@@ -69,7 +83,6 @@ import kotlin.math.min
 
 @AndroidEntryPoint
 class CalendarViewFragment : ComposableFragmentBase() {
-    // FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -86,41 +99,20 @@ class CalendarViewFragment : ComposableFragmentBase() {
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
     private lateinit var job: Job
 
-    private val info = mutableMapOf<LocalDate, List<Pair<Date, Int>>>()
-    private var selectedDate: LocalDate? = null
-
-
-//    class MonthViewContainer(view: View) : ViewContainer(view) {
-//        val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
-//    }
-//
-//    class DayViewContainer(
-//        view: View,
-//        onClick: (CalendarDay) -> Unit
-//    ) : ViewContainer(view) {
-//        val binding = CalendarDayLayoutBinding.bind(view)
-//        lateinit var day: CalendarDay
-//
-//        init {
-//            view.setOnClickListener {
-//                if (day.position == DayPosition.MonthDate)
-//                    onClick.invoke(day)
-//            }
-//        }
-//    }
-
     @Composable
     override fun ComposableContent() {
         Calendar()
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Calendar() {
         val uiState = viewModel.state
+        val infos = viewModel.infos
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
-        val daysOfWeek = daysOfWeek()
+        val daysOfWeek = remember { daysOfWeek() }
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
@@ -129,12 +121,35 @@ class CalendarViewFragment : ComposableFragmentBase() {
             firstDayOfWeek = daysOfWeek.first()
         )
         val today = remember { LocalDate.now() }
+        if (!calendarState.isScrollInProgress)
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
+        val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
+            "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+        }
         Column {
+            TopAppBar(
+                title = {
+                    Row {
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                        }
+                        Text(
+//                            modifier = Modifier.fillMaxWidth(),
+                            text = monthYearText,
+                            textAlign = TextAlign.Center
+                        )
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor))
+            )
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
-                dayContent = { Day(it, uiState.currentDate, today) }
+                dayContent = { Day(it, uiState.currentDate, today, infos[it.date] ?: emptyList()) }
             )
         }
     }
@@ -156,11 +171,22 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun Day(day: CalendarDay, selectedDay: LocalDate, today: LocalDate) {
+    fun Day(
+        day: CalendarDay,
+        selectedDay: LocalDate,
+        today: LocalDate,
+        info: List<Pair<Date, Int>>
+    ) {
         val textColorActive = getColor(android.R.attr.textColorPrimary)
         val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
         val selectionColor = getColor(color = android.R.attr.colorPrimary).copy(alpha = 0.2f)
         val todayColor = getColor(android.R.attr.textColorPrimary)
+
+        val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
+        val c1 = colorResource(id = R.color.amountTransfer)
+        val c2 = colorResource(id = R.color.amountPositive)
+        val c3 = colorResource(id = R.color.amountNegative)
+        val c = colorResource(id = R.color.colorPrimary)
 
         Box(
             modifier = Modifier
@@ -169,6 +195,35 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     onClick = { viewModel.onEvent(CalendarEvent.SelectDay(day.date)) }
                 )
                 .drawBehind {
+                    val centers = listOf(4f, 12f, 20f)
+                    val offsetX = (this.size.width - 24) / 2
+                    val offsetY = this.size.height - 30
+
+                    val count = min(9, info.size)
+                    for (i in 0 until count) {
+                        drawPath(
+                            path = Path().apply {
+                                addOval(
+                                    Rect(
+                                        center = Offset(
+                                            x = centers[i % 3] + offsetX,
+                                            y = centers[i / 3] + offsetY
+                                        ),
+                                        radius = 3f
+                                    )
+                                )
+                            },
+                            color = when (info[i].second) {
+                                0 -> c0
+                                1 -> c1
+                                2 -> c2
+                                3 -> c3
+                                else -> c
+                            }
+                        )
+                    }
+
+
                     val radius = this.size.minDimension / 2 - 1
                     if (selectedDay == day.date)
                         drawCircle(color = selectionColor, radius = radius)
@@ -183,6 +238,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             contentAlignment = Alignment.Center
         ) {
             Text(
+                modifier = Modifier.offset(y = (-12).dp),
                 text = day.date.dayOfMonth.toString(),
                 color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
             )
@@ -427,92 +483,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
 //        CoroutineScope(Dispatchers.IO).launch {
 //            binding.calendarView.notifyCalendarChanged()
 //        }
-    }
-
-    private suspend fun refreshEvents(month: YearMonth) {
-        val startDate = Date.from(
-            month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-        )
-        val endDate = Date.from(
-            month.atDay(month.lengthOfMonth()).plusDays(6).atStartOfDay()
-                .atZone(ZoneId.systemDefault()).toInstant()
-        )
-        Log.d("Calendar", "startDate=$startDate")
-        Log.d("Calendar", "endDate=$endDate")
-
-
-        val transactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
-        val transactions = database.transactionDao.getTransactionsFlow(transactionQuery).first()
-        val scheduledTransactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type<>0 ORDER BY NextPayDate",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
-        val schedules =
-            database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery).first()
-
-        info.clear()
-        val sg = schedules.groupBy {
-            it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
-                .toLocalDate()
-        }
-        val tg = transactions.groupBy {
-            it.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
-                .toLocalDate()
-        }
-        (sg.keys + tg.keys).forEach {
-            val sl = sg[it]?.map { x -> x.date to 0 } ?: emptyList()
-            val tl = tg[it]?.map { x ->
-                val key = when {
-                    x.otherTransactionId != null -> 1
-                    x.otherTransactionId == null && x.amount > BigDecimal.ZERO -> 2
-                    x.otherTransactionId == null && x.amount <= BigDecimal.ZERO -> 3
-                    else -> 4
-                }
-                x.date to key
-            } ?: emptyList()
-            info[it] = (sl + tl).sortedBy { x -> x.first }
-        }
-        withContext(Dispatchers.Main) {
-//            _binding?.calendarView?.notifyCalendarChanged()
-        }
-    }
-
-    private fun getDrawable(data: List<Pair<Date, Int>>): Drawable? {
-        val count = min(9, data.size)
-        val paths = ArrayList<VectorDrawableCreator.PathData>()
-        for (i in 0 until count) {
-            val color = when (data[i].second) {
-                0 -> R.color.colorAccentLight// R.color.colorAccent
-                1 -> R.color.amountTransfer
-                2 -> R.color.amountPositive
-                3 -> R.color.amountNegative
-                else -> R.color.colorPrimary
-            }
-            paths.add(
-                getDot(
-                    i / 3,
-                    i % 3,
-                    ContextCompat.getColor(requireContext(), color)
-                )
-            )
-        }
-        if (paths.isEmpty())
-            return null
-
-        val drawable =
-            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
-                ?: return null
-
-        return drawable
-    }
-
-    private fun getDot(row: Int, col: Int, color: Int): VectorDrawableCreator.PathData {
-        val centers = listOf(4, 12, 20)
-        val data = "M${centers[col] - 3},${centers[row]}a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
-        return VectorDrawableCreator.PathData(data, color)
     }
 
     private suspend fun showTransactionsForDay(selectedDate: Date) {
