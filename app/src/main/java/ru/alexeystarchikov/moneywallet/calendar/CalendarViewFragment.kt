@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
@@ -27,8 +28,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -52,6 +57,8 @@ import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
+import com.kizitonwose.calendar.core.nextMonth
+import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -106,7 +113,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Calendar() {
-        val uiState = viewModel.state
         val infos = viewModel.infos
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
@@ -116,7 +122,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
             endMonth = endMonth,
-            firstVisibleMonth = uiState.currentMonth,
+            firstVisibleMonth = currentMonth,
             firstDayOfWeek = daysOfWeek.first()
         )
         val today = remember { LocalDate.now() }
@@ -126,54 +132,40 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
+        val coroutineScope = rememberCoroutineScope()
         Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(color = Color(LocalContext.current.systemPrimaryColor))
-                    .align(Alignment.CenterHorizontally)
-                    .padding(4.dp)
-            ) {
-                IconButton(onClick = { /*TODO*/ }) {
-                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+            TopAppBar(
+                title = {
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        text = monthYearText
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
+                navigationIcon = {
+                    IconButton(onClick = {
+                        coroutineScope.launch {
+                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                        }
+                    }) {
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        coroutineScope.launch {
+                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                        }
+                    }) {
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                    }
                 }
-                Text(
-                    modifier = Modifier.padding(top = 8.dp),
-                    text = monthYearText,
-                    textAlign = TextAlign.Center,
-                    fontSize = 22.sp
-                )
-                IconButton(
-                    onClick = { /*TODO*/ }) {
-                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
-                }
-            }
-//            TopAppBar(
-//                title = {
-//                    Box {
-//                        IconButton(onClick = { /*TODO*/ }) {
-//                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
-//                        }
-//                        Text(
-//                            modifier = Modifier
-//                                .fillMaxWidth()
-//                                .padding(top = 8.dp, end = 18.dp),
-//                            text = monthYearText,
-//                            textAlign = TextAlign.Center
-//                        )
-//                        IconButton(
-//                            modifier = Modifier.align(Alignment.CenterEnd),
-//                            onClick = { /*TODO*/ }) {
-//                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
-//                        }
-//                    }
-//                },
-//                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor))
-//            )
+            )
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
-                dayContent = { Day(it, uiState.currentDate, today, infos[it.date] ?: emptyList()) }
+                dayContent = { Day(it, viewModel.state.currentDate, today, infos[it.date] ?: emptyList()) }
             )
         }
     }

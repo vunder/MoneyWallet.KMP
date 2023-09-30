@@ -321,6 +321,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 }
             }
         })
+        val calendarIntent = Intent(this, CalendarViewActivity::class.java)
+        startActivity(calendarIntent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
