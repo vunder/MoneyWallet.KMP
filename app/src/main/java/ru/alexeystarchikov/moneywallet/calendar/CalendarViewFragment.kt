@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
@@ -11,16 +10,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -29,13 +22,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -165,7 +158,14 @@ class CalendarViewFragment : ComposableFragmentBase() {
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
-                dayContent = { Day(it, viewModel.state.currentDate, today, infos[it.date] ?: emptyList()) }
+                dayContent = {
+                    Day(
+                        it,
+                        viewModel.state.currentDate,
+                        today,
+                        infos[it.date] ?: emptyList()
+                    )
+                }
             )
         }
     }
@@ -211,9 +211,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     onClick = { viewModel.onEvent(CalendarEvent.SelectDay(day.date)) }
                 )
                 .drawBehind {
-                    val centers = listOf(4f, 12f, 20f)
-                    val offsetX = (this.size.width - 24) / 2
-                    val offsetY = this.size.height - 30
+                    val centers = listOf(10f, 30f, 50f)
+                    val offsetX = (this.size.width - 60) / 2
+                    val offsetY = this.size.height - 80
 
                     val count = min(9, info.size)
                     for (i in 0 until count) {
@@ -225,7 +225,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                             x = centers[i % 3] + offsetX,
                                             y = centers[i / 3] + offsetY
                                         ),
-                                        radius = 3f
+                                        radius = 8f
                                     )
                                 )
                             },
@@ -240,17 +240,17 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     }
 
 
-                    val radius = this.size.minDimension / 2 - 1
-                    if (selectedDay == day.date)
-                        drawCircle(color = selectionColor, radius = radius)
-                    else if (today == day.date)
+                    val radius = this.size.minDimension / 2 - 2
+                    if (today == day.date)
                         drawCircle(
                             color = todayColor,
                             radius = radius,
                             style = Stroke(width = 1.dp.toPx())
                         )
                 }
-                .aspectRatio(1f), // This is important for square sizing!
+                .aspectRatio(1f)// This is important for square sizing!
+                .clip(CircleShape)
+                .background(color = if (selectedDay == day.date) selectionColor else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             Text(
