@@ -1,6 +1,6 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
-    id("com.android.application") version "8.1.1" apply false
+    id("com.android.application") version "8.1.2" apply false
     kotlin("android") version "1.9.0" apply false
     kotlin("plugin.serialization") version "1.9.0" apply false
     kotlin("plugin.parcelize") version "1.9.0" apply false
@@ -36,7 +36,7 @@ buildscript {
         // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         // TODO: Apply conditionally
         if (taskName.contains("huawei")) {
-            classpath("com.android.tools.build:gradle:8.1.1")
+            classpath("com.android.tools.build:gradle:8.1.2")
             classpath("com.huawei.agconnect:agcp:1.9.1.300")
         }
     }
