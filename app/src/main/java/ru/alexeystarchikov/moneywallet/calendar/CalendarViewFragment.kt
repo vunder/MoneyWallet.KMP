@@ -2,9 +2,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
@@ -12,9 +10,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -22,8 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -55,7 +57,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,7 +65,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
@@ -73,7 +73,6 @@ import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
@@ -128,24 +127,49 @@ class CalendarViewFragment : ComposableFragmentBase() {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
         Column {
-            TopAppBar(
-                title = {
-                    Row {
-                        IconButton(onClick = { /*TODO*/ }) {
-                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
-                        }
-                        Text(
-//                            modifier = Modifier.fillMaxWidth(),
-                            text = monthYearText,
-                            textAlign = TextAlign.Center
-                        )
-                        IconButton(onClick = { /*TODO*/ }) {
-                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor))
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(color = Color(LocalContext.current.systemPrimaryColor))
+                    .align(Alignment.CenterHorizontally)
+                    .padding(4.dp)
+            ) {
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                }
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = monthYearText,
+                    textAlign = TextAlign.Center,
+                    fontSize = 22.sp
+                )
+                IconButton(
+                    onClick = { /*TODO*/ }) {
+                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                }
+            }
+//            TopAppBar(
+//                title = {
+//                    Box {
+//                        IconButton(onClick = { /*TODO*/ }) {
+//                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+//                        }
+//                        Text(
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .padding(top = 8.dp, end = 18.dp),
+//                            text = monthYearText,
+//                            textAlign = TextAlign.Center
+//                        )
+//                        IconButton(
+//                            modifier = Modifier.align(Alignment.CenterEnd),
+//                            onClick = { /*TODO*/ }) {
+//                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+//                        }
+//                    }
+//                },
+//                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor))
+//            )
             DaysOfWeekTitle(daysOfWeek = daysOfWeek)
             HorizontalCalendar(
                 state = calendarState,
