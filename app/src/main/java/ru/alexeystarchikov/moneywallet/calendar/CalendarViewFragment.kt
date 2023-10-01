@@ -54,9 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.activityViewModels
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.sqlite.db.SimpleSQLiteQuery
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
@@ -65,24 +62,14 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -101,8 +88,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     lateinit var database: MoneyWalletDatabase
 
     private val viewModel: CalendarViewModel by activityViewModels()
-    private lateinit var transactionAdapter: TransactionAdapter
-    private lateinit var scheduledTransactionAdapter: ScheduledTransactionAdapter
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
     private val editScheduledTransactionObserver =
@@ -111,7 +96,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
         registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
-    private lateinit var job: Job
 
     @Composable
     override fun ComposableContent() {
