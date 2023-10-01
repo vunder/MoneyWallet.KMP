@@ -481,7 +481,8 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [TransactionWithLocation::class])
     abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
 
-    @Query("SELECT `Transaction`.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=TransactionID) as HasSplits FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
+    @androidx.room.Transaction
     @TypeConverters(DateTypeConverter::class)
+    @Query("SELECT `Transaction`.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=TransactionID) as HasSplits, Account.Name AS AccountName, Receiver.Name AS ReceiverName, Category.FullName AS CategoryName, Project.FullName AS ProjectName FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE date(Date)=date(:date) ORDER BY Date")
     abstract fun getTransactionsDetails(date: Date): Flow<List<TransactionDetails>>
 }

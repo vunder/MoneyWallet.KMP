@@ -334,12 +334,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     fun TransactionItem(item: TransactionDetails) {
         Row {
-            Text(text = item.transaction.amount.toString())
+            Text(text = item.currency.amountToText(item.transaction.amount))
             when {
                 item.hasSplits ->
                     Text(text = stringResource(id = R.string.has_splits_text))
-                item.category != null ->
-                    Text(text = item.category!!.name)
+
+                !item.categoryName.isNullOrBlank() ->
+                    Text(text = item.categoryName)
             }
         }
     }
