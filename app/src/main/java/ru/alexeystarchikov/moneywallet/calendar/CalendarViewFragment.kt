@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
-import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -49,15 +51,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -114,7 +117,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        _dateFormat = SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(requireContext()), Locale.getDefault())
+        _dateFormat = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
+        )
         _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
@@ -360,13 +366,75 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun TransactionItem(item: TransactionDetails) {
-        Row(
+        ConstraintLayout(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
                 .border(width = 1.dp, color = Color.Black)
         ) {
-            Column {
+            val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
+
+            ConstraintLayout(
+                modifier = Modifier
+                    .constrainAs(iconsLayout) {
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                    }
+                    .padding(top = 2.dp, end = 2.dp, start = 0.dp)
+            ) {
+                val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
+                //Income or Expense
+                DrawableResource(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .constrainAs(transactionIcon) {
+                            bottom.linkTo(parent.bottom, margin = 10.dp)
+                            end.linkTo(parent.end, margin = 4.dp)
+                            start.linkTo(parent.start, margin = 4.dp)
+                            top.linkTo(parent.top, margin = 10.dp)
+                        },
+                    drawableResId = if (item.transaction.amount > BigDecimal.ZERO) R.drawable.ic_arrow_income_24dp else R.drawable.ic_arrow_expense_24dp
+                )
+                //Location
+                DrawableResource(
+                    modifier = Modifier
+                        .size(9.dp)
+                        .constrainAs(locationIcon) {
+                            bottom.linkTo(parent.bottom, margin = 5.dp)
+                            start.linkTo(parent.start)
+                        },
+                    drawableResId = R.drawable.ic_my_location_black_24dp
+                )
+                //Images
+                DrawableResource(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .constrainAs(imagesIcon) {
+                            top.linkTo(parent.top, margin = 1.dp)
+                            start.linkTo(parent.start)
+                        },
+                    drawableResId = R.drawable.ic_attach_file_black_24dp
+                )
+                //Confirmation
+                if (item.transaction.isConfirmed)
+                    DrawableResource(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .constrainAs(confirmationIcon) {
+                                bottom.linkTo(parent.bottom, margin = 8.dp)
+                                end.linkTo(parent.end)
+                            },
+                        drawableResId = R.drawable.ic_confirmed_black_24dp
+                    )
+            }
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(dateAndNumberLayout) {
+                        start.linkTo(iconsLayout.end)
+                        top.linkTo(parent.top)
+                    }
+            ) {
                 //Year
                 val year = item.transaction.date.getDateYear()
                 if (year != DateTimeHelper.year) {
@@ -391,12 +459,23 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         fontSize = 9.sp
                     )
                 //Number
-                Text(
-                    text = item.transaction.number ?: "",
-                    fontSize = 8.sp
-                )
+                if (!item.transaction.number.isNullOrBlank())
+                    Text(
+                        text = item.transaction.number?.trim() ?: "",
+                        fontSize = 8.sp
+                    )
             }
-            Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(categoryLayout) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(dateAndNumberLayout.end, margin = 8.dp)
+                        end.linkTo(amountLayout.start, margin = 8.dp)
+                        top.linkTo(parent.top)
+                    }
+            ) {
+                //Category
                 if (item.hasSplits || !item.categoryName.isNullOrBlank())
                     Text(
                         text = when {
@@ -408,6 +487,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
+                //Receiver
                 if (!item.receiverName.isNullOrBlank())
                     Text(
                         text = item.receiverName,
@@ -417,30 +497,54 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         fontWeight = FontWeight.Bold,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
-                if (item.hasSplits || !item.projectName.isNullOrBlank())
+                //Project
+                if (!item.projectName.isNullOrBlank())
                     Text(
-                        text = when {
-                            item.hasSplits -> stringResource(id = R.string.has_splits_text)
-                            !item.projectName.isNullOrBlank() -> item.projectName
-                            else -> ""
-                        },
+                        text = item.projectName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
-
+                //Memo
                 if (!item.transaction.memo.isNullOrBlank())
                     Text(
                         text = MemoTemplatesHelper.processTemplates(
                             LocalContext.current,
-                            item.transaction.memo!!,
+                            item.transaction.memo,
                             item.transaction.date
                         ) ?: "",
                         fontSize = 10.sp,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
             }
+            Column(
+                modifier = Modifier
+                    .constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = item.currency.amountToText(item.transaction.amount),
+                    color = colorResource(id = if (item.transaction.amount > BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative)
+                )
+                Text(
+                    text = item.accountName ?: "[UNKNOWN]",
+                    fontSize = 11.sp
+                )
+            }
         }
+    }
+
+    @Composable
+    fun DrawableResource(drawableResId: Int, modifier: Modifier = Modifier) {
+        val painter = painterResource(id = drawableResId)
+        Image(
+            painter = painter,
+            contentDescription = "",
+            modifier = modifier
+        )
     }
 
     @Composable
@@ -452,12 +556,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
         return TypedValue().apply {
             theme.resolveAttribute(attr, this, true)
         }
-    }
-
-    @Preview
-    @Composable
-    fun CalendarPreview() {
-        Calendar()
     }
 
     override fun onDestroy() {
