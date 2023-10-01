@@ -8,24 +8,32 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -39,10 +47,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.activityViewModels
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -77,6 +87,7 @@ import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
@@ -129,64 +140,110 @@ class CalendarViewFragment : ComposableFragmentBase() {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
         val coroutineScope = rememberCoroutineScope()
-        Column {
-            TopAppBar(
-                title = {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                        text = monthYearText
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
-                navigationIcon = {
-                    IconButton(onClick = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+        val openAlertDialog = remember { mutableStateOf(false) }
+        Box {
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            text = monthYearText
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                            }
+                        }) {
+                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
                         }
-                    }) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                    },
+                    actions = {
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                            }
+                        }) {
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                        }
                     }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
-                        }
-                    }) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                )
+                DaysOfWeekTitle(daysOfWeek = daysOfWeek)
+                HorizontalCalendar(
+                    state = calendarState,
+                    dayContent = {
+                        Day(
+                            it,
+                            viewModel.state.currentDate,
+                            today,
+                            viewModel.infos[it.date] ?: emptyList()
+                        )
+                    }
+                )
+                LazyColumn {
+                    items(
+                        items = viewModel.state.scheduledTransactions,
+                        key = { it.transaction.id }
+                    ) {
+                        ScheduledTransactionItem(transaction = it)
                     }
                 }
-            )
-            DaysOfWeekTitle(daysOfWeek = daysOfWeek)
-            HorizontalCalendar(
-                state = calendarState,
-                dayContent = {
-                    Day(
-                        it,
-                        viewModel.state.currentDate,
-                        today,
-                        viewModel.infos[it.date] ?: emptyList()
-                    )
-                }
-            )
-            LazyColumn {
-                items(
-                    items = viewModel.state.scheduledTransactions,
-                    key = { it.transaction.id }
-                ) {
-                    ScheduledTransactionItem(transaction = it)
+                LazyColumn {
+                    items(
+                        items = viewModel.state.transactions,
+                        key = { it.id }
+                    ) {
+                        TransactionItem(transaction = it)
+                    }
                 }
             }
-            LazyColumn {
-                items(
-                    items = viewModel.state.transactions,
-                    key = { it.id }
-                ) {
-                    TransactionItem(transaction = it)
+            TransactionAddButton {
+                if (!database.accountDao.hasItems()) {
+                    openAlertDialog.value = true
+                    return@TransactionAddButton
                 }
+
+                val date = viewModel.state.currentDate.let {
+                    Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+                } ?: Date()
+                addTransactionObserver.launch(date)
             }
         }
+
+        if (openAlertDialog.value) {
+            TransactionAddAlertDialog {
+                openAlertDialog.value = false
+            }
+        }
+    }
+
+    @Composable
+    fun BoxScope.TransactionAddButton(onClick: () -> Unit) {
+        FloatingActionButton(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            onClick = onClick) {
+            Icon(Icons.Filled.Add, "")
+        }
+    }
+
+    @Composable
+    fun TransactionAddAlertDialog(onDismiss: () -> Unit) {
+        AlertDialog(
+            icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
+            title = { Text(stringResource(id = R.string.transaction_create_title)) },
+            text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_ok)) } },
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        )
     }
 
     @Composable
@@ -282,7 +339,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun ScheduledTransactionItem(transaction: ScheduledTransactionDetails) {
-        Text(text = transaction.transaction.amount.toString(), color = colorResource(id = R.color.colorAccentLight))
+        Text(
+            text = transaction.transaction.amount.toString(),
+            color = colorResource(id = R.color.colorAccentLight)
+        )
     }
 
     @Composable
