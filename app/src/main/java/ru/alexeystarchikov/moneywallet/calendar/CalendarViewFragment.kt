@@ -68,8 +68,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -179,7 +179,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 LazyColumn {
                     items(
                         items = state.transactions,
-                        key = { it.id }
+                        key = { it.transaction.id }
                     ) {
                         TransactionItem(transaction = it)
                     }
@@ -331,8 +331,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun TransactionItem(transaction: Transaction) {
-        Text(text = transaction.amount.toString())
+    fun TransactionItem(transaction: TransactionDetails) {
+        Text(text = transaction.transaction.amount.toString())
     }
 
     @Composable
