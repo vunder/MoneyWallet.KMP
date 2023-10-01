@@ -125,6 +125,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
         val daysOfWeek = remember { daysOfWeek() }
+        val state = viewModel.state
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
@@ -177,7 +178,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     dayContent = {
                         Day(
                             it,
-                            viewModel.state.currentDate,
+                            state.currentDate,
                             today,
                             viewModel.infos[it.date] ?: emptyList()
                         )
@@ -185,7 +186,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 )
                 LazyColumn {
                     items(
-                        items = viewModel.state.scheduledTransactions,
+                        items = state.scheduledTransactions,
                         key = { it.transaction.id }
                     ) {
                         ScheduledTransactionItem(transaction = it)
@@ -193,7 +194,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 }
                 LazyColumn {
                     items(
-                        items = viewModel.state.transactions,
+                        items = state.transactions,
                         key = { it.id }
                     ) {
                         TransactionItem(transaction = it)
@@ -206,7 +207,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     return@TransactionAddButton
                 }
 
-                val date = viewModel.state.currentDate.let {
+                val date = state.currentDate.let {
                     Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
                 } ?: Date()
                 addTransactionObserver.launch(date)
