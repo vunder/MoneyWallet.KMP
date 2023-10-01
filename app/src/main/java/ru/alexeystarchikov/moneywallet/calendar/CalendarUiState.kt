@@ -9,5 +9,6 @@ import java.time.YearMonth
 data class CalendarUiState(
     val currentDate: LocalDate = LocalDate.now(),
     val scheduledTransactions: List<ScheduledTransactionDetails> = emptyList(),
-    val transactions: List<Transaction> = emptyList()
+    val transactions: List<Transaction> = emptyList(),
+    val currentMonth: YearMonth = YearMonth.now()
 )

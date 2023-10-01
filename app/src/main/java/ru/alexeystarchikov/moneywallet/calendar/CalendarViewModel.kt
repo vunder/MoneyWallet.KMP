@@ -31,9 +31,11 @@ class CalendarViewModel @Inject constructor(
                     )
                     state = state.copy(
                         scheduledTransactions = useCases.getScheduledTransactionsUseCase(transactionsDate),
-                        transactions = useCases.getTransactionsUseCase(transactionsDate)
+                        transactions = useCases.getTransactionsUseCase(transactionsDate),
+                        currentMonth = event.value
                     )
                 }
+            is CalendarEvent.Refresh -> onEvent(CalendarEvent.MonthScroll(state.currentMonth))
         }
     }
 }
