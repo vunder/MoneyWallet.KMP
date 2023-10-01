@@ -53,12 +53,12 @@ class TagsCatalogFragment : FragmentBase(), MenuProvider {
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addTag.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.addTag?.show()
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding.addTag.isShown) binding.addTag.hide()
+                if (dy > 0 || dy < 0 && binding.addTag.isShown) _binding?.addTag?.hide()
             }
         })
 

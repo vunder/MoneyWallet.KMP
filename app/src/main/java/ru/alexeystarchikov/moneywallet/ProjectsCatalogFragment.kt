@@ -55,13 +55,13 @@ class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     if (newState == RecyclerView.SCROLL_STATE_IDLE && _binding != null)
-                        binding.projectsAddProject.show()
+                        _binding?.projectsAddProject?.show()
                     super.onScrollStateChanged(recyclerView, newState)
                 }
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     if (dy > 0 || dy < 0 && _binding?.projectsAddProject?.isShown == true)
-                        binding.projectsAddProject.hide()
+                        _binding?.projectsAddProject?.hide()
                 }
             })
         }

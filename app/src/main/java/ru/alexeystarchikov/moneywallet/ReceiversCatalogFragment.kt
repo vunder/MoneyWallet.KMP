@@ -61,12 +61,12 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             adapter = receiversAdapter
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.receiversAddReceiver.show()
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.receiversAddReceiver?.show()
                     super.onScrollStateChanged(recyclerView, newState)
                 }
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (dy > 0 || dy < 0 && binding.receiversAddReceiver.isShown) binding.receiversAddReceiver.hide()
+                    if (dy > 0 || dy < 0 && binding.receiversAddReceiver.isShown) _binding?.receiversAddReceiver?.hide()
                 }
             })
         }

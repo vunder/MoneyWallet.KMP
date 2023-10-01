@@ -56,12 +56,12 @@ class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
         }
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.addCategory.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.addCategory?.show()
                 super.onScrollStateChanged(recyclerView, newState)
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding.addCategory.isShown) binding.addCategory.hide()
+                if (dy > 0 || dy < 0 && binding.addCategory.isShown) _binding?.addCategory?.hide()
             }
         })
         binding.addCategory.setOnClickListener { addCategory() }

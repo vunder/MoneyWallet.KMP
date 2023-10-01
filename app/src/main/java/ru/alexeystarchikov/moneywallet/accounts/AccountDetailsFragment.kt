@@ -225,7 +225,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         binding.transactionRecyclerView.addOnScrollListener(object :
             RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.newTransaction.show()
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.newTransaction?.show()
 
                 // Show toast with month of the top most transaction
                 val position =
