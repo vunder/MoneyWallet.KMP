@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -209,7 +210,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         ScheduledTransactionItem(item = it)
                     }
                 }
-                LazyColumn {
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
                     items(
                         items = state.transactions,
 //                        key = { it.transaction.id }
@@ -370,7 +373,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
-                .border(width = 1.dp, color = Color.Black)
         ) {
             val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
 
@@ -393,12 +395,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
                             start.linkTo(parent.start, margin = 4.dp)
                             top.linkTo(parent.top, margin = 10.dp)
                         },
-                    drawableResId = if (item.transaction.amount > BigDecimal.ZERO) R.drawable.ic_arrow_income_24dp else R.drawable.ic_arrow_expense_24dp
+                    drawableResId = when {
+                        item.transaction.otherTransactionId != null -> R.drawable.ic_arrow_transfer_24dp
+                        item.transaction.amount > BigDecimal.ZERO -> R.drawable.ic_arrow_income_24dp
+                        else -> R.drawable.ic_arrow_expense_24dp
+                    }
                 )
                 //Location
                 DrawableResource(
                     modifier = Modifier
-                        .size(9.dp)
+                        .size(if (item.hasLocation) 9.dp else 0.dp)
                         .constrainAs(locationIcon) {
                             bottom.linkTo(parent.bottom, margin = 5.dp)
                             start.linkTo(parent.start)
@@ -408,7 +414,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Images
                 DrawableResource(
                     modifier = Modifier
-                        .size(10.dp)
+                        .size(if (item.hasImages) 10.dp else 0.dp)
                         .constrainAs(imagesIcon) {
                             top.linkTo(parent.top, margin = 1.dp)
                             start.linkTo(parent.start)
@@ -527,7 +533,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
-                    color = colorResource(id = if (item.transaction.amount > BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative)
+                    color = colorResource(
+                        id = when {
+                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
+                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
+                            else -> R.color.amountNegative
+                        }
+                    )
                 )
                 Text(
                     text = item.accountName ?: "[UNKNOWN]",

@@ -13,6 +13,12 @@ data class TransactionDetails(
     @ColumnInfo(name = "HasSplits")
     var hasSplits: Boolean = false,
 
+    @ColumnInfo(name = "HasLocation")
+    var hasLocation: Boolean = false,
+
+    @ColumnInfo(name = "HasImages")
+    var hasImages: Boolean = false,
+
     @ColumnInfo(name = "AccountName")
     val accountName: String? = null,
 
