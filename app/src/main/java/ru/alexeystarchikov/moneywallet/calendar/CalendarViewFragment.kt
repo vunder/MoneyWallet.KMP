@@ -106,7 +106,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Calendar() {
-        val infos = viewModel.infos
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
@@ -163,7 +162,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         it,
                         viewModel.state.currentDate,
                         today,
-                        infos[it.date] ?: emptyList()
+                        viewModel.infos[it.date] ?: emptyList()
                     )
                 }
             )

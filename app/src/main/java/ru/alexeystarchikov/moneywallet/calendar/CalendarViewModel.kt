@@ -11,13 +11,22 @@ import com.kizitonwose.calendar.core.yearMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.calendar.useCases.GetMonthlyEventUseCase
+import ru.alexeystarchikov.moneywallet.calendar.useCases.GetScheduledTransactionsUseCase
+import ru.alexeystarchikov.moneywallet.calendar.useCases.GetTransactionsUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 import javax.inject.Inject
 
 @HiltViewModel
-class CalendarViewModel @Inject constructor(private val database: MoneyWalletDatabase) : ViewModel() {
+class CalendarViewModel @Inject constructor(
+    database: MoneyWalletDatabase
+) : ViewModel() {
+    private val getMonthlyEventUseCase = GetMonthlyEventUseCase(database)
+    private val getScheduledTransactionsUseCase = GetScheduledTransactionsUseCase(database)
+    private val getTransactionsUseCase = GetTransactionsUseCase(database)
+
     var state by mutableStateOf(CalendarUiState())
     var infos by mutableStateOf(emptyMap<LocalDate, List<Pair<Date, Int>>>())
 
@@ -26,7 +35,14 @@ class CalendarViewModel @Inject constructor(private val database: MoneyWalletDat
             is CalendarEvent.SelectDay -> state = state.copy(currentDate = event.value)
             is CalendarEvent.MonthScroll ->
                 viewModelScope.launch {
-                    infos = GetMonthlyEventUseCase(database).invoke(event.value)
+                    infos = getMonthlyEventUseCase(event.value)
+                    val transactionsDate = Date.from(
+                        state.currentDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+                    )
+                    state = state.copy(
+                        scheduledTransactions = getScheduledTransactionsUseCase(transactionsDate),
+                        transactions = getTransactionsUseCase(transactionsDate)
+                    )
                 }
         }
     }
