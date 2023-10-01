@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -48,12 +50,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.activityViewModels
+import androidx.preference.PreferenceManager
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
@@ -69,9 +75,13 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import java.math.BigDecimal
+import java.text.SimpleDateFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -88,6 +98,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
+    private lateinit var _dateFormat: SimpleDateFormat
+    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var _showTime = false
+
     private val viewModel: CalendarViewModel by activityViewModels()
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
@@ -97,6 +111,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
         registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        _dateFormat = SimpleDateFormat(PreferencesHelper.getTransactionDateFormat(requireContext()), Locale.getDefault())
+        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+    }
 
     @Composable
     override fun ComposableContent() {
@@ -177,7 +198,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 LazyColumn {
                     items(
                         items = state.scheduledTransactions,
-                        key = { it.transaction.id }
+//                        key = { it.transaction.id }
                     ) {
                         ScheduledTransactionItem(item = it)
                     }
@@ -185,7 +206,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 LazyColumn {
                     items(
                         items = state.transactions,
-                        key = { it.transaction.id }
+//                        key = { it.transaction.id }
                     ) {
                         TransactionItem(item = it)
                     }
@@ -339,14 +360,85 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun TransactionItem(item: TransactionDetails) {
-        Row {
-            Text(text = item.currency.amountToText(item.transaction.amount))
-            when {
-                item.hasSplits ->
-                    Text(text = stringResource(id = R.string.has_splits_text))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 5.dp)
+                .border(width = 1.dp, color = Color.Black)
+        ) {
+            Column {
+                //Year
+                val year = item.transaction.date.getDateYear()
+                if (year != DateTimeHelper.year) {
+                    Text(
+                        text = year.toString(),
+                        textAlign = TextAlign.End,
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 9.sp
+                    )
+                }
+                //Date
+                Text(
+                    text = _dateFormat.format(item.transaction.date),
+                    color = getColor(color = android.R.attr.textColorPrimary),
+                    fontSize = 12.sp
+                )
+                //Time
+                if (_showTime)
+                    Text(
+                        text = _timeFormat.format(item.transaction.date),
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 9.sp
+                    )
+                //Number
+                Text(
+                    text = item.transaction.number ?: "",
+                    fontSize = 8.sp
+                )
+            }
+            Column(modifier = Modifier.padding(horizontal = 4.dp)) {
+                if (item.hasSplits || !item.categoryName.isNullOrBlank())
+                    Text(
+                        text = when {
+                            item.hasSplits -> stringResource(id = R.string.has_splits_text)
+                            !item.categoryName.isNullOrBlank() -> item.categoryName
+                            else -> ""
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                if (!item.receiverName.isNullOrBlank())
+                    Text(
+                        text = item.receiverName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                if (item.hasSplits || !item.projectName.isNullOrBlank())
+                    Text(
+                        text = when {
+                            item.hasSplits -> stringResource(id = R.string.has_splits_text)
+                            !item.projectName.isNullOrBlank() -> item.projectName
+                            else -> ""
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
 
-                !item.categoryName.isNullOrBlank() ->
-                    Text(text = item.categoryName)
+                if (!item.transaction.memo.isNullOrBlank())
+                    Text(
+                        text = MemoTemplatesHelper.processTemplates(
+                            LocalContext.current,
+                            item.transaction.memo!!,
+                            item.transaction.date
+                        ) ?: "",
+                        fontSize = 10.sp,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
             }
         }
     }
