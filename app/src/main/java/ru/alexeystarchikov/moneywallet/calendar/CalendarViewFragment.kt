@@ -482,13 +482,30 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     }
             ) {
                 //Category
-                if (item.hasSplits || !item.categoryName.isNullOrBlank())
+                if (item.transaction.otherTransactionId != null || item.hasSplits || !item.categoryName.isNullOrBlank())
                     Text(
                         text = when {
+                            item.transaction.otherTransactionId != null ->
+                                stringResource(
+                                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
+                                    item.otherAccountName ?: "<unknown>"
+                                )
+
                             item.hasSplits -> stringResource(id = R.string.has_splits_text)
                             !item.categoryName.isNullOrBlank() -> item.categoryName
                             else -> ""
                         },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Dest for transfer
+                if (item.transaction.otherTransactionId != null)
+                    Text(
+                        text = stringResource(
+                            id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
+                            item.accountName ?: "<unknown>"
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)

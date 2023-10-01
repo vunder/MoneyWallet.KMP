@@ -29,7 +29,10 @@ data class TransactionDetails(
     val categoryName: String? = null,
 
     @ColumnInfo(name = "ProjectName")
-    val projectName: String? = null
+    val projectName: String? = null,
+
+    @ColumnInfo(name = "OtherAccountName")
+    val otherAccountName: String? = null,
 ) {
     @Ignore
     var currency: Currency = Currency()
