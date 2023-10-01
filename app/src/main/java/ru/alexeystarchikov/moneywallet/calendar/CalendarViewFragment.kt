@@ -173,7 +173,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         items = state.scheduledTransactions,
                         key = { it.transaction.id }
                     ) {
-                        ScheduledTransactionItem(transaction = it)
+                        ScheduledTransactionItem(item = it)
                     }
                 }
                 LazyColumn {
@@ -181,7 +181,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         items = state.transactions,
                         key = { it.transaction.id }
                     ) {
-                        TransactionItem(transaction = it)
+                        TransactionItem(item = it)
                     }
                 }
             }
@@ -211,7 +211,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
-            onClick = onClick) {
+            onClick = onClick
+        ) {
             Icon(Icons.Filled.Add, "")
         }
     }
@@ -323,16 +324,24 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun ScheduledTransactionItem(transaction: ScheduledTransactionDetails) {
+    fun ScheduledTransactionItem(item: ScheduledTransactionDetails) {
         Text(
-            text = transaction.transaction.amount.toString(),
+            text = item.transaction.amount.toString(),
             color = colorResource(id = R.color.colorAccentLight)
         )
     }
 
     @Composable
-    fun TransactionItem(transaction: TransactionDetails) {
-        Text(text = transaction.transaction.amount.toString())
+    fun TransactionItem(item: TransactionDetails) {
+        Row {
+            Text(text = item.transaction.amount.toString())
+            when {
+                item.hasSplits ->
+                    Text(text = stringResource(id = R.string.has_splits_text))
+                item.category != null ->
+                    Text(text = item.category!!.name)
+            }
+        }
     }
 
     @Composable
