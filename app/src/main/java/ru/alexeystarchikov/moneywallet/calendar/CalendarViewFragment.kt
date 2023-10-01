@@ -331,7 +331,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                modifier = Modifier.offset(y = (-12).dp),
+                modifier = Modifier.offset(y = (-16).dp),
                 text = day.date.dayOfMonth.toString(),
                 color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
             )
