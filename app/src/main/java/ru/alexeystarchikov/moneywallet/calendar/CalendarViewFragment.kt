@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
@@ -64,9 +66,11 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
 import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
 import java.math.BigDecimal
@@ -166,6 +170,22 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     )
                 }
             )
+            LazyColumn {
+                items(
+                    items = viewModel.state.scheduledTransactions,
+                    key = { it.transaction.id }
+                ) {
+                    ScheduledTransactionItem(transaction = it)
+                }
+            }
+            LazyColumn {
+                items(
+                    items = viewModel.state.transactions,
+                    key = { it.id }
+                ) {
+                    TransactionItem(transaction = it)
+                }
+            }
         }
     }
 
@@ -258,6 +278,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
             )
         }
+    }
+
+    @Composable
+    fun ScheduledTransactionItem(transaction: ScheduledTransactionDetails) {
+        Text(text = transaction.transaction.amount.toString(), color = colorResource(id = R.color.colorAccentLight))
+    }
+
+    @Composable
+    fun TransactionItem(transaction: Transaction) {
+        Text(text = transaction.amount.toString())
     }
 
     @Composable
