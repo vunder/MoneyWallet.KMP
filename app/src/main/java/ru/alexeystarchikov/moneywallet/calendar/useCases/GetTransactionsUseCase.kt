@@ -8,11 +8,12 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.Date
 
 class GetTransactionsUseCase(private val database: MoneyWalletDatabase) {
-    suspend operator fun invoke(date: Date): List<TransactionDetails> {
+    suspend operator fun invoke(date: Date, preserveDecimals: Boolean): List<TransactionDetails> {
         return combine(
             database.transactionDao.getTransactionsDetails(date),
             database.accountRepo.allWithCurrency
         ) { transactions, accounts ->
+            accounts.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
             transactions.forEach { item ->
                 item.currency =
                     accounts.firstOrNull { it.account.id == item.transaction.accountId }?.currency

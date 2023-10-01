@@ -69,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import java.math.BigDecimal
 import java.time.DayOfWeek
@@ -119,7 +120,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
         )
         val today = remember { LocalDate.now() }
         if (!calendarState.isScrollInProgress)
-            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
+            viewModel.onEvent(
+                CalendarEvent.MonthScroll(
+                    calendarState.firstVisibleMonth.yearMonth,
+                    PreferencesHelper.getPreserveDecimals(LocalContext.current)
+                )
+            )
 
         val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"

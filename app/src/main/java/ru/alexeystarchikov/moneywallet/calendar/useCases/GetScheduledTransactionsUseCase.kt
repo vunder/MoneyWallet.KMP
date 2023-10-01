@@ -11,13 +11,16 @@ import java.util.Date
 class GetScheduledTransactionsUseCase(
     private val database: MoneyWalletDatabase
 ) {
-    suspend operator fun invoke(date: Date): List<ScheduledTransactionDetails> {
+    suspend operator fun invoke(
+        date: Date,
+        preserveDecimals: Boolean
+    ): List<ScheduledTransactionDetails> {
         return combine(
             database.scheduledTransactionDao
                 .getScheduleOnDate(DateTypeConverter.toString(date)),
             database.currencyRepo.observeAll
         ) { details, currencies ->
-//            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
+            currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
             val mainCurrency = currencies.first { it.isMain }
             details.forEach { item ->
                 item.currency =
