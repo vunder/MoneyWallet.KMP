@@ -639,6 +639,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         start.linkTo(dateAndNumberLayout.end, margin = 8.dp)
                         end.linkTo(amountLayout.start, margin = 8.dp)
                         top.linkTo(parent.top)
+                        bottom.linkTo(parent.bottom)
                     }
             ) {
                 //Category or transfer
@@ -681,14 +682,15 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
                 //Memo
-                if (!item.transaction.memo.isNullOrBlank())
+                val memoText = MemoTemplatesHelper.processTemplates(
+                    LocalContext.current,
+                    item.transaction.memo,
+                    item.transaction.date
+                ) ?: ""
+                if (memoText.isNotBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = MemoTemplatesHelper.processTemplates(
-                            LocalContext.current,
-                            item.transaction.memo,
-                            item.transaction.date
-                        ) ?: "",
+                        text = memoText,
                         fontSize = 10.sp,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
