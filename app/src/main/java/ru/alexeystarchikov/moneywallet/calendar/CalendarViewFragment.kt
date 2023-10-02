@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
-import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -76,7 +75,7 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
@@ -84,6 +83,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.DayOfWeek
@@ -215,7 +215,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         )
                     }
                 )
-                LazyColumn {
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
                     items(
                         items = state.scheduledTransactions,
 //                        key = { it.transaction.id }
@@ -381,11 +383,131 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun ScheduledTransactionItem(item: ScheduledTransactionDetails) {
-        Text(
-            text = item.transaction.amount.toString(),
-            color = colorResource(id = R.color.colorAccentLight)
-        )
+    fun ScheduledTransactionItem(item: ScheduleDetails) {
+        ConstraintLayout(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 5.dp)
+        ) {
+            val (iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
+
+            Row(
+                modifier = Modifier
+                    .constrainAs(iconAndDateLayout) {
+                        height = Dimension.fillToConstraints
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                        bottom.linkTo(parent.bottom)
+                    }
+            ) {
+                val once = item.transaction.type === ScheduleType.Once
+                DrawableResource(
+                    drawableResId = if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
+                )
+                Column {
+                    //Year
+                    val year = item.transaction.nextPayDate.getDateYear()
+                    if (year != DateTimeHelper.year) {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = year.toString(),
+                            textAlign = TextAlign.End,
+                            color = getColor(color = android.R.attr.textColorPrimary),
+                            fontSize = 9.sp
+                        )
+                    }
+                    //Date
+                    Text(
+                        text = _dateFormat.format(item.transaction.nextPayDate),
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(categoryLayout) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(iconAndDateLayout.end, margin = 8.dp)
+                        end.linkTo(amountLayout.start, margin = 8.dp)
+                        top.linkTo(parent.top)
+                    }
+            ) {
+                //Category or transfer
+                val paymentSourceText = item.categoryName ?: ""
+                if (paymentSourceText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = paymentSourceText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+//                val paymentDestText = getDestString(item)
+//                if (paymentDestText.isNotBlank())
+//                    Text(
+//                        text = paymentDestText,
+//                        maxLines = 1,
+//                        overflow = TextOverflow.Ellipsis,
+//                        color = getColor(color = android.R.attr.textColorPrimary)
+//                    )
+                //Receiver
+                if (!item.receiverName.isNullOrBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = item.receiverName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Project
+                if (item.hasSplits || !item.projectName.isNullOrBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Memo
+                if (!item.transaction.memo.isNullOrBlank())
+                    Text(
+                        text = MemoTemplatesHelper.processTemplates(
+                            LocalContext.current,
+                            item.transaction.memo,
+                            item.transaction.nextPayDate
+                        ) ?: "",
+                        fontSize = 10.sp,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+            }
+            Column(
+                modifier = Modifier
+                    .constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = item.currency.amountToText(item.transaction.amount),
+                    color = colorResource(
+                        id = when {
+                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
+                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
+                            else -> R.color.amountNegative
+                        }
+                    )
+                )
+                Text(
+                    text = item.accountName ?: "[unknown]",
+                    fontSize = 11.sp
+                )
+            }
+        }
     }
 
     @Composable
