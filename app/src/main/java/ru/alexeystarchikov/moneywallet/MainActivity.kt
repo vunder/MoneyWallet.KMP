@@ -52,8 +52,8 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.*
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
@@ -321,8 +321,6 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 }
             }
         })
-        val calendarIntent = Intent(this, CalendarViewActivity::class.java)
-        startActivity(calendarIntent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
