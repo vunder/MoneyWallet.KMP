@@ -435,28 +435,21 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     }
             ) {
                 //Category or transfer
-                val paymentSourceText = item.categoryName ?: ""
-                if (paymentSourceText.isNotBlank())
+                val categoryText = getScheduleCategoryString(item)
+                if (categoryText.isNotBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = paymentSourceText,
+                        text = categoryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
-//                val paymentDestText = getDestString(item)
-//                if (paymentDestText.isNotBlank())
-//                    Text(
-//                        text = paymentDestText,
-//                        maxLines = 1,
-//                        overflow = TextOverflow.Ellipsis,
-//                        color = getColor(color = android.R.attr.textColorPrimary)
-//                    )
                 //Receiver
-                if (!item.receiverName.isNullOrBlank())
+                val receiverText = getScheduleReceiverString(item)
+                if (receiverText.isNotBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = item.receiverName,
+                        text = receiverText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 10.sp,
@@ -763,6 +756,34 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 )
         }
         return ""
+    }
+
+    @Composable
+    fun getScheduleCategoryString(item: ScheduleDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return stringResource(
+                id = R.string.schedule_transfer_source,
+                if (item.transaction.amount < BigDecimal.ZERO)
+                    item.accountName ?: "<unknown>"
+                else
+                    item.otherAccountName ?: "<unknown>",
+            )
+        }
+        return item.categoryName ?: ""
+    }
+
+    @Composable
+    fun getScheduleReceiverString(item: ScheduleDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return stringResource(
+                id = R.string.schedule_transfer_dest,
+                if (item.transaction.amount < BigDecimal.ZERO)
+                    item.otherAccountName ?: "<unknown>"
+                else
+                    item.accountName ?: "<unknown>",
+            )
+        }
+        return item.receiverName ?: ""
     }
 
     private fun Context.getColorFromAttrs(attr: Int): TypedValue {
