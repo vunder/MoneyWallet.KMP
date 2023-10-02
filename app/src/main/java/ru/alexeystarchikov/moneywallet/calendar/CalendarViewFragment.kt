@@ -136,13 +136,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-        Calendar()
+        val state = viewModel.state
+        Calendar(state)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun Calendar() {
-        val state = viewModel.state
+    fun Calendar(state: CalendarUiState) {
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
