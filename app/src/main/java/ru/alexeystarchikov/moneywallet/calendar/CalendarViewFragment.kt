@@ -82,6 +82,7 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.DayOfWeek
@@ -482,31 +483,19 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         top.linkTo(parent.top)
                     }
             ) {
-                //Category
-                if (item.transaction.otherTransactionId != null || item.hasSplits || !item.categoryName.isNullOrBlank())
+                //Category or transfer
+                val paymentSourceText = getSourceString(item)
+                if (paymentSourceText.isNotBlank())
                     Text(
-                        text = when {
-                            item.transaction.otherTransactionId != null ->
-                                stringResource(
-                                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
-                                    item.otherAccountName ?: "<unknown>"
-                                )
-
-                            item.hasSplits -> stringResource(id = R.string.has_splits_text)
-                            !item.categoryName.isNullOrBlank() -> item.categoryName
-                            else -> ""
-                        },
+                        text = paymentSourceText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)
                     )
-                //Dest for transfer
-                if (item.transaction.otherTransactionId != null)
+                val paymentDestText = getDestString(item)
+                if (paymentDestText.isNotBlank())
                     Text(
-                        text = stringResource(
-                            id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
-                            item.accountName ?: "<unknown>"
-                        ),
+                        text = paymentDestText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = getColor(color = android.R.attr.textColorPrimary)
@@ -580,6 +569,52 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     fun getColor(color: Int): Color {
         return colorResource(LocalContext.current.getColorFromAttrs(color).resourceId)
+    }
+
+    @Composable
+    fun getSourceString(item: TransactionDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            if (item.accountType == AccountType.Loan)
+                return stringResource(
+                    id = if (item.transaction.amount > BigDecimal.ZERO)
+                        R.string.transfer_from_debt_to_account_positive
+                    else
+                        R.string.transfer_from_debt_to_account_negative
+                )
+            else if (item.otherAccountType == AccountType.Loan)
+                return stringResource(
+                    id = if (item.transaction.amount > BigDecimal.ZERO)
+                        R.string.transfer_from_account_to_debt_positive
+                    else
+                        R.string.transfer_from_account_to_debt_negative
+                )
+            else
+                return stringResource(
+                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
+                    item.otherAccountName ?: "<unknown>"
+                )
+        } else if (item.hasSplits)
+            return stringResource(id = R.string.has_splits_text)
+        else if (!item.categoryName.isNullOrBlank())
+            return item.categoryName
+        else
+            return ""
+    }
+
+    @Composable
+    fun getDestString(item: TransactionDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return if (item.accountType == AccountType.Loan)
+                "[${item.accountName ?: "<unknown>"}]"
+            else if (item.otherAccountType == AccountType.Loan)
+                "[${item.otherAccountName ?: "<unknown>"}]"
+            else
+                stringResource(
+                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
+                    item.accountName ?: "<unknown>"
+                )
+        }
+        return ""
     }
 
     private fun Context.getColorFromAttrs(attr: Int): TypedValue {
