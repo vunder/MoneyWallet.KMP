@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -128,6 +129,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         Calendar()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.onEvent(
+            CalendarEvent.SelectDay(
+                LocalDate.now(),
+                PreferencesHelper.getPreserveDecimals(requireContext())
+            )
+        )
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

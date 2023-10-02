@@ -28,13 +28,25 @@ class CalendarViewModel @Inject constructor(
         Log.d("CalendarViewModel", "CalendarViewModel.onEvent $event")
         when (event) {
             is CalendarEvent.SelectDay -> {
+                if (state.currentDate == event.value) {
+                    Log.d(
+                        "CalendarViewModel",
+                        "CalendarViewModel.onEvent SelectDay - nothing to select"
+                    )
+                    return
+                }
                 preserveDecimals = event.preserveDecimals
                 selectDay(event.value, event.preserveDecimals)
             }
 
             is CalendarEvent.MonthScroll -> {
-                if (state.currentMonth == event.value)
+                if (state.currentMonth == event.value) {
+                    Log.d(
+                        "CalendarViewModel",
+                        "CalendarViewModel.onEvent MonthScroll - nothing to scroll"
+                    )
                     return
+                }
                 getMonthData(event.value)
             }
 
