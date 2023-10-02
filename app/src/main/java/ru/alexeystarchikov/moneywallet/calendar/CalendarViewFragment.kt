@@ -163,6 +163,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         }
         val coroutineScope = rememberCoroutineScope()
         val openAlertDialog = remember { mutableStateOf(false) }
+        val context = LocalContext.current
         Box {
             Column {
                 TopAppBar(
@@ -202,7 +203,14 @@ class CalendarViewFragment : ComposableFragmentBase() {
                             state.currentDate,
                             today,
                             viewModel.infos[it.date] ?: emptyList()
-                        )
+                        ) {
+                            viewModel.onEvent(
+                                CalendarEvent.SelectDay(
+                                    it.date,
+                                    PreferencesHelper.getPreserveDecimals(context)
+                                )
+                            )
+                        }
                     }
                 )
                 LazyColumn(
@@ -212,10 +220,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         count = state.scheduledTransactions.size + state.transactions.size,
 //                        key = { it.transaction.id }
                     ) { index ->
-                        if (index < state.scheduledTransactions.size)
-                            ScheduledTransactionItem(item = state.scheduledTransactions[index])
-                        else
-                            TransactionItem(item = state.transactions[index - state.scheduledTransactions.size])
+                        if (index < state.scheduledTransactions.size) {
+                            ScheduledTransactionItem(item = state.scheduledTransactions[index]) {
+                                editScheduledTransactionObserver.launch(state.scheduledTransactions[index].transaction.id)
+                            }
+                        } else {
+                            val transactionIndex = index - state.scheduledTransactions.size
+                            TransactionItem(item = state.transactions[transactionIndex]) {
+                                editTransactionObserver.launch(state.transactions[transactionIndex].transaction.id)
+                            }
+                        }
                     }
                 }
             }
@@ -287,7 +301,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
         day: CalendarDay,
         selectedDay: LocalDate,
         today: LocalDate,
-        info: List<Pair<Date, Int>>
+        info: List<Pair<Date, Int>>,
+        onClick: () -> Unit
     ) {
         val textColorActive = getColor(android.R.attr.textColorPrimary)
         val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
@@ -299,20 +314,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val c2 = colorResource(id = R.color.amountPositive)
         val c3 = colorResource(id = R.color.amountNegative)
         val c = colorResource(id = R.color.colorPrimary)
-        val context = LocalContext.current
 
         Box(
             modifier = Modifier
                 .clickable(
                     enabled = day.position == DayPosition.MonthDate,
-                    onClick = {
-                        viewModel.onEvent(
-                            CalendarEvent.SelectDay(
-                                day.date,
-                                PreferencesHelper.getPreserveDecimals(context)
-                            )
-                        )
-                    }
+                    onClick = onClick
                 )
                 .drawBehind {
                     val centers = listOf(10f, 30f, 50f)
@@ -366,7 +373,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun ScheduledTransactionItem(item: ScheduleDetails) {
+    fun ScheduledTransactionItem(item: ScheduleDetails, onClick: () -> Unit) {
         val calendar = java.util.Calendar.getInstance(Locale.getDefault())
         calendar.time = item.transaction.nextPayDate
         calendar.resetTime()
@@ -390,6 +397,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
+                .clickable(onClick = onClick)
         ) {
             val (highlight, iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
 
@@ -517,11 +525,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun TransactionItem(item: TransactionDetails) {
+    fun TransactionItem(item: TransactionDetails, onClick: () -> Unit) {
         ConstraintLayout(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
+                .clickable(onClick = onClick)
         ) {
             val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
 
