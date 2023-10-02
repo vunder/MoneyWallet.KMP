@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -81,6 +83,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -384,19 +387,49 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun ScheduledTransactionItem(item: ScheduleDetails) {
+        val calendar = java.util.Calendar.getInstance(Locale.getDefault())
+        calendar.time = item.transaction.nextPayDate
+        calendar.resetTime()
+        val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
+        highLightCalendar.resetTime()
+        val highlightColor = colorResource(
+            id = if (calendar < highLightCalendar)
+                R.color.amountNegative
+            else if (calendar == highLightCalendar) {
+                R.color.today
+            } else {
+                highLightCalendar.add(java.util.Calendar.DATE, 2)
+                if (calendar <= highLightCalendar)
+                    R.color.amountPositive
+                else
+                    R.color.transparent
+            }
+        )
+
         ConstraintLayout(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 5.dp)
         ) {
-            val (iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
+            val (highlight, iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
 
+            Row(
+                modifier = Modifier
+                    .constrainAs(highlight) {
+                        height = Dimension.fillToConstraints
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                        bottom.linkTo(parent.bottom)
+                    }
+                    .width(10.dp)
+                    .background(color = highlightColor)
+            ) {}
             Row(
                 modifier = Modifier
                     .constrainAs(iconAndDateLayout) {
                         height = Dimension.fillToConstraints
                         top.linkTo(parent.top)
-                        start.linkTo(parent.start)
+                        start.linkTo(highlight.end)
                         bottom.linkTo(parent.bottom)
                     }
             ) {
