@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import android.content.Context
 import android.content.Intent
 import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class AppAboutActivity : SingleFragmentActivity() {
     override fun createFragment(): Fragment {
         return AppAboutFragment.newInstance()

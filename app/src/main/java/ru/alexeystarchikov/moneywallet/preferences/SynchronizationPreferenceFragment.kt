@@ -29,6 +29,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
@@ -38,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
-import java.lang.StringBuilder
 import java.text.DateFormat
 import java.util.*
 import java.util.concurrent.ExecutionException
@@ -64,6 +65,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     @Inject
     lateinit var wdb: WorkDatabase
+
+    @Inject
+    lateinit var database: MoneyWalletDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -278,12 +282,30 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                             BuildConfig.VERSION_NAME
                         )
                     )
-                    putExtra(
-                        Intent.EXTRA_TEXT,
-                        "DO NOT DELETE FOLLOWING DATA!!!\n\nLicense validity is ${licenseData?.validity} (id is ${licenseData?.id})\nUserId=${authWrapper.userId}\n" +
-                                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
-                                "${if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)"}\n\nDescribe your problem..."
-                    )
+                    val detailsBuilder = StringBuilder(700)
+                        .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+                        .appendLine("License validity is ${licenseData?.validity} (id is ${licenseData?.id})")
+                        .appendLine("UserId=${authWrapper.userId}")
+                        .appendLine("App ${BuildConfig.VERSION_NAME}")
+                        .appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
+                        .append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                        .appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+                        .appendLine("DB_VERSION=$DB_VERSION")
+                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
+                        if (cursor.moveToNext()) {
+                            detailsBuilder
+                                .append("Last DB update: ")
+                                .append("Date=").append(cursor.getString(1)).append(", ")
+                                .append("VersionMajor=").append(cursor.getInt(2)).append(", ")
+                                .append("VersionMinor=").append(cursor.getInt(3)).append(", ")
+                                .append("AndroidVersion=").appendLine(cursor.getInt(4))
+                        }
+                    }
+                    detailsBuilder
+                        .appendLine()
+                        .appendLine("Describe your problem...")
+
+                    putExtra(Intent.EXTRA_TEXT, detailsBuilder.toString())
                 }
                 startActivity(Intent.createChooser(emailIntent, "Send email..."))
             }

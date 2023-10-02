@@ -11,14 +11,22 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.*
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class AppAboutFragment : FragmentBase() {
+    @Inject
+    lateinit var database: MoneyWalletDatabase
+
     private var _binding: FragmentApplicationAboutBinding? = null
     private val binding get() = _binding!!
     private var billingHelper: BillingHelper? = null
@@ -92,11 +100,24 @@ class AppAboutFragment : FragmentBase() {
                 Intent.EXTRA_SUBJECT,
                 String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
             )
-            putExtra(
-                Intent.EXTRA_TEXT,
-                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} " +
-                        if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)"
-            )
+            val detailsBuilder = StringBuilder(500)
+                .appendLine("App ${BuildConfig.VERSION_NAME}")
+                .appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
+                .append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                .appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+                .appendLine("DB_VERSION=$DB_VERSION")
+                .appendLine("DB_VERSION=$DB_VERSION")
+            database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
+                if (cursor.moveToNext()) {
+                    detailsBuilder
+                        .append("Last DB update: ")
+                        .append("Date=").append(cursor.getString(1)).append(", ")
+                        .append("VersionMajor=").append(cursor.getInt(2)).append(", ")
+                        .append("VersionMinor=").append(cursor.getInt(3)).append(", ")
+                        .append("AndroidVersion=").append(cursor.getInt(4))
+                }
+            }
+            putExtra(Intent.EXTRA_TEXT, detailsBuilder.toString())
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
