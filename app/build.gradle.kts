@@ -394,6 +394,7 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2023.09.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
+    implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
     //To combine View and Compose
 //    implementation("androidx.compose.ui:ui:$compose_version")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
@@ -468,7 +469,7 @@ dependencies {
     implementation("com.github.PhilJay:MPAndroidChart:3.1.0")
     implementation("com.jaredrummler:colorpicker:1.1.0")
     implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
-    implementation("com.kizitonwose.calendar:view:2.3.0")
+    implementation("com.kizitonwose.calendar:compose:2.4.0-beta01")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
     //FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")

@@ -5,6 +5,7 @@ import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -138,17 +139,29 @@ abstract class TransactionDao {
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
         parameters.add(accountId.asString())
-        if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)")
-            parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
-        } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
-            conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
-        } else if (filterMode == TransactionFilterModeEnum.TransfersOnly) {
-            conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
-        } else if (filterMode == TransactionFilterModeEnum.Incomes) {
-            conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
-        } else if (filterMode == TransactionFilterModeEnum.Expenses) {
-            conditionsBuilder.append(" AND (`Transaction`.Amount<=0)")
+        when (filterMode) {
+            TransactionFilterModeEnum.ConfirmedOnly, TransactionFilterModeEnum.NotConfirmedOnly -> {
+                conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)")
+                parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
+            }
+
+            TransactionFilterModeEnum.ExcludeTransfers -> {
+                conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+            }
+
+            TransactionFilterModeEnum.TransfersOnly -> {
+                conditionsBuilder.append(" AND (`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
+            }
+
+            TransactionFilterModeEnum.Incomes -> {
+                conditionsBuilder.append(" AND (`Transaction`.Amount>0)")
+            }
+
+            TransactionFilterModeEnum.Expenses -> {
+                conditionsBuilder.append(" AND (`Transaction`.Amount<=0)")
+            }
+
+            else -> {}
         }
         if (filterValue.isNotBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
@@ -302,17 +315,29 @@ abstract class TransactionDao {
         val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder()
-        if (filterMode == TransactionFilterModeEnum.ConfirmedOnly || filterMode == TransactionFilterModeEnum.NotConfirmedOnly) {
-            conditionsBuilder.append("(`Transaction`.IsConfirmed=?)")
-            parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
-        } else if (filterMode == TransactionFilterModeEnum.ExcludeTransfers) {
-            conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)")
-        } else if (filterMode == TransactionFilterModeEnum.TransfersOnly) {
-            conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
-        } else if (filterMode == TransactionFilterModeEnum.Incomes) {
-            conditionsBuilder.append("(`Transaction`.Amount>0)")
-        } else if (filterMode == TransactionFilterModeEnum.Expenses) {
-            conditionsBuilder.append("(`Transaction`.Amount<=0)")
+        when (filterMode) {
+            TransactionFilterModeEnum.ConfirmedOnly, TransactionFilterModeEnum.NotConfirmedOnly -> {
+                conditionsBuilder.append("(`Transaction`.IsConfirmed=?)")
+                parameters.add(filterMode == TransactionFilterModeEnum.ConfirmedOnly)
+            }
+
+            TransactionFilterModeEnum.ExcludeTransfers -> {
+                conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NULL)")
+            }
+
+            TransactionFilterModeEnum.TransfersOnly -> {
+                conditionsBuilder.append("(`Transaction`.OtherTransactionTransactionID IS NOT NULL)")
+            }
+
+            TransactionFilterModeEnum.Incomes -> {
+                conditionsBuilder.append("(`Transaction`.Amount>0)")
+            }
+
+            TransactionFilterModeEnum.Expenses -> {
+                conditionsBuilder.append("(`Transaction`.Amount<=0)")
+            }
+
+            else -> {}
         }
         if (reviewType !== ReviewType.Total) {
             if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
@@ -325,10 +350,12 @@ abstract class TransactionDao {
                     dateStart = reviewHelper.dayStart!!
                     dateEnd = reviewHelper.dayEnd!!
                 }
+
                 reviewType.isWeek -> {
                     dateStart = reviewHelper.weekStart!!
                     dateEnd = reviewHelper.weekEnd!!
                 }
+
                 else -> { //if (reviewType.isMonth()) {
                     dateStart = reviewHelper.monthStart!!
                     dateEnd = reviewHelper.monthEnd!!
@@ -453,4 +480,11 @@ abstract class TransactionDao {
 
     @RawQuery(observedEntities = [TransactionWithLocation::class])
     abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
+
+    @androidx.room.Transaction
+    @TypeConverters(DateTypeConverter::class)
+    @Query(
+        "SELECT t.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits, (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation, EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages, Account.Name AS AccountName, Account.Type AS AccountType, Receiver.Name AS ReceiverName, Category.FullName AS CategoryName, Project.FullName AS ProjectName, OtherAccount.Name AS OtherAccountName, OtherAccount.Type AS OtherAccountType FROM `Transaction` t LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID JOIN Account ON Account.AccountID=t.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID WHERE date(t.Date)=date(:date) ORDER BY t.Date"
+    )
+    abstract fun getTransactionsDetails(date: Date): Flow<List<TransactionDetails>>
 }

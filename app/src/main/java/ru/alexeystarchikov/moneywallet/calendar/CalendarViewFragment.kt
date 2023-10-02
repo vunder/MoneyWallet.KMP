@@ -2,59 +2,92 @@ package ru.alexeystarchikov.moneywallet.calendar
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
+import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
-import androidx.core.view.children
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.fragment.app.activityViewModels
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.preference.PreferenceManager
+import com.kizitonwose.calendar.compose.HorizontalCalendar
+import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
-import com.kizitonwose.calendar.core.CalendarMonth
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
-import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
-import com.kizitonwose.calendar.view.MonthDayBinder
-import com.kizitonwose.calendar.view.MonthHeaderFooterBinder
-import com.kizitonwose.calendar.view.ViewContainer
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLayoutBinding
-import ru.alexeystarchikov.moneywallet.databinding.CalendarDayLegendContainerBinding
-import ru.alexeystarchikov.moneywallet.databinding.FragmentCalendarViewBinding
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.VectorDrawableCreator
-import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
-import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.recyclerView.scheduledTransactions.ScheduledTransactionAdapter
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
-import java.time.Instant
+import java.text.SimpleDateFormat
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -66,15 +99,15 @@ import javax.inject.Inject
 import kotlin.math.min
 
 @AndroidEntryPoint
-class CalendarViewFragment : FragmentBase() {
+class CalendarViewFragment : ComposableFragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
+    private lateinit var _dateFormat: SimpleDateFormat
+    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var _showTime = false
+
     private val viewModel: CalendarViewModel by activityViewModels()
-    private var _binding: FragmentCalendarViewBinding? = null
-    private val binding get() = _binding!!
-    private lateinit var transactionAdapter: TransactionAdapter
-    private lateinit var scheduledTransactionAdapter: ScheduledTransactionAdapter
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
     private val editScheduledTransactionObserver =
@@ -83,241 +116,703 @@ class CalendarViewFragment : FragmentBase() {
         registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
-    private lateinit var job: Job
 
-    private val info = mutableMapOf<LocalDate, List<Pair<Date, Int>>>()
-    private var selectedDate: LocalDate? = null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        _dateFormat = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
+        )
+        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
-
-    class MonthViewContainer(view: View) : ViewContainer(view) {
-        val legendLayout = CalendarDayLegendContainerBinding.bind(view).root
+        viewModel.onEvent(
+            CalendarEvent.SelectDay(
+                LocalDate.now(),
+                PreferencesHelper.getPreserveDecimals(requireContext())
+            )
+        )
     }
 
-    class DayViewContainer(
-        view: View,
-        onClick: (CalendarDay) -> Unit
-    ) : ViewContainer(view) {
-        val binding = CalendarDayLayoutBinding.bind(view)
-        lateinit var day: CalendarDay
+    @Composable
+    override fun ComposableContent() {
+        val state = viewModel.state
+        Calendar(state)
+    }
 
-        init {
-            view.setOnClickListener {
-                if (day.position == DayPosition.MonthDate)
-                    onClick.invoke(day)
-            }
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun Calendar(state: CalendarUiState) {
+        val currentMonth = remember { YearMonth.now() }
+        val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
+        val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
+        val daysOfWeek = remember { daysOfWeek() }
+
+        val calendarState = rememberCalendarState(
+            startMonth = startMonth,
+            endMonth = endMonth,
+            firstVisibleMonth = currentMonth,
+            firstDayOfWeek = daysOfWeek.first()
+        )
+        val today = remember { LocalDate.now() }
+        if (!calendarState.isScrollInProgress)
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
+
+        val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
+            "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentCalendarViewBinding.inflate(inflater, container, false)
-
-        binding.calendarView.monthHeaderBinder = object :
-            MonthHeaderFooterBinder<MonthViewContainer> {
-            override fun create(view: View): MonthViewContainer = MonthViewContainer(view)
-
-            override fun bind(container: MonthViewContainer, data: CalendarMonth) {
-                // Setup each header day text if we have not done that already.
-                if (container.legendLayout.tag == null) {
-                    container.legendLayout.tag = data.yearMonth
-                    val daysOfWeek = daysOfWeek()
-                    container.legendLayout.children.map { it as TextView }
-                        .forEachIndexed { index, tv ->
-                            val weekDayText = daysOfWeek[index].getDisplayName(
-                                TextStyle.SHORT,
-                                Locale.getDefault()
-                            ).replaceFirstChar { it.uppercaseChar() }
-                            tv.text = weekDayText
+        val coroutineScope = rememberCoroutineScope()
+        val openAlertDialog = remember { mutableStateOf(false) }
+        val context = LocalContext.current
+        Box {
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            text = monthYearText
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                            }
+                        }) {
+                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
                         }
+                    },
+                    actions = {
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                            }
+                        }) {
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                        }
+                    }
+                )
+                DaysOfWeekTitle(daysOfWeek = daysOfWeek)
+                HorizontalCalendar(
+                    state = calendarState,
+                    dayContent = {
+                        Day(
+                            it,
+                            state.currentDate,
+                            today,
+                            viewModel.infos[it.date] ?: emptyList()
+                        ) {
+                            viewModel.onEvent(
+                                CalendarEvent.SelectDay(
+                                    it.date,
+                                    PreferencesHelper.getPreserveDecimals(context)
+                                )
+                            )
+                        }
+                    }
+                )
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 8.dp)
+                ) {
+                    items(
+                        count = state.scheduledTransactions.size + state.transactions.size,
+//                        key = { it.transaction.id }
+                    ) { index ->
+                        if (index < state.scheduledTransactions.size) {
+                            ScheduledTransactionItem(item = state.scheduledTransactions[index]) {
+                                editScheduledTransactionObserver.launch(state.scheduledTransactions[index].transaction.id)
+                            }
+                        } else {
+                            val transactionIndex = index - state.scheduledTransactions.size
+                            TransactionItem(item = state.transactions[transactionIndex]) {
+                                editTransactionObserver.launch(state.transactions[transactionIndex].transaction.id)
+                            }
+                        }
+                    }
                 }
             }
-        }
-        val selectionDrawable =
-            ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_selected_background)
-                ?.apply {
-                    alpha = 80
+            TransactionAddButton {
+                if (!database.accountDao.hasItems()) {
+                    openAlertDialog.value = true
+                    return@TransactionAddButton
                 }
-        val todayDrawable =
-            ContextCompat.getDrawable(requireContext(), R.drawable.calendar_day_today_background)
-        val today = LocalDate.now()
-        selectedDate = today
-        val textColorActive = binding.root.context.getResourceColor(android.R.attr.textColorPrimary)
-        val textColorInactive =
-            binding.root.context.getResourceColor(android.R.attr.textColorPrimaryInverse)
-        binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
-            override fun create(view: View): DayViewContainer = DayViewContainer(
-                view
-            ) { day ->
-                if (selectedDate != day.date) {
-                    val oldDate = selectedDate
-                    selectedDate = day.date
-                    binding.calendarView.notifyDateChanged(selectedDate!!)
-                    oldDate?.let { d ->
-                        binding.calendarView.notifyDateChanged(
-                            d,
-                            when {
-                                d.month > day.date.month -> DayPosition.OutDate
-                                d.month < day.date.month -> DayPosition.InDate
-                                else -> DayPosition.MonthDate
+
+                val date = state.currentDate.let {
+                    Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+                } ?: Date()
+                addTransactionObserver.launch(date)
+            }
+        }
+
+        if (openAlertDialog.value) {
+            TransactionAddAlertDialog {
+                openAlertDialog.value = false
+            }
+        }
+    }
+
+    @Composable
+    fun BoxScope.TransactionAddButton(onClick: () -> Unit) {
+        FloatingActionButton(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            onClick = onClick
+        ) {
+            Icon(Icons.Filled.Add, "")
+        }
+    }
+
+    @Composable
+    fun TransactionAddAlertDialog(onDismiss: () -> Unit) {
+        AlertDialog(
+            icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
+            title = { Text(stringResource(id = R.string.transaction_create_title)) },
+            text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_ok)) } },
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        )
+    }
+
+    @Composable
+    fun DaysOfWeekTitle(daysOfWeek: List<DayOfWeek>) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            for (dayOfWeek in daysOfWeek) {
+                val weekDayText = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                    .replaceFirstChar { it.uppercaseChar() }
+                Text(
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    text = weekDayText,
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+
+    @Composable
+    fun Day(
+        day: CalendarDay,
+        selectedDay: LocalDate,
+        today: LocalDate,
+        info: List<Pair<Date, Int>>,
+        onClick: () -> Unit
+    ) {
+        val textColorActive = getColor(android.R.attr.textColorPrimary)
+        val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
+        val selectionColor = getColor(color = android.R.attr.colorPrimary).copy(alpha = 0.2f)
+        val todayColor = getColor(android.R.attr.textColorPrimary)
+
+        val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
+        val c1 = colorResource(id = R.color.amountTransfer)
+        val c2 = colorResource(id = R.color.amountPositive)
+        val c3 = colorResource(id = R.color.amountNegative)
+        val c = colorResource(id = R.color.colorPrimary)
+
+        Box(
+            modifier = Modifier
+                .clickable(
+                    enabled = day.position == DayPosition.MonthDate,
+                    onClick = onClick
+                )
+                .drawBehind {
+                    val centers = listOf(10f, 30f, 50f)
+                    val offsetX = (this.size.width - 60) / 2
+                    val offsetY = this.size.height - 80
+
+                    val count = min(9, info.size)
+                    for (i in 0 until count) {
+                        drawPath(
+                            path = Path().apply {
+                                addOval(
+                                    Rect(
+                                        center = Offset(
+                                            x = centers[i % 3] + offsetX,
+                                            y = centers[i / 3] + offsetY
+                                        ),
+                                        radius = 8f
+                                    )
+                                )
+                            },
+                            color = when (info[i].second) {
+                                0 -> c0
+                                1 -> c1
+                                2 -> c2
+                                3 -> c3
+                                else -> c
                             }
                         )
                     }
-                    CoroutineScope(Dispatchers.IO).launch {
-                        val transactionsDate = Date.from(
-                            day.date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+
+
+                    val radius = this.size.minDimension / 2 - 2
+                    if (today == day.date)
+                        drawCircle(
+                            color = todayColor,
+                            radius = radius,
+                            style = Stroke(width = 1.dp.toPx())
                         )
-                        showTransactionsForDay(transactionsDate)
-                    }
                 }
-            }
-
-            override fun bind(container: DayViewContainer, data: CalendarDay) {
-                container.day = data
-                container.binding.calendarDayText.text = data.date.dayOfMonth.toString()
-
-                container.binding.calendarDayText.setTextColor(
-                    if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate)
-                        textColorInactive
-                    else
-                        textColorActive
-                )
-
-                container.binding.selection.background = when {
-                    selectedDate == data.date -> selectionDrawable
-                    today == data.date -> todayDrawable
-                    else -> null
-                }
-//                if (selectedDate == data.date) {
-//                    container.binding.calendarDayText.setTextColor(container.view.context.getResourceColor(android.R.attr.textColorPrimaryInverse))
-//                    container.binding.selection.setBackgroundResource(R.drawable.calendar_day_selected_background)
-//                    container.binding.selection.background = selectionDrawable
-//                } else {
-//                    container.binding.calendarDayText.setTextColor(container.view.context.getResourceColor(android.R.attr.textColorPrimary))
-//                    container.binding.selection.background = null
-//                }
-
-                // Icons
-                info[data.date]?.let {
-                    getDrawable(it)?.let { src ->
-                        container.binding.calendarDayImage.setImageDrawable(src)
-                        container.binding.calendarDayImage.imageAlpha =
-                            if (data.position == DayPosition.OutDate || data.position == DayPosition.InDate) 30 else 255
-                        container.binding.calendarDayImage.visibility = View.VISIBLE
-                    } ?: run {
-                        container.binding.calendarDayImage.visibility = View.GONE
-                    }
-                } ?: run {
-                    container.binding.calendarDayImage.visibility = View.GONE
-                }
-            }
+                .aspectRatio(1f)// This is important for square sizing!
+                .clip(CircleShape)
+                .background(color = if (selectedDay == day.date) selectionColor else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                modifier = Modifier.offset(y = (-16).dp),
+                text = day.date.dayOfMonth.toString(),
+                color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
+            )
         }
-
-        binding.calendarView.monthScrollListener = { month ->
-//            selectedDate?.let {
-//                selectedDate = null
-//                binding.calendarView.notifyDateChanged(it)
-//            }
-//            lifecycleScope.launch {
-//                scheduledTransactionAdapter.setItems(emptyList(), false, requireContext())
-//                transactionAdapter.submitData(PagingData.empty())
-//            }
-            binding.monthYearText.text =
-                "${
-                    month.yearMonth.month.getDisplayName(
-                        TextStyle.FULL,
-                        Locale.getDefault()
-                    )
-                } ${month.yearMonth.year}"
-            CoroutineScope(Dispatchers.IO).launch {
-                refreshEvents(month.yearMonth)
-            }
-        }
-
-        binding.nextMonthImage.setOnClickListener {
-            binding.calendarView.findFirstVisibleMonth()?.let {
-                binding.calendarView.smoothScrollToMonth(it.yearMonth.nextMonth)
-            }
-        }
-
-        binding.previousMonthImage.setOnClickListener {
-            binding.calendarView.findFirstVisibleMonth()?.let {
-                binding.calendarView.smoothScrollToMonth(it.yearMonth.previousMonth)
-            }
-        }
-
-        val currentMonth = YearMonth.now()
-        val startMonth = currentMonth.minusMonths(100)  // Adjust as needed
-        val endMonth = currentMonth.plusMonths(100)  // Adjust as needed
-        val firstDayOfWeek = firstDayOfWeekFromLocale() // Available from the library
-        binding.calendarView.setup(startMonth, endMonth, firstDayOfWeek)
-        binding.calendarView.scrollToMonth(currentMonth)
-
-        transactionAdapter = TransactionAdapter(
-            requireContext(),
-            database,
-            { editTransactionObserver.launch(it) },
-            null
-        )
-        scheduledTransactionAdapter = ScheduledTransactionAdapter(
-            Currency(),
-            PreferencesHelper.getTransactionDateFormat(requireContext()),
-            { id -> editScheduledTransactionObserver.launch(id) }
-        )
-        binding.recyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
-            adapter = ConcatAdapter(scheduledTransactionAdapter, transactionAdapter)
-        }
-
-        binding.addButton.setOnClickListener {
-            if (!database.accountDao.hasItems()) {
-                if (context != null) {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transaction_create_title)
-                        .setMessage(R.string.transaction_cannot_create_without_accounts)
-                        .setPositiveButton(R.string.dialog_ok, null)
-                        .show()
-                }
-                return@setOnClickListener
-            }
-
-            val date = selectedDate?.let {
-                Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
-            } ?: Date()
-            addTransactionObserver.launch(date)
-        }
-
-        // Setting toolbar color programmatically
-        binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
-
-        CoroutineScope(Dispatchers.IO).launch {
-            val date = LocalDate.now()
-            CoroutineScope(Dispatchers.IO).launch {
-                val transactionsDate = Date.from(
-                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-                )
-                showTransactionsForDay(transactionsDate)
-            }
-        }
-
-        return binding.root
     }
 
-//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-//        super.onViewCreated(view, savedInstanceState)
-//
-//        CoroutineScope(Dispatchers.IO).launch {
-//            val date = LocalDate.now()
-//            CoroutineScope(Dispatchers.IO).launch {
-//                val transactionsDate = Date.from(
-//                    date.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-//                )
-//                showTransactionsForDay(transactionsDate)
-//            }
-//        }
-//    }
+    @Composable
+    fun ScheduledTransactionItem(item: ScheduleDetails, onClick: () -> Unit) {
+        val calendar = java.util.Calendar.getInstance(Locale.getDefault())
+        calendar.time = item.transaction.nextPayDate
+        calendar.resetTime()
+        val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
+        highLightCalendar.resetTime()
+        val highlightColor = colorResource(
+            id = if (calendar < highLightCalendar)
+                R.color.amountNegative
+            else if (calendar == highLightCalendar) {
+                R.color.today
+            } else {
+                highLightCalendar.add(java.util.Calendar.DATE, 2)
+                if (calendar <= highLightCalendar)
+                    R.color.amountPositive
+                else
+                    R.color.transparent
+            }
+        )
+
+        ConstraintLayout(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 5.dp)
+                .clickable(onClick = onClick)
+        ) {
+            val (highlight, iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
+
+            Row(
+                modifier = Modifier
+                    .constrainAs(highlight) {
+                        height = Dimension.fillToConstraints
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                        bottom.linkTo(parent.bottom)
+                    }
+                    .width(10.dp)
+                    .background(color = highlightColor)
+            ) {}
+            Row(
+                modifier = Modifier
+                    .constrainAs(iconAndDateLayout) {
+                        height = Dimension.fillToConstraints
+                        top.linkTo(parent.top)
+                        start.linkTo(highlight.end)
+                        bottom.linkTo(parent.bottom)
+                    }
+            ) {
+                val once = item.transaction.type === ScheduleType.Once
+                DrawableResource(
+                    drawableResId = if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
+                )
+                Column {
+                    //Year
+                    val year = item.transaction.nextPayDate.getDateYear()
+                    if (year != DateTimeHelper.year) {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = year.toString(),
+                            textAlign = TextAlign.End,
+                            color = getColor(color = android.R.attr.textColorPrimary),
+                            fontSize = 9.sp
+                        )
+                    }
+                    //Date
+                    Text(
+                        text = _dateFormat.format(item.transaction.nextPayDate),
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(categoryLayout) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(iconAndDateLayout.end, margin = 8.dp)
+                        end.linkTo(amountLayout.start, margin = 8.dp)
+                        top.linkTo(parent.top)
+                    }
+            ) {
+                //Category or transfer
+                val categoryText = getScheduleCategoryString(item)
+                if (categoryText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = categoryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Receiver
+                val receiverText = getScheduleReceiverString(item)
+                if (receiverText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = receiverText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Project
+                if (item.hasSplits || !item.projectName.isNullOrBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Memo
+                if (!item.transaction.memo.isNullOrBlank())
+                    Text(
+                        text = MemoTemplatesHelper.processTemplates(
+                            LocalContext.current,
+                            item.transaction.memo,
+                            item.transaction.nextPayDate
+                        ) ?: "",
+                        fontSize = 10.sp,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+            }
+            Column(
+                modifier = Modifier
+                    .constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = item.currency.amountToText(item.transaction.amount),
+                    color = colorResource(
+                        id = when {
+                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
+                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
+                            else -> R.color.amountNegative
+                        }
+                    )
+                )
+                Text(
+                    text = item.accountName ?: "[unknown]",
+                    fontSize = 11.sp
+                )
+            }
+        }
+    }
+
+    @Composable
+    fun TransactionItem(item: TransactionDetails, onClick: () -> Unit) {
+        ConstraintLayout(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 5.dp)
+                .clickable(onClick = onClick)
+        ) {
+            val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
+
+            ConstraintLayout(
+                modifier = Modifier
+                    .constrainAs(iconsLayout) {
+                        top.linkTo(parent.top)
+                        start.linkTo(parent.start)
+                    }
+                    .padding(top = 2.dp, end = 2.dp, start = 0.dp)
+            ) {
+                val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
+                //Income or Expense
+                DrawableResource(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .constrainAs(transactionIcon) {
+                            bottom.linkTo(parent.bottom, margin = 10.dp)
+                            end.linkTo(parent.end, margin = 4.dp)
+                            start.linkTo(parent.start, margin = 4.dp)
+                            top.linkTo(parent.top, margin = 10.dp)
+                        },
+                    drawableResId = when {
+                        item.transaction.otherTransactionId != null -> R.drawable.ic_arrow_transfer_24dp
+                        item.transaction.amount > BigDecimal.ZERO -> R.drawable.ic_arrow_income_24dp
+                        else -> R.drawable.ic_arrow_expense_24dp
+                    }
+                )
+                //Location
+                DrawableResource(
+                    modifier = Modifier
+                        .size(if (item.hasLocation) 9.dp else 0.dp)
+                        .constrainAs(locationIcon) {
+                            bottom.linkTo(parent.bottom, margin = 5.dp)
+                            start.linkTo(parent.start)
+                        },
+                    drawableResId = R.drawable.ic_my_location_black_24dp
+                )
+                //Images
+                DrawableResource(
+                    modifier = Modifier
+                        .size(if (item.hasImages) 10.dp else 0.dp)
+                        .constrainAs(imagesIcon) {
+                            top.linkTo(parent.top, margin = 1.dp)
+                            start.linkTo(parent.start)
+                        },
+                    drawableResId = R.drawable.ic_attach_file_black_24dp
+                )
+                //Confirmation
+                if (item.transaction.isConfirmed)
+                    DrawableResource(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .constrainAs(confirmationIcon) {
+                                bottom.linkTo(parent.bottom, margin = 8.dp)
+                                end.linkTo(parent.end)
+                            },
+                        drawableResId = R.drawable.ic_confirmed_black_24dp
+                    )
+            }
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(dateAndNumberLayout) {
+                        start.linkTo(iconsLayout.end)
+                        top.linkTo(parent.top)
+                    }
+            ) {
+                //Year
+                val year = item.transaction.date.getDateYear()
+                if (year != DateTimeHelper.year) {
+                    Text(
+                        text = year.toString(),
+                        textAlign = TextAlign.End,
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 9.sp
+                    )
+                }
+                //Date
+                Text(
+                    text = _dateFormat.format(item.transaction.date),
+                    color = getColor(color = android.R.attr.textColorPrimary),
+                    fontSize = 12.sp
+                )
+                //Time
+                if (_showTime)
+                    Text(
+                        text = _timeFormat.format(item.transaction.date),
+                        color = getColor(color = android.R.attr.textColorPrimary),
+                        fontSize = 9.sp
+                    )
+                //Number
+                if (!item.transaction.number.isNullOrBlank())
+                    Text(
+                        text = item.transaction.number?.trim() ?: "",
+                        fontSize = 8.sp
+                    )
+            }
+
+            Column(
+                modifier = Modifier
+                    .constrainAs(categoryLayout) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(dateAndNumberLayout.end, margin = 8.dp)
+                        end.linkTo(amountLayout.start, margin = 8.dp)
+                        top.linkTo(parent.top)
+                        bottom.linkTo(parent.bottom)
+                    }
+            ) {
+                //Category or transfer
+                val paymentSourceText = getSourceString(item)
+                if (paymentSourceText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = paymentSourceText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                val paymentDestText = getDestString(item)
+                if (paymentDestText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = paymentDestText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Receiver
+                if (!item.receiverName.isNullOrBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = item.receiverName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Project
+                if (!item.projectName.isNullOrBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = item.projectName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+                //Memo
+                val memoText = MemoTemplatesHelper.processTemplates(
+                    LocalContext.current,
+                    item.transaction.memo,
+                    item.transaction.date
+                ) ?: ""
+                if (memoText.isNotBlank())
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = memoText,
+                        fontSize = 10.sp,
+                        color = getColor(color = android.R.attr.textColorPrimary)
+                    )
+            }
+            Column(
+                modifier = Modifier
+                    .constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = item.currency.amountToText(item.transaction.amount),
+                    color = colorResource(
+                        id = when {
+                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
+                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
+                            else -> R.color.amountNegative
+                        }
+                    )
+                )
+                Text(
+                    text = item.accountName ?: "[unknown]",
+                    fontSize = 11.sp
+                )
+            }
+        }
+    }
+
+    @Composable
+    fun DrawableResource(drawableResId: Int, modifier: Modifier = Modifier) {
+        val painter = painterResource(id = drawableResId)
+        Image(
+            painter = painter,
+            contentDescription = "",
+            modifier = modifier
+        )
+    }
+
+    @Composable
+    fun getColor(color: Int): Color {
+        return colorResource(LocalContext.current.getColorFromAttrs(color).resourceId)
+    }
+
+    @Composable
+    fun getSourceString(item: TransactionDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            if (item.accountType == AccountType.Loan)
+                return stringResource(
+                    id = if (item.transaction.amount > BigDecimal.ZERO)
+                        R.string.transfer_from_debt_to_account_positive
+                    else
+                        R.string.transfer_from_debt_to_account_negative
+                )
+            else if (item.otherAccountType == AccountType.Loan)
+                return stringResource(
+                    id = if (item.transaction.amount > BigDecimal.ZERO)
+                        R.string.transfer_from_account_to_debt_positive
+                    else
+                        R.string.transfer_from_account_to_debt_negative
+                )
+            else
+                return stringResource(
+                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
+                    item.otherAccountName ?: "<unknown>"
+                )
+        } else if (item.hasSplits)
+            return stringResource(id = R.string.has_splits_text)
+        else if (!item.categoryName.isNullOrBlank())
+            return item.categoryName
+        else
+            return ""
+    }
+
+    @Composable
+    fun getDestString(item: TransactionDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return if (item.accountType == AccountType.Loan)
+                "[${item.accountName ?: "<unknown>"}]"
+            else if (item.otherAccountType == AccountType.Loan)
+                "[${item.otherAccountName ?: "<unknown>"}]"
+            else
+                stringResource(
+                    id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
+                    item.accountName ?: "<unknown>"
+                )
+        }
+        return ""
+    }
+
+    @Composable
+    fun getScheduleCategoryString(item: ScheduleDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return stringResource(
+                id = R.string.schedule_transfer_source,
+                if (item.transaction.amount < BigDecimal.ZERO)
+                    item.accountName ?: "<unknown>"
+                else
+                    item.otherAccountName ?: "<unknown>",
+            )
+        }
+        return item.categoryName ?: ""
+    }
+
+    @Composable
+    fun getScheduleReceiverString(item: ScheduleDetails): String {
+        if (item.transaction.otherTransactionId != null) {
+            return stringResource(
+                id = R.string.schedule_transfer_dest,
+                if (item.transaction.amount < BigDecimal.ZERO)
+                    item.otherAccountName ?: "<unknown>"
+                else
+                    item.accountName ?: "<unknown>",
+            )
+        }
+        return item.receiverName ?: ""
+    }
+
+    private fun Context.getColorFromAttrs(attr: Int): TypedValue {
+        return TypedValue().apply {
+            theme.resolveAttribute(attr, this, true)
+        }
+    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -329,156 +824,7 @@ class CalendarViewFragment : FragmentBase() {
 
     private fun transactionCallback(changed: Boolean) {
         if (changed)
-            refreshCalendar()
-    }
-
-    private fun refreshCalendar() {
-        CoroutineScope(Dispatchers.IO).launch {
-            binding.calendarView.findFirstVisibleMonth()?.let {
-                refreshEvents(it.yearMonth)
-            }
-        }
-        CoroutineScope(Dispatchers.IO).launch {
-            binding.calendarView.notifyCalendarChanged()
-        }
-    }
-
-    private suspend fun refreshEvents(month: YearMonth) {
-        val startDate = Date.from(
-            month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-        )
-        val endDate = Date.from(
-            month.atDay(month.lengthOfMonth()).plusDays(6).atStartOfDay()
-                .atZone(ZoneId.systemDefault()).toInstant()
-        )
-        Log.d("Calendar", "startDate=$startDate")
-        Log.d("Calendar", "endDate=$endDate")
-
-
-        val transactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
-        val transactions = database.transactionDao.getTransactionsFlow(transactionQuery).first()
-        val scheduledTransactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type<>0 ORDER BY NextPayDate",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
-        val schedules =
-            database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery).first()
-
-        info.clear()
-        val sg = schedules.groupBy {
-            it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
-                .toLocalDate()
-        }
-        val tg = transactions.groupBy {
-            it.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
-                .toLocalDate()
-        }
-        (sg.keys + tg.keys).forEach {
-            val sl = sg[it]?.map { x -> x.date to 0 } ?: emptyList()
-            val tl = tg[it]?.map { x ->
-                val key = when {
-                    x.otherTransactionId != null -> 1
-                    x.otherTransactionId == null && x.amount > BigDecimal.ZERO -> 2
-                    x.otherTransactionId == null && x.amount <= BigDecimal.ZERO -> 3
-                    else -> 4
-                }
-                x.date to key
-            } ?: emptyList()
-            info[it] = (sl + tl).sortedBy { x -> x.first }
-        }
-        withContext(Dispatchers.Main) {
-            _binding?.calendarView?.notifyCalendarChanged()
-        }
-    }
-
-    private fun getDrawable(data: List<Pair<Date, Int>>): Drawable? {
-        val count = min(9, data.size)
-        val paths = ArrayList<VectorDrawableCreator.PathData>()
-        for (i in 0 until count) {
-            val color = when (data[i].second) {
-                0 -> R.color.colorAccentLight// R.color.colorAccent
-                1 -> R.color.amountTransfer
-                2 -> R.color.amountPositive
-                3 -> R.color.amountNegative
-                else -> R.color.colorPrimary
-            }
-            paths.add(
-                getDot(
-                    i / 3,
-                    i % 3,
-                    ContextCompat.getColor(requireContext(), color)
-                )
-            )
-        }
-        if (paths.isEmpty())
-            return null
-
-        val drawable =
-            VectorDrawableCreator.getVectorDrawable(requireContext(), 24, 24, 24f, 24f, paths)
-                ?: return null
-
-        return drawable
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private fun getDot(row: Int, col: Int, color: Int): VectorDrawableCreator.PathData {
-        val centers = listOf(4, 12, 20)
-        val data = "M${centers[col] - 3},${centers[row]}a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
-        return VectorDrawableCreator.PathData(data, color)
-    }
-
-    private suspend fun showTransactionsForDay(selectedDate: Date) {
-        if (::job.isInitialized)
-            job.cancel()
-        job = Job()
-
-        val preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext())
-        CoroutineScope(Dispatchers.IO + job).launch {
-            combine(
-                database.scheduledTransactionDao
-                    .getScheduleOnDate(DateTypeConverter.toString(selectedDate)),
-                database.currencyRepo.observeAll
-            ) { details, currencies ->
-                currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-                val mainCurrency = currencies.first { it.isMain }
-                details.forEach { item ->
-                    item.currency =
-                        currencies.firstOrNull { it.id == item.account?.currencyId }
-                            ?: mainCurrency
-                }
-                details
-            }
-                .take(1)
-                .collect {
-                    withContext(Dispatchers.Main) {
-                        scheduledTransactionAdapter.setItems(it, false, requireContext())
-                    }
-                }
-        }
-
-        CoroutineScope(Dispatchers.IO + job).launch {
-            val query = SimpleSQLiteQuery(
-                "SELECT * FROM `Transaction` WHERE date(Date)=date(?) ORDER BY Date",
-                arrayOf(DateTypeConverter.toString(selectedDate))
-            )
-            val factory = database.transactionDao.getTransactions(query)
-            val config = PagingConfig(
-                enablePlaceholders = true,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50
-            )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-                .take(1)
-                .collect { transactionAdapter.submitData(it) }
-        }
+            viewModel.onEvent(CalendarEvent.Refresh)
     }
 
     companion object {
