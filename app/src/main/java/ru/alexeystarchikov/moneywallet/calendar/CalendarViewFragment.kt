@@ -603,7 +603,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 val year = item.transaction.date.getDateYear()
                 if (year != DateTimeHelper.year) {
                     Text(
-                        modifier = Modifier.fillMaxWidth(),
                         text = year.toString(),
                         textAlign = TextAlign.End,
                         color = getColor(color = android.R.attr.textColorPrimary),
@@ -626,7 +625,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Number
                 if (!item.transaction.number.isNullOrBlank())
                     Text(
-                        modifier = Modifier.fillMaxWidth(),
                         text = item.transaction.number?.trim() ?: "",
                         fontSize = 8.sp
                     )
