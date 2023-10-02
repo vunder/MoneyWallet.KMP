@@ -5,8 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import java.time.LocalDate
@@ -59,13 +60,13 @@ class CalendarViewModel @Inject constructor(
 
     private fun getMonthData(month: YearMonth) {
         state = state.copy(currentMonth = month)
-        viewModelScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             infos = useCases.getMonthlyEventUseCase(month)
         }
     }
 
     private fun selectDay(day: LocalDate, preserveDecimals: Boolean) {
-        viewModelScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             val transactionsDate = Date.from(
                 day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
             )
