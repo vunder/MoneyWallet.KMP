@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -61,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -222,20 +220,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
                     items(
-                        items = state.scheduledTransactions,
+                        count = state.scheduledTransactions.size + state.transactions.size,
 //                        key = { it.transaction.id }
-                    ) {
-                        ScheduledTransactionItem(item = it)
-                    }
-                }
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    items(
-                        items = state.transactions,
-//                        key = { it.transaction.id }
-                    ) {
-                        TransactionItem(item = it)
+                    ) { index ->
+                        if (index < state.scheduledTransactions.size)
+                            ScheduledTransactionItem(item = state.scheduledTransactions[index])
+                        else
+                            TransactionItem(item = state.transactions[index - state.scheduledTransactions.size])
                     }
                 }
             }
