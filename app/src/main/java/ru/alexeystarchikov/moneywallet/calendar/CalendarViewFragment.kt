@@ -143,17 +143,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     fun Calendar() {
         val state = viewModel.state
-
-        if (!viewModel.state.hasCurrentDate) {
-            viewModel.onEvent(
-                CalendarEvent.SelectDay(
-                    LocalDate.now(), PreferencesHelper.getPreserveDecimals(
-                        LocalContext.current
-                    )
-                )
-            )
-        }
-
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
