@@ -70,6 +70,7 @@ class CalendarViewModel @Inject constructor(
                 day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
             )
             state = state.copy(
+                hasCurrentDate = true,
                 currentDate = day,
                 scheduledTransactions = useCases.getScheduledTransactionsUseCase(
                     transactionsDate,

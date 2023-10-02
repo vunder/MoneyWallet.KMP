@@ -124,15 +124,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         )
         _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
-    }
 
-    @Composable
-    override fun ComposableContent() {
-        Calendar()
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
         viewModel.onEvent(
             CalendarEvent.SelectDay(
                 LocalDate.now(),
@@ -141,14 +133,30 @@ class CalendarViewFragment : ComposableFragmentBase() {
         )
     }
 
+    @Composable
+    override fun ComposableContent() {
+        Calendar()
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Calendar() {
+        val state = viewModel.state
+
+        if (!viewModel.state.hasCurrentDate) {
+            viewModel.onEvent(
+                CalendarEvent.SelectDay(
+                    LocalDate.now(), PreferencesHelper.getPreserveDecimals(
+                        LocalContext.current
+                    )
+                )
+            )
+        }
+
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
         val daysOfWeek = remember { daysOfWeek() }
-        val state = viewModel.state
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
@@ -458,6 +466,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 val year = item.transaction.date.getDateYear()
                 if (year != DateTimeHelper.year) {
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = year.toString(),
                         textAlign = TextAlign.End,
                         color = getColor(color = android.R.attr.textColorPrimary),
@@ -480,6 +489,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Number
                 if (!item.transaction.number.isNullOrBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = item.transaction.number?.trim() ?: "",
                         fontSize = 8.sp
                     )
@@ -498,6 +508,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 val paymentSourceText = getSourceString(item)
                 if (paymentSourceText.isNotBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = paymentSourceText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -506,6 +517,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 val paymentDestText = getDestString(item)
                 if (paymentDestText.isNotBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = paymentDestText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -514,6 +526,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Receiver
                 if (!item.receiverName.isNullOrBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = item.receiverName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -524,6 +537,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Project
                 if (!item.projectName.isNullOrBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = item.projectName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -532,6 +546,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 //Memo
                 if (!item.transaction.memo.isNullOrBlank())
                     Text(
+                        modifier = Modifier.fillMaxWidth(),
                         text = MemoTemplatesHelper.processTemplates(
                             LocalContext.current,
                             item.transaction.memo,
@@ -560,7 +575,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     )
                 )
                 Text(
-                    text = item.accountName ?: "[UNKNOWN]",
+                    text = item.accountName ?: "[unknown]",
                     fontSize = 11.sp
                 )
             }
