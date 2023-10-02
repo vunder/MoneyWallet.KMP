@@ -7,7 +7,6 @@ import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -148,12 +146,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         )
         val today = remember { LocalDate.now() }
         if (!calendarState.isScrollInProgress)
-            viewModel.onEvent(
-                CalendarEvent.MonthScroll(
-                    calendarState.firstVisibleMonth.yearMonth,
-                    PreferencesHelper.getPreserveDecimals(LocalContext.current)
-                )
-            )
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
         val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
@@ -301,12 +294,20 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val c2 = colorResource(id = R.color.amountPositive)
         val c3 = colorResource(id = R.color.amountNegative)
         val c = colorResource(id = R.color.colorPrimary)
+        val context = LocalContext.current
 
         Box(
             modifier = Modifier
                 .clickable(
                     enabled = day.position == DayPosition.MonthDate,
-                    onClick = { viewModel.onEvent(CalendarEvent.SelectDay(day.date)) }
+                    onClick = {
+                        viewModel.onEvent(
+                            CalendarEvent.SelectDay(
+                                day.date,
+                                PreferencesHelper.getPreserveDecimals(context)
+                            )
+                        )
+                    }
                 )
                 .drawBehind {
                     val centers = listOf(10f, 30f, 50f)

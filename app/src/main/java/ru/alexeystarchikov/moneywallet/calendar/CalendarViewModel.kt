@@ -1,15 +1,16 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Date
 import javax.inject.Inject
@@ -24,32 +25,46 @@ class CalendarViewModel @Inject constructor(
     var infos by mutableStateOf(emptyMap<LocalDate, List<Pair<Date, Int>>>())
 
     fun onEvent(event: CalendarEvent) {
+        Log.d("CalendarViewModel", "CalendarViewModel.onEvent $event")
         when (event) {
-            is CalendarEvent.SelectDay -> state = state.copy(currentDate = event.value)
-            is CalendarEvent.MonthScroll -> {
+            is CalendarEvent.SelectDay -> {
                 preserveDecimals = event.preserveDecimals
-                viewModelScope.launch {
-                    infos = useCases.getMonthlyEventUseCase(event.value)
-                    val transactionsDate = Date.from(
-                        state.currentDate.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-                    )
-                    state = state.copy(
-                        scheduledTransactions = useCases.getScheduledTransactionsUseCase(
-                            transactionsDate,
-                            event.preserveDecimals
-                        ),
-                        transactions = useCases.getTransactionsUseCase(
-                            transactionsDate,
-                            event.preserveDecimals
-                        ),
-                        currentMonth = event.value
-                    )
-                }
+                selectDay(event.value, event.preserveDecimals)
             }
 
-            is CalendarEvent.Refresh -> onEvent(
-                CalendarEvent.MonthScroll(
-                    state.currentMonth,
+            is CalendarEvent.MonthScroll -> {
+                if (state.currentMonth == event.value)
+                    return
+                getMonthData(event.value)
+            }
+
+            is CalendarEvent.Refresh -> {
+                getMonthData(state.currentMonth ?: YearMonth.now())
+                selectDay(state.currentDate, preserveDecimals)
+            }
+        }
+    }
+
+    private fun getMonthData(month: YearMonth) {
+        state = state.copy(currentMonth = month)
+        viewModelScope.launch {
+            infos = useCases.getMonthlyEventUseCase(month)
+        }
+    }
+
+    private fun selectDay(day: LocalDate, preserveDecimals: Boolean) {
+        viewModelScope.launch {
+            val transactionsDate = Date.from(
+                day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
+            )
+            state = state.copy(
+                currentDate = day,
+                scheduledTransactions = useCases.getScheduledTransactionsUseCase(
+                    transactionsDate,
+                    preserveDecimals
+                ),
+                transactions = useCases.getTransactionsUseCase(
+                    transactionsDate,
                     preserveDecimals
                 )
             )

@@ -9,5 +9,5 @@ data class CalendarUiState(
     val currentDate: LocalDate = LocalDate.now(),
     val scheduledTransactions: List<ScheduledTransactionDetails> = emptyList(),
     val transactions: List<TransactionDetails> = emptyList(),
-    val currentMonth: YearMonth = YearMonth.now()
+    val currentMonth: YearMonth? = null
 )
