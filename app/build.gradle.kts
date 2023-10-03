@@ -14,12 +14,12 @@ plugins {
     id("ru.cian.huawei-publish-gradle-plugin")
 }
 
-val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDefault())
-if (taskName.contains("google") || taskName.contains("rustore")) {
+val taskName = gradle.startParameter.taskNames.toString()
+if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
 //    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
     apply(plugin = "com.google.gms.google-services")
 }
-if (taskName.contains("huawei")) {
+if (taskName.contains("huawei", true)) {
 //    apply<com.huawei.agconnect.agcp.AGCPlugin>()
     apply(plugin = "com.huawei.agconnect")
 //    agcp {

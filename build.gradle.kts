@@ -30,12 +30,12 @@ buildscript {
 //        // NOTE: Do not place your application dependencies here; they belong
 //        // in the individual module build.gradle files
 
-        val taskName = gradle.startParameter.taskNames.toString().lowercase()
-        if (taskName.contains("google") || taskName.contains("rustore"))
+        val taskName = gradle.startParameter.taskNames.toString()
+        if (taskName.contains("google", true) || taskName.contains("rustore", true))
             classpath("com.google.gms:google-services:4.3.14")
         // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         // TODO: Apply conditionally
-        if (taskName.contains("huawei")) {
+        if (taskName.contains("huawei", true)) {
             classpath("com.android.tools.build:gradle:8.1.2")
             classpath("com.huawei.agconnect:agcp:1.9.1.300")
         }
