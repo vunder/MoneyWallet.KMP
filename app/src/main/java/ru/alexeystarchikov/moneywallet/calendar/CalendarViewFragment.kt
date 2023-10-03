@@ -36,9 +36,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -137,12 +139,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val state = viewModel.state
-        Calendar(state)
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun Calendar(state: CalendarUiState) {
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
@@ -162,35 +158,20 @@ class CalendarViewFragment : ComposableFragmentBase() {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
         val coroutineScope = rememberCoroutineScope()
-        val openAlertDialog = remember { mutableStateOf(false) }
+        var openAlertDialogState by remember { mutableStateOf(false) }
         val context = LocalContext.current
         Box {
             Column {
-                TopAppBar(
-                    title = {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            text = monthYearText
-                        )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            coroutineScope.launch {
-                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
-                            }
-                        }) {
-                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                CalendarToolbar(
+                    monthYearText,
+                    onPrevMonth = {
+                        coroutineScope.launch {
+                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
                         }
                     },
-                    actions = {
-                        IconButton(onClick = {
-                            coroutineScope.launch {
-                                calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
-                            }
-                        }) {
-                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                    onNextMonth = {
+                        coroutineScope.launch {
+                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
                         }
                     }
                 )
@@ -213,29 +194,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         }
                     }
                 )
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 8.dp)
-                ) {
-                    items(
-                        count = state.scheduledTransactions.size + state.transactions.size,
-//                        key = { it.transaction.id }
-                    ) { index ->
-                        if (index < state.scheduledTransactions.size) {
-                            ScheduledTransactionItem(item = state.scheduledTransactions[index]) {
-                                editScheduledTransactionObserver.launch(state.scheduledTransactions[index].transaction.id)
-                            }
-                        } else {
-                            val transactionIndex = index - state.scheduledTransactions.size
-                            TransactionItem(item = state.transactions[transactionIndex]) {
-                                editTransactionObserver.launch(state.transactions[transactionIndex].transaction.id)
-                            }
-                        }
-                    }
-                }
+                TransactionsForDay(state.scheduledTransactions, state.transactions)
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
-                    openAlertDialog.value = true
+                    openAlertDialogState = true
                     return@TransactionAddButton
                 }
 
@@ -246,11 +209,36 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
         }
 
-        if (openAlertDialog.value) {
+        if (openAlertDialogState) {
             TransactionAddAlertDialog {
-                openAlertDialog.value = false
+                openAlertDialogState = false
             }
         }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun CalendarToolbar(monthYearText: String, onPrevMonth: () -> Unit, onNextMonth: () -> Unit) {
+        TopAppBar(
+            title = {
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                    text = monthYearText
+                )
+            },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
+            navigationIcon = {
+                IconButton(onClick = onPrevMonth) {
+                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                }
+            },
+            actions = {
+                IconButton(onClick = onNextMonth) {
+                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                }
+            }
+        )
     }
 
     @Composable
@@ -370,6 +358,33 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 text = day.date.dayOfMonth.toString(),
                 color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
             )
+        }
+    }
+
+    @Composable
+    fun TransactionsForDay(
+        scheduledTransactions: List<ScheduleDetails>,
+        transactions: List<TransactionDetails>
+    ) {
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 8.dp)
+        ) {
+            items(
+                count = scheduledTransactions.size,
+                key = { index -> scheduledTransactions[index].transaction.id }
+            ) { index ->
+                ScheduledTransactionItem(item = scheduledTransactions[index]) {
+                    editScheduledTransactionObserver.launch(scheduledTransactions[index].transaction.id)
+                }
+            }
+            items(
+                count = transactions.size,
+                key = { index -> transactions[index].transaction.id }
+            ) { index ->
+                TransactionItem(item = transactions[index]) {
+                    editTransactionObserver.launch(transactions[index].transaction.id)
+                }
+            }
         }
     }
 
