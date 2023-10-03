@@ -36,9 +36,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -162,7 +164,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
         }
         val coroutineScope = rememberCoroutineScope()
-        val openAlertDialog = remember { mutableStateOf(false) }
+        var openAlertDialogState by remember { mutableStateOf(false) }
         val context = LocalContext.current
         Box {
             Column {
@@ -235,7 +237,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
-                    openAlertDialog.value = true
+                    openAlertDialogState = true
                     return@TransactionAddButton
                 }
 
@@ -246,9 +248,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
         }
 
-        if (openAlertDialog.value) {
+        if (openAlertDialogState) {
             TransactionAddAlertDialog {
-                openAlertDialog.value = false
+                openAlertDialogState = false
             }
         }
     }
