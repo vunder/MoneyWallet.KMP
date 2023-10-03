@@ -346,7 +346,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                 2 -> c2
                                 3 -> c3
                                 else -> c
-                            }
+                            },
+                            alpha = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) 0.2f else 1f
                         )
                     }
 
