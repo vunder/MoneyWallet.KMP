@@ -45,8 +45,8 @@ class GetFiscalYearRangeUseCase {
             "ET", "Ethiopia" -> {
                 // 8 July
                 val s = now.backToMonth(7).atDay(8)
-                dates[0] = s.toStartDate()
-                dates[1] = s.plusYears(1).minusDays(1).toEndDate()
+                dates[0] = s.toDateWithoutTime()
+                dates[1] = s.plusYears(1).toDateWithoutTime()
                 return
             }
 
@@ -65,8 +65,8 @@ class GetFiscalYearRangeUseCase {
             "IQ", "Iran" -> {
                 // 21 March
                 val s = now.backToMonth(3).atDay(21)
-                dates[0] = s.toStartDate()
-                dates[1] = s.plusYears(1).minusDays(1).toEndDate()
+                dates[0] = s.toDateWithoutTime()
+                dates[1] = s.plusYears(1).toDateWithoutTime()
                 return
             }
 
@@ -85,8 +85,8 @@ class GetFiscalYearRangeUseCase {
             "NP", "Nepal" -> {
                 // 16 July
                 val s = now.backToMonth(7).atDay(16)
-                dates[0] = s.toStartDate()
-                dates[1] = s.plusYears(1).minusDays(1).toEndDate()
+                dates[0] = s.toDateWithoutTime()
+                dates[1] = s.plusYears(1).toDateWithoutTime()
                 return
             }
 
@@ -138,9 +138,9 @@ class GetFiscalYearRangeUseCase {
             }
         }
 
-        val endMonth = startMonth.plusMonths(11)
+        val endMonth = startMonth.plusYears(1)
 
-        dates[0] = startMonth.atStartOfMonth().toStartDate()
-        dates[1] = endMonth.atEndOfMonth().toEndDate()
+        dates[0] = startMonth.atStartOfMonth().toDateWithoutTime()
+        dates[1] = endMonth.atStartOfMonth().toDateWithoutTime()
     }
 }

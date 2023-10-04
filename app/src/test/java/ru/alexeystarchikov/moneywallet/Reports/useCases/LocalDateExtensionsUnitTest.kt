@@ -10,28 +10,15 @@ class LocalDateExtensionsUnitTest {
     private val _dateFormatter = SimpleDateFormat("d.M.Y")
 
     @Test
-    fun `toStartDate should return the beginning of the day`() {
-        val date = LocalDate.now().toStartDate()
+    fun `toDateWithoutTime should return the beginning of the day`() {
+        val date = LocalDate.now().toDateWithoutTime()
         Assert.assertEquals("00:00:00", _timeFormatter.format(date))
     }
 
     @Test
-    fun `toStartDate should not change date`() {
+    fun `toDateWithoutTime should not change date`() {
         val now = LocalDate.now()
-        val date = now.toStartDate()
-        Assert.assertEquals("${now.dayOfMonth}.${now.monthValue}.${now.year}", _dateFormatter.format(date))
-    }
-
-    @Test
-    fun `toEndDate should return the end of the day`() {
-        val date = LocalDate.now().toEndDate()
-        Assert.assertEquals("23:59:59", _timeFormatter.format(date))
-    }
-
-    @Test
-    fun `toEndDate should not change date`() {
-        val now = LocalDate.now()
-        val date = now.toEndDate()
+        val date = now.toDateWithoutTime()
         Assert.assertEquals("${now.dayOfMonth}.${now.monthValue}.${now.year}", _dateFormatter.format(date))
     }
 }
