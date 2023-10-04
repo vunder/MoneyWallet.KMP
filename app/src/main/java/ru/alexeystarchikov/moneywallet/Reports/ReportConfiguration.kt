@@ -5,11 +5,9 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.time.YearMonth
 import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
@@ -96,8 +94,6 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 )
                 CrashesHelper.logError(e, properties)
             }
-        } else if (range == ReportDateRange.Year) {
-            GetFiscalYearRangeUseCase()(YearMonth.now(), dates)
         } else {
             range.getDates(dates)
         }
