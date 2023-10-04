@@ -3,16 +3,23 @@ package ru.alexeystarchikov.moneywallet.Reports.useCases
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
-import java.text.DateFormat
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Date
+import java.util.Locale
 
-class GetFiscalYearRangeUseCaseUnitTest {
+@RunWith(Parameterized::class)
+class GetFiscalYearRangeUseCaseUnitTest(
+    private val country: String,
+    private val range: String
+) {
     private lateinit var _sut: GetFiscalYearRangeUseCase
     private lateinit var _now: YearMonth
     private val _dates = arrayOf<Date?>(null, null)
-    private val _formatter = SimpleDateFormat("dd.MM.yyy HH:mm:ss.SSS")
+    private val _formatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss.SSS")
+    private val _formatter1 = SimpleDateFormat("dd.MM.yyyy")
 
     @Before
     fun setUp() {
@@ -22,11 +29,23 @@ class GetFiscalYearRangeUseCaseUnitTest {
     }
 
     @Test
-    fun `should test something`() {
-        _sut(_now, _dates)
-        DateFormat.getDateTimeInstance()
+    fun `should calculate fiscal year range`() {
+        _sut(_now, _dates, Locale.getAvailableLocales().first { it.country == country })
 
-        Assert.assertEquals("01.01.2023 00:00:00.000", _formatter.format(_dates[0]))
-        Assert.assertEquals("31.12.2023 23:59:59.999", _formatter.format(_dates[1]))
+        Assert.assertEquals(
+            "Fiscal year for country $country",
+            range,
+            "${_formatter1.format(_dates[0])} - ${_formatter1.format(_dates[1])}"
+        )
+    }
+
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters
+        fun data(): List<Array<Any>> =
+            listOf(
+                arrayOf("AU", "01.07.2023 - 30.06.2024"),
+                arrayOf("AT", "01.01.2023 - 31.12.2023")
+            )
     }
 }
