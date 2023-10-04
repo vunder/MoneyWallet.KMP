@@ -10,8 +10,6 @@ plugins {
 
     id("com.google.gms.google-services") version "4.3.14" apply false
 
-    id("de.mannodermaus.android-junit5") version "1.8.2.1" apply false
-
     id("com.github.ben-manes.versions") version "0.47.0" apply false
     id("com.github.triplet.play") version "3.8.4" apply false
     id("ru.cian.huawei-publish-gradle-plugin") version "1.3.6" apply false

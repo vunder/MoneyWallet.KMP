@@ -4,6 +4,7 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Date
 
@@ -11,7 +12,7 @@ class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _sut: GetFiscalYearRangeUseCase
     private lateinit var _now: YearMonth
     private val _dates = arrayOf<Date?>(null, null)
-    private val _formatter = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+    private val _formatter = SimpleDateFormat("dd.MM.yyy HH:mm:ss.SSS")
 
     @Before
     fun setUp() {
@@ -23,8 +24,9 @@ class GetFiscalYearRangeUseCaseUnitTest {
     @Test
     fun `should test something`() {
         _sut(_now, _dates)
+        DateFormat.getDateTimeInstance()
 
-        Assert.assertEquals("1/1/23, 12:00:00 AM", _formatter.format(_dates[0]))
-        Assert.assertEquals("12/31/23, 11:59:59 PM", _formatter.format(_dates[1]))
+        Assert.assertEquals("01.01.2023 00:00:00.000", _formatter.format(_dates[0]))
+        Assert.assertEquals("31.12.2023 23:59:59.999", _formatter.format(_dates[1]))
     }
 }
