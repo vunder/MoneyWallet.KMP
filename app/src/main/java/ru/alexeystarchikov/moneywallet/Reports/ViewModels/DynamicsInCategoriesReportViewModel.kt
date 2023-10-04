@@ -13,7 +13,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
+class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
+    CustomReportViewModel(database) {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
@@ -27,9 +28,10 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         //Date range
         val dates = arrayOfNulls<Date>(2)
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-                "(%s) / (%s)",
-                currencyRateStatement,
-                getCurrencyRateStatementForCurrency(currency.id.asString()))
+            "(%s) / (%s)",
+            currencyRateStatement,
+            getCurrencyRateStatementForCurrency(currency.id.asString())
+        )
         val transactionsConditions = StringBuilder()
         transactionsConditions.append("(`Transaction`.CategoryCategoryID IN ('%s'))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -52,13 +54,27 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> //                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
                 DateFormat.getDateInstance(DateFormat.SHORT)
+
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
         for (i in categories.indices) {
             val (id, name) = categories[i]
-            val transactionsQuery = "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(transactionsConditions.toString(), id.asString())}"
-            val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${String.format(splitConditions.toString(), id.asString())}"
+            val transactionsQuery =
+                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
+                    String.format(
+                        transactionsConditions.toString(),
+                        id.asString()
+                    )
+                }"
+            val splitsQuery =
+                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
+                    String.format(
+                        splitConditions.toString(),
+                        id.asString()
+                    )
+                }"
             getDateRange(dates)
             val totalDate = dates[1]!!.time.toFloat() - dates[0]!!.time
             val calendar = Calendar.getInstance(Locale.getDefault())
@@ -70,23 +86,25 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                 increaseDate(calendar, frequency)
                 val date = calendar.time
                 var sum = database.query(
-                        transactionsQuery,
-                        arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
-                        .use { cursor ->
-                            if (cursor.moveToNext())
-                                BigDecimal.valueOf(cursor.getDouble(0))
-                            else
-                                BigDecimal.ZERO
-                        }
+                    transactionsQuery,
+                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                )
+                    .use { cursor ->
+                        if (cursor.moveToNext())
+                            BigDecimal.valueOf(cursor.getDouble(0))
+                        else
+                            BigDecimal.ZERO
+                    }
                 sum += database.query(
-                        splitsQuery,
-                        arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date)))
-                        .use { cursor ->
-                            if (cursor.moveToNext())
-                                BigDecimal.valueOf(cursor.getDouble(0))
-                            else
-                                BigDecimal.ZERO
-                        }
+                    splitsQuery,
+                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                )
+                    .use { cursor ->
+                        if (cursor.moveToNext())
+                            BigDecimal.valueOf(cursor.getDouble(0))
+                        else
+                            BigDecimal.ZERO
+                    }
                 val item = ChartItem()
                 item.Id = UUID.randomUUID()
                 item.Date = dates[0]!!
@@ -106,11 +124,11 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
 
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.SeveralCategories,
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
+            ReportSettings.SeveralCategories,
+            ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+            ReportSettings.Receivers, ReportSettings.Projects,
+            ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+            ReportSettings.Tags
         )
     }
 

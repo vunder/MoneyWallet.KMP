@@ -231,6 +231,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     getString(R.string.report_settings_report_frequency_week),
                     getString(R.string.report_settings_report_frequency_month),
                     getString(R.string.report_settings_report_frequency_year),
+                    getString(R.string.report_settings_report_frequency_fiscal_year)
                 )
                 //Arrays.asList().toArray(new CharSequence[4]);
                 AlertDialog.Builder(requireContext())
@@ -563,6 +564,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ReportFrequency.Week -> valueTextView.setText(R.string.report_settings_report_frequency_week)
                         ReportFrequency.Month -> valueTextView.setText(R.string.report_settings_report_frequency_month)
                         ReportFrequency.Year -> valueTextView.setText(R.string.report_settings_report_frequency_year)
+                        ReportFrequency.FiscalYear -> valueTextView.setText(R.string.report_settings_report_frequency_fiscal_year)
                     }
                 }
 

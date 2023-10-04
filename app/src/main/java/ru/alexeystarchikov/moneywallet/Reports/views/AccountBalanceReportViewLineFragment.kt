@@ -25,9 +25,7 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
     private val binding get() = _binding!!
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentReportViewLineBinding.inflate(inflater, container, false)
         setupLineChart()
@@ -39,8 +37,7 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
 
         lifecycleScope.launch {
             combine(
-                viewModel.chartItems(),
-                viewModel.reportCurrency()
+                viewModel.chartItems(), viewModel.reportCurrency()
             ) { list, currency ->
                 binding.lineChart.clear()
                 if (list.isNotEmpty()) {
@@ -51,8 +48,7 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
                         if (accountChartItem.data.isEmpty()) continue
                         val accountEntries = accountChartItem.data.map {
                             Entry(
-                                it.Date.time.toFloat(),
-                                it.Value.toFloat()
+                                it.Date.time.toFloat(), it.Value.toFloat()
                             )
                         }
                         val accountDataSet = LineDataSet(accountEntries, accountChartItem.Title)
@@ -83,7 +79,8 @@ class AccountBalanceReportViewLineFragment : ReportViewFragmentBase(), ReportLin
         val dateFormat: DateFormat? = when (viewModel.frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> DateFormat.getDateInstance(DateFormat.SHORT)
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
 //        binding.lineChart.xAxis.valueFormatter =
 //            IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }

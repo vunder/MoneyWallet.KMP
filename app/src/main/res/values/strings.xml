@@ -848,6 +848,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="report_settings_report_frequency_week">Week</string>
     <string name="report_settings_report_frequency_month">Month</string>
     <string name="report_settings_report_frequency_year">Year</string>
+    <string name="report_settings_report_frequency_fiscal_year">Fiscal year</string>
     <string name="report_settings_at_least_one_receiver">Receivers</string>
     <string name="report_settings_split_categories">Expand subcategories</string>
     <string name="report_settings_split_categories_false">Show only root categories</string>

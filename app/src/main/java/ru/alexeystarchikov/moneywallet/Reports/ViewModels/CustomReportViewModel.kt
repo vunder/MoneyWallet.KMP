@@ -23,8 +23,10 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.time.YearMonth
 import java.util.*
 import javax.inject.Inject
 
@@ -306,6 +308,13 @@ open class CustomReportViewModel @Inject constructor(
                 if (calendar.get(Calendar.MONTH) != Calendar.JANUARY)
                     calendar.set(Calendar.MONTH, Calendar.JANUARY)
                 calendar.add(Calendar.YEAR, 1)
+            }
+
+            ReportFrequency.FiscalYear -> {
+                val dates = arrayOfNulls<Date>(2)
+                val yearMonth = YearMonth.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1)
+                GetFiscalYearRangeUseCase().invoke(yearMonth, dates)
+                calendar.time = dates[1]!!
             }
         }
     }

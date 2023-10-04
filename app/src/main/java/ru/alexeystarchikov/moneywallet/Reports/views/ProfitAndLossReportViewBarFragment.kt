@@ -114,9 +114,12 @@ class ProfitAndLossReportViewBarFragment : ReportViewFragmentBase(), ReportBarVi
         binding.chart.axisRight.isEnabled = false
         binding.chart.axisLeft.valueFormatter = LargeValueFormatter()
         val dateFormat: DateFormat? = when (viewModel.frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> DateFormat.getDateInstance(DateFormat.SHORT)
+            ReportFrequency.Day, ReportFrequency.Week ->
+                DateFormat.getDateInstance(DateFormat.SHORT)
+
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
 //        binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
 //            val index = value.toInt()

@@ -15,7 +15,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CustomReportViewModel(database) {
+class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
+    CustomReportViewModel(database) {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
@@ -31,17 +32,19 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         applyTagsFilter(transactionsConditions)
         val splitsConditions = StringBuilder()
         if (hasCategories || hasProjects) {
-            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
+            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+                .append("\n")
         }
         val currencyStatement =
-                if (currency.isMain)
-                    currencyRateStatement
-                else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         //Getting initial value
         var sum = database.query(
-                "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
+            "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
+            arrayOf(DateTypeConverter.toString(dates[0]))
+        ).use { cursor ->
             if (cursor.moveToNext())
                 BigDecimal.valueOf(cursor.getDouble(0))
             else
@@ -54,8 +57,9 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             applyProjectsFilter(splitsConditions, "Split")
             applyConfirmationFilter(splitsConditions)
             sum = sum.add(database.query(
-                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
-                    arrayOf(DateTypeConverter.toString(dates[0]))).use { cursor ->
+                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
+                arrayOf(DateTypeConverter.toString(dates[0]))
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
@@ -67,17 +71,23 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = dates[0]!!
         val sdf = when (frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat("d MMMM", Locale.getDefault())
+            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
+                "d MMMM",
+                Locale.getDefault()
+            )
+
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0]!! < dates[1]) {
             increaseDate(calendar, frequency)
             val date = calendar.time
             //Transactions
             sum = sum.add(database.query(
-                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions",
-                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions",
+                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
@@ -86,8 +96,9 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             //Splits
             if (hasCategories || hasProjects) {
                 sum += database.query(
-                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
-                        arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
+                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                ).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
@@ -104,7 +115,10 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
                 item.ValueText = currency.amountToText(item.Value)
                 items.add(item)
                 val index = items.size - 3
-                if (index > 0 && items[index].Value.compareTo(items[index + 1].Value) == 0 && items[index + 1].Value.compareTo(items[index + 2].Value) == 0) {
+                if (index > 0 && items[index].Value.compareTo(items[index + 1].Value) == 0 && items[index + 1].Value.compareTo(
+                        items[index + 2].Value
+                    ) == 0
+                ) {
                     items.removeAt(index)
                 }
             }
@@ -116,10 +130,10 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
 
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
+            ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+            ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+            ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+            ReportSettings.Tags
         )
     }
 
