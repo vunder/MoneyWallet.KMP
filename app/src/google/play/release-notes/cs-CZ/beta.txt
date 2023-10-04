@@ -1,2 +1,3 @@
+Fiscal year support in reports
 Fixed filter menu state after restoring application
 Improved app stability in some cases
