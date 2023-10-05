@@ -355,8 +355,9 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ReportDateRange.Months3 -> valueTextView.setText(R.string.report_settings_dates_months3)
                         ReportDateRange.HalfYear -> valueTextView.setText(R.string.report_settings_dates_half_year)
                         ReportDateRange.Year -> valueTextView.setText(R.string.report_settings_dates_year)
+                        ReportDateRange.FiscalYear -> valueTextView.setText(R.string.report_settings_dates_fiscal_year)
                         ReportDateRange.AllTheTime -> valueTextView.setText(R.string.report_settings_dates_all_the_time)
-                        else -> {
+                        ReportDateRange.Custom -> {
                             val dates = arrayOfNulls<Date>(2)
                             configuration.getDateRange(dates, dateRange)
                             val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)

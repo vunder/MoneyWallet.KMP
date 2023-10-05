@@ -6,7 +6,7 @@ import java.time.YearMonth
 
 class YearMonthExtensionsUnitTest {
     @Test
-    fun `should return current year if desired month is ahead`() {
+    fun `should return prev year if desired month is ahead`() {
         val now = YearMonth.of(2023, 10)
         val result = now.backToMonth(12)
 
@@ -22,7 +22,7 @@ class YearMonthExtensionsUnitTest {
     }
 
     @Test
-    fun `should return previous year if desired month is behind`() {
+    fun `should return current year if desired month is behind`() {
         val now = YearMonth.of(2023, 10)
         val result = now.backToMonth(6)
 
