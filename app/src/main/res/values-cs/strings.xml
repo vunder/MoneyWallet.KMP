@@ -801,6 +801,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_settings_dates_months3">Poslední 3 měsíce</string>
     <string name="report_settings_dates_half_year">Půl roku</string>
     <string name="report_settings_dates_year">Rok</string>
+    <string name="report_settings_dates_fiscal_year">Fiskální rok</string>
     <string name="report_settings_dates_custom">Klientský</string>
     <string name="report_settings_dates_all_the_time">Veškerý čas</string>
     <string name="report_settings_accounts">Účty</string>
@@ -836,6 +837,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_settings_report_frequency_week">Týden</string>
     <string name="report_settings_report_frequency_month">Měsíc</string>
     <string name="report_settings_report_frequency_year">Rok</string>
+    <string name="report_settings_report_frequency_fiscal_year">Fiskální rok</string>
     <string name="report_settings_at_least_one_receiver">Příjemci</string>
     <string name="report_settings_split_categories">Rozšířit subkategorie</string>
     <string name="report_settings_split_categories_false">Ukaž pouze hlavní kategorie</string>

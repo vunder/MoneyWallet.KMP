@@ -7,19 +7,18 @@ plugins {
     kotlin("plugin.parcelize")
     id("dagger.hilt.android.plugin")
     id("com.google.devtools.ksp")
-    id("de.mannodermaus.android-junit5")
 
     id("com.github.ben-manes.versions")
     id("com.github.triplet.play")
     id("ru.cian.huawei-publish-gradle-plugin")
 }
 
-val taskName = gradle.startParameter.taskNames.toString().lowercase(Locale.getDefault())
-if (taskName.contains("google") || taskName.contains("rustore")) {
+val taskName = gradle.startParameter.taskNames.toString()
+if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
 //    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
     apply(plugin = "com.google.gms.google-services")
 }
-if (taskName.contains("huawei")) {
+if (taskName.contains("huawei", true)) {
 //    apply<com.huawei.agconnect.agcp.AGCPlugin>()
     apply(plugin = "com.huawei.agconnect")
 //    agcp {
@@ -92,7 +91,7 @@ android {
         versionName = getFullVersion()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
+//        testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += listOf("en", "ru", "cs")
         manifestPlaceholders["YANDEX_CLIENT_ID"] = "4abd8c6ecda64839a6b98469effa898b"
@@ -383,8 +382,6 @@ dependencies {
     testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
-    androidTestImplementation("de.mannodermaus.junit5:android-test-core:1.3.0")
-    androidTestRuntimeOnly("de.mannodermaus.junit5:android-test-runner:1.3.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
 
     //Material

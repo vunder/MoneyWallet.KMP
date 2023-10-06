@@ -34,21 +34,25 @@ class AccountBalanceReportViewModel @Inject constructor(
         applyConfirmationFilter(transactionsConditions)
         applyTagsFilter(transactionsConditions)
         if (hasCategories || hasProjects) {
-            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)").append("\n")
+            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+                .append("\n")
             applyReceiversFilter(splitsConditions)
             applyCategoriesFilter(splitsConditions, "Split")
             applyProjectsFilter(splitsConditions, "Split")
             applyConfirmationFilter(splitsConditions)
         }
         val currencyStatement =
-                if (currency.isMain)
-                    currencyRateStatement
-                else
-                    "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val sdf = when (frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat("d MMMM", Locale.getDefault())
+            ReportFrequency.Day, ReportFrequency.Week ->
+                SimpleDateFormat("d MMMM", Locale.getDefault())
+
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
         val items: MutableList<AccountChartItem> = ArrayList()
         val sd = dates[0]
@@ -57,8 +61,9 @@ class AccountBalanceReportViewModel @Inject constructor(
             dates[0] = sd
             val chartItem = AccountChartItem(accountId, name)
             var sum = database.query(
-                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) $transactionsConditions",
-                    arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))).use { cursor ->
+                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) $transactionsConditions",
+                arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))
+            ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
                 else
@@ -66,8 +71,9 @@ class AccountBalanceReportViewModel @Inject constructor(
             }
             if (hasCategories || hasProjects) {
                 sum = sum.add(database.query(
-                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) $splitsConditions",
-                        arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))).use { cursor ->
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) $splitsConditions",
+                    arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]))
+                ).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
@@ -82,8 +88,13 @@ class AccountBalanceReportViewModel @Inject constructor(
                 val date = calendar.time
                 //Transactions
                 sum = sum.add(database.query(
-                        "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
-                        arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
+                    arrayOf(
+                        accountId.asString(),
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(date)
+                    )
+                ).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
                     else
@@ -92,8 +103,13 @@ class AccountBalanceReportViewModel @Inject constructor(
                 //Splits
                 if (hasCategories || hasProjects) {
                     sum = sum.add(database.query(
-                            "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) $splitsConditions",
-                            arrayOf(accountId.asString(), DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))).use { cursor ->
+                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) $splitsConditions",
+                        arrayOf(
+                            accountId.asString(),
+                            DateTypeConverter.toString(dates[0]),
+                            DateTypeConverter.toString(date)
+                        )
+                    ).use { cursor ->
                         if (cursor.moveToNext())
                             BigDecimal.valueOf(cursor.getDouble(0))
                         else
@@ -110,7 +126,10 @@ class AccountBalanceReportViewModel @Inject constructor(
                     item.ValueText = currency.amountToText(item.Value)
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3
-                    if (index > 0 && chartItem.data[index].Value.compareTo(chartItem.data[index + 1].Value) == 0 && chartItem.data[index + 1].Value.compareTo(chartItem.data[index + 2].Value) == 0) {
+                    if (index > 0 && chartItem.data[index].Value.compareTo(chartItem.data[index + 1].Value) == 0 && chartItem.data[index + 1].Value.compareTo(
+                            chartItem.data[index + 2].Value
+                        ) == 0
+                    ) {
                         // If three last point in a row have the same values - removing middle one
                         chartItem.data.removeAt(index + 1)
                     }
@@ -125,10 +144,10 @@ class AccountBalanceReportViewModel @Inject constructor(
 
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
-                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
+            ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.SeveralAccounts,
+            ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+            ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+            ReportSettings.Tags
         )
     }
 

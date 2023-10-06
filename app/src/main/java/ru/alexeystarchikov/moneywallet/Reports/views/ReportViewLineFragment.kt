@@ -73,9 +73,12 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
         binding.lineChart.axisRight.isEnabled = false
         binding.lineChart.axisLeft.valueFormatter = LargeValueFormatter()
         val dateFormat: DateFormat? = when (viewModel.frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> DateFormat.getDateInstance(DateFormat.SHORT)
+            ReportFrequency.Day, ReportFrequency.Week ->
+                DateFormat.getDateInstance(DateFormat.SHORT)
+
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                SimpleDateFormat("yyyy", Locale.getDefault())
         }
 //        binding.lineChart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }
         binding.lineChart.xAxis.valueFormatter = DateTimeValueFormatter(dateFormat)

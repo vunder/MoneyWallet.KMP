@@ -95,7 +95,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 CrashesHelper.logError(e, properties)
             }
         } else {
-            getDateRange(defaultRange).getDates(dates)
+            range.getDates(dates)
         }
     }
 

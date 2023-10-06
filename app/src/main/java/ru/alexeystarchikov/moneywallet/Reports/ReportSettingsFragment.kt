@@ -19,13 +19,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.models.*
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -94,7 +93,10 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         arguments?.getSerializable("presenter", ReportPresenter::class.java)
                     else
                         arguments?.getSerializable("presenter") as? ReportPresenter
-                    NewCustomReportDialogFragment.createCustomReport(presenter!!, requireActivity().supportFragmentManager)
+                    NewCustomReportDialogFragment.createCustomReport(
+                        presenter!!,
+                        requireActivity().supportFragmentManager
+                    )
                         .collect {
                             viewModel?.saveNewReport(requireActivity(), it)
                             ViewModelProvider(
@@ -231,6 +233,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                     getString(R.string.report_settings_report_frequency_week),
                     getString(R.string.report_settings_report_frequency_month),
                     getString(R.string.report_settings_report_frequency_year),
+                    getString(R.string.report_settings_report_frequency_fiscal_year)
                 )
                 //Arrays.asList().toArray(new CharSequence[4]);
                 AlertDialog.Builder(requireContext())
@@ -354,8 +357,9 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ReportDateRange.Months3 -> valueTextView.setText(R.string.report_settings_dates_months3)
                         ReportDateRange.HalfYear -> valueTextView.setText(R.string.report_settings_dates_half_year)
                         ReportDateRange.Year -> valueTextView.setText(R.string.report_settings_dates_year)
+                        ReportDateRange.FiscalYear -> valueTextView.setText(R.string.report_settings_dates_fiscal_year)
                         ReportDateRange.AllTheTime -> valueTextView.setText(R.string.report_settings_dates_all_the_time)
-                        else -> {
+                        ReportDateRange.Custom -> {
                             val dates = arrayOfNulls<Date>(2)
                             configuration.getDateRange(dates, dateRange)
                             val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
@@ -563,6 +567,7 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         ReportFrequency.Week -> valueTextView.setText(R.string.report_settings_report_frequency_week)
                         ReportFrequency.Month -> valueTextView.setText(R.string.report_settings_report_frequency_month)
                         ReportFrequency.Year -> valueTextView.setText(R.string.report_settings_report_frequency_year)
+                        ReportFrequency.FiscalYear -> valueTextView.setText(R.string.report_settings_report_frequency_fiscal_year)
                     }
                 }
 
