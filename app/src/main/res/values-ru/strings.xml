@@ -385,6 +385,8 @@
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard">Годовые показатели</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard_description">Отображать годовые показатели доходом и расходов на главном экране</string>
     <string name="prefs_about">О программе</string>
     <string name="prefs_about_version">Текущая версия</string>
     <string name="prefs_about_purchase_caption">Pro версия</string>
@@ -715,6 +717,8 @@
     <string name="review_title_week_expenses">Расходы за неделю</string>
     <string name="review_title_month_incomes">Доходы за месяц</string>
     <string name="review_title_month_expenses">Расходы за месяц</string>
+    <string name="review_title_year_incomes">Доходы за год</string>
+    <string name="review_title_year_expenses">Расходы за год</string>
     <string name="review_title_all_transactions">Все платежи</string>
     <string name="review_main_currency_null_title">Основная валюта недоступна</string>
     <string name="review_main_currency_null_message">Возможно, база данных повреждена. Приложение выполнить сборос базы данных. Все текущие данные будут потеряны</string>

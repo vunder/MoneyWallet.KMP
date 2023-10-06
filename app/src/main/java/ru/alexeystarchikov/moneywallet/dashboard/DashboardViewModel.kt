@@ -33,6 +33,8 @@ class DashboardViewModel @Inject constructor(
     private val weeklyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
     private val monthlyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
     private val monthlyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
+    private val yearlyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
+    private val yearlyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
     private val totalBalanceFlow = MutableSharedFlow<BigDecimal>(1)
     private var amountDifference = 1e-6
 
@@ -62,6 +64,10 @@ class DashboardViewModel @Inject constructor(
         .onEach { Log.d("dashboard", "onEach monthlyIncome ${it.previous} - ${it.current}") }
     val monthlyExpense = monthlyExpenseFlow.asSharedFlow().runningHistory()
         .onEach { Log.d("dashboard", "onEach monthlyExpense ${it.previous} - ${it.current}") }
+    val yearlyIncome = yearlyIncomeFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach yearIncome ${it.previous} - ${it.current}") }
+    val yearlyExpense = yearlyExpenseFlow.asSharedFlow().runningHistory()
+        .onEach { Log.d("dashboard", "onEach yearExpense ${it.previous} - ${it.current}") }
     val totalBalance = totalBalanceFlow.asSharedFlow().runningHistory()
         .onEach { Log.d("dashboard", "onEach totalBalance ${it.previous} - ${it.current}") }
 
@@ -78,6 +84,8 @@ class DashboardViewModel @Inject constructor(
         weeklyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_week_expense", "0")))
         monthlyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_month_income", "0")))
         monthlyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_month_expense", "0")))
+        yearlyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_year_income", "0")))
+        yearlyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_year_expense", "0")))
         totalBalanceFlow.tryEmit(BigDecimal(preferences.getString("review_total_balance", "0")))
     }
 
@@ -190,6 +198,34 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
             }
+            if (calendar.time.before(reviewHelper.yearStart) || calendar.time.after(reviewHelper.yearStart)) {
+                mDatabase.query(
+                    incomesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.yearStart),
+                        DateTypeConverter.toString(reviewHelper.yearEnd)
+                    )
+                ).use { cursor ->
+                    if (cursor.moveToNext()) {
+                        val value = BigDecimal.valueOf(cursor.getDouble(0))
+                        yearlyIncomeFlow.tryEmit(value)
+                        editor.putString("review_year_income", value.toString())
+                    }
+                }
+                mDatabase.query(
+                    expensesQuery.toString(),
+                    arrayOf(
+                        DateTypeConverter.toString(reviewHelper.yearStart),
+                        DateTypeConverter.toString(reviewHelper.yearEnd)
+                    )
+                ).use { cursor ->
+                    if (cursor.moveToNext()) {
+                        val value = BigDecimal.valueOf(cursor.getDouble(0))
+                        yearlyExpenseFlow.tryEmit(value)
+                        editor.putString("review_year_expense", value.toString())
+                    }
+                }
+            }
             //Total amount
             val totalBalanceQuery = "SELECT total(Amount * (" +
                     SQLQueryHelper.getCurrencyRateStatementForCurrency(
@@ -225,6 +261,8 @@ class DashboardViewModel @Inject constructor(
         weeklyExpenseFlow.resetFlow()
         monthlyIncomeFlow.resetFlow()
         monthlyExpenseFlow.resetFlow()
+        yearlyIncomeFlow.resetFlow()
+        yearlyExpenseFlow.resetFlow()
         totalBalanceFlow.resetFlow()
     }
 

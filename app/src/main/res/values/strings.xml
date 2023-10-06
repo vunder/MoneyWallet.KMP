@@ -386,6 +386,8 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard">Yearly values on dashboard</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard_description">Show yearly income and expense values on the dashboard</string>
     <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_purchase_caption">Pro version</string>
@@ -726,6 +728,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="review_title_week_expenses">This week expenses</string>
     <string name="review_title_month_incomes">This month incomes</string>
     <string name="review_title_month_expenses">This month expenses</string>
+    <string name="review_title_year_incomes">This year incomes</string>
+    <string name="review_title_year_expenses">This year expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
     <string name="review_main_currency_null_title">Main currency is not available</string>
     <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>

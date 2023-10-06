@@ -356,6 +356,11 @@ abstract class TransactionDao {
                     dateEnd = reviewHelper.weekEnd!!
                 }
 
+                reviewType.isYear -> {
+                    dateStart = reviewHelper.yearStart!!
+                    dateEnd = reviewHelper.yearEnd!!
+                }
+
                 else -> { //if (reviewType.isMonth()) {
                     dateStart = reviewHelper.monthStart!!
                     dateEnd = reviewHelper.monthEnd!!

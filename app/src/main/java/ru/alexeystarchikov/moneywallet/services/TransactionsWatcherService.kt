@@ -91,6 +91,8 @@ class TransactionsWatcherService(
                 var weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
                 var monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
                 var monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
+                var yearIncome = BigDecimal(preferences.getString("review_year_income", "0"))
+                var yearExpense = BigDecimal(preferences.getString("review_year_expense", "0"))
                 //Day
                 if (transaction.Date!!.after(reviewHelper.dayStart) && transaction.Date!!.before(
                         reviewHelper.dayEnd
@@ -134,6 +136,21 @@ class TransactionsWatcherService(
                         monthExpense =
                             if (negative) monthExpense.subtract(amount) else monthExpense.add(amount)
                         editor.putString("review_month_expense", monthExpense.toString())
+                    }
+                }
+                //Year
+                if (transaction.Date!!.after(reviewHelper.yearStart) && transaction.Date!!.before(
+                        reviewHelper.yearEnd
+                    )
+                ) {
+                    if (positiveAmount) {
+                        yearIncome =
+                            if (negative) yearIncome.subtract(amount) else yearIncome.add(amount)
+                        editor.putString("review_year_income", yearIncome.toString())
+                    } else {
+                        yearExpense =
+                            if (negative) yearExpense.subtract(amount) else yearExpense.add(amount)
+                        editor.putString("review_year_expense", yearExpense.toString())
                     }
                 }
             }

@@ -209,6 +209,76 @@
 
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/yearly_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <!-- Yearly income -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/yearly_income_card"
+            android:layout_weight="1"
+            style="@style/IncomeCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/yearly_income_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountPositive1"
+                    android:gravity="center"
+                    tools:text="2023" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/yearly_income_value"
+                    style="@style/ReviewIncomesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$100.12" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Monthly expense -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/yearly_expense_card"
+            android:layout_weight="1"
+            style="@style/ExpenseCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/yearly_expense_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/amountNegative1"
+                    android:gravity="center"
+                    tools:text="2023" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/yearly_expense_value"
+                    style="@style/ReviewExpensesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    tools:text="$-100.12" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
     <!-- Total balance -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/total_balance_card"
