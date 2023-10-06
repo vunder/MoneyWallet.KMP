@@ -385,6 +385,8 @@
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard">Годовые показатели</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard_description">Отображать годовые показатели доходом и расходов на главном экране</string>
     <string name="prefs_about">О программе</string>
     <string name="prefs_about_version">Текущая версия</string>
     <string name="prefs_about_purchase_caption">Pro версия</string>

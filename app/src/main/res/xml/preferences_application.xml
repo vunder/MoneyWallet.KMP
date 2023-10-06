@@ -61,6 +61,13 @@
     <!--<Preference-->
     <!--android:title="crash reports"/>-->
 
+    <SwitchPreference
+        app:iconSpaceReserved="false"
+        app:key="yearly_values_on_dashboard"
+        app:title="@string/prefs_app_show_yearly_values_on_dashboard"
+        app:summary="@string/prefs_app_show_yearly_values_on_dashboard_description"
+        app:defaultValue="false" />
+
     <PreferenceCategory>
         <SwitchPreference
             app:icon="@drawable/baseline_app_settings_alt_24"

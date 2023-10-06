@@ -381,6 +381,8 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard">Yearly values on dashboard</string>
+    <string name="prefs_app_show_yearly_values_on_dashboard_description">Show yearly income and expense values on the dashboard</string>
     <string name="prefs_about">o</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_purchase_caption">Pro version</string>
