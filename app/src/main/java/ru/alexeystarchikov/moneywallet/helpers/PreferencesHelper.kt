@@ -86,6 +86,7 @@ object PreferencesHelper {
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
+    const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -546,6 +547,11 @@ object PreferencesHelper {
 
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
+                APPLICATION_PREFIX + "yearlyvaluesondashboard" -> editor.putBoolean(
+                    SHOW_YEARLY_VALUES_ON_DASHBOARD,
                     java.lang.Boolean.parseBoolean(value)
                 )
             }
@@ -1157,6 +1163,10 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
 
+    fun isShowYearlyValuesOnDashboard(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
+
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
             if (uuid == null || uuid.isEmpty())
@@ -1454,6 +1464,13 @@ object PreferencesHelper {
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "autorundatabasecheck",
             AUTORUN_DATABASE_CHECK,
+            true,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "yearlyvaluesondashboard",
+            SHOW_YEARLY_VALUES_ON_DASHBOARD,
             true,
             preferences,
             dao

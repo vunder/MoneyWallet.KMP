@@ -116,6 +116,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         // Inflate the layout for this fragment
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 
+        updateYearlyCardsVisibility()
+
         binding.cards.dailyIncomeCard.setOnClickListener {
             startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.DayIncome))
         }
@@ -159,6 +161,22 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 )
             )
         }
+        binding.cards.yearlyIncomeCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.YearIncome
+                )
+            )
+        }
+        binding.cards.yearlyExpenseCard.setOnClickListener {
+            startActivity(
+                TransactionListActivity.newIntent(
+                    requireContext(),
+                    ReviewType.YearExpense
+                )
+            )
+        }
         binding.cards.totalBalanceCard.setOnClickListener {
             startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.Total))
         }
@@ -185,6 +203,14 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
         }
 
         return binding.root
+    }
+
+    private fun updateYearlyCardsVisibility() {
+        _binding?.cards?.yearlyLayout?.visibility =
+            if (PreferencesHelper.isShowYearlyValuesOnDashboard(requireContext()))
+                View.VISIBLE
+            else
+                View.GONE
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -251,6 +277,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         )
                         val monthlyText =
                             SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+                        val yearlyText =
+                            SimpleDateFormat("yyyy", Locale.getDefault()).format(calendar.time)
 
                         binding.cards.dailyIncomeTitle.text = dailyText
                         binding.cards.dailyExpenseTitle.text = dailyText
@@ -258,6 +286,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                         binding.cards.weeklyExpenseTitle.text = weeklyText
                         binding.cards.monthlyIncomeTitle.text = monthlyText
                         binding.cards.monthlyExpenseTitle.text = monthlyText
+                        binding.cards.yearlyIncomeTitle.text = yearlyText
+                        binding.cards.yearlyExpenseTitle.text = yearlyText
                     }
                 }
 
@@ -300,6 +330,20 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     combine(mViewModel.changes, mViewModel.monthlyExpense) { p1, p2 -> p1 to p2 }
                         .collect { (currency, value) ->
                             animateValueChange(value, currency, binding.cards.monthlyExpenseValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.yearlyIncome) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.cards.yearlyIncomeValue)
+                        }
+                }
+
+                launch {
+                    combine(mViewModel.changes, mViewModel.yearlyExpense) { p1, p2 -> p1 to p2 }
+                        .collect { (currency, value) ->
+                            animateValueChange(value, currency, binding.cards.yearlyExpenseValue)
                         }
                 }
 
@@ -456,6 +500,8 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
             ))
         ) {
             lifecycleScope.launch { mPreferencesChannel.send(key) }
+        } else if (key == PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD) {
+            updateYearlyCardsVisibility()
         }
     }
 
