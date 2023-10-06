@@ -576,6 +576,8 @@ object PreferencesHelper {
             .remove("review_week_expense")
             .remove("review_month_income")
             .remove("review_month_expense")
+            .remove("review_year_income")
+            .remove("review_year_expense")
             .remove("review_total_balance")
             .remove("review_last_update_date")
     }
