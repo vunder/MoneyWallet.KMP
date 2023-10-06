@@ -94,7 +94,10 @@ class ReportSettingsFragment : FragmentBase(), MenuProvider {
                         arguments?.getSerializable("presenter", ReportPresenter::class.java)
                     else
                         arguments?.getSerializable("presenter") as? ReportPresenter
-                    NewCustomReportDialogFragment.createCustomReport(presenter!!, requireActivity().supportFragmentManager)
+                    NewCustomReportDialogFragment.createCustomReport(
+                        presenter!!,
+                        requireActivity().supportFragmentManager
+                    )
                         .collect {
                             viewModel?.saveNewReport(requireActivity(), it)
                             ViewModelProvider(
