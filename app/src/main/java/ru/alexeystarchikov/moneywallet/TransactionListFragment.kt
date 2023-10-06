@@ -615,6 +615,8 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             ReviewType.WeekExpense -> getString(R.string.review_title_week_expenses)
             ReviewType.MonthIncome -> getString(R.string.review_title_month_incomes)
             ReviewType.MonthExpense -> getString(R.string.review_title_month_expenses)
+            ReviewType.YearIncome -> getString(R.string.review_title_year_incomes)
+            ReviewType.YearExpense -> getString(R.string.review_title_year_expenses)
             ReviewType.Total -> getString(R.string.review_title_all_transactions)
         }
 
