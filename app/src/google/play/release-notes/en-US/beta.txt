@@ -1,4 +1,5 @@
 Fiscal year support in reports
+Show (optionally) yearly income/expense values on the dashboard
 Fixed filter menu state after restoring application
 Fixed filtering by tags in reports
 Improved app stability in some cases
