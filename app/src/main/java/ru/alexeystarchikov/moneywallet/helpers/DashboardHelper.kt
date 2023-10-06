@@ -15,6 +15,10 @@ class DashboardHelper(locale: Locale, date: Date) {
         private set
     var monthEnd: Date? = null
         private set
+    var yearStart: Date? = null
+        private set
+    var yearEnd: Date? = null
+        private set
 
     constructor() : this(Locale.getDefault(), Calendar.getInstance(Locale.getDefault()).time)
 
@@ -51,6 +55,13 @@ class DashboardHelper(locale: Locale, date: Date) {
         calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
         calendar.add(Calendar.DATE, 1)
         monthEnd = calendar.time
+
+        //year
+        calendar[Calendar.DAY_OF_MONTH] = 1
+        calendar[Calendar.MONTH] = 0
+        yearStart = calendar.time
+        calendar.add(Calendar.YEAR, 1)
+        yearEnd = calendar.time
     }
 
     init {
