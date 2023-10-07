@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -154,8 +155,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
         if (!calendarState.isScrollInProgress)
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
-        val monthYearText = calendarState.firstVisibleMonth.yearMonth.let {
-            "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+        val monthYearText by remember {
+            derivedStateOf {
+                calendarState.firstVisibleMonth.yearMonth.let {
+                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+                }
+            }
         }
         val coroutineScope = rememberCoroutineScope()
         var openAlertDialogState by remember { mutableStateOf(false) }
