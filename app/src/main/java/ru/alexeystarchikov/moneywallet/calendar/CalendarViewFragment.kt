@@ -207,8 +207,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     return@TransactionAddButton
                 }
 
-                val date = state.currentDate.let {
-                    Date.from(it.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+                val date = selectedDate.let {
+                    Date.from(it.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant())
                 } ?: Date()
                 addTransactionObserver.launch(date)
             }
