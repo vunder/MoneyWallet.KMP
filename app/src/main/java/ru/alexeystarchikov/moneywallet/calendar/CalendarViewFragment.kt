@@ -73,6 +73,8 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -143,7 +145,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
-        val daysOfWeek = remember { daysOfWeek() }
+        val daysOfWeek = remember { daysOfWeek().toImmutableList() }
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
@@ -274,7 +276,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun DaysOfWeekTitle(daysOfWeek: List<DayOfWeek>) {
+    fun DaysOfWeekTitle(daysOfWeek: ImmutableList<DayOfWeek>) {
         Row(modifier = Modifier.fillMaxWidth()) {
             for (dayOfWeek in daysOfWeek) {
                 val weekDayText = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())

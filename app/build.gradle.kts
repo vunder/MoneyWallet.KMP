@@ -349,6 +349,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.6.1")
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
     implementation("androidx.startup:startup-runtime:1.1.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
 
     //Room
     implementation("androidx.room:room-runtime:$room_version")
