@@ -122,8 +122,21 @@ class CalendarViewFragment : ComposableFragmentBase() {
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
 
+    private var textColorPrimaryResId = 0
+    private var textColorPrimaryInverseResId = 0
+    private var primaryColorResId = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        textColorPrimaryResId =
+            requireContext().getColorFromAttrs(android.R.attr.textColorPrimary).resourceId
+        textColorPrimaryInverseResId =
+            requireContext().getColorFromAttrs(android.R.attr.textColorPrimaryInverse).resourceId
+        primaryColorResId =
+            requireContext().getColorFromAttrs(android.R.attr.colorPrimary).resourceId
+
+
         _dateFormat = SimpleDateFormat(
             PreferencesHelper.getTransactionDateFormat(requireContext()),
             Locale.getDefault()
@@ -154,7 +167,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
             firstDayOfWeek = daysOfWeek.first()
         )
         val today = remember { LocalDate.now() }
-        if (!calendarState.isScrollInProgress)
+        var selectedDate by remember { mutableStateOf(today) }
+
+        val notScrolling by remember {
+            derivedStateOf { !calendarState.isScrollInProgress }
+        }
+        if (notScrolling)
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
         val monthYearText by remember {
@@ -166,6 +184,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
         }
         val coroutineScope = rememberCoroutineScope()
         var openAlertDialogState by remember { mutableStateOf(false) }
+
+        val textColorActive = colorResource(textColorPrimaryResId)
+        val textColorInactive = colorResource(textColorPrimaryInverseResId)
+        val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
+        val todayColor = colorResource(textColorPrimaryResId)
         val context = LocalContext.current
         Box {
             Column {
@@ -185,19 +208,24 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 DaysOfWeekTitle(daysOfWeek = daysOfWeek)
                 HorizontalCalendar(
                     state = calendarState,
-                    dayContent = {
+                    dayContent = { day ->
                         Day(
-                            it,
-                            state.currentDate,
-                            today,
-                            viewModel.infos[it.date] ?: emptyList()
-                        ) {
-                            viewModel.onEvent(
-                                CalendarEvent.SelectDay(
-                                    it.date,
-                                    PreferencesHelper.getPreserveDecimals(context)
-                                )
-                            )
+                            day,
+                            isSelected = selectedDate == day.date,
+                            selectedBackgroundColor = selectionColor,
+                            isToday = today == day.date,
+                            todayColor = todayColor,
+                            dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
+                            (viewModel.infos[day.date] ?: emptyList()).toImmutableList()
+                        ) { clickedDay ->
+                            selectedDate = day.date
+//                            viewModel.onEvent(CalendarEvent.Noop)
+//                            viewModel.onEvent(
+//                                CalendarEvent.SelectDay(
+//                                    clickedDay.date,
+//                                    preserveDecimals
+//                                )
+//                            )
                         }
                     }
                 )
@@ -294,10 +322,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     fun Day(
         day: CalendarDay,
-        selectedDay: LocalDate,
-        today: LocalDate,
-        info: List<Pair<Date, Int>>,
-        onClick: () -> Unit
+        isSelected: Boolean,
+        selectedBackgroundColor: Color,
+        isToday: Boolean,
+        todayColor: Color,
+        dayTextColor: Color,
+        info: ImmutableList<Int>,
+        onClick: (CalendarDay) -> Unit
     ) {
         val textColorActive = getColor(android.R.attr.textColorPrimary)
         val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
@@ -312,9 +343,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
         Box(
             modifier = Modifier
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .background(color = if (isSelected) selectedBackgroundColor else Color.Transparent)
                 .clickable(
                     enabled = day.position == DayPosition.MonthDate,
-                    onClick = onClick
+                    onClick = { onClick(day) }
                 )
                 .drawBehind {
                     val centers = listOf(10f, 30f, 50f)
@@ -335,35 +369,31 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                     )
                                 )
                             },
-                            color = when (info[i].second) {
+                            color = when (info[i]) {
                                 0 -> c0
                                 1 -> c1
                                 2 -> c2
                                 3 -> c3
                                 else -> c
                             },
-                            alpha = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) 0.2f else 1f
+                            alpha = if (day.position == DayPosition.MonthDate) 1f else 0.2f
                         )
                     }
 
-
                     val radius = this.size.minDimension / 2 - 2
-                    if (today == day.date)
+                    if (isToday) //triggers recompose
                         drawCircle(
                             color = todayColor,
                             radius = radius,
                             style = Stroke(width = 1.dp.toPx())
                         )
-                }
-                .aspectRatio(1f)// This is important for square sizing!
-                .clip(CircleShape)
-                .background(color = if (selectedDay == day.date) selectionColor else Color.Transparent),
+                },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 modifier = Modifier.offset(y = (-16).dp),
                 text = day.date.dayOfMonth.toString(),
-                color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
+                color = dayTextColor
             )
         }
     }

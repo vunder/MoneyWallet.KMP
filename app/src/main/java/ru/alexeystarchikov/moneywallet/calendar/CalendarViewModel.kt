@@ -23,7 +23,7 @@ class CalendarViewModel @Inject constructor(
     private var preserveDecimals: Boolean = false
 
     var state by mutableStateOf(CalendarUiState())
-    var infos by mutableStateOf(emptyMap<LocalDate, List<Pair<Date, Int>>>())
+    var infos by mutableStateOf(emptyMap<LocalDate, List<Int>>())
 
     fun onEvent(event: CalendarEvent) {
         Log.d("CalendarViewModel", "CalendarViewModel.onEvent $event")

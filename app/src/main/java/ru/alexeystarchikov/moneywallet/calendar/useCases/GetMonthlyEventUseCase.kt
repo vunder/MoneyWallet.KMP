@@ -12,7 +12,7 @@ import java.time.ZoneId
 import java.util.Date
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    suspend operator fun invoke(month: YearMonth): Map<LocalDate, List<Pair<Date, Int>>> {
+    suspend operator fun invoke(month: YearMonth): Map<LocalDate, List<Int>> {
         val startDate = Date.from(
             month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
         )
@@ -36,7 +36,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
         val schedules =
             database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery).first()
 
-        val info = mutableMapOf<LocalDate, List<Pair<Date, Int>>>()
+        val info = mutableMapOf<LocalDate, List<Int>>()
         val sg = schedules.groupBy {
             it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
                 .toLocalDate()
@@ -56,7 +56,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
                 }
                 x.date to key
             } ?: emptyList()
-            info[it] = (sl + tl).sortedBy { x -> x.first }
+            info[it] = (sl + tl).sortedBy { x -> x.first }.map { it.second }
         }
 
         return info
