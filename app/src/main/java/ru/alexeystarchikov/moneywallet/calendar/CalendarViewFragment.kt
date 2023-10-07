@@ -230,7 +230,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         }
                     }
                 )
-                TransactionsForDay(state.scheduledTransactions, state.transactions)
+//                TransactionsForDay(state.scheduledTransactions, state.transactions)
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
@@ -331,11 +331,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
         info: ImmutableList<Int>,
         onClick: (CalendarDay) -> Unit
     ) {
-        val textColorActive = getColor(android.R.attr.textColorPrimary)
-        val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
-        val selectionColor = getColor(color = android.R.attr.colorPrimary).copy(alpha = 0.2f)
-        val todayColor = getColor(android.R.attr.textColorPrimary)
-
         val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
         val c1 = colorResource(id = R.color.amountTransfer)
         val c2 = colorResource(id = R.color.amountPositive)
