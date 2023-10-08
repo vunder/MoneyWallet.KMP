@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -76,12 +77,11 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.calendar.domain.IntCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
@@ -171,9 +171,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
         var openAlertDialogState by remember { mutableStateOf(false) }
         var currentDate by remember { mutableStateOf(LocalDate.now()) }
 
-        val context = LocalContext.current
-        val preserveDecimals = remember { PreferencesHelper.getPreserveDecimals(context) }
-
         Box {
             Column {
                 CalendarToolbar(calendarState = calendarState)
@@ -185,7 +182,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         viewModel.onEvent(CalendarEvent.SelectDay(it))
                     }
                 )
-//                TransactionsForDay(viewModel.state.scheduledTransactions, viewModel.state.transactions)
+                TransactionsForDay()
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
@@ -278,7 +275,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun DaysOfWeekTitle() {
-        val daysOfWeek = remember { daysOfWeek().toImmutableList() }
+        val daysOfWeek = remember { daysOfWeek() }
 
         Row(modifier = Modifier.fillMaxWidth()) {
             for (dayOfWeek in daysOfWeek) {
@@ -322,7 +319,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     isToday = today == day.date,
                     todayColor = todayColor,
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                    (viewModel.infos[day.date] ?: emptyList()).toImmutableList()
+                    IntCollection(viewModel.infos[day.date] ?: emptyList())
                 ) { clickedDay ->
                     selectedDate = clickedDay.date
                     onSelectedDateChange(clickedDay.date)
@@ -339,7 +336,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         isToday: Boolean,
         todayColor: Color,
         dayTextColor: Color,
-        info: ImmutableList<Int>,
+        info: IntCollection,
         onClick: (CalendarDay) -> Unit
     ) {
         val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
@@ -362,7 +359,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     val offsetX = (this.size.width - 60) / 2
                     val offsetY = this.size.height - 80
 
-                    val count = min(9, info.size)
+                    val count = min(9, info.items.size)
                     for (i in 0 until count) {
                         drawPath(
                             path = Path().apply {
@@ -376,7 +373,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                     )
                                 )
                             },
-                            color = when (info[i]) {
+                            color = when (info.items[i]) {
                                 0 -> c0
                                 1 -> c1
                                 2 -> c2
@@ -406,12 +403,18 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun TransactionsForDay(
-        scheduledTransactions: List<ScheduleDetails>,
-        transactions: List<TransactionDetails>
-    ) {
+    fun TransactionsForDay() {
+        val scheduledTransactions = viewModel.state.scheduledTransactions.items
+        val transactions = viewModel.state.transactions.items
+        val scrollState = rememberLazyListState()
+
+        LaunchedEffect(scheduledTransactions, transactions) {
+            scrollState.scrollToItem(0)
+        }
+
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 8.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp),
+            state = scrollState
         ) {
             items(
                 count = scheduledTransactions.size,

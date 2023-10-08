@@ -12,16 +12,16 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 @TypeConverters(AccountTypeTypeConverter::class)
 data class TransactionDetails(
     @Embedded
-    var transaction: Transaction = Transaction(),
+    val transaction: Transaction = Transaction(),
 
     @ColumnInfo(name = "HasSplits")
-    var hasSplits: Boolean = false,
+    val hasSplits: Boolean = false,
 
     @ColumnInfo(name = "HasLocation")
-    var hasLocation: Boolean = false,
+    val hasLocation: Boolean = false,
 
     @ColumnInfo(name = "HasImages")
-    var hasImages: Boolean = false,
+    val hasImages: Boolean = false,
 
     @ColumnInfo(name = "AccountName")
     val accountName: String? = null,

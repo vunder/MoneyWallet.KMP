@@ -1,16 +1,15 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.calendar.domain.ScheduledTransactionsCollection
+import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import java.time.LocalDate
 import java.time.YearMonth
 
 data class CalendarUiState(
     val currentDate: LocalDate = LocalDate.now(),
     val hasCurrentDate: Boolean = false,
-    val scheduledTransactions: ImmutableList<ScheduleDetails> = persistentListOf(),
-    val transactions: ImmutableList<TransactionDetails> = persistentListOf(),
+    val scheduledTransactions: ScheduledTransactionsCollection =
+        ScheduledTransactionsCollection(emptyList()),
+    val transactions: TransactionsCollection = TransactionsCollection(emptyList()),
     val currentMonth: YearMonth? = null
 )

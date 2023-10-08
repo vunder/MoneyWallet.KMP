@@ -6,10 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.calendar.domain.ScheduledTransactionsCollection
+import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import java.time.LocalDate
 import java.time.YearMonth
@@ -77,14 +78,18 @@ class CalendarViewModel @Inject constructor(
             state = state.copy(
                 hasCurrentDate = true,
                 currentDate = day,
-                scheduledTransactions = useCases.getScheduledTransactionsUseCase(
-                    transactionsDate,
-                    preserveDecimals
-                ).toImmutableList(),
-                transactions = useCases.getTransactionsUseCase(
-                    transactionsDate,
-                    preserveDecimals
-                ).toImmutableList()
+                scheduledTransactions = ScheduledTransactionsCollection(
+                    useCases.getScheduledTransactionsUseCase(
+                        transactionsDate,
+                        preserveDecimals
+                    )
+                ),
+                transactions = TransactionsCollection(
+                    useCases.getTransactionsUseCase(
+                        transactionsDate,
+                        preserveDecimals
+                    )
+                )
             )
         }
     }
