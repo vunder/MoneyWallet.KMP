@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
-import android.util.Log
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
@@ -23,8 +22,4 @@ class GetScheduledTransactionsUseCase(
             }
             .take(1)
             .first()
-
-    init {
-        Log.d("", "ctor")
-    }
 }

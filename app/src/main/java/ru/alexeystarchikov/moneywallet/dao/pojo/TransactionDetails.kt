@@ -2,12 +2,13 @@ package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
-import androidx.room.Ignore
+import androidx.room.Relation
 import androidx.room.TypeConverters
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import java.util.UUID
 
 @TypeConverters(AccountTypeTypeConverter::class)
 data class TransactionDetails(
@@ -43,7 +44,13 @@ data class TransactionDetails(
 
     @ColumnInfo(name = "OtherAccountType")
     val otherAccountType: AccountType = AccountType.Cash,
-) {
-    @Ignore
-    var currency: Currency = Currency()
-}
+
+    @ColumnInfo(name = "AccountCurrencyID")
+    val currencyId: UUID,
+
+    @Relation(
+        parentColumn = "AccountCurrencyID",
+        entityColumn = "CurrencyID"
+    )
+    val currency: Currency
+)
