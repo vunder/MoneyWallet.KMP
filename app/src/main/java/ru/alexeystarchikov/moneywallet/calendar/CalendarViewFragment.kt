@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -155,7 +156,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-        val state = viewModel.state
+//        val state by remember {
+//            derivedStateOf {
+//                viewModel.state
+//            }
+//        }
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
@@ -194,6 +199,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
         val todayColor = colorResource(textColorPrimaryResId)
         val context = LocalContext.current
+        val preserveDecimals = remember { PreferencesHelper.getPreserveDecimals(context) }
+
         Box {
             Column {
                 CalendarToolbar(
@@ -223,7 +230,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                             (viewModel.infos[day.date] ?: emptyList()).toImmutableList()
                         ) { clickedDay ->
                             selectedDate = day.date
-//                            viewModel.onEvent(CalendarEvent.Noop)
 //                            viewModel.onEvent(
 //                                CalendarEvent.SelectDay(
 //                                    clickedDay.date,
