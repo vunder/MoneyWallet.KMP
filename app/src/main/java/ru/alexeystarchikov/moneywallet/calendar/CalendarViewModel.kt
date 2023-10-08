@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -76,11 +77,11 @@ class CalendarViewModel @Inject constructor(
                 scheduledTransactions = useCases.getScheduledTransactionsUseCase(
                     transactionsDate,
                     preserveDecimals
-                ),
+                ).toImmutableList(),
                 transactions = useCases.getTransactionsUseCase(
                     transactionsDate,
                     preserveDecimals
-                )
+                ).toImmutableList()
             )
         }
     }
