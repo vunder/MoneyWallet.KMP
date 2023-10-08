@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.Image
@@ -37,6 +38,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -175,14 +177,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val today = remember { LocalDate.now() }
         var selectedDate by remember { mutableStateOf(today) }
 
-        val notScrolling by remember {
-            derivedStateOf { !calendarState.isScrollInProgress }
+        SideEffect {
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
         }
-        val firstVisibleMonth = remember {
-            calendarState.firstVisibleMonth.yearMonth
-        }
-        if (notScrolling)
-            viewModel.onEvent(CalendarEvent.MonthScroll(firstVisibleMonth))
 
         val monthYearText by remember {
             derivedStateOf {
