@@ -194,7 +194,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         )
                     }
                 )
-//                TransactionsForDay(state.scheduledTransactions, state.transactions)
+//                TransactionsForDay(viewModel.state.scheduledTransactions, viewModel.state.transactions)
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
