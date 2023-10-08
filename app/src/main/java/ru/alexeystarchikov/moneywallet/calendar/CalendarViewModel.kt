@@ -37,8 +37,7 @@ class CalendarViewModel @Inject constructor(
                     )
                     return
                 }
-                preserveDecimals = event.preserveDecimals
-                selectDay(event.value, event.preserveDecimals)
+                selectDay(event.value, preserveDecimals)
             }
 
             is CalendarEvent.MonthScroll -> {
@@ -57,6 +56,10 @@ class CalendarViewModel @Inject constructor(
                 selectDay(state.currentDate, preserveDecimals)
             }
         }
+    }
+
+    fun setPreserveDecimals(value: Boolean) {
+        preserveDecimals = value
     }
 
     private fun getMonthData(month: YearMonth) {

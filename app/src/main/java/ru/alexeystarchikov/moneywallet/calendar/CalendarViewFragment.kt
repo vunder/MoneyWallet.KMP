@@ -147,12 +147,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
         _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
-        viewModel.onEvent(
-            CalendarEvent.SelectDay(
-                LocalDate.now(),
-                PreferencesHelper.getPreserveDecimals(requireContext())
-            )
-        )
+        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        viewModel.onEvent(CalendarEvent.SelectDay(LocalDate.now()))
     }
 
     @Composable
@@ -186,12 +182,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     calendarState = calendarState,
                     onSelectedDateChange = {
                         currentDate = it
-                        viewModel.onEvent(
-                            CalendarEvent.SelectDay(
-                                it,
-                                preserveDecimals
-                            )
-                        )
+                        viewModel.onEvent(CalendarEvent.SelectDay(it))
                     }
                 )
 //                TransactionsForDay(viewModel.state.scheduledTransactions, viewModel.state.transactions)
