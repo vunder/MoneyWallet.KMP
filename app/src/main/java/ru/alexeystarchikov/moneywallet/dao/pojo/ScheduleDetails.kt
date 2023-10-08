@@ -1,22 +1,24 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
+import androidx.compose.runtime.Immutable
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
-import androidx.room.Ignore
+import androidx.room.Relation
 import androidx.room.TypeConverters
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.models.Transaction
+import java.util.UUID
 
+@Immutable
 @TypeConverters(AccountTypeTypeConverter::class)
 data class ScheduleDetails(
     @Embedded
-    var transaction: ScheduledTransaction = ScheduledTransaction(),
+    val transaction: ScheduledTransaction = ScheduledTransaction(),
 
     @ColumnInfo(name = "HasSplits")
-    var hasSplits: Boolean = false,
+    val hasSplits: Boolean = false,
 
     @ColumnInfo(name = "AccountName")
     val accountName: String? = null,
@@ -38,7 +40,13 @@ data class ScheduleDetails(
 
     @ColumnInfo(name = "OtherAccountType")
     val otherAccountType: AccountType = AccountType.Cash,
-) {
-    @Ignore
-    var currency: Currency = Currency()
-}
+
+    @ColumnInfo(name = "AccountCurrencyID")
+    val currencyID: UUID,
+
+    @Relation(
+        parentColumn = "AccountCurrencyID",
+        entityColumn = "CurrencyID"
+    )
+    val currency: Currency,
+)

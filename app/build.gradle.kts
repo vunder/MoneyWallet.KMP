@@ -407,6 +407,8 @@ dependencies {
     // Optional - Integration with ViewModels
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
+    // Tracing
+//    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
     //Glance
     implementation("androidx.glance:glance-appwidget:1.0.0")

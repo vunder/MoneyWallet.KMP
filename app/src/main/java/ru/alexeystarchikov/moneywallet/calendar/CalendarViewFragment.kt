@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.calendar
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.Image
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -36,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +68,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
+import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
@@ -77,6 +81,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.calendar.domain.IntCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
@@ -90,8 +95,8 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
@@ -120,8 +125,21 @@ class CalendarViewFragment : ComposableFragmentBase() {
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
 
+    private var textColorPrimaryResId = 0
+    private var textColorPrimaryInverseResId = 0
+    private var primaryColorResId = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        textColorPrimaryResId =
+            requireContext().getColorFromAttrs(android.R.attr.textColorPrimary).resourceId
+        textColorPrimaryInverseResId =
+            requireContext().getColorFromAttrs(android.R.attr.textColorPrimaryInverse).resourceId
+        primaryColorResId =
+            requireContext().getColorFromAttrs(android.R.attr.colorPrimary).resourceId
+
+
         _dateFormat = SimpleDateFormat(
             PreferencesHelper.getTransactionDateFormat(requireContext()),
             Locale.getDefault()
@@ -129,77 +147,42 @@ class CalendarViewFragment : ComposableFragmentBase() {
         _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
-        viewModel.onEvent(
-            CalendarEvent.SelectDay(
-                LocalDate.now(),
-                PreferencesHelper.getPreserveDecimals(requireContext())
-            )
-        )
+        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        viewModel.onEvent(CalendarEvent.SelectDay(LocalDate.now()))
     }
 
     @Composable
     override fun ComposableContent() {
-        val state = viewModel.state
+//        val state by remember {
+//            derivedStateOf {
+//                viewModel.state
+//            }
+//        }
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
-        val daysOfWeek = remember { daysOfWeek() }
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
             endMonth = endMonth,
-            firstVisibleMonth = currentMonth,
-            firstDayOfWeek = daysOfWeek.first()
+            firstVisibleMonth = currentMonth
         )
-        val today = remember { LocalDate.now() }
-        if (!calendarState.isScrollInProgress)
-            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
 
-        val monthYearText by remember {
-            derivedStateOf {
-                calendarState.firstVisibleMonth.yearMonth.let {
-                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
-                }
-            }
-        }
-        val coroutineScope = rememberCoroutineScope()
         var openAlertDialogState by remember { mutableStateOf(false) }
-        val context = LocalContext.current
+        var currentDate by remember { mutableStateOf(LocalDate.now()) }
+
         Box {
             Column {
-                CalendarToolbar(
-                    monthYearText,
-                    onPrevMonth = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
-                        }
-                    },
-                    onNextMonth = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
-                        }
+                CalendarToolbar(calendarState = calendarState)
+                DaysOfWeekTitle()
+                Calendar(
+                    calendarState = calendarState,
+                    onSelectedDateChange = {
+                        currentDate = it
+                        viewModel.onEvent(CalendarEvent.SelectDay(it))
                     }
                 )
-                DaysOfWeekTitle(daysOfWeek = daysOfWeek)
-                HorizontalCalendar(
-                    state = calendarState,
-                    dayContent = {
-                        Day(
-                            it,
-                            state.currentDate,
-                            today,
-                            viewModel.infos[it.date] ?: emptyList()
-                        ) {
-                            viewModel.onEvent(
-                                CalendarEvent.SelectDay(
-                                    it.date,
-                                    PreferencesHelper.getPreserveDecimals(context)
-                                )
-                            )
-                        }
-                    }
-                )
-                TransactionsForDay(state.scheduledTransactions, state.transactions)
+                TransactionsForDay()
             }
             TransactionAddButton {
                 if (!database.accountDao.hasItems()) {
@@ -207,9 +190,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     return@TransactionAddButton
                 }
 
-                val date = selectedDate.let {
-                    Date.from(it.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant())
-                } ?: Date()
+                val date = Date.from(
+                    currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant()
+                )
                 addTransactionObserver.launch(date)
             }
         }
@@ -223,7 +206,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun CalendarToolbar(monthYearText: String, onPrevMonth: () -> Unit, onNextMonth: () -> Unit) {
+    fun CalendarToolbar(calendarState: CalendarState) {
+        val monthYearText by remember {
+            derivedStateOf {
+                calendarState.firstVisibleMonth.yearMonth.let {
+                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+                }
+            }
+        }
+        val coroutineScope = rememberCoroutineScope()
+
         TopAppBar(
             title = {
                 Text(
@@ -234,12 +226,20 @@ class CalendarViewFragment : ComposableFragmentBase() {
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
             navigationIcon = {
-                IconButton(onClick = onPrevMonth) {
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                    }
+                }) {
                     Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
                 }
             },
             actions = {
-                IconButton(onClick = onNextMonth) {
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                    }
+                }) {
                     Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
                 }
             }
@@ -274,7 +274,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun DaysOfWeekTitle(daysOfWeek: List<DayOfWeek>) {
+    fun DaysOfWeekTitle() {
+        val daysOfWeek = remember { daysOfWeek() }
+
         Row(modifier = Modifier.fillMaxWidth()) {
             for (dayOfWeek in daysOfWeek) {
                 val weekDayText = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
@@ -290,18 +292,55 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
+    fun Calendar(
+        calendarState: CalendarState,
+        onSelectedDateChange: (LocalDate) -> Unit
+    ) {
+        LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
+            Log.d("calendar", "LaunchedEffect")
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
+        }
+
+        val today = remember { LocalDate.now() }
+        var selectedDate by remember { mutableStateOf(today) }
+
+        val textColorActive = colorResource(textColorPrimaryResId)
+        val textColorInactive = colorResource(textColorPrimaryInverseResId)
+        val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
+        val todayColor = colorResource(textColorPrimaryResId)
+
+        HorizontalCalendar(
+            state = calendarState,
+            dayContent = { day ->
+                Day(
+                    day,
+                    isSelected = selectedDate == day.date,
+                    selectedBackgroundColor = selectionColor,
+                    isToday = today == day.date,
+                    todayColor = todayColor,
+                    dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
+                    IntCollection(viewModel.infos[day.date] ?: emptyList())
+                ) { clickedDay ->
+                    if (selectedDate != clickedDay.date) {
+                        selectedDate = clickedDay.date
+                        onSelectedDateChange(clickedDay.date)
+                    }
+                }
+            }
+        )
+    }
+
+    @Composable
     fun Day(
         day: CalendarDay,
-        selectedDay: LocalDate,
-        today: LocalDate,
-        info: List<Pair<Date, Int>>,
-        onClick: () -> Unit
+        isSelected: Boolean,
+        selectedBackgroundColor: Color,
+        isToday: Boolean,
+        todayColor: Color,
+        dayTextColor: Color,
+        info: IntCollection,
+        onClick: (CalendarDay) -> Unit
     ) {
-        val textColorActive = getColor(android.R.attr.textColorPrimary)
-        val textColorInactive = getColor(android.R.attr.textColorPrimaryInverse)
-        val selectionColor = getColor(color = android.R.attr.colorPrimary).copy(alpha = 0.2f)
-        val todayColor = getColor(android.R.attr.textColorPrimary)
-
         val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
         val c1 = colorResource(id = R.color.amountTransfer)
         val c2 = colorResource(id = R.color.amountPositive)
@@ -310,16 +349,19 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
         Box(
             modifier = Modifier
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .background(color = if (isSelected) selectedBackgroundColor else Color.Transparent)
                 .clickable(
                     enabled = day.position == DayPosition.MonthDate,
-                    onClick = onClick
+                    onClick = { onClick(day) }
                 )
                 .drawBehind {
                     val centers = listOf(10f, 30f, 50f)
                     val offsetX = (this.size.width - 60) / 2
                     val offsetY = this.size.height - 80
 
-                    val count = min(9, info.size)
+                    val count = min(9, info.items.size)
                     for (i in 0 until count) {
                         drawPath(
                             path = Path().apply {
@@ -333,46 +375,48 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                     )
                                 )
                             },
-                            color = when (info[i].second) {
+                            color = when (info.items[i]) {
                                 0 -> c0
                                 1 -> c1
                                 2 -> c2
                                 3 -> c3
                                 else -> c
                             },
-                            alpha = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) 0.2f else 1f
+                            alpha = if (day.position == DayPosition.MonthDate) 1f else 0.2f
                         )
                     }
 
-
                     val radius = this.size.minDimension / 2 - 2
-                    if (today == day.date)
+                    if (isToday) //triggers recompose
                         drawCircle(
                             color = todayColor,
                             radius = radius,
                             style = Stroke(width = 1.dp.toPx())
                         )
-                }
-                .aspectRatio(1f)// This is important for square sizing!
-                .clip(CircleShape)
-                .background(color = if (selectedDay == day.date) selectionColor else Color.Transparent),
+                },
             contentAlignment = Alignment.Center
         ) {
             Text(
                 modifier = Modifier.offset(y = (-16).dp),
                 text = day.date.dayOfMonth.toString(),
-                color = if (day.position == DayPosition.OutDate || day.position == DayPosition.InDate) textColorInactive else textColorActive
+                color = dayTextColor
             )
         }
     }
 
     @Composable
-    fun TransactionsForDay(
-        scheduledTransactions: List<ScheduleDetails>,
-        transactions: List<TransactionDetails>
-    ) {
+    fun TransactionsForDay() {
+        val scheduledTransactions = viewModel.state.scheduledTransactions.items
+        val transactions = viewModel.state.transactions.items
+        val scrollState = rememberLazyListState()
+
+        LaunchedEffect(scheduledTransactions, transactions) {
+            scrollState.scrollToItem(0)
+        }
+
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 8.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp),
+            state = scrollState
         ) {
             items(
                 count = scheduledTransactions.size,
