@@ -173,8 +173,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val notScrolling by remember {
             derivedStateOf { !calendarState.isScrollInProgress }
         }
+        val firstVisibleMonth = remember {
+            calendarState.firstVisibleMonth.yearMonth
+        }
         if (notScrolling)
-            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
+            viewModel.onEvent(CalendarEvent.MonthScroll(firstVisibleMonth))
 
         val monthYearText by remember {
             derivedStateOf {
