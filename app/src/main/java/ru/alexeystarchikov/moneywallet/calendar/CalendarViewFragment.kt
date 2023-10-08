@@ -321,8 +321,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
                     IntCollection(viewModel.infos[day.date] ?: emptyList())
                 ) { clickedDay ->
-                    selectedDate = clickedDay.date
-                    onSelectedDateChange(clickedDay.date)
+                    if (selectedDate != clickedDay.date) {
+                        selectedDate = clickedDay.date
+                        onSelectedDateChange(clickedDay.date)
+                    }
                 }
             }
         )

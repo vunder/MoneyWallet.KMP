@@ -23,6 +23,8 @@ class CalendarViewModel @Inject constructor(
     private val useCases: CalendarUseCases
 ) : ViewModel() {
     private var preserveDecimals: Boolean = false
+    private var currentDate = LocalDate.now()
+    private var currentMonth = YearMonth.now()
 
     var state by mutableStateOf(CalendarUiState())
     var infos by mutableStateOf(emptyMap<LocalDate, List<Int>>())
@@ -30,31 +32,15 @@ class CalendarViewModel @Inject constructor(
     fun onEvent(event: CalendarEvent) {
         Log.d("CalendarViewModel", "CalendarViewModel.onEvent $event")
         when (event) {
-            is CalendarEvent.SelectDay -> {
-                if (state.hasCurrentDate && state.currentDate == event.value) {
-                    Log.d(
-                        "CalendarViewModel",
-                        "CalendarViewModel.onEvent SelectDay - nothing to select"
-                    )
-                    return
-                }
+            is CalendarEvent.SelectDay ->
                 selectDay(event.value, preserveDecimals)
-            }
 
-            is CalendarEvent.MonthScroll -> {
-                if (state.currentMonth == event.value) {
-                    Log.d(
-                        "CalendarViewModel",
-                        "CalendarViewModel.onEvent MonthScroll - nothing to scroll"
-                    )
-                    return
-                }
+            is CalendarEvent.MonthScroll ->
                 getMonthData(event.value)
-            }
 
             is CalendarEvent.Refresh -> {
-                getMonthData(state.currentMonth ?: YearMonth.now())
-                selectDay(state.currentDate, preserveDecimals)
+                getMonthData(currentMonth)
+                selectDay(currentDate, preserveDecimals)
             }
         }
     }
@@ -64,20 +50,19 @@ class CalendarViewModel @Inject constructor(
     }
 
     private fun getMonthData(month: YearMonth) {
-        state = state.copy(currentMonth = month)
+        currentMonth = month
         CoroutineScope(Dispatchers.IO).launch {
             infos = useCases.getMonthlyEventUseCase(month)
         }
     }
 
     private fun selectDay(day: LocalDate, preserveDecimals: Boolean) {
+        currentDate = day
         CoroutineScope(Dispatchers.IO).launch {
             val transactionsDate = Date.from(
                 day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
             )
             state = state.copy(
-                hasCurrentDate = true,
-                currentDate = day,
                 scheduledTransactions = ScheduledTransactionsCollection(
                     useCases.getScheduledTransactionsUseCase(
                         transactionsDate,
