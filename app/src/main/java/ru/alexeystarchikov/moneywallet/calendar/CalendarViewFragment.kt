@@ -192,11 +192,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
         }
 
-        if (openAlertDialogState) {
-            TransactionAddAlertDialog {
-                openAlertDialogState = false
-            }
-        }
+        if (openAlertDialogState)
+            NoAccountsAlertDialog { openAlertDialogState = false }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -254,12 +251,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun TransactionAddAlertDialog(onDismiss: () -> Unit) {
+    fun NoAccountsAlertDialog(onDismiss: () -> Unit) {
         AlertDialog(
             icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
             title = { Text(stringResource(id = R.string.transaction_create_title)) },
             text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_ok)) } },
+            confirmButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(id = R.string.dialog_ok))
+                }
+            },
             onDismissRequest = onDismiss,
             properties = DialogProperties(
                 dismissOnBackPress = false,
