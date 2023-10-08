@@ -153,11 +153,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-//        val state by remember {
-//            derivedStateOf {
-//                viewModel.state
-//            }
-//        }
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
@@ -387,7 +382,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     }
 
                     val radius = this.size.minDimension / 2 - 2
-                    if (isToday) //triggers recompose
+                    if (isToday)
                         drawCircle(
                             color = todayColor,
                             radius = radius,
