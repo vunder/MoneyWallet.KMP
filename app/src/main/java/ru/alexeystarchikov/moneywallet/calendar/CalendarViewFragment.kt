@@ -38,7 +38,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +67,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.fragment.app.activityViewModels
 import androidx.preference.PreferenceManager
+import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
@@ -95,7 +95,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -172,19 +171,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
             endMonth = endMonth,
             firstVisibleMonth = currentMonth
         )
-        val today = remember { LocalDate.now() }
-        var selectedDate by remember { mutableStateOf(today) }
-
-        SideEffect {
-            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
-        }
 
         var openAlertDialogState by remember { mutableStateOf(false) }
+        var currentDate by remember { mutableStateOf(LocalDate.now()) }
 
-        val textColorActive = colorResource(textColorPrimaryResId)
-        val textColorInactive = colorResource(textColorPrimaryInverseResId)
-        val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
-        val todayColor = colorResource(textColorPrimaryResId)
         val context = LocalContext.current
         val preserveDecimals = remember { PreferencesHelper.getPreserveDecimals(context) }
 
@@ -192,26 +182,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
             Column {
                 CalendarToolbar(calendarState = calendarState)
                 DaysOfWeekTitle()
-                HorizontalCalendar(
-                    state = calendarState,
-                    dayContent = { day ->
-                        Day(
-                            day,
-                            isSelected = selectedDate == day.date,
-                            selectedBackgroundColor = selectionColor,
-                            isToday = today == day.date,
-                            todayColor = todayColor,
-                            dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                            (viewModel.infos[day.date] ?: emptyList()).toImmutableList()
-                        ) { clickedDay ->
-                            selectedDate = day.date
-//                            viewModel.onEvent(
-//                                CalendarEvent.SelectDay(
-//                                    clickedDay.date,
-//                                    preserveDecimals
-//                                )
-//                            )
-                        }
+                Calendar(
+                    calendarState = calendarState,
+                    onSelectedDateChange = {
+                        currentDate = it
+                        viewModel.onEvent(
+                            CalendarEvent.SelectDay(
+                                it,
+                                preserveDecimals
+                            )
+                        )
                     }
                 )
 //                TransactionsForDay(state.scheduledTransactions, state.transactions)
@@ -222,9 +202,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     return@TransactionAddButton
                 }
 
-                val date = selectedDate.let {
-                    Date.from(it.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant())
-                } ?: Date()
+                val date = Date.from(
+                    currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant()
+                )
                 addTransactionObserver.launch(date)
             }
         }
@@ -321,6 +301,43 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 )
             }
         }
+    }
+
+    @Composable
+    fun Calendar(
+        calendarState: CalendarState,
+        onSelectedDateChange: (LocalDate) -> Unit
+    ) {
+        LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
+            Log.d("calendar", "LaunchedEffect")
+            viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
+        }
+
+        val today = remember { LocalDate.now() }
+        var selectedDate by remember { mutableStateOf(today) }
+
+        val textColorActive = colorResource(textColorPrimaryResId)
+        val textColorInactive = colorResource(textColorPrimaryInverseResId)
+        val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
+        val todayColor = colorResource(textColorPrimaryResId)
+
+        HorizontalCalendar(
+            state = calendarState,
+            dayContent = { day ->
+                Day(
+                    day,
+                    isSelected = selectedDate == day.date,
+                    selectedBackgroundColor = selectionColor,
+                    isToday = today == day.date,
+                    todayColor = todayColor,
+                    dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
+                    (viewModel.infos[day.date] ?: emptyList()).toImmutableList()
+                ) { clickedDay ->
+                    selectedDate = clickedDay.date
+                    onSelectedDateChange(clickedDay.date)
+                }
+            }
+        )
     }
 
     @Composable

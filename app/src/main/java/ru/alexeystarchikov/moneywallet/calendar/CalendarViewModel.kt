@@ -37,7 +37,7 @@ class CalendarViewModel @Inject constructor(
                     return
                 }
                 preserveDecimals = event.preserveDecimals
-//                selectDay(event.value, event.preserveDecimals)
+                selectDay(event.value, event.preserveDecimals)
             }
 
             is CalendarEvent.MonthScroll -> {
