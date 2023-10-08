@@ -166,13 +166,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val currentMonth = remember { YearMonth.now() }
         val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
-        val daysOfWeek = remember { daysOfWeek().toImmutableList() }
 
         val calendarState = rememberCalendarState(
             startMonth = startMonth,
             endMonth = endMonth,
-            firstVisibleMonth = currentMonth,
-            firstDayOfWeek = daysOfWeek.first()
+            firstVisibleMonth = currentMonth
         )
         val today = remember { LocalDate.now() }
         var selectedDate by remember { mutableStateOf(today) }
@@ -181,14 +179,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
         }
 
-        val monthYearText by remember {
-            derivedStateOf {
-                calendarState.firstVisibleMonth.yearMonth.let {
-                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
-                }
-            }
-        }
-        val coroutineScope = rememberCoroutineScope()
         var openAlertDialogState by remember { mutableStateOf(false) }
 
         val textColorActive = colorResource(textColorPrimaryResId)
@@ -200,20 +190,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
         Box {
             Column {
-                CalendarToolbar(
-                    monthYearText,
-                    onPrevMonth = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
-                        }
-                    },
-                    onNextMonth = {
-                        coroutineScope.launch {
-                            calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
-                        }
-                    }
-                )
-                DaysOfWeekTitle(daysOfWeek = daysOfWeek)
+                CalendarToolbar(calendarState = calendarState)
+                DaysOfWeekTitle()
                 HorizontalCalendar(
                     state = calendarState,
                     dayContent = { day ->
@@ -260,7 +238,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun CalendarToolbar(monthYearText: String, onPrevMonth: () -> Unit, onNextMonth: () -> Unit) {
+    fun CalendarToolbar(calendarState: CalendarState) {
+        val monthYearText by remember {
+            derivedStateOf {
+                calendarState.firstVisibleMonth.yearMonth.let {
+                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
+                }
+            }
+        }
+        val coroutineScope = rememberCoroutineScope()
+
         TopAppBar(
             title = {
                 Text(
@@ -271,12 +258,20 @@ class CalendarViewFragment : ComposableFragmentBase() {
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
             navigationIcon = {
-                IconButton(onClick = onPrevMonth) {
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                    }
+                }) {
                     Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
                 }
             },
             actions = {
-                IconButton(onClick = onNextMonth) {
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                    }
+                }) {
                     Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
                 }
             }
@@ -311,7 +306,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun DaysOfWeekTitle(daysOfWeek: ImmutableList<DayOfWeek>) {
+    fun DaysOfWeekTitle() {
+        val daysOfWeek = remember { daysOfWeek().toImmutableList() }
+
         Row(modifier = Modifier.fillMaxWidth()) {
             for (dayOfWeek in daysOfWeek) {
                 val weekDayText = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
