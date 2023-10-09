@@ -39,6 +39,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +83,7 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.calendar.domain.IntCollection
+import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
@@ -402,8 +404,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun TransactionsForDay() {
-        val scheduledTransactions = viewModel.state.scheduledTransactions.items
-        val transactions = viewModel.state.transactions.items
+        val collection by viewModel.listOfTransactionsCollections.collectAsState(TransactionsCollection())
+        val scheduledTransactions = collection.scheduleItems
+        val transactions = collection.items
         val scrollState = rememberLazyListState()
 
         LaunchedEffect(scheduledTransactions, transactions) {
