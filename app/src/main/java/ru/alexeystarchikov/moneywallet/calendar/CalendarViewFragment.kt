@@ -295,7 +295,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
         onSelectedDateChange: (LocalDate) -> Unit
     ) {
         LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
-            Log.d("calendar", "LaunchedEffect - calendarState.firstVisibleMonth.yearMonth (${calendarState.firstVisibleMonth.yearMonth})")
+            Log.d(
+                "calendar",
+                "LaunchedEffect - calendarState.firstVisibleMonth.yearMonth (${calendarState.firstVisibleMonth.yearMonth})"
+            )
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
         }
 
@@ -319,7 +322,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     isToday = today == day.date,
                     todayColor = todayColor,
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                    IntCollection(infos[day.date] ?: emptyList())
+                    { infos[day.date] ?: IntCollection(emptyList()) }
                 ) { clickedDay ->
                     if (selectedDate != clickedDay.date) {
                         selectedDate = clickedDay.date
@@ -338,7 +341,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         isToday: Boolean,
         todayColor: Color,
         dayTextColor: Color,
-        info: IntCollection,
+        infoProvider: () -> IntCollection,
         onClick: (CalendarDay) -> Unit
     ) {
         val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
@@ -361,7 +364,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     val offsetX = (this.size.width - 60) / 2
                     val offsetY = this.size.height - 80
 
-                    val count = min(9, info.items.size)
+                    val dayInfo = infoProvider()
+                    val count = min(9, dayInfo.items.size)
                     for (i in 0 until count) {
                         drawPath(
                             path = Path().apply {
@@ -375,7 +379,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                     )
                                 )
                             },
-                            color = when (info.items[i]) {
+                            color = when (dayInfo.items[i]) {
                                 0 -> c0
                                 1 -> c1
                                 2 -> c2
@@ -406,7 +410,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun TransactionsForDay() {
-        val collection by viewModel.listOfTransactionsCollections.collectAsState(TransactionsCollection())
+        val collection by viewModel.listOfTransactionsCollections.collectAsState(
+            TransactionsCollection()
+        )
         val scheduledTransactions = collection.scheduleItems
         val transactions = collection.items
         val scrollState = rememberLazyListState()

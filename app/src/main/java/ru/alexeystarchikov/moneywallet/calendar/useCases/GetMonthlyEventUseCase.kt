@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import ru.alexeystarchikov.moneywallet.calendar.domain.IntCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
@@ -13,7 +14,7 @@ import java.time.ZoneId
 import java.util.Date
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    operator fun invoke(month: YearMonth): Flow<Map<LocalDate, List<Int>>> {
+    operator fun invoke(month: YearMonth): Flow<Map<LocalDate, IntCollection>> {
         val startDate = Date.from(
             month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
         )
@@ -23,7 +24,6 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
         )
         Log.d("Calendar", "startDate=$startDate")
         Log.d("Calendar", "endDate=$endDate")
-
 
         val transactionQuery = SimpleSQLiteQuery(
             "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
@@ -38,7 +38,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
             database.transactionDao.getTransactionsFlow(transactionQuery),
             database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery)
         ) { transactions, schedules ->
-            val info = mutableMapOf<LocalDate, List<Int>>()
+            val info = mutableMapOf<LocalDate, IntCollection>()
             val sg = schedules.groupBy {
                 it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
                     .atStartOfDay()
@@ -59,7 +59,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
                     }
                     x.date to key
                 } ?: emptyList()
-                info[it] = (sl + tl).sortedBy { x -> x.first }.map { it.second }
+                info[it] = IntCollection((sl + tl).sortedBy { x -> x.first }.map { it.second })
             }
 
             return@combine info
