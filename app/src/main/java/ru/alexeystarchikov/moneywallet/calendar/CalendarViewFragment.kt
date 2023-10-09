@@ -307,6 +307,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
         val todayColor = colorResource(textColorPrimaryResId)
 
+        val infos by viewModel.infos.collectAsState(emptyMap())
+
         HorizontalCalendar(
             state = calendarState,
             dayContent = { day ->
@@ -317,7 +319,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     isToday = today == day.date,
                     todayColor = todayColor,
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                    IntCollection(viewModel.infos[day.date] ?: emptyList())
+                    IntCollection(infos[day.date] ?: emptyList())
                 ) { clickedDay ->
                     if (selectedDate != clickedDay.date) {
                         selectedDate = clickedDay.date
@@ -887,8 +889,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     private fun transactionCallback(changed: Boolean) {
-        if (changed)
-            viewModel.onEvent(CalendarEvent.Refresh)
+        // Do not need to do anything
     }
 
     companion object {

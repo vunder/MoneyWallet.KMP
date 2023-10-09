@@ -32,7 +32,9 @@ class CalendarViewModel @Inject constructor(
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
     private val _currentDateFlow = MutableStateFlow(LocalDate.now())
 
-    var infos by mutableStateOf(emptyMap<LocalDate, List<Int>>())
+    val infos
+        get() = _currentMonthFlow
+            .flatMapLatest { useCases.getMonthlyEventUseCase(it) }
 
     val listOfTransactionsCollections
         get() = _currentDateFlow
@@ -60,24 +62,12 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.SelectDay ->
                 _currentDateFlow.update { event.value }
 
-            is CalendarEvent.MonthScroll -> {
+            is CalendarEvent.MonthScroll ->
                 _currentMonthFlow.update { event.value }
-                getMonthData(event.value)
-            }
-
-            is CalendarEvent.Refresh -> {
-                getMonthData(_currentMonthFlow.value)
-            }
         }
     }
 
     fun setPreserveDecimals(value: Boolean) {
         preserveDecimals = value
-    }
-
-    private fun getMonthData(month: YearMonth) {
-        CoroutineScope(Dispatchers.IO).launch {
-            infos = useCases.getMonthlyEventUseCase(month)
-        }
     }
 }
