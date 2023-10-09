@@ -293,7 +293,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         onSelectedDateChange: (LocalDate) -> Unit
     ) {
         LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
-            Log.d("calendar", "LaunchedEffect")
+            Log.d("calendar", "LaunchedEffect - calendarState.firstVisibleMonth.yearMonth (${calendarState.firstVisibleMonth.yearMonth})")
             viewModel.onEvent(CalendarEvent.MonthScroll(calendarState.firstVisibleMonth.yearMonth))
         }
 

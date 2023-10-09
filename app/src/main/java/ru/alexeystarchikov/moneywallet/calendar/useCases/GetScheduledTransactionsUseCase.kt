@@ -16,7 +16,7 @@ class GetScheduledTransactionsUseCase(
         preserveDecimals: Boolean
     ): List<ScheduleDetails> =
         database.scheduledTransactionDao
-            .getScheduleOnDate(DateTypeConverter.toString(date))
+            .getScheduleOnDate(date)
             .onEach { details ->
                 details.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
             }
