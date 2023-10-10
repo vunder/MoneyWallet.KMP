@@ -468,7 +468,7 @@ dependencies {
     implementation("com.github.PhilJay:MPAndroidChart:3.1.0")
     implementation("com.jaredrummler:colorpicker:1.1.0")
     implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
-    implementation("com.kizitonwose.calendar:compose:2.4.0-beta01")
+    implementation("com.kizitonwose.calendar:compose:2.4.0")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
     //FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
