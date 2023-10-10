@@ -359,8 +359,8 @@ dependencies {
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hilt_version")
     ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
-    implementation("androidx.hilt:hilt-work:1.1.0-alpha01") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.1.0-alpha01") // for WorkManager injection
+    implementation("androidx.hilt:hilt-work:1.1.0-beta01") // for WorkManager injection
+    ksp("androidx.hilt:hilt-compiler:1.1.0-beta01") // for WorkManager injection
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
@@ -459,7 +459,7 @@ dependencies {
     rustoreImplementation("ru.rustore.sdk:appupdate:0.2.0")
 
     // MS Auth
-    implementation("com.microsoft.identity.client:msal:4.7.0")
+    implementation("com.microsoft.identity.client:msal:4.9.0")
     // Yandex Auth
     implementation("com.yandex.android:authsdk:2.5.1")
 
