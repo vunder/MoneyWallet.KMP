@@ -10,30 +10,40 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
-import ru.rustore.sdk.core.tasks.OnCompleteListener
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
@@ -88,68 +98,39 @@ class LicenseServiceImpl(
             debugLogs = true
         )
         _client?.purchases?.getPurchases()
-            ?.addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
-                override fun onSuccess(result: PurchasesResponse) {
-                    if (result.errors?.isEmpty() != true) {
-                        // No error
-                        val purchaseResult = if (result.purchases?.isNotEmpty() == true) {
-                            val purchase =
-                                result.purchases?.firstOrNull { p -> p.productId == productId }
-                            if (purchase?.purchaseState == PurchaseState.PAID)
-                                purchase.toRuStorePurchaseModel()
-                            else
-                                null
-                        } else {
-                            error("No purchases found in RuStore")
-                            null
-                        }
-                        CoroutineScope(Dispatchers.IO).launch {
-                            channel.send(purchaseResult)
-                        }
-                    } else {
-                        error(
-                            result.errorMessage ?: result.errors?.first()?.description
-                            ?: ""
-                        )
-                        val properties =
-                            hashMapOf<String, String>().apply { fillOSProperties(context) }
-                        properties["Error.code"] = result.code.toString()
-                        properties["Error.errorMessage"] = result.errorMessage ?: ""
-                        properties["Error.errorDescription"] = result.errorDescription ?: ""
-                        properties["Error.traceId"] = result.meta?.traceId ?: ""
-                        result.errors?.forEachIndexed { index, error ->
-                            properties["Err${index}.name"] = error.name ?: ""
-                            properties["Err${index}.code"] = error.code?.toString() ?: ""
-                            properties["Err${index}.description"] = error.description ?: ""
-                        }
-                        CrashesHelper.logError(
-                            Throwable(),
-                            "LicenseServiceImpl.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
-                            properties
-                        )
-                        CoroutineScope(Dispatchers.IO).launch {
-                            channel.send(null)
-                        }
+            ?.addOnSuccessListener { purchases: List<Purchase> ->
+                if (purchases.isNotEmpty()) {
+                    val purchase = purchases.firstOrNull { p -> p.productId == productId }
+                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.PAID)
+                        purchase.toRuStorePurchaseModel()
+                    else
+                        null
+                    CoroutineScope(Dispatchers.IO).launch {
+                        channel.send(purchaseResult)
                     }
-                }
-
-                override fun onFailure(throwable: Throwable) {
-                    if (throwable is RuStoreNotInstalledException) {
-                        error("RuStore is not installed")
-                    } else {
-                        CrashesHelper.logError(
-                            throwable,
-                            "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-                        )
-                        error("Exception while getting RuStore purchases")
-                        if (throwable is RuStoreException)
-                            throwable.resolveForBilling(context)
-                    }
+                } else {
+                    error("No purchases found in RuStore")
                     CoroutineScope(Dispatchers.IO).launch {
                         channel.send(null)
                     }
                 }
-            })
+            }
+            ?.addOnFailureListener { throwable: Throwable ->
+                if (throwable is RuStoreNotInstalledException) {
+                    error("RuStore is not installed")
+                } else {
+                    CrashesHelper.logError(
+                        throwable,
+                        "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                    )
+                    error("Exception while getting RuStore purchases")
+                    if (throwable is RuStoreException)
+                        throwable.resolveForBilling(context)
+                }
+                CoroutineScope(Dispatchers.IO).launch {
+                    channel.send(null)
+                }
+            }
 
         return channel.receive()
     }

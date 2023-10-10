@@ -5,25 +5,28 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
-import ru.rustore.sdk.billingclient.model.purchase.PaymentFinishCode
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
+import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.model.purchase.response.PurchasesResponse
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
-import ru.rustore.sdk.core.tasks.OnCompleteListener
 import java.io.Closeable
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
@@ -70,151 +73,100 @@ class SubscriptionHelper(
             debugLogs = true
         )
         _client?.purchases?.getPurchases()
-            ?.addOnCompleteListener(object : OnCompleteListener<PurchasesResponse> {
-                override fun onSuccess(result: PurchasesResponse) {
-                    if (result.errors?.isEmpty() != true) {
-                        // No error
-                        if (result.purchases?.isNotEmpty() == true) {
-                            val purchase =
-                                result.purchases?.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
-                            if (purchase?.purchaseState == PurchaseState.PAID) {
-                                payComplete(
-                                    activity,
-                                    purchase.purchaseId ?: "",
-                                    purchase.purchaseTime?.time
-                                        ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
-                                    purchase.orderId ?: "",
-                                    purchase.amount ?: 0,
-                                    purchase.currency ?: "",
-                                    purchase.quantity ?: 0,
-                                    purchase.developerPayload
-                                )
-                            } else if (launchPurchase) {
-                                launchRuStoreBilling(activity, view)
-                            }
-                        } else {
-                            error(view, "No purchases found in RuStore")
-                            errorHandler?.invoke()
-                        }
-                    } else {
-                        error(
-                            view,
-                            result.errorMessage ?: result.errors?.first()?.description
-                            ?: ""
+            ?.addOnSuccessListener { purchases: List<Purchase> ->
+                if (purchases.isNotEmpty()) {
+                    val purchase =
+                        purchases.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
+                    if (purchase?.purchaseState == PurchaseState.PAID) {
+                        payComplete(
+                            activity,
+                            purchase.purchaseId ?: "",
+                            purchase.purchaseTime?.time
+                                ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
+                            purchase.orderId ?: "",
+                            purchase.amount ?: 0,
+                            purchase.currency ?: "",
+                            purchase.quantity ?: 0,
+                            purchase.developerPayload
                         )
-                        val properties =
-                            hashMapOf<String, String>().apply { fillOSProperties(activity) }
-                        result.errors?.forEachIndexed { index, error ->
-                            properties["Err${index}.name"] = error.name ?: ""
-                            properties["Err${index}.code"] = error.code?.toString() ?: ""
-                            properties["Err${index}.description"] = error.description ?: ""
-                        }
-                        CrashesHelper.logError(
-                            Throwable(),
-                            "SubscriptionHelper.createRuStoreBilling.RuStoreBillingClient.purchases.getPurchases",
-                            properties
-                        )
-                        errorHandler?.invoke()
+                    } else if (launchPurchase) {
+                        launchRuStoreBilling(activity, view)
                     }
-                }
-
-                override fun onFailure(throwable: Throwable) {
-                    if (throwable is RuStoreNotInstalledException) {
-                        error(view, "RuStore is not installed")
-                    } else {
-                        CrashesHelper.logError(
-                            throwable,
-                            "SubscriptionHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-                        )
-                        error(view, "Exception while getting RuStore purchases")
-                        if (throwable is RuStoreException)
-                            throwable.resolveForBilling(activity)
-                    }
+                } else {
+                    error(view, "No purchases found in RuStore")
                     errorHandler?.invoke()
                 }
-            })
+            }
+            ?.addOnFailureListener { throwable: Throwable ->
+                if (throwable is RuStoreNotInstalledException) {
+                    error(view, "RuStore is not installed")
+                } else {
+                    CrashesHelper.logError(
+                        throwable,
+                        "SubscriptionHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                    )
+                    error(view, "Exception while getting RuStore purchases")
+                    if (throwable is RuStoreException)
+                        throwable.resolveForBilling(activity)
+                }
+                errorHandler?.invoke()
+            }
     }
 
     private fun launchRuStoreBilling(activity: Activity, view: View) {
+        error(view, "Subscription purchase within RuStore is not available yet")
+        return
+
         _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
             orderId = UUID.randomUUID().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123'}"
         )
-            ?.addOnCompleteListener(object : OnCompleteListener<PaymentResult> {
-                override fun onSuccess(result: PaymentResult) {
-                    when (result) {
-                        is PaymentResult.InvoiceResult -> {
-                            // оплата завершилась с результатом
-                            error(view, "Payment complete")
-//                        if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-//                            payComplete(activity)
-//                        } else {
-//                            val properties =
-//                                hashMapOf<String, String>().apply { fillOSProperties(activity) }
-//                            properties["invoiceId"] = result.invoiceId
-//                            properties["finishCode"] = result.finishCode.toString()
-//                            CrashesHelper.logError(
-//                                Throwable(),
-//                                "RuStore InvoiceResult purchase error",
-//                                properties
-//                            )
-//                        }
-                        }
-
-                        is PaymentResult.InvalidInvoice ->
-                            // оплата завершилась без указания счета на оплату товаров или услуг
-                            error(view, "Invalid invoice with id=${result.invoiceId}")
-
-                        is PaymentResult.PurchaseResult -> {
-                            //результат успешного завершения покупки цифрового товара
-                            if (result.productId == SyncInfo.SUBSCRIPTION_ID) {
-                                if (result.finishCode == PaymentFinishCode.SUCCESSFUL_PAYMENT) {
-                                    // обновляем статус покупки и лицензии
-                                    createRuStoreBilling(activity, view, false)
-                                } else {
-                                    val properties =
-                                        hashMapOf<String, String>().apply {
-                                            fillOSProperties(
-                                                activity
-                                            )
-                                        }
-                                    properties["productId"] = result.productId
-                                    properties["orderId"] = result.orderId ?: ""
-                                    properties["purchaseId"] = result.purchaseId
-                                    properties["finishCode"] = result.finishCode.toString()
-                                    CrashesHelper.logError(
-                                        Throwable(),
-                                        "SubscriptionHelper.launchRuStoreBilling PurchaseResult purchase error",
-                                        properties
-                                    )
-                                }
-                            }
-                        }
-
-                        is PaymentResult.InvalidPurchase ->
-                            // при оплате цифрового товара оплата завершилась с ошибкой
-                            error(view, "Invalid purchase with error code ${result.errorCode}")
-
-                        is PaymentResult.InvalidPaymentState ->
-                            // при завершении оплаты отсутствует состояние
-                            error(view, "Unknown payment state")
+            ?.addOnSuccessListener { paymentResult: PaymentResult ->
+                when (paymentResult) {
+                    is PaymentResult.Success -> {
+                        payComplete(
+                            activity,
+                            purchaseId = paymentResult.purchaseId,
+                            purchaseTime = Date().time,
+                            orderId = paymentResult.orderId ?: "orderId",
+                            amount = -1,
+                            currency = "RUB",
+                            quantity = 1,
+                            developerPayload = "{ subscriptionToken: ${paymentResult.subscriptionToken} }"
+                        )
+                        error(view, "Payment complete")
                     }
-                }
 
-                override fun onFailure(throwable: Throwable) {
-                    CrashesHelper.logError(
-                        throwable,
-                        "SubscriptionHelper.createRuStoreBilling launchRuStoreBilling RuStoreBillingClient.purchases.resultObserver"
-                    )
-                    error(view, "Exception purchasing product")
-                    if (throwable is RuStoreException)
-                        throwable.resolveForBilling(activity)
-                    errorHandler?.invoke()
-                }
-            })
+                    is PaymentResult.Cancelled ->
+                        // оплата завершилась без указания счета на оплату товаров или услуг
+                        error(view, "Purchase cancelled id=${paymentResult.purchaseId}")
 
+                    is PaymentResult.Failure -> {
+                        error(view, "Payment failure with code=${paymentResult.errorCode}")
+
+                        val properties =
+                            hashMapOf<String, String>().apply {
+                                fillOSProperties(activity)
+                            }
+                        properties["productId"] = paymentResult.productId ?: ""
+                        properties["orderId"] = paymentResult.orderId ?: ""
+                        properties["purchaseId"] = paymentResult.purchaseId ?: ""
+                        properties["invoiceId"] = paymentResult.invoiceId ?: ""
+                        properties["errorCode"] = paymentResult.errorCode?.toString() ?: ""
+                        CrashesHelper.logError(
+                            Throwable(),
+                            "RuStore PurchaseResult purchase error",
+                            properties
+                        )
+                    }
+
+                    is PaymentResult.InvalidPaymentState ->
+                        // при завершении оплаты отсутствует состояние
+                        error(view, "Unknown payment state")
+                }
+            }
 
         try {
             _client?.purchases?.purchaseProduct(
