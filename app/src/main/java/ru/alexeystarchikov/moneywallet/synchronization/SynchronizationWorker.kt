@@ -17,14 +17,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.lifecycle.asFlow
 import androidx.preference.PreferenceManager
 import androidx.work.*
-import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.filter
-import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import com.mimetis.dotmim.sync.*
 import com.mimetis.dotmim.sync.args.ProgressArgs
 import com.mimetis.dotmim.sync.args.onApplyChangesFailed
@@ -40,13 +32,21 @@ import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
+import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -57,8 +57,8 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketException
@@ -689,8 +689,20 @@ class SynchronizationWorker @AssistedInject constructor(
                         if (exception is HttpException && (exception.code() == 401 || exception.code() == 403)) {
                             authErrorNotification()
                         } else {
-                            if (exception !is UnknownHostException)
-                                CrashesHelper.logError(exception, "SynchronizationWorker.sync")
+                            if (exception !is UnknownHostException) {
+                                agent.localOrchestrator.getClientScope()
+                                val syncProps = mutableMapOf(
+                                    "local.ctx.syncStage" to (agent.localOrchestrator.syncContext?.syncStage?.name
+                                        ?: ""),
+                                    "remote.ctx.syncStage" to (agent.remoteOrchestrator.syncContext?.syncStage?.name
+                                        ?: "")
+                                )
+                                CrashesHelper.logError(
+                                    exception,
+                                    "SynchronizationWorker.sync",
+                                    syncProps
+                                )
+                            }
                             if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                                     .setContentTitle(getString(R.string.notifications_sync_title))
