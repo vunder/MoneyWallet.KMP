@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
@@ -40,7 +41,7 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                 viewModel.chartItems(),
                 viewModel.reportCurrency()
             ) { items, currency ->
-                binding.table.removeAllViews()
+                _binding?.table?.removeAllViews()
                 val headerRow = TableRow(context)
                 headerRow.layoutParams = TableLayout.LayoutParams(
                     TableLayout.LayoutParams.MATCH_PARENT,
@@ -66,7 +67,7 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                 tv.textSize = 16f
                 tv.setTypeface(null, Typeface.BOLD)
                 headerRow.addView(tv, 3)
-                binding.table.addView(headerRow, 0)
+                _binding?.table?.addView(headerRow, 0)
                 var row = 1
                 var totalProfit = BigDecimal.ZERO
                 var totalLoss = BigDecimal.ZERO
@@ -94,7 +95,7 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                     tv.text = plItem.ValueText
                     tableRow.addView(tv, 3)
                     tableRow.setOnClickListener { viewModel.setChartItem(item) }
-                    binding.table.addView(tableRow, row++)
+                    _binding?.table?.addView(tableRow, row++)
                     totalProfit = totalProfit.add(plItem.profit)
                     totalLoss = totalLoss.add(plItem.loss)
                     totalDiff = totalDiff.add(plItem.Value)
@@ -122,9 +123,11 @@ class ProfitAndLossReportViewListFragment : ReportViewFragmentBase() {
                 tv.text = currency.amountToText(totalDiff)
                 tv.typeface = Typeface.DEFAULT_BOLD
                 sumRow.addView(tv, 3)
-                binding.table.addView(sumRow, row)
-                binding.table.invalidate()
-            }.collect()
+                _binding?.table?.addView(sumRow, row)
+                _binding?.table?.invalidate()
+            }
+                .filter { _binding != null }
+                .collect()
         }
     }
 
