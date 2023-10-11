@@ -93,6 +93,7 @@ class ReportDateRangeDialogFragment : DialogFragment() {
                 getString(R.string.report_settings_dates_months3),
                 getString(R.string.report_settings_dates_half_year),
                 getString(R.string.report_settings_dates_year),
+                getString(R.string.report_settings_dates_fiscal_year),
                 getString(R.string.report_settings_dates_custom),
                 getString(R.string.report_settings_dates_all_the_time)
             )
