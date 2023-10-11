@@ -295,10 +295,10 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         if (cursor.moveToNext()) {
                             detailsBuilder
                                 .append("Last DB update: ")
-                                .append("Date=").append(cursor.getString(1)).append(", ")
-                                .append("VersionMajor=").append(cursor.getInt(2)).append(", ")
-                                .append("VersionMinor=").append(cursor.getInt(3)).append(", ")
-                                .append("AndroidVersion=").appendLine(cursor.getInt(4))
+                                .append("Date=").append(cursor.getString(0)).append(", ")
+                                .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+                                .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+                                .append("AndroidVersion=").appendLine(cursor.getInt(3))
                         }
                     }
                     detailsBuilder
