@@ -63,8 +63,7 @@ class SubscriptionHelper(
 
     private fun createRuStoreBilling(
         activity: Activity,
-        view: View,
-        launchPurchase: Boolean = true
+        view: View
     ) {
         error(view, "Subscriptions in RuStore are not supported yet")
         errorHandler?.invoke()
@@ -93,7 +92,7 @@ class SubscriptionHelper(
                         purchase.quantity ?: 0,
                         purchase.developerPayload
                     )
-                } else if (launchPurchase) {
+                } else {
                     launchRuStoreBilling(activity, view)
                 }
             }
