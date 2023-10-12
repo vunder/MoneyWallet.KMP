@@ -109,7 +109,6 @@ class LicenseServiceImpl(
                         channel.send(purchaseResult)
                     }
                 } else {
-                    error("No purchases found in RuStore")
                     CoroutineScope(Dispatchers.IO).launch {
                         channel.send(null)
                     }

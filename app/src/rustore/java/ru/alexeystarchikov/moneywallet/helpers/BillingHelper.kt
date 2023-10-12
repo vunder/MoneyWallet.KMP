@@ -43,16 +43,12 @@ class BillingHelper(
         )
         _client?.purchases?.getPurchases()
             ?.addOnSuccessListener { purchases: List<Purchase> ->
-                if (purchases.isNotEmpty()) {
-                    val purchase =
-                        purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
-                    if (purchase?.purchaseState == PurchaseState.PAID) {
-                        payComplete()
-                    } else if (startPurchase) {
-                        launchRuStoreBilling()
-                    }
-                } else {
-                    error("No purchases found in RuStore")
+                val purchase =
+                    purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
+                if (purchase?.purchaseState == PurchaseState.PAID) {
+                    payComplete()
+                } else if (startPurchase) {
+                    launchRuStoreBilling()
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->

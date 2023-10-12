@@ -74,27 +74,22 @@ class SubscriptionHelper(
         )
         _client?.purchases?.getPurchases()
             ?.addOnSuccessListener { purchases: List<Purchase> ->
-                if (purchases.isNotEmpty()) {
-                    val purchase =
-                        purchases.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
-                    if (purchase?.purchaseState == PurchaseState.PAID) {
-                        payComplete(
-                            activity,
-                            purchase.purchaseId ?: "",
-                            purchase.purchaseTime?.time
-                                ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
-                            purchase.orderId ?: "",
-                            purchase.amount ?: 0,
-                            purchase.currency ?: "",
-                            purchase.quantity ?: 0,
-                            purchase.developerPayload
-                        )
-                    } else if (launchPurchase) {
-                        launchRuStoreBilling(activity, view)
-                    }
-                } else {
-                    error(view, "No purchases found in RuStore")
-                    errorHandler?.invoke()
+                val purchase =
+                    purchases.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
+                if (purchase?.purchaseState == PurchaseState.PAID) {
+                    payComplete(
+                        activity,
+                        purchase.purchaseId ?: "",
+                        purchase.purchaseTime?.time
+                            ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
+                        purchase.orderId ?: "",
+                        purchase.amount ?: 0,
+                        purchase.currency ?: "",
+                        purchase.quantity ?: 0,
+                        purchase.developerPayload
+                    )
+                } else if (launchPurchase) {
+                    launchRuStoreBilling(activity, view)
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->
