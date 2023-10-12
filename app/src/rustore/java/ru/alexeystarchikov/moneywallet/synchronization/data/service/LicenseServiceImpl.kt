@@ -90,46 +90,50 @@ class LicenseServiceImpl(
         productId: String
     ): RuStorePurchaseModel? {
         val channel = Channel<RuStorePurchaseModel?>()
-        _client = RuStoreBillingClientFactory.create(
-            context,
-            "278490047",
-            "mwapp",
-            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_LicenseServiceImpl") },
-            debugLogs = true
-        )
-        _client?.purchases?.getPurchases()
-            ?.addOnSuccessListener { purchases: List<Purchase> ->
-                if (purchases.isNotEmpty()) {
-                    val purchase = purchases.firstOrNull { p -> p.productId == productId }
-                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.PAID)
-                        purchase.toRuStorePurchaseModel()
-                    else
-                        null
-                    CoroutineScope(Dispatchers.IO).launch {
-                        channel.send(purchaseResult)
-                    }
-                } else {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        channel.send(null)
-                    }
-                }
-            }
-            ?.addOnFailureListener { throwable: Throwable ->
-                if (throwable is RuStoreNotInstalledException) {
-                    error("RuStore is not installed")
-                } else {
-                    CrashesHelper.logError(
-                        throwable,
-                        "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-                    )
-                    error("Exception while getting RuStore purchases")
-                    if (throwable is RuStoreException)
-                        throwable.resolveForBilling(context)
-                }
-                CoroutineScope(Dispatchers.IO).launch {
-                    channel.send(null)
-                }
-            }
+        error("Subscriptions in RuStore are not supported yet")
+        CoroutineScope(Dispatchers.IO).launch {
+            channel.send(null)
+        }
+//        _client = RuStoreBillingClientFactory.create(
+//            context,
+//            "278490047",
+//            "mwapp",
+//            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_LicenseServiceImpl") },
+//            debugLogs = true
+//        )
+//        _client?.purchases?.getPurchases()
+//            ?.addOnSuccessListener { purchases: List<Purchase> ->
+//                if (purchases.isNotEmpty()) {
+//                    val purchase = purchases.firstOrNull { p -> p.productId == productId }
+//                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.PAID)
+//                        purchase.toRuStorePurchaseModel()
+//                    else
+//                        null
+//                    CoroutineScope(Dispatchers.IO).launch {
+//                        channel.send(purchaseResult)
+//                    }
+//                } else {
+//                    CoroutineScope(Dispatchers.IO).launch {
+//                        channel.send(null)
+//                    }
+//                }
+//            }
+//            ?.addOnFailureListener { throwable: Throwable ->
+//                if (throwable is RuStoreNotInstalledException) {
+//                    error("RuStore is not installed")
+//                } else {
+//                    CrashesHelper.logError(
+//                        throwable,
+//                        "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+//                    )
+//                    error("Exception while getting RuStore purchases")
+//                    if (throwable is RuStoreException)
+//                        throwable.resolveForBilling(context)
+//                }
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    channel.send(null)
+//                }
+//            }
 
         return channel.receive()
     }

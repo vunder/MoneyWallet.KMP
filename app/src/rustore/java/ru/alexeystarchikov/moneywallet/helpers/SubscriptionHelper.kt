@@ -6,6 +6,7 @@ import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -65,6 +66,10 @@ class SubscriptionHelper(
         view: View,
         launchPurchase: Boolean = true
     ) {
+        error(view, "Subscriptions in RuStore are not supported yet")
+        errorHandler?.invoke()
+        return
+
         _client = RuStoreBillingClientFactory.create(
             activity,
             "278490047",
