@@ -49,6 +49,8 @@ class BillingHelper(
                     payComplete()
                 } else if (startPurchase) {
                     launchRuStoreBilling()
+                } else {
+                    raiseListener(false)
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->
