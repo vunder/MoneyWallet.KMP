@@ -27,7 +27,9 @@ suspend fun purchaseProVersion(
                 currency = purchase.currency,
                 quantity = purchase.quantity,
                 developerPayload = purchase.developerPayload,
-                isFree = true
+                isFree = true,
+                invoiceToken = purchase.invoiceToken,
+                subscriptionToken = purchase.subscriptionToken
             )
         )
     }
