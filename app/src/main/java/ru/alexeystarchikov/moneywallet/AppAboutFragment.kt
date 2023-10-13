@@ -49,6 +49,8 @@ class AppAboutFragment : FragmentBase() {
         super.onViewCreated(view, savedInstanceState)
         if (Locale.getDefault().language != "ru") {
             binding.vkImage.visibility = View.GONE
+        } else {
+            binding.fbImage.visibility = View.GONE
         }
         binding.iconsValue.setOnClickListener { iconsAuthorClick() }
         binding.vkImage.setOnClickListener { vkClick() }
