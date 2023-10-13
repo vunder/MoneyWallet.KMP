@@ -95,31 +95,32 @@ class AppAboutFragment : FragmentBase() {
 
     private fun sendEmailClick() {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-            type = "plain/text"
-            putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-            putExtra(
-                Intent.EXTRA_SUBJECT,
-                String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
-            )
-            val detailsBuilder = StringBuilder(500)
-                .appendLine("App ${BuildConfig.VERSION_NAME}")
-                .appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
-                .append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-                .appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
-                .appendLine("DB_VERSION=$DB_VERSION")
-            database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
-                if (cursor.moveToNext()) {
-                    detailsBuilder
-                        .append("Last DB update: ")
-                        .append("Date=").append(cursor.getString(0)).append(", ")
-                        .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
-                        .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
-                        .append("AndroidVersion=").appendLine(cursor.getInt(3))
-                }
+            val subject = String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
+            val body = buildString(500) {
+                appendLine("App ${BuildConfig.VERSION_NAME}")
+                appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
+                append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+                appendLine("DB_VERSION=$DB_VERSION")
+                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
+                    .use { cursor ->
+                        if (cursor.moveToNext()) {
+                                append("Last DB update: ")
+                                append("Date=").append(cursor.getString(0)).append(", ")
+                                append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+                                append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+                                append("AndroidVersion=").appendLine(cursor.getInt(3))
+                        }
+                    }
+                if (_proVersionPayload.isNotBlank())
+                    append("Purchase: ").appendLine(_proVersionPayload)
             }
-            if (_proVersionPayload.isNotBlank())
-                detailsBuilder.append("Purchase: ").appendLine(_proVersionPayload)
-            putExtra(Intent.EXTRA_TEXT, detailsBuilder.toString())
+
+            data = Uri.parse("mailto:")
+
+            putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
