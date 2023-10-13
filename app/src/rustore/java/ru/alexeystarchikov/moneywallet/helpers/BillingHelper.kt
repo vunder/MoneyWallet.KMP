@@ -89,22 +89,27 @@ class BillingHelper(
                         error("Purchase cancelled id=${paymentResult.purchaseId}")
 
                     is PaymentResult.Failure -> {
-                        error("Payment failure with code=${paymentResult.errorCode}")
+                        if (paymentResult.errorCode == 40011)
+                        // Продукт уже приобретен
+                            payComplete(Json.encodeToString(paymentResult))
+                        else {
+                            error("Payment failure with code=${paymentResult.errorCode}")
 
-                        val properties =
-                            hashMapOf<String, String>().apply {
-                                fillOSProperties(activity)
-                            }
-                        properties["productId"] = paymentResult.productId ?: ""
-                        properties["orderId"] = paymentResult.orderId ?: ""
-                        properties["purchaseId"] = paymentResult.purchaseId ?: ""
-                        properties["invoiceId"] = paymentResult.invoiceId ?: ""
-                        properties["errorCode"] = paymentResult.errorCode?.toString() ?: ""
-                        CrashesHelper.logError(
-                            Throwable(),
-                            "RuStore PurchaseResult purchase error",
-                            properties
-                        )
+                            val properties =
+                                hashMapOf<String, String>().apply {
+                                    fillOSProperties(activity)
+                                }
+                            properties["productId"] = paymentResult.productId ?: ""
+                            properties["orderId"] = paymentResult.orderId ?: ""
+                            properties["purchaseId"] = paymentResult.purchaseId ?: ""
+                            properties["invoiceId"] = paymentResult.invoiceId ?: ""
+                            properties["errorCode"] = paymentResult.errorCode?.toString() ?: ""
+                            CrashesHelper.logError(
+                                Throwable(),
+                                "RuStore PurchaseResult purchase error",
+                                properties
+                            )
+                        }
                     }
 
                     is PaymentResult.InvalidPaymentState ->
