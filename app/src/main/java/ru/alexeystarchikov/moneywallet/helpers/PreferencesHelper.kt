@@ -312,7 +312,32 @@ object PreferencesHelper {
         ) {
             ShortcutsHelper.installQrCodeScanShortcut(context)
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 11) }
+        if (version < 12) {
+            // Need to update report range for Custom and AllTime values:
+            //  DateRangeType: add 1 for values >= 5
+            val reportPrefs =
+                context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                val className = reportPrefs.getString("Class$i", "")
+                val configName = reportPrefs.getString("ConfigName$i", "")
+                val prefs = context.getSharedPreferences(
+                    String.format(
+                        "Report_%s_%s",
+                        className,
+                        configName
+                    ),
+                    Context.MODE_PRIVATE
+                )
+                if (prefs.contains(ReportConfiguration.DateRangeName)) {
+                    val value = prefs.getInt(ReportConfiguration.DateRangeName, 0)
+                    if (value >= 5)
+                        prefs.edit {
+                            putInt(ReportConfiguration.DateRangeName, value + 1)
+                        }
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 12) }
     }
 
     fun readyToRestore(context: Context) {
