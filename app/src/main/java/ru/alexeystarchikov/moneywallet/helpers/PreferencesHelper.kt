@@ -623,7 +623,6 @@ object PreferencesHelper {
                 putLong(PRO_VERSION_LAST_CHECK, Date().time)
             else
                 remove(PRO_VERSION_LAST_CHECK)
-            apply()
         }
     }
 
