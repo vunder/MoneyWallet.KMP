@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.text.TextUtils
 import androidx.activity.result.ActivityResultLauncher
@@ -78,7 +79,7 @@ fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, 
                 )
                     .setAction(R.string.dialog_contact_support) {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:")
+                            this.data = Uri.parse("mailto:")
                             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                             putExtra(
                                 Intent.EXTRA_SUBJECT,
