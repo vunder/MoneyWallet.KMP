@@ -6,11 +6,8 @@ import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
@@ -137,7 +134,7 @@ class SubscriptionHelper(
                             amount = -1,
                             currency = "RUB",
                             quantity = 1,
-                            developerPayload = Json.encodeToString(paymentResult),
+                            developerPayload = "{anyAppInnerId: '123'}",
                             invoiceToken = paymentResult.invoiceId,
                             subscriptionToken = paymentResult.subscriptionToken
                         )

@@ -4,8 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
@@ -48,7 +46,16 @@ class BillingHelper(
                 val purchase =
                     purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
                 if (purchase?.purchaseState == PurchaseState.PAID) {
-                    payComplete(Json.encodeToString(purchase))
+                    payComplete(buildString {
+                        append("orderId=").appendLine(purchase.orderId)
+                        append("invoiceId=").appendLine(purchase.invoiceId)
+                        append("productId=").appendLine(purchase.productId)
+                        append("purchaseId=").appendLine(purchase.purchaseId)
+                        append("quantity=").appendLine(purchase.quantity)
+                        append("developerPayload=").appendLine(purchase.developerPayload)
+                        append("purchaseState=").appendLine(purchase.purchaseState?.name)
+                        append("subscriptionToken=").appendLine(purchase.subscriptionToken)
+                    })
                 } else if (startPurchase) {
                     launchRuStoreBilling()
                 } else {
@@ -82,7 +89,13 @@ class BillingHelper(
                 when (paymentResult) {
                     is PaymentResult.Success ->
                         // оплата завершилась с результатом
-                        payComplete(Json.encodeToString(paymentResult))
+                        payComplete(buildString {
+                            append("orderId=").appendLine(paymentResult.orderId)
+                            append("invoiceId=").appendLine(paymentResult.invoiceId)
+                            append("productId=").appendLine(paymentResult.productId)
+                            append("purchaseId=").appendLine(paymentResult.purchaseId)
+                            append("subscriptionToken=").appendLine(paymentResult.subscriptionToken)
+                        })
 
                     is PaymentResult.Cancelled ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
@@ -91,7 +104,14 @@ class BillingHelper(
                     is PaymentResult.Failure -> {
                         if (paymentResult.errorCode == 40011)
                         // Продукт уже приобретен
-                            payComplete(Json.encodeToString(paymentResult))
+                            payComplete(buildString {
+                                append("orderId=").appendLine(paymentResult.orderId)
+                                append("invoiceId=").appendLine(paymentResult.invoiceId)
+                                append("productId=").appendLine(paymentResult.productId)
+                                append("purchaseId=").appendLine(paymentResult.purchaseId)
+                                append("quantity=").appendLine(paymentResult.quantity)
+                                append("errorCode=").appendLine(paymentResult.errorCode)
+                            })
                         else {
                             error("Payment failure with code=${paymentResult.errorCode}")
 
