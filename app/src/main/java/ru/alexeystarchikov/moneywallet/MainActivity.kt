@@ -262,9 +262,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     .setMessage(R.string.qrcode_not_available_in_free_version)
                     .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                         mBillingHelper = BillingHelper(this)
-                            .setOnPurchaseListener {
-                                PreferencesHelper.fulfillProVersion(this, it)
-                                if (it) startScanQrCode(this)
+                            .setOnPurchaseListener { purchased, _->
+                                PreferencesHelper.fulfillProVersion(this, purchased)
+                                if (purchased) startScanQrCode(this)
                                 mBillingHelper = null
                             }
                             .also { it.purchaseProVersion() }

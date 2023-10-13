@@ -30,6 +30,7 @@ class AppAboutFragment : FragmentBase() {
     private var _binding: FragmentApplicationAboutBinding? = null
     private val binding get() = _binding!!
     private var billingHelper: BillingHelper? = null
+    private var _proVersionPayload = ""
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -114,9 +115,11 @@ class AppAboutFragment : FragmentBase() {
                         .append("Date=").append(cursor.getString(0)).append(", ")
                         .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
                         .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
-                        .append("AndroidVersion=").append(cursor.getInt(3))
+                        .append("AndroidVersion=").appendLine(cursor.getInt(3))
                 }
             }
+            if (_proVersionPayload.isNotBlank())
+                detailsBuilder.append("Purchase: ").appendLine(_proVersionPayload)
             putExtra(Intent.EXTRA_TEXT, detailsBuilder.toString())
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
@@ -133,7 +136,8 @@ class AppAboutFragment : FragmentBase() {
 
     private fun createBillingClient(purchase: Boolean) {
         billingHelper = BillingHelper(requireActivity()).apply {
-            setOnPurchaseListener { purchased: Boolean ->
+            setOnPurchaseListener { purchased, payload ->
+                _proVersionPayload = payload
                 setCurrentStatus(purchased, context)
                 billingHelper = null
             }

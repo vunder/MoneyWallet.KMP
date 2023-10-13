@@ -7,7 +7,12 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityOptionsCompat
@@ -21,7 +26,17 @@ import com.google.android.material.textview.MaterialTextView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -35,7 +50,10 @@ import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
@@ -43,7 +61,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
@@ -512,9 +531,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 .setMessage(R.string.qrcode_not_available_in_free_version)
                 .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                     mBillingHelper = BillingHelper(requireActivity())
-                        .setOnPurchaseListener {
-                            PreferencesHelper.fulfillProVersion(requireContext(), it)
-                            if (it) startScanQrCode(requireActivity())
+                        .setOnPurchaseListener { purchased, _ ->
+                            PreferencesHelper.fulfillProVersion(requireContext(), purchased)
+                            if (purchased) startScanQrCode(requireActivity())
                             mBillingHelper = null
                         }
                         .also { it.purchaseProVersion() }

@@ -14,11 +14,11 @@ import java.util.*
 class BillingHelper(
     private val activity: Activity
 ) : PurchasesUpdatedListener {
-    private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
+    private var purchaseListener: ((purchased: Boolean, payload: String) -> Unit)? = null
     private var googleBillingClient: BillingClient? = null
     private val googleSkuDetailsMap: MutableMap<String, ProductDetails> = HashMap()
 
-    fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
+    fun setOnPurchaseListener(listener: ((purchased: Boolean, payload: String) -> Unit)?): BillingHelper {
         purchaseListener = listener
         return this
     }
@@ -39,9 +39,11 @@ class BillingHelper(
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: List<Purchase>?) {
         var purchased = false
+        var payload = ""
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (p in purchases) {
                 if (p.products.contains(PreferencesHelper.PRO_VERSION)) {
+                    payload = p.originalJson
                     purchased = true
                     break
                 } else {
@@ -53,12 +55,13 @@ class BillingHelper(
                 }
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            payload = purchases?.firstOrNull()?.originalJson ?: ""
             purchased = true
         } else {
             error("onPurchasesUpdated: ${billingResult.responseCode}")
         }
         if (purchased) {
-            payComplete()
+            payComplete(payload)
         } else {
             raiseListener(false)
             destroyGoogleBillingClient()
@@ -79,17 +82,19 @@ class BillingHelper(
                         .build()
                     googleBillingClient!!.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
                         var purchased = false
+                        var payload = ""
                         if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK) {
                             for (p in purchasesList) {
                                 if (p.products.contains(PreferencesHelper.PRO_VERSION)) {
                                     purchased = p.isAcknowledged
+                                    payload = p.originalJson
                                     break
                                 }
                             }
                         }
                         when {
                             purchased -> {
-                                payComplete()
+                                payComplete(payload)
                             }
 
                             startPurchase -> {
@@ -194,8 +199,8 @@ class BillingHelper(
         googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
     }
 
-    private fun payComplete() {
-        raiseListener(true)
+    private fun payComplete(payload: String) {
+        raiseListener(true, payload)
         destroyGoogleBillingClient()
     }
 
@@ -213,7 +218,7 @@ class BillingHelper(
         googleBillingClient?.endConnection()
     }
 
-    private fun raiseListener(purchased: Boolean) {
-        purchaseListener?.invoke(purchased)
+    private fun raiseListener(purchased: Boolean, payload: String = "") {
+        purchaseListener?.invoke(purchased, payload)
     }
 }

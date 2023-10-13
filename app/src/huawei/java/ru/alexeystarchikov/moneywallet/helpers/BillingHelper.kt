@@ -9,14 +9,21 @@ import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
-import com.huawei.hms.iap.entity.*
+import com.huawei.hms.iap.entity.InAppPurchaseData
+import com.huawei.hms.iap.entity.OrderStatusCode
+import com.huawei.hms.iap.entity.OwnedPurchasesReq
+import com.huawei.hms.iap.entity.OwnedPurchasesResult
+import com.huawei.hms.iap.entity.PurchaseIntentReq
+import com.huawei.hms.iap.entity.PurchaseIntentResult
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class BillingHelper(
     private val activity: Activity
 ) {
-    private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
+    private var purchaseListener: ((purchased: Boolean, payload: String) -> Unit)? = null
 
-    fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
+    fun setOnPurchaseListener(listener: ((purchased: Boolean, payload: String) -> Unit)?): BillingHelper {
         purchaseListener = listener
         return this
     }
@@ -44,10 +51,10 @@ class BillingHelper(
 //                }
 //                OrderStatusCode.ORDER_STATE_FAILED -> {
 //                }
-                OrderStatusCode.ORDER_PRODUCT_OWNED -> payComplete()
+                OrderStatusCode.ORDER_PRODUCT_OWNED -> payComplete(Json.encodeToString(purchaseResultInfo))
                 OrderStatusCode.ORDER_STATE_SUCCESS -> {
                     // pay success.
-                    payComplete()
+                    payComplete(Json.encodeToString(purchaseResultInfo))
 //                    val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
 //                    val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
                 }
@@ -78,7 +85,7 @@ class BillingHelper(
                                 iapData.purchaseState == InAppPurchaseData.PurchaseState.PURCHASED
                         }
                         if (purchased) {
-                            payComplete()
+                            payComplete(Json.encodeToString(pr))
                         } else if (startPurchase) {
                             launchHuaweiBilling()
                         }
@@ -167,8 +174,8 @@ class BillingHelper(
             }
     }
 
-    private fun payComplete() {
-        raiseListener(true)
+    private fun payComplete(payload: String) {
+        raiseListener(true, payload)
     }
 
     private fun error(message: String) {
@@ -180,7 +187,7 @@ class BillingHelper(
         raiseListener(false)
     }
 
-    private fun raiseListener(purchased: Boolean) {
-        purchaseListener?.invoke(purchased)
+    private fun raiseListener(purchased: Boolean, payload: String = "") {
+        purchaseListener?.invoke(purchased, payload)
     }
 }

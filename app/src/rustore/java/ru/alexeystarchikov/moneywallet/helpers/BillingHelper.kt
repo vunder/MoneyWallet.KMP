@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.view.View
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
@@ -18,9 +20,9 @@ class BillingHelper(
     private val activity: Activity
 ) {
     private var _client: RuStoreBillingClient? = null
-    private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
+    private var purchaseListener: ((purchased: Boolean, payload: String) -> Unit)? = null
 
-    fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
+    fun setOnPurchaseListener(listener: ((purchased: Boolean, payload: String) -> Unit)?): BillingHelper {
         purchaseListener = listener
         return this
     }
@@ -46,7 +48,7 @@ class BillingHelper(
                 val purchase =
                     purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
                 if (purchase?.purchaseState == PurchaseState.PAID) {
-                    payComplete()
+                    payComplete(Json.encodeToString(purchase))
                 } else if (startPurchase) {
                     launchRuStoreBilling()
                 } else {
@@ -80,7 +82,7 @@ class BillingHelper(
                 when (paymentResult) {
                     is PaymentResult.Success ->
                         // оплата завершилась с результатом
-                        payComplete()
+                        payComplete(Json.encodeToString(paymentResult))
 
                     is PaymentResult.Cancelled ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
@@ -121,7 +123,7 @@ class BillingHelper(
                     throwable.resolveForBilling(activity)
             }
 
-    private fun payComplete() = raiseListener(true)
+    private fun payComplete(payload: String) = raiseListener(true, payload)
 
     private fun error(message: String) {
         Snackbar.make(
@@ -132,5 +134,6 @@ class BillingHelper(
         raiseListener(false)
     }
 
-    private fun raiseListener(purchased: Boolean) = purchaseListener?.invoke(purchased)
+    private fun raiseListener(purchased: Boolean, payload: String = "") =
+        purchaseListener?.invoke(purchased, payload)
 }

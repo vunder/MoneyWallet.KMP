@@ -166,7 +166,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun createBillingClient(purchase: Boolean) {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
         billingHelper = BillingHelper(requireActivity()).apply {
-            setOnPurchaseListener { purchased: Boolean ->
+            setOnPurchaseListener { purchased, _ ->
                 context?.let { PreferencesHelper.fulfillProVersion(it, purchased) }
                 findPreference<Preference>("purchase_pro_version")?.isVisible = !purchased
                 findPreference<Preference>("purchase_pro_version")?.isEnabled = true
