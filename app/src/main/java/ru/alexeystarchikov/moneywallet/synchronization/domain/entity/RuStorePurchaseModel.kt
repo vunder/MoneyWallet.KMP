@@ -11,5 +11,7 @@ data class RuStorePurchaseModel(
     val currency: String,
     val quantity: Int,
     val developerPayload: String?,
-    val isFree: Boolean
+    val isFree: Boolean,
+    val invoiceToken: String?,
+    val subscriptionToken: String?
 )

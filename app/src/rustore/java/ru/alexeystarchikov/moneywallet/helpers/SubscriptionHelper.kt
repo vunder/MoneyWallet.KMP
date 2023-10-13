@@ -9,6 +9,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
@@ -90,7 +92,9 @@ class SubscriptionHelper(
                         purchase.amount ?: 0,
                         purchase.currency ?: "",
                         purchase.quantity ?: 0,
-                        purchase.developerPayload
+                        purchase.developerPayload,
+                        purchase.invoiceId,
+                        purchase.subscriptionToken
                     )
                 } else {
                     launchRuStoreBilling(activity, view)
@@ -133,7 +137,9 @@ class SubscriptionHelper(
                             amount = -1,
                             currency = "RUB",
                             quantity = 1,
-                            developerPayload = "{ subscriptionToken: ${paymentResult.subscriptionToken} }"
+                            developerPayload = Json.encodeToString(paymentResult),
+                            invoiceToken = paymentResult.invoiceId,
+                            subscriptionToken = paymentResult.subscriptionToken
                         )
                         error(view, "Payment complete")
                     }
@@ -193,7 +199,9 @@ class SubscriptionHelper(
         amount: Int,
         currency: String,
         quantity: Int,
-        developerPayload: String?
+        developerPayload: String?,
+        invoiceToken: String?,
+        subscriptionToken: String?
     ) {
         showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_rustore_purchase))
 
@@ -208,7 +216,9 @@ class SubscriptionHelper(
                     currency,
                     quantity,
                     developerPayload,
-                    false
+                    false,
+                    invoiceToken,
+                    subscriptionToken
                 )
             )
             delay(1000)

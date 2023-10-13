@@ -296,7 +296,9 @@ class LicenseServiceImpl(
             this.currency ?: "",
             this.quantity ?: 0,
             this.developerPayload,
-            isFree = false
+            isFree = false,
+            invoiceToken = this.invoiceId,
+            subscriptionToken = this.subscriptionToken
         )
 
     companion object {
