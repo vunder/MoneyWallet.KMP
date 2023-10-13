@@ -78,7 +78,7 @@ fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, 
                 )
                     .setAction(R.string.dialog_contact_support) {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            type = "plain/text"
+                            data = Uri.parse("mailto:")
                             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                             putExtra(
                                 Intent.EXTRA_SUBJECT,

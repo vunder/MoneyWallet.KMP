@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
@@ -178,7 +179,7 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                         .setMessage(getString(R.string.prefs_database_export_csv_error, e.message))
                         .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
                             val emailIntent = Intent(Intent.ACTION_SENDTO)
-                            emailIntent.type = "plain/text"
+                            emailIntent.data = Uri.parse("mailto:")
                             emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
                             emailIntent.putExtra(
                                 Intent.EXTRA_SUBJECT,

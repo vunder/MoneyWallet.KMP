@@ -75,7 +75,7 @@ class AppAboutFragment : FragmentBase() {
 //            Intent(Intent.ACTION_VIEW, Uri.parse("mailto:spider3220@outlook.com"))
 //        startActivity(browserIntent)
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-            type = "plain/text"
+            data = Uri.parse("mailto:")
             putExtra(Intent.EXTRA_EMAIL, arrayOf("spider3220@outlook.com"))
         }
         startActivity(Intent.createChooser(emailIntent, "Send email..."))

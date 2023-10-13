@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -49,7 +50,7 @@ class ActionReceiver : BroadcastReceiver() {
                 .append(if (PreferencesHelper.isProVersion(context!!)) "Pro" else "(NoPro)")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                type = "plain/text"
+                data = Uri.parse("mailto:")
                 putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                 putExtra(
                     Intent.EXTRA_SUBJECT,

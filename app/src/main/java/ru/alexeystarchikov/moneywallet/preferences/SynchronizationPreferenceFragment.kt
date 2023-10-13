@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.AnimatedVectorDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -273,7 +274,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
             "support_request" -> {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    type = "plain/text"
+                    data = Uri.parse("mailto:")
                     putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                     putExtra(
                         Intent.EXTRA_SUBJECT,

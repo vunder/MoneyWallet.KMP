@@ -12,6 +12,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.view.MotionEvent
 import android.os.Build
 import android.text.format.DateFormat
@@ -171,7 +172,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     .setMessage(getString(R.string.prefs_database_export_excel_error, e.message))
                     .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
                         val emailIntent = Intent(Intent.ACTION_SENDTO)
-                        emailIntent.type = "plain/text"
+                        emailIntent.data = Uri.parse("mailto:")
                         emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
                         emailIntent.putExtra(
                             Intent.EXTRA_SUBJECT,
