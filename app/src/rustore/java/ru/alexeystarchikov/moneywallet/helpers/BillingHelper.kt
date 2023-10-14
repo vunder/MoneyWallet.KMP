@@ -45,7 +45,8 @@ class BillingHelper(
             ?.addOnSuccessListener { purchases: List<Purchase> ->
                 val purchase =
                     purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
-                if (purchase?.purchaseState == PurchaseState.PAID) {
+                // CONFIRMED state is necessary for non-consumable purchases
+                if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID) {
                     payComplete(buildString {
                         append("orderId=").appendLine(purchase.orderId)
                         append("invoiceId=").appendLine(purchase.invoiceId)

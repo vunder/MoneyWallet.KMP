@@ -79,7 +79,8 @@ class SubscriptionHelper(
             ?.addOnSuccessListener { purchases: List<Purchase> ->
                 val purchase =
                     purchases.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
-                if (purchase?.purchaseState == PurchaseState.PAID) {
+                // CONFIRMED state is necessary for non-consumable purchases
+                if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID) {
                     payComplete(
                         activity,
                         purchase.purchaseId ?: "",

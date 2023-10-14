@@ -105,7 +105,8 @@ class LicenseServiceImpl(
 //            ?.addOnSuccessListener { purchases: List<Purchase> ->
 //                if (purchases.isNotEmpty()) {
 //                    val purchase = purchases.firstOrNull { p -> p.productId == productId }
-//                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.PAID)
+//                    // CONFIRMED state is necessary for non-consumable purchases
+//                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
 //                        purchase.toRuStorePurchaseModel()
 //                    else
 //                        null
