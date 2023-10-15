@@ -33,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -92,9 +93,13 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.accent
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountNegative
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountPositive
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountTransfer
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.today
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -127,20 +132,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
 
-    private var textColorPrimaryResId = 0
-    private var textColorPrimaryInverseResId = 0
-    private var primaryColorResId = 0
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        textColorPrimaryResId =
-            requireContext().getColorFromAttrs(android.R.attr.textColorPrimary).resourceId
-        textColorPrimaryInverseResId =
-            requireContext().getColorFromAttrs(android.R.attr.textColorPrimaryInverse).resourceId
-        primaryColorResId =
-            requireContext().getColorFromAttrs(android.R.attr.colorPrimary).resourceId
-
 
         _dateFormat = SimpleDateFormat(
             PreferencesHelper.getTransactionDateFormat(requireContext()),
@@ -218,7 +211,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     text = monthYearText
                 )
             },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(LocalContext.current.systemPrimaryColor)),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 30 / 255f)
+            ),
             navigationIcon = {
                 IconButton(onClick = {
                     coroutineScope.launch {
@@ -283,7 +278,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     text = weekDayText,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -305,10 +301,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val today = remember { LocalDate.now() }
         var selectedDate by remember { mutableStateOf(today) }
 
-        val textColorActive = colorResource(textColorPrimaryResId)
-        val textColorInactive = colorResource(textColorPrimaryInverseResId)
-        val selectionColor = colorResource(primaryColorResId).copy(alpha = 0.2f)
-        val todayColor = colorResource(textColorPrimaryResId)
+        val textColorActive = MaterialTheme.colorScheme.onSurface
+        val textColorInactive = MaterialTheme.colorScheme.inverseOnSurface
+        val selectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        val todayColor = MaterialTheme.colorScheme.onSurface
 
         val infos by viewModel.infos.collectAsState(emptyMap())
 
@@ -344,11 +340,11 @@ class CalendarViewFragment : ComposableFragmentBase() {
         infoProvider: () -> IntCollection,
         onClick: (CalendarDay) -> Unit
     ) {
-        val c0 = colorResource(id = R.color.colorAccentLight)// R.color.colorAccent
-        val c1 = colorResource(id = R.color.amountTransfer)
-        val c2 = colorResource(id = R.color.amountPositive)
-        val c3 = colorResource(id = R.color.amountNegative)
-        val c = colorResource(id = R.color.colorPrimary)
+        val c0 = accent
+        val c1 = amountTransfer
+        val c2 = amountPositive
+        val c3 = amountNegative
+        val c = MaterialTheme.colorScheme.primary
 
         Box(
             modifier = Modifier
@@ -451,19 +447,17 @@ class CalendarViewFragment : ComposableFragmentBase() {
         calendar.resetTime()
         val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
         highLightCalendar.resetTime()
-        val highlightColor = colorResource(
-            id = if (calendar < highLightCalendar)
-                R.color.amountNegative
-            else if (calendar == highLightCalendar) {
-                R.color.today
-            } else {
-                highLightCalendar.add(java.util.Calendar.DATE, 2)
-                if (calendar <= highLightCalendar)
-                    R.color.amountPositive
-                else
-                    R.color.transparent
-            }
-        )
+        val highlightColor = if (calendar < highLightCalendar)
+            amountNegative
+        else if (calendar == highLightCalendar) {
+            today
+        } else {
+            highLightCalendar.add(java.util.Calendar.DATE, 2)
+            if (calendar <= highLightCalendar)
+                amountPositive
+            else
+                Color.Transparent
+        }
 
         ConstraintLayout(
             modifier = Modifier
@@ -505,14 +499,14 @@ class CalendarViewFragment : ComposableFragmentBase() {
                             modifier = Modifier.fillMaxWidth(),
                             text = year.toString(),
                             textAlign = TextAlign.End,
-                            color = getColor(color = android.R.attr.textColorPrimary),
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 9.sp
                         )
                     }
                     //Date
                     Text(
                         text = _dateFormat.format(item.transaction.nextPayDate),
-                        color = getColor(color = android.R.attr.textColorPrimary),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 12.sp
                     )
                 }
@@ -535,7 +529,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = categoryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Receiver
                 val receiverText = getScheduleReceiverString(item)
@@ -547,7 +541,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Project
                 if (item.hasSplits || !item.projectName.isNullOrBlank())
@@ -556,7 +550,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
                 if (!item.transaction.memo.isNullOrBlank())
@@ -567,7 +561,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                             item.transaction.nextPayDate
                         ) ?: "",
                         fontSize = 10.sp,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
             }
             Column(
@@ -580,17 +574,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
-                    color = colorResource(
-                        id = when {
-                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
-                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
-                            else -> R.color.amountNegative
-                        }
-                    )
+                    color = when {
+                        item.transaction.otherTransactionId != null -> amountTransfer
+                        item.transaction.amount > BigDecimal.ZERO -> amountPositive
+                        else -> amountNegative
+                    }
                 )
                 Text(
                     text = item.accountName ?: "[unknown]",
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -677,21 +670,21 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     Text(
                         text = year.toString(),
                         textAlign = TextAlign.End,
-                        color = getColor(color = android.R.attr.textColorPrimary),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 9.sp
                     )
                 }
                 //Date
                 Text(
                     text = _dateFormat.format(item.transaction.date),
-                    color = getColor(color = android.R.attr.textColorPrimary),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 12.sp
                 )
                 //Time
                 if (_showTime)
                     Text(
                         text = _timeFormat.format(item.transaction.date),
-                        color = getColor(color = android.R.attr.textColorPrimary),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 9.sp
                     )
                 //Number
@@ -720,7 +713,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = paymentSourceText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 val paymentDestText = getDestString(item)
                 if (paymentDestText.isNotBlank())
@@ -729,7 +722,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = paymentDestText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Receiver
                 if (!item.receiverName.isNullOrBlank())
@@ -740,7 +733,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Project
                 if (!item.projectName.isNullOrBlank())
@@ -749,7 +742,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = item.projectName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
                 val memoText = MemoTemplatesHelper.processTemplates(
@@ -762,7 +755,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         modifier = Modifier.fillMaxWidth(),
                         text = memoText,
                         fontSize = 10.sp,
-                        color = getColor(color = android.R.attr.textColorPrimary)
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
             }
             Column(
@@ -775,17 +768,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
-                    color = colorResource(
-                        id = when {
-                            item.transaction.otherTransactionId != null -> R.color.amountTransfer
-                            item.transaction.amount > BigDecimal.ZERO -> R.color.amountPositive
-                            else -> R.color.amountNegative
-                        }
-                    )
+                    color = when {
+                        item.transaction.otherTransactionId != null -> amountTransfer
+                        item.transaction.amount > BigDecimal.ZERO -> amountPositive
+                        else -> amountNegative
+                    }
                 )
                 Text(
                     text = item.accountName ?: "[unknown]",
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
