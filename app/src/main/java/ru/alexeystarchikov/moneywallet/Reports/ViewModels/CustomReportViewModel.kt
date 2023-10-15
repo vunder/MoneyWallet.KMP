@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +36,7 @@ import javax.inject.Inject
 open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {
-    private var _reportItemsFlow = MutableStateFlow<List<ChartItem>>(emptyList())
+    private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableSharedFlow<Int?>(1)
     lateinit var configuration: ReportConfiguration
         protected set
@@ -62,7 +65,7 @@ open class CustomReportViewModel @Inject constructor(
             }
 
         if (reCreate)
-            _reportItemsFlow = MutableStateFlow(emptyList())
+            _reportItemsFlow = MutableStateFlow(persistentListOf())
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         viewModelScope.launch {
@@ -86,7 +89,7 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun chartItems(): Flow<List<ChartItem>> = _reportItemsFlow.asStateFlow()
+    fun chartItems(): Flow<PersistentList<ChartItem>> = _reportItemsFlow.asStateFlow()
 
     fun getItems(): List<ChartItem>? = reportItems
 
@@ -98,7 +101,7 @@ open class CustomReportViewModel @Inject constructor(
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results
-        _reportItemsFlow.update { results }
+        _reportItemsFlow.update { results.toPersistentList() }
     }
 
     protected suspend fun setProgress(progress: Int?) =

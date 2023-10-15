@@ -470,6 +470,7 @@ dependencies {
     implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
     implementation("com.kizitonwose.calendar:compose:2.4.0")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
     //FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
