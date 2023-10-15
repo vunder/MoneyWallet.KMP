@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 abstract class ComposableFragmentBase : FragmentBase() {
     override fun onCreateView(
@@ -18,7 +19,9 @@ abstract class ComposableFragmentBase : FragmentBase() {
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         setContent {
-            ComposableContent()
+            AppTheme {
+                ComposableContent()
+            }
         }
     }
 
