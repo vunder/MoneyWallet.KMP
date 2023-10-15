@@ -102,6 +102,7 @@ class AppAboutFragment : FragmentBase() {
                 appendLine("App ${BuildConfig.VERSION_NAME}")
                 appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
                 append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                    .append("Flavor=").appendLine(BuildConfig.FLAVOR)
                 appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
                 appendLine("DB_VERSION=$DB_VERSION")
                 database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
