@@ -286,23 +286,24 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                     val detailsBuilder = StringBuilder(700)
                         .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
                         .appendLine("License validity is ${licenseData?.validity} (id is ${licenseData?.id})")
-                        .appendLine("UserId=${authWrapper.userId}")
-                        .appendLine("App ${BuildConfig.VERSION_NAME}")
-                        .appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
-                        .append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                        .append("UserId=").appendLine(authWrapper.userId)
+                        .append("App ").appendLine(BuildConfig.VERSION_NAME)
+                        .append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
+                        .appendLine(Build.VERSION.SDK_INT)
+                        .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
                         .append("Flavor=").appendLine(BuildConfig.FLAVOR)
                         .appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
                         .appendLine("DB_VERSION=$DB_VERSION")
-                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
-                        if (cursor.moveToNext()) {
-                            detailsBuilder
-                                .append("Last DB update: ")
-                                .append("Date=").append(cursor.getString(0)).append(", ")
-                                .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
-                                .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
-                                .append("AndroidVersion=").appendLine(cursor.getInt(3))
-                        }
-                    }
+//                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
+//                        if (cursor.moveToNext()) {
+//                            detailsBuilder
+//                                .append("Last DB update: ")
+//                                .append("Date=").append(cursor.getString(0)).append(", ")
+//                                .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+//                                .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+//                                .append("AndroidVersion=").appendLine(cursor.getInt(3))
+//                        }
+//                    }
                     detailsBuilder
                         .appendLine()
                         .appendLine("Describe your problem...")

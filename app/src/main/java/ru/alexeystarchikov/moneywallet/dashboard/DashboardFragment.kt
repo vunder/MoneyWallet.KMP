@@ -531,9 +531,9 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 .setMessage(R.string.qrcode_not_available_in_free_version)
                 .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                     mBillingHelper = BillingHelper(requireActivity())
-                        .setOnPurchaseListener { purchased, _ ->
-                            PreferencesHelper.fulfillProVersion(requireContext(), purchased)
-                            if (purchased) startScanQrCode(requireActivity())
+                        .setOnPurchaseListener {
+                            PreferencesHelper.fulfillProVersion(requireContext(), it)
+                            if (it) startScanQrCode(requireActivity())
                             mBillingHelper = null
                         }
                         .also { it.purchaseProVersion() }

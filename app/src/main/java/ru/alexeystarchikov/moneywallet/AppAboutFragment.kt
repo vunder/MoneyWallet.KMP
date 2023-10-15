@@ -30,7 +30,6 @@ class AppAboutFragment : FragmentBase() {
     private var _binding: FragmentApplicationAboutBinding? = null
     private val binding get() = _binding!!
     private var billingHelper: BillingHelper? = null
-    private var _proVersionPayload = ""
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -99,24 +98,23 @@ class AppAboutFragment : FragmentBase() {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             val subject = String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
             val body = buildString(500) {
-                appendLine("App ${BuildConfig.VERSION_NAME}")
-                appendLine("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}")
-                append("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-                    .append("Flavor=").appendLine(BuildConfig.FLAVOR)
+                append("App ").appendLine(BuildConfig.VERSION_NAME)
+                append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
+                    .appendLine(Build.VERSION.SDK_INT)
+                appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                append("Flavor=").appendLine(BuildConfig.FLAVOR)
                 appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
-                appendLine("DB_VERSION=$DB_VERSION")
-                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
-                    .use { cursor ->
-                        if (cursor.moveToNext()) {
-                                append("Last DB update: ")
-                                append("Date=").append(cursor.getString(0)).append(", ")
-                                append("VersionMajor=").append(cursor.getInt(1)).append(", ")
-                                append("VersionMinor=").append(cursor.getInt(2)).append(", ")
-                                append("AndroidVersion=").appendLine(cursor.getInt(3))
-                        }
-                    }
-                if (_proVersionPayload.isNotBlank())
-                    append("Purchase: ").appendLine(_proVersionPayload)
+                append("DB_VERSION=").appendLine(DB_VERSION)
+//                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
+//                    .use { cursor ->
+//                        if (cursor.moveToNext()) {
+//                                append("Last DB update: ")
+//                                append("Date=").append(cursor.getString(0)).append(", ")
+//                                append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+//                                append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+//                                append("AndroidVersion=").appendLine(cursor.getInt(3))
+//                        }
+//                    }
             }
 
             data = Uri.parse("mailto:")
@@ -139,9 +137,8 @@ class AppAboutFragment : FragmentBase() {
 
     private fun createBillingClient(purchase: Boolean) {
         billingHelper = BillingHelper(requireActivity()).apply {
-            setOnPurchaseListener { purchased, payload ->
-                _proVersionPayload = payload
-                setCurrentStatus(purchased, context)
+            setOnPurchaseListener {
+                setCurrentStatus(it, context)
                 billingHelper = null
             }
             if (purchase)
