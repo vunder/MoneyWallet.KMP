@@ -42,7 +42,6 @@ class ReportsListFragment : ComposableFragmentBase() {
     lateinit var mViewModelFactory: ViewModelProvider.Factory
 
     private var mViewModel: ReportsViewModel? = null
-    private var adapter: ReportAdapter? = null
     private var firstTime = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -166,8 +165,7 @@ class ReportsListFragment : ComposableFragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
-                mViewModel!!.reports.filterNotNull().collect {
-                    adapter?.setItems(it)
+                mViewModel!!.reports.collect { reports ->
                     if (firstTime) {
                         val widgetId = activity?.intent?.getIntExtra(
                             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -175,16 +173,12 @@ class ReportsListFragment : ComposableFragmentBase() {
                         )
                             ?: AppWidgetManager.INVALID_APPWIDGET_ID
                         if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                            val presenter =
-                                ReportWidgetConfigureActivity.load(requireContext(), widgetId)
-                            if (presenter != null) {
-                                for (p in it) {
-                                    if (p.ReportType == presenter.ReportType && p.ConfigName == presenter.ConfigName) {
-                                        mViewModel?.selectReport(p)
-                                        break
-                                    }
+                            ReportWidgetConfigureActivity.load(requireContext(), widgetId)
+                                ?.let { presenter ->
+                                    reports
+                                        .firstOrNull { p -> p.ReportType == presenter.ReportType && p.ConfigName == presenter.ConfigName }
+                                        ?.let { p -> mViewModel?.selectReport(p) }
                                 }
-                            }
                         }
                     }
                     firstTime = false
