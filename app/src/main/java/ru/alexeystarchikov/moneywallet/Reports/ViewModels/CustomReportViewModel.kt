@@ -404,7 +404,7 @@ open class CustomReportViewModel @Inject constructor(
 
     fun getTransactions() = selectedChartItem()
         .flatMapLatest {
-            val factory = database.transactionDao.getTransactions(createTransactionsQuery(it))
+            val factory = database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
             val config = PagingConfig(
                 enablePlaceholders = true,
                 prefetchDistance = 50,
