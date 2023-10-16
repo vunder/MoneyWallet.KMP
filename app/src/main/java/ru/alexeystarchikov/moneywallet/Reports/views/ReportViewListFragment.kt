@@ -125,7 +125,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                 Text(
                     modifier = Modifier.padding(8.dp),
                     fontSize = 19.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                     text = currency.amountToText(item.Value)
                 )
             }
