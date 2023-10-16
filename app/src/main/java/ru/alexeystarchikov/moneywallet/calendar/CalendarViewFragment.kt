@@ -95,11 +95,11 @@ import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.accent
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountNegative
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountPositive
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.amountTransfer
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.today
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountTransferColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.TodayColor
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -340,10 +340,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
         infoProvider: () -> IntCollection,
         onClick: (CalendarDay) -> Unit
     ) {
-        val c0 = accent
-        val c1 = amountTransfer
-        val c2 = amountPositive
-        val c3 = amountNegative
+        val c0 = AccentColor
+        val c1 = AmountTransferColor
+        val c2 = AmountPositiveColor
+        val c3 = AmountNegativeColor
         val c = MaterialTheme.colorScheme.primary
 
         Box(
@@ -448,13 +448,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
         highLightCalendar.resetTime()
         val highlightColor = if (calendar < highLightCalendar)
-            amountNegative
+            AmountNegativeColor
         else if (calendar == highLightCalendar) {
-            today
+            TodayColor
         } else {
             highLightCalendar.add(java.util.Calendar.DATE, 2)
             if (calendar <= highLightCalendar)
-                amountPositive
+                AmountPositiveColor
             else
                 Color.Transparent
         }
@@ -575,9 +575,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
                     color = when {
-                        item.transaction.otherTransactionId != null -> amountTransfer
-                        item.transaction.amount > BigDecimal.ZERO -> amountPositive
-                        else -> amountNegative
+                        item.transaction.otherTransactionId != null -> AmountTransferColor
+                        item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
+                        else -> AmountNegativeColor
                     }
                 )
                 Text(
@@ -769,9 +769,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
                     color = when {
-                        item.transaction.otherTransactionId != null -> amountTransfer
-                        item.transaction.amount > BigDecimal.ZERO -> amountPositive
-                        else -> amountNegative
+                        item.transaction.otherTransactionId != null -> AmountTransferColor
+                        item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
+                        else -> AmountNegativeColor
                     }
                 )
                 Text(
