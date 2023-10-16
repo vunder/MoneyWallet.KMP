@@ -151,12 +151,12 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun applyReceiversFilter(query: StringBuilder) {
+    fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
         applyListCondition(
             query,
             configuration.receivers,
             configuration.considerEmptyReceiver(),
-            "`Transaction`.ReceiverReceiverID"
+            "`$table`.ReceiverReceiverID"
         )
     }
 
