@@ -140,11 +140,11 @@ open class CustomReportViewModel @Inject constructor(
     fun cancelReport() = reportJob?.cancel()
 
     //Filters
-    fun applyAccountsFilter(query: StringBuilder) {
+    fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
         val accounts = configuration.accounts
         if (!accounts.isNullOrEmpty()) {
             query
-                .append("AND (`Transaction`.AccountAccountID IN (")
+                .append("AND (`$table`.AccountAccountID IN (")
                 .append(accounts.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
                 .append("\n")
@@ -212,10 +212,10 @@ open class CustomReportViewModel @Inject constructor(
         return true
     }
 
-    fun applyConfirmationFilter(query: StringBuilder) {
+    fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
         val status = configuration.confirmation()
         if (status != ConfirmStatus.AnyTransaction) {
-            query.append(" AND (\"Transaction\".IsConfirmed=")
+            query.append(" AND (`$table`.IsConfirmed=")
             if (status == ConfirmStatus.ConfirmedTransactions) {
                 query.append("1")
             } else {
@@ -225,7 +225,7 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun applyTagsFilter(query: StringBuilder) {
+    fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
         val without = configuration.withoutTags()
         val ids = configuration.tags
         if (without && ids == null)
@@ -236,7 +236,7 @@ open class CustomReportViewModel @Inject constructor(
                 // Transaction without any tag
                 query
                     .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                     .append(") = 0)")
             }
 
@@ -244,7 +244,7 @@ open class CustomReportViewModel @Inject constructor(
                 // Transactions only with any tag
                 query
                     .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                     .append(") > 0)")
             }
 
@@ -252,7 +252,7 @@ open class CustomReportViewModel @Inject constructor(
                 // Transaction with some tags only
                 query
                     .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                     .append(" AND (TagTransaction.TagId IN (")
                     .append(ids.joinToString(",") { "'${it.asString()}'" })
                     .append("))")
@@ -263,13 +263,13 @@ open class CustomReportViewModel @Inject constructor(
                 // Transaction with some tags or without tags
                 query
                     .append(" AND (")
-                    .append("((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append("((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                     .append(" AND (TagTransaction.TagId IN (")
                     .append(ids.joinToString(",") { "'${it.asString()}'" })
                     .append("))")
                     .append(") > 0)")
                     .append(" OR (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                     .append(") = 0))")
             }
         }

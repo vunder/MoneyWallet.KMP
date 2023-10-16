@@ -121,15 +121,17 @@ class ReceiversReportViewModel @Inject constructor(database: MoneyWalletDatabase
     }
 
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
-        val transactionsConditions = StringBuilder("(`Transaction`.ReceiverReceiverID=?)")
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
-        applyAccountsFilter(transactionsConditions)
-        applyCategoriesFilter(transactionsConditions, "Transaction")
-        applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
-        applyTagsFilter(transactionsConditions)
+        val transactionsConditions = StringBuilder("(t.ReceiverReceiverID=?)")
+        transactionsConditions.append(" AND (t.Date>=?) AND (t.Date<?)")
+        applyAccountsFilter(transactionsConditions, "t")
+        applyCategoriesFilter(transactionsConditions, "t")
+        applyProjectsFilter(transactionsConditions, "t")
+        applyConfirmationFilter(transactionsConditions, "t")
+        applyTagsFilter(transactionsConditions, "t")
         val transactionsQuery =
-            "SELECT `Transaction`.* FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions ORDER BY Date DESC"
+            "SELECT t.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits, (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation, EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages, Account.Name AS AccountName, Account.Type AS AccountType, Account.CurrencyCurrencyID AS AccountCurrencyID, Receiver.Name AS ReceiverName, Category.FullName AS CategoryName, Project.FullName AS ProjectName, OtherAccount.Name AS OtherAccountName, OtherAccount.Type AS OtherAccountType FROM `Transaction` t " +
+                    "LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID JOIN Account ON Account.AccountID=t.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID " +
+                    "WHERE $transactionsConditions ORDER BY t.Date DESC"
 
         //Date range
         val dates = arrayOfNulls<Date>(2)
