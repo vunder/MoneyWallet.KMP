@@ -95,6 +95,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
@@ -781,16 +782,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 )
             }
         }
-    }
-
-    @Composable
-    fun DrawableResource(drawableResId: Int, modifier: Modifier = Modifier) {
-        val painter = painterResource(id = drawableResId)
-        Image(
-            painter = painter,
-            contentDescription = "",
-            modifier = modifier
-        )
     }
 
     @Composable
