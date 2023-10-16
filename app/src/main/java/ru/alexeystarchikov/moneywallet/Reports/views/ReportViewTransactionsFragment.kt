@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
@@ -59,17 +58,13 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
         LazyColumn {
             items(
                 count = transactions.itemCount,
-                key = { index -> transactions[index]?.id ?: emptyGuid() }
+                key = { index -> transactions[index]?.transaction?.id ?: emptyGuid() }
             ) {
                 val t = transactions[it]
                 if (t != null) {
                     TransactionItem(
-                        item = TransactionDetails(
-                            transaction = t,
-                            currencyId = emptyGuid(),
-                            currency = Currency.UNKNOWN
-                        )
-                    ) { editTransactionObserver.launch(t.id) }
+                        item = t
+                    ) { editTransactionObserver.launch(t.transaction.id) }
                 }
             }
             // transactions.loadState.refresh - FIRST LOAD
@@ -111,8 +106,8 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
         ConstraintLayout(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 5.dp)
                 .clickable(onClick = onClick)
+                .padding(vertical = 5.dp)
         ) {
             val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
 
@@ -273,6 +268,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                         text = memoText,
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 12.sp
                     )
             }
             Column(
