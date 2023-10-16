@@ -474,9 +474,6 @@ dependencies {
     //FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
-    // Reports
-    implementation("com.patrykandpatrick.vico:compose:1.12.0")
-    implementation("com.patrykandpatrick.vico:compose-m3:1.12.0")
 
     implementation("com.github.vunder:dotmimsync:1.0.4")
 
