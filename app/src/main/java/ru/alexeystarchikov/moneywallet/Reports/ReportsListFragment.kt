@@ -7,17 +7,34 @@ import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -27,7 +44,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -86,6 +102,19 @@ class ReportsListFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val reports by mViewModel!!.reports.collectAsStateWithLifecycle(initialValue = persistentListOf())
+        var contextMenuReport by remember { mutableStateOf<ReportPresenter?>(null) }
+
+        if (contextMenuReport != null) {
+            BottomSheet(
+                presenter = contextMenuReport!!,
+                onDismiss = { contextMenuReport = null },
+                onRemoveReport = { presenter ->
+                    contextMenuReport = null
+                    // show delete dialog
+                }
+            )
+        }
+
         LazyColumn {
             val customReports = reports.filter { !it.ConfigName.isNullOrBlank() }
             stickyHeader {
@@ -97,9 +126,11 @@ class ReportsListFragment : ComposableFragmentBase() {
                 count = customReports.size,
                 key = { customReports[it].ConfigName ?: "" }
             ) {
-                ReportItem(customReports[it]) { presenter ->
-                    mViewModel?.selectReport(presenter)
-                }
+                ReportItem(
+                    presenter = customReports[it],
+                    onClick = { presenter -> mViewModel?.selectReport(presenter) },
+                    onShowMenu = { presenter -> contextMenuReport = presenter }
+                )
             }
 
             val standardReports = reports.filter { it.ConfigName.isNullOrBlank() }
@@ -112,9 +143,11 @@ class ReportsListFragment : ComposableFragmentBase() {
                 count = standardReports.size,
                 key = { standardReports[it].ReportType.name }
             ) {
-                ReportItem(standardReports[it]) { presenter ->
-                    mViewModel?.selectReport(presenter)
-                }
+                ReportItem(
+                    presenter = standardReports[it],
+                    onClick = { presenter -> mViewModel?.selectReport(presenter) },
+                    onShowMenu = { presenter -> contextMenuReport = presenter }
+                )
             }
         }
     }
@@ -133,12 +166,23 @@ class ReportsListFragment : ComposableFragmentBase() {
         )
     }
 
+    @OptIn(ExperimentalFoundationApi::class)
     @Composable
-    fun ReportItem(presenter: ReportPresenter, onClick: (ReportPresenter) -> Unit) {
+    fun ReportItem(
+        presenter: ReportPresenter,
+        onClick: (ReportPresenter) -> Unit,
+        onShowMenu: (ReportPresenter) -> Unit
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onClick(presenter) }
+                .combinedClickable(
+                    onClick = { onClick(presenter) },
+                    onLongClick = {
+                        if (!presenter.ConfigName.isNullOrBlank())
+                            onShowMenu(presenter)
+                    }
+                )
                 .padding(8.dp)
         ) {
             Text(
@@ -157,6 +201,58 @@ class ReportsListFragment : ComposableFragmentBase() {
                 text = presenter.Description ?: "",
                 color = MaterialTheme.colorScheme.onSurface
             )
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun BottomSheet(
+        presenter: ReportPresenter,
+        onDismiss: () -> Unit,
+        onRemoveReport: (ReportPresenter) -> Unit
+    ) {
+        val modalBottomSheetState = rememberModalBottomSheetState()
+
+        ModalBottomSheet(
+            onDismissRequest = { onDismiss() },
+            sheetState = modalBottomSheetState,
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Text(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .padding(start = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                text = presenter.Name
+            )
+
+            Divider(
+                modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+                thickness = 2.dp
+            )
+
+            val scope = rememberCoroutineScope()
+            Row(
+                modifier = Modifier.clickable {
+                    scope.launch {
+                        modalBottomSheetState.hide()
+                        onRemoveReport(presenter)
+                    }
+                }
+            ) {
+                IconButton(onClick = {}) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                }
+                Text(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    text = stringResource(id = R.string.receiver_delete)
+                )
+            }
         }
     }
 
