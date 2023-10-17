@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,18 +106,41 @@ class ReportsListFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val reports by mViewModel!!.reports.collectAsStateWithLifecycle(initialValue = persistentListOf())
+        var openBottomSheet by remember { mutableStateOf(false) }
         var contextMenuReport by remember { mutableStateOf<ReportPresenter?>(null) }
+        var openAlertDialogState by remember { mutableStateOf(false) }
 
-        if (contextMenuReport != null) {
+        if (openBottomSheet) {
             BottomSheet(
                 presenter = contextMenuReport!!,
-                onDismiss = { contextMenuReport = null },
-                onRemoveReport = { presenter ->
+                onDismiss = {
+                    openBottomSheet = false
                     contextMenuReport = null
+                },
+                onRemoveReport = {
+                    openBottomSheet = false
                     // show delete dialog
+                    openAlertDialogState = true
                 }
             )
         }
+
+        if (openAlertDialogState)
+            ReportRemoveDialog(
+                presenter = contextMenuReport!!,
+                onConfirm = {
+//                    mViewModel?.deleteCustomReport(
+//                        contextMenuReport!!,
+//                        requireContext()
+//                    )
+                    openAlertDialogState = false
+                    contextMenuReport = null
+                },
+                onDismiss = {
+                    openAlertDialogState = false
+                    contextMenuReport = null
+                }
+            )
 
         LazyColumn {
             val customReports = reports.filter { !it.ConfigName.isNullOrBlank() }
@@ -129,7 +156,10 @@ class ReportsListFragment : ComposableFragmentBase() {
                 ReportItem(
                     presenter = customReports[it],
                     onClick = { presenter -> mViewModel?.selectReport(presenter) },
-                    onShowMenu = { presenter -> contextMenuReport = presenter }
+                    onShowMenu = { presenter ->
+                        contextMenuReport = presenter
+                        openBottomSheet = true
+                    }
                 )
             }
 
@@ -146,7 +176,10 @@ class ReportsListFragment : ComposableFragmentBase() {
                 ReportItem(
                     presenter = standardReports[it],
                     onClick = { presenter -> mViewModel?.selectReport(presenter) },
-                    onShowMenu = { presenter -> contextMenuReport = presenter }
+                    onShowMenu = { presenter ->
+                        contextMenuReport = presenter
+                        openBottomSheet = true
+                    }
                 )
             }
         }
@@ -209,7 +242,7 @@ class ReportsListFragment : ComposableFragmentBase() {
     fun BottomSheet(
         presenter: ReportPresenter,
         onDismiss: () -> Unit,
-        onRemoveReport: (ReportPresenter) -> Unit
+        onRemoveReport: () -> Unit
     ) {
         val modalBottomSheetState = rememberModalBottomSheetState()
 
@@ -239,7 +272,7 @@ class ReportsListFragment : ComposableFragmentBase() {
                 modifier = Modifier.clickable {
                     scope.launch {
                         modalBottomSheetState.hide()
-                        onRemoveReport(presenter)
+                        onRemoveReport()
                     }
                 }
             ) {
@@ -254,6 +287,34 @@ class ReportsListFragment : ComposableFragmentBase() {
                 )
             }
         }
+    }
+
+    @Composable
+    fun ReportRemoveDialog(
+        presenter: ReportPresenter,
+        onConfirm: (ReportPresenter) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        AlertDialog(
+            icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
+            title = { Text(stringResource(id = R.string.report_delete_title)) },
+            text = { Text(stringResource(id = R.string.report_delete_message, presenter.Name)) },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(id = R.string.dialog_no))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onConfirm(presenter) }) {
+                    Text(stringResource(id = R.string.receiver_delete))
+                }
+            },
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        )
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
