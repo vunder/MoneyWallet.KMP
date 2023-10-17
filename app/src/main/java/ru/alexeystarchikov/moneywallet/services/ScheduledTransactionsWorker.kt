@@ -417,19 +417,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         private const val JOB_TAG = "ScheduledTransactions_NotificationsTag"
         const val CHANNEL_ID = "schedule_execution_channel"
 
-        fun run(context: Context) {
-            val inputData = Data.Builder()
-//                .putBoolean(DatabaseMaintenanceWorker.IS_MANUAL_LAUNCH, true)
-                .build()
-            val request = OneTimeWorkRequest.Builder(ScheduledTransactionsWorker::class.java)
-                .setInputData(inputData)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                "${JOB_UNIQUE_NAME}.ONCE.${UUID.randomUUID()}",
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
-                request
-            )
-        }
         fun runPeriodically(context: Context) {
             var policy = ExistingPeriodicWorkPolicy.KEEP
             try {

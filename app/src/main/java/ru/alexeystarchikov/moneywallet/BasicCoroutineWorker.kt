@@ -9,6 +9,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -176,6 +177,7 @@ abstract class BasicCoroutineWorker(
         val result = try {
             processWork(wdb, work)
         } catch (e: Throwable) {
+            CrashesHelper.logError(e, "BackgroundWorker")
             work.apply {
                 finishDate = Calendar.getInstance(Locale.getDefault()).time
                 status = Status.Failure
