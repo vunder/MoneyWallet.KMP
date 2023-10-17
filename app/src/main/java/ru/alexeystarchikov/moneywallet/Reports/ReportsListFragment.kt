@@ -74,34 +74,6 @@ class ReportsListFragment : ComposableFragmentBase() {
         firstTime = true
     }
 
-//    override fun onCreateView(
-//        inflater: LayoutInflater,
-//        container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        _binding = FragmentReportListReportsBinding.inflate(inflater, container, false)
-//
-//        adapter = ReportAdapter(
-//            { mViewModel?.selectReport(it) },
-//            { presenter ->
-//                requireActivity().supportFragmentManager.let {
-//                    ReportMenuBottomSheetFragment.newInstance(presenter).apply {
-//                        onDelete = ::delete
-//                        show(it, tag)
-//                    }
-//                }
-//            }
-//        )
-////        if (mViewModel?.reports?.value != null)
-////            firstTime = false
-//        binding.reportsRecyclerView.layoutManager = StickyLayoutManager(context, adapter).apply {
-//            elevateHeaders(true)
-//        }
-//        binding.reportsRecyclerView.adapter = adapter
-//
-//        return binding.root
-//    }
-
     @OptIn(ExperimentalFoundationApi::class)
     @Composable
     override fun ComposableContent() {
