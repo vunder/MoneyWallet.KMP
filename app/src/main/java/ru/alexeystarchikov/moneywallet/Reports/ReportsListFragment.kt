@@ -101,10 +101,10 @@ class ReportsListFragment : ComposableFragmentBase() {
             ReportRemoveDialog(
                 presenter = contextMenuReport!!,
                 onConfirm = {
-//                    mViewModel?.deleteCustomReport(
-//                        contextMenuReport!!,
-//                        requireContext()
-//                    )
+                    mViewModel?.deleteCustomReport(
+                        contextMenuReport!!,
+                        requireContext()
+                    )
                     openAlertDialogState = false
                     contextMenuReport = null
                 },
