@@ -6,7 +6,12 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -31,18 +36,26 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
-import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.services.retry
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
-import java.util.*
+import java.util.Date
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -305,9 +318,9 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                         .setMessage(R.string.qrcode_not_available_in_free_version)
                         .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                             mBillingHelper = BillingHelper(requireActivity())
-                                .setOnPurchaseListener { purchased, _ ->
-                                    PreferencesHelper.fulfillProVersion(requireContext(), purchased)
-                                    if (purchased) startScanQrCode(requireActivity())
+                                .setOnPurchaseListener {
+                                    PreferencesHelper.fulfillProVersion(requireContext(), it)
+                                    if (it) startScanQrCode(requireActivity())
                                     mBillingHelper = null
                                 }
                                 .also { it.purchaseProVersion() }
