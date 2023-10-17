@@ -18,9 +18,9 @@ class BillingHelper(
     private val activity: Activity
 ) {
     private var _client: RuStoreBillingClient? = null
-    private var purchaseListener: ((purchased: Boolean, payload: String) -> Unit)? = null
+    private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
 
-    fun setOnPurchaseListener(listener: ((purchased: Boolean, payload: String) -> Unit)?): BillingHelper {
+    fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
         return this
     }
@@ -47,16 +47,7 @@ class BillingHelper(
                     purchases.firstOrNull { p -> p.productId == PreferencesHelper.PRO_VERSION }
                 // CONFIRMED state is necessary for non-consumable purchases
                 if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID) {
-                    payComplete(buildString {
-                        append("orderId=").appendLine(purchase.orderId)
-                        append("invoiceId=").appendLine(purchase.invoiceId)
-                        append("productId=").appendLine(purchase.productId)
-                        append("purchaseId=").appendLine(purchase.purchaseId)
-                        append("quantity=").appendLine(purchase.quantity)
-                        append("developerPayload=").appendLine(purchase.developerPayload)
-                        append("purchaseState=").appendLine(purchase.purchaseState?.name)
-                        append("subscriptionToken=").appendLine(purchase.subscriptionToken)
-                    })
+                    payComplete()
                 } else if (startPurchase) {
                     launchRuStoreBilling()
                 } else {
@@ -90,13 +81,7 @@ class BillingHelper(
                 when (paymentResult) {
                     is PaymentResult.Success ->
                         // оплата завершилась с результатом
-                        payComplete(buildString {
-                            append("orderId=").appendLine(paymentResult.orderId)
-                            append("invoiceId=").appendLine(paymentResult.invoiceId)
-                            append("productId=").appendLine(paymentResult.productId)
-                            append("purchaseId=").appendLine(paymentResult.purchaseId)
-                            append("subscriptionToken=").appendLine(paymentResult.subscriptionToken)
-                        })
+                        payComplete()
 
                     is PaymentResult.Cancelled ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
@@ -105,14 +90,7 @@ class BillingHelper(
                     is PaymentResult.Failure -> {
                         if (paymentResult.errorCode == 40011)
                         // Продукт уже приобретен
-                            payComplete(buildString {
-                                append("orderId=").appendLine(paymentResult.orderId)
-                                append("invoiceId=").appendLine(paymentResult.invoiceId)
-                                append("productId=").appendLine(paymentResult.productId)
-                                append("purchaseId=").appendLine(paymentResult.purchaseId)
-                                append("quantity=").appendLine(paymentResult.quantity)
-                                append("errorCode=").appendLine(paymentResult.errorCode)
-                            })
+                            payComplete()
                         else {
                             error("Payment failure with code=${paymentResult.errorCode}")
 
@@ -149,7 +127,7 @@ class BillingHelper(
                     throwable.resolveForBilling(activity)
             }
 
-    private fun payComplete(payload: String) = raiseListener(true, payload)
+    private fun payComplete() = raiseListener(true)
 
     private fun error(message: String) {
         Snackbar.make(
@@ -160,6 +138,6 @@ class BillingHelper(
         raiseListener(false)
     }
 
-    private fun raiseListener(purchased: Boolean, payload: String = "") =
-        purchaseListener?.invoke(purchased, payload)
+    private fun raiseListener(purchased: Boolean) =
+        purchaseListener?.invoke(purchased)
 }

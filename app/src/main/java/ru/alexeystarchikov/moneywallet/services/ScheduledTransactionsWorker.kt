@@ -142,7 +142,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
      */
     private fun processScheduleNotifications(
         database: MoneyWalletDatabase,
-        lastRun: Date
+        lastRun1: Date
     ): Boolean {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -153,6 +153,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         // Do not process when time is not good
+        val lastRun = Date(2020, 1, 1)
         if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
             return false
 
@@ -284,7 +285,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             stackBuilder.addNextIntentWithParentStack(resultIntent)
             // Get the PendingIntent containing the entire back stack
             val resultPendingIntent =
-                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT)
+                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
             val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
             val builder = createNotificationBuilder(CHANNEL_ID)

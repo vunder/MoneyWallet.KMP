@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import java.lang.StringBuilder
 import java.util.*
 import javax.inject.Inject
 
@@ -166,7 +165,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun createBillingClient(purchase: Boolean) {
         findPreference<Preference>("purchase_pro_version")?.isEnabled = false
         billingHelper = BillingHelper(requireActivity()).apply {
-            setOnPurchaseListener { purchased, _ ->
+            setOnPurchaseListener { purchased ->
                 context?.let { PreferencesHelper.fulfillProVersion(it, purchased) }
                 findPreference<Preference>("purchase_pro_version")?.isVisible = !purchased
                 findPreference<Preference>("purchase_pro_version")?.isEnabled = true
