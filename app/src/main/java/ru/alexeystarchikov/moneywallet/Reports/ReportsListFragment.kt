@@ -241,18 +241,18 @@ class ReportsListFragment : ComposableFragmentBase() {
 
             val scope = rememberCoroutineScope()
             Row(
-                modifier = Modifier.clickable {
-                    scope.launch {
-                        modalBottomSheetState.hide()
-                        onRemoveReport()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        scope.launch {
+                            modalBottomSheetState.hide()
+                            onRemoveReport()
+                        }
                     }
-                }
+                    .padding(12.dp)
             ) {
-                IconButton(onClick = {}) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
-                }
+                Icon(Icons.Default.Delete, contentDescription = null)
                 Text(
-                    modifier = Modifier.padding(vertical = 12.dp),
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     text = stringResource(id = R.string.receiver_delete)
