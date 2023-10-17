@@ -90,7 +90,7 @@ class AccountProjectionFragment : FragmentBase() {
                     ProjectionModel.ProjectionData(
                         it.transaction.date,
                         it.transaction.amount,
-                        it.currency!!,
+                        it.currency ?: currency,
                         it.account!!.name,
                         it.project?.fullName,
                         it.category?.fullName,
