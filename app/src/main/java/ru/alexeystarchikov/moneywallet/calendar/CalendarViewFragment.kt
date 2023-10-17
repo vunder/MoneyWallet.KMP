@@ -33,6 +33,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -160,7 +161,22 @@ class CalendarViewFragment : ComposableFragmentBase() {
         var openAlertDialogState by remember { mutableStateOf(false) }
         var currentDate by remember { mutableStateOf(LocalDate.now()) }
 
-        Box {
+        Scaffold(
+            floatingActionButton = {
+                TransactionAddButton {
+                    if (!database.accountDao.hasItems()) {
+                        openAlertDialogState = true
+                        return@TransactionAddButton
+                    }
+
+                    val date = Date.from(
+                        currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault())
+                            .toInstant()
+                    )
+                    addTransactionObserver.launch(date)
+                }
+            }
+        ) { paddingValues ->
             Column {
                 CalendarToolbar(calendarState = calendarState)
                 DaysOfWeekTitle()
@@ -172,17 +188,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     }
                 )
                 TransactionsForDay()
-            }
-            TransactionAddButton {
-                if (!database.accountDao.hasItems()) {
-                    openAlertDialogState = true
-                    return@TransactionAddButton
-                }
-
-                val date = Date.from(
-                    currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault()).toInstant()
-                )
-                addTransactionObserver.launch(date)
             }
         }
 
@@ -235,13 +240,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun BoxScope.TransactionAddButton(onClick: () -> Unit) {
-        FloatingActionButton(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-            onClick = onClick
-        ) {
+    fun TransactionAddButton(onClick: () -> Unit) {
+        FloatingActionButton(onClick = onClick) {
             Icon(Icons.Filled.Add, "")
         }
     }
