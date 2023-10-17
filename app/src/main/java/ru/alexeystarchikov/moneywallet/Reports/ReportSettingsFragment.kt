@@ -41,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
 import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.FragmentReportSettingsBinding
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.text.DateFormat
@@ -60,8 +59,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
     private var viewModel: CustomReportViewModel? = null
     private var optionsMenu: Menu? = null
-    private var _binding: FragmentReportSettingsBinding? = null
-    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,20 +71,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
         }
     }
-
-//    override fun onCreateView(
-//        inflater: LayoutInflater,
-//        container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        _binding = FragmentReportSettingsBinding.inflate(inflater, container, false)
-//
-//        val adapter = ReportSettingsAdapter(viewModel!!.getReportSettings(), ::settingsItemClick)
-//        binding.reportSettingsRecyclerView.layoutManager = LinearLayoutManager(context)
-//        binding.reportSettingsRecyclerView.adapter = adapter
-//
-//        return binding.root
-//    }
 
     @Composable
     override fun ComposableContent() {
@@ -515,11 +498,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         return false
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
     private fun updateMenu() {
         optionsMenu?.findItem(R.id.save_new_report)?.isEnabled = viewModel!!.configuration.changed()
         optionsMenu?.findItem(R.id.replace_existing_report)?.isEnabled =
@@ -714,13 +692,10 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     }
 
     private fun refresh(settingsItem: ReportSettings) {
-        val settings = viewModel!!.getReportSettings()
-        for (i in settings.indices) {
-            if (settings[i] == settingsItem) {
-                _binding?.reportSettingsRecyclerView?.adapter?.notifyItemChanged(i)
-                break
-            }
-        }
+//        val settings = viewModel!!.getReportSettings()
+//        val index = settings.indexOfFirst { it == settingsItem }
+//        if (index >= 0)
+//            _binding?.reportSettingsRecyclerView?.adapter?.notifyItemChanged(index)
         updateMenu()
     }
 
