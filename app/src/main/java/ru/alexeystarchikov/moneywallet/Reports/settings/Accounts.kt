@@ -72,14 +72,15 @@ fun AccountSelectDialog(
     onDismiss: () -> Unit,
     onConfirm: (List<UUID>?) -> Unit
 ) {
-    val ids = when {
-        selectedIds != null -> selectedIds
-        currentSettings == ReportSettings.SeveralAccounts ->
-            allAccounts.filter { it.isOpen }.take(3).map { it.id }
+    val ids = remember(selectedIds, allAccounts) {
+        when {
+            selectedIds != null -> selectedIds
+            currentSettings == ReportSettings.SeveralAccounts ->
+                allAccounts.filter { it.isOpen }.take(3).map { it.id }
 
-        else -> allAccounts.map { it.id }
+            else -> allAccounts.map { it.id }
+        }
     }
-
     val selectedItems = remember { mutableStateListOf(*ids.toTypedArray()) }
 
     AlertDialog(
@@ -91,11 +92,13 @@ fun AccountSelectDialog(
                     text = stringResource(id = R.string.report_settings_accounts)
                 )
                 Row {
-                    Button(onClick = { selectedItems.clear() }) {
-                        Text(stringResource(id = R.string.report_settings_uncheck_all))
-                    }
                     Button(onClick = { selectedItems.addAll(allAccounts.map { it.id }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
+                    }
+                    Button(
+                        modifier = Modifier.padding(start = 8.dp),
+                        onClick = { selectedItems.clear() }) {
+                        Text(stringResource(id = R.string.report_settings_uncheck_all))
                     }
                 }
             }
