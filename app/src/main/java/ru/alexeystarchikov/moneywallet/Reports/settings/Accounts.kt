@@ -3,19 +3,32 @@ package ru.alexeystarchikov.moneywallet.Reports.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -64,6 +77,7 @@ fun getReportAccountsSettingsValue(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialog(
     allAccounts: List<Account>,
@@ -83,29 +97,48 @@ fun AccountSelectDialog(
     }
     val selectedItems = remember(ids) { mutableStateListOf(*ids.toTypedArray()) }
 
+    var searchText by rememberSaveable { mutableStateOf("") }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+
     AlertDialog(
         onDismissRequest = { onDismiss() },
         title = {
-            Column {
-                Text(
-                    style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_accounts)
-                )
-                Row(modifier = Modifier.padding(top = 8.dp)) {
-                    Button(onClick = { selectedItems.addAll(allAccounts.map { it.id }) }) {
-                        Text(stringResource(id = R.string.report_settings_check_all))
-                    }
-                    Button(
-                        modifier = Modifier.padding(start = 8.dp),
-                        onClick = { selectedItems.clear() }) {
-                        Text(stringResource(id = R.string.report_settings_uncheck_all))
-                    }
-                }
-            }
+            Text(text = stringResource(id = R.string.report_settings_accounts))
         },
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(items = allAccounts, key = { it.id }) { account ->
+                item {
+                    Row {
+                        Button(onClick = { selectedItems.addAll(allAccounts.map { it.id }) }) {
+                            Text(stringResource(id = R.string.report_settings_check_all))
+                        }
+                        Button(
+                            modifier = Modifier.padding(start = 8.dp),
+                            onClick = { selectedItems.clear() }) {
+                            Text(stringResource(id = R.string.report_settings_uncheck_all))
+                        }
+                    }
+                }
+                item {
+                    SearchBar(
+                        query = searchText,
+                        onQueryChange = { searchText = it },
+                        onSearch = {},
+                        active = false,
+                        onActiveChange = { searchActive = it },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        trailingIcon = {
+                            IconButton(onClick = { searchText = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = null)
+                            }
+                        }
+                    ) {
+
+                    }
+                }
+                items(
+                    items = allAccounts.filter { it.name.contains(searchText, true) },
+                    key = { it.id }) { account ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
