@@ -74,111 +74,29 @@ fun getReportAccountsSettingsValue(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialog(
     allAccounts: List<Account>,
-    selectedIds: List<UUID>,
+    selectedIds: List<UUID>?,
+    currentSettings: ReportSettings,
     onDismiss: () -> Unit,
     onConfirm: (List<UUID>?) -> Unit
 ) {
-    val selectedItems = remember(selectedIds) { mutableStateListOf(*selectedIds.toTypedArray()) }
+    val ids = remember(allAccounts, selectedIds, currentSettings) {
+        when {
+            selectedIds != null -> selectedIds
+            currentSettings == ReportSettings.SeveralAccounts ->
+                allAccounts.filter { it.isOpen }.take(3).map { it.id }
 
-    var searchText by rememberSaveable { mutableStateOf("") }
-    var searchActive by rememberSaveable { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = { onDismiss() },
-        title = {
-            Text(text = stringResource(id = R.string.report_settings_accounts))
-        },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                item {
-                    Row {
-                        Button(onClick = { selectedItems.addAll(allAccounts.map { it.id }) }) {
-                            Text(stringResource(id = R.string.report_settings_check_all))
-                        }
-                        Button(
-                            modifier = Modifier.padding(start = 8.dp),
-                            onClick = { selectedItems.clear() }) {
-                            Text(stringResource(id = R.string.report_settings_uncheck_all))
-                        }
-                    }
-                }
-                item {
-                    SearchBar(
-                        query = searchText,
-                        onQueryChange = { searchText = it },
-                        onSearch = {},
-                        active = false,
-                        onActiveChange = { searchActive = it },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            IconButton(onClick = { searchText = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
-                            }
-                        }
-                    ) {
-
-                    }
-                }
-                items(
-                    items = allAccounts.filter { it.name.contains(searchText, true) },
-                    key = { it.id }) { account ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = selectedItems.contains(account.id),
-                                onClick = {
-                                    if (selectedItems.contains(account.id))
-                                        selectedItems.remove(account.id)
-                                    else
-                                        selectedItems.add(account.id)
-                                },
-                                role = Role.Checkbox
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = selectedItems.contains(account.id),
-                            onCheckedChange = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 16.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = account.name
-                        )
-                    }
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = { onDismiss() },
-                modifier = Modifier.padding(8.dp),
-            ) {
-                Text(stringResource(id = R.string.dialog_cancel))
-            }
-
-        },
-        confirmButton = {
-            TextButton(
-                enabled = selectedItems.isNotEmpty(),
-                onClick = {
-                    onConfirm(
-                        if (selectedItems.size != allAccounts.size)
-                            selectedItems
-                        else
-                            null
-                    )
-                },
-                modifier = Modifier.padding(8.dp),
-            ) {
-                Text(stringResource(id = R.string.dialog_ok))
-            }
+            else -> allAccounts.map { it.id }
         }
+    }
+
+    MultipleSelectionDialog(
+        title = stringResource(R.string.report_settings_accounts),
+        allItems = allAccounts.map { Pair(it.id, it.name) },
+        selectedIds = ids,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm
     )
 }

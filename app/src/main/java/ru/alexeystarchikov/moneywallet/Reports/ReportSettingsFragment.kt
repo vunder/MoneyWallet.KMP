@@ -127,20 +127,11 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
         if (openAccountsDialog) {
             val accounts by database.accountRepo.all.collectAsStateWithLifecycle(initialValue = emptyList())
-            val selectedIds = viewModel!!.configuration.accounts
-            val ids = remember(accounts, selectedIds, currentSettings) {
-                when {
-                    selectedIds != null -> selectedIds
-                    currentSettings == ReportSettings.SeveralAccounts ->
-                        accounts.filter { it.isOpen }.take(3).map { it.id }
-
-                    else -> accounts.map { it.id }
-                }
-            }
 
             AccountSelectDialog(
                 allAccounts = accounts,
-                selectedIds = ids,
+                selectedIds = remember { viewModel!!.configuration.accounts },
+                currentSettings,
                 onDismiss = { openAccountsDialog = false },
                 onConfirm = { value ->
                     openAccountsDialog = false
