@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,11 +45,11 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFr
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
@@ -99,17 +98,30 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     override fun ComposableContent() {
         val reportSettings = remember { viewModel!!.getReportSettings() }
         val configuration = viewModel!!.configuration
-        val scope = rememberCoroutineScope()
 
+        var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
+        var openReportFrequencyDialog by remember { mutableStateOf(false) }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(count = reportSettings.size) { index ->
                 ReportSettingsItem(reportSettings[index]) { clickedSettings ->
                     when (clickedSettings) {
+                        ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog = true
                         ReportSettings.ReportCurrency -> openCurrencyDialog = true
+                        ReportSettings.ReportFrequency -> openReportFrequencyDialog = true
                         else -> {}
                     }
+                }
+            }
+        }
+
+        if (openConfirmStatusDialog) {
+            ConfirmStatusSelectDialog(configuration.confirmation()) { value ->
+                openCurrencyDialog = false
+                if (value != null) {
+                    configuration.setConfirmStatus(value)
+                    refresh(ReportSettings.TransactionConfirmStatus)
                 }
             }
         }
@@ -123,6 +135,16 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                 if (currency != null) {
                     configuration.currencyId = currency.id
                     refresh(ReportSettings.ReportCurrency)
+                }
+            }
+        }
+
+        if (openReportFrequencyDialog) {
+            ReportFrequencySelectDialog(viewModel!!.frequency) { value ->
+                openReportFrequencyDialog = false
+                if (value != null) {
+                    configuration.setReportFrequency(value)
+                    refresh(ReportSettings.ReportFrequency)
                 }
             }
         }
@@ -355,50 +377,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     reportSettings == ReportSettings.Receivers
                 )
                     .collect { refresh(reportSettings) }
-            }
-
-            ReportSettings.TransactionConfirmStatus -> {
-                val items = arrayOfNulls<CharSequence>(3)
-                items[0] =
-                    getString(R.string.report_settings_transaction_confirmation_status_any_transaction)
-                items[1] =
-                    getString(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
-                items[2] =
-                    getString(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
-                //Arrays.asList().toArray(new CharSequence[4]);
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        items,
-                        configuration.confirmation().ordinal
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setConfirmStatus(ConfirmStatus.entries[what])
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
-            }
-
-            ReportSettings.ReportFrequency -> {
-                val items = arrayOf(
-                    getString(R.string.report_settings_report_frequency_day),
-                    getString(R.string.report_settings_report_frequency_week),
-                    getString(R.string.report_settings_report_frequency_month),
-                    getString(R.string.report_settings_report_frequency_year),
-                    getString(R.string.report_settings_report_frequency_fiscal_year)
-                )
-                //Arrays.asList().toArray(new CharSequence[4]);
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        items,
-                        viewModel!!.frequency.ordinal
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setReportFrequency(ReportFrequency.entries[what])
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
             }
 
             ReportSettings.SplitCategories -> {
