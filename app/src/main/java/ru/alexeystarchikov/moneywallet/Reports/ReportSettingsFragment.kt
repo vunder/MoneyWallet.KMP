@@ -38,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.AccountsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
@@ -47,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFrag
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
@@ -99,8 +99,10 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     override fun ComposableContent() {
         val reportSettings = remember { viewModel!!.getReportSettings() }
+        var currentSettings = remember { ReportSettings.Dates }
         val configuration = viewModel!!.configuration
 
+        var openAccountsDialog by remember { mutableStateOf(false) }
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
         var openReportFrequencyDialog by remember { mutableStateOf(false) }
@@ -109,6 +111,11 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             items(count = reportSettings.size) { index ->
                 ReportSettingsItem(reportSettings[index]) { clickedSettings ->
                     when (clickedSettings) {
+                        ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
+                            currentSettings = clickedSettings
+                            openAccountsDialog = true
+                        }
+
                         ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog = true
                         ReportSettings.ReportCurrency -> openCurrencyDialog = true
                         ReportSettings.ReportFrequency -> openReportFrequencyDialog = true
@@ -116,6 +123,22 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     }
                 }
             }
+        }
+
+        if (openAccountsDialog) {
+            val accounts by database.accountRepo.all.collectAsStateWithLifecycle(initialValue = emptyList())
+
+            AccountSelectDialog(
+                allAccounts = accounts,
+                selectedIds = viewModel!!.configuration.accounts,
+                currentSettings,
+                onDismiss = { openAccountsDialog = false },
+                onConfirm = { value ->
+                    openAccountsDialog = false
+                    configuration.accounts = value
+//                        refresh(ReportSettings.TransactionConfirmStatus)
+                }
+            )
         }
 
         if (openConfirmStatusDialog) {
@@ -349,15 +372,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                 }
                 dialog.setOnApply { refresh(reportSettings) }
                 dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
-            }
-
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> lifecycleScope.launch {
-                AccountsSelectionDialogFragment.select(
-                    viewModel!!.presenter!!,
-                    requireActivity().supportFragmentManager,
-                    reportSettings == ReportSettings.SeveralAccounts
-                )
-                    .collect { refresh(reportSettings) }
             }
 
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
