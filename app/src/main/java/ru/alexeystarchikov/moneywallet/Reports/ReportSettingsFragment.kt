@@ -118,7 +118,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
         if (openConfirmStatusDialog) {
             ConfirmStatusSelectDialog(configuration.confirmation()) { value ->
-                openCurrencyDialog = false
+                openConfirmStatusDialog = false
                 if (value != null) {
                     configuration.setConfirmStatus(value)
                     refresh(ReportSettings.TransactionConfirmStatus)
