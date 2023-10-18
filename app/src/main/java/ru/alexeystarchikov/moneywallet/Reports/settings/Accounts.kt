@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -81,21 +78,11 @@ fun getReportAccountsSettingsValue(
 @Composable
 fun AccountSelectDialog(
     allAccounts: List<Account>,
-    selectedIds: List<UUID>?,
-    currentSettings: ReportSettings,
+    selectedIds: List<UUID>,
     onDismiss: () -> Unit,
     onConfirm: (List<UUID>?) -> Unit
 ) {
-    val ids = remember(allAccounts, selectedIds, currentSettings) {
-        when {
-            selectedIds != null -> selectedIds
-            currentSettings == ReportSettings.SeveralAccounts ->
-                allAccounts.filter { it.isOpen }.take(3).map { it.id }
-
-            else -> allAccounts.map { it.id }
-        }
-    }
-    val selectedItems = remember(ids) { mutableStateListOf(*ids.toTypedArray()) }
+    val selectedItems = remember(selectedIds) { mutableStateListOf(*selectedIds.toTypedArray()) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchActive by rememberSaveable { mutableStateOf(false) }
