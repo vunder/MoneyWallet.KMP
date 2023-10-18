@@ -69,6 +69,8 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitCategories
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitProjectsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsValue
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -130,7 +132,14 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             val currencies by database.currencyRepo.observeAll.collectAsStateWithLifecycle(
                 initialValue = emptyList()
             )
-            CurrencySelectDialog(currencies, configuration.currencyId) { currency ->
+            val mainCurrency by database.currencyRepo.mainCurrency.collectAsStateWithLifecycle(
+                initialValue = Currency.UNKNOWN
+            )
+            val currencyId = if (configuration.currencyId.isEmpty())
+                mainCurrency.id
+            else
+                configuration.currencyId
+            CurrencySelectDialog(currencies, currencyId) { currency ->
                 openCurrencyDialog = false
                 if (currency != null) {
                     configuration.currencyId = currency.id

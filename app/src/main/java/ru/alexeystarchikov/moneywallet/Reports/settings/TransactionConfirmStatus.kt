@@ -53,6 +53,7 @@ fun ConfirmStatusSelectDialog(
                             .fillMaxWidth()
                             .selectable(
                                 selected = value == selectedItem,
+                                enabled = value != selectedItem,
                                 onClick = { onSelect(value) },
                                 role = Role.RadioButton
                             )

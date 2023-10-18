@@ -28,14 +28,12 @@ fun getReportCurrencySettingsValue(currencyId: UUID, database: MoneyWalletDataba
     val currency by database.currencyRepo.byId(currencyId).collectAsStateWithLifecycle(
         initialValue = Currency.UNKNOWN
     )
-    return if (currency == null) {
-        val mainCurrency by database.currencyRepo.mainCurrency.collectAsStateWithLifecycle(
-            initialValue = Currency.UNKNOWN
-        )
-        "${mainCurrency.name}, ${mainCurrency.suffix}"
-    } else {
+
+    return if (currency == null || currency!!.isMain)
+        stringResource(id = R.string.currency_maincurrency)
+    else
         "${currency?.name}, ${currency?.suffix}"
-    }
+
 //                lifecycleScope.launch {
 //                    if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency.first().id) {
 //                        stringResource(R.string.currency_maincurrency)
@@ -68,6 +66,7 @@ fun CurrencySelectDialog(
                             .fillMaxWidth()
                             .selectable(
                                 selected = currency.id == selectedCurrencyId,
+                                enabled = currency.id != selectedCurrencyId,
                                 onClick = { onSelect(currency) },
                                 role = Role.RadioButton
                             )
