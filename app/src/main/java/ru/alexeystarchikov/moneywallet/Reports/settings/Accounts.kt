@@ -72,7 +72,7 @@ fun AccountSelectDialog(
     onDismiss: () -> Unit,
     onConfirm: (List<UUID>?) -> Unit
 ) {
-    val ids = remember(selectedIds, allAccounts) {
+    val ids = remember(allAccounts, selectedIds, currentSettings) {
         when {
             selectedIds != null -> selectedIds
             currentSettings == ReportSettings.SeveralAccounts ->
@@ -81,7 +81,7 @@ fun AccountSelectDialog(
             else -> allAccounts.map { it.id }
         }
     }
-    val selectedItems = remember { mutableStateListOf(*ids.toTypedArray()) }
+    val selectedItems = remember(ids) { mutableStateListOf(*ids.toTypedArray()) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
@@ -91,7 +91,7 @@ fun AccountSelectDialog(
                     style = MaterialTheme.typography.headlineSmall,
                     text = stringResource(id = R.string.report_settings_accounts)
                 )
-                Row {
+                Row(modifier = Modifier.padding(top = 8.dp)) {
                     Button(onClick = { selectedItems.addAll(allAccounts.map { it.id }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }

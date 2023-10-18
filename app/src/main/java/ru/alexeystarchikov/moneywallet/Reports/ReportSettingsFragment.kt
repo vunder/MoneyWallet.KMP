@@ -99,7 +99,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     override fun ComposableContent() {
         val reportSettings = remember { viewModel!!.getReportSettings() }
-        var currentSettings = remember { ReportSettings.Dates }
+        var currentSettings by remember { mutableStateOf(ReportSettings.Dates) }
         val configuration = viewModel!!.configuration
 
         var openAccountsDialog by remember { mutableStateOf(false) }
@@ -130,7 +130,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
             AccountSelectDialog(
                 allAccounts = accounts,
-                selectedIds = viewModel!!.configuration.accounts,
+                selectedIds = remember {viewModel!!.configuration.accounts},
                 currentSettings,
                 onDismiss = { openAccountsDialog = false },
                 onConfirm = { value ->
