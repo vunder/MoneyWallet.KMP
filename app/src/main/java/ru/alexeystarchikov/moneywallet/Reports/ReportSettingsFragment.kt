@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
-import android.annotation.SuppressLint
 import android.content.DialogInterface
 import android.os.Build
 import android.os.Bundle
-import android.view.*
-import android.widget.TextView
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,27 +27,46 @@ import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.*
-import ru.alexeystarchikov.moneywallet.Reports.models.*
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.AccountsSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneTagSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportConfirmStatusSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportCurrencySettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportDatesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportExpenseCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportFrequencySettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportIncludeSubcategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportIncomeCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportProjectsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportReceiversSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSeveralCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitProjectsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsValue
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.models.Currency
-import java.text.DateFormat
-import java.util.*
 import javax.inject.Inject
-import kotlin.math.max
-import kotlin.math.min
 
 @AndroidEntryPoint
 class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
@@ -133,327 +152,54 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             }
         )
 
-    @Composable
-    fun getSettingsValue(settings: ReportSettings, configuration: ReportConfiguration): String {
-        return when (settings) {
-            ReportSettings.Dates -> {
-                when (val dateRange = viewModel!!.dateRange) {
-                    ReportDateRange.Months1 -> stringResource(R.string.report_settings_dates_month1)
-                    ReportDateRange.PrevMonth -> stringResource(R.string.report_settings_dates_prev_month)
-                    ReportDateRange.Months3 -> stringResource(R.string.report_settings_dates_months3)
-                    ReportDateRange.HalfYear -> stringResource(R.string.report_settings_dates_half_year)
-                    ReportDateRange.Year -> stringResource(R.string.report_settings_dates_year)
-                    ReportDateRange.FiscalYear -> stringResource(R.string.report_settings_dates_fiscal_year)
-                    ReportDateRange.AllTheTime -> stringResource(R.string.report_settings_dates_all_the_time)
-                    ReportDateRange.Custom -> {
-                        val dates = arrayOfNulls<Date>(2)
-                        configuration.getDateRange(dates, dateRange)
-                        val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
-                        String.format(
-                            "%s - %s",
-                            dateFormat.format(dates[0]!!),
-                            dateFormat.format(dates[1]!!)
-                        )
-                    }
-                }
-            }
-
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
-                var accounts = configuration.accounts
-                if (accounts == null && settings == ReportSettings.SeveralAccounts) {
-                    val ids: MutableList<UUID> = ArrayList()
-                    for ((id, _, _, _, _, isOpen) in database.accountDao.all()) {
-                        if (!isOpen) continue
-                        if (ids.size >= 3) break
-                        ids.add(id)
-                    }
-                    if (ids.isNotEmpty()) {
-                        accounts = ids
-                    }
-                }
-                if (accounts == null) {
-                    stringResource(
-                        if (settings == ReportSettings.Accounts)
-                            R.string.report_settings_accounts_all_accounts
-                        else
-                            R.string.report_settings_accounts_no_accounts
-                    )
-                } else {
-                    var value =
-                        accounts.map { database.accountDao[it] }.mapNotNull { it?.name }.take(3)
-                            .joinToString(", ")
-                    if (accounts.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.Categories -> {
-                val categories = configuration.categories
-                val includeEmpty = configuration.considerEmptyCategory()
-                if (categories == null) {
-                    if (includeEmpty) {
-                        stringResource(R.string.report_settings_categories_any_category)
-                    } else {
-                        stringResource(R.string.report_settings_categories_all_not_empty_category)
-                    }
-                } else {
-                    val categoryNames = ArrayList<String>()
-                    if (includeEmpty) {
-                        categoryNames.add(getString(R.string.report_settings_categories_empty_category))
-                    }
-                    categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
-                    var idx = min(3, categoryNames.size - if (includeEmpty) 1 else 0)
-                    idx = max(0, idx)
-                    var value = categoryNames.subList(0, idx).joinToString(", ")
-                    if (categories.size > min(if (includeEmpty) 2 else 3, categories.size)) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.Projects -> {
-                val projects = configuration.projects
-                val includeEmpty = configuration.considerEmptyProject()
-                if (projects == null) {
-                    if (includeEmpty) {
-                        stringResource(R.string.report_settings_projects_any_project)
-                    } else {
-                        stringResource(R.string.report_settings_projects_all_not_empty_project)
-                    }
-                } else {
-                    val projectNames = ArrayList<String>()
-                    if (includeEmpty) {
-                        projectNames.add(getString(R.string.report_settings_projects_empty_project))
-                    }
-                    projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
-                    var idx = min(3, projectNames.size - if (includeEmpty) 1 else 0)
-                    idx = max(0, idx)
-                    var value = projectNames.subList(0, idx).joinToString(", ")
-                    if (projects.size > min(if (includeEmpty) 2 else 3, projects.size)) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.Receivers -> {
-                val receivers = configuration.receivers
-                val includeEmpty = configuration.considerEmptyReceiver()
-                if (receivers == null) {
-                    if (includeEmpty) {
-                        stringResource(R.string.report_settings_receivers_any_receiver)
-                    } else {
-                        stringResource(R.string.report_settings_receivers_all_not_empty_receiver)
-                    }
-                } else {
-                    val receiverNames = ArrayList<String>()
-                    if (includeEmpty) {
-                        receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver))
-                    }
-                    receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
-                    var idx = min(3, receiverNames.size - if (includeEmpty) 1 else 0)
-                    idx = max(0, idx)
-                    var value = receiverNames.subList(0, idx).joinToString(", ")
-                    if (receivers.size > min(if (includeEmpty) 2 else 3, receivers.size)) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.AtLeastOneProject -> {
-                val projects = configuration.projects
-                if (projects == null) {
-                    stringResource(R.string.report_settings_projects_all_not_empty_project)
-                } else {
-                    var value =
-                        projects.map { database.projectDao[it] }.mapNotNull { it?.name }.take(3)
-                            .joinToString(", ")
-                    if (projects.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.IncomeCategories -> {
-                val categories = configuration.categories
-                if (categories == null) {
-                    stringResource(R.string.report_settings_categories_all_income_categories)
-                } else {
-                    var value =
-                        categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                            .take(3).joinToString(", ")
-                    if (categories.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.ExpenseCategories -> {
-                val categories = configuration.categories
-                if (categories == null) {
-                    stringResource(R.string.report_settings_categories_all_expense_categories)
-                } else {
-                    var value =
-                        categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                            .take(3).joinToString(", ")
-                    if (categories.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.TransactionConfirmStatus -> {
-                when (configuration.confirmation()) {
-                    ConfirmStatus.AnyTransaction -> stringResource(R.string.report_settings_transaction_confirmation_status_any_transaction)
-                    ConfirmStatus.ConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
-                    ConfirmStatus.NotConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
-                }
-            }
-
-            ReportSettings.ReportCurrency -> {
-                val currencyId = configuration.currencyId
-                val currency by database.currencyRepo.byId(currencyId).collectAsStateWithLifecycle(
-                    initialValue = Currency.UNKNOWN
-                )
-                if (currency == null) {
-                    val mainCurrency by database.currencyRepo.mainCurrency.collectAsStateWithLifecycle(
-                        initialValue = Currency.UNKNOWN
-                    )
-                    "${mainCurrency.name}, ${mainCurrency.suffix}"
-                } else {
-                    "${currency?.name}, ${currency?.suffix}"
-                }
-//                lifecycleScope.launch {
-//                    if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency.first().id) {
-//                        stringResource(R.string.currency_maincurrency)
-//                    } else {
-//                        val currency = database.currencyDao[currencyId]
-//                            ?: database.currencyRepo.mainCurrency.firstOrNull()
-//                            ?: database.currencyRepo.observeAll.first().firstOrNull()
-//                            ?: Currency.UNKNOWN
-//                        String.format("%s, %s", currency.name, currency.suffix)
-//                    }
-//                }
-            }
-
-            ReportSettings.ReportFrequency -> {
-                when (viewModel!!.frequency) {
-                    ReportFrequency.Day -> stringResource(R.string.report_settings_report_frequency_day)
-                    ReportFrequency.Week -> stringResource(R.string.report_settings_report_frequency_week)
-                    ReportFrequency.Month -> stringResource(R.string.report_settings_report_frequency_month)
-                    ReportFrequency.Year -> stringResource(R.string.report_settings_report_frequency_year)
-                    ReportFrequency.FiscalYear -> stringResource(R.string.report_settings_report_frequency_fiscal_year)
-                }
-            }
-
-            ReportSettings.AtLeastOneReceiver -> {
-                val receivers = configuration.receivers
-                if (receivers == null) {
-                    stringResource(R.string.report_settings_receivers_all_not_empty_receiver)
-                } else {
-                    var value =
-                        receivers.map { database.receiverDao[it] }.mapNotNull { it?.name }
-                            .take(3).joinToString(", ")
-                    if (receivers.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.SplitCategories -> {
-                stringResource(
-                    if (configuration.splitCategories()) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false
-                )
-            }
-
-            ReportSettings.SeveralCategories -> {
-                var categories = configuration.categories
-                if (categories == null) {
-                    val topCategories = database.categoryDao.getTopFrequentCategories(5)
-                    if (topCategories.isNotEmpty()) {
-                        categories = topCategories.map { it.id }
-                    }
-                }
-                if (categories == null) {
-                    "???"
-                } else {
-                    var value =
-                        categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                            .take(3).joinToString(", ")
-                    if (categories.size > 3) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.IncludeSubcategories -> {
-                stringResource(if (viewModel!!.configuration.includeSubcategories()) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
-            }
-
-            ReportSettings.SplitProjects -> {
-                stringResource(
-                    if (configuration.splitProjects()) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false
-                )
-            }
-
-            ReportSettings.Tags -> {
-                val tags = configuration.tags
-                if (tags == null) {
-                    stringResource(
-                        if (configuration.withoutTags()) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
-                    )
-                } else {
-                    val tagNames = ArrayList<String>()
-                    val withoutTags = configuration.withoutTags()
-                    if (withoutTags) {
-                        tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
-                    }
-                    tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                    var idx =
-                        min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
-                    idx = max(0, idx)
-                    var value = tagNames.subList(0, idx).joinToString(", ")
-                    if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            ReportSettings.AtLeastOneTag -> {
-                val tags = configuration.tags
-                if (tags == null) {
-                    stringResource(R.string.report_settings_tags_all_tags)
-                } else {
-                    val tagNames = ArrayList<String>()
-                    tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                    val idx = min(3, tagNames.size)
-                    var value = tagNames.subList(0, idx).joinToString(", ")
-                    if (tags.size > min(3, tags.size)) {
-                        value += ", ..."
-                    }
-                    value
-                }
-            }
-
-            else -> "<$settings>"
-        }
-    }
-
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+
+    @Composable
+    fun getSettingsValue(settings: ReportSettings, configuration: ReportConfiguration): String {
+        return when (settings) {
+            ReportSettings.Dates -> getReportDatesSettingsValue(viewModel!!.dateRange, configuration)
+
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> getReportAccountsSettingsValue(settings, configuration, database)
+
+            ReportSettings.Categories -> getReportCategoriesSettingsValue(configuration, database)
+
+            ReportSettings.Projects -> getReportProjectsSettingsValue(configuration, database)
+
+            ReportSettings.Receivers -> getReportReceiversSettingsValue(configuration, database)
+
+            ReportSettings.AtLeastOneProject -> getReportAtLeastOneProjectSettingsValue(configuration, database)
+
+            ReportSettings.IncomeCategories -> getReportIncomeCategoriesSettingsValue(configuration, database)
+
+            ReportSettings.ExpenseCategories -> getReportExpenseCategoriesSettingsValue(configuration, database)
+
+            ReportSettings.TransactionConfirmStatus -> getReportConfirmStatusSettingsValue(configuration.confirmation())
+
+            ReportSettings.ReportCurrency -> getReportCurrencySettingsValue(configuration.currencyId, database)
+
+            ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel!!.frequency)
+
+            ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(configuration, database)
+
+            ReportSettings.SplitCategories -> getReportSplitCategoriesSettingsValue(configuration.splitCategories())
+
+            ReportSettings.SeveralCategories -> getReportSeveralCategoriesSettingsValue(configuration, database)
+
+            ReportSettings.IncludeSubcategories -> getReportIncludeSubcategoriesSettingsValue(configuration.includeSubcategories())
+
+            ReportSettings.SplitProjects -> getReportSplitProjectsSettingsValue(configuration.splitProjects())
+
+            ReportSettings.Tags -> getReportTagsSettingsValue(configuration, database)
+
+            ReportSettings.AtLeastOneTag -> getReportAtLeastOneTagSettingsValue(configuration, database)
+
+            else -> "<$settings>"
+        }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -697,380 +443,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 //        if (index >= 0)
 //            _binding?.reportSettingsRecyclerView?.adapter?.notifyItemChanged(index)
         updateMenu()
-    }
-
-    private inner class ReportSettingsHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup,
-        private val onClick: (ReportSettings, String) -> Unit
-    ) : RecyclerView.ViewHolder(
-        inflater.inflate(
-            R.layout.list_item_report_settings,
-            parent,
-            false
-        )
-    ) {
-        private lateinit var mReportSettings: ReportSettings
-        private val titleTextView: TextView = itemView.findViewById(R.id.settings_title)
-        private val valueTextView: TextView = itemView.findViewById(R.id.settings_value)
-
-        fun bind(reportSettings: ReportSettings) {
-            mReportSettings = reportSettings
-            val configuration = viewModel!!.configuration
-            when (mReportSettings) {
-                ReportSettings.Dates -> {
-                    titleTextView.setText(R.string.report_settings_dates)
-                    when (val dateRange = viewModel!!.dateRange) {
-                        ReportDateRange.Months1 -> valueTextView.setText(R.string.report_settings_dates_month1)
-                        ReportDateRange.PrevMonth -> valueTextView.setText(R.string.report_settings_dates_prev_month)
-                        ReportDateRange.Months3 -> valueTextView.setText(R.string.report_settings_dates_months3)
-                        ReportDateRange.HalfYear -> valueTextView.setText(R.string.report_settings_dates_half_year)
-                        ReportDateRange.Year -> valueTextView.setText(R.string.report_settings_dates_year)
-                        ReportDateRange.FiscalYear -> valueTextView.setText(R.string.report_settings_dates_fiscal_year)
-                        ReportDateRange.AllTheTime -> valueTextView.setText(R.string.report_settings_dates_all_the_time)
-                        ReportDateRange.Custom -> {
-                            val dates = arrayOfNulls<Date>(2)
-                            configuration.getDateRange(dates, dateRange)
-                            val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
-                            valueTextView.text = String.format(
-                                "%s - %s",
-                                dateFormat.format(dates[0]!!),
-                                dateFormat.format(dates[1]!!)
-                            )
-                        }
-                    }
-                }
-
-                ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
-                    titleTextView.setText(R.string.report_settings_accounts)
-                    var accounts = configuration.accounts
-                    if (accounts == null && reportSettings == ReportSettings.SeveralAccounts) {
-                        val ids: MutableList<UUID> = ArrayList()
-                        for ((id, _, _, _, _, isOpen) in database.accountDao.all()) {
-                            if (!isOpen) continue
-                            if (ids.size >= 3) break
-                            ids.add(id)
-                        }
-                        if (ids.isNotEmpty()) {
-                            accounts = ids
-                        }
-                    }
-                    if (accounts == null) {
-                        if (reportSettings == ReportSettings.Accounts) valueTextView.setText(R.string.report_settings_accounts_all_accounts) else valueTextView.setText(
-                            R.string.report_settings_accounts_no_accounts
-                        )
-                    } else {
-                        var value =
-                            accounts.map { database.accountDao[it] }.mapNotNull { it?.name }.take(3)
-                                .joinToString(", ")
-                        if (accounts.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.Categories -> {
-                    titleTextView.setText(R.string.report_settings_categories)
-                    val categories = configuration.categories
-                    val includeEmpty = configuration.considerEmptyCategory()
-                    if (categories == null) {
-                        if (includeEmpty) {
-                            valueTextView.setText(R.string.report_settings_categories_any_category)
-                        } else {
-                            valueTextView.setText(R.string.report_settings_categories_all_not_empty_category)
-                        }
-                    } else {
-                        val categoryNames = ArrayList<String>()
-                        if (includeEmpty) {
-                            categoryNames.add(getString(R.string.report_settings_categories_empty_category))
-                        }
-                        categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
-                        var idx = min(3, categoryNames.size - if (includeEmpty) 1 else 0)
-                        idx = max(0, idx)
-                        var value = categoryNames.subList(0, idx).joinToString(", ")
-                        if (categories.size > min(if (includeEmpty) 2 else 3, categories.size)) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.Projects -> {
-                    titleTextView.setText(R.string.report_settings_projects)
-                    val projects = configuration.projects
-                    val includeEmpty = configuration.considerEmptyProject()
-                    if (projects == null) {
-                        if (includeEmpty) {
-                            valueTextView.setText(R.string.report_settings_projects_any_project)
-                        } else {
-                            valueTextView.setText(R.string.report_settings_projects_all_not_empty_project)
-                        }
-                    } else {
-                        val projectNames = ArrayList<String>()
-                        if (includeEmpty) {
-                            projectNames.add(getString(R.string.report_settings_projects_empty_project))
-                        }
-                        projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
-                        var idx = min(3, projectNames.size - if (includeEmpty) 1 else 0)
-                        idx = max(0, idx)
-                        var value = projectNames.subList(0, idx).joinToString(", ")
-                        if (projects.size > min(if (includeEmpty) 2 else 3, projects.size)) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.Receivers -> {
-                    titleTextView.setText(R.string.report_settings_receivers)
-                    val receivers = configuration.receivers
-                    val includeEmpty = configuration.considerEmptyReceiver()
-                    if (receivers == null) {
-                        if (includeEmpty) {
-                            valueTextView.setText(R.string.report_settings_receivers_any_receiver)
-                        } else {
-                            valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver)
-                        }
-                    } else {
-                        val receiverNames = ArrayList<String>()
-                        if (includeEmpty) {
-                            receiverNames.add(getString(R.string.report_settings_receivers_empty_receiver))
-                        }
-                        receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
-                        var idx = min(3, receiverNames.size - if (includeEmpty) 1 else 0)
-                        idx = max(0, idx)
-                        var value = receiverNames.subList(0, idx).joinToString(", ")
-                        if (receivers.size > min(if (includeEmpty) 2 else 3, receivers.size)) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.AtLeastOneProject -> {
-                    titleTextView.setText(R.string.report_settings_at_least_one_project)
-                    val projects = configuration.projects
-                    if (projects == null) {
-                        valueTextView.setText(R.string.report_settings_projects_all_not_empty_project)
-                    } else {
-                        var value =
-                            projects.map { database.projectDao[it] }.mapNotNull { it?.name }.take(3)
-                                .joinToString(", ")
-                        if (projects.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.IncomeCategories -> {
-                    titleTextView.setText(R.string.report_settings_income_categories)
-                    val categories = configuration.categories
-                    if (categories == null) {
-                        valueTextView.setText(R.string.report_settings_categories_all_income_categories)
-                    } else {
-                        var value =
-                            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                                .take(3).joinToString(", ")
-                        if (categories.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.ExpenseCategories -> {
-                    titleTextView.setText(R.string.report_settings_expense_categories)
-                    val categories = configuration.categories
-                    if (categories == null) {
-                        valueTextView.setText(R.string.report_settings_categories_all_expense_categories)
-                    } else {
-                        var value =
-                            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                                .take(3).joinToString(", ")
-                        if (categories.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.TransactionConfirmStatus -> {
-                    titleTextView.setText(R.string.report_settings_transaction_confirmation_status)
-                    when (configuration.confirmation()) {
-                        ConfirmStatus.AnyTransaction -> valueTextView.setText(R.string.report_settings_transaction_confirmation_status_any_transaction)
-                        ConfirmStatus.ConfirmedTransactions -> valueTextView.setText(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
-                        ConfirmStatus.NotConfirmedTransactions -> valueTextView.setText(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
-                    }
-                }
-
-                ReportSettings.ReportCurrency -> {
-                    titleTextView.setText(R.string.report_settings_report_currency)
-                    val currencyId = configuration.currencyId
-                    lifecycleScope.launch {
-                        if (currencyId.isEmpty() || currencyId == database.currencyRepo.mainCurrency.first().id) {
-                            valueTextView.setText(R.string.currency_maincurrency)
-                        } else {
-                            val currency = database.currencyDao[currencyId]
-                                ?: database.currencyRepo.mainCurrency.firstOrNull()
-                                ?: database.currencyRepo.observeAll.first().firstOrNull()
-                                ?: Currency(
-                                    "<empty currency>",
-                                    "<>",
-                                    2,
-                                    "?",
-                                    prefix = false,
-                                    main = true
-                                )
-                            valueTextView.text =
-                                String.format("%s, %s", currency.name, currency.suffix)
-                        }
-                    }
-                }
-
-                ReportSettings.ReportFrequency -> {
-                    titleTextView.setText(R.string.report_settings_report_frequency)
-                    when (viewModel!!.frequency) {
-                        ReportFrequency.Day -> valueTextView.setText(R.string.report_settings_report_frequency_day)
-                        ReportFrequency.Week -> valueTextView.setText(R.string.report_settings_report_frequency_week)
-                        ReportFrequency.Month -> valueTextView.setText(R.string.report_settings_report_frequency_month)
-                        ReportFrequency.Year -> valueTextView.setText(R.string.report_settings_report_frequency_year)
-                        ReportFrequency.FiscalYear -> valueTextView.setText(R.string.report_settings_report_frequency_fiscal_year)
-                    }
-                }
-
-                ReportSettings.AtLeastOneReceiver -> {
-                    titleTextView.setText(R.string.report_settings_at_least_one_receiver)
-                    val receivers = configuration.receivers
-                    if (receivers == null) {
-                        valueTextView.setText(R.string.report_settings_receivers_all_not_empty_receiver)
-                    } else {
-                        var value =
-                            receivers.map { database.receiverDao[it] }.mapNotNull { it?.name }
-                                .take(3).joinToString(", ")
-                        if (receivers.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.SplitCategories -> {
-                    titleTextView.setText(R.string.report_settings_split_categories)
-                    valueTextView.setText(
-                        if (configuration.splitCategories()) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false
-                    )
-                }
-
-                ReportSettings.SeveralCategories -> {
-                    titleTextView.setText(R.string.report_settings_several_categories)
-                    var categories = configuration.categories
-                    if (categories == null) {
-                        val topCategories = database.categoryDao.getTopFrequentCategories(5)
-                        if (topCategories.isNotEmpty()) {
-                            categories = topCategories.map { it.id }
-                        }
-                    }
-                    if (categories == null) {
-                        valueTextView.text = "???"
-                    } else {
-                        var value =
-                            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                                .take(3).joinToString(", ")
-                        if (categories.size > 3) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.IncludeSubcategories -> {
-                    titleTextView.setText(R.string.report_settings_include_subcategories)
-                    valueTextView.setText(if (viewModel!!.configuration.includeSubcategories()) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
-                }
-
-                ReportSettings.SplitProjects -> {
-                    titleTextView.setText(R.string.report_settings_split_projects)
-                    valueTextView.setText(
-                        if (configuration.splitProjects()) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false
-                    )
-                }
-
-                ReportSettings.Tags -> {
-                    titleTextView.setText(R.string.transaction_editor_field_tags)
-                    val tags = configuration.tags
-                    if (tags == null) {
-                        valueTextView.setText(
-                            if (configuration.withoutTags()) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
-                        )
-                    } else {
-                        val tagNames = ArrayList<String>()
-                        val withoutTags = configuration.withoutTags()
-                        if (withoutTags) {
-                            tagNames.add(getString(R.string.report_settings_tags_without_tags_state))
-                        }
-                        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                        var idx =
-                            min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
-                        idx = max(0, idx)
-                        var value = tagNames.subList(0, idx).joinToString(", ")
-                        if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                ReportSettings.AtLeastOneTag -> {
-                    titleTextView.setText(R.string.transaction_editor_field_tags)
-                    val tags = configuration.tags
-                    if (tags == null) {
-                        valueTextView.setText(R.string.report_settings_tags_all_tags)
-                    } else {
-                        val tagNames = ArrayList<String>()
-                        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-                        val idx = min(3, tagNames.size)
-                        var value = tagNames.subList(0, idx).joinToString(", ")
-                        if (tags.size > min(3, tags.size)) {
-                            value += ", ..."
-                        }
-                        valueTextView.text = value
-                    }
-                }
-
-                else -> {
-                    titleTextView.setText(R.string.report_settings_unknown)
-                    @SuppressLint("SetTextI18n")
-                    valueTextView.text = "<${mReportSettings}>"
-                }
-            }
-        }
-
-        init {
-            itemView.setOnClickListener {
-                onClick.invoke(
-                    mReportSettings,
-                    titleTextView.text.toString()
-                )
-            }
-        }
-    }
-
-    private inner class ReportSettingsAdapter(
-        private val mItems: Array<ReportSettings>,
-        private val onItemClick: (ReportSettings, String) -> Unit
-    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount(): Int = mItems.size
-
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            (holder as ReportSettingsHolder).bind(mItems[position])
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return ReportSettingsHolder(layoutInflater, parent, onItemClick)
-        }
     }
 
     companion object {
