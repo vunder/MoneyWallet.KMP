@@ -17,7 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,9 +31,9 @@ import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -46,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
@@ -65,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitCategories
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitProjectsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsValue
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -94,19 +98,42 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     override fun ComposableContent() {
         val reportSettings = remember { viewModel!!.getReportSettings() }
+        val configuration = viewModel!!.configuration
+        val scope = rememberCoroutineScope()
+
+        var openCurrencyDialog by remember { mutableStateOf(false) }
+
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(count = reportSettings.size) { index ->
-                ReportSettingsItem(reportSettings[index])
+                ReportSettingsItem(reportSettings[index]) { clickedSettings ->
+                    when (clickedSettings) {
+                        ReportSettings.ReportCurrency -> openCurrencyDialog = true
+                        else -> {}
+                    }
+                }
+            }
+        }
+
+        if (openCurrencyDialog) {
+            val currencies by database.currencyRepo.observeAll.collectAsStateWithLifecycle(
+                initialValue = emptyList()
+            )
+            CurrencySelectDialog(currencies, configuration.currencyId) { currency ->
+                openCurrencyDialog = false
+                if (currency != null) {
+                    configuration.currencyId = currency.id
+                    refresh(ReportSettings.ReportCurrency)
+                }
             }
         }
     }
 
     @Composable
-    fun ReportSettingsItem(settings: ReportSettings) {
+    fun ReportSettingsItem(settings: ReportSettings, onClick: (ReportSettings) -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { }
+                .clickable { onClick(settings) }
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
             Text(
@@ -162,9 +189,16 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     fun getSettingsValue(settings: ReportSettings, configuration: ReportConfiguration): String {
         return when (settings) {
-            ReportSettings.Dates -> getReportDatesSettingsValue(viewModel!!.dateRange, configuration)
+            ReportSettings.Dates -> getReportDatesSettingsValue(
+                viewModel!!.dateRange,
+                configuration
+            )
 
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> getReportAccountsSettingsValue(settings, configuration, database)
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> getReportAccountsSettingsValue(
+                settings,
+                configuration,
+                database
+            )
 
             ReportSettings.Categories -> getReportCategoriesSettingsValue(configuration, database)
 
@@ -172,31 +206,56 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
             ReportSettings.Receivers -> getReportReceiversSettingsValue(configuration, database)
 
-            ReportSettings.AtLeastOneProject -> getReportAtLeastOneProjectSettingsValue(configuration, database)
+            ReportSettings.AtLeastOneProject -> getReportAtLeastOneProjectSettingsValue(
+                configuration,
+                database
+            )
 
-            ReportSettings.IncomeCategories -> getReportIncomeCategoriesSettingsValue(configuration, database)
+            ReportSettings.IncomeCategories -> getReportIncomeCategoriesSettingsValue(
+                configuration,
+                database
+            )
 
-            ReportSettings.ExpenseCategories -> getReportExpenseCategoriesSettingsValue(configuration, database)
+            ReportSettings.ExpenseCategories -> getReportExpenseCategoriesSettingsValue(
+                configuration,
+                database
+            )
 
-            ReportSettings.TransactionConfirmStatus -> getReportConfirmStatusSettingsValue(configuration.confirmation())
+            ReportSettings.TransactionConfirmStatus -> getReportConfirmStatusSettingsValue(
+                configuration.confirmation()
+            )
 
-            ReportSettings.ReportCurrency -> getReportCurrencySettingsValue(configuration.currencyId, database)
+            ReportSettings.ReportCurrency -> getReportCurrencySettingsValue(
+                configuration.currencyId,
+                database
+            )
 
             ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel!!.frequency)
 
-            ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(configuration, database)
+            ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(
+                configuration,
+                database
+            )
 
             ReportSettings.SplitCategories -> getReportSplitCategoriesSettingsValue(configuration.splitCategories())
 
-            ReportSettings.SeveralCategories -> getReportSeveralCategoriesSettingsValue(configuration, database)
+            ReportSettings.SeveralCategories -> getReportSeveralCategoriesSettingsValue(
+                configuration,
+                database
+            )
 
-            ReportSettings.IncludeSubcategories -> getReportIncludeSubcategoriesSettingsValue(configuration.includeSubcategories())
+            ReportSettings.IncludeSubcategories -> getReportIncludeSubcategoriesSettingsValue(
+                configuration.includeSubcategories()
+            )
 
             ReportSettings.SplitProjects -> getReportSplitProjectsSettingsValue(configuration.splitProjects())
 
             ReportSettings.Tags -> getReportTagsSettingsValue(configuration, database)
 
-            ReportSettings.AtLeastOneTag -> getReportAtLeastOneTagSettingsValue(configuration, database)
+            ReportSettings.AtLeastOneTag -> getReportAtLeastOneTagSettingsValue(
+                configuration,
+                database
+            )
 
             else -> "<$settings>"
         }
@@ -318,31 +377,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         refresh(reportSettings)
                     }
                     .show()
-            }
-
-            ReportSettings.ReportCurrency -> {
-                lifecycleScope.launch {
-                    val currencies = database.currencyRepo.observeAll.first()
-                    val titles = currencies.map { String.format("%s, %s", it.name, it.suffix) }
-                        .toTypedArray()
-                    val currentId = configuration.currencyId
-                    val index = if (currentId.isEmpty())
-                        currencies.indexOfFirst { it.isMain }
-                    else
-                        currencies.indexOfFirst { it.id == currentId }
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(title)
-                        .setSingleChoiceItems(
-                            titles,
-                            index
-                        ) { dialogInterface: DialogInterface, what: Int ->
-                            val (id) = currencies[what]
-                            configuration.currencyId = id
-                            dialogInterface.dismiss()
-                            refresh(reportSettings)
-                        }
-                        .show()
-                }
             }
 
             ReportSettings.ReportFrequency -> {

@@ -1,8 +1,23 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
@@ -31,4 +46,44 @@ fun getReportCurrencySettingsValue(currencyId: UUID, database: MoneyWalletDataba
 //                        String.format("%s, %s", currency.name, currency.suffix)
 //                    }
 //                }
+}
+
+@Composable
+fun CurrencySelectDialog(
+    currencies: List<Currency>,
+    selectedCurrencyId: UUID,
+    onSelect: (Currency?) -> Unit
+) {
+    Dialog(onDismissRequest = { onSelect(null) }) {
+        Card {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    style = MaterialTheme.typography.headlineSmall,
+                    text = stringResource(id = R.string.report_settings_report_currency)
+                )
+                currencies.forEach { currency ->
+                    Row(
+                        modifier = Modifier
+                            .selectable(
+                                selected = currency.id == selectedCurrencyId,
+                                onClick = { onSelect(currency) },
+                                role = Role.RadioButton
+                            )
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = currency.id == selectedCurrencyId,
+                            onClick = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = "${currency.name}, ${currency.suffix}"
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
