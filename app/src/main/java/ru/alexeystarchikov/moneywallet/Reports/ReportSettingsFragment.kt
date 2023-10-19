@@ -42,13 +42,14 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialog
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReportDateRangeDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
@@ -71,6 +72,7 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsVal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.util.Date
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -102,6 +104,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         var currentSettings by remember { mutableStateOf(ReportSettings.Dates) }
         val configuration = viewModel!!.configuration
 
+        var openDatesDialog by remember { mutableStateOf(false) }
         var openAccountsDialog by remember { mutableStateOf(false) }
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
@@ -111,6 +114,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             items(count = reportSettings.size) { index ->
                 ReportSettingsItem(reportSettings[index]) { clickedSettings ->
                     when (clickedSettings) {
+                        ReportSettings.Dates -> openDatesDialog = true
                         ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
                             currentSettings = clickedSettings
                             openAccountsDialog = true
@@ -123,6 +127,25 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     }
                 }
             }
+        }
+
+        if (openDatesDialog) {
+            val dates = arrayOf<Date?>(Date(), Date())
+            viewModel!!.getDates(dates)
+            DatesSelectDialog(
+                dateRange = viewModel!!.dateRange,
+                startDate = dates[0]!!,
+                endDate = dates[1]!!,
+                onDismiss = { openDatesDialog = false },
+                onConfirm = { (range, startDate, endDate) ->
+                    openDatesDialog = false
+                    viewModel?.dateRange = range
+                    if (range == ReportDateRange.Custom) {
+                        viewModel?.configuration?.setDates(arrayOf(startDate, endDate))
+                    }
+//                        refresh(ReportSettings.TransactionConfirmStatus)
+                }
+            )
         }
 
         if (openAccountsDialog) {
@@ -366,14 +389,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     private fun settingsItemClick(reportSettings: ReportSettings, title: String) {
         val configuration = viewModel!!.configuration
         when (reportSettings) {
-            ReportSettings.Dates -> {
-                val dialog = ReportDateRangeDialogFragment().apply {
-                    arguments = bundleOf("presenter" to viewModel!!.presenter!!)
-                }
-                dialog.setOnApply { refresh(reportSettings) }
-                dialog.show(requireActivity().supportFragmentManager, "ReportDateRangeEditDialog")
-            }
-
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
                 CategoriesSelectionDialogFragment.select(
                     viewModel!!.presenter!!,
