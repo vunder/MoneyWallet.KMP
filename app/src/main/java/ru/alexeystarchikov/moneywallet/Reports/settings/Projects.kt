@@ -1,9 +1,25 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import kotlin.math.max
 import kotlin.math.min
@@ -39,7 +55,10 @@ fun getReportProjectsSettingsValue(
 }
 
 @Composable
-fun getReportAtLeastOneProjectSettingsValue(configuration: ReportConfiguration, database: MoneyWalletDatabase): String {
+fun getReportAtLeastOneProjectSettingsValue(
+    configuration: ReportConfiguration,
+    database: MoneyWalletDatabase
+): String {
     val projects = configuration.projects
     return if (projects == null) {
         stringResource(R.string.report_settings_projects_all_not_empty_project)
@@ -57,3 +76,64 @@ fun getReportAtLeastOneProjectSettingsValue(configuration: ReportConfiguration, 
 @Composable
 fun getReportSplitProjectsSettingsValue(value: Boolean): String =
     stringResource(if (value) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false)
+
+@Composable
+fun SplitProjectsSelectDialog(
+    value: Boolean,
+    onSelect: (Boolean?) -> Unit
+) {
+    Dialog(onDismissRequest = { onSelect(null) }) {
+        Card {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    style = MaterialTheme.typography.headlineSmall,
+                    text = stringResource(id = R.string.report_settings_split_projects)
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = !value,
+                            enabled = value,
+                            onClick = { onSelect(false) },
+                            role = Role.RadioButton
+                        )
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = !value,
+                        onClick = null
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        text = stringResource(id = R.string.report_settings_split_projects_false)
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = value,
+                            enabled = !value,
+                            onClick = { onSelect(true) },
+                            role = Role.RadioButton
+                        )
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = value,
+                        onClick = null
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        text = stringResource(id = R.string.report_settings_split_projects_true)
+                    )
+                }
+            }
+        }
+    }
+}

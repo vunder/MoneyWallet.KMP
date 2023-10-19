@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialo
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.SplitProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
@@ -109,6 +110,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
         var openReportFrequencyDialog by remember { mutableStateOf(false) }
+        var openSplitProjectsDialog by remember { mutableStateOf(false) }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(count = reportSettings.size) { index ->
@@ -123,6 +125,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog = true
                         ReportSettings.ReportCurrency -> openCurrencyDialog = true
                         ReportSettings.ReportFrequency -> openReportFrequencyDialog = true
+                        ReportSettings.SplitProjects -> openSplitProjectsDialog = true
                         else -> {}
                     }
                 }
@@ -200,6 +203,16 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                 if (value != null) {
                     configuration.setReportFrequency(value)
                     refresh(ReportSettings.ReportFrequency)
+                }
+            }
+        }
+
+        if (openSplitProjectsDialog) {
+            SplitProjectsSelectDialog(configuration.splitProjects()) { value ->
+                openSplitProjectsDialog = false
+                if (value != null) {
+                    configuration.setSplitProjects(value)
+//                    refresh(ReportSettings.SplitProjects)
                 }
             }
         }
@@ -449,24 +462,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         if (configuration.includeSubcategories()) 1 else 0
                     ) { dialogInterface: DialogInterface, what: Int ->
                         configuration.setIncludeSubcategories(what == 1)
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
-            }
-
-            ReportSettings.SplitProjects -> {
-                val items = arrayOf(
-                    getString(R.string.report_settings_split_projects_false),
-                    getString(R.string.report_settings_split_projects_true)
-                )
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        items,
-                        if (configuration.splitProjects()) 1 else 0
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setSplitProjects(what == 1)
                         dialogInterface.dismiss()
                         refresh(reportSettings)
                     }
