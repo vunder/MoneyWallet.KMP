@@ -37,6 +37,7 @@ import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.DateFormat
 import java.time.ZoneId
@@ -95,7 +96,7 @@ fun DatesSelectDialog(
     }
     var endDateState by remember {
         mutableStateOf(
-            endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+            endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay().toLocalDate()
         )
     }
 
@@ -201,7 +202,7 @@ fun DatesSelectDialog(
                         Triple(
                             ReportDateRange.entries[selectedIndex],
                             startDateState.toDateWithoutTime(),
-                            endDateState.toDateWithoutTime()
+                            endDateState.toDateAtEndOfDay()
                         )
                     )
                 },
