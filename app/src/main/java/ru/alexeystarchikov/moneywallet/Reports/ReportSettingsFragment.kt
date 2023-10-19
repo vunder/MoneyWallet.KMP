@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
-import android.content.DialogInterface
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +48,9 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.IncludeSubcategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.SplitCategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.SplitProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
@@ -110,6 +110,8 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
         var openReportFrequencyDialog by remember { mutableStateOf(false) }
+        var openSplitCategoriesDialog by remember { mutableStateOf(false) }
+        var openIncludeSubcategoriesDialog by remember { mutableStateOf(false) }
         var openSplitProjectsDialog by remember { mutableStateOf(false) }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -125,6 +127,8 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog = true
                         ReportSettings.ReportCurrency -> openCurrencyDialog = true
                         ReportSettings.ReportFrequency -> openReportFrequencyDialog = true
+                        ReportSettings.SplitCategories -> openSplitCategoriesDialog = true
+                        ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog = true
                         ReportSettings.SplitProjects -> openSplitProjectsDialog = true
                         else -> {}
                     }
@@ -203,6 +207,26 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                 if (value != null) {
                     configuration.setReportFrequency(value)
                     refresh(ReportSettings.ReportFrequency)
+                }
+            }
+        }
+
+        if (openSplitCategoriesDialog) {
+            SplitCategoriesSelectDialog(configuration.splitCategories()) { value ->
+                openSplitCategoriesDialog = false
+                if (value != null) {
+                    configuration.setSplitCategories(value)
+//                    refresh(ReportSettings.SplitProjects)
+                }
+            }
+        }
+
+        if (openIncludeSubcategoriesDialog) {
+            IncludeSubcategoriesSelectDialog(configuration.includeSubcategories()) { value ->
+                openIncludeSubcategoriesDialog = false
+                if (value != null) {
+                    configuration.setIncludeSubcategories(value)
+//                    refresh(ReportSettings.SplitProjects)
                 }
             }
         }
@@ -400,7 +424,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     }
 
     private fun settingsItemClick(reportSettings: ReportSettings, title: String) {
-        val configuration = viewModel!!.configuration
         when (reportSettings) {
             ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
                 CategoriesSelectionDialogFragment.select(
@@ -428,44 +451,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     reportSettings == ReportSettings.Receivers
                 )
                     .collect { refresh(reportSettings) }
-            }
-
-            ReportSettings.SplitCategories -> {
-                val items = arrayOf(
-                    getString(R.string.report_settings_split_categories_false),
-                    getString(R.string.report_settings_split_categories_true)
-                )
-                //Arrays.asList().toArray(new CharSequence[4]);
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        items,
-                        if (configuration.splitCategories()) 1 else 0
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setSplitCategories(what == 1)
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
-            }
-
-            ReportSettings.IncludeSubcategories -> {
-                val items = arrayOf(
-                    getString(R.string.report_settings_include_subcategories_false),
-                    getString(R.string.report_settings_include_subcategories_true)
-                )
-                //Arrays.asList().toArray(new CharSequence[4]);
-                AlertDialog.Builder(requireContext())
-                    .setTitle(title)
-                    .setSingleChoiceItems(
-                        items,
-                        if (configuration.includeSubcategories()) 1 else 0
-                    ) { dialogInterface: DialogInterface, what: Int ->
-                        configuration.setIncludeSubcategories(what == 1)
-                        dialogInterface.dismiss()
-                        refresh(reportSettings)
-                    }
-                    .show()
             }
 
             ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
