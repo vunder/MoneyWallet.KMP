@@ -50,6 +50,9 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                     )
                 )
             val (chartItems, reportCurrency) = combinedData
+            val totalValueText by viewModel.totalValueText()
+                .collectAsStateWithLifecycle(initialValue = "")
+
             LazyColumn(
                 modifier = Modifier.constrainAs(list) {
                     width = Dimension.fillToConstraints
@@ -57,7 +60,10 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                     top.linkTo(parent.top)
                     start.linkTo(parent.start)
                     end.linkTo(parent.end)
-                    bottom.linkTo(total.top)
+                    if (totalValueText.isNotBlank())
+                        bottom.linkTo(total.top)
+                    else
+                        bottom.linkTo(parent.bottom)
                 }
             ) {
                 items(
@@ -74,30 +80,29 @@ class ReportViewListFragment : ReportViewFragmentBase() {
             }
 
             // Total
-            val totalValueText by viewModel.totalValueText()
-                .collectAsStateWithLifecycle(initialValue = "")
-
-            TotalValueRow(
-                modifier = Modifier
-                    .constrainAs(total) {
-                        start.linkTo(parent.start)
-                        end.linkTo(parent.end)
-                        bottom.linkTo(parent.bottom)
-                    },
-                text = totalValueText
-            )
+            if (totalValueText.isNotBlank())
+                TotalValueRow(
+                    modifier = Modifier
+                        .constrainAs(total) {
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                            bottom.linkTo(parent.bottom)
+                        },
+                    text = totalValueText
+                )
         }
     }
 
     @Composable
     fun ChartItemRow(item: ChartItem, currency: Currency, onClick: (ChartItem) -> Unit) {
-        Box (modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                onClick = { onClick(item) },
-                interactionSource = remember { MutableInteractionSource() },
-                indication = rememberRipple(bounded = true)
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClick = { onClick(item) },
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = rememberRipple(bounded = true)
+                )
         ) {
             Text(
                 modifier = Modifier.padding(8.dp),
