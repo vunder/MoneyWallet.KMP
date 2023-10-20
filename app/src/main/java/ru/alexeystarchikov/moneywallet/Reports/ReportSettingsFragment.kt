@@ -36,12 +36,12 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
@@ -107,6 +107,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
         var openDatesDialog by remember { mutableStateOf(false) }
         var openAccountsDialog by remember { mutableStateOf(false) }
+        var openCategoriesDialog by remember { mutableStateOf(false) }
         var openProjectsDialog by remember { mutableStateOf(false) }
         var openReceiversDialog by remember { mutableStateOf(false) }
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
@@ -126,6 +127,9 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         ReportSettings.Dates -> openDatesDialog = true
                         ReportSettings.Accounts, ReportSettings.SeveralAccounts ->
                             openAccountsDialog = true
+
+                        ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories ->
+                            openCategoriesDialog = true
 
                         ReportSettings.Projects, ReportSettings.AtLeastOneProject ->
                             openProjectsDialog = true
@@ -183,6 +187,41 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             )
         }
 
+        if (openCategoriesDialog) {
+            val categories by database.categoryDao.getStructured("")
+                .collectAsStateWithLifecycle(initialValue = emptyList())
+            val items = categories.filter {
+                currentSettings == ReportSettings.Categories
+                        || currentSettings == ReportSettings.SeveralCategories
+                        || currentSettings == ReportSettings.IncomeCategories && it.isIncome
+                        || currentSettings == ReportSettings.ExpenseCategories && !it.isIncome
+            }
+            val canHasEmptyCategory = currentSettings == ReportSettings.Categories
+            var selected = remember { configuration.categories }
+            if (selected == null && currentSettings == ReportSettings.SeveralCategories) {
+                //Getting top 5 most frequently used categories for Dynamics in Categories report
+                val topCategories = database.categoryDao.getTopFrequentCategories(5)
+                if (topCategories.isNotEmpty()) {
+                    selected = topCategories.map { it.id }
+                }
+            }
+
+            CategoriesSelectDialog(
+                title = getSettingsName(settings = currentSettings),
+                categories = items,
+                selected = selected,
+                canHasEmptyCategory = canHasEmptyCategory,
+                includeEmptyCategory = remember { configuration.considerEmptyCategory() },
+                onDismiss = { openCategoriesDialog = false },
+                onConfirm = { value ->
+                    openCategoriesDialog = false
+                    configuration.categories = value.first
+                    if (canHasEmptyCategory)
+                        configuration.setConsiderEmptyCategory(value.second)
+                }
+            )
+        }
+
         if (openProjectsDialog) {
             val projects by database.projectDao.getStructured("")
                 .collectAsStateWithLifecycle(initialValue = emptyList())
@@ -191,7 +230,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
             ProjectsSelectDialog(
                 title = getSettingsName(settings = currentSettings),
                 projects = projects,
-                selected = remember { configuration.receivers },
+                selected = remember { configuration.projects },
                 canHasEmptyProject = canHasEmptyProject,
                 includeEmptyProject = remember { configuration.considerEmptyProject() },
                 onDismiss = { openProjectsDialog = false },
@@ -494,23 +533,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         optionsMenu?.findItem(R.id.save_new_report)?.isEnabled = viewModel!!.configuration.changed()
         optionsMenu?.findItem(R.id.replace_existing_report)?.isEnabled =
             viewModel!!.configuration.changed()
-    }
-
-    private fun settingsItemClick(reportSettings: ReportSettings, title: String) {
-        when (reportSettings) {
-            ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories, ReportSettings.SeveralCategories -> lifecycleScope.launch {
-                CategoriesSelectionDialogFragment.select(
-                    viewModel!!.presenter!!,
-                    requireActivity().supportFragmentManager,
-                    reportSettings,
-                    /*if (reportSettings == ReportSettings.SeveralCategories) 5 else */null
-                )
-                    .collect { refresh(reportSettings) }
-            }
-
-            else -> {
-            }
-        }
     }
 
     private fun refresh(settingsItem: ReportSettings) {
