@@ -42,10 +42,9 @@ fun getReportProjectsSettingsValue(
             projectNames.add(stringResource(R.string.report_settings_projects_empty_project))
         }
         projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
-        var idx = min(3, projectNames.size - if (includeEmpty) 1 else 0)
-        idx = max(0, idx)
+        val idx = projectNames.size.coerceIn(0, 3)
         var value = projectNames.subList(0, idx).joinToString(", ")
-        if (projects.size > min(if (includeEmpty) 2 else 3, projects.size)) {
+        if (projectNames.size > 3) {
             value += ", ..."
         }
         value

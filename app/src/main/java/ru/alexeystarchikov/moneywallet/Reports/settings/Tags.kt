@@ -56,11 +56,9 @@ fun getReportTagsSettingsValue(
             tagNames.add(stringResource(R.string.report_settings_tags_without_tags_state))
         }
         tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-        var idx =
-            min(3, tagNames.size - if (withoutTags && tags.isNotEmpty()) 1 else 0)
-        idx = max(0, idx)
+        val idx = tagNames.size.coerceIn(0, 3)
         var value = tagNames.subList(0, idx).joinToString(", ")
-        if (tags.size > min(if (withoutTags) 2 else 3, tags.size)) {
+        if (tagNames.size > 3) {
             value += ", ..."
         }
         value
@@ -80,7 +78,7 @@ fun getReportAtLeastOneTagSettingsValue(
         tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
         val idx = min(3, tagNames.size)
         var value = tagNames.subList(0, idx).joinToString(", ")
-        if (tags.size > min(3, tags.size)) {
+        if (tagNames.size > 3) {
             value += ", ..."
         }
         value

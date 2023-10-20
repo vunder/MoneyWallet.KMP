@@ -42,10 +42,9 @@ fun getReportCategoriesSettingsValue(
             categoryNames.add(stringResource(R.string.report_settings_categories_empty_category))
         }
         categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
-        var idx = min(3, categoryNames.size - if (includeEmpty) 1 else 0)
-        idx = max(0, idx)
+        val idx = categoryNames.size.coerceIn(0, 3)
         var value = categoryNames.subList(0, idx).joinToString(", ")
-        if (categories.size > min(if (includeEmpty) 2 else 3, categories.size)) {
+        if (categoryNames.size > 3) {
             value += ", ..."
         }
         value

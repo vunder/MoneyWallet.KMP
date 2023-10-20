@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +47,8 @@ fun getReportReceiversSettingsValue(
 ): String {
     val receivers = configuration.receivers
     val includeEmpty = configuration.considerEmptyReceiver()
+    Log.d("", "$receivers")
+    Log.d("", "$includeEmpty")
     return if (receivers == null) {
         stringResource(
             if (includeEmpty)
@@ -59,10 +62,9 @@ fun getReportReceiversSettingsValue(
             receiverNames.add(stringResource(R.string.report_settings_receivers_empty_receiver))
         }
         receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
-        var idx = min(3, receiverNames.size - if (includeEmpty) 1 else 0)
-        idx = max(0, idx)
+        val idx = receiverNames.size.coerceIn(0, 3)
         var value = receiverNames.subList(0, idx).joinToString(", ")
-        if (receivers.size > min(if (includeEmpty) 2 else 3, receivers.size)) {
+        if (receiverNames.size > 3) {
             value += ", ..."
         }
         value
