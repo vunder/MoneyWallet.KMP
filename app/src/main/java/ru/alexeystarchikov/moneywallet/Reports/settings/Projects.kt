@@ -4,12 +4,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,8 +38,8 @@ import androidx.compose.ui.window.Dialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import kotlin.math.max
-import kotlin.math.min
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import java.util.UUID
 
 @Composable
 fun getReportProjectsSettingsValue(
@@ -134,3 +153,175 @@ fun SplitProjectsSelectDialog(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProjectsSelectDialog(
+    title: String,
+    projects: List<ProjectWithLevel>,
+    selected: List<UUID>?,
+    canHasEmptyProject: Boolean,
+    includeEmptyProject: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
+) {
+    val selectedItems = remember(projects, selected) {
+        mutableStateListOf(*(selected ?: projects.map { it.id }).toTypedArray())
+    }
+    var includeEmptyProjectState by remember { mutableStateOf(includeEmptyProject) }
+
+    var searchText by rememberSaveable { mutableStateOf("") }
+    val filteredProjects = rememberSaveable(projects, searchText) {
+        if (searchText.isBlank())
+            projects
+        else {
+            val directMatches = projects.filter { it.name.contains(searchText, true) }
+            val result = mutableListOf<ProjectWithLevel>()
+            for (match in directMatches) {
+                result.add(match)
+                var parentId = match.parentId
+                while (parentId != null) {
+                    val p = projects.find { it.id == parentId }
+                    p?.let { result.add(it) }
+                    parentId = p?.parentId
+                }
+            }
+            result.distinctBy { it.id }.sortedBy { it.fullName }
+        }
+    }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = { onDismiss() },
+        title = {
+            Column {
+                Text(title)
+
+                Row {
+                    Button(onClick = { selectedItems.addAll(projects.map { it.id }) }) {
+                        Text(stringResource(id = R.string.report_settings_check_all))
+                    }
+                    Button(
+                        modifier = Modifier.padding(start = 8.dp),
+                        onClick = { selectedItems.clear() }) {
+                        Text(stringResource(id = R.string.report_settings_uncheck_all))
+                    }
+                }
+
+                SearchBar(
+                    query = searchText,
+                    onQueryChange = { searchText = it },
+                    onSearch = {},
+                    active = false,
+                    onActiveChange = { searchActive = it },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { searchText = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = null)
+                        }
+                    }
+                ) { }
+
+                if (canHasEmptyProject)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = includeEmptyProjectState,
+                                onClick = { includeEmptyProjectState = !includeEmptyProjectState },
+                                role = Role.Checkbox
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = includeEmptyProjectState,
+                            onCheckedChange = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = stringResource(id = R.string.report_settings_projects_include_empty_project)
+                        )
+                    }
+            }
+        },
+        text = {
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                items(
+                    items = filteredProjects,
+                    key = { it.id }) { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = selectedItems.contains(item.id),
+                                onClick = {
+                                    val children = getChildrenIds(projects, item.id)
+                                    if (selectedItems.contains(item.id))
+                                        selectedItems.removeAll(children)
+                                    else
+                                        selectedItems.addAll(children - selectedItems)
+                                },
+                                role = Role.Checkbox
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = selectedItems.contains(item.id),
+                            onCheckedChange = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = String(CharArray(item.level * 5)).replace(
+                                '\u0000',
+                                ' '
+                            ) + item.name
+                        )
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(id = R.string.dialog_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = (canHasEmptyProject && includeEmptyProjectState) || selectedItems.isNotEmpty(),
+                onClick = {
+                    onConfirm(
+                        if (selectedItems.size != projects.size)
+                            Pair(selectedItems, includeEmptyProjectState)
+                        else
+                            Pair(null, includeEmptyProjectState)
+                    )
+                }
+            ) {
+                Text(stringResource(id = R.string.dialog_ok))
+            }
+        }
+    )
+}
+
+private fun getChildrenIds(
+    items: List<ProjectWithLevel>,
+    parentId: UUID
+): List<UUID> {
+    val queue = mutableListOf(parentId)
+    val result = mutableListOf(parentId)
+    while (queue.isNotEmpty()) {
+        val id = queue[0]
+        queue.removeAt(0)
+        val children = items.filter { it.parentId == id }
+        children.map { it.id }.let { ids ->
+            queue.addAll(ids)
+            result.addAll(ids)
+        }
+    }
+    return result
+}
+
