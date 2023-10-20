@@ -39,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -48,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialo
 import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.IncludeSubcategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.SplitCategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.SplitProjectsSelectDialog
@@ -107,6 +107,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
         var openDatesDialog by remember { mutableStateOf(false) }
         var openAccountsDialog by remember { mutableStateOf(false) }
+        var openReceiversDialog by remember { mutableStateOf(false) }
         var openConfirmStatusDialog by remember { mutableStateOf(false) }
         var openCurrencyDialog by remember { mutableStateOf(false) }
         var openReportFrequencyDialog by remember { mutableStateOf(false) }
@@ -118,12 +119,15 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(count = reportSettings.size) { index ->
                 ReportSettingsItem(reportSettings[index]) { clickedSettings ->
+                    currentSettings = clickedSettings
+
                     when (clickedSettings) {
                         ReportSettings.Dates -> openDatesDialog = true
-                        ReportSettings.Accounts, ReportSettings.SeveralAccounts -> {
-                            currentSettings = clickedSettings
+                        ReportSettings.Accounts, ReportSettings.SeveralAccounts ->
                             openAccountsDialog = true
-                        }
+
+                        ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver ->
+                            openReceiversDialog = true
 
                         ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog = true
                         ReportSettings.ReportCurrency -> openCurrencyDialog = true
@@ -131,10 +135,9 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         ReportSettings.SplitCategories -> openSplitCategoriesDialog = true
                         ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog = true
                         ReportSettings.SplitProjects -> openSplitProjectsDialog = true
-                        ReportSettings.Tags, ReportSettings.AtLeastOneTag -> {
-                            currentSettings = clickedSettings
-                            openTagsSelectDialog = true
-                        }
+                        ReportSettings.Tags, ReportSettings.AtLeastOneTag -> openTagsSelectDialog =
+                            true
+
                         else -> {}
                     }
                 }
@@ -172,6 +175,27 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     openAccountsDialog = false
                     configuration.accounts = value
 //                        refresh(ReportSettings.TransactionConfirmStatus)
+                }
+            )
+        }
+
+        if (openReceiversDialog) {
+            val receivers by database.receiverDao.all.collectAsStateWithLifecycle(initialValue = emptyList())
+            val canHasEmptyReceiver = currentSettings == ReportSettings.Receivers
+
+            ReceiversSelectDialog(
+                title = getSettingsName(settings = currentSettings),
+                receivers = receivers,
+                selected = remember { configuration.receivers },
+                canHasEmptyReceiver = canHasEmptyReceiver,
+                includeEmptyReceiver = remember { configuration.considerEmptyReceiver() },
+                onDismiss = { openReceiversDialog = false },
+                onConfirm = { value ->
+                    openReceiversDialog = false
+                    configuration.receivers = value.first
+                    if (canHasEmptyReceiver)
+                        configuration.setConsiderEmptyReceiver(value.second)
+//                    refresh(ReportSettings.TransactionConfirmStatus)
                 }
             )
         }
@@ -247,7 +271,8 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         }
 
         if (openTagsSelectDialog) {
-            val tags by database.tagDao.allFlow().collectAsStateWithLifecycle(initialValue = emptyList())
+            val tags by database.tagDao.allFlow()
+                .collectAsStateWithLifecycle(initialValue = emptyList())
 
             TagsSelectionDialog(
                 allItems = tags,
@@ -463,15 +488,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.Projects
-                )
-                    .collect { refresh(reportSettings) }
-            }
-
-            ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver -> lifecycleScope.launch {
-                ReceiversSelectionDialogFragment.select(
-                    viewModel!!.presenter!!,
-                    requireActivity().supportFragmentManager,
-                    reportSettings == ReportSettings.Receivers
                 )
                     .collect { refresh(reportSettings) }
             }
