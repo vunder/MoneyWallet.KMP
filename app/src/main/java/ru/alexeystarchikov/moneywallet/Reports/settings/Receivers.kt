@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
-import android.util.Log
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,8 +37,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.util.UUID
-import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 fun getReportReceiversSettingsValue(
@@ -47,8 +45,6 @@ fun getReportReceiversSettingsValue(
 ): String {
     val receivers = configuration.receivers
     val includeEmpty = configuration.considerEmptyReceiver()
-    Log.d("", "$receivers")
-    Log.d("", "$includeEmpty")
     return if (receivers == null) {
         stringResource(
             if (includeEmpty)
@@ -112,46 +108,44 @@ fun ReceiversSelectDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text(title) },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                item {
-                    Row {
-                        Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
-                            Text(stringResource(id = R.string.report_settings_check_all))
-                        }
-                        Button(
-                            modifier = Modifier.padding(start = 8.dp),
-                            onClick = { selectedItems.clear() }) {
-                            Text(stringResource(id = R.string.report_settings_uncheck_all))
-                        }
-                    }
-                }
-                item {
-                    SearchBar(
-                        query = searchText,
-                        onQueryChange = { searchText = it },
-                        onSearch = {},
-                        active = false,
-                        onActiveChange = { searchActive = it },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            IconButton(onClick = { searchText = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
-                            }
-                        }
-                    ) {
+        title = {
+            Column {
+                Text(title)
 
+                Row {
+                    Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
+                        Text(stringResource(id = R.string.report_settings_check_all))
+                    }
+                    Button(
+                        modifier = Modifier.padding(start = 8.dp),
+                        onClick = { selectedItems.clear() }) {
+                        Text(stringResource(id = R.string.report_settings_uncheck_all))
                     }
                 }
 
-                item {
+                SearchBar(
+                    query = searchText,
+                    onQueryChange = { searchText = it },
+                    onSearch = {},
+                    active = false,
+                    onActiveChange = { searchActive = it },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { searchText = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = null)
+                        }
+                    }
+                ) { }
+
+                if (canHasEmptyReceiver)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
                                 selected = includeEmptyReceiverState,
-                                onClick = { includeEmptyReceiverState = !includeEmptyReceiverState },
+                                onClick = {
+                                    includeEmptyReceiverState = !includeEmptyReceiverState
+                                },
                                 role = Role.Checkbox
                             )
                             .padding(vertical = 8.dp),
@@ -167,8 +161,10 @@ fun ReceiversSelectDialog(
                             text = stringResource(id = R.string.report_settings_receivers_include_empty_receiver)
                         )
                     }
-                }
-
+            }
+        },
+        text = {
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(
                     items = receivers.filter { it.name.contains(searchText, true) },
                     key = { it.id }) { item ->
@@ -203,8 +199,7 @@ fun ReceiversSelectDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = { onDismiss() },
-                modifier = Modifier.padding(8.dp),
+                onClick = { onDismiss() }
             ) {
                 Text(stringResource(id = R.string.dialog_cancel))
             }
@@ -220,8 +215,7 @@ fun ReceiversSelectDialog(
                         else
                             Pair(null, includeEmptyReceiverState)
                     )
-                },
-                modifier = Modifier.padding(8.dp),
+                }
             ) {
                 Text(stringResource(id = R.string.dialog_ok))
             }

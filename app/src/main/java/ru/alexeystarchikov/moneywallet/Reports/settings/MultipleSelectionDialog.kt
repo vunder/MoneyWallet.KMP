@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -50,38 +51,38 @@ fun MultipleSelectionDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text(title) },
+        title = {
+            Column {
+                Text(title)
+
+                Row {
+                    Button(onClick = { selectedItems.addAll(allItems.map { it.first }) }) {
+                        Text(stringResource(id = R.string.report_settings_check_all))
+                    }
+                    Button(
+                        modifier = Modifier.padding(start = 8.dp),
+                        onClick = { selectedItems.clear() }) {
+                        Text(stringResource(id = R.string.report_settings_uncheck_all))
+                    }
+                }
+
+                SearchBar(
+                    query = searchText,
+                    onQueryChange = { searchText = it },
+                    onSearch = {},
+                    active = false,
+                    onActiveChange = { searchActive = it },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { searchText = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = null)
+                        }
+                    }
+                ) { }
+            }
+        },
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                item {
-                    Row {
-                        Button(onClick = { selectedItems.addAll(allItems.map { it.first }) }) {
-                            Text(stringResource(id = R.string.report_settings_check_all))
-                        }
-                        Button(
-                            modifier = Modifier.padding(start = 8.dp),
-                            onClick = { selectedItems.clear() }) {
-                            Text(stringResource(id = R.string.report_settings_uncheck_all))
-                        }
-                    }
-                }
-                item {
-                    SearchBar(
-                        query = searchText,
-                        onQueryChange = { searchText = it },
-                        onSearch = {},
-                        active = false,
-                        onActiveChange = { searchActive = it },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            IconButton(onClick = { searchText = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
-                            }
-                        }
-                    ) {
-
-                    }
-                }
                 items(
                     items = allItems.filter { it.second.contains(searchText, true) },
                     key = { it.first }) { item ->
@@ -116,8 +117,7 @@ fun MultipleSelectionDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = { onDismiss() },
-                modifier = Modifier.padding(8.dp),
+                onClick = { onDismiss() }
             ) {
                 Text(stringResource(id = R.string.dialog_cancel))
             }
@@ -133,8 +133,7 @@ fun MultipleSelectionDialog(
                         else
                             null
                     )
-                },
-                modifier = Modifier.padding(8.dp),
+                }
             ) {
                 Text(stringResource(id = R.string.dialog_ok))
             }

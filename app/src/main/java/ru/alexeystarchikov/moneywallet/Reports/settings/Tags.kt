@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -108,99 +109,96 @@ fun TagsSelectionDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text(stringResource(id = R.string.report_settings_tags)) },
+        title = {
+            Column {
+                Text(stringResource(id = R.string.report_settings_tags))
+
+                Row {
+                    Button(onClick = { selectedItems.addAll(allItems.map { it.id }) }) {
+                        Text(stringResource(id = R.string.report_settings_check_all))
+                    }
+                    Button(
+                        modifier = Modifier.padding(start = 8.dp),
+                        onClick = { selectedItems.clear() }) {
+                        Text(stringResource(id = R.string.report_settings_uncheck_all))
+                    }
+                }
+
+                SearchBar(
+                    query = searchText,
+                    onQueryChange = { searchText = it },
+                    onSearch = {},
+                    active = false,
+                    onActiveChange = { searchActive = it },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { searchText = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = null)
+                        }
+                    }
+                ) { }
+
+                if (hasNoTagsOption)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = noTagsSelectState,
+                                onClick = { noTagsSelectState = !noTagsSelectState },
+                                role = Role.Checkbox
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = noTagsSelectState,
+                            onCheckedChange = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = stringResource(id = R.string.report_settings_tags_without_tags)
+                        )
+                    }
+            }
+        },
         text = {
-               LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                   item {
-                       Row {
-                           Button(onClick = { selectedItems.addAll(allItems.map { it.id }) }) {
-                               Text(stringResource(id = R.string.report_settings_check_all))
-                           }
-                           Button(
-                               modifier = Modifier.padding(start = 8.dp),
-                               onClick = { selectedItems.clear() }) {
-                               Text(stringResource(id = R.string.report_settings_uncheck_all))
-                           }
-                       }
-                   }
-                   item {
-                       SearchBar(
-                           query = searchText,
-                           onQueryChange = { searchText = it },
-                           onSearch = {},
-                           active = false,
-                           onActiveChange = { searchActive = it },
-                           leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                           trailingIcon = {
-                               IconButton(onClick = { searchText = "" }) {
-                                   Icon(Icons.Default.Clear, contentDescription = null)
-                               }
-                           }
-                       ) {
-
-                       }
-                   }
-
-                   item {
-                       Row(
-                           modifier = Modifier
-                               .fillMaxWidth()
-                               .selectable(
-                                   selected = noTagsSelectState,
-                                   onClick = { noTagsSelectState = !noTagsSelectState },
-                                   role = Role.Checkbox
-                               )
-                               .padding(vertical = 8.dp),
-                           verticalAlignment = Alignment.CenterVertically
-                       ) {
-                           Checkbox(
-                               checked = noTagsSelectState,
-                               onCheckedChange = null
-                           )
-                           Text(
-                               modifier = Modifier.padding(start = 16.dp),
-                               style = MaterialTheme.typography.bodyMedium,
-                               text = stringResource(id = R.string.report_settings_tags_without_tags)
-                           )
-                       }
-                   }
-
-                   items(
-                       items = allItems.filter { it.name.contains(searchText, true) },
-                       key = { it.id }) { item ->
-                       Row(
-                           modifier = Modifier
-                               .fillMaxWidth()
-                               .selectable(
-                                   selected = selectedItems.contains(item.id),
-                                   onClick = {
-                                       if (selectedItems.contains(item.id))
-                                           selectedItems.remove(item.id)
-                                       else
-                                           selectedItems.add(item.id)
-                                   },
-                                   role = Role.Checkbox
-                               )
-                               .padding(vertical = 8.dp),
-                           verticalAlignment = Alignment.CenterVertically
-                       ) {
-                           Checkbox(
-                               checked = selectedItems.contains(item.id),
-                               onCheckedChange = null
-                           )
-                           Text(
-                               modifier = Modifier.padding(start = 16.dp),
-                               style = MaterialTheme.typography.bodyMedium,
-                               text = item.name
-                           )
-                       }
-                   }
-               }
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                items(
+                    items = allItems.filter { it.name.contains(searchText, true) },
+                    key = { it.id }) { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = selectedItems.contains(item.id),
+                                onClick = {
+                                    if (selectedItems.contains(item.id))
+                                        selectedItems.remove(item.id)
+                                    else
+                                        selectedItems.add(item.id)
+                                },
+                                role = Role.Checkbox
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = selectedItems.contains(item.id),
+                            onCheckedChange = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = item.name
+                        )
+                    }
+                }
+            }
         },
         dismissButton = {
             TextButton(
-                onClick = { onDismiss() },
-                modifier = Modifier.padding(8.dp),
+                onClick = { onDismiss() }
             ) {
                 Text(stringResource(id = R.string.dialog_cancel))
             }
@@ -218,8 +216,7 @@ fun TagsSelectionDialog(
                         else
                             Pair(null, noTagsSelectState)
                     )
-                },
-                modifier = Modifier.padding(8.dp),
+                }
             ) {
                 Text(stringResource(id = R.string.dialog_ok))
             }
