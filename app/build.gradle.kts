@@ -348,6 +348,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.7.2")
     implementation("androidx.fragment:fragment-ktx:1.6.1")
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
+    implementation("androidx.paging:paging-compose:3.3.0-alpha02")
     implementation("androidx.startup:startup-runtime:1.1.1")
 
     //Room
@@ -470,9 +471,12 @@ dependencies {
     implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
     implementation("com.kizitonwose.calendar:compose:2.4.0")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
     //FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
+    implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
+    implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
 
     implementation("com.github.vunder:dotmimsync:1.0.4")
 

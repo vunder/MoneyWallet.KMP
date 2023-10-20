@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
@@ -16,7 +18,7 @@ import java.util.*
 import javax.inject.Inject
 
 class ReportsViewModel @Inject constructor() : ViewModel() {
-    private val _reportsFlow = MutableSharedFlow<List<ReportPresenter>>(1)
+    private val _reportsFlow = MutableSharedFlow<PersistentList<ReportPresenter>>(1)
     private val _selectedReportFlow = MutableSharedFlow<ReportPresenter>(1)
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
@@ -49,7 +51,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         _customReports.add(presenter)
         _reports.addAll(_customReports.sortedBy { it.Name })
         viewModelScope.launch {
-            _reportsFlow.emit(_reports)
+            _reportsFlow.emit(_reports.toPersistentList())
         }
     }
 
@@ -92,7 +94,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
             }
         }
         viewModelScope.launch {
-            _reportsFlow.emit(_reports)
+            _reportsFlow.emit(_reports.toPersistentList())
         }
     }
 
@@ -178,7 +180,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         _reports.addAll(standardPresenters)
         _reports.addAll(_customReports.sortedBy { it.Name })
         viewModelScope.launch {
-            _reportsFlow.emit(_reports)
+            _reportsFlow.emit(_reports.toPersistentList())
         }
     }
 }

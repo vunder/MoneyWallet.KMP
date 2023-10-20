@@ -3,18 +3,19 @@ package ru.alexeystarchikov.moneywallet.Reports.views
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.compose.runtime.Composable
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
 
 @AndroidEntryPoint
-open class ReportViewFragmentBase : FragmentBase() {
+abstract class ReportViewFragmentBase : ComposableFragmentBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -38,6 +39,11 @@ open class ReportViewFragmentBase : FragmentBase() {
             Toast.makeText(requireContext(), "Viewmodel was not created", Toast.LENGTH_SHORT).show()
             activity?.onBackPressedDispatcher?.onBackPressed()
         }
+    }
+
+    @Composable
+    override fun ComposableContent() {
+        TODO("Not yet implemented")
     }
 
     protected fun getTextColor(): Int =

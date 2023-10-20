@@ -1,139 +1,162 @@
 package ru.alexeystarchikov.moneywallet.Reports.views
 
-import android.graphics.Color
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.flow.collect
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.ripple.rememberRipple
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
-import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewListBinding
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 class ReportViewListFragment : ReportViewFragmentBase() {
-    private var _binding: FragmentReportViewListBinding? = null
-    private val binding get() = _binding!!
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentReportViewListBinding.inflate(inflater, container, false)
+    @Composable
+    override fun ComposableContent() {
+        ConstraintLayout(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            val (list, total) = createRefs()
 
-        binding.listView.layoutManager = LinearLayoutManager(context)
-        binding.listView.adapter = ReportListAdapter { viewModel.setChartItem(it) }
+            // List
+            val combinedData by combine(viewModel.chartItems(), viewModel.reportCurrency())
+            { p1, p2 -> Pair(p1, p2) }
+                .collectAsStateWithLifecycle(
+                    initialValue = Pair(
+                        persistentListOf(),
+                        Currency.UNKNOWN
+                    )
+                )
+            val (chartItems, reportCurrency) = combinedData
+            val totalValueText by viewModel.totalValueText()
+                .collectAsStateWithLifecycle(initialValue = "")
 
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch {
-                    val adapter = binding.listView.adapter as ReportListAdapter?
-                    if (adapter != null) {
-                        combine(
-                            viewModel.chartItems(),
-                            viewModel.reportCurrency()
-                        ) { list, currency ->
-                            adapter.mCurrency = currency
-                            adapter.submitList(list)
-                        }.collect()
+            LazyColumn(
+                modifier = Modifier.constrainAs(list) {
+                    width = Dimension.fillToConstraints
+                    height = Dimension.fillToConstraints
+                    top.linkTo(parent.top)
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    if (totalValueText.isNotBlank())
+                        bottom.linkTo(total.top)
+                    else
+                        bottom.linkTo(parent.bottom)
+                }
+            ) {
+                items(
+                    count = chartItems.size,
+                    key = { index -> chartItems[index].Id }
+                ) { index ->
+                    ChartItemRow(
+                        item = chartItems[index],
+                        currency = reportCurrency
+                    ) {
+                        viewModel.setChartItem(it)
                     }
                 }
-                launch {
-                    viewModel.totalValueText().collect {
-                        binding.totalValueTitle.visibility = View.VISIBLE
-                        binding.totalValue.visibility = View.VISIBLE
-                        binding.totalValue.text = it
+            }
+
+            // Total
+            if (totalValueText.isNotBlank())
+                TotalValueRow(
+                    modifier = Modifier
+                        .constrainAs(total) {
+                            start.linkTo(parent.start)
+                            end.linkTo(parent.end)
+                            bottom.linkTo(parent.bottom)
+                        },
+                    text = totalValueText
+                )
+        }
+    }
+
+    @Composable
+    fun ChartItemRow(item: ChartItem, currency: Currency, onClick: (ChartItem) -> Unit) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClick = { onClick(item) },
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = rememberRipple(bounded = true)
+                )
+        ) {
+            Text(
+                modifier = Modifier.padding(8.dp),
+                fontSize = 19.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                text = item.Title
+            )
+
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (item is ISecondaryValue) {
+                    val value = (item as ISecondaryValue).secondaryValue
+                    if (item.Value.compareTo(value) != 0) {
+                        Text(
+                            fontSize = 19.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            text = currency.amountToText(value)
+                        )
                     }
                 }
+
+                Text(
+                    modifier = Modifier.padding(8.dp),
+                    fontSize = 19.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    text = currency.amountToText(item.Value)
+                )
             }
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private class ReportLineHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
-        private val currency: Currency,
-        private val onClick: (ChartItem) -> Unit
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_line, parent, false)) {
-        private val mTitle: TextView = itemView.findViewById(R.id.report_line_title)
-        private val mValue: TextView = itemView.findViewById(R.id.report_line_value)
-        private val mSecondaryValue: TextView = itemView.findViewById(R.id.report_line_value_second)
-        private var mChartItem: ChartItem? = null
-
-        fun bind(item: ChartItem) {
-            mChartItem = item
-            mTitle.text = item.Title
-            if (item is ISecondaryValue) {
-                val value = (item as ISecondaryValue).secondaryValue
-                if (item.Value.compareTo(value) == 0) {
-                    mSecondaryValue.visibility = View.GONE
-                } else {
-                    mSecondaryValue.visibility = View.VISIBLE
-                    mSecondaryValue.text = currency.amountToText(value)
-                }
-            } else {
-                mSecondaryValue.visibility = View.GONE
-            }
-            mValue.text = currency.amountToText(item.Value)
-        }
-
-        init {
-            val color = mValue.currentTextColor
-            val r = Color.red(color)
-            val g = Color.green(color)
-            val b = Color.blue(color)
-            val a = Color.alpha(color)
-            mValue.setTextColor(Color.argb((a * 0.8).toInt(), r, g, b))
-            itemView.setOnClickListener { onClick(mChartItem!!) }
-        }
-    }
-
-    private class ReportListAdapter(
-        private val onClick: (ChartItem) -> Unit
-    ) : ListAdapter<ChartItem, ReportLineHolder>(callback) {
-        companion object {
-            val callback = object : DiffUtil.ItemCallback<ChartItem>() {
-                override fun areItemsTheSame(oldItem: ChartItem, newItem: ChartItem) =
-                    oldItem.Id == newItem.Id
-
-                override fun areContentsTheSame(oldItem: ChartItem, newItem: ChartItem) =
-                    oldItem.sameAs(newItem)
-
-            }
-        }
-
-        lateinit var mCurrency: Currency
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ReportLineHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return ReportLineHolder(layoutInflater, parent, mCurrency, onClick)
-        }
-
-        override fun onBindViewHolder(holder: ReportLineHolder, position: Int) {
-            holder.bind(getItem(position))
+    @Composable
+    fun TotalValueRow(modifier: Modifier, text: String) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        ) {
+            Text(
+                text = stringResource(id = R.string.report_view_total_value_title),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 19.sp
+            )
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                text = text,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 19.sp,
+                textAlign = TextAlign.End
+            )
         }
     }
 }

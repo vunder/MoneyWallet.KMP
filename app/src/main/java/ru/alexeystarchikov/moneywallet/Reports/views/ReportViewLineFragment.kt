@@ -17,9 +17,10 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewLineBinding
 import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 
 class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
+
     private var _binding: FragmentReportViewLineBinding? = null
     private val binding get() = _binding!!
 
@@ -32,6 +33,59 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
         setupLineChart()
         return binding.root
     }
+
+    // vico
+//    @Composable
+//    override fun ComposableContent() {
+//        val chartItems by viewModel.chartItems().collectAsState(initial = emptyList())
+//        val dataProducer = ChartEntryModelProducer(chartItems.mapIndexed { i, v ->
+//            entryOf(i.toFloat(), v.Value.toFloat())
+//        })
+//
+//        val dateFormat = when (viewModel.frequency) {
+//            ReportFrequency.Day, ReportFrequency.Week ->
+//                DateFormat.getDateInstance(DateFormat.SHORT)
+//
+//            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+//            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+//                SimpleDateFormat("yyyy", Locale.getDefault())
+//        }
+//
+//        val xValues = chartItems
+//            .mapIndexed { index, chartItem -> Pair(index.toFloat(), dateFormat.format(chartItem.Date)) }
+//            .associate { it }
+//        val horizontalAxisValueFormatter =
+//            AxisValueFormatter<AxisPosition.Horizontal.Top> { value, _ -> xValues[value] ?: "" }
+//        val marker = markerComponent(
+//            label = textComponent(
+//                color = Color.Black,
+//                textSize = 14.sp,
+//                typeface = android.graphics.Typeface.DEFAULT_BOLD,
+//                ellipsize = TextUtils.TruncateAt.END
+//            ),
+//            indicator = shapeComponent(
+//                color = Color.Black,
+//                dynamicShader = ComponentShader(ShapeComponent(Shapes.pillShape, android.graphics.Color.DKGRAY), componentSizeDp = 4f),
+//                strokeWidth = 1.dp,
+//                strokeColor = Color.Black,
+//            ),
+//            guideline = LineComponent(
+//                color = android.graphics.Color.BLACK,
+//                thicknessDp = 2f,
+//                shape = Shapes.roundedCornerShape(allPercent = 40),
+//            )
+//        )
+//
+//        Chart(
+//            chart = lineChart(),
+//            chartModelProducer = dataProducer,
+//            startAxis = rememberStartAxis(),
+//            topAxis = rememberTopAxis(
+//                valueFormatter = horizontalAxisValueFormatter
+//            ),
+//            marker = marker
+//        )
+//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -62,11 +116,6 @@ class ReportViewLineFragment : ReportViewFragmentBase(), ReportLineView {
                     }
                 }
         }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     private fun setupLineChart() {

@@ -1,0 +1,83 @@
+package ru.alexeystarchikov.moneywallet.Reports.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+
+@Composable
+fun getReportFrequencySettingsValue(value: ReportFrequency) =
+    stringResource(
+        when (value) {
+            ReportFrequency.Day -> R.string.report_settings_report_frequency_day
+            ReportFrequency.Week -> R.string.report_settings_report_frequency_week
+            ReportFrequency.Month -> R.string.report_settings_report_frequency_month
+            ReportFrequency.Year -> R.string.report_settings_report_frequency_year
+            ReportFrequency.FiscalYear -> R.string.report_settings_report_frequency_fiscal_year
+        }
+    )
+
+@Composable
+fun ReportFrequencySelectDialog(
+    selectedItem: ReportFrequency,
+    onSelect: (ReportFrequency?) -> Unit
+) {
+    val items = remember {
+        mapOf(
+            ReportFrequency.Day to R.string.report_settings_report_frequency_day,
+            ReportFrequency.Week to R.string.report_settings_report_frequency_week,
+            ReportFrequency.Month to R.string.report_settings_report_frequency_month,
+            ReportFrequency.Year to R.string.report_settings_report_frequency_year,
+            ReportFrequency.FiscalYear to R.string.report_settings_report_frequency_fiscal_year
+        )
+    }
+    Dialog(onDismissRequest = { onSelect(null) }) {
+        Card {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    style = MaterialTheme.typography.headlineSmall,
+                    text = stringResource(id = R.string.report_settings_report_frequency)
+                )
+                items.forEach { (value, stringId) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = value == selectedItem,
+                                enabled = value != selectedItem,
+                                onClick = { onSelect(value) },
+                                role = Role.RadioButton
+                            )
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = value == selectedItem,
+                            onClick = null
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = stringResource(id = stringId)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
