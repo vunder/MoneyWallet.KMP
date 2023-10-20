@@ -35,6 +35,9 @@ abstract class TagDao {
     abstract fun all(): List<Tag>
 
     @Query("SELECT * FROM Tags ORDER BY Name")
+    abstract fun allFlow(): Flow<List<Tag>>
+
+    @Query("SELECT * FROM Tags ORDER BY Name")
     abstract fun observeAll(): Flow<List<Tag>>
 
     @Query("SELECT * FROM Tags WHERE Name LIKE '%' || :query || '%' ORDER BY Name")

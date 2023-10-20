@@ -40,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.Reports.dialogs.CategoriesSelectionDialog
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ProjectsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.ReceiversSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.Reports.dialogs.TagsSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -52,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.IncludeSubcategoriesSele
 import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.SplitCategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.SplitProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.settings.TagsSelectionDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
@@ -113,6 +113,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         var openSplitCategoriesDialog by remember { mutableStateOf(false) }
         var openIncludeSubcategoriesDialog by remember { mutableStateOf(false) }
         var openSplitProjectsDialog by remember { mutableStateOf(false) }
+        var openTagsSelectDialog by remember { mutableStateOf(false) }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(count = reportSettings.size) { index ->
@@ -130,6 +131,10 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                         ReportSettings.SplitCategories -> openSplitCategoriesDialog = true
                         ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog = true
                         ReportSettings.SplitProjects -> openSplitProjectsDialog = true
+                        ReportSettings.Tags, ReportSettings.AtLeastOneTag -> {
+                            currentSettings = clickedSettings
+                            openTagsSelectDialog = true
+                        }
                         else -> {}
                     }
                 }
@@ -239,6 +244,24 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 //                    refresh(ReportSettings.SplitProjects)
                 }
             }
+        }
+
+        if (openTagsSelectDialog) {
+            val tags by database.tagDao.allFlow().collectAsStateWithLifecycle(initialValue = emptyList())
+
+            TagsSelectionDialog(
+                allItems = tags,
+                selected = viewModel!!.configuration.tags,
+                hasNoTagsOption = currentSettings == ReportSettings.Tags,
+                allowNullTags = configuration.withoutTags(),
+                onDismiss = { openTagsSelectDialog = false },
+                onConfirm = {
+                    openTagsSelectDialog = false
+                    configuration.tags = it.first
+                    if (currentSettings == ReportSettings.Tags)
+                        configuration.setWithoutTags(it.second)
+                }
+            )
         }
     }
 
@@ -449,15 +472,6 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
                     viewModel!!.presenter!!,
                     requireActivity().supportFragmentManager,
                     reportSettings == ReportSettings.Receivers
-                )
-                    .collect { refresh(reportSettings) }
-            }
-
-            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> lifecycleScope.launch {
-                TagsSelectionDialogFragment.select(
-                    viewModel!!.presenter!!,
-                    requireActivity().supportFragmentManager,
-                    reportSettings == ReportSettings.Tags
                 )
                     .collect { refresh(reportSettings) }
             }
