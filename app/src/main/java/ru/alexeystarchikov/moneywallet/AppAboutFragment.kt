@@ -1,43 +1,214 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.content.Context
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.FragmentApplicationAboutBinding
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
 import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
-class AppAboutFragment : FragmentBase() {
-    @Inject
-    lateinit var database: MoneyWalletDatabase
+class AppAboutFragment : ComposableFragmentBase() {
+    private val viewModel: AppAboutViewModel by activityViewModels()
 
-    private var _binding: FragmentApplicationAboutBinding? = null
-    private val binding get() = _binding!!
     private var billingHelper: BillingHelper? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentApplicationAboutBinding.inflate(inflater, container, false)
-        return binding.root
+    @Composable
+    override fun ComposableContent() {
+        Content(
+            onSendEmailClick = { sendEmailClick() },
+            onRestorePurchasesClick = { createBillingClient(false) }
+        )
+    }
+
+    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+    @Composable
+    fun Content(
+        onSendEmailClick: () -> Unit,
+        onRestorePurchasesClick: () -> Unit
+    ) {
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(onClick = onSendEmailClick) {
+                    Icon(Icons.Filled.Email, "")
+                }
+            }
+        ) { _ ->
+            Box(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Image(
+                            modifier = Modifier
+                                .size(120.dp)
+                                .padding(8.dp),
+                            painter = painterResource(R.drawable.ic_icon),
+                            contentDescription = null
+                        )
+
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        )
+                        {
+                            Text(
+                                modifier = Modifier.padding(top = 9.dp),
+                                text = stringResource(R.string.prefs_about_version)
+                            )
+                            Text(
+                                fontSize = 18.sp,
+                                text = stringResource(R.string.full_version)
+                            )
+                            Text(
+                                modifier = Modifier.padding(top = 8.dp),
+                                fontSize = 12.sp,
+//                        fontWeight = FontWeight.Thin,
+                                fontFamily = FontFamily.Monospace,
+                                text = stringResource(R.string.app_copyright)
+                            )
+                            Text(
+                                modifier = Modifier.padding(top = 8.dp),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 24.sp,
+                                color = AccentColor,
+                                text = stringResource(R.string.about_author)
+                            )
+                        }
+                    }
+
+                    // Purchase status
+                    val purchasedStatus by viewModel.purchaseState.collectAsStateWithLifecycle()
+                    PurchaseStatus(
+                        modifier = Modifier.padding(top = 8.dp, start = 8.dp),
+                        status = purchasedStatus
+                    )
+
+                    // Icons
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp, start = 8.dp)
+                    ) {
+                        Text(stringResource(R.string.about_icons_by))
+                        Text(
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .clickable { iconsAuthorClick() },
+                            fontWeight = FontWeight.Bold,
+                            text = stringResource(R.string.about_icons_author)
+                        )
+                    }
+
+                    // Links
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        val fbVisible =
+                            remember { Locale.getDefault().language != "ru" && Locale.getDefault().country != "ru" }
+                        if (fbVisible)
+                            Image(
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clickable { fbClick() }
+                                    .padding(end = 8.dp),
+                                painter = painterResource(R.drawable.social_fb),
+                                contentDescription = null
+                            )
+                        Image(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clickable { vkClick() }
+                                .padding(end = 8.dp),
+                            painter = painterResource(R.drawable.social_vk),
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                Button(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 16.dp, bottom = 16.dp),
+                    onClick = onRestorePurchasesClick
+                ) {
+                    Text(stringResource(R.string.prefs_about_restore_purchases))
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun PurchaseStatus(
+        modifier: Modifier = Modifier,
+        status: PreferencesHelper.PurchaseStatus
+    ) {
+        Row(
+            modifier = modifier
+        ) {
+            Text(stringResource(R.string.prefs_about_purchase_caption))
+            val textColor = if (status == PreferencesHelper.PurchaseStatus.Purchased)
+                MaterialTheme.colorScheme.onSurface
+            else
+                MaterialTheme.colorScheme.primary
+            Text(
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clickable(
+                        enabled = status != PreferencesHelper.PurchaseStatus.Purchased,
+                        onClick = { createBillingClient(true) }
+                    ),
+                color = textColor,
+                text = when (status) {
+                    PreferencesHelper.PurchaseStatus.Unknown -> "N/A"
+                    PreferencesHelper.PurchaseStatus.Purchased -> stringResource(R.string.prefs_about_purchase_status_true)
+                    PreferencesHelper.PurchaseStatus.NotPurchased -> stringResource(R.string.prefs_about_purchase_status_false)
+                }
+            )
+        }
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -46,16 +217,7 @@ class AppAboutFragment : FragmentBase() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (Locale.getDefault().language != "ru") {
-            binding.vkImage.visibility = View.GONE
-        } else {
-            binding.fbImage.visibility = View.GONE
-        }
-        binding.iconsValue.setOnClickListener { iconsAuthorClick() }
-        binding.vkImage.setOnClickListener { vkClick() }
-        binding.fbImage.setOnClickListener { fbClick() }
-        binding.email.setOnClickListener { sendEmailClick() }
-        binding.restorePurchasesButton.setOnClickListener { createBillingClient(false) }
+
         checkVersionStatus()
     }
 
@@ -64,11 +226,6 @@ class AppAboutFragment : FragmentBase() {
         super.onActivityResult(requestCode, resultCode, data)
 
         billingHelper?.onActivityResult(requestCode, data)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     private fun iconsAuthorClick() {
@@ -131,14 +288,15 @@ class AppAboutFragment : FragmentBase() {
             if (status == PreferencesHelper.PurchaseStatus.Unknown)
                 createBillingClient(false)
             else
-                payComplete(status == PreferencesHelper.PurchaseStatus.Purchased)
+                viewModel.setPurchased(status == PreferencesHelper.PurchaseStatus.Purchased)
         }
     }
 
     private fun createBillingClient(purchase: Boolean) {
         billingHelper = BillingHelper(requireActivity()).apply {
             setOnPurchaseListener {
-                setCurrentStatus(it, context)
+                PreferencesHelper.fulfillProVersion(requireContext(), it)
+                viewModel.setPurchased(it)
                 billingHelper = null
             }
             if (purchase)
@@ -146,38 +304,6 @@ class AppAboutFragment : FragmentBase() {
             else
                 checkPurchase()
         }
-    }
-
-    private fun setCurrentStatus(purchased: Boolean, context: Context?) {
-        if (context == null)
-            return
-
-        lifecycleScope.launch(Dispatchers.Main) {
-            payComplete(purchased)
-            PreferencesHelper.fulfillProVersion(context, purchased)
-        }
-    }
-
-    private fun payComplete(completed: Boolean) {
-        if (_binding == null)
-            return
-        binding.purchaseStatus.setText(if (completed) R.string.prefs_about_purchase_status_true else R.string.prefs_about_purchase_status_false)
-        context?.let {
-            binding.purchaseStatus.setTextColor(
-                if (completed) {
-                    val typedValue = TypedValue()
-                    it.theme.resolveAttribute(android.R.attr.colorForeground, typedValue, true)
-                    typedValue.data
-                } else
-                    ContextCompat.getColor(it, R.color.colorPrimary)
-            )
-        }
-        if (completed) binding.purchaseStatus.setOnClickListener(null) else binding.purchaseStatus.setOnClickListener {
-            createBillingClient(
-                true
-            )
-        }
-//        _binding?.restorePurchasesButton?.visibility = if (completed) View.GONE else View.VISIBLE
     }
 
     companion object {
