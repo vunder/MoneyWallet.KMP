@@ -96,7 +96,8 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
                 helper.endTransaction()
         }
         if (!hasError) {
-            helper.execSQL("VACUUM;")
+            if (!helper.inTransaction())
+                helper.execSQL("VACUUM;")
             finishWithSuccess(wdb, work, "db-maintenance", "DB is OK")
             if (inputData.getBoolean(IS_MANUAL_LAUNCH, false))
                 notifySuccessCheck()

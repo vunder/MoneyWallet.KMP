@@ -254,7 +254,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
         binding.newTransaction.setOnClickListener { newTransactionClick() }
 
-        binding.accountImageAndName.setOnClickListener { if (!tracker.hasSelection() && !searchActive) showAccountDetails() }
+        binding.accountImageAndName.setOnClickListener { if (::tracker.isInitialized && !tracker.hasSelection() && !searchActive) showAccountDetails() }
 
         lifecycleScope.launch {
             mViewModel.accountFlow.take(1).collect { account ->
