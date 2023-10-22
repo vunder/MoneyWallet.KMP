@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.loanCalculator
 
 import android.os.Bundle
 import android.text.Editable
@@ -13,6 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorOptionsBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
