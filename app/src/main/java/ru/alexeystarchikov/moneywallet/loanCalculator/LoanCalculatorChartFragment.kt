@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBinding
 import java.util.*
 
-@AndroidEntryPoint
+//@AndroidEntryPoint
 class LoanCalculatorChartFragment : FragmentBase() {
     private val viewModel: LoanCalculatorViewModel by activityViewModels()
     private var _binding: FragmentLoanCalculatorChartBinding? = null
