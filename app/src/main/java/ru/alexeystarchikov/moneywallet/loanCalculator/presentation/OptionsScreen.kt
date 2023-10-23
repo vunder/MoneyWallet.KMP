@@ -29,7 +29,7 @@ fun Options() {
             label = { Text(stringResource(R.string.loan_calculator_amount)) },
             value = loan,
             onValueChange = { loan = it },
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
         )
 
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -44,7 +44,7 @@ fun Options() {
                 },
                 value = months,
                 onValueChange = { months = it },
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
             )
             TextField(
                 modifier = Modifier.weight(1f),
@@ -57,7 +57,7 @@ fun Options() {
                 },
                 value = percent,
                 onValueChange = { percent = it },
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
             )
         }
 
