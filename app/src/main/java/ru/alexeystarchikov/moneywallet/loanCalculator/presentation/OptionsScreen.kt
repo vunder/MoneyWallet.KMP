@@ -3,15 +3,19 @@ package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 
 @Composable
@@ -63,14 +67,40 @@ fun OptionsContent(
             )
         }
 
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Row(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.loan_calculator_monthly_payment))
-                Text(text = paymentText)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.padding(start = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    text = stringResource(R.string.loan_calculator_monthly_payment)
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = paymentText,
+                    maxLines = 1
+                )
             }
-            Row(modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.loan_calculator_loan_price))
-                Text(text = priceText)
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.padding(start = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    text = stringResource(R.string.loan_calculator_loan_price)
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = priceText,
+                    maxLines = 1
+                )
             }
         }
     }
