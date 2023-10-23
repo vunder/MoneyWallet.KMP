@@ -47,7 +47,7 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 mutableStateOf(
                     TextFieldValue(
                         if (viewModel.getAmount() > 1e-6)
-                            viewModel.getAmount().toString()
+                            formatter.format(viewModel.getAmount())
                         else
                             ""
                     )
