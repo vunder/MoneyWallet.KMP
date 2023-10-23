@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import androidx.activity.ComponentActivity
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.preference.PreferenceManager
 import ru.alexeystarchikov.moneywallet.models.Theme
 
@@ -33,8 +33,8 @@ object AppThemeHelper {
 
     @Composable
     @JvmStatic
-    fun ComponentActivity.isDarkTheme(): Boolean {
-        val theme = PreferenceManager.getDefaultSharedPreferences(this)
+    fun isDarkTheme(): Boolean {
+        val theme = PreferenceManager.getDefaultSharedPreferences(LocalContext.current)
             .getString(PreferencesHelper.APP_THEME, "Default")
         return when (Theme.fromString(theme!!)) {
             Theme.Light -> false
