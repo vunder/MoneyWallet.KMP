@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import ru.alexeystarchikov.moneywallet.R
 
 @Composable
@@ -25,7 +26,7 @@ fun Options() {
     Column(modifier = Modifier.fillMaxWidth()) {
         TextField(
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.loan_calculator_amount)) },
+            label = { Text(stringResource(R.string.loan_calculator_amount)) },
             value = loan,
             onValueChange = { loan = it },
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
@@ -34,14 +35,26 @@ fun Options() {
         Row(modifier = Modifier.fillMaxWidth()) {
             TextField(
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(stringResource(R.string.loan_calculator_months_count)) },
+                label = {
+                    Text(
+                        text = stringResource(R.string.loan_calculator_months_count),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 value = months,
                 onValueChange = { months = it },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
             )
             TextField(
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(stringResource(R.string.loan_calculator_yearly_percent)) },
+                label = {
+                    Text(
+                        text = stringResource(R.string.loan_calculator_yearly_percent),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 value = percent,
                 onValueChange = { percent = it },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
