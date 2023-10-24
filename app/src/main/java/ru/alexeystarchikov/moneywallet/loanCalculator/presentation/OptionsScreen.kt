@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,15 +29,20 @@ fun OptionsContent(
     percentText: String,
     onPercentTextChange: (String) -> Unit,
     paymentText: String,
-    priceText: String
+    priceText: String,
+    modifier: Modifier = Modifier
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier) {
         TextField(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.loan_calculator_amount)) },
             value = loanAmount,
             onValueChange = onLoanAmountTextChange,
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
+            keyboardOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Decimal,
+                imeAction = ImeAction.Next
+            ),
+            singleLine = true
         )
 
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -51,7 +57,11 @@ fun OptionsContent(
                 },
                 value = monthsText,
                 onValueChange = onMonthTextChange,
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next
+                ),
+                singleLine = true
             )
             TextField(
                 modifier = Modifier.weight(1f),
@@ -64,7 +74,8 @@ fun OptionsContent(
                 },
                 value = percentText,
                 onValueChange = onPercentTextChange,
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal),
+                singleLine = true
             )
         }
 

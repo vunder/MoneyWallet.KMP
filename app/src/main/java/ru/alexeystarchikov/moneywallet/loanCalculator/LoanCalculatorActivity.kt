@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.captionBarPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.AndroidEntryPoint
@@ -88,7 +90,7 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 currency.amountToText(price)
             }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 OptionsContent(
                     loan,
                     { field ->
@@ -136,7 +138,8 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                             }
                     },
                     paymentText,
-                    priceText
+                    priceText,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 val chartData by viewModel.chartData.collectAsStateWithLifecycle()
