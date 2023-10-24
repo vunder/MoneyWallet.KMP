@@ -477,6 +477,9 @@ dependencies {
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
     implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
     implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
+    // Vico charts
+    implementation("com.patrykandpatrick.vico:compose:1.12.0")
+    implementation("com.patrykandpatrick.vico:compose-m3:1.12.0")
 
     implementation("com.github.vunder:dotmimsync:1.0.4")
 

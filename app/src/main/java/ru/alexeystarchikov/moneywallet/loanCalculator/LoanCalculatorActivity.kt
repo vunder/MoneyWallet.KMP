@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.loanCalculator
 import android.content.Context
 import android.content.Intent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.captionBarPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,13 +20,18 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
+import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartContent
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsContent
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import java.time.YearMonth
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -81,9 +88,10 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 currency.amountToText(price)
             }
 
-            OptionsContent(
-                loan,
-                { field ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+                OptionsContent(
+                    loan,
+                    { field ->
 
                         var formattedString = field.text
                         try {
@@ -100,36 +108,45 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                             selection = TextRange(field.selection.start + (formattedString.length - field.text.length))
                         )
 
-                    if (formattedString.isNotEmpty())
-                        try {
-                            viewModel.setLoadAmount(formattedString.trimValue().toDouble())
-                        } catch (exception: NumberFormatException) {
-                            exception.printStackTrace()
-                        }
-                },
-                months,
-                { text ->
-                    months = text
-                    if (text.isNotEmpty())
-                        try {
-                            viewModel.setMonths(text.toInt())
-                        } catch (exception: NumberFormatException) {
-                            exception.printStackTrace()
-                        }
-                },
-                percent,
-                { text ->
-                    percent = text
-                    if (text.isNotEmpty())
-                        try {
-                            viewModel.setYearlyPercent(text.toDouble())
-                        } catch (exception: NumberFormatException) {
-                            exception.printStackTrace()
-                        }
-                },
-                paymentText,
-                priceText
-            )
+                        if (formattedString.isNotEmpty())
+                            try {
+                                viewModel.setLoadAmount(formattedString.trimValue().toDouble())
+                            } catch (exception: NumberFormatException) {
+                                exception.printStackTrace()
+                            }
+                    },
+                    months,
+                    { text ->
+                        months = text
+                        if (text.isNotEmpty())
+                            try {
+                                viewModel.setMonths(text.toInt())
+                            } catch (exception: NumberFormatException) {
+                                exception.printStackTrace()
+                            }
+                    },
+                    percent,
+                    { text ->
+                        percent = text
+                        if (text.isNotEmpty())
+                            try {
+                                viewModel.setYearlyPercent(text.toDouble())
+                            } catch (exception: NumberFormatException) {
+                                exception.printStackTrace()
+                            }
+                    },
+                    paymentText,
+                    priceText
+                )
+
+                val chartData by viewModel.chartData.collectAsStateWithLifecycle()
+                ChartContent(
+                    entries = chartData,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+            }
         }
     }
 
@@ -146,6 +163,16 @@ class LoanCalculatorActivity : ComposableActivityBase() {
             paymentText = "$21 832.05",
             priceText = "$2 039 692.21"
         )
+    }
+
+    @Preview
+    @Composable
+    fun ChartContentPreview() {
+        ChartContent(entries = persistentListOf(
+            LoanData(0, YearMonth.now(), 10.0, 1000.0, 1000.0, 0.0),
+            LoanData(1, YearMonth.now().nextMonth, 10.0, 900.0, 1000.0, 50.0),
+            LoanData(2, YearMonth.now().nextMonth, 10.0, 800.0, 1000.0, 100.0),
+        ))
     }
 
     private fun String.trimValue() = this
