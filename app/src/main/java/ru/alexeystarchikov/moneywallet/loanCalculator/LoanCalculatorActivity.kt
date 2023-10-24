@@ -16,12 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsContent
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -70,7 +70,7 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 )
             }
 
-            val currency by viewModel.mainCurrency.collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
+            val currency by viewModel.mainCurrency.collectAsStateWithLifecycle()
             currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(LocalContext.current))
             val payment by viewModel.payment.collectAsStateWithLifecycle()
             val price by viewModel.price.collectAsStateWithLifecycle()
@@ -131,6 +131,21 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 priceText
             )
         }
+    }
+
+    @Preview
+    @Composable
+    fun OptionsContentPreview() {
+        OptionsContent(
+            loanAmount = TextFieldValue("3 200 000"),
+            onLoanAmountTextChange = {},
+            monthsText = "240",
+            onMonthTextChange = {},
+            percentText = "5.6",
+            onPercentTextChange = {},
+            paymentText = "$22 657.54",
+            priceText = "$4 453 222.16"
+        )
     }
 
     private fun String.trimValue() = this

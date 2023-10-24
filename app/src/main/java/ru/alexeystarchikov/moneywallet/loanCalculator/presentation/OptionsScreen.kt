@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -67,10 +68,10 @@ fun OptionsContent(
             )
         }
 
+        Spacer(modifier = Modifier.padding(4.dp))
+
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier.weight(1f),

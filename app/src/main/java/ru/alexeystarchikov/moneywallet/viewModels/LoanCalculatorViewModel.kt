@@ -3,11 +3,16 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.pow
 
@@ -28,14 +33,15 @@ class LoanCalculatorViewModel @Inject constructor(
     private var percent = 0.0
     private var months = 0
 
-    private val mPaymentFlow = MutableStateFlow<BigDecimal?>(null)
-    private val mPriceFlow = MutableStateFlow<BigDecimal?>(null)
-    private val mChartFlow = MutableStateFlow<List<LoanData>>(emptyList())
+    private val _paymentFlow = MutableStateFlow<BigDecimal?>(null)
+    private val _priceFlow = MutableStateFlow<BigDecimal?>(null)
+    private val _chartFlow = MutableStateFlow<List<LoanData>>(emptyList())
 
     val mainCurrency = database.currencyRepo.mainCurrency
-    val payment = mPaymentFlow.asStateFlow()
-    val price = mPriceFlow.asStateFlow()
-    val chartData = mChartFlow.asStateFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Currency.UNKNOWN)
+    val payment = _paymentFlow.asStateFlow()
+    val price = _priceFlow.asStateFlow()
+    val chartData = _chartFlow.asStateFlow()
 
     fun setLoadAmount(value: Double) {
         amount = value
@@ -78,9 +84,9 @@ class LoanCalculatorViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            mPaymentFlow.emit(BigDecimal(payment))
-            mPriceFlow.emit(BigDecimal(price))
-            mChartFlow.emit(chartData)
+            _paymentFlow.emit(BigDecimal(payment))
+            _priceFlow.emit(BigDecimal(price))
+            _chartFlow.emit(chartData)
         }
     }
 }
