@@ -85,20 +85,20 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 loan,
                 { field ->
 
-                    var formattedString = field.text
-                    try {
-                        val originalString = formattedString.trimValue()
-                        val value = originalString.toDouble()
-                        formattedString = formatter.format(value)
+                        var formattedString = field.text
+                        try {
+                            val originalString = formattedString.trimValue()
+                            val value = originalString.toDouble()
+                            formattedString = formatter.format(value)
+                        } catch (nfe: java.lang.NumberFormatException) {
+                            nfe.printStackTrace()
+                        }
 
                         //setting text after format to EditText
                         loan = TextFieldValue(
                             text = formattedString,
                             selection = TextRange(field.selection.start + (formattedString.length - field.text.length))
                         )
-                    } catch (nfe: java.lang.NumberFormatException) {
-                        nfe.printStackTrace()
-                    }
 
                     if (formattedString.isNotEmpty())
                         try {

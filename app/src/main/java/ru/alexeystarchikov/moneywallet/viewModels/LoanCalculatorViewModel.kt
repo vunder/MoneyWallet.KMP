@@ -4,12 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.time.YearMonth
@@ -20,22 +24,13 @@ import kotlin.math.pow
 class LoanCalculatorViewModel @Inject constructor(
     database: MoneyWalletDatabase
 ) : ViewModel() {
-    data class LoanData(
-        val period: Int,
-        val month: YearMonth,
-        val percents: Double,
-        val amountLeft: Double,
-        val balance: Double,
-        val amount: Double
-    )
-
     private var amount = 0.0
     private var percent = 0.0
     private var months = 0
 
     private val _paymentFlow = MutableStateFlow<BigDecimal?>(null)
     private val _priceFlow = MutableStateFlow<BigDecimal?>(null)
-    private val _chartFlow = MutableStateFlow<List<LoanData>>(emptyList())
+    private val _chartFlow = MutableStateFlow<PersistentList<LoanData>>(persistentListOf())
 
     val mainCurrency = database.currencyRepo.mainCurrency
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Currency.UNKNOWN)
@@ -85,7 +80,7 @@ class LoanCalculatorViewModel @Inject constructor(
         viewModelScope.launch {
             _paymentFlow.emit(BigDecimal(payment))
             _priceFlow.emit(BigDecimal(price))
-            _chartFlow.emit(chartData)
+            _chartFlow.emit(chartData.toPersistentList())
         }
     }
 }
