@@ -416,7 +416,7 @@ class TransactionEditViewModel @Inject constructor(
     var account: Account?
         get() = mAccount
         set(account) {
-            if (mAccount!!.id != account!!.id) {
+            if (account != null && mAccount?.id != account.id) {
                 mAccountChanged = true
                 mAccount = account
                 if (mAutoGenerateNumber && (mTransactionId.isEmpty() || mEditAndExecute)) {
