@@ -143,8 +143,8 @@ class LoanCalculatorActivity : ComposableActivityBase() {
             onMonthTextChange = {},
             percentText = "5.6",
             onPercentTextChange = {},
-            paymentText = "$22 657.54",
-            priceText = "$4 453 222.16"
+            paymentText = "$21 832.05",
+            priceText = "$2 039 692.21"
         )
     }
 
