@@ -8,7 +8,7 @@ plugins {
 
     id("com.google.dagger.hilt.android") version "2.48" apply false
 
-    id("com.google.gms.google-services") version "4.3.14" apply false
+    id("com.google.gms.google-services") version "4.4.0" apply false
 
     id("com.github.ben-manes.versions") version "0.47.0" apply false
     id("com.github.triplet.play") version "3.8.4" apply false

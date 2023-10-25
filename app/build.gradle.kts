@@ -493,7 +493,9 @@ dependencies {
     implementation("com.microsoft.appcenter:appcenter-analytics:5.0.2")
     implementation("com.microsoft.appcenter:appcenter-crashes:5.0.2")
     //GoogleAnalytics
-    implementation("com.google.firebase:firebase-analytics-ktx:21.3.0")
+    implementation(platform("com.google.firebase:firebase-bom:32.4.0"))
+    implementation("com.google.firebase:firebase-analytics-ktx")
+    implementation("com.google.firebase:firebase-firestore-ktx")
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
