@@ -337,7 +337,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycle_version")
 
-    implementation("androidx.recyclerview:recyclerview:1.3.1")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.preference:preference-ktx:1.2.1")
@@ -360,8 +360,8 @@ dependencies {
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hilt_version")
     ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
-    implementation("androidx.hilt:hilt-work:1.1.0-beta01") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.1.0-beta01") // for WorkManager injection
+    implementation("androidx.hilt:hilt-work:1.1.0-rc01") // for WorkManager injection
+    ksp("androidx.hilt:hilt-compiler:1.1.0-rc01") // for WorkManager injection
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
@@ -386,7 +386,7 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
 
     //Material
-    implementation("com.google.android.material:material:1.9.0")
+    implementation("com.google.android.material:material:1.10.0")
 
     //Compose
     val composeBom = platform("androidx.compose:compose-bom:2023.09.00")
@@ -433,7 +433,7 @@ dependencies {
     huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.2.0")
-    googleImplementation("com.google.android.gms:play-services-maps:18.1.0")
+    googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
     googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     googleImplementation("com.google.android.gms:play-services-basement:18.2.0")
     googleImplementation("com.google.android.gms:play-services-location:21.0.1")
@@ -445,7 +445,7 @@ dependencies {
     googleImplementation("com.google.android.play:review-ktx:2.0.1")
     googleImplementation("com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6")
     //Amazon
-    amazonImplementation("com.google.android.gms:play-services-maps:18.1.0")
+    amazonImplementation("com.google.android.gms:play-services-maps:18.2.0")
     amazonImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
@@ -453,7 +453,7 @@ dependencies {
     rustoreImplementation("ru.rustore.sdk:pushclient:0.6.0")
     rustoreImplementation("ru.rustore.sdk:review:0.1.6")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    rustoreImplementation("com.google.android.gms:play-services-maps:18.1.0")
+    rustoreImplementation("com.google.android.gms:play-services-maps:18.2.0")
     rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     rustoreImplementation("com.google.android.gms:play-services-location:21.0.1")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
