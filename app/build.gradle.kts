@@ -394,7 +394,7 @@ dependencies {
     androidTestImplementation(composeBom)
     implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
     //To combine View and Compose
-    implementation("androidx.compose.ui:ui")
+//    implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
@@ -493,7 +493,7 @@ dependencies {
     implementation("com.microsoft.appcenter:appcenter-analytics:5.0.2")
     implementation("com.microsoft.appcenter:appcenter-crashes:5.0.2")
     //GoogleAnalytics
-    implementation("com.google.firebase:firebase-analytics-ktx:21.4.0")
+    implementation("com.google.firebase:firebase-analytics-ktx:21.3.0")
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
