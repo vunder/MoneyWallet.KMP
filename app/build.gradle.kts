@@ -345,7 +345,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0-beta02")
-    implementation("androidx.activity:activity-ktx:1.7.2")
+    implementation("androidx.activity:activity-ktx:1.8.0")
     implementation("androidx.fragment:fragment-ktx:1.6.1")
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
     implementation("androidx.paging:paging-compose:3.3.0-alpha02")
@@ -394,7 +394,8 @@ dependencies {
     androidTestImplementation(composeBom)
     implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
     //To combine View and Compose
-//    implementation("androidx.compose.ui:ui:$compose_version")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
     // Android Studio Preview support
@@ -404,7 +405,7 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // Optional - Integration with activities
-    implementation("androidx.activity:activity-compose:1.7.2")
+    implementation("androidx.activity:activity-compose:1.8.0")
     // Optional - Integration with ViewModels
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
@@ -477,9 +478,6 @@ dependencies {
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
     implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
     implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
-    // Vico charts
-    implementation("com.patrykandpatrick.vico:compose:1.12.0")
-    implementation("com.patrykandpatrick.vico:compose-m3:1.12.0")
 
     implementation("com.github.vunder:dotmimsync:1.0.4")
 
@@ -495,7 +493,7 @@ dependencies {
     implementation("com.microsoft.appcenter:appcenter-analytics:5.0.2")
     implementation("com.microsoft.appcenter:appcenter-crashes:5.0.2")
     //GoogleAnalytics
-    implementation("com.google.firebase:firebase-analytics-ktx:21.3.0")
+    implementation("com.google.firebase:firebase-analytics-ktx:21.4.0")
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
