@@ -776,7 +776,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="loan_calculator_title">Loan calculator</string>
     <string name="loan_calculator_amount">Loan amount</string>
     <string name="loan_calculator_months_count">Months count</string>
-    <string name="loan_calculator_yearly_percent">Yearly percent</string>
+    <string name="loan_calculator_yearly_percent">Annual percent</string>
     <string name="loan_calculator_monthly_payment">Payment</string>
     <string name="loan_calculator_loan_price">Price</string>
 
