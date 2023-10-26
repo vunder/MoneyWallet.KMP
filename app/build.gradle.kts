@@ -394,8 +394,8 @@ dependencies {
     androidTestImplementation(composeBom)
     implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
     //To combine View and Compose
-//    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-viewbinding")
+    implementation("androidx.compose.ui:ui")
+//    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
     // Android Studio Preview support

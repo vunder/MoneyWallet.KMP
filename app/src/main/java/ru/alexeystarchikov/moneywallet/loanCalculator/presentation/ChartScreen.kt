@@ -5,12 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.viewinterop.AndroidViewBinding
+import androidx.compose.ui.viewinterop.AndroidView
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import kotlinx.collections.immutable.PersistentList
-import ru.alexeystarchikov.moneywallet.databinding.FragmentLoanCalculatorChartBinding
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 
 @Composable
@@ -20,18 +19,18 @@ fun ChartContent(
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
 
-    AndroidViewBinding(
+    AndroidView(
         modifier = modifier,
-        factory = { inflater, group, parent ->
-            FragmentLoanCalculatorChartBinding.inflate(inflater, group, parent).apply {
-                chart.legend.isEnabled = false
-                chart.description.isEnabled = false
-                chart.xAxis.textColor = textColor
-                chart.axisLeft.textColor = textColor
-                chart.axisRight.textColor = textColor
+        factory = { context ->
+            com.github.mikephil.charting.charts.BarChart(context).apply {
+                legend.isEnabled = false
+                description.isEnabled = false
+                xAxis.textColor = textColor
+                axisLeft.textColor = textColor
+                axisRight.textColor = textColor
             }
         },
-        update = {
+        update = { chart ->
             val entries1: MutableList<BarEntry> = ArrayList()
             val entries2: MutableList<BarEntry> = ArrayList()
             for (item in entries) {
