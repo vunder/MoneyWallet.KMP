@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -16,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 
@@ -32,6 +33,7 @@ fun getReportFrequencySettingsValue(value: ReportFrequency) =
         }
     )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportFrequencySelectDialog(
     selectedItem: ReportFrequency,
@@ -46,7 +48,7 @@ fun ReportFrequencySelectDialog(
             ReportFrequency.FiscalYear to R.string.report_settings_report_frequency_fiscal_year
         )
     }
-    Dialog(onDismissRequest = { onSelect(null) }) {
+    AlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
