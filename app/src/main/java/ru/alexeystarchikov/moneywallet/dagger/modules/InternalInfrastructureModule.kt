@@ -9,8 +9,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
-import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
+import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
@@ -52,4 +54,9 @@ class InternalInfrastructureModule {
     @Provides
     @Singleton
     fun provideTimeService(): TimeService = TimeServiceImpl()
+
+    @Provides
+    @Singleton
+    fun provideScreenLogger(@ApplicationContext context: Context): ScreenLogger =
+        ScreenLoggerImpl(context)
 }

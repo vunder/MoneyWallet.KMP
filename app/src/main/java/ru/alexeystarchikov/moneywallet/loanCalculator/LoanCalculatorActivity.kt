@@ -30,6 +30,7 @@ import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartContent
@@ -39,6 +40,7 @@ import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.time.YearMonth
 import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LoanCalculatorActivity : ComposableActivityBase() {

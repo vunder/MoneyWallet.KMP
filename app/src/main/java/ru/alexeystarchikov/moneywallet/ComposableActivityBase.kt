@@ -6,10 +6,27 @@ import android.view.MenuItem
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
+import dagger.hilt.android.AndroidEntryPoint
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import javax.inject.Inject
 
+@AndroidEntryPoint
 abstract class ComposableActivityBase : AppCompatActivity() {
+    @Inject
+    lateinit var screenLogger: ScreenLogger
+
+    override fun onStart() {
+        super.onStart()
+        screenLogger.pageStart(this.javaClass.simpleName, this.javaClass.name)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        screenLogger.pageEnd(this.javaClass.simpleName)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
