@@ -89,6 +89,7 @@
             android:exported="false"
             android:label="@string/loan_calculator_title" />
         <activity android:name=".Reports.ReportsActivity" android:exported="false" />
+        <activity android:name=".Reports.ComposeReportsActivity" android:exported="false" />
         <activity
             android:name=".CatalogsActivity"
             android:label="@string/catalogs_activity_title"

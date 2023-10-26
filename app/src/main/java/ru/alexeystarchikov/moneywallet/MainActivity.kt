@@ -34,7 +34,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.Reports.ComposeReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
@@ -322,6 +322,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 }
             }
         })
+        val reportsIntent = Intent(this, ComposeReportsActivity::class.java)
+        startActivity(reportsIntent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -411,7 +413,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
             }
 
             R.id.main_top_menu_reports -> {
-                val reportsIntent = Intent(this, ReportsActivity::class.java)
+                val reportsIntent = Intent(this, ComposeReportsActivity::class.java)
                 startActivity(reportsIntent)
                 true
             }
