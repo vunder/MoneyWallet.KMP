@@ -82,7 +82,7 @@ fun ReportsScreen(
         )
 
     LazyColumn {
-        val customReports = reports.filter { !it.ConfigName.isNullOrBlank() }
+        val customReports = reports.filter { !it.configName.isNullOrBlank() }
         if (customReports.isNotEmpty())
             stickyHeader {
                 ReportGroupHeader(
@@ -91,7 +91,7 @@ fun ReportsScreen(
             }
         items(
             count = customReports.size,
-            key = { customReports[it].ConfigName ?: "" }
+            key = { customReports[it].configName ?: "" }
         ) {
             ReportItem(
                 presenter = customReports[it],
@@ -103,7 +103,7 @@ fun ReportsScreen(
             )
         }
 
-        val standardReports = reports.filter { it.ConfigName.isNullOrBlank() }
+        val standardReports = reports.filter { it.configName.isNullOrBlank() }
         if (standardReports.isNotEmpty())
             stickyHeader {
                 ReportGroupHeader(
@@ -112,7 +112,7 @@ fun ReportsScreen(
             }
         items(
             count = standardReports.size,
-            key = { standardReports[it].ReportType.name }
+            key = { standardReports[it].reportType.name }
         ) {
             ReportItem(
                 presenter = standardReports[it],
@@ -153,7 +153,7 @@ fun ReportItem(
             .combinedClickable(
                 onClick = { onClick(presenter) },
                 onLongClick = {
-                    if (!presenter.ConfigName.isNullOrBlank())
+                    if (!presenter.configName.isNullOrBlank())
                         onShowMenu(presenter)
                 }
             )
@@ -164,7 +164,7 @@ fun ReportItem(
                 .padding(start = 8.dp),
             maxLines = 1,
             fontSize = 24.sp,
-            text = presenter.Name,
+            text = presenter.name,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
@@ -172,7 +172,7 @@ fun ReportItem(
                 .padding(start = 8.dp),
             maxLines = 1,
             fontSize = 16.sp,
-            text = presenter.Description ?: "",
+            text = presenter.description ?: "",
             color = MaterialTheme.colorScheme.onSurface
         )
     }
@@ -200,7 +200,7 @@ fun BottomSheet(
             overflow = TextOverflow.Ellipsis,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            text = presenter.Name
+            text = presenter.name
         )
 
         Divider(
@@ -239,7 +239,7 @@ fun ReportRemoveDialog(
     AlertDialog(
         icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
         title = { Text(stringResource(id = R.string.report_delete_title)) },
-        text = { Text(stringResource(id = R.string.report_delete_message, presenter.Name)) },
+        text = { Text(stringResource(id = R.string.report_delete_message, presenter.name)) },
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(id = R.string.dialog_no))
