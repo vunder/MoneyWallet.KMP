@@ -44,7 +44,7 @@ open class CustomReportViewModel @Inject constructor(
     var presenter: ReportPresenter? = null
         private set
     private val _reportTitleFlow = MutableSharedFlow<String>(1)
-    private val _totalValueTextFlow = MutableSharedFlow<String>(1)
+    private val _totalValueTextFlow = MutableStateFlow("")
     private val _selectedChartItemFlow = MutableSharedFlow<ChartItem>(1)
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
@@ -93,7 +93,7 @@ open class CustomReportViewModel @Inject constructor(
 
     fun getItems(): List<ChartItem>? = reportItems
 
-    fun totalValueText() = _totalValueTextFlow.asSharedFlow()
+    fun totalValueText() = _totalValueTextFlow.asStateFlow()
     fun reportTitle() = _reportTitleFlow.asSharedFlow()
     fun progress() = _progressFlow.asSharedFlow()
 
@@ -110,9 +110,7 @@ open class CustomReportViewModel @Inject constructor(
     open suspend fun updateInternal(currency: Currency) {}
 
     fun updateTotalValueText(value: String) =
-        viewModelScope.launch {
-            _totalValueTextFlow.emit(value)
-        }
+        _totalValueTextFlow.update { value }
 
     fun refreshIfChanged() {
         if (configurationChanged) {
@@ -404,7 +402,8 @@ open class CustomReportViewModel @Inject constructor(
 
     fun getTransactions() = selectedChartItem()
         .flatMapLatest {
-            val factory = database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
+            val factory =
+                database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
             val config = PagingConfig(
                 enablePlaceholders = true,
                 prefetchDistance = 50,
