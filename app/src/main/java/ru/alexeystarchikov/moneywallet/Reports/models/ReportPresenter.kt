@@ -1,27 +1,31 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
+import android.os.Bundle
+import androidx.core.os.bundleOf
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import java.io.Serializable
 
-class ReportPresenter : Serializable {
-    var ReportType: Class<out CustomReportViewModel>
-    var Name: String
-    var Description: String? = null
-    var ConfigName: String? = null
+data class ReportPresenter(
+    val reportType: Class<out CustomReportViewModel>,
+    val name: String,
+    val description: String? = null,
+    val configName: String? = null
+) {
+    fun serialize() =
+        bundleOf(
+            "type" to reportType.name,
+            "name" to name,
+            "description" to description,
+            "config" to configName
+        )
 
-    constructor(type: Class<out CustomReportViewModel>, name: String, description: String?) {
-        ReportType = type
-        Name = name
-        Description = description
-    }
-
-    constructor(
-        type: Class<out CustomReportViewModel>, name: String, description: String?,
-        configName: String?
-    ) {
-        ReportType = type
-        Name = name
-        Description = description
-        ConfigName = configName
+    companion object {
+        fun Bundle.deserialize(): ReportPresenter =
+            ReportPresenter(
+                Class.forName(getString("type") ?: "")
+                    .asSubclass(CustomReportViewModel::class.java),
+                getString("name") ?: "",
+                getString("description"),
+                getString("config")
+            )
     }
 }

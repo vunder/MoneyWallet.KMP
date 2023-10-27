@@ -6,7 +6,12 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -25,9 +30,9 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
@@ -36,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.File
-import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -97,9 +101,9 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                 save(
                     this,
                     appWidgetId,
-                    reportItem.Presenter.ConfigName,
-                    reportItem.Presenter.ReportType.name,
-                    reportItem.Presenter.Name,
+                    reportItem.Presenter.configName,
+                    reportItem.Presenter.reportType.name,
+                    reportItem.Presenter.name,
                     reportItem.mode
                 )
                 launchReportUpdater(this, appWidgetId)
@@ -139,8 +143,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
                     for (i in adapter!!.mItems.indices) {
                         if (adapter!!.mItems[i] is ReportItem) {
                             val reportItem = adapter!!.mItems[i] as ReportItem
-                            if (reportItem.Presenter.ConfigName == presenter.ConfigName &&
-                                reportItem.Presenter.ReportType == presenter.ReportType
+                            if (reportItem.Presenter.configName == presenter.configName &&
+                                reportItem.Presenter.reportType == presenter.reportType
                             ) {
                                 reportItem.selected = true
                                 reportItem.mode = getMode(this@ReportWidgetConfigureActivity, appWidgetId)
@@ -193,8 +197,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
         fun bind(reportItem: ReportItem) {
             ri = reportItem
-            mName.text = ri!!.Presenter.Name
-            mDescription.text = ri!!.Presenter.Description
+            mName.text = ri!!.Presenter.name
+            mDescription.text = ri!!.Presenter.description
             selectionImageView.visibility = if (ri!!.selected) View.VISIBLE else View.GONE
             viewTypeImageView.visibility = if (ri!!.selected) View.VISIBLE else View.GONE
             if (ri!!.selected) {
@@ -310,14 +314,14 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             //Adding custom reports
             for (presenter in reports) {
                 val className =
-                    presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.")
+                    presenter.reportType.name.replace(".ViewModels.", ".widget.renders.")
                         .replace("ViewModel", "Render")
                 val clazz: Class<*>? = try {
                     Class.forName(className)
                 } catch (e: ClassNotFoundException) {
                     null
                 }
-                if (!presenter.ConfigName.isNullOrBlank() && clazz != null) {
+                if (!presenter.configName.isNullOrBlank() && clazz != null) {
                     mItems.add(
                         ReportItem(
                             presenter,
@@ -338,14 +342,14 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
             //Adding standard reports
             for (presenter in reports) {
                 val className =
-                    presenter.ReportType.name.replace(".ViewModels.", ".widget.renders.")
+                    presenter.reportType.name.replace(".ViewModels.", ".widget.renders.")
                         .replace("ViewModel", "Render")
                 val clazz: Class<*>? = try {
                     Class.forName(className)
                 } catch (e: ClassNotFoundException) {
                     null
                 }
-                if (presenter.ConfigName.isNullOrBlank() && clazz != null) {
+                if (presenter.configName.isNullOrBlank() && clazz != null) {
                     mItems.add(
                         ReportItem(
                             presenter,

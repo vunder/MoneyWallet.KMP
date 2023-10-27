@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
-import android.os.Build
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
@@ -18,11 +22,18 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.Reports.views.*
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter.Companion.deserialize
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportBarView
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportLineView
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportViewBarFragment
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportViewLineFragment
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportViewListFragment
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportViewPieFragment
+import ru.alexeystarchikov.moneywallet.Reports.views.ReportViewTransactionsFragment
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBinding
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import javax.inject.Inject
@@ -42,13 +53,10 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arguments?.getSerializable("presenter", ReportPresenter::class.java)
-        else
-            arguments?.getSerializable("presenter") as? ReportPresenter
+        val presenter = arguments?.deserialize()
         if (presenter != null) {
             viewModel =
-                ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
+                ViewModelProvider(requireActivity(), viewModelFactory)[presenter.reportType]
             viewModel!!.setPresenter(presenter, requireActivity())
         }
         if (viewModel == null) {
@@ -183,7 +191,7 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
         val prefix = viewModel!!.javaClass.name
             .replace("ReportViewModel", "")
             .replace(".ViewModels.", ".views.")
-            val args = bundleOf("presenter" to viewModel!!.presenter!!)
+            val args = viewModel!!.presenter!!.serialize()
         when (id) {
             R.id.report_view_line -> try {
                 val klass = Class.forName(prefix + ReportViewLineFragment::class.java.simpleName)
@@ -266,7 +274,7 @@ class ReportViewFragment : FragmentBase(), MenuProvider {
 
         fun newInstance(presenter: ReportPresenter): ReportViewFragment =
             ReportViewFragment().apply {
-                arguments = bundleOf("presenter" to presenter)
+                arguments = presenter.serialize()
             }
     }
 }

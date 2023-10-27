@@ -41,7 +41,7 @@ class ReportsActivity : FragmentActivityBase() {
                     ViewModelProvider(
                         this@ReportsActivity,
                         mViewModelFactory
-                    )[presenter.ReportType]
+                    )[presenter.reportType]
                 vm.setPresenter(
                     presenter,
                     this@ReportsActivity,
@@ -64,7 +64,7 @@ class ReportsActivity : FragmentActivityBase() {
                                 R.id.fragment_container,
                                 ReportViewFragment.newInstance(presenter)
                             )
-                            .addToBackStack(presenter.ReportType.simpleName + "." + presenter.ConfigName)
+                            .addToBackStack(presenter.reportType.simpleName + "." + presenter.configName)
                             .commit()
                     } else {
                         supportFragmentManager

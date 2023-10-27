@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter.Companion.deserialize
 import ru.alexeystarchikov.moneywallet.databinding.DialogReportNewCustomReportBinding
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 import java.util.*
@@ -41,12 +42,9 @@ class NewCustomReportDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arguments?.getSerializable("presenter", ReportPresenter::class.java)
-        else
-            arguments?.getSerializable("presenter") as? ReportPresenter
+        val presenter = arguments?.deserialize()
         if (presenter != null) {
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.reportType]
             viewModel?.setPresenter(presenter, requireActivity())
         }
     }
@@ -78,8 +76,8 @@ class NewCustomReportDialogFragment : DialogFragment() {
     }
 
     private fun setupDialog() {
-        binding.reportName.setText(viewModel!!.presenter!!.Name)
-        binding.reportDescription.setText(viewModel!!.presenter!!.Description)
+        binding.reportName.setText(viewModel!!.presenter!!.name)
+        binding.reportDescription.setText(viewModel!!.presenter!!.description)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 binding.reportName.textChangesFlow()
@@ -106,12 +104,12 @@ class NewCustomReportDialogFragment : DialogFragment() {
     companion object {
         fun createCustomReport(presenter: ReportPresenter, fragmentManager: FragmentManager?) = channelFlow {
             val dialog = NewCustomReportDialogFragment()
-            dialog.arguments = bundleOf("presenter" to presenter)
+            dialog.arguments = presenter.serialize()
             dialog.okListener = View.OnClickListener {
                 if (!dialog.binding.reportName.text.isNullOrBlank() && !dialog.binding.reportDescription.text.isNullOrBlank()) {
                     val currentPresenter = dialog.viewModel!!.presenter
                     val newPresenter = ReportPresenter(
-                        currentPresenter!!.ReportType,
+                        currentPresenter!!.reportType,
                         dialog.binding.reportName.text.toString(),
                         dialog.binding.reportDescription.text.toString(),
                         UUID.randomUUID().toString()

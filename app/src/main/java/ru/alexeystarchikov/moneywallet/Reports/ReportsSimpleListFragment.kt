@@ -56,7 +56,7 @@ class ReportsSimpleListFragment : FragmentBase() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch {
                     viewModel?.reports?.filterNotNull()?.collect {
-                        reportList = it.sortedBy { x -> x.ConfigName.isNullOrBlank() }
+                        reportList = it.sortedBy { x -> x.configName.isNullOrBlank() }
                         binding.reportSpinner.adapter =
                             ReportAdapter(requireContext(), reportList!!)
                         binding.reportSpinner.onItemSelectedListener =
@@ -133,8 +133,8 @@ class ReportsSimpleListFragment : FragmentBase() {
             }
             val presenter: ReportPresenter? = getItem(position)
             if (presenter != null) {
-                holder.nameTextView.text = presenter.Name
-                holder.descriptionTextView.text = if (fullName) presenter.Description else null
+                holder.nameTextView.text = presenter.name
+                holder.descriptionTextView.text = if (fullName) presenter.description else null
             }
             return rowView!!
         }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
-import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
@@ -39,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter.Companion.deserialize
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CategoriesSelectDialog
@@ -90,12 +90,9 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arguments?.getSerializable("presenter", ReportPresenter::class.java)
-        else
-            arguments?.getSerializable("presenter") as? ReportPresenter
+        val presenter = arguments?.deserialize()
         if (presenter != null) {
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.reportType]
         }
     }
 
@@ -497,10 +494,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
         when (menuItem.itemId) {
             R.id.save_new_report -> {
                 lifecycleScope.launch {
-                    val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                        arguments?.getSerializable("presenter", ReportPresenter::class.java)
-                    else
-                        arguments?.getSerializable("presenter") as? ReportPresenter
+                    val presenter = arguments?.deserialize()
                     NewCustomReportDialogFragment.createCustomReport(
                         presenter!!,
                         requireActivity().supportFragmentManager
@@ -546,7 +540,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
     companion object {
         fun newInstance(presenter: ReportPresenter): ReportSettingsFragment =
             ReportSettingsFragment().apply {
-                arguments = bundleOf("presenter" to presenter)
+                arguments = presenter.serialize()
             }
     }
 }

@@ -10,7 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter.Companion.deserialize
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
 
@@ -27,12 +27,9 @@ abstract class ReportViewFragmentBase : ComposableFragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val presenter = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arguments?.getSerializable("presenter", ReportPresenter::class.java)
-        else
-            arguments?.getSerializable("presenter") as? ReportPresenter
+        val presenter = arguments?.deserialize()
         if (presenter != null) {
-            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.ReportType]
+            viewModel = ViewModelProvider(requireActivity(), viewModelFactory)[presenter.reportType]
             viewModel.setPresenter(presenter, requireActivity())
         }
         if (!::viewModel.isInitialized) {

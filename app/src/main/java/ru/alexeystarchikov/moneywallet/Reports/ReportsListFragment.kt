@@ -66,7 +66,7 @@ class ReportsListFragment : ComposableFragmentBase() {
                             ReportWidgetConfigureActivity.load(requireContext(), widgetId)
                                 ?.let { presenter ->
                                     reports
-                                        .firstOrNull { p -> p.ReportType == presenter.ReportType && p.ConfigName == presenter.ConfigName }
+                                        .firstOrNull { p -> p.reportType == presenter.reportType && p.configName == presenter.configName }
                                         ?.let { p -> mViewModel?.selectReport(p) }
                                 }
                         }

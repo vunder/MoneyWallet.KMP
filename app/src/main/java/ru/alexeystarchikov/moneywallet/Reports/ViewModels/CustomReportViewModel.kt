@@ -22,15 +22,27 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
-import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.time.YearMonth
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 open class CustomReportViewModel @Inject constructor(
@@ -69,7 +81,7 @@ open class CustomReportViewModel @Inject constructor(
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         viewModelScope.launch {
-            _reportTitleFlow.emit(presenter.Name)
+            _reportTitleFlow.emit(presenter.name)
         }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
@@ -78,7 +90,7 @@ open class CustomReportViewModel @Inject constructor(
                         String.format(
                             "Report_%s_%s",
                             this.javaClass.name,
-                            if (presenter.ConfigName.isNullOrBlank()) "Default" else presenter.ConfigName
+                            if (presenter.configName.isNullOrBlank()) "Default" else presenter.configName
                         ),
                         Context.MODE_PRIVATE
                     )
@@ -354,7 +366,7 @@ open class CustomReportViewModel @Inject constructor(
         val reportKey = String.format(
             "Report_%s_%s",
             this.javaClass.name,
-            if (presenter!!.ConfigName.isNullOrBlank()) "Default" else presenter!!.ConfigName
+            if (presenter!!.configName.isNullOrBlank()) "Default" else presenter!!.configName
         )
         val preferences = context.getSharedPreferences(
             reportKey,
