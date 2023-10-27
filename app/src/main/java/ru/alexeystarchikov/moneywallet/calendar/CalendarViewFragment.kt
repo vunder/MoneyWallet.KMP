@@ -220,7 +220,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 )
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 30 / 255f)
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f)
             ),
             navigationIcon = {
                 IconButton(onClick = {
