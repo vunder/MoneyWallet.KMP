@@ -392,12 +392,13 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2023.09.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
-    implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.navigation:navigation-compose")
+    implementation("androidx.constraintlayout:constraintlayout-compose")
     //To combine View and Compose
     implementation("androidx.compose.ui:ui")
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
-    implementation("androidx.compose.material3:material3")
     // Android Studio Preview support
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
@@ -473,9 +474,10 @@ dependencies {
     implementation("com.kizitonwose.calendar:compose:2.4.0")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
     implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
-    //FlowBus
+    // FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
+    // Compose helpers
     implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
     implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
 
