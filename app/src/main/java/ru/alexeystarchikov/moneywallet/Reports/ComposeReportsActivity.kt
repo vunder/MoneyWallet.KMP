@@ -31,28 +31,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import javax.inject.Inject
-import kotlin.math.exp
 
 @AndroidEntryPoint
 class ComposeReportsActivity : ComponentActivity() {
     @Inject
     lateinit var screenLogger: ScreenLogger
+
+    @Inject
+    lateinit var viewModelFactory: ViewModelProvider.Factory
+
+    @Inject
+    lateinit var database: MoneyWalletDatabase
+
     private val _viewModel: ReportsViewModel by viewModels()
 
     override fun onStart() {
@@ -139,7 +146,19 @@ class ComposeReportsActivity : ComponentActivity() {
                                 Icon(Icons.Default.Settings, contentDescription = null)
                             }
                         else if (isReportSettings) {
+                            val viewModel = ViewModelProvider(
+                                this@ComposeReportsActivity,
+                                viewModelFactory
+                            )[selectedReport.reportType]
+                            viewModel.setPresenter(
+                                selectedReport,
+                                this@ComposeReportsActivity,
+                                false,
+                                true
+                            )
+
                             var expanded by remember { mutableStateOf(false) }
+                            val changed = remember { viewModel.configuration.changed() }
 
                             IconButton(onClick = { expanded = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
@@ -150,11 +169,13 @@ class ComposeReportsActivity : ComponentActivity() {
                                 onDismissRequest = { expanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("new") },
+                                    enabled = changed,
+                                    text = { Text(stringResource(R.string.report_settings_save_new_report)) },
                                     onClick = { expanded = false }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("overwrite") },
+                                    enabled = changed,
+                                    text = { Text(stringResource(R.string.report_settings_replace_existing_report)) },
                                     onClick = { expanded = false }
                                 )
                             }
@@ -209,29 +230,23 @@ class ComposeReportsActivity : ComponentActivity() {
                 )
             }
 
-            val reportArguments = listOf(
-                navArgument("class") {
-                    type = NavType.StringType
-                    nullable = false
-                },
-                navArgument("name") {
-                    type = NavType.StringType
-                    nullable = false
-                },
-                navArgument("config") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                }
-            )
+//            val reportArguments = listOf(
+//                navArgument("class") {
+//                    type = NavType.StringType
+//                    nullable = false
+//                },
+//                navArgument("name") {
+//                    type = NavType.StringType
+//                    nullable = false
+//                },
+//                navArgument("config") {
+//                    type = NavType.StringType
+//                    nullable = true
+//                    defaultValue = null
+//                }
+//            )
 
-            composable(
-                route = Screen.ReportScreen.route// + "/{class}/{name}?config={config}",
-//                arguments = reportArguments
-            ) {
-                val clazz = it.arguments?.getString("class") ?: ""
-                val name = it.arguments?.getString("name") ?: ""
-                val config = it.arguments?.getString("config") ?: ""
+            composable(route = Screen.ReportScreen.route) {
                 Column {
                     Text(text = "class=${selectedReport.reportType.name}")
                     Text(text = "name=${selectedReport.name}")
@@ -239,15 +254,17 @@ class ComposeReportsActivity : ComponentActivity() {
                 }
             }
 
-            composable(
-                route = Screen.ReportSettingsScreen.route// + "/{class}/{name}?config={config}",
-//                arguments = reportArguments
-            ) {}
+            composable(route = Screen.ReportSettingsScreen.route) {
+                val viewModel = ViewModelProvider(
+                    this@ComposeReportsActivity,
+                    viewModelFactory
+                )[selectedReport.reportType]
+                viewModel.setPresenter(selectedReport, this@ComposeReportsActivity)
 
-            composable(
-                route = Screen.ReportTransactionsScreen.route// + "/{class}/{name}?config={config}",
-//                arguments = reportArguments
-            ) {}
+                ReportSettings(viewModel, database)
+            }
+
+            composable(route = Screen.ReportTransactionsScreen.route) {}
         }
     }
 }
