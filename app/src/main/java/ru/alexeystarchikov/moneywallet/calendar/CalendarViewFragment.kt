@@ -13,8 +13,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,17 +56,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.DialogProperties
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
@@ -90,10 +98,13 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
@@ -457,34 +468,24 @@ class CalendarViewFragment : ComposableFragmentBase() {
             else
                 Color.Transparent
         }
+        val localDensity = LocalDensity.current
 
-        ConstraintLayout(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 5.dp)
                 .clickable(onClick = onClick)
+                .padding(vertical = 5.dp)
+                .drawBehind {
+                    drawRect(
+                        color = highlightColor,
+                        size = this.size.copy(width = 10 * localDensity.density)
+                    )
+                }
         ) {
-            val (highlight, iconAndDateLayout, categoryLayout, amountLayout) = createRefs()
-
             Row(
                 modifier = Modifier
-                    .constrainAs(highlight) {
-                        height = Dimension.fillToConstraints
-                        top.linkTo(parent.top)
-                        start.linkTo(parent.start)
-                        bottom.linkTo(parent.bottom)
-                    }
-                    .width(10.dp)
-                    .background(color = highlightColor)
-            ) {}
-            Row(
-                modifier = Modifier
-                    .constrainAs(iconAndDateLayout) {
-                        height = Dimension.fillToConstraints
-                        top.linkTo(parent.top)
-                        start.linkTo(highlight.end)
-                        bottom.linkTo(parent.bottom)
-                    }
+                    .fillMaxHeight()
+                    .padding(start = 10.dp)
             ) {
                 val once = item.transaction.type === ScheduleType.Once
                 DrawableResource(
@@ -513,12 +514,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
             Column(
                 modifier = Modifier
-                    .constrainAs(categoryLayout) {
-                        width = Dimension.fillToConstraints
-                        start.linkTo(iconAndDateLayout.end, margin = 8.dp)
-                        end.linkTo(amountLayout.start, margin = 8.dp)
-                        top.linkTo(parent.top)
-                    }
+                    .fillMaxHeight()
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
             ) {
                 //Category or transfer
                 val categoryText = getScheduleCategoryString(item)
@@ -563,12 +561,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         color = MaterialTheme.colorScheme.onSurface,
                     )
             }
+
             Column(
-                modifier = Modifier
-                    .constrainAs(amountLayout) {
-                        end.linkTo(parent.end)
-                        top.linkTo(parent.top)
-                    },
+                modifier = Modifier,
                 horizontalAlignment = Alignment.End
             ) {
                 Text(
@@ -859,6 +854,30 @@ class CalendarViewFragment : ComposableFragmentBase() {
             )
         }
         return item.receiverName ?: ""
+    }
+
+    @Preview(heightDp = 80)
+    @Composable
+    fun ScheduledTransactionItemPreview() {
+        _dateFormat = SimpleDateFormat(
+            "dd.MM",
+            Locale.getDefault()
+        )
+
+        ScheduledTransactionItem(
+            ScheduleDetails(
+                transaction = ScheduledTransaction(
+                    memo = "Some new clothes"
+                ),
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife",
+                currencyID = emptyGuid(),
+                currency = Currency.UNKNOWN
+            ),
+            {}
+        )
     }
 
     private fun Context.getColorFromAttrs(attr: Int): TypedValue {
