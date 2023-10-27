@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,50 +22,48 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
 
 class ReportViewListFragment : ReportViewFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-        ConstraintLayout(
+        val combinedData by combine(viewModel.chartItems(), viewModel.reportCurrency())
+        { p1, p2 -> Pair(p1, p2) }
+            .collectAsStateWithLifecycle(
+                initialValue = Pair(
+                    persistentListOf(),
+                    Currency.UNKNOWN
+                )
+            )
+        val (chartItems, reportCurrency) = combinedData
+        val totalValueText by viewModel.totalValueText().collectAsStateWithLifecycle()
+
+        ReportListResults(chartItems, reportCurrency, totalValueText)
+    }
+
+    @Composable
+    fun ReportListResults(
+        chartItems: PersistentList<ChartItem>,
+        reportCurrency: Currency,
+        totalValueText: String
+    ) {
+        Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            val (list, total) = createRefs()
-
             // List
-            val combinedData by combine(viewModel.chartItems(), viewModel.reportCurrency())
-            { p1, p2 -> Pair(p1, p2) }
-                .collectAsStateWithLifecycle(
-                    initialValue = Pair(
-                        persistentListOf(),
-                        Currency.UNKNOWN
-                    )
-                )
-            val (chartItems, reportCurrency) = combinedData
-            val totalValueText by viewModel.totalValueText()
-                .collectAsStateWithLifecycle(initialValue = "")
-
             LazyColumn(
-                modifier = Modifier.constrainAs(list) {
-                    width = Dimension.fillToConstraints
-                    height = Dimension.fillToConstraints
-                    top.linkTo(parent.top)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                    if (totalValueText.isNotBlank())
-                        bottom.linkTo(total.top)
-                    else
-                        bottom.linkTo(parent.bottom)
-                }
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
                 items(
                     count = chartItems.size,
@@ -72,7 +71,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                 ) { index ->
                     ChartItemRow(
                         item = chartItems[index],
-                        currency = reportCurrency
+                        amountFormatProvider = { reportCurrency.amountToText(it) }
                     ) {
                         viewModel.setChartItem(it)
                     }
@@ -83,18 +82,18 @@ class ReportViewListFragment : ReportViewFragmentBase() {
             if (totalValueText.isNotBlank())
                 TotalValueRow(
                     modifier = Modifier
-                        .constrainAs(total) {
-                            start.linkTo(parent.start)
-                            end.linkTo(parent.end)
-                            bottom.linkTo(parent.bottom)
-                        },
+                        .fillMaxWidth(),
                     text = totalValueText
                 )
         }
     }
 
     @Composable
-    fun ChartItemRow(item: ChartItem, currency: Currency, onClick: (ChartItem) -> Unit) {
+    fun ChartItemRow(
+        item: ChartItem,
+        amountFormatProvider: (BigDecimal) -> String,
+        onClick: (ChartItem) -> Unit
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -122,7 +121,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                         Text(
                             fontSize = 19.sp,
                             color = MaterialTheme.colorScheme.onSurface,
-                            text = currency.amountToText(value)
+                            text = amountFormatProvider(value)
                         )
                     }
                 }
@@ -131,7 +130,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
                     modifier = Modifier.padding(8.dp),
                     fontSize = 19.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-                    text = currency.amountToText(item.Value)
+                    text = amountFormatProvider(item.Value)
                 )
             }
         }

@@ -369,7 +369,7 @@ dependencies {
     testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
 
-    //Unit tests
+    // Unit tests
     testImplementation("androidx.arch.core:core-testing:2.2.0")
     testImplementation("androidx.test:runner:1.5.2")
     testImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
