@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -57,24 +56,14 @@ class ReportViewListFragment : ReportViewFragmentBase() {
         reportCurrency: Currency,
         totalValueText: String
     ) {
-        ConstraintLayout(
+        Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            val (list, total) = createRefs()
-
             // List
             LazyColumn(
-                modifier = Modifier.constrainAs(list) {
-                    width = Dimension.fillToConstraints
-                    height = Dimension.fillToConstraints
-                    top.linkTo(parent.top)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                    if (totalValueText.isNotBlank())
-                        bottom.linkTo(total.top)
-                    else
-                        bottom.linkTo(parent.bottom)
-                }
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
             ) {
                 items(
                     count = chartItems.size,
@@ -93,11 +82,7 @@ class ReportViewListFragment : ReportViewFragmentBase() {
             if (totalValueText.isNotBlank())
                 TotalValueRow(
                     modifier = Modifier
-                        .constrainAs(total) {
-                            start.linkTo(parent.start)
-                            end.linkTo(parent.end)
-                            bottom.linkTo(parent.bottom)
-                        },
+                        .fillMaxWidth(),
                     text = totalValueText
                 )
         }
