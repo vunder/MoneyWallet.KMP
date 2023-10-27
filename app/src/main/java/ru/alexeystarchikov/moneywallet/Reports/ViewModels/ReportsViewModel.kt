@@ -4,30 +4,35 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.File
-import java.util.*
 import javax.inject.Inject
 
 class ReportsViewModel @Inject constructor() : ViewModel() {
-    private val _reportsFlow = MutableSharedFlow<PersistentList<ReportPresenter>>(1)
+    private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
     private val _selectedReportFlow = MutableSharedFlow<ReportPresenter>(1)
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
 
-    val reports = _reportsFlow.asSharedFlow()
+    val reports = _reportsFlow.asStateFlow()
     val selectedReport = _selectedReportFlow.asSharedFlow()
 
     fun selectReport(selected: ReportPresenter) {
-        Log.d("reports", "selectReport ${selected.ReportType.name} with config=${selected.ConfigName}")
+        Log.d(
+            "reports",
+            "selectReport ${selected.ReportType.name} with config=${selected.ConfigName}"
+        )
         viewModelScope.launch {
             _selectedReportFlow.emit(selected)
         }
@@ -50,9 +55,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         _reports.removeAll(_customReports)
         _customReports.add(presenter)
         _reports.addAll(_customReports.sortedBy { it.Name })
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 
     fun deleteCustomReport(presenter: ReportPresenter, context: Context) {
@@ -93,9 +96,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
                 }
             }
         }
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 
     fun initialize(context: Context) {
@@ -179,8 +180,6 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         }
         _reports.addAll(standardPresenters)
         _reports.addAll(_customReports.sortedBy { it.Name })
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 }
