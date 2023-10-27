@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
+import androidx.compose.runtime.Stable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.util.*
 
+@Stable
 open class ChartItem(
     var Id: UUID = emptyGuid(),
     var Date: Date = Date(),
