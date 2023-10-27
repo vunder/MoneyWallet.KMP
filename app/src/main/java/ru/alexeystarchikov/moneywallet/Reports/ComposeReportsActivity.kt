@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,6 +25,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,6 +36,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dagger.hilt.android.AndroidEntryPoint
@@ -40,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import javax.inject.Inject
+import kotlin.math.exp
 
 @AndroidEntryPoint
 class ComposeReportsActivity : ComponentActivity() {
@@ -89,11 +97,17 @@ class ComposeReportsActivity : ComponentActivity() {
     @Composable
     fun ScreenContent() {
         val navController = rememberNavController()
-//        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle(initialValue = null)
-        val currentBackStackEntry by navController.currentBackStackEntryFlow.collectAsStateWithLifecycle(
-            initialValue = null
-        )
-        val currentReportName = currentBackStackEntry?.arguments?.getString("name")
+        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+        val currentBackStackEntry by navController.currentBackStackEntryAsState()
+        val isReportList = remember(currentBackStackEntry) {
+            currentBackStackEntry?.destination?.route == Screen.ReportsListScreen.route
+        }
+        val isReport = remember(currentBackStackEntry) {
+            currentBackStackEntry?.destination?.route == Screen.ReportScreen.route
+        }
+        val isReportSettings = remember(currentBackStackEntry) {
+            currentBackStackEntry?.destination?.route == Screen.ReportSettingsScreen.route
+        }
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -105,8 +119,10 @@ class ComposeReportsActivity : ComponentActivity() {
                     ),
                     title = {
                         Text(
-                            currentReportName
-                                ?: stringResource(id = R.string.title_activity_reports)
+                            if (isReportList)
+                                stringResource(id = R.string.title_activity_reports)
+                            else
+                                selectedReport.name
                         )
                     },
                     navigationIcon = {
@@ -118,10 +134,31 @@ class ComposeReportsActivity : ComponentActivity() {
                         }
                     },
                     actions = {
-                        if (!currentReportName.isNullOrBlank())
-                            IconButton(onClick = { /*TODO*/ }) {
+                        if (isReport)
+                            IconButton(onClick = { navController.navigate(Screen.ReportSettingsScreen.route) }) {
                                 Icon(Icons.Default.Settings, contentDescription = null)
                             }
+                        else if (isReportSettings) {
+                            var expanded by remember { mutableStateOf(false) }
+
+                            IconButton(onClick = { expanded = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = null)
+                            }
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("new") },
+                                    onClick = { expanded = false }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("overwrite") },
+                                    onClick = { expanded = false }
+                                )
+                            }
+                        }
                     }
                 )
             }
@@ -140,6 +177,7 @@ class ComposeReportsActivity : ComponentActivity() {
         startDestination: String = Screen.ReportsListScreen.route
     ) {
         val context = LocalContext.current
+        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
 
         NavHost(
             modifier = modifier,
@@ -160,11 +198,12 @@ class ComposeReportsActivity : ComponentActivity() {
                     onSelectReport = { reportPresenter ->
                         _viewModel.selectReport(reportPresenter)
                         navController.navigate(
-                            Screen.ReportScreen.withArgs(
-                                reportPresenter.reportType.name,
-                                reportPresenter.name,
-                                reportPresenter.configName
-                            )
+                            Screen.ReportScreen.route
+//                            withArgs(
+//                                reportPresenter.reportType.name,
+//                                reportPresenter.name,
+//                                reportPresenter.configName
+//                            )
                         )
                     }
                 )
@@ -187,27 +226,27 @@ class ComposeReportsActivity : ComponentActivity() {
             )
 
             composable(
-                route = Screen.ReportScreen.route + "/{class}/{name}?config={config}",
-                arguments = reportArguments
+                route = Screen.ReportScreen.route// + "/{class}/{name}?config={config}",
+//                arguments = reportArguments
             ) {
                 val clazz = it.arguments?.getString("class") ?: ""
                 val name = it.arguments?.getString("name") ?: ""
                 val config = it.arguments?.getString("config") ?: ""
                 Column {
-                    Text(text = "class=$clazz")
-                    Text(text = "name=$name")
-                    Text(text = "config=$config")
+                    Text(text = "class=${selectedReport.reportType.name}")
+                    Text(text = "name=${selectedReport.name}")
+                    Text(text = "config=${selectedReport.configName}")
                 }
             }
 
             composable(
-                route = Screen.ReportSettingsScreen.route + "/{class}/{name}?config={config}",
-                arguments = reportArguments
+                route = Screen.ReportSettingsScreen.route// + "/{class}/{name}?config={config}",
+//                arguments = reportArguments
             ) {}
 
             composable(
-                route = Screen.ReportTransactionsScreen.route + "/{class}/{name}?config={config}",
-                arguments = reportArguments
+                route = Screen.ReportTransactionsScreen.route// + "/{class}/{name}?config={config}",
+//                arguments = reportArguments
             ) {}
         }
     }

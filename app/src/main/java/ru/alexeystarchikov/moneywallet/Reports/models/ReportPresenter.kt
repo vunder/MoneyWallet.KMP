@@ -29,3 +29,5 @@ data class ReportPresenter(
             )
     }
 }
+
+val EmptyReportPresenter = ReportPresenter(CustomReportViewModel::class.java, "")

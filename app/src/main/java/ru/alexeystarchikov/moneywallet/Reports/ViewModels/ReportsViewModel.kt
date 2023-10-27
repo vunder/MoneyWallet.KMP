@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -21,21 +22,19 @@ import javax.inject.Inject
 
 class ReportsViewModel @Inject constructor() : ViewModel() {
     private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
-    private val _selectedReportFlow = MutableSharedFlow<ReportPresenter>(1)
+    private val _selectedReportFlow = MutableStateFlow(EmptyReportPresenter)
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
 
     val reports = _reportsFlow.asStateFlow()
-    val selectedReport = _selectedReportFlow.asSharedFlow()
+    val selectedReport = _selectedReportFlow.asStateFlow()
 
     fun selectReport(selected: ReportPresenter) {
         Log.d(
             "reports",
             "selectReport ${selected.reportType.name} with config=${selected.configName}"
         )
-        viewModelScope.launch {
-            _selectedReportFlow.emit(selected)
-        }
+        _selectedReportFlow.update { selected }
     }
 
     fun addCustomReport(presenter: ReportPresenter, context: Context) {
