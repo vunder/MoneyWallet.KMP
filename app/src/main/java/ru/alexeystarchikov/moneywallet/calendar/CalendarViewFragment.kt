@@ -105,6 +105,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
@@ -585,20 +586,14 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     @Composable
     fun TransactionItem(item: TransactionDetails, onClick: () -> Unit) {
-        ConstraintLayout(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 5.dp)
                 .clickable(onClick = onClick)
+                .padding(vertical = 5.dp)
         ) {
-            val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
-
             ConstraintLayout(
                 modifier = Modifier
-                    .constrainAs(iconsLayout) {
-                        top.linkTo(parent.top)
-                        start.linkTo(parent.start)
-                    }
                     .padding(top = 2.dp, end = 2.dp, start = 0.dp)
             ) {
                 val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
@@ -653,10 +648,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
             Column(
                 modifier = Modifier
-                    .constrainAs(dateAndNumberLayout) {
-                        start.linkTo(iconsLayout.end)
-                        top.linkTo(parent.top)
-                    }
+                    .fillMaxHeight()
             ) {
                 //Year
                 val year = item.transaction.date.getDateYear()
@@ -691,13 +683,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
             Column(
                 modifier = Modifier
-                    .constrainAs(categoryLayout) {
-                        width = Dimension.fillToConstraints
-                        start.linkTo(dateAndNumberLayout.end, margin = 8.dp)
-                        end.linkTo(amountLayout.start, margin = 8.dp)
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                    }
+                    .fillMaxHeight()
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
             ) {
                 //Category or transfer
                 val paymentSourceText = getSourceString(item)
@@ -754,10 +742,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
             Column(
                 modifier = Modifier
-                    .constrainAs(amountLayout) {
-                        end.linkTo(parent.end)
-                        top.linkTo(parent.top)
-                    },
+                    .fillMaxHeight(),
                 horizontalAlignment = Alignment.End
             ) {
                 Text(
@@ -874,6 +859,33 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 categoryName = "Clothes",
                 projectName = "Wife",
                 currencyID = emptyGuid(),
+                currency = Currency.UNKNOWN
+            ),
+            {}
+        )
+    }
+
+    @Preview(heightDp = 80)
+    @Composable
+    fun TransactionItemPreview() {
+        _dateFormat = SimpleDateFormat(
+            "dd.MM",
+            Locale.getDefault()
+        )
+
+        TransactionItem(
+            TransactionDetails(
+                transaction = Transaction(
+                    amount = BigDecimal(-532.12),
+                    memo = "Some new clothes"
+                ),
+                hasLocation = true,
+                hasImages = true,
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife",
+                currencyId = emptyGuid(),
                 currency = Currency.UNKNOWN
             ),
             {}
