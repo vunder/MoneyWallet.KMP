@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation
 
-import androidx.compose.foundation.background
+import android.util.Log
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -18,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,8 +31,21 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
-fun ReportViewScreen(selectedReport: ReportPresenter, viewModel: CustomReportViewModel) {
-    var reportViewPresenter by remember { mutableStateOf<ReportViewPresenter>(ReportViewPresenter.LineChartView) }
+fun ReportViewScreen(
+    selectedReport: ReportPresenter,
+    viewModel: CustomReportViewModel
+) {
+    var reportViewPresenter by remember {
+        mutableStateOf(
+            when {
+                viewModel.hasLineView() -> ReportViewPresenter.LineChartView
+                viewModel.hasBarView() -> ReportViewPresenter.BarChartView
+                viewModel.hasPieView() -> ReportViewPresenter.PieChartView
+                viewModel.hasListView() -> ReportViewPresenter.ListItemsView
+                else -> ReportViewPresenter.LineChartView
+            }
+        )
+    }
 
     Scaffold(
         bottomBar = {
@@ -86,30 +101,42 @@ fun ReportViewScreen(selectedReport: ReportPresenter, viewModel: CustomReportVie
             }
         }
     ) { innerPaddings ->
-//        CircularProgressIndicator(progress = )
-        Column(modifier = Modifier.padding(innerPaddings)) {
-            Text(text = "class=${selectedReport.reportType.name}")
-            Text(text = "name=${selectedReport.name}")
-            Text(text = "config=${selectedReport.configName}")
-            Spacer(modifier = Modifier.padding(16.dp))
-            Text(text = "view=$reportViewPresenter")
+        val reportCalculationProgress by viewModel.progress().collectAsStateWithLifecycle()
 
-            val reportTitle by viewModel.reportTitle().collectAsStateWithLifecycle()
-            val chartItems by viewModel.chartItems().collectAsStateWithLifecycle()
-            val reportCurrency by viewModel.reportCurrency()
-                .collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
-
-            if (reportViewPresenter == ReportViewPresenter.LineChartView)
-                ReportLineChartView(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .background(Color.Cyan),
-                    remember { viewModel.frequency },
-                    reportTitle,
-                    chartItems,
-                    reportCurrency
+        Box(
+            modifier = Modifier.padding(innerPaddings)
+        ) {
+            if (reportCalculationProgress != null) {
+                Log.d("report", "progress=$reportCalculationProgress")
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    progress = (reportCalculationProgress ?: 0) / 100f
                 )
+            }
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                Text(text = "class=${selectedReport.reportType.name}")
+                Text(text = "name=${selectedReport.name}")
+                Text(text = "config=${selectedReport.configName}")
+                Spacer(modifier = Modifier.padding(16.dp))
+                Text(text = "view=$reportViewPresenter")
+
+                val reportTitle by viewModel.reportTitle().collectAsStateWithLifecycle()
+                val chartItems by viewModel.chartItems().collectAsStateWithLifecycle()
+                val reportCurrency by viewModel.reportCurrency()
+                    .collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
+
+                if (reportViewPresenter == ReportViewPresenter.LineChartView)
+                    ReportLineChartView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        remember { viewModel.frequency },
+                        reportTitle,
+                        chartItems,
+                        reportCurrency
+                    )
+            }
         }
     }
 }

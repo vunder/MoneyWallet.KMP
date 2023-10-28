@@ -13,9 +13,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -50,7 +48,7 @@ open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
-    private val _progressFlow = MutableSharedFlow<Int?>(1)
+    private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
         protected set
     protected var preserveDecimals = false
@@ -104,7 +102,7 @@ open class CustomReportViewModel @Inject constructor(
 
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
     fun reportTitle() = _reportTitleFlow.asStateFlow()
-    fun progress() = _progressFlow.asSharedFlow()
+    fun progress() = _progressFlow.asStateFlow()
 
     fun selectedChartItem() = _selectedChartItemFlow.asStateFlow()
 
