@@ -56,7 +56,7 @@ fun ReportListView(
         }
 
         // Total
-        if (totalValueText.isNotBlank())
+        if (totalValueText.isNotBlank() && list.isNotEmpty())
             TotalValueRow(
                 modifier = Modifier
                     .fillMaxWidth(),
