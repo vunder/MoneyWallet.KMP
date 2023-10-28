@@ -136,6 +136,15 @@ fun ReportViewScreen(
                         chartItems,
                         reportCurrency
                     )
+
+                if (reportViewPresenter == ReportViewPresenter.BarChartView)
+                    ReportBarChartView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        reportTitle,
+                        chartItems,
+                    )
             }
         }
     }
