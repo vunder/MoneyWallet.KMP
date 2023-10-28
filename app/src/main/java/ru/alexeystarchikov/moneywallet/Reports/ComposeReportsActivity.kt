@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -151,32 +152,33 @@ class ComposeReportsActivity : ComponentActivity() {
                                 viewModelFactory
                             )[selectedReport.reportType]
                             viewModel.setPresenter(
-                                selectedReport,
-                                this@ComposeReportsActivity,
-                                false,
-                                true
+                                presenter = selectedReport,
+                                context = this@ComposeReportsActivity,
+                                reCreate = false,
+                                resetSelected = true
                             )
 
-                            var expanded by remember { mutableStateOf(false) }
-                            val changed = remember { viewModel.configuration.changed() }
+                            var menuExpanded by remember { mutableStateOf(false) }
+                            val configurationChanged = remember { viewModel.configuration.changed() }
 
-                            IconButton(onClick = { expanded = true }) {
+                            IconButton(onClick = { menuExpanded = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
                             }
 
                             DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                properties = PopupProperties(dismissOnBackPress = true)
                             ) {
                                 DropdownMenuItem(
-                                    enabled = changed,
+                                    enabled = configurationChanged,
                                     text = { Text(stringResource(R.string.report_settings_save_new_report)) },
-                                    onClick = { expanded = false }
+                                    onClick = { menuExpanded = false }
                                 )
                                 DropdownMenuItem(
-                                    enabled = changed,
+                                    enabled = configurationChanged,
                                     text = { Text(stringResource(R.string.report_settings_replace_existing_report)) },
-                                    onClick = { expanded = false }
+                                    onClick = { menuExpanded = false }
                                 )
                             }
                         }
