@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -35,7 +36,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -166,6 +166,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         var currentDate by remember { mutableStateOf(LocalDate.now()) }
 
         Scaffold(
+            topBar = { CalendarToolbar(calendarState = calendarState) },
             floatingActionButton = {
                 TransactionAddButton {
                     if (!database.accountDao.hasItems()) {
@@ -180,9 +181,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     addTransactionObserver.launch(date)
                 }
             }
-        ) { paddingValues ->
-            Column {
-                CalendarToolbar(calendarState = calendarState)
+        ) { innerPaddings ->
+            Column(modifier = Modifier.padding(innerPaddings)) {
                 DaysOfWeekTitle()
                 Calendar(
                     calendarState = calendarState,
@@ -211,16 +211,15 @@ class CalendarViewFragment : ComposableFragmentBase() {
         }
         val coroutineScope = rememberCoroutineScope()
 
-        TopAppBar(
+        CenterAlignedTopAppBar(
             title = {
                 Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    text = monthYearText
+                    text = monthYearText,
+                    maxLines = 1
                 )
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 30 / 255f)
+                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f)
             ),
             navigationIcon = {
                 IconButton(onClick = {
@@ -552,6 +551,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         ) ?: "",
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 12.sp
                     )
             }
 
@@ -719,17 +719,14 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
-                val memoText = MemoTemplatesHelper.processTemplates(
-                    LocalContext.current,
-                    item.transaction.memo,
-                    item.transaction.date
-                ) ?: ""
+                val memoText = item.transaction.memo ?: ""
                 if (memoText.isNotBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = memoText,
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurface,
+                        lineHeight = 12.sp
                     )
             }
             Column(
