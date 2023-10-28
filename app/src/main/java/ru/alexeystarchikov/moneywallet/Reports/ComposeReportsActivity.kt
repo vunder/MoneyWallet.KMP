@@ -263,7 +263,7 @@ class ComposeReportsActivity : ComponentActivity() {
                 Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
                 viewModel.refreshIfChanged()
 
-                ReportViewScreen(selectedReport, viewModel)
+                ReportViewScreen(viewModel)
             }
 
             composable(route = Screen.ReportSettingsScreen.route) {
