@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -44,6 +45,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
+@Stable
 open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {

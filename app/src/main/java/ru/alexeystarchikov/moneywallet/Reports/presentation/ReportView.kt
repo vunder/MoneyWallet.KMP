@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 fun ReportViewScreen(
     viewModel: CustomReportViewModel
 ) {
-    var reportViewPresenter by remember {
+    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
         mutableStateOf(
             when {
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
@@ -165,7 +166,7 @@ fun ReportViewScreen(
                     val modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                    (clazz?.newInstance() as? CustomBarChartReportPresenter)
+                    (clazz?.getDeclaredConstructor()?.newInstance() as? CustomBarChartReportPresenter)
                         ?.Render(
                             modifier = modifier,
                             title = reportTitle,
@@ -190,6 +191,20 @@ fun ReportViewScreen(
                         chartItems,
                         reportCurrency
                     )
+
+                if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
+                    val totalValueText by viewModel.totalValueText().collectAsStateWithLifecycle()
+
+                    ReportListView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        list = chartItems,
+                        reportCurrency = reportCurrency,
+                        totalValueText = totalValueText,
+                        onItemClick = { viewModel.setChartItem(it) }
+                    )
+                }
             }
         }
     }
