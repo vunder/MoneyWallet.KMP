@@ -305,7 +305,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
         val textColorActive = MaterialTheme.colorScheme.onSurface
         val textColorInactive = MaterialTheme.colorScheme.inverseOnSurface
-        val selectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        val selectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f)
         val todayColor = MaterialTheme.colorScheme.onSurface
 
         val infos by viewModel.infos.collectAsState(emptyMap())
