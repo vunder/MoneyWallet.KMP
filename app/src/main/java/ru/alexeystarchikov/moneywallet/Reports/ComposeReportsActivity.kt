@@ -257,10 +257,10 @@ class ComposeReportsActivity : ComponentActivity() {
                 viewModel.setPresenter(
                     presenter = selectedReport,
                     context = this@ComposeReportsActivity,
-                    reCreate = true,
+                    reCreate = false,
                     resetSelected = true
                 )
-                Log.d("reports", "Screen.ReportScreen.route")
+                Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
                 viewModel.refreshIfChanged()
 
                 ReportViewScreen(selectedReport, viewModel)
