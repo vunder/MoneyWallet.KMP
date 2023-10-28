@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.domain.CustomLineChartReportPresenter
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
@@ -117,16 +118,39 @@ fun ReportViewScreen(
                 val reportCurrency by viewModel.reportCurrency()
                     .collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
 
-                if (reportViewPresenter == ReportViewPresenter.LineChartView)
-                    ReportLineChartView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        remember { viewModel.frequency },
-                        reportTitle,
-                        chartItems,
-                        reportCurrency
-                    )
+                if (reportViewPresenter == ReportViewPresenter.LineChartView) {
+                    // Getting custom renderer class
+                    val prefix = viewModel.javaClass.name
+                        .replace("ReportViewModel", "")
+                        .replace(".ViewModels.", ".presentation.")
+                    val clazz = try {
+                        Class.forName("$prefix.ReportLineChartPresenter")
+                    } catch (e: Exception) {
+                        null
+                    }
+                    val modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+
+                    (clazz?.newInstance() as? CustomLineChartReportPresenter)
+                        ?.Render(
+                            modifier = modifier,
+                            title = reportTitle,
+                            frequency = remember { viewModel.frequency },
+                            list = chartItems,
+                            reportCurrency = reportCurrency
+                        ) ?: run {
+                        ReportLineChartView(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            remember { viewModel.frequency },
+                            reportTitle,
+                            chartItems,
+                            reportCurrency
+                        )
+                    }
+                }
 
                 if (reportViewPresenter == ReportViewPresenter.BarChartView) {
                     // Getting custom renderer class
