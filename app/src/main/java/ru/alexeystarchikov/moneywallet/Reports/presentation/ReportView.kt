@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomLineChartReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.domain.CustomListViewReportPresenter
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
@@ -133,7 +134,7 @@ fun ReportViewScreen(
                         .fillMaxWidth()
                         .weight(1f)
 
-                    (clazz?.newInstance() as? CustomLineChartReportPresenter)
+                    (clazz?.getDeclaredConstructor()?.newInstance() as? CustomLineChartReportPresenter)
                         ?.Render(
                             modifier = modifier,
                             title = reportTitle,
@@ -195,15 +196,37 @@ fun ReportViewScreen(
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
                     val totalValueText by viewModel.totalValueText().collectAsStateWithLifecycle()
 
-                    ReportListView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        list = chartItems,
-                        reportCurrency = reportCurrency,
-                        totalValueText = totalValueText,
-                        onItemClick = { viewModel.setChartItem(it) }
-                    )
+                    // Getting custom renderer class
+                    val prefix = viewModel.javaClass.name
+                        .replace("ReportViewModel", "")
+                        .replace(".ViewModels.", ".presentation.")
+                    val clazz = try {
+                        Class.forName("$prefix.ReportListViewPresenter")
+                    } catch (e: Exception) {
+                        null
+                    }
+                    val modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+
+                    (clazz?.getDeclaredConstructor()?.newInstance() as? CustomListViewReportPresenter)
+                        ?.Render(
+                            modifier = modifier,
+                            title = reportTitle,
+                            frequency = remember { viewModel.frequency },
+                            list = chartItems,
+                            reportCurrency = reportCurrency
+                        ) ?: run {
+                        ReportListView(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            list = chartItems,
+                            reportCurrency = reportCurrency,
+                            totalValueText = totalValueText,
+                            onItemClick = { viewModel.setChartItem(it) }
+                        )
+                    }
                 }
             }
         }
