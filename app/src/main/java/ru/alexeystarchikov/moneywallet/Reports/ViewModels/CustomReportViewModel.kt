@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -55,9 +56,9 @@ open class CustomReportViewModel @Inject constructor(
     protected var preserveDecimals = false
     var presenter: ReportPresenter? = null
         private set
-    private val _reportTitleFlow = MutableSharedFlow<String>(1)
+    private val _reportTitleFlow = MutableStateFlow("")
     private val _totalValueTextFlow = MutableStateFlow("")
-    private val _selectedChartItemFlow = MutableSharedFlow<ChartItem>(1)
+    private val _selectedChartItemFlow = MutableStateFlow(ChartItem(emptyGuid()))
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
     private var reportJob: Job? = null
@@ -72,17 +73,13 @@ open class CustomReportViewModel @Inject constructor(
         resetSelected: Boolean = false
     ) {
         if (resetSelected)
-            viewModelScope.launch {
-                _selectedChartItemFlow.emit(ChartItem(emptyGuid()))
-            }
+            _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
 
         if (reCreate)
             _reportItemsFlow = MutableStateFlow(persistentListOf())
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        viewModelScope.launch {
-            _reportTitleFlow.emit(presenter.name)
-        }
+        _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
                 fromSharedPreferences(
@@ -101,15 +98,15 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun chartItems(): Flow<PersistentList<ChartItem>> = _reportItemsFlow.asStateFlow()
+    fun chartItems() = _reportItemsFlow.asStateFlow()
 
     fun getItems(): List<ChartItem>? = reportItems
 
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
-    fun reportTitle() = _reportTitleFlow.asSharedFlow()
+    fun reportTitle() = _reportTitleFlow.asStateFlow()
     fun progress() = _progressFlow.asSharedFlow()
 
-    fun selectedChartItem() = _selectedChartItemFlow.asSharedFlow()
+    fun selectedChartItem() = _selectedChartItemFlow.asStateFlow()
 
     protected fun setResults(results: List<ChartItem>) {
         reportItems = results
@@ -126,6 +123,9 @@ open class CustomReportViewModel @Inject constructor(
 
     fun refreshIfChanged() {
         if (configurationChanged) {
+            Log.d("report", "Refreshing report")
+            if (_selectedChartItemFlow.value.Id.isNotEmpty())
+                _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
@@ -402,9 +402,7 @@ open class CustomReportViewModel @Inject constructor(
 
     fun setChartItem(chartItem: ChartItem) {
         if (this is ReportItemTransaction) {
-            viewModelScope.launch {
-                _selectedChartItemFlow.emit(chartItem)
-            }
+            _selectedChartItemFlow.update { chartItem }
         }
     }
 

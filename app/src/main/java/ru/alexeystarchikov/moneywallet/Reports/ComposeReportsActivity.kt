@@ -2,11 +2,11 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.MenuItem
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -43,6 +43,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -155,7 +156,7 @@ class ComposeReportsActivity : ComponentActivity() {
                                 presenter = selectedReport,
                                 context = this@ComposeReportsActivity,
                                 reCreate = false,
-                                resetSelected = true
+                                resetSelected = false
                             )
 
                             var menuExpanded by remember { mutableStateOf(false) }
@@ -249,11 +250,20 @@ class ComposeReportsActivity : ComponentActivity() {
 //            )
 
             composable(route = Screen.ReportScreen.route) {
-                Column {
-                    Text(text = "class=${selectedReport.reportType.name}")
-                    Text(text = "name=${selectedReport.name}")
-                    Text(text = "config=${selectedReport.configName}")
-                }
+                val viewModel = ViewModelProvider(
+                    this@ComposeReportsActivity,
+                    viewModelFactory
+                )[selectedReport.reportType]
+                viewModel.setPresenter(
+                    presenter = selectedReport,
+                    context = this@ComposeReportsActivity,
+                    reCreate = true,
+                    resetSelected = true
+                )
+                Log.d("reports", "Screen.ReportScreen.route")
+                viewModel.refreshIfChanged()
+
+                ReportViewScreen(selectedReport, viewModel)
             }
 
             composable(route = Screen.ReportSettingsScreen.route) {
