@@ -1,3 +1,4 @@
+Updated reports UI
 Updated loan calculator UI
 Updated report settings UI
 Improved app stability in some cases
