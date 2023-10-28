@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
@@ -127,14 +128,34 @@ fun ReportViewScreen(
                         reportCurrency
                     )
 
-                if (reportViewPresenter == ReportViewPresenter.BarChartView)
-                    ReportBarChartView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        reportTitle,
-                        chartItems
-                    )
+                if (reportViewPresenter == ReportViewPresenter.BarChartView) {
+                    // Getting custom renderer class
+                    val prefix = viewModel.javaClass.name
+                        .replace("ReportViewModel", "")
+                        .replace(".ViewModels.", ".presentation.")
+                    val clazz = try {
+                        Class.forName("$prefix.ReportBarChartPresenter")
+                    } catch (e: Exception) {
+                        null
+                    }
+                    val modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                    (clazz?.newInstance() as? CustomBarChartReportPresenter)
+                        ?.Render(
+                            modifier = modifier,
+                            title = reportTitle,
+                            frequency = remember { viewModel.frequency },
+                            list = chartItems,
+                            reportCurrency = reportCurrency
+                        ) ?: run {
+                        ReportBarChartView(
+                            modifier = modifier,
+                            title = reportTitle,
+                            list = chartItems
+                        )
+                    }
+                }
 
                 if (reportViewPresenter == ReportViewPresenter.PieChartView)
                     ReportPieChartView(
