@@ -160,7 +160,8 @@ class ComposeReportsActivity : ComponentActivity() {
                             )
 
                             var menuExpanded by remember { mutableStateOf(false) }
-                            val configurationChanged = remember { viewModel.configuration.changed() }
+                            val configurationChanged =
+                                remember { viewModel.configuration.changed() }
 
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
@@ -221,45 +222,32 @@ class ComposeReportsActivity : ComponentActivity() {
                     },
                     onSelectReport = { reportPresenter ->
                         _viewModel.selectReport(reportPresenter)
-                        navController.navigate(
-                            Screen.ReportScreen.route
-//                            withArgs(
-//                                reportPresenter.reportType.name,
-//                                reportPresenter.name,
-//                                reportPresenter.configName
-//                            )
-                        )
+                        navController.navigate(Screen.ReportScreen.route)
                     }
                 )
             }
 
-//            val reportArguments = listOf(
-//                navArgument("class") {
-//                    type = NavType.StringType
-//                    nullable = false
-//                },
-//                navArgument("name") {
-//                    type = NavType.StringType
-//                    nullable = false
-//                },
-//                navArgument("config") {
-//                    type = NavType.StringType
-//                    nullable = true
-//                    defaultValue = null
-//                }
-//            )
-
             composable(route = Screen.ReportScreen.route) {
-                val viewModel = ViewModelProvider(
-                    this@ComposeReportsActivity,
-                    viewModelFactory
-                )[selectedReport.reportType]
-                viewModel.setPresenter(
-                    presenter = selectedReport,
-                    context = this@ComposeReportsActivity,
-                    reCreate = false,
-                    resetSelected = true
-                )
+                val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
+                    ViewModelProvider(
+                        this@ComposeReportsActivity,
+                        viewModelFactory
+                    )[selectedReport.reportType].apply {
+                        if (!it.savedStateHandle.contains("foo")) {
+                            it.savedStateHandle["foo"] = true
+                            Log.d(
+                                "reports",
+                                "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
+                            )
+                            setPresenter(
+                                presenter = selectedReport,
+                                context = this@ComposeReportsActivity,
+                                reCreate = true,
+                                resetSelected = true
+                            )
+                        }
+                    }
+                }
                 Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
                 viewModel.refreshIfChanged()
 
