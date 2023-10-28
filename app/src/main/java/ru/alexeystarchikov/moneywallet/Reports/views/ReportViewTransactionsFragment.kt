@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -27,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
@@ -257,11 +255,7 @@ class ReportViewTransactionsFragment : ReportViewFragmentBase() {
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
-                val memoText = MemoTemplatesHelper.processTemplates(
-                    LocalContext.current,
-                    item.transaction.memo,
-                    item.transaction.date
-                ) ?: ""
+                val memoText = item.transaction.memo ?: ""
                 if (memoText.isNotBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
