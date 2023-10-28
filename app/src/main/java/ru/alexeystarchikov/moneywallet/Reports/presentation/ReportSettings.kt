@@ -60,7 +60,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.Date
 
 @Composable
-fun ReportSettings(viewModel: CustomReportViewModel, database: MoneyWalletDatabase) {
+fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWalletDatabase) {
     val reportSettings = remember { viewModel.getReportSettings() }
     var currentSettings by remember { mutableStateOf(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates) }
     val configuration = viewModel.configuration

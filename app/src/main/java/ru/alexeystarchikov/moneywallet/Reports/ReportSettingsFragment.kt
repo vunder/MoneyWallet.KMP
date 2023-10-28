@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.dialogs.NewCustomReportDialogFragment
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter.Companion.deserialize
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import javax.inject.Inject
 
@@ -45,7 +45,7 @@ class ReportSettingsFragment : ComposableFragmentBase(), MenuProvider {
 
     @Composable
     override fun ComposableContent() {
-        ReportSettings(viewModel!!, database)
+        ReportSettingsScreen(viewModel!!, database)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

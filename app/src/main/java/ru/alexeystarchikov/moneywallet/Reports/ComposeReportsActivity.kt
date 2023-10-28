@@ -42,7 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -263,7 +263,7 @@ class ComposeReportsActivity : ComponentActivity() {
                 )[selectedReport.reportType]
                 viewModel.setPresenter(selectedReport, this@ComposeReportsActivity)
 
-                ReportSettings(viewModel, database)
+                ReportSettingsScreen(viewModel, database)
             }
 
             composable(route = Screen.ReportTransactionsScreen.route) {}
