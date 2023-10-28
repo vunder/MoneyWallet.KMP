@@ -174,12 +174,22 @@ class ComposeReportsActivity : ComponentActivity() {
                             ) {
                                 DropdownMenuItem(
                                     enabled = configurationChanged,
-                                    text = { Text(stringResource(R.string.report_settings_save_new_report)) },
+                                    text = {
+                                        Text(
+                                            text = stringResource(R.string.report_settings_save_new_report),
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                    },
                                     onClick = { menuExpanded = false }
                                 )
                                 DropdownMenuItem(
                                     enabled = configurationChanged,
-                                    text = { Text(stringResource(R.string.report_settings_replace_existing_report)) },
+                                    text = {
+                                        Text(
+                                            text = stringResource(R.string.report_settings_replace_existing_report),
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                    },
                                     onClick = {
                                         menuExpanded = false
                                         viewModel.saveCurrentConfiguration(localContext)
@@ -231,26 +241,27 @@ class ComposeReportsActivity : ComponentActivity() {
             }
 
             composable(route = Screen.ReportScreen.route) {
-                val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
-                    ViewModelProvider(
-                        this@ComposeReportsActivity,
-                        viewModelFactory
-                    )[selectedReport.reportType].apply {
-                        if (!it.savedStateHandle.contains("foo")) {
-                            it.savedStateHandle["foo"] = true
-                            Log.d(
-                                "reports",
-                                "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
-                            )
-                            setPresenter(
-                                presenter = selectedReport,
-                                context = this@ComposeReportsActivity,
-                                reCreate = true,
-                                resetSelected = true
-                            )
+                val viewModel =
+                    remember(selectedReport.reportType.name, selectedReport.configName) {
+                        ViewModelProvider(
+                            this@ComposeReportsActivity,
+                            viewModelFactory
+                        )[selectedReport.reportType].apply {
+                            if (!it.savedStateHandle.contains("foo")) {
+                                it.savedStateHandle["foo"] = true
+                                Log.d(
+                                    "reports",
+                                    "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
+                                )
+                                setPresenter(
+                                    presenter = selectedReport,
+                                    context = this@ComposeReportsActivity,
+                                    reCreate = true,
+                                    resetSelected = true
+                                )
+                            }
                         }
                     }
-                }
                 Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
                 viewModel.refreshIfChanged()
 
