@@ -12,6 +12,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +64,9 @@ open class CustomReportViewModel @Inject constructor(
     private var configurationChanged = false
     private var reportJob: Job? = null
 
+    private val _configurationChangeFlow = MutableStateFlow(false)
+    val configurationChange = _configurationChangeFlow.asStateFlow()
+
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
 
@@ -93,9 +97,14 @@ open class CustomReportViewModel @Inject constructor(
                     )
                 )
             )
-            configurationChanged = true
-            configuration.setOnChangeListener { configurationChanged = true }
+            updateConfigurationChangeState(true)
+            configuration.setOnChangeListener { updateConfigurationChangeState(true) }
         }
+    }
+
+    private fun updateConfigurationChangeState(value: Boolean) {
+        configurationChanged = value
+        _configurationChangeFlow.update { value }
     }
 
     fun chartItems() = _reportItemsFlow.asStateFlow()
@@ -137,11 +146,11 @@ open class CustomReportViewModel @Inject constructor(
                 }
             }
         }
-        configurationChanged = false
+        updateConfigurationChangeState(false)
     }
 
     fun forceRefresh() {
-        configurationChanged = true
+        updateConfigurationChangeState(true)
         refreshIfChanged()
     }
 
@@ -408,6 +417,7 @@ open class CustomReportViewModel @Inject constructor(
         TODO("Not implemented")
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun getTransactions() = selectedChartItem()
         .flatMapLatest {
             val factory =
