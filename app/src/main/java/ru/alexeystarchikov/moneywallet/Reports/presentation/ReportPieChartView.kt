@@ -116,7 +116,7 @@ fun ReportPieChartView(
                     onClick = { showPercent = !showPercent },
                     role = Role.Checkbox
                 )
-                .padding(vertical = 8.dp),
+                .padding(start = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
