@@ -74,7 +74,7 @@ fun ReportViewScreen(
                         selected = reportViewPresenter == ReportViewPresenter.BarChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.BarChartView }
                     )
-                if (viewModel.hasBarView())
+                if (viewModel.hasPieView())
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -143,7 +143,17 @@ fun ReportViewScreen(
                             .fillMaxWidth()
                             .weight(1f),
                         reportTitle,
+                        chartItems
+                    )
+
+                if (reportViewPresenter == ReportViewPresenter.PieChartView)
+                    ReportPieChartView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        reportTitle,
                         chartItems,
+                        reportCurrency
                     )
             }
         }
