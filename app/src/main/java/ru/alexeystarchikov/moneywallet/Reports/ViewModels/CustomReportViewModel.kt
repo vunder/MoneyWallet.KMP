@@ -63,6 +63,9 @@ open class CustomReportViewModel @Inject constructor(
     private var configurationChanged = false
     private var reportJob: Job? = null
 
+    private val _configurationChangeFlow = MutableStateFlow(false)
+    val configurationChange = _configurationChangeFlow.asStateFlow()
+
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
 
@@ -93,9 +96,14 @@ open class CustomReportViewModel @Inject constructor(
                     )
                 )
             )
-            configurationChanged = true
-            configuration.setOnChangeListener { configurationChanged = true }
+            updateConfigurationChangeState(true)
+            configuration.setOnChangeListener { updateConfigurationChangeState(true) }
         }
+    }
+
+    private fun updateConfigurationChangeState(value: Boolean) {
+        configurationChanged = value
+        _configurationChangeFlow.update { value }
     }
 
     fun chartItems() = _reportItemsFlow.asStateFlow()
@@ -137,11 +145,11 @@ open class CustomReportViewModel @Inject constructor(
                 }
             }
         }
-        configurationChanged = false
+        updateConfigurationChangeState(false)
     }
 
     fun forceRefresh() {
-        configurationChanged = true
+        updateConfigurationChangeState(true)
         refreshIfChanged()
     }
 

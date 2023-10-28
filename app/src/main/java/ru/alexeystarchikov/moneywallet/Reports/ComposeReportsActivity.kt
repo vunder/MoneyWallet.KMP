@@ -117,6 +117,7 @@ class ComposeReportsActivity : ComponentActivity() {
         val isReportSettings = remember(currentBackStackEntry) {
             currentBackStackEntry?.destination?.route == Screen.ReportSettingsScreen.route
         }
+        val localContext = LocalContext.current
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -160,8 +161,7 @@ class ComposeReportsActivity : ComponentActivity() {
                             )
 
                             var menuExpanded by remember { mutableStateOf(false) }
-                            val configurationChanged =
-                                remember { viewModel.configuration.changed() }
+                            val configurationChanged by viewModel.configurationChange.collectAsStateWithLifecycle()
 
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
@@ -180,7 +180,10 @@ class ComposeReportsActivity : ComponentActivity() {
                                 DropdownMenuItem(
                                     enabled = configurationChanged,
                                     text = { Text(stringResource(R.string.report_settings_replace_existing_report)) },
-                                    onClick = { menuExpanded = false }
+                                    onClick = {
+                                        menuExpanded = false
+                                        viewModel.saveCurrentConfiguration(localContext)
+                                    }
                                 )
                             }
                         }
