@@ -54,7 +54,7 @@ class ReportUpdateWorker @AssistedInject constructor(
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
-            chartItems = vm.getItems()
+            chartItems = vm.chartItems().first()
         } catch (e: IllegalAccessException) {
             return Result.failure()
         } catch (e: InstantiationException) {

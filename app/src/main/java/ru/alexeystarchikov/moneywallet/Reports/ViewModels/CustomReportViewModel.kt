@@ -98,8 +98,6 @@ open class CustomReportViewModel @Inject constructor(
 
     fun chartItems() = _reportItemsFlow.asStateFlow()
 
-    fun getItems(): List<ChartItem>? = reportItems
-
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
     fun reportTitle() = _reportTitleFlow.asStateFlow()
     fun progress() = _progressFlow.asStateFlow()
@@ -107,7 +105,6 @@ open class CustomReportViewModel @Inject constructor(
     fun selectedChartItem() = _selectedChartItemFlow.asStateFlow()
 
     protected fun setResults(results: List<ChartItem>) {
-        reportItems = results
         _reportItemsFlow.update { results.toPersistentList() }
     }
 
@@ -124,6 +121,7 @@ open class CustomReportViewModel @Inject constructor(
             Log.d("report", "Refreshing report")
             if (_selectedChartItemFlow.value.Id.isNotEmpty())
                 _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
+            _reportItemsFlow.update { persistentListOf() }
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
