@@ -42,6 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
@@ -162,6 +163,7 @@ class ComposeReportsActivity : ComponentActivity() {
 
                             var menuExpanded by remember { mutableStateOf(false) }
                             val configurationChanged by viewModel.configurationChange.collectAsStateWithLifecycle()
+                            var newReportDialogOpened by remember { mutableStateOf(false) }
 
                             IconButton(onClick = { menuExpanded = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = null)
@@ -180,7 +182,10 @@ class ComposeReportsActivity : ComponentActivity() {
                                             style = MaterialTheme.typography.bodyLarge
                                         )
                                     },
-                                    onClick = { menuExpanded = false }
+                                    onClick = {
+                                        menuExpanded = false
+                                        newReportDialogOpened = true
+                                    }
                                 )
                                 DropdownMenuItem(
                                     enabled = configurationChanged,
@@ -193,6 +198,18 @@ class ComposeReportsActivity : ComponentActivity() {
                                     onClick = {
                                         menuExpanded = false
                                         viewModel.saveCurrentConfiguration(localContext)
+                                    }
+                                )
+                            }
+
+                            if (newReportDialogOpened) {
+                                NewReportDialog(
+                                    presenter = selectedReport,
+                                    onDismissRequest = { newReportDialogOpened = false },
+                                    onConfirm = {
+                                        newReportDialogOpened = false
+                                        viewModel.saveNewReport(localContext, it)
+                                        _viewModel.addCustomReport(it, localContext)
                                     }
                                 )
                             }
