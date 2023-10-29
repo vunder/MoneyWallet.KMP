@@ -39,17 +39,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.text.SimpleDateFormat
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -64,6 +71,9 @@ class ComposeReportsActivity : ComponentActivity() {
     lateinit var database: MoneyWalletDatabase
 
     private val _viewModel: ReportsViewModel by viewModels()
+    private lateinit var _dateFormat: SimpleDateFormat
+    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var _showTime = false
 
     override fun onStart() {
         super.onStart()
@@ -95,6 +105,13 @@ class ComposeReportsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         _viewModel.initialize(this)
+
+        _dateFormat = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(this),
+            Locale.getDefault()
+        )
+        _showTime = PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
         setContent {
             AppTheme {
@@ -138,7 +155,7 @@ class ComposeReportsActivity : ComponentActivity() {
                     },
                     navigationIcon = {
                         IconButton(onClick = {
-                            if (!navController.navigateUp())
+                            if (!navController.popBackStack())
                                 onBackPressedDispatcher.onBackPressed()
                         }) {
                             Icon(Icons.Default.ArrowBack, contentDescription = null)
@@ -282,20 +299,48 @@ class ComposeReportsActivity : ComponentActivity() {
                 Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
                 viewModel.refreshIfChanged()
 
-                ReportViewScreen(viewModel)
+                ReportViewScreen(navController, viewModel)
             }
 
             composable(route = Screen.ReportSettingsScreen.route) {
-                val viewModel = ViewModelProvider(
-                    this@ComposeReportsActivity,
-                    viewModelFactory
-                )[selectedReport.reportType]
-                viewModel.setPresenter(selectedReport, this@ComposeReportsActivity)
+                val viewModel =
+                    remember(selectedReport.reportType.name, selectedReport.configName) {
+                        ViewModelProvider(
+                            this@ComposeReportsActivity,
+                            viewModelFactory
+                        )[selectedReport.reportType].apply {
+                            setPresenter(selectedReport, this@ComposeReportsActivity)
+                        }
+                    }
 
                 ReportSettingsScreen(viewModel, database)
             }
 
-            composable(route = Screen.ReportTransactionsScreen.route) {}
+            composable(route = Screen.ReportTransactionsScreen.route) {
+                val viewModel =
+                    remember(selectedReport.reportType.name, selectedReport.configName) {
+                        ViewModelProvider(
+                            this@ComposeReportsActivity,
+                            viewModelFactory
+                        )[selectedReport.reportType].apply {
+                            setPresenter(selectedReport, this@ComposeReportsActivity)
+                        }
+                    }
+
+//                val editTransactionObserver =
+//                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
+//                        if (changed)
+//                            viewModel.forceRefresh()
+//                    }
+                val transactions = viewModel.getTransactions().collectAsLazyPagingItems()
+
+                ReportTransactionsScreen(
+                    transactions = transactions,
+                    formatDate = { date -> _dateFormat.format(date) },
+                    showTime = _showTime,
+                    formatTime = { time -> _timeFormat.format(time) }
+                ) { /*editTransactionObserver.launch(it)*/ }
+            }
         }
     }
 }

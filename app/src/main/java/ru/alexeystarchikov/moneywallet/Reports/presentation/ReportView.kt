@@ -23,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.Screen
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomLineChartReportPresenter
@@ -32,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
 fun ReportViewScreen(
+    navController: NavController,
     viewModel: CustomReportViewModel
 ) {
     var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
@@ -222,7 +225,10 @@ fun ReportViewScreen(
                             list = chartItems,
                             reportCurrency = reportCurrency,
                             totalValueText = totalValueText,
-                            onItemClick = { viewModel.setChartItem(it) }
+                            onItemClick = {
+                                viewModel.setChartItem(it)
+                                navController.navigate(Screen.ReportTransactionsScreen.route)
+                            }
                         )
                     }
                 }
