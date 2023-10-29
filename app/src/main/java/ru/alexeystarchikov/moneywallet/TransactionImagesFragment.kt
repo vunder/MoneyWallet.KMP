@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
@@ -65,6 +66,7 @@ import kotlinx.coroutines.flow.channelFlow
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.io.ByteArrayOutputStream
@@ -131,13 +133,9 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
             columns = GridCells.Fixed(count = if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
         ) {
             items(
-                count = images.size,
-//                items = images,
-                key = { images[it].id }
-            ) { i ->
-                if (i >= images.size)
-                    return@items
-                val image = images[i]
+                items = images,
+                key = { if (it.id.isNotEmpty()) it.id else UUID.randomUUID() }
+            ) { image ->
                 ImageItem(
                     image,
                     isSelected = selectedImages.contains(image),

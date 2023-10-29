@@ -1,3 +1,4 @@
 Updated loan calculator UI
 Updated report settings UI
+Fixed transaction images view after adding more than one new image
 Improved app stability in some cases
