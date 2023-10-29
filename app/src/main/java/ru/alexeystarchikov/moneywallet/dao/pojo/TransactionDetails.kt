@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
+import androidx.compose.runtime.Stable
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Relation
@@ -10,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.UUID
 
+@Stable
 @TypeConverters(AccountTypeTypeConverter::class)
 data class TransactionDetails(
     @Embedded

@@ -408,6 +408,7 @@ open class CustomReportViewModel @Inject constructor(
     open fun hasListView(): Boolean = false
 
     fun setChartItem(chartItem: ChartItem) {
+        Log.d("report", "setChartItem ${chartItem.Id}")
         if (this is ReportItemTransaction) {
             _selectedChartItemFlow.update { chartItem }
         }
@@ -432,6 +433,13 @@ open class CustomReportViewModel @Inject constructor(
                 config,
                 pagingSourceFactory = factory.asPagingSourceFactory()
             ).flow
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getTransactionsList() = selectedChartItem()
+        .flatMapLatest {
+            Log.d("report", "getTransactionsList.flatMapLatest")
+            database.transactionDao.getTransactionsDetailsList(createTransactionsQuery(it))
         }
 
     companion object {

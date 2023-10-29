@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
@@ -36,28 +36,26 @@ import java.util.UUID
 
 @Composable
 fun ReportTransactionsScreen(
-    transactions: LazyPagingItems<TransactionDetails>,
+    transactions: List<TransactionDetails>,
     formatDate: (Date) -> String,
     showTime: Boolean,
     formatTime: (Date) -> String,
     onClick: (UUID) -> Unit
 ) {
-    Log.d("report", "ReportTransactionsScreen")
+    Log.d("report", "ReportTransactionsScreen ${transactions.size}")
 
     LazyColumn {
         items(
-            count = transactions.itemCount,
-            key = { index -> transactions[index]?.transaction?.id ?: UUID.randomUUID() }
-        ) { index ->
-            transactions[index]?.let { transaction ->
-                TransactionItem(
-                    item = transaction,
-                    formatDate = formatDate,
-                    showTime = showTime,
-                    formatTime = formatTime,
-                    onClick = onClick
-                )
-            }
+            items = transactions,
+            key = { item -> item.transaction.id }
+        ) { transaction ->
+            TransactionItem(
+                item = transaction,
+                formatDate = formatDate,
+                showTime = showTime,
+                formatTime = formatTime,
+                onClick = onClick
+            )
         }
         // transactions.loadState.refresh - FIRST LOAD
         // transactions.loadState.append - Pagination

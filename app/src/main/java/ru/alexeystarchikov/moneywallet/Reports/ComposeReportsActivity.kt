@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -327,19 +328,21 @@ class ComposeReportsActivity : ComponentActivity() {
                         }
                     }
 
-//                val editTransactionObserver =
-//                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
-//                        if (changed)
-//                            viewModel.forceRefresh()
-//                    }
-                val transactions = viewModel.getTransactions().collectAsLazyPagingItems()
+                val editTransactionObserver =
+                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
+                        if (changed)
+                            viewModel.forceRefresh()
+                    }
+                val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
+
+                Log.d("report", "Screen.ReportTransactionsScreen.route")
 
                 ReportTransactionsScreen(
                     transactions = transactions,
                     formatDate = { date -> _dateFormat.format(date) },
                     showTime = _showTime,
                     formatTime = { time -> _timeFormat.format(time) }
-                ) { /*editTransactionObserver.launch(it)*/ }
+                ) { editTransactionObserver.launch(it) }
             }
         }
     }
