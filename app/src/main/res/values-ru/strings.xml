@@ -190,7 +190,6 @@
         <item>Неделя</item>
     </string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
-    <string name="prefs_database_restore_install_file_manager">Для работы приложения необходимо установить файловый менеджер</string>
     <string name="prefs_database_saved_backups">Копии базы данных</string>
     <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
     <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
@@ -381,7 +380,6 @@
     <string name="prefs_app_theme_description">Цветовая тема приложения (%1$s)</string>
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>
-    <string name="prefs_app_app_version">Версия приложения</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
@@ -547,7 +545,6 @@
     <string name="transaction_duplicate">Дублировать</string>
     <string name="transaction_schedule">Запланировать</string>
     <string name="transaction_delete_title">Подтверждение удаления платежа</string>
-    <string name="transaction_delete_message">Удалить платеж с суммой %1$s, выполненный %2$s</string>
     <string name="transaction_delete_several_message">Удалить %1$d выбранных платежей?</string>
     <string name="transaction_create_title">Новый платеж</string>
     <string name="transaction_edit_title">Изменить платеж</string>
@@ -933,7 +930,6 @@
     <string name="receipt_no_data_title">Данные чека отсутствуют</string>
     <string name="receipt_no_data_message">Чек подтвержден, но информация по нему не получена\nНа обработку чека может потребоваться несколько дней</string>
     <string name="receipt_error_title">Ошибка получения данных чека</string>
-    <string name="receipt_error_message">Ошибка получения данных чека (%1$s)</string>
     <string name="receipt_error_login">Ошибка авторизации (%1$s).\nПроверьте корректность логина и пароля</string>
     <string name="receipt_error_ticket">Ошибка регистрации чека в системе (%1$s).\nПопробуйте еще раз</string>
     <string name="receipt_error_details">Ошибка получения деталей чека (%1$s).\nПопробуйте еще раз</string>
@@ -1044,27 +1040,6 @@
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>
-    <string name="material_calendar_monday">Пн</string>
-    <string name="material_calendar_tuesday">Вт</string>
-    <string name="material_calendar_wednesday">Ср</string>
-    <string name="material_calendar_thursday">Чт</string>
-    <string name="material_calendar_friday">Пт</string>
-    <string name="material_calendar_saturday">Сб</string>
-    <string name="material_calendar_sunday">Вс</string>
-    <array name="material_calendar_months_array">
-        <item>Январь</item>
-        <item>Февраль</item>
-        <item>Март</item>
-        <item>Апрель</item>
-        <item>Май</item>
-        <item>Июнь</item>
-        <item>Июль</item>
-        <item>Август</item>
-        <item>Сентябрь</item>
-        <item>Октябрь</item>
-        <item>Ноябрь</item>
-        <item>Декабрь</item>
-    </array>
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Платежи на карте</string>
@@ -1073,8 +1048,6 @@
 
     <!--Mobile services-->
     <string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>
-    <string name="mobile_services_select_error">Ошибка инициализации мобильных служб (%1$s)</string>
-    <string name="mobile_services_store">Store</string>
 
     <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
     <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n

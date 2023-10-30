@@ -296,7 +296,6 @@ You cannot control any notification preferences from here</string>
         <item>Week</item>
     </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
-    <string name="prefs_database_restore_install_file_manager">Please install a File Manager</string>
     <string name="prefs_database_saved_backups">Saved backups</string>
     <string name="prefs_database_saved_backups_description">Existuje %1$d uložených kopií databáze</string>
     <string name="prefs_database_saved_backups_file">Velikost souboru je %1$.2fKb</string>
@@ -377,7 +376,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%1$s)</string>
-    <string name="prefs_app_app_version">Application\'s version</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
@@ -547,7 +545,6 @@ Are you sure to restore this backup?</string>
     <string name="transaction_duplicate">Duplikovat</string>
     <string name="transaction_schedule">Schedule</string>
     <string name="transaction_delete_title">Confirm transaction removal</string>
-    <string name="transaction_delete_message">Remove transaction with amount %1$s made on %2$s</string>
     <string name="transaction_delete_several_message">Delete selected %1$d transaction(s)</string>
     <string name="transaction_create_title">Create transaction</string>
     <string name="transaction_edit_title">Edit transaction</string>
@@ -933,7 +930,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="receipt_no_data_title">No receipt data</string>
     <string name="receipt_no_data_message">Receipt confirmed however information was not found\nIt takes up to three days to process new receipt</string>
     <string name="receipt_error_title">Error getting receipt details</string>
-    <string name="receipt_error_message">Error getting receipt details (%1$s)</string>
     <string name="receipt_error_login">Error logging into service (%1$s).\nCheck your credentials</string>
     <string name="receipt_error_ticket">Error while registering receipt (%1$s).\nPlease try again</string>
     <string name="receipt_error_details">Error while getting receipt details (%1$s).\nPlease try again</string>
@@ -1044,27 +1040,6 @@ Or you can restore all data from server</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>
-    <string name="material_calendar_monday">Po</string>
-    <string name="material_calendar_tuesday">út</string>
-    <string name="material_calendar_wednesday">St</string>
-    <string name="material_calendar_thursday">Čt</string>
-    <string name="material_calendar_friday">Pá</string>
-    <string name="material_calendar_saturday">So</string>
-    <string name="material_calendar_sunday">Ne</string>
-    <array name="material_calendar_months_array">
-        <item>Leden</item>
-        <item>Únor</item>
-        <item>Březen</item>
-        <item>Duben</item>
-        <item>Květen</item>
-        <item>Červen</item>
-        <item>Červenec</item>
-        <item>Srpen</item>
-        <item>Září</item>
-        <item>Říjen</item>
-        <item>Listopad</item>
-        <item>Prosinec</item>
-    </array>
 
     <!-- Transactions on map -->
     <string name="transactions_on_map">Transactions on Map</string>
@@ -1073,8 +1048,6 @@ Or you can restore all data from server</string>
 
     <!--Mobile services-->
     <string name="no_mobile_services_found">No Mobile Services Found</string>
-    <string name="mobile_services_select_error">Error while initializing mobile services (%1$s)</string>
-    <string name="mobile_services_store">Store</string>
 
     <string name="onedrive_insufficient_space_title">Not enough free space</string>
     <string name="onedrive_insufficient_space_message">WARNING!\n

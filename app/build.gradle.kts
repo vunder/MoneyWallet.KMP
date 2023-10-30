@@ -58,9 +58,13 @@ fun getVersionCode(): Int {
         val codeText = "git rev-list master --count".runCommand()
 //        val codeText = "git rev-list --all --count".runCommand()
         println("codeText: $codeText")
-        val code = Integer.parseInt(codeText)
-        println("code: $code")
-        code
+        if (codeText.isNotBlank()) {
+            val code = Integer.parseInt(codeText)
+            println("code: $code")
+            code
+        } else {
+            1
+        }
     } catch (ex: Exception) {
         println(ex)
         1
@@ -398,6 +402,7 @@ dependencies {
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.navigation:navigation-compose:2.7.4")
     // Android Studio Preview support
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
@@ -473,9 +478,10 @@ dependencies {
     implementation("com.kizitonwose.calendar:compose:2.4.0")
     implementation("com.github.lriccardo:TimelineView:1.1.2")
     implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
-    //FlowBus
+    // FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
+    // Compose helpers
     implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
     implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
 

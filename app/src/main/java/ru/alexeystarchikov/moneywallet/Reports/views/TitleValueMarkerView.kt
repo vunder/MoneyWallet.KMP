@@ -9,7 +9,7 @@ import com.github.mikephil.charting.utils.MPPointF
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 
-class TitleValueMarkerView(context: Context?) : MarkerView(context, R.layout.custom_marker_view) {
+class TitleValueMarkerView(context: Context) : MarkerView(context, R.layout.custom_marker_view) {
     private val tvContent: TextView = findViewById(R.id.tvContent)
     private val tvContent1: TextView = findViewById(R.id.tvContent1)
 

@@ -1,48 +1,71 @@
-package ru.alexeystarchikov.moneywallet.Reports.views
+package ru.alexeystarchikov.moneywallet.Reports.presentation.DynamicsInCategories
 
 import android.graphics.Color
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.viewinterop.AndroidView
+import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
-import com.github.mikephil.charting.utils.ViewPortHandler
-import kotlinx.coroutines.launch
+import kotlinx.collections.immutable.PersistentList
+import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.DynamicsInCategoryChartItem
-import ru.alexeystarchikov.moneywallet.databinding.FragmentReportViewBarDynamicsInCategoriesBinding
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.views.TitleValueMarkerView
+import ru.alexeystarchikov.moneywallet.models.Currency
 
-class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), ReportBarView {
-    private var _binding: FragmentReportViewBarDynamicsInCategoriesBinding? = null
-    private val binding get() = _binding!!
-    private lateinit var reportList: List<ChartItem>
+class ReportBarChartPresenter : CustomBarChartReportPresenter {
+    @Composable
+    override fun Render(
+        modifier: Modifier,
+        title: String,
+        frequency: ReportFrequency,
+        list: PersistentList<ChartItem>,
+        reportCurrency: Currency
+    ) {
+        val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding =
-            FragmentReportViewBarDynamicsInCategoriesBinding.inflate(inflater, container, false)
-        setupChart()
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        lifecycleScope.launch {
-            viewModel.chartItems().collect { list: List<ChartItem> ->
-                reportList = list
-                binding.chart.clear()
+        AndroidView(
+            modifier = modifier,
+            factory = { context ->
+                BarChart(context).apply {
+                    axisRight.isEnabled = false
+                    axisLeft.valueFormatter = LargeValueFormatter()
+//        xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
+//            val index = value.toInt()
+//            if (::reportList.isInitialized && index >= 0 && index < reportList.size) reportList[index].Title else ""
+//        }
+                    xAxis.position = XAxis.XAxisPosition.BOTTOM
+                    xAxis.setCenterAxisLabels(true)
+                    xAxis.granularity = 1f
+                    legend.isEnabled = true
+                    description.isEnabled = false
+                    animateX(500)
+                    val mv = TitleValueMarkerView(context)
+                    mv.chartView = this // For bounds control
+                    marker = mv // Set the marker to the chart
+                    axisLeft.textColor = textColor
+                    xAxis.textColor = textColor
+                }
+            },
+            update = { chart ->
+                chart.clear()
                 if (list.isNotEmpty()) {
+                    chart.xAxis.valueFormatter = object : ValueFormatter() {
+                        override fun getFormattedValue(value: Float): String {
+                            val index = value.toInt()
+                            return if (index >= 0 && index < list.size)
+                                list[index].Title
+                            else ""
+                        }
+                    }
                     val barData = BarData()
                     val colors = intArrayOf(
                         Color.parseColor("#F44336"),
@@ -93,52 +116,15 @@ class DynamicsInCategoriesReportViewBarFragment : ReportViewFragmentBase(), Repo
 //                            return ""
 //                        }
                     })
-                    binding.chart.data = barData
+                    chart.data = barData
                     if (barData.dataSets.size > 1) {
-                        binding.chart.groupBars(0f, 0.2f, 0f)
+                        chart.groupBars(0f, 0.2f, 0f)
                     }
-                    binding.chart.xAxis.axisMinimum = 0f
-                    binding.chart.xAxis.axisMaximum = list.size.toFloat()
-                    binding.chart.invalidate() // refresh
+                    chart.xAxis.axisMinimum = 0f
+                    chart.xAxis.axisMaximum = list.size.toFloat()
+                    chart.invalidate() // refresh
                 }
             }
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private fun setupChart() {
-        binding.chart.axisRight.isEnabled = false
-        binding.chart.axisLeft.valueFormatter = LargeValueFormatter()
-//        binding.chart.xAxis.valueFormatter = IAxisValueFormatter { value: Float, _: AxisBase? ->
-//            val index = value.toInt()
-//            if (::reportList.isInitialized && index >= 0 && index < reportList.size) reportList[index].Title else ""
-//        }
-        binding.chart.xAxis.valueFormatter = XAxisFormatter(this)
-        binding.chart.xAxis.position = XAxis.XAxisPosition.BOTTOM
-        binding.chart.xAxis.setCenterAxisLabels(true)
-        binding.chart.xAxis.granularity = 1f
-        binding.chart.legend.isEnabled = true
-        binding.chart.description.isEnabled = false
-        binding.chart.animateX(500)
-        val mv = TitleValueMarkerView(context)
-        mv.chartView = binding.chart // For bounds control
-        binding.chart.marker = mv // Set the marker to the chart
-        binding.chart.axisLeft.textColor = getTextColor()
-        binding.chart.xAxis.textColor = getTextColor()
-    }
-
-    class XAxisFormatter(
-        private val f: DynamicsInCategoriesReportViewBarFragment
-    ) : ValueFormatter() {
-        override fun getFormattedValue(value: Float): String {
-            val index = value.toInt()
-            return if (f::reportList.isInitialized && index >= 0 && index < f.reportList.size)
-                f.reportList[index].Title
-            else ""
-        }
+        )
     }
 }

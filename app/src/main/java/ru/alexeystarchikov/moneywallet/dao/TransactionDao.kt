@@ -495,4 +495,7 @@ abstract class TransactionDao {
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     abstract fun getTransactionsDetails(query: SupportSQLiteQuery): DataSource.Factory<Int, TransactionDetails>
+
+    @RawQuery(observedEntities = [TransactionDetails::class])
+    abstract fun getTransactionsDetailsList(query: SupportSQLiteQuery): Flow<List<TransactionDetails>>
 }

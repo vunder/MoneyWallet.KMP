@@ -4,33 +4,37 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.File
-import java.util.*
 import javax.inject.Inject
 
 class ReportsViewModel @Inject constructor() : ViewModel() {
-    private val _reportsFlow = MutableSharedFlow<PersistentList<ReportPresenter>>(1)
-    private val _selectedReportFlow = MutableSharedFlow<ReportPresenter>(1)
+    private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
+    private val _selectedReportFlow = MutableStateFlow(EmptyReportPresenter)
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
 
-    val reports = _reportsFlow.asSharedFlow()
-    val selectedReport = _selectedReportFlow.asSharedFlow()
+    val reports = _reportsFlow.asStateFlow()
+    val selectedReport = _selectedReportFlow.asStateFlow()
 
     fun selectReport(selected: ReportPresenter) {
-        Log.d("reports", "selectReport ${selected.ReportType.name} with config=${selected.ConfigName}")
-        viewModelScope.launch {
-            _selectedReportFlow.emit(selected)
-        }
+        Log.d(
+            "reports",
+            "selectReport ${selected.reportType.name} with config=${selected.configName}"
+        )
+        _selectedReportFlow.update { selected }
     }
 
     fun addCustomReport(presenter: ReportPresenter, context: Context) {
@@ -40,19 +44,17 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         )
         val oldCount = preferences.getInt("Count", 0)
         preferences.edit()
-            .putString("Class$oldCount", presenter.ReportType.name)
-            .putString("Name$oldCount", presenter.Name)
-            .putString("Description$oldCount", presenter.Description)
-            .putString("ConfigName$oldCount", presenter.ConfigName)
+            .putString("Class$oldCount", presenter.reportType.name)
+            .putString("Name$oldCount", presenter.name)
+            .putString("Description$oldCount", presenter.description)
+            .putString("ConfigName$oldCount", presenter.configName)
             .putInt("Count", oldCount + 1)
             .apply()
         selectReport(presenter)
         _reports.removeAll(_customReports)
         _customReports.add(presenter)
-        _reports.addAll(_customReports.sortedBy { it.Name })
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reports.addAll(_customReports.sortedBy { it.name })
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 
     fun deleteCustomReport(presenter: ReportPresenter, context: Context) {
@@ -65,10 +67,10 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         for (i in _customReports.indices) {
             val p = _customReports[i]
             preferences.edit()
-                .putString("Class$i", p.ReportType.name)
-                .putString("Name$i", p.Name)
-                .putString("Description$i", p.Description)
-                .putString("ConfigName$i", p.ConfigName)
+                .putString("Class$i", p.reportType.name)
+                .putString("Name$i", p.name)
+                .putString("Description$i", p.description)
+                .putString("ConfigName$i", p.configName)
                 .apply()
         }
         preferences.edit()
@@ -80,8 +82,8 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
         preferences.edit().putInt("Count", _customReports.size).apply()
         val pn = String.format(
             "Report_%s_%s",
-            presenter.ReportType.name,
-            presenter.ConfigName
+            presenter.reportType.name,
+            presenter.configName
         )
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         if (prefsDir.exists() && prefsDir.isDirectory) {
@@ -93,9 +95,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
                 }
             }
         }
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 
     fun initialize(context: Context) {
@@ -178,9 +178,7 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
             }
         }
         _reports.addAll(standardPresenters)
-        _reports.addAll(_customReports.sortedBy { it.Name })
-        viewModelScope.launch {
-            _reportsFlow.emit(_reports.toPersistentList())
-        }
+        _reports.addAll(_customReports.sortedBy { it.name })
+        _reportsFlow.update { _reports.toPersistentList() }
     }
 }

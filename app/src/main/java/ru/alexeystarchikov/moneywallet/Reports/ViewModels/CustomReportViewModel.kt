@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import android.content.Context
+import android.util.Log
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -10,11 +12,10 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -22,33 +23,49 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
-import ru.alexeystarchikov.moneywallet.Reports.models.*
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.time.YearMonth
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
+@Stable
 open class CustomReportViewModel @Inject constructor(
     protected var database: MoneyWalletDatabase
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
-    private val _progressFlow = MutableSharedFlow<Int?>(1)
+    private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
         protected set
     protected var preserveDecimals = false
     var presenter: ReportPresenter? = null
         private set
-    private val _reportTitleFlow = MutableSharedFlow<String>(1)
+    private val _reportTitleFlow = MutableStateFlow("")
     private val _totalValueTextFlow = MutableStateFlow("")
-    private val _selectedChartItemFlow = MutableSharedFlow<ChartItem>(1)
+    private val _selectedChartItemFlow = MutableStateFlow(ChartItem(emptyGuid()))
     private var reportItems: List<ChartItem>? = null
     private var configurationChanged = false
     private var reportJob: Job? = null
+
+    private val _configurationChangeFlow = MutableStateFlow(false)
+    val configurationChange = _configurationChangeFlow.asStateFlow()
 
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
@@ -60,17 +77,13 @@ open class CustomReportViewModel @Inject constructor(
         resetSelected: Boolean = false
     ) {
         if (resetSelected)
-            viewModelScope.launch {
-                _selectedChartItemFlow.emit(ChartItem(emptyGuid()))
-            }
+            _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
 
         if (reCreate)
             _reportItemsFlow = MutableStateFlow(persistentListOf())
         this.presenter = presenter
         preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        viewModelScope.launch {
-            _reportTitleFlow.emit(presenter.Name)
-        }
+        _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
                 fromSharedPreferences(
@@ -78,29 +91,31 @@ open class CustomReportViewModel @Inject constructor(
                         String.format(
                             "Report_%s_%s",
                             this.javaClass.name,
-                            if (presenter.ConfigName.isNullOrBlank()) "Default" else presenter.ConfigName
+                            if (presenter.configName.isNullOrBlank()) "Default" else presenter.configName
                         ),
                         Context.MODE_PRIVATE
                     )
                 )
             )
-            configurationChanged = true
-            configuration.setOnChangeListener { configurationChanged = true }
+            updateConfigurationChangeState(true)
+            configuration.setOnChangeListener { updateConfigurationChangeState(true) }
         }
     }
 
-    fun chartItems(): Flow<PersistentList<ChartItem>> = _reportItemsFlow.asStateFlow()
+    private fun updateConfigurationChangeState(value: Boolean) {
+        configurationChanged = value
+        _configurationChangeFlow.update { value }
+    }
 
-    fun getItems(): List<ChartItem>? = reportItems
+    fun chartItems() = _reportItemsFlow.asStateFlow()
 
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
-    fun reportTitle() = _reportTitleFlow.asSharedFlow()
-    fun progress() = _progressFlow.asSharedFlow()
+    fun reportTitle() = _reportTitleFlow.asStateFlow()
+    fun progress() = _progressFlow.asStateFlow()
 
-    fun selectedChartItem() = _selectedChartItemFlow.asSharedFlow()
+    fun selectedChartItem() = _selectedChartItemFlow.asStateFlow()
 
     protected fun setResults(results: List<ChartItem>) {
-        reportItems = results
         _reportItemsFlow.update { results.toPersistentList() }
     }
 
@@ -114,6 +129,10 @@ open class CustomReportViewModel @Inject constructor(
 
     fun refreshIfChanged() {
         if (configurationChanged) {
+            Log.d("report", "Refreshing report")
+            if (_selectedChartItemFlow.value.Id.isNotEmpty())
+                _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
+            _reportItemsFlow.update { persistentListOf() }
             reportJob?.cancel()
             reportJob = Job()
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
@@ -127,11 +146,11 @@ open class CustomReportViewModel @Inject constructor(
                 }
             }
         }
-        configurationChanged = false
+        updateConfigurationChangeState(false)
     }
 
     fun forceRefresh() {
-        configurationChanged = true
+        updateConfigurationChangeState(true)
         refreshIfChanged()
     }
 
@@ -354,7 +373,7 @@ open class CustomReportViewModel @Inject constructor(
         val reportKey = String.format(
             "Report_%s_%s",
             this.javaClass.name,
-            if (presenter!!.ConfigName.isNullOrBlank()) "Default" else presenter!!.ConfigName
+            if (presenter!!.configName.isNullOrBlank()) "Default" else presenter!!.configName
         )
         val preferences = context.getSharedPreferences(
             reportKey,
@@ -389,10 +408,9 @@ open class CustomReportViewModel @Inject constructor(
     open fun hasListView(): Boolean = false
 
     fun setChartItem(chartItem: ChartItem) {
+        Log.d("report", "setChartItem ${chartItem.Id}")
         if (this is ReportItemTransaction) {
-            viewModelScope.launch {
-                _selectedChartItemFlow.emit(chartItem)
-            }
+            _selectedChartItemFlow.update { chartItem }
         }
     }
 
@@ -400,6 +418,7 @@ open class CustomReportViewModel @Inject constructor(
         TODO("Not implemented")
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun getTransactions() = selectedChartItem()
         .flatMapLatest {
             val factory =
@@ -414,6 +433,13 @@ open class CustomReportViewModel @Inject constructor(
                 config,
                 pagingSourceFactory = factory.asPagingSourceFactory()
             ).flow
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun getTransactionsList() = selectedChartItem()
+        .flatMapLatest {
+            Log.d("report", "getTransactionsList.flatMapLatest")
+            database.transactionDao.getTransactionsDetailsList(createTransactionsQuery(it))
         }
 
     companion object {

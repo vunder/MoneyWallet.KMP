@@ -56,7 +56,7 @@ class ReportWidget : AppWidgetProvider() {
         val remoteViews = RemoteViews(context.packageName, R.layout.report_widget)
         val reportPresenter = ReportWidgetConfigureActivity.load(context, appWidgetId)
         if (reportPresenter != null) {
-            remoteViews.setTextViewText(R.id.report_widget_title, reportPresenter.Name)
+            remoteViews.setTextViewText(R.id.report_widget_title, reportPresenter.name)
             val file = File(context.filesDir, "$appWidgetId.png")
             if (file.exists()) {
                 val bitmap = BitmapFactory.decodeFile(file.path)
