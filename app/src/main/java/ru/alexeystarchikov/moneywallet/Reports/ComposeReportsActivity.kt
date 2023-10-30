@@ -328,11 +328,11 @@ class ComposeReportsActivity : ComponentActivity() {
                         }
                     }
 
-                val editTransactionObserver =
-                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
-                        if (changed)
-                            viewModel.forceRefresh()
-                    }
+//                val editTransactionObserver =
+//                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
+//                        if (changed)
+//                            viewModel.forceRefresh()
+//                    }
                 val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
 
                 Log.d("report", "Screen.ReportTransactionsScreen.route")
@@ -342,7 +342,7 @@ class ComposeReportsActivity : ComponentActivity() {
                     formatDate = { date -> _dateFormat.format(date) },
                     showTime = _showTime,
                     formatTime = { time -> _timeFormat.format(time) }
-                ) { editTransactionObserver.launch(it) }
+                ) { /*editTransactionObserver.launch(it)*/ }
             }
         }
     }
