@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
+import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -126,16 +128,35 @@ class ReportsActivity : ComponentActivity() {
         _showTime = PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
+        val widgetId = intent?.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            ReportWidgetConfigureActivity.load(this, widgetId)
+                ?.let { presenter ->
+                    val reports = _viewModel.reports.value
+                    reports
+                        .firstOrNull { p -> p.reportType == presenter.reportType && p.configName == presenter.configName }
+                        ?.let { p -> _viewModel.selectReport(p) }
+                }
+        }
+        val route = if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
+            Screen.ReportScreen.route
+        else
+            Screen.ReportsListScreen.route
+
         setContent {
             AppTheme {
-                ScreenContent()
+                ScreenContent(route)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun ScreenContent() {
+    fun ScreenContent(startDestination: String) {
         val navController = rememberNavController()
         val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
         val currentBackStackEntry by navController.currentBackStackEntryAsState()
@@ -250,7 +271,8 @@ class ReportsActivity : ComponentActivity() {
         ) { innerPadding ->
             ReportsNavigation(
                 modifier = Modifier.padding(innerPadding),
-                navController = navController
+                navController = navController,
+                startDestination = startDestination
             )
         }
     }
@@ -258,7 +280,8 @@ class ReportsActivity : ComponentActivity() {
     @Composable
     fun ReportsNavigation(
         modifier: Modifier = Modifier,
-        navController: NavHostController
+        navController: NavHostController,
+        startDestination: String
     ) {
         val context = LocalContext.current
         val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
@@ -266,7 +289,7 @@ class ReportsActivity : ComponentActivity() {
         NavHost(
             modifier = modifier,
             navController = navController,
-            startDestination = Screen.ReportsListScreen.route
+            startDestination = startDestination
         ) {
             composable(route = Screen.ReportsListScreen.route) {
                 val reports by _viewModel.reports.collectAsStateWithLifecycle()
