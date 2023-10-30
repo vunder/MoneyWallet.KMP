@@ -5,9 +5,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.DIFF_COLOR
-import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.LOSS_COLOR
-import ru.alexeystarchikov.moneywallet.Reports.views.ProfitAndLossReportViewBarFragment.Companion.PROFIT_COLOR
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ProfitAndLoss.ReportBarChartPresenter
 import java.math.BigDecimal
 import java.math.MathContext
 
@@ -27,27 +25,27 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         if (diff.compareTo(BigDecimal.ZERO) == 0) return
         val baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
         val profitFillPaint = Paint()
-        profitFillPaint.color = PROFIT_COLOR
+        profitFillPaint.color = ReportBarChartPresenter.PROFIT_COLOR
         profitFillPaint.alpha = 150
         profitFillPaint.style = Paint.Style.FILL
         val profitStrokePaint = Paint()
-        profitStrokePaint.color = PROFIT_COLOR
+        profitStrokePaint.color = ReportBarChartPresenter.PROFIT_COLOR
         profitStrokePaint.style = Paint.Style.STROKE
         profitStrokePaint.strokeWidth = 1f
         val lossFillPaint = Paint()
-        lossFillPaint.color = LOSS_COLOR
+        lossFillPaint.color = ReportBarChartPresenter.LOSS_COLOR
         lossFillPaint.alpha = 150
         lossFillPaint.style = Paint.Style.FILL
         val lossStrokePaint = Paint()
-        lossStrokePaint.color = LOSS_COLOR
+        lossStrokePaint.color = ReportBarChartPresenter.LOSS_COLOR
         lossStrokePaint.style = Paint.Style.STROKE
         lossStrokePaint.strokeWidth = 1f
         val diffFillPaint = Paint()
-        diffFillPaint.color = DIFF_COLOR
+        diffFillPaint.color = ReportBarChartPresenter.DIFF_COLOR
         diffFillPaint.alpha = 150
         diffFillPaint.style = Paint.Style.FILL
         val diffStrokePaint = Paint()
-        diffStrokePaint.color = DIFF_COLOR
+        diffStrokePaint.color = ReportBarChartPresenter.DIFF_COLOR
         diffStrokePaint.style = Paint.Style.STROKE
         diffStrokePaint.strokeWidth = 1f
         val diffPath = Path()
