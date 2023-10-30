@@ -58,9 +58,13 @@ fun getVersionCode(): Int {
         val codeText = "git rev-list master --count".runCommand()
 //        val codeText = "git rev-list --all --count".runCommand()
         println("codeText: $codeText")
-        val code = Integer.parseInt(codeText)
-        println("code: $code")
-        code
+        if (codeText.isNotBlank()) {
+            val code = Integer.parseInt(codeText)
+            println("code: $code")
+            code
+        } else {
+            1
+        }
     } catch (ex: Exception) {
         println(ex)
         1
