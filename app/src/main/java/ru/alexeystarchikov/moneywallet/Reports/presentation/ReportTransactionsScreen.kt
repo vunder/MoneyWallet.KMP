@@ -11,8 +11,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,6 +26,7 @@ import androidx.constraintlayout.compose.Dimension
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
@@ -43,12 +46,15 @@ fun ReportTransactionsScreen(
     onClick: (UUID) -> Unit
 ) {
     Log.d("report", "ReportTransactionsScreen ${transactions.size}")
+    val localContext = LocalContext.current
+    val preserveDecimals = remember { PreferencesHelper.getPreserveDecimals(localContext) }
 
-    LazyColumn {
+    LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
         items(
             items = transactions,
             key = { item -> item.transaction.id }
         ) { transaction ->
+            transaction.currency.setPreserveDecimals(preserveDecimals)
             TransactionItem(
                 item = transaction,
                 formatDate = formatDate,
@@ -92,7 +98,7 @@ fun TransactionItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = { onClick(item.transaction.id) })
-            .padding(vertical = 5.dp)
+            .padding(vertical = 10.dp)
     ) {
         val (iconsLayout, dateAndNumberLayout, categoryLayout, amountLayout) = createRefs()
 
@@ -210,6 +216,7 @@ fun TransactionItem(
                     text = paymentSourceText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             val paymentDestText = getTransactionDestString(item)
@@ -219,6 +226,7 @@ fun TransactionItem(
                     text = paymentDestText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Receiver
@@ -239,6 +247,7 @@ fun TransactionItem(
                     text = item.projectName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Memo
@@ -262,6 +271,7 @@ fun TransactionItem(
         ) {
             Text(
                 text = item.currency.amountToText(item.transaction.amount),
+                fontSize = 14.sp,
                 color = when {
                     item.transaction.otherTransactionId != null -> AmountTransferColor
                     item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor

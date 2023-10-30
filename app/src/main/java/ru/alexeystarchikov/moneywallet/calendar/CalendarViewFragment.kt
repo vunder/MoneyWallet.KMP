@@ -128,13 +128,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     private val viewModel: CalendarViewModel by activityViewModels()
     private val addScheduledTransactionObserver =
-        registerForActivityResult(ScheduleAddActivityContract(), ::transactionCallback)
+        registerForActivityResult(ScheduleAddActivityContract()) {}
     private val editScheduledTransactionObserver =
-        registerForActivityResult(ScheduleEditActivityContract(), ::transactionCallback)
+        registerForActivityResult(ScheduleEditActivityContract()) {}
     private val addTransactionObserver =
-        registerForActivityResult(TransactionAddActivityContract(), ::transactionCallback)
+        registerForActivityResult(TransactionAddActivityContract()) {}
     private val editTransactionObserver =
-        registerForActivityResult(TransactionEditActivityContract(), ::transactionCallback)
+        registerForActivityResult(TransactionEditActivityContract()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -466,7 +466,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(vertical = 5.dp)
+                .padding(vertical = 10.dp)
                 .drawBehind {
                     drawRect(
                         color = highlightColor,
@@ -518,6 +518,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = categoryText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Receiver
@@ -539,6 +540,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
@@ -561,6 +563,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
+                    fontSize = 14.sp,
                     color = when {
                         item.transaction.otherTransactionId != null -> AmountTransferColor
                         item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
@@ -582,7 +585,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(vertical = 5.dp)
+                .padding(vertical = 10.dp)
         ) {
             ConstraintLayout(
                 modifier = Modifier
@@ -687,6 +690,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = paymentSourceText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 val paymentDestText = getDestString(item)
@@ -696,6 +700,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = paymentDestText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Receiver
@@ -716,6 +721,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                         text = item.projectName,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 //Memo
@@ -736,6 +742,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 Text(
                     text = item.currency.amountToText(item.transaction.amount),
+                    fontSize = 14.sp,
                     color = when {
                         item.transaction.otherTransactionId != null -> AmountTransferColor
                         item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
