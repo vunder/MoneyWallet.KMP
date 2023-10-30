@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -40,7 +42,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.R
@@ -50,14 +51,15 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewFragment
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -75,6 +77,16 @@ class ComposeReportsActivity : ComponentActivity() {
     private lateinit var _dateFormat: SimpleDateFormat
     private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private var _showTime = false
+
+    class TransactionEditActivityContract : ActivityResultContract<UUID, Any>() {
+        override fun createIntent(context: Context, input: UUID): Intent =
+            TransactionActivity.newIntent(context, input)
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Any = true
+    }
+
+    private val editTransactionObserver =
+        registerForActivityResult(TransactionEditActivityContract()) { }
 
     override fun onStart() {
         super.onStart()
@@ -328,11 +340,6 @@ class ComposeReportsActivity : ComponentActivity() {
                         }
                     }
 
-//                val editTransactionObserver =
-//                    registerForActivityResult(CalendarViewFragment.TransactionEditActivityContract()) { changed ->
-//                        if (changed)
-//                            viewModel.forceRefresh()
-//                    }
                 val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
 
                 Log.d("report", "Screen.ReportTransactionsScreen.route")
@@ -342,7 +349,7 @@ class ComposeReportsActivity : ComponentActivity() {
                     formatDate = { date -> _dateFormat.format(date) },
                     showTime = _showTime,
                     formatTime = { time -> _timeFormat.format(time) }
-                ) { /*editTransactionObserver.launch(it)*/ }
+                ) { editTransactionObserver.launch(it) }
             }
         }
     }
