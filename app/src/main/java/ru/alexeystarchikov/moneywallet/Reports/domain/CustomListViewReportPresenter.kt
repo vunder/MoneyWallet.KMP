@@ -14,6 +14,7 @@ interface CustomListViewReportPresenter {
         title: String,
         frequency: ReportFrequency,
         list: PersistentList<ChartItem>,
-        reportCurrency: Currency
+        reportCurrency: Currency,
+        onItemClick: (ChartItem) -> Unit
     )
 }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation.ProfitAndLoss
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +29,8 @@ class ReportListViewPresenter : CustomListViewReportPresenter {
         title: String,
         frequency: ReportFrequency,
         list: PersistentList<ChartItem>,
-        reportCurrency: Currency
+        reportCurrency: Currency,
+        onItemClick: (ChartItem) -> Unit
     ) {
         val column1Weight = .28f
         val column2Weight = .25f
@@ -64,6 +66,7 @@ class ReportListViewPresenter : CustomListViewReportPresenter {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 2.dp)
+                        .clickable { onItemClick(item) }
                 ) {
                     DataCell(
                         weight = column1Weight,

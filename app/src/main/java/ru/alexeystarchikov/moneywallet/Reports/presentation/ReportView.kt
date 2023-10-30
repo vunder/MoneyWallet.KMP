@@ -225,7 +225,13 @@ fun ReportViewScreen(
                             title = reportTitle,
                             frequency = remember { viewModel.frequency },
                             list = chartItems,
-                            reportCurrency = reportCurrency
+                            reportCurrency = reportCurrency,
+                            onItemClick = {
+                                if (viewModel is ReportItemTransaction) {
+                                    viewModel.setChartItem(it)
+                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                }
+                            }
                         ) ?: run {
                         ReportListView(
                             modifier = Modifier
