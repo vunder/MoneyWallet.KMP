@@ -6,16 +6,26 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.pow
-import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.milliseconds
 
 data class History(val previous: BigDecimal, val current: BigDecimal, val init: Boolean = false)
@@ -250,7 +260,7 @@ class DashboardViewModel @Inject constructor(
             )
                 .apply()
 
-            raiseChanges()
+//            raiseChanges()
         }
     }
 
@@ -266,7 +276,8 @@ class DashboardViewModel @Inject constructor(
         totalBalanceFlow.resetFlow()
     }
 
-    private fun raiseChanges() = viewModelScope.launch {
+    fun raiseChanges() = viewModelScope.launch {
+        Log.d("dashboard", "raiseChanges")
         mChangesFlow.emit(++mInternalCounter)
     }
 
