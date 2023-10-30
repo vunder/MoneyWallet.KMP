@@ -99,6 +99,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             mViewModel.readValues(preferences)
                         } else {
                             mViewModel.updateValues(preferences)
+                            mViewModel.raiseChanges()
                         }
                     }
             }
