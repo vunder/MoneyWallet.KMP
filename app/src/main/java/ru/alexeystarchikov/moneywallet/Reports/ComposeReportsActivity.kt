@@ -258,8 +258,7 @@ class ComposeReportsActivity : ComponentActivity() {
     @Composable
     fun ReportsNavigation(
         modifier: Modifier = Modifier,
-        navController: NavHostController,
-        startDestination: String = Screen.ReportsListScreen.route
+        navController: NavHostController
     ) {
         val context = LocalContext.current
         val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
@@ -267,7 +266,7 @@ class ComposeReportsActivity : ComponentActivity() {
         NavHost(
             modifier = modifier,
             navController = navController,
-            startDestination = startDestination
+            startDestination = Screen.ReportsListScreen.route
         ) {
             composable(route = Screen.ReportsListScreen.route) {
                 val reports by _viewModel.reports.collectAsStateWithLifecycle()
