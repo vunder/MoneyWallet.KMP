@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Screen
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomLineChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomListViewReportPresenter
@@ -234,8 +235,10 @@ fun ReportViewScreen(
                             reportCurrency = reportCurrency,
                             totalValueText = totalValueText,
                             onItemClick = {
-                                viewModel.setChartItem(it)
-                                navController.navigate(Screen.ReportTransactionsScreen.route)
+                                if (viewModel is ReportItemTransaction) {
+                                    viewModel.setChartItem(it)
+                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                }
                             }
                         )
                     }

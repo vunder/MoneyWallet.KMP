@@ -5,8 +5,6 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
@@ -418,22 +416,22 @@ open class CustomReportViewModel @Inject constructor(
         TODO("Not implemented")
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    fun getTransactions() = selectedChartItem()
-        .flatMapLatest {
-            val factory =
-                database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
-            val config = PagingConfig(
-                enablePlaceholders = true,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50
-            )
-            return@flatMapLatest Pager(
-                config,
-                pagingSourceFactory = factory.asPagingSourceFactory()
-            ).flow
-        }
+//    @OptIn(ExperimentalCoroutinesApi::class)
+//    fun getTransactions() = selectedChartItem()
+//        .flatMapLatest {
+//            val factory =
+//                database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
+//            val config = PagingConfig(
+//                enablePlaceholders = true,
+//                prefetchDistance = 50,
+//                pageSize = 25,
+//                initialLoadSize = 50
+//            )
+//            return@flatMapLatest Pager(
+//                config,
+//                pagingSourceFactory = factory.asPagingSourceFactory()
+//            ).flow
+//        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun getTransactionsList() = selectedChartItem()
