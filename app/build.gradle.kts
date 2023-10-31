@@ -354,6 +354,7 @@ dependencies {
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
     implementation("androidx.paging:paging-compose:3.3.0-alpha02")
     implementation("androidx.startup:startup-runtime:1.1.1")
+//    implementation("androidx.window:window:1.2.0-beta04")
 
     //Room
     implementation("androidx.room:room-runtime:$room_version")
@@ -366,6 +367,7 @@ dependencies {
     ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
     implementation("androidx.hilt:hilt-work:1.1.0-rc01") // for WorkManager injection
     ksp("androidx.hilt:hilt-compiler:1.1.0-rc01") // for WorkManager injection
+    implementation("androidx.hilt:hilt-navigation-compose:1.1.0-rc01") // for compose navigation
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
@@ -403,6 +405,7 @@ dependencies {
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.navigation:navigation-compose:2.7.4")
+    implementation("androidx.compose.material3:material3-window-size-class:1.1.2")
     // Android Studio Preview support
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
