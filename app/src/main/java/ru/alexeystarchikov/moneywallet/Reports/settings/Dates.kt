@@ -122,7 +122,6 @@ fun DatesSelectDialog(
                         )
                     }
                     DropdownMenu(
-                        modifier = Modifier.fillMaxWidth(),
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
