@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -208,11 +209,10 @@ class ReportsActivity : ComponentActivity() {
                         ),
                         title = {
                             val reports by _viewModel.reports.collectAsState()
-                            Row {
-                                Text(text = stringResource(id = R.string.title_activity_reports))//, modifier = Modifier.offset(y = -16.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = stringResource(id = R.string.title_activity_reports))
                                 ReportSimpleSelector(
                                     modifier = Modifier
-//                                        .fillMaxWidth()
                                         .padding(start = 16.dp),
                                     selectedReport = selectedReport,
                                     reports = reports
