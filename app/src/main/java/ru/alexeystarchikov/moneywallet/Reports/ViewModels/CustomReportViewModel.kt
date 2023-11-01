@@ -52,18 +52,19 @@ open class CustomReportViewModel @Inject constructor(
     private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
         protected set
-    protected var preserveDecimals = false
-    var presenter: ReportPresenter? = null
-        private set
+    private var _preserveDecimals = false
+    private var _presenter: ReportPresenter? = null
     private val _reportTitleFlow = MutableStateFlow("")
     private val _totalValueTextFlow = MutableStateFlow("")
     private val _selectedChartItemFlow = MutableStateFlow(ChartItem(emptyGuid()))
     private var reportItems: List<ChartItem>? = null
-    private var configurationChanged = false
+    private var _needToRefreshReport = false
+    val needToRefreshReport
+        get() = _needToRefreshReport
     private var reportJob: Job? = null
 
-    private val _configurationChangeFlow = MutableStateFlow(false)
-    val configurationChange = _configurationChangeFlow.asStateFlow()
+    private val _configurationChangeCounter = MutableStateFlow(0)
+    val configurationChangeCounter = _configurationChangeCounter.asStateFlow()
 
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
@@ -79,8 +80,8 @@ open class CustomReportViewModel @Inject constructor(
 
         if (reCreate)
             _reportItemsFlow = MutableStateFlow(persistentListOf())
-        this.presenter = presenter
-        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
+        _presenter = presenter
+        _preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
@@ -95,14 +96,14 @@ open class CustomReportViewModel @Inject constructor(
                     )
                 )
             )
-            updateConfigurationChangeState(true)
-            configuration.setOnChangeListener { updateConfigurationChangeState(true) }
+            // No configuration change when applying new config
+            _needToRefreshReport = true
+            _configurationChangeCounter.update { 0 }
+            configuration.setOnChangeListener {
+                _needToRefreshReport = true
+                _configurationChangeCounter.update { it + 1 }
+            }
         }
-    }
-
-    private fun updateConfigurationChangeState(value: Boolean) {
-        configurationChanged = value
-        _configurationChangeFlow.update { value }
     }
 
     fun chartItems() = _reportItemsFlow.asStateFlow()
@@ -110,8 +111,6 @@ open class CustomReportViewModel @Inject constructor(
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
     fun reportTitle() = _reportTitleFlow.asStateFlow()
     fun progress() = _progressFlow.asStateFlow()
-
-    fun selectedChartItem() = _selectedChartItemFlow.asStateFlow()
 
     protected fun setResults(results: List<ChartItem>) {
         _reportItemsFlow.update { results.toPersistentList() }
@@ -126,7 +125,7 @@ open class CustomReportViewModel @Inject constructor(
         _totalValueTextFlow.update { value }
 
     fun refreshIfChanged() {
-        if (configurationChanged) {
+        if (_needToRefreshReport) {
             Log.d("report", "Refreshing report")
             if (_selectedChartItemFlow.value.Id.isNotEmpty())
                 _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
@@ -144,11 +143,11 @@ open class CustomReportViewModel @Inject constructor(
                 }
             }
         }
-        updateConfigurationChangeState(false)
+        _needToRefreshReport = false
     }
 
     fun forceRefresh() {
-        updateConfigurationChangeState(true)
+        _needToRefreshReport = true
         refreshIfChanged()
     }
 
@@ -358,26 +357,29 @@ open class CustomReportViewModel @Inject constructor(
         val currencyFlow =
             if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)
                 .filterNotNull() else database.currencyRepo.mainCurrency
-        return currencyFlow.onEach { it.setPreserveDecimals(preserveDecimals) }
+        return currencyFlow
+            .onEach { it.setPreserveDecimals(_preserveDecimals) }
     }
 
     fun saveNewReport(context: Context, presenter: ReportPresenter) {
-        this.presenter = presenter
+        _presenter = presenter
         saveCurrentConfiguration(context)
-        setPresenter(presenter, context, true)
+        setPresenter(presenter, context, reCreate = true, resetSelected = true)
     }
 
     fun saveCurrentConfiguration(context: Context) {
         val reportKey = String.format(
             "Report_%s_%s",
             this.javaClass.name,
-            if (presenter!!.configName.isNullOrBlank()) "Default" else presenter!!.configName
+            if (_presenter!!.configName.isNullOrBlank()) "Default" else _presenter!!.configName
         )
         val preferences = context.getSharedPreferences(
             reportKey,
             Context.MODE_PRIVATE
         )
         configuration.saveTo(preferences)
+        _needToRefreshReport = false
+        _configurationChangeCounter.update { 0 }
     }
 
     open val defaultDateRange: ReportDateRange
@@ -434,7 +436,7 @@ open class CustomReportViewModel @Inject constructor(
 //        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun getTransactionsList() = selectedChartItem()
+    fun getTransactionsList() = _selectedChartItemFlow
         .flatMapLatest {
             Log.d("report", "getTransactionsList.flatMapLatest")
             database.transactionDao.getTransactionsDetailsList(createTransactionsQuery(it))

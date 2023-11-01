@@ -13,21 +13,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.PopupProperties
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 
 @Composable
 fun ReportCreationMenu(
-    viewModel: CustomReportViewModel,
-    onNewReportClick: () -> Unit
+    enabled: Boolean,
+    onNewReportClick: () -> Unit,
+    onSaveReportClick: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val configurationChanged by viewModel.configurationChange.collectAsStateWithLifecycle()
-    val localContext = LocalContext.current
 
     IconButton(onClick = { menuExpanded = true }) {
         Icon(Icons.Default.MoreVert, contentDescription = null)
@@ -39,7 +36,7 @@ fun ReportCreationMenu(
         properties = PopupProperties(dismissOnBackPress = true)
     ) {
         DropdownMenuItem(
-            enabled = configurationChanged,
+            enabled = enabled,
             text = {
                 Text(
                     text = stringResource(R.string.report_settings_save_new_report),
@@ -52,7 +49,7 @@ fun ReportCreationMenu(
             }
         )
         DropdownMenuItem(
-            enabled = configurationChanged,
+            enabled = enabled,
             text = {
                 Text(
                     text = stringResource(R.string.report_settings_replace_existing_report),
@@ -61,7 +58,7 @@ fun ReportCreationMenu(
             },
             onClick = {
                 menuExpanded = false
-                viewModel.saveCurrentConfiguration(localContext)
+                onSaveReportClick()
             }
         )
     }

@@ -193,7 +193,9 @@ class ReportsActivity : ComponentActivity() {
                             titleContentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         title = {
-                            Text(text = stringResource(id = R.string.title_activity_reports))
+                            Row {
+                                Text(text = stringResource(id = R.string.title_activity_reports))
+                            }
                         },
                         navigationIcon = {
                             IconButton(onClick = {
@@ -204,21 +206,36 @@ class ReportsActivity : ComponentActivity() {
                             }
                         },
                         actions = {
-                            ReportCreationMenu(viewModel) { newReportDialogOpened = true }
+                            Log.d("report", "Render ReportCreationMenu for tablet")
+                            val localContext = LocalContext.current
+                            val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+
+                            ReportCreationMenu(
+                                enabled = configurationChangeCounter > 0,
+                                onNewReportClick = { newReportDialogOpened = true },
+                                onSaveReportClick = {
+                                    viewModel.saveCurrentConfiguration(localContext)
+                                }
+                            )
                         }
                     )
-                },
+                }
             ) { innerPaddings ->
                 Row(
                     modifier = Modifier.padding(innerPaddings)
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxHeight().weight(.7f)
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.7f)
                     ) {
-                        val configurationChanged by viewModel.configurationChange.collectAsStateWithLifecycle()
+                        val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+                        val configurationChanged =
+                            remember(configurationChangeCounter) { viewModel.needToRefreshReport }
                         if (configurationChanged)
                             viewModel.refreshIfChanged()
-                        val reportCalculationProgress by viewModel.progress().collectAsStateWithLifecycle()
+                        val reportCalculationProgress by viewModel.progress()
+                            .collectAsStateWithLifecycle()
 
                         Box(modifier = Modifier.fillMaxSize()) {
                             if (reportCalculationProgress != null) {
@@ -232,7 +249,9 @@ class ReportsActivity : ComponentActivity() {
                         }
                     }
                     Column(
-                        modifier = Modifier.fillMaxHeight().weight(.3f)
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.3f)
                     ) {
                         ReportSettingsScreen(viewModel, database)
                     }
@@ -281,6 +300,7 @@ class ReportsActivity : ComponentActivity() {
                                     Icon(Icons.Default.Settings, contentDescription = null)
                                 }
                             else if (isReportSettings) {
+                                Log.d("report", "Render ReportCreationMenu for phone")
                                 val viewModel = ViewModelProvider(
                                     this@ReportsActivity,
                                     viewModelFactory
@@ -291,8 +311,16 @@ class ReportsActivity : ComponentActivity() {
                                     reCreate = false,
                                     resetSelected = false
                                 )
+                                val localContext = LocalContext.current
+                                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
 
-                                ReportCreationMenu(viewModel) { newReportDialogOpened = true }
+                                ReportCreationMenu(
+                                    enabled = configurationChangeCounter > 0,
+                                    onNewReportClick = { newReportDialogOpened = true },
+                                    onSaveReportClick = {
+                                        viewModel.saveCurrentConfiguration(localContext)
+                                    }
+                                )
                             }
                         }
                     )
