@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -29,7 +30,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -55,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyScreen
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -97,113 +102,31 @@ class CurrencyFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-        Scaffold(
-            floatingActionButton = {
-                FloatingActionButton(onClick = { }) {
-                    Icon(
-                        painterResource(id = R.drawable.ic_save_black_24dp),
-                        stringResource(id = R.string.currency_create_title)
-                    )
-                }
-            }
-        ) { innerPaddings ->
-            var currencyName by remember { mutableStateOf("") }
-            var isoCode by remember { mutableStateOf("") }
-            var suffix by remember { mutableStateOf("") }
-            var prefixOrSuffix by remember { mutableStateOf(false) }
-            var digitsMenuExpanded by remember { mutableStateOf(false) }
-            var selectedDigitIndex by remember { mutableIntStateOf(0) }
-            var exchangeRateText by remember { mutableStateOf("1.0") }
+        val viewModel = hiltViewModel<CurrencyViewModel>()
+        val currencyName by viewModel.currencyName.collectAsState()
+        val isoCode by viewModel.isoCode.collectAsState()
+        val suffix by viewModel.suffix.collectAsState()
+        val prefixOrSuffix by viewModel.prefixOrSuffix.collectAsState()
+        val digits by viewModel.digits.collectAsState()
+        val rate by viewModel.rate.collectAsState()
 
-            Column(modifier = Modifier.padding(innerPaddings)) {
-                TextField(
-                    label = { Text(text = stringResource(id = R.string.currency_name)) },
-                    value = currencyName,
-                    onValueChange = { currencyName = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Text,
-                        capitalization = KeyboardCapitalization.Sentences,
-                        imeAction = ImeAction.Next
-                    ),
-                    singleLine = true
-                )
-
-                TextField(
-                    label = { Text(text = stringResource(id = R.string.currency_iso_code)) },
-                    value = isoCode,
-                    onValueChange = { isoCode = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Text,
-                        capitalization = KeyboardCapitalization.Characters,
-                        imeAction = ImeAction.Next
-                    ),
-                    singleLine = true
-                )
-
-                TextField(
-                    label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
-                    value = suffix,
-                    onValueChange = { suffix = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Text,
-                        capitalization = KeyboardCapitalization.Sentences,
-                        imeAction = ImeAction.Next
-                    ),
-                    singleLine = true
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = prefixOrSuffix,
-                            onClick = { prefixOrSuffix = !prefixOrSuffix },
-                            role = Role.Switch
-                        )
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Switch(
-                        checked = prefixOrSuffix,
-                        onCheckedChange = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.currency_suffix_or_prefix)
-                    )
-                }
-
-                Text(text = stringResource(id = R.string.currency_digits))
-                DropdownMenu(
-                    expanded = digitsMenuExpanded,
-                    onDismissRequest = { digitsMenuExpanded = false }
-                ) {
-                    val digitStrings = stringArrayResource(id = R.array.currency_digits_values)
-                    digitStrings.forEachIndexed { index, digitString ->
-                        DropdownMenuItem(
-                            text = { Text(text = digitString) },
-                            onClick = {
-                                selectedDigitIndex = index
-                                digitsMenuExpanded = false
-                            }
-                        )
-                    }
-                }
-
-                TextField(
-                    label = { Text(text = stringResource(id = R.string.account_details_exchange_rate)) },
-                    value = exchangeRateText,
-                    onValueChange = { exchangeRateText = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Decimal,
-                        imeAction = ImeAction.Done
-                    ),
-                    singleLine = true,
-                    suffix = { Icon(Icons.Default.Refresh, null) }
-                )
-            }
-        }
+        CurrencyScreen(
+            modifier = Modifier.fillMaxSize(),
+            name = currencyName,
+            onNameChange = { viewModel.setCurrencyName(it) },
+            isoCode = isoCode,
+            onIsoCodeChange = { viewModel.setIsoCode(it) },
+            suffix = suffix,
+            onSuffixChange = { viewModel.setSuffix(it) },
+            prefixOrSuffix = prefixOrSuffix,
+            onPrefixOrSuffixChange = { viewModel.setPrefixOrSuffix(it) },
+            digits = digits,
+            onDigitsChange = { viewModel.setDigits(it) },
+            rate = rate,
+            onRateChange = { viewModel.setRate(it) },
+            onRateRefresh = { viewModel.refreshRate() },
+            onSave = {}
+        )
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -305,33 +228,33 @@ class CurrencyFragment : ComposableFragmentBase() {
 //        return binding.root
 //    }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyName.textChangesFlow()
-                    .collectLatest { mCurrency?.name = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyIsoCode.textChangesFlow()
-                    .collectLatest { mCurrency?.isoCode = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencySuffix.textChangesFlow()
-                    .collectLatest { mCurrency?.suffix = it }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
-            }
-        }
-    }
+//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+//        super.onViewCreated(view, savedInstanceState)
+//
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                binding.currencyName.textChangesFlow()
+//                    .collectLatest { mCurrency?.name = it }
+//            }
+//        }
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                binding.currencyIsoCode.textChangesFlow()
+//                    .collectLatest { mCurrency?.isoCode = it }
+//            }
+//        }
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                binding.currencySuffix.textChangesFlow()
+//                    .collectLatest { mCurrency?.suffix = it }
+//            }
+//        }
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                binding.currencyExchangeRate.textChangesFlow().collectLatest { rateChanged(it) }
+//            }
+//        }
+//    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -388,33 +311,6 @@ class CurrencyFragment : ComposableFragmentBase() {
                 v.performClick()
             }
         } else false
-    }
-
-    private fun suffixOrPrefixChanged(checked: Boolean) {
-        binding.currencySuffixOrPrefix.setText(if (checked) R.string.currency_use_prefix else R.string.currency_use_suffix)
-        mCurrency?.isPrefix = checked
-    }
-
-    private fun digitsChanged(position: Int) {
-        mCurrency?.digits = when (position) {
-            0 -> 0
-            1 -> 2
-            2 -> 3
-            3 -> 6
-            4 -> 8
-            else -> 0
-        }
-    }
-
-    private fun rateChanged(text: String) {
-        val error = String.format(getString(R.string.currency_save_error_parse_rate), text)
-        try {
-            rateChanged = true
-            binding.currencyExchangeRate.error = if (text.toDouble() > 0) null else error
-        } catch (nfe: NumberFormatException) {
-            rateChanged = false
-            binding.currencyExchangeRate.error = error
-        }
     }
 
     private fun saveCurrency() {

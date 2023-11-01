@@ -105,8 +105,8 @@
         <item>Нет</item>
         <item>Два знака</item>
         <item>Три знака</item>
-        <item>Шесть знака</item>
-        <item>Восемь знака</item>
+        <item>Шесть знаков</item>
+        <item>Восемь знаков</item>
     </string-array>
     <string name="currency_iso_code">ISO-код</string>
     <string name="currency_create_title">Новая валюта</string>
