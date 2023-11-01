@@ -19,6 +19,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -44,6 +47,7 @@ import kotlin.math.max
 @Composable
 fun CurrencyScreen(
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState,
     name: String,
     onNameChange: (String) -> Unit,
     isoCode: String,
@@ -61,6 +65,7 @@ fun CurrencyScreen(
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onSave) {
                 Icon(
@@ -234,7 +239,7 @@ fun CurrencyScreen(
                 ),
                 singleLine = true,
                 trailingIcon = {
-                    IconButton(onClick = onRateRefresh) {
+                    IconButton(onClick = onRateRefresh, enabled = isoCode.isNotBlank()) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = null,
