@@ -55,6 +55,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
@@ -209,13 +210,18 @@ class ReportsActivity : ComponentActivity() {
                         ),
                         title = {
                             val reports by _viewModel.reports.collectAsState()
+                            val sortedReports = remember(reports) {
+                                reports
+                                    .sortedBy { it.configName.isNullOrBlank() }
+                                    .toPersistentList()
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = stringResource(id = R.string.title_activity_reports))
                                 ReportSimpleSelector(
                                     modifier = Modifier
                                         .padding(start = 16.dp),
                                     selectedReport = selectedReport,
-                                    reports = reports
+                                    reports = sortedReports
                                 ) { _viewModel.selectReport(it) }
                             }
                         },
