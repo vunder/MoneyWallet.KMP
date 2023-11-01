@@ -39,22 +39,22 @@ fun NewReportDialog(
                         label = { Text(text = stringResource(id = R.string.report_settings_new_report_name)) },
                         value = reportName,
                         onValueChange = { reportName = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Text,
-                        capitalization = KeyboardCapitalization.Sentences,
-                        imeAction = ImeAction.Next
-                    ),
-                    singleLine = true
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Text,
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Next
+                        ),
+                        singleLine = true
                     )
                     TextField(
                         label = { Text(text = stringResource(id = R.string.report_settings_new_report_description)) },
                         value = reportDescription,
                         onValueChange = { reportDescription = it },
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Text,
-                        capitalization = KeyboardCapitalization.Sentences,
-                        imeAction = ImeAction.Done
-                    ),
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Text,
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.Done
+                        ),
                         singleLine = false
                     )
                 }

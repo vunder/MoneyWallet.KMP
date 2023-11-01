@@ -9,6 +9,41 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -16,6 +51,7 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
@@ -34,7 +70,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
-class CurrencyFragment : FragmentBase() {
+class CurrencyFragment : ComposableFragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -59,104 +95,215 @@ class CurrencyFragment : FragmentBase() {
         outState.putBoolean(FIELD_RATE_CHANGED, rateChanged)
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        // Inflate the layout for this fragment
-        _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
-
-        binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
-            suffixOrPrefixChanged(isChecked)
-        }
-        binding.currencyDigits.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long
-                ) =
-                    digitsChanged(position)
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {
+    @Composable
+    override fun ComposableContent() {
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(onClick = { }) {
+                    Icon(
+                        painterResource(id = R.drawable.ic_save_black_24dp),
+                        stringResource(id = R.string.currency_create_title)
+                    )
                 }
             }
-        binding.floatingActionButton.setOnClickListener { saveCurrency() }
-        binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }
+        ) { innerPaddings ->
+            var currencyName by remember { mutableStateOf("") }
+            var isoCode by remember { mutableStateOf("") }
+            var suffix by remember { mutableStateOf("") }
+            var prefixOrSuffix by remember { mutableStateOf(false) }
+            var digitsMenuExpanded by remember { mutableStateOf(false) }
+            var selectedDigitIndex by remember { mutableIntStateOf(0) }
+            var exchangeRateText by remember { mutableStateOf("1.0") }
 
-        binding.currencyName.setText(mCurrency!!.name)
-        binding.currencyName.setOnItemClickListener { parent: AdapterView<*>, _: View?, position: Int, _: Long ->
-            val itemObject = parent.getItemAtPosition(position)
-            if (itemObject is CurrencyInfo) {
-                binding.currencyName.setText(itemObject.name)
-                binding.currencyIsoCode.setText(itemObject.code)
-                binding.currencySuffix.setText(itemObject.suffix)
+            Column(modifier = Modifier.padding(innerPaddings)) {
+                TextField(
+                    label = { Text(text = stringResource(id = R.string.currency_name)) },
+                    value = currencyName,
+                    onValueChange = { currencyName = it },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Next
+                    ),
+                    singleLine = true
+                )
+
+                TextField(
+                    label = { Text(text = stringResource(id = R.string.currency_iso_code)) },
+                    value = isoCode,
+                    onValueChange = { isoCode = it },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Next
+                    ),
+                    singleLine = true
+                )
+
+                TextField(
+                    label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
+                    value = suffix,
+                    onValueChange = { suffix = it },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Next
+                    ),
+                    singleLine = true
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = prefixOrSuffix,
+                            onClick = { prefixOrSuffix = !prefixOrSuffix },
+                            role = Role.Switch
+                        )
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Switch(
+                        checked = prefixOrSuffix,
+                        onCheckedChange = null
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        text = stringResource(id = R.string.currency_suffix_or_prefix)
+                    )
+                }
+
+                Text(text = stringResource(id = R.string.currency_digits))
+                DropdownMenu(
+                    expanded = digitsMenuExpanded,
+                    onDismissRequest = { digitsMenuExpanded = false }
+                ) {
+                    val digitStrings = stringArrayResource(id = R.array.currency_digits_values)
+                    digitStrings.forEachIndexed { index, digitString ->
+                        DropdownMenuItem(
+                            text = { Text(text = digitString) },
+                            onClick = {
+                                selectedDigitIndex = index
+                                digitsMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+
+                TextField(
+                    label = { Text(text = stringResource(id = R.string.account_details_exchange_rate)) },
+                    value = exchangeRateText,
+                    onValueChange = { exchangeRateText = it },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    singleLine = true,
+                    suffix = { Icon(Icons.Default.Refresh, null) }
+                )
             }
         }
-        binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
-        binding.currencyIsoCode.setText(mCurrency!!.isoCode)
-        binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
-        lifecycleScope.launch {
-            currencyInfoRepository.getCurrencyList()
-                .catch {
-                    if (it !is CancellationException) {
-                        CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(
-                                context,
-                                "Error while getting list of currencies",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                }
-                .collect {
-                    withContext(Dispatchers.Main) {
-                        binding.currencyName.setAdapter(
-                            CurrencyArrayAdapter(
-                                requireActivity(),
-                                R.layout.list_item_currency_adapter_name,
-                                it
-                            ) { c: CurrencyInfo -> c.name })
-                        binding.currencyIsoCode.setAdapter(
-                            CurrencyArrayAdapter(
-                                requireActivity(),
-                                R.layout.list_item_currency_adapter_iso_code,
-                                it
-                            ) { c: CurrencyInfo -> c.code })
-                    }
-                }
-        }
-        binding.currencySuffix.setText(mCurrency!!.suffix)
-        binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
-        binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
-        val adapter = ArrayAdapter.createFromResource(
-            requireContext(),
-            R.array.currency_digits_values, android.R.layout.simple_spinner_item
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        binding.currencyDigits.adapter = adapter
-        binding.currencyDigits.setSelection(
-            max(
-                0, when (mCurrency!!.digits) {
-                    6 -> 3
-                    8 -> 4
-                    else -> mCurrency!!.digits - 1
-                }
-            )
-        )
-        val currentRate: Double
-        val model = mDatabase.currencyRateDao[mCurrency!!.id]
-        currentRate = model?.rate ?: 1.0
-        val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
-        binding.currencyExchangeRate.setText(((currentRate * multiplier).roundToInt() / multiplier).toString())
-        //Resetting initial state
-        rateChanged = savedInstanceState?.getBoolean(FIELD_RATE_CHANGED, false) ?: false
-
-        return binding.root
     }
+
+    @SuppressLint("ClickableViewAccessibility")
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        // Inflate the layout for this fragment
+//        _binding = FragmentCurrencyBinding.inflate(inflater, container, false)
+//
+//        binding.currencySuffixOrPrefix.setOnCheckedChangeListener { _, isChecked ->
+//            suffixOrPrefixChanged(isChecked)
+//        }
+//        binding.currencyDigits.onItemSelectedListener =
+//            object : AdapterView.OnItemSelectedListener {
+//                override fun onItemSelected(
+//                    parent: AdapterView<*>?,
+//                    view: View?,
+//                    position: Int,
+//                    id: Long
+//                ) =
+//                    digitsChanged(position)
+//
+//                override fun onNothingSelected(parent: AdapterView<*>?) {
+//                }
+//            }
+//        binding.floatingActionButton.setOnClickListener { saveCurrency() }
+//        binding.currencyExchangeRate.setOnTouchListener { v, event -> rateTouch(v, event) }
+//
+//        binding.currencyName.setText(mCurrency!!.name)
+//        binding.currencyName.setOnItemClickListener { parent: AdapterView<*>, _: View?, position: Int, _: Long ->
+//            val itemObject = parent.getItemAtPosition(position)
+//            if (itemObject is CurrencyInfo) {
+//                binding.currencyName.setText(itemObject.name)
+//                binding.currencyIsoCode.setText(itemObject.code)
+//                binding.currencySuffix.setText(itemObject.suffix)
+//            }
+//        }
+//        binding.currencyIsoCode.onItemClickListener = binding.currencyName.onItemClickListener
+//        binding.currencyIsoCode.setText(mCurrency!!.isoCode)
+//        binding.currencyIsoCode.filters = arrayOf<InputFilter>(AllCaps())
+//        lifecycleScope.launch {
+//            currencyInfoRepository.getCurrencyList()
+//                .catch {
+//                    if (it !is CancellationException) {
+//                        CrashesHelper.logError(it, "CurrencyFragment.getCurrencyList")
+//                        withContext(Dispatchers.Main) {
+//                            Toast.makeText(
+//                                context,
+//                                "Error while getting list of currencies",
+//                                Toast.LENGTH_LONG
+//                            ).show()
+//                        }
+//                    }
+//                }
+//                .collect {
+//                    withContext(Dispatchers.Main) {
+//                        binding.currencyName.setAdapter(
+//                            CurrencyArrayAdapter(
+//                                requireActivity(),
+//                                R.layout.list_item_currency_adapter_name,
+//                                it
+//                            ) { c: CurrencyInfo -> c.name })
+//                        binding.currencyIsoCode.setAdapter(
+//                            CurrencyArrayAdapter(
+//                                requireActivity(),
+//                                R.layout.list_item_currency_adapter_iso_code,
+//                                it
+//                            ) { c: CurrencyInfo -> c.code })
+//                    }
+//                }
+//        }
+//        binding.currencySuffix.setText(mCurrency!!.suffix)
+//        binding.currencySuffixOrPrefix.setText(R.string.currency_use_suffix)
+//        binding.currencySuffixOrPrefix.isChecked = mCurrency!!.isPrefix
+//        val adapter = ArrayAdapter.createFromResource(
+//            requireContext(),
+//            R.array.currency_digits_values, android.R.layout.simple_spinner_item
+//        )
+//        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+//        binding.currencyDigits.adapter = adapter
+//        binding.currencyDigits.setSelection(
+//            max(
+//                0, when (mCurrency!!.digits) {
+//                    6 -> 3
+//                    8 -> 4
+//                    else -> mCurrency!!.digits - 1
+//                }
+//            )
+//        )
+//        val currentRate: Double
+//        val model = mDatabase.currencyRateDao[mCurrency!!.id]
+//        currentRate = model?.rate ?: 1.0
+//        val multiplier = 10.0.pow(max(mCurrency!!.digits, 1) * 2)
+//        binding.currencyExchangeRate.setText(((currentRate * multiplier).roundToInt() / multiplier).toString())
+//        //Resetting initial state
+//        rateChanged = savedInstanceState?.getBoolean(FIELD_RATE_CHANGED, false) ?: false
+//
+//        return binding.root
+//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
