@@ -110,7 +110,7 @@ fun DatesSelectDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expanded = true }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 8.dp)
                     ) {
                         Text(
                             text = stringResource(id = items[selectedIndex]),
@@ -122,7 +122,6 @@ fun DatesSelectDialog(
                         )
                     }
                     DropdownMenu(
-                        modifier = Modifier.fillMaxWidth(),
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {

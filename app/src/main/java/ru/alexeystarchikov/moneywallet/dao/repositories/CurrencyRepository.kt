@@ -10,12 +10,11 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.util.UUID
 
 class CurrencyRepository(private val mDao: CurrencyDao) {
-    fun addCurrency(currency: Currency) =
-        mDao.add(currency)
+//    fun addCurrency(currency: Currency) =
+//        mDao.add(currency)
 
     fun update(currency: Currency) =
         mDao.update(currency)
@@ -23,8 +22,8 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun remove(currency: Currency) =
         mDao.remove(currency)
 
-    fun removeRates(currencyId: UUID) =
-        mDao.removeRates(currencyId)
+//    fun removeRates(currencyId: UUID) =
+//        mDao.removeRates(currencyId)
 
     val observeAll by lazy {
         mDao.observeAll()
@@ -35,7 +34,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     }
 
     fun get(id: UUID): Currency? =
-        mDao.get(id)
+        mDao[id]
 
     fun byId(id: UUID): Flow<Currency?> =
         mDao.byId(id)
@@ -52,10 +51,11 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     val mainCurrency by lazy {
         observeAll
             .map { it.first { i -> i.isMain } }
+            .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
     }
 
-    fun getRates(currencyId: UUID): List<CurrencyRate> =
-        mDao.getRates(currencyId)
+//    fun getRates(currencyId: UUID): List<CurrencyRate> =
+//        mDao.getRates(currencyId)
 
     fun find(pattern: String): Currency? =
         mDao.find(pattern)

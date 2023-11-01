@@ -10,32 +10,42 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -45,10 +55,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSimpleSelector
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
@@ -116,6 +129,7 @@ class ReportsActivity : ComponentActivity() {
         return super.onOptionsItemSelected(item)
     }
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -142,143 +156,240 @@ class ReportsActivity : ComponentActivity() {
                         ?.let { p -> _viewModel.selectReport(p) }
                 }
         }
-        val route = if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
-            Screen.ReportScreen.route
-        else
-            Screen.ReportsListScreen.route
+        val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
         setContent {
+            val windowSizeClass = calculateWindowSizeClass(this)
+            if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID && windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+                // Tablet mode, selecting report
+                LaunchedEffect(true) {
+                    _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
+                }
+            }
+
             AppTheme {
-                ScreenContent(route)
+                ScreenContent(windowSizeClass, launchedFromWidget)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun ScreenContent(startDestination: String) {
+    fun ScreenContent(windowSizeClass: WindowSizeClass, launchedFromWidget: Boolean) {
         val navController = rememberNavController()
-        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
-        val currentBackStackEntry by navController.currentBackStackEntryAsState()
-        val isReportList = remember(currentBackStackEntry) {
-            currentBackStackEntry?.destination?.route == Screen.ReportsListScreen.route
-        }
-        val isReport = remember(currentBackStackEntry) {
-            currentBackStackEntry?.destination?.route == Screen.ReportScreen.route
-        }
-        val isReportSettings = remember(currentBackStackEntry) {
-            currentBackStackEntry?.destination?.route == Screen.ReportSettingsScreen.route
-        }
-        val localContext = LocalContext.current
+        var newReportDialogOpened by remember { mutableStateOf(false) }
+        val selectedReport by _viewModel.selectedReport.collectAsState()
 
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    colors = topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    title = {
-                        Text(
-                            if (isReportList)
-                                stringResource(id = R.string.title_activity_reports)
-                            else
-                                selectedReport.name
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            if (!navController.popBackStack())
-                                onBackPressedDispatcher.onBackPressed()
-                        }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = null)
-                        }
-                    },
-                    actions = {
-                        if (isReport)
-                            IconButton(onClick = { navController.navigate(Screen.ReportSettingsScreen.route) }) {
-                                Icon(Icons.Default.Settings, contentDescription = null)
+        if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+            // Tablet, landscape
+            val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
+                Log.d(
+                    "reports",
+                    "Tablet mode, getting vm ${selectedReport.reportType}"
+                )
+                ViewModelProvider(
+                    this@ReportsActivity,
+                    viewModelFactory
+                )[selectedReport.reportType].apply {
+                    setPresenter(
+                        presenter = selectedReport,
+                        context = this@ReportsActivity,
+                        reCreate = true,
+                        resetSelected = true
+                    )
+                }
+            }
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                topBar = {
+                    TopAppBar(
+                        colors = topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
+                            titleContentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        title = {
+                            val reports by _viewModel.reports.collectAsState()
+                            val sortedReports = remember(reports) {
+                                reports
+                                    .sortedBy { it.configName.isNullOrBlank() }
+                                    .toPersistentList()
                             }
-                        else if (isReportSettings) {
-                            val viewModel = ViewModelProvider(
-                                this@ReportsActivity,
-                                viewModelFactory
-                            )[selectedReport.reportType]
-                            viewModel.setPresenter(
-                                presenter = selectedReport,
-                                context = this@ReportsActivity,
-                                reCreate = false,
-                                resetSelected = false
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = stringResource(id = R.string.title_activity_reports))
+                                ReportSimpleSelector(
+                                    modifier = Modifier
+                                        .padding(start = 16.dp),
+                                    selectedReport = selectedReport,
+                                    reports = sortedReports
+                                ) { _viewModel.selectReport(it) }
+                            }
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = {
+                                if (!navController.popBackStack())
+                                    onBackPressedDispatcher.onBackPressed()
+                            }) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = null)
+                            }
+                        },
+                        actions = {
+                            Log.d("report", "Render ReportCreationMenu for tablet")
+                            val localContext = LocalContext.current
+                            val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+
+                            ReportCreationMenu(
+                                enabled = configurationChangeCounter > 0,
+                                onNewReportClick = { newReportDialogOpened = true },
+                                onSaveReportClick = {
+                                    viewModel.saveCurrentConfiguration(localContext)
+                                }
                             )
+                        }
+                    )
+                }
+            ) { innerPaddings ->
+                Row(
+                    modifier = Modifier.padding(innerPaddings)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.7f)
+                    ) {
+                        val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+                        val configurationChanged =
+                            remember(configurationChangeCounter) { viewModel.needToRefreshReport }
+                        if (configurationChanged)
+                            viewModel.refreshIfChanged()
+                        val reportCalculationProgress by viewModel.progress()
+                            .collectAsStateWithLifecycle()
 
-                            var menuExpanded by remember { mutableStateOf(false) }
-                            val configurationChanged by viewModel.configurationChange.collectAsStateWithLifecycle()
-                            var newReportDialogOpened by remember { mutableStateOf(false) }
-
-                            IconButton(onClick = { menuExpanded = true }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = null)
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            if (reportCalculationProgress != null) {
+                                LinearProgressIndicator(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    progress = (reportCalculationProgress ?: 0) / 100f
+                                )
                             }
 
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false },
-                                properties = PopupProperties(dismissOnBackPress = true)
-                            ) {
-                                DropdownMenuItem(
-                                    enabled = configurationChanged,
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.report_settings_save_new_report),
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        newReportDialogOpened = true
-                                    }
+                            ReportViewScreen(navController, viewModel)
+                        }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.3f)
+                    ) {
+                        ReportSettingsScreen(viewModel, database)
+                    }
+                }
+            }
+        } else {
+            // Using phone's layout
+            val currentBackStackEntry by navController.currentBackStackEntryAsState()
+            val isReportList = remember(currentBackStackEntry) {
+                currentBackStackEntry?.destination?.route == Screen.ReportsListScreen.route
+            }
+            val isReport = remember(currentBackStackEntry) {
+                currentBackStackEntry?.destination?.route == Screen.ReportScreen.route
+            }
+            val isReportSettings = remember(currentBackStackEntry) {
+                currentBackStackEntry?.destination?.route == Screen.ReportSettingsScreen.route
+            }
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                topBar = {
+                    TopAppBar(
+                        colors = topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
+                            titleContentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        title = {
+                            Text(
+                                if (isReportList)
+                                    stringResource(id = R.string.title_activity_reports)
+                                else
+                                    selectedReport.name
+                            )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = {
+                                if (!navController.popBackStack())
+                                    onBackPressedDispatcher.onBackPressed()
+                            }) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = null)
+                            }
+                        },
+                        actions = {
+                            if (isReport)
+                                IconButton(onClick = { navController.navigate(Screen.ReportSettingsScreen.route) }) {
+                                    Icon(Icons.Default.Settings, contentDescription = null)
+                                }
+                            else if (isReportSettings) {
+                                Log.d("report", "Render ReportCreationMenu for phone")
+                                val viewModel = ViewModelProvider(
+                                    this@ReportsActivity,
+                                    viewModelFactory
+                                )[selectedReport.reportType]
+                                viewModel.setPresenter(
+                                    presenter = selectedReport,
+                                    context = this@ReportsActivity,
+                                    reCreate = false,
+                                    resetSelected = false
                                 )
-                                DropdownMenuItem(
-                                    enabled = configurationChanged,
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.report_settings_replace_existing_report),
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
+                                val localContext = LocalContext.current
+                                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+
+                                ReportCreationMenu(
+                                    enabled = configurationChangeCounter > 0,
+                                    onNewReportClick = { newReportDialogOpened = true },
+                                    onSaveReportClick = {
                                         viewModel.saveCurrentConfiguration(localContext)
                                     }
                                 )
                             }
-
-                            if (newReportDialogOpened) {
-                                NewReportDialog(
-                                    presenter = selectedReport,
-                                    onDismissRequest = { newReportDialogOpened = false },
-                                    onConfirm = {
-                                        newReportDialogOpened = false
-                                        viewModel.saveNewReport(localContext, it)
-                                        _viewModel.addCustomReport(it, localContext)
-                                    }
-                                )
-                            }
                         }
-                    }
+                    )
+                }
+            ) { innerPadding ->
+                ReportsPhoneNavigation(
+                    modifier = Modifier.padding(innerPadding),
+                    navController = navController,
+                    startDestination = if (launchedFromWidget) Screen.ReportScreen.route else Screen.ReportsListScreen.route
                 )
             }
-        ) { innerPadding ->
-            ReportsNavigation(
-                modifier = Modifier.padding(innerPadding),
-                navController = navController,
-                startDestination = startDestination
+        }
+
+        if (newReportDialogOpened) {
+            val localContext = LocalContext.current
+
+            NewReportDialog(
+                presenter = selectedReport,
+                onDismissRequest = { newReportDialogOpened = false },
+                onConfirm = {
+                    newReportDialogOpened = false
+                    val viewModel = ViewModelProvider(
+                        this@ReportsActivity,
+                        viewModelFactory
+                    )[selectedReport.reportType]
+                    viewModel.setPresenter(
+                        presenter = selectedReport,
+                        context = this@ReportsActivity,
+                        reCreate = false,
+                        resetSelected = false
+                    )
+
+                    viewModel.saveNewReport(localContext, it)
+                    _viewModel.addCustomReport(it, localContext)
+                }
             )
         }
     }
 
     @Composable
-    fun ReportsNavigation(
+    fun ReportsPhoneNavigation(
         modifier: Modifier = Modifier,
         navController: NavHostController,
         startDestination: String
