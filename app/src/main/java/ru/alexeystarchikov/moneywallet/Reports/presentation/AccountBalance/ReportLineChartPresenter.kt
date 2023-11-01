@@ -64,7 +64,7 @@ class ReportLineChartPresenter : CustomLineChartReportPresenter {
             },
             update = { lineChart ->
                 lineChart.clear()
-                if (list.isNotEmpty()) {
+                if (list.isNotEmpty() && list.first() is AccountChartItem) {
                     val lineData = LineData()
                     val colors = ColorTemplate.JOYFUL_COLORS
                     for (i in list.indices) {

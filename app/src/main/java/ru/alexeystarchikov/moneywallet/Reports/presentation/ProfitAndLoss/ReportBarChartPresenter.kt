@@ -72,7 +72,7 @@ class ReportBarChartPresenter : CustomBarChartReportPresenter {
             },
             update = { chart ->
                 chart.clear()
-                if (list.isNotEmpty()) {
+                if (list.isNotEmpty() && list.first() is ProfitAndLossChartItem) {
                     chart.xAxis.valueFormatter = object : ValueFormatter() {
                         override fun getFormattedValue(value: Float): String {
                             val index = value.toInt()
