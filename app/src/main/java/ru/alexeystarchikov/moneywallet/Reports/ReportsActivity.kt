@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -34,6 +35,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -56,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSimpleSelector
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
@@ -154,6 +158,12 @@ class ReportsActivity : ComponentActivity() {
 
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
+            if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID && windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+                // Tablet mode, selecting report
+                LaunchedEffect(true) {
+                    _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
+                }
+            }
 
             AppTheme {
                 ScreenContent(windowSizeClass, launchedFromWidget)
@@ -166,11 +176,15 @@ class ReportsActivity : ComponentActivity() {
     fun ScreenContent(windowSizeClass: WindowSizeClass, launchedFromWidget: Boolean) {
         val navController = rememberNavController()
         var newReportDialogOpened by remember { mutableStateOf(false) }
-        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+        val selectedReport by _viewModel.selectedReport.collectAsState()
 
         if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
             // Tablet, landscape
             val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
+                Log.d(
+                    "reports",
+                    "Tablet mode, getting vm ${selectedReport.reportType}"
+                )
                 ViewModelProvider(
                     this@ReportsActivity,
                     viewModelFactory
@@ -193,8 +207,16 @@ class ReportsActivity : ComponentActivity() {
                             titleContentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         title = {
+                            val reports by _viewModel.reports.collectAsState()
                             Row {
-                                Text(text = stringResource(id = R.string.title_activity_reports))
+                                Text(text = stringResource(id = R.string.title_activity_reports))//, modifier = Modifier.offset(y = -16.dp))
+                                ReportSimpleSelector(
+                                    modifier = Modifier
+//                                        .fillMaxWidth()
+                                        .padding(start = 16.dp),
+                                    selectedReport = selectedReport,
+                                    reports = reports
+                                ) { _viewModel.selectReport(it) }
                             }
                         },
                         navigationIcon = {
