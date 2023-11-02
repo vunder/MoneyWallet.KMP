@@ -225,7 +225,7 @@ fun CurrencyScreen(
                     if (it.isNotBlank())
                         try {
                             val value = it.toDouble()
-                            hasRateError = false
+                            hasRateError = value > 0
                             onRateChange(value)
                         } catch (nfe: NumberFormatException) {
                             hasRateError = true

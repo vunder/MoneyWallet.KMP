@@ -114,7 +114,10 @@ class CurrencyFragment : ComposableFragmentBase() {
             rate = rate,
             onRateChange = { _viewModel.setRate(it) },
             onRateRefresh = { _viewModel.refreshRate() },
-            onSave = {}
+            onSave = {
+                if (_viewModel.trySaveCurrency())
+                    activity?.onBackPressedDispatcher?.onBackPressed()
+            }
         )
     }
 
@@ -217,43 +220,6 @@ class CurrencyFragment : ComposableFragmentBase() {
 //        return binding.root
 //    }
 
-//    private fun saveCurrency() {
-//        binding.currencyName.error =
-//            if (mCurrency?.name.isNullOrBlank()) getString(R.string.currency_save_error_empty_name) else null
-//        binding.currencyIsoCode.error =
-//            if (mCurrency?.isoCode.isNullOrBlank()) getString(R.string.currency_save_error_empty_iso_code) else null
-//        binding.currencySuffix.error =
-//            if (mCurrency?.suffix.isNullOrBlank()) getString(R.string.currency_save_error_empty_suffix) else null
-//        if (!mCurrency!!.isValid) return
-//        val rateText = binding.currencyExchangeRate.text?.toString() ?: ""
-//        var rate: Double
-//        try {
-//            rate = abs(rateText.toDouble())
-//            binding.currencyExchangeRate.error = null
-//        } catch (nfe: NumberFormatException) {
-//            binding.currencyExchangeRate.error =
-//                String.format(getString(R.string.currency_save_error_parse_rate), rateText)
-//            return
-//        }
-//        if (rate == 0.0) {
-//            rate = 1.0
-//        }
-//        if (mCurrency!!.id.isEmpty()) {
-//            //Creating new mCurrency
-//            mDatabase.currencyDao.add(mCurrency!!)
-//            mDatabase.currencyRateDao.add(
-//                CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
-//            )
-//        } else {
-//            if (rateChanged) {
-//                mDatabase.currencyRateDao.add(
-//                    CurrencyRate(Calendar.getInstance(Locale.getDefault()).time, rate, mCurrency)
-//                )
-//            }
-//            mDatabase.currencyDao.update(mCurrency!!)
-//        }
-//        activity?.onBackPressedDispatcher?.onBackPressed()
-//    }
 
     companion object {
         private const val ARG_CURRENCY_ID = "CURRENCY_ID"
