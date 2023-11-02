@@ -56,6 +56,7 @@ class CurrencyFragment : ComposableFragmentBase() {
     override fun ComposableContent() {
         val snackbarHostState = remember { SnackbarHostState() }
 
+        val currencies by _viewModel.currencies.collectAsState()
         val currencyName by _viewModel.currencyName.collectAsState()
         val isoCode by _viewModel.isoCode.collectAsState()
         val suffix by _viewModel.suffix.collectAsState()
@@ -101,6 +102,7 @@ class CurrencyFragment : ComposableFragmentBase() {
         CurrencyScreen(
             modifier = Modifier.fillMaxSize(),
             snackbarHostState = snackbarHostState,
+            currencies = currencies,
             name = currencyName,
             onNameChange = { _viewModel.setCurrencyName(it) },
             isoCode = isoCode,
