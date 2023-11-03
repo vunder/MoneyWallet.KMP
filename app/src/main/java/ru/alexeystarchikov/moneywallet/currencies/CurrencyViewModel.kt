@@ -3,13 +3,18 @@ package ru.alexeystarchikov.moneywallet.currencies
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import java.util.Calendar
 import java.util.Locale
@@ -64,6 +70,13 @@ class CurrencyViewModel @Inject constructor(
     private val _rateUpdateStatusFlow = MutableStateFlow<RateUpdateStatus>(RateUpdateStatus.None)
     val rateUpdateStatus
         get() = _rateUpdateStatusFlow.asStateFlow()
+
+    val currencies
+        get() =
+            currencyInfoRepository.getCurrencyList()
+                .catch { emptyList<CurrencyInfo>() }
+                .map { it.toPersistentList() }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 
     fun setCurrencyName(value: String) =
         _currencyNameFlow.update { value }

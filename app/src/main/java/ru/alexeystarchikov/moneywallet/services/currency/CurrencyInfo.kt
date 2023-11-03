@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CurrencyInfo(
     @SerialName("isoCode")
-    var code: String = "",
+    val code: String = "",
     @SerialName("name")
-    var name: String = "",
+    val name: String = "",
     @SerialName("symbol")
-    var suffix: String = ""
+    val suffix: String = ""
 )

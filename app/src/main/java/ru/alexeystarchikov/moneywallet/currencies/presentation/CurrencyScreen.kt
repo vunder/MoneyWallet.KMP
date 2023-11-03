@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,12 +20,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,13 +42,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.PersistentList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import kotlin.math.max
 
 @Composable
 fun CurrencyScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
+    currencies: PersistentList<CurrencyInfo>,
     name: String,
     onNameChange: (String) -> Unit,
     isoCode: String,
@@ -90,11 +94,15 @@ fun CurrencyScreen(
         var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
 
         Column(modifier = Modifier.padding(innerPaddings)) {
+            var nameSuggestionsOpened by remember { mutableStateOf(false) }
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(id = R.string.currency_name)) },
                 value = name,
-                onValueChange = onNameChange,
+                onValueChange = {
+                    onNameChange(it)
+                    nameSuggestionsOpened = name.isNotBlank() && currencies.isNotEmpty()
+                },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Sentences,
@@ -102,6 +110,18 @@ fun CurrencyScreen(
                 ),
                 singleLine = true
             )
+            DropdownMenu(
+                modifier = Modifier.heightIn(max = TextFieldDefaults.MinHeight * 6),
+                expanded = nameSuggestionsOpened,
+                onDismissRequest = { nameSuggestionsOpened = false }
+            ) {
+                currencies.filter { it.name.contains(name, ignoreCase = true) }.forEach {
+                    DropdownMenuItem(text = { Text(text = it.name) }, onClick = {
+                        nameSuggestionsOpened = false
+                        onNameChange(it.name)
+                    })
+                }
+            }
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
