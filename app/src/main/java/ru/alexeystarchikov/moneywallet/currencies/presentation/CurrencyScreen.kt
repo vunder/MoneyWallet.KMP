@@ -105,7 +105,7 @@ fun CurrencyScreen(
                 onItemClick = { onNameChange(it.name) },
                 itemContent = {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = it.name)
+                        Text(text = it.name.highlight(name))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
