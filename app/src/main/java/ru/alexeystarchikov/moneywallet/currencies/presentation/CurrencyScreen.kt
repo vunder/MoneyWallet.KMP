@@ -38,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -94,40 +95,41 @@ fun CurrencyScreen(
         var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
 
         Column(modifier = Modifier.padding(innerPaddings)) {
-            var nameSuggestionsOpened by remember { mutableStateOf(false) }
-            TextField(
+            AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(id = R.string.currency_name)) },
+                label = stringResource(id = R.string.currency_name),
                 value = name,
-                onValueChange = {
-                    onNameChange(it)
-                    nameSuggestionsOpened = name.isNotBlank() && currencies.isNotEmpty()
+                onValueChange = onNameChange,
+                suggestions = currencies,
+                onQuery = { it.name.contains(name, ignoreCase = true) },
+                onItemClick = { onNameChange(it.name) },
+                itemContent = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = it.name)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = it.code,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(text = it.suffix)
+                        }
+                    }
                 },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next
-                ),
-                singleLine = true
+                )
             )
-            DropdownMenu(
-                modifier = Modifier.heightIn(max = TextFieldDefaults.MinHeight * 6),
-                expanded = nameSuggestionsOpened,
-                onDismissRequest = { nameSuggestionsOpened = false }
-            ) {
-                currencies.filter { it.name.contains(name, ignoreCase = true) }.forEach {
-                    DropdownMenuItem(text = { Text(text = it.name) }, onClick = {
-                        nameSuggestionsOpened = false
-                        onNameChange(it.name)
-                    })
-                }
-            }
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(id = R.string.currency_iso_code)) },
                 value = isoCode,
-                onValueChange = onIsoCodeChange,
+                onValueChange = { onIsoCodeChange(it.uppercase()) },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Characters,

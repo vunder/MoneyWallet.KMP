@@ -34,18 +34,18 @@ import androidx.compose.ui.unit.dp
 fun <T> AutoCompleteTextField(
     label: String,
     value: String,
-    onChange: (String) -> Unit,
+    onValueChange: (String) -> Unit,
     suggestions: List<T>,
     onQuery: (T) -> Boolean,
     modifier: Modifier = Modifier,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onItemClick: (T) -> Unit,
     itemContent: @Composable (T) -> Unit,
 ) {
     val filteredSuggestions = remember(value) {
         suggestions.filter { onQuery(it) }
     }
-    var focused by remember { mutableStateOf(false) }
-    val view = LocalView.current
+    var opened by remember { mutableStateOf(false) }
     val lazyListState = rememberLazyListState()
 
     LazyColumn(
@@ -56,25 +56,27 @@ fun <T> AutoCompleteTextField(
     ) {
         item {
             TextField(
-                modifier = Modifier.onFocusChanged { focused = it.isFocused },
+                modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = label) },
                 value = value,
                 onValueChange = {
-                    onChange(it)
+                    opened = true
+                    onValueChange(it)
                 },
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = keyboardOptions
             )
         }
-        if (focused && value.isNotBlank() && filteredSuggestions.isNotEmpty()) {
+        if (opened && filteredSuggestions.isNotEmpty()) {
             items(filteredSuggestions) { item ->
                 Row(
                     modifier = Modifier
-                        .padding(4.dp)
                         .fillMaxWidth()
                         .clickable {
-                            view.clearFocus()
+                            opened = false
                             onItemClick(item)
                         }
+                        .padding(vertical = 4.dp)
                 ) {
                     itemContent(item)
                 }
