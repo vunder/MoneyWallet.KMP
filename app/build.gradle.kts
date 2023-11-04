@@ -438,8 +438,8 @@ dependencies {
     huaweiImplementation("com.huawei.hms:scanplus:2.12.0.301")
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
     huaweiImplementation("com.huawei.agconnect:agconnect-crash:1.9.1.301")
-    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266#EN-US_TOPIC_0000001052887266__p125803811191
-    huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.3.300")
+    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
+    huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.2.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
