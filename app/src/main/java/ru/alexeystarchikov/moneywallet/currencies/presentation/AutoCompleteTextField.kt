@@ -1,0 +1,124 @@
+package ru.alexeystarchikov.moneywallet.currencies.presentation
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun <T> AutoCompleteTextField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    suggestions: List<T>,
+    onQuery: (T) -> Boolean,
+    modifier: Modifier = Modifier,
+    onItemClick: (T) -> Unit,
+    itemContent: @Composable (T) -> Unit,
+) {
+    val filteredSuggestions = remember(value) {
+        suggestions.filter { onQuery(it) }
+    }
+    var focused by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    val lazyListState = rememberLazyListState()
+
+    LazyColumn(
+        state = lazyListState,
+        modifier = modifier
+            .animateContentSize()
+            .heightIn(max = TextFieldDefaults.MinHeight * 6)
+    ) {
+        item {
+            TextField(
+                modifier = Modifier.onFocusChanged { focused = it.isFocused },
+                label = { Text(text = label) },
+                value = value,
+                onValueChange = {
+                    onChange(it)
+                },
+                singleLine = true
+            )
+        }
+        if (focused && value.isNotBlank() && filteredSuggestions.isNotEmpty()) {
+            items(filteredSuggestions) { item ->
+                Row(
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .fillMaxWidth()
+                        .clickable {
+                            view.clearFocus()
+                            onItemClick(item)
+                        }
+                ) {
+                    itemContent(item)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun QuerySearch(
+    modifier: Modifier = Modifier,
+    query: String,
+    label: String,
+    onDoneActionClick: () -> Unit = {},
+    onClearClick: () -> Unit = {},
+    onQueryChanged: (String) -> Unit
+) {
+    var showClearButton by remember { mutableStateOf(false) }
+
+    TextField(
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { focusState ->
+                showClearButton = (focusState.isFocused)
+            },
+        value = query,
+        onValueChange = onQueryChanged,
+        label = { Text(text = label) },
+//        textStyle = MaterialTheme.typography.subtitle1,
+        singleLine = true,
+        trailingIcon = {
+            if (showClearButton) {
+                IconButton(onClick = { onClearClick() }) {
+                    Icon(imageVector = Icons.Filled.Close, contentDescription = "Clear")
+                }
+            }
+
+        },
+        keyboardActions = KeyboardActions(onDone = {
+            onDoneActionClick()
+        }),
+        keyboardOptions = KeyboardOptions(
+            imeAction = ImeAction.Done,
+            keyboardType = KeyboardType.Text
+        )
+    )
+}
