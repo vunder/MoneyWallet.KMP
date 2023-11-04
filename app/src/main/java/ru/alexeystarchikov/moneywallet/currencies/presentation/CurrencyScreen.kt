@@ -91,6 +91,12 @@ fun CurrencyScreen(
             )
         }
         var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
+        val selectCurrencyItem = { info: CurrencyInfo ->
+            onNameChange(info.name)
+            onIsoCodeChange(info.code)
+            if (info.suffix.isNotBlank())
+                onSuffixChange(info.suffix)
+        }
 
         Column(modifier = Modifier.padding(innerPaddings)) {
             AutoCompleteTextField(
@@ -100,7 +106,7 @@ fun CurrencyScreen(
                 onValueChange = onNameChange,
                 suggestions = currencies,
                 onQuery = { it.name.contains(name, ignoreCase = true) },
-                onItemClick = { onNameChange(it.name) },
+                onItemClick = selectCurrencyItem,
                 itemContent = {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(text = it.name.highlight(name))
@@ -123,17 +129,34 @@ fun CurrencyScreen(
                 )
             )
 
-            TextField(
+            AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(id = R.string.currency_iso_code)) },
+                label = stringResource(id = R.string.currency_iso_code),
                 value = isoCode,
                 onValueChange = { onIsoCodeChange(it.uppercase()) },
+                suggestions = currencies,
+                onQuery = { it.code.contains(isoCode, ignoreCase = true) },
+                onItemClick = selectCurrencyItem,
+                itemContent = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = it.name)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = it.code.highlight(template = isoCode),
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(text = it.suffix)
+                        }
+                    }
+                },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Next
                 ),
-                singleLine = true
             )
 
             TextField(
