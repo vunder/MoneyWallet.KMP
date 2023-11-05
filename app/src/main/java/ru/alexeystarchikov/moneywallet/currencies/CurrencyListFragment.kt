@@ -19,9 +19,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.core.view.MenuProvider
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -81,6 +84,8 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     override fun ComposableContent() {
         val snackbarHostState = remember { SnackbarHostState() }
+        val viewModel = hiltViewModel<CurrencyListViewModel>()
+        val currencies by viewModel.currencies.collectAsState()
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -98,45 +103,7 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPaddings),
-                currencies = listOf(
-                    CurrencyWithRate().apply {
-                        currency = Currency.UNKNOWN.apply { id = UUID.randomUUID() }
-                        rate =
-                            CurrencyRate(0.334, Currency.UNKNOWN)
-                    },
-                    CurrencyWithRate().apply {
-                        currency = Currency(
-                            id = UUID.randomUUID(),
-                            name = "US Dollar",
-                            suffix = "$",
-                            digits = 2,
-                            isoCode = "USD",
-                            isPrefix = true,
-                            isMain = true
-                        )
-                        rate = CurrencyRate(1.24, Currency.UNKNOWN)
-                    },
-                    CurrencyWithRate().apply {
-                        currency = Currency(
-                            id = UUID.randomUUID(), name = "Euro",
-                            suffix = "€",
-                            digits = 2,
-                            isoCode = "EUR",
-                            isPrefix = true
-                        )
-                        rate = CurrencyRate(1.31, Currency.UNKNOWN)
-                    },
-                    CurrencyWithRate().apply {
-                        currency = Currency(
-                            id = UUID.randomUUID(), name = "Currency with some very long name",
-                            suffix = "€",
-                            digits = 2,
-                            isoCode = "EUR",
-                            isPrefix = true
-                        )
-                        rate = CurrencyRate(1.31, Currency.UNKNOWN)
-                    }
-                )
+                currencies = currencies
             )
         }
     }

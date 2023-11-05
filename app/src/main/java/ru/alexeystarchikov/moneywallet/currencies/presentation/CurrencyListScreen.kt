@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,18 +32,38 @@ fun CurrencyListScreen(
     modifier: Modifier = Modifier,
     currencies: List<CurrencyWithRate>
 ) {
+    var bottomSheetCurrency by remember { mutableStateOf<CurrencyWithRate?>(null) }
+
     LazyColumn(modifier = modifier) {
         items(items = currencies, key = { it.currency.id }) {
-            CurrencyItem(it)
+            CurrencyItem(it) { item ->
+                bottomSheetCurrency = item
+            }
         }
+    }
+
+    if (bottomSheetCurrency != null) {
+        CurrencyBottomSheet(
+            bottomSheetCurrency!!.currency,
+            onDismiss = { bottomSheetCurrency = null },
+            onRefreshRate = { bottomSheetCurrency = null },
+            onEdit = { bottomSheetCurrency = null },
+            onDelete = { bottomSheetCurrency = null },
+            onSetAsPrimary = { bottomSheetCurrency = null }
+        )
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CurrencyItem(item: CurrencyWithRate) {
+private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .combinedClickable(
+                onClick = {},
+                onLongClick = { onLongClick(item) }
+            )
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -63,14 +89,18 @@ private fun CurrencyItem(item: CurrencyWithRate) {
         }
 
         Column(horizontalAlignment = Alignment.End) {
-            val rateText = item.rate?.let {
-                val format = "%.${max(item.currency.digits, 1) * 2}f"
-                String.format(
-                    Locale.getDefault(),
-                    format,
-                    item.rate?.rate
-                )
-            } ?: "-"
+            val rateText = if (item.currency.isMain) {
+                ""
+            } else {
+                item.rate?.let {
+                    val format = "%.${max(item.currency.digits, 1) * 2}f"
+                    String.format(
+                        Locale.getDefault(),
+                        format,
+                        item.rate?.rate
+                    )
+                } ?: "-"
+            }
             Text(
                 text = rateText,
                 fontSize = 18.sp,
