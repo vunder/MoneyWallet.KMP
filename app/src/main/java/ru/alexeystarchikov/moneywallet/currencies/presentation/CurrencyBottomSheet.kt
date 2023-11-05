@@ -71,6 +71,7 @@ fun CurrencyBottomSheet(
                     scope.launch {
                         modalBottomSheetState.hide()
                         onRefreshRate(currency)
+                        onDismiss()
                     }
                 }
             )
@@ -82,6 +83,7 @@ fun CurrencyBottomSheet(
                 scope.launch {
                     modalBottomSheetState.hide()
                     onEdit(currency)
+                    onDismiss()
                 }
             }
         )
@@ -93,6 +95,7 @@ fun CurrencyBottomSheet(
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDelete(currency)
+                    onDismiss()
                 }
             }
         )
@@ -105,6 +108,7 @@ fun CurrencyBottomSheet(
                         scope.launch {
                             modalBottomSheetState.hide()
                             onSetAsPrimary(currency)
+                            onDismiss()
                         }
                     }
                     .padding(12.dp),
