@@ -42,8 +42,8 @@ class AccountListViewModel @Inject constructor(
                     .map { it.toUUID() }
                 for ((index, id) in order.withIndex()) {
                     accounts.find { it.account.id == id }?.let {
-                        accounts.remove(it)
                         val newIndex = max(0, min(index, accounts.size - 1))
+                        accounts.remove(it)
                         accounts.add(newIndex, it)
                     }
                 }
