@@ -71,12 +71,14 @@ private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate)
             Row {
                 Text(
                     text = item.currency.isoCode,
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 20.sp,
                 )
                 Text(
                     modifier = Modifier.padding(start = 16.dp, end = 8.dp),
                     text = item.currency.name,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 20.sp,
                     maxLines = 1
                 )
             }
@@ -84,7 +86,8 @@ private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate)
             if (item.currency.isMain)
                 Text(
                     text = stringResource(id = R.string.currency_maincurrency),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 12.sp
                 )
         }
 
@@ -103,17 +106,16 @@ private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate)
             }
             Text(
                 text = rateText,
+                style = MaterialTheme.typography.bodyMedium,
                 fontSize = 18.sp,
-                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1
             )
             val dateText =
                 item.rate?.date?.let { SimpleDateFormat.getDateInstance().format(it) } ?: "-"
             Text(
                 text = dateText,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1
-//                fontSize = 18.sp,
-//                style = MaterialTheme.typography.titleMedium
             )
         }
     }
