@@ -3,4 +3,5 @@ Updated loan calculator UI
 Updated report settings UI
 Fixed transaction images view after adding more than one new image
 Fixed empty values on dashboard
+Fixed PIN dialog layout on some devices
 Improved app stability in some cases
