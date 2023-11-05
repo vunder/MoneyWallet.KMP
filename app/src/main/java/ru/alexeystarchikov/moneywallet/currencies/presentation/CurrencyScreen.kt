@@ -66,11 +66,22 @@ fun CurrencyScreen(
     onRateRefresh: () -> Unit,
     onSave: () -> Unit
 ) {
+    var emptyNameError by remember { mutableStateOf(false) }
+    var emptyIsoCodeError by remember { mutableStateOf(false) }
+    var emptySuffixError by remember { mutableStateOf(false) }
+    var hasRateError by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onSave) {
+            FloatingActionButton(onClick = {
+                emptyNameError = name.isBlank()
+                emptyIsoCodeError = isoCode.isBlank()
+                emptySuffixError = suffix.isBlank()
+                if (!emptyNameError && !emptyIsoCodeError && !emptySuffixError && !hasRateError)
+                    onSave()
+            }) {
                 Icon(
                     painterResource(id = R.drawable.ic_save_black_24dp),
                     stringResource(id = R.string.currency_create_title)
@@ -92,10 +103,16 @@ fun CurrencyScreen(
         }
         var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
         val selectCurrencyItem = { info: CurrencyInfo ->
+            emptyNameError = info.name.isBlank()
+            emptyIsoCodeError = info.code.isBlank()
             onNameChange(info.name)
             onIsoCodeChange(info.code)
-            if (info.suffix.isNotBlank())
+            if (info.suffix.isNotBlank()) {
+                emptySuffixError = info.suffix.isBlank()
                 onSuffixChange(info.suffix)
+            } else {
+                emptySuffixError = suffix.isBlank()
+            }
         }
 
         Column(modifier = Modifier.padding(innerPaddings)) {
@@ -103,7 +120,10 @@ fun CurrencyScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_name),
                 value = name,
-                onValueChange = onNameChange,
+                onValueChange = {
+                    emptyNameError = it.isBlank()
+                    onNameChange(it)
+                },
                 suggestions = currencies,
                 onQuery = { it.name.contains(name, ignoreCase = true) },
                 onItemClick = selectCurrencyItem,
@@ -126,14 +146,19 @@ fun CurrencyScreen(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next
-                )
+                ),
+                hasError = emptyNameError,
+                errorText = stringResource(id = R.string.currency_save_error_empty_name)
             )
 
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_iso_code),
                 value = isoCode,
-                onValueChange = { onIsoCodeChange(it.uppercase()) },
+                onValueChange = {
+                    emptyIsoCodeError = it.isBlank()
+                    onIsoCodeChange(it.uppercase())
+                },
                 suggestions = currencies,
                 onQuery = { it.code.contains(isoCode, ignoreCase = true) },
                 onItemClick = selectCurrencyItem,
@@ -157,19 +182,29 @@ fun CurrencyScreen(
                     capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Next
                 ),
+                hasError = emptyIsoCodeError,
+                errorText = stringResource(id = R.string.currency_save_error_empty_iso_code)
             )
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
                 value = suffix,
-                onValueChange = onSuffixChange,
+                onValueChange = {
+                    emptySuffixError = it.isBlank()
+                    onSuffixChange(it)
+                },
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next
                 ),
-                singleLine = true
+                singleLine = true,
+                isError = emptySuffixError,
+                supportingText = {
+                    if (emptySuffixError)
+                        Text(stringResource(id = R.string.currency_save_error_empty_suffix))
+                }
             )
 
             Spacer(modifier = Modifier.padding(8.dp))
@@ -181,13 +216,12 @@ fun CurrencyScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .selectable(
                         selected = prefixOrSuffix,
                         onClick = { onPrefixOrSuffixChange(!prefixOrSuffix) },
                         role = Role.Switch
                     )
-                    .padding(vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -212,9 +246,8 @@ fun CurrencyScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .clickable { digitsMenuExpanded = true }
-                    .padding(vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -248,7 +281,6 @@ fun CurrencyScreen(
                 }
             }
 
-            var hasRateError by remember { mutableStateOf(false) }
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(id = R.string.account_details_exchange_rate)) },
@@ -268,7 +300,7 @@ fun CurrencyScreen(
                     if (it.isNotBlank())
                         try {
                             val value = it.toDouble()
-                            hasRateError = value > 0
+                            hasRateError = value <= 0
                             onRateChange(value)
                         } catch (nfe: NumberFormatException) {
                             hasRateError = true

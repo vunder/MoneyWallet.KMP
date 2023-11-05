@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -106,18 +107,24 @@ class CurrencyViewModel @Inject constructor(
             val main = database.currencyRepo.mainCurrency.first()
             currencyInfoRepository.getCurrencyRate(_isoCodeFlow.value, main.isoCode)
                 .catch { throwable ->
+                    Log.d("", "refreshRate: getCurrencyRate error ${throwable.message}")
                     _rateUpdateStatusFlow.update { RateUpdateStatus.RateUpdateError }
                     CrashesHelper.logError(throwable, "CurrencyViewModel.refreshRate")
                 }
                 .onStart { _rateUpdateStatusFlow.update { RateUpdateStatus.Updating } }
-                .onCompletion { _rateUpdateStatusFlow.update { RateUpdateStatus.Updated } }
+//                .onCompletion { _rateUpdateStatusFlow.update { RateUpdateStatus.Updated } }
                 .collect { rateInfo ->
+                    Log.d(
+                        "",
+                        "refreshRate: getCurrencyRate result code=${rateInfo?.code} rate=${rateInfo?.rate}"
+                    )
                     val multiplier = 10.0.pow(max(_digitsFlow.value, 1) * 2)
                     withContext(Dispatchers.Main) {
                         if (rateInfo == null || rateInfo.code.isBlank()) {
                             _rateUpdateStatusFlow.update { RateUpdateStatus.RateNotFoundError }
                         } else {
                             setRate((rateInfo.rate * multiplier).roundToInt() / multiplier)
+                            _rateUpdateStatusFlow.update { RateUpdateStatus.Updated }
                         }
                     }
                 }
@@ -151,27 +158,8 @@ class CurrencyViewModel @Inject constructor(
             digits = _digitsFlow.value,
             isMain = false
         )
-//        binding.currencyName.error =
-//            if (mCurrency?.name.isNullOrBlank()) getString(R.string.currency_save_error_empty_name) else null
-//        binding.currencyIsoCode.error =
-//            if (mCurrency?.isoCode.isNullOrBlank()) getString(R.string.currency_save_error_empty_iso_code) else null
-//        binding.currencySuffix.error =
-//            if (mCurrency?.suffix.isNullOrBlank()) getString(R.string.currency_save_error_empty_suffix) else null
         if (!currency.isValid) return false
 
-//        val rateText = binding.currencyExchangeRate.text?.toString() ?: ""
-//        var rate: Double
-//        try {
-//            rate = abs(rateText.toDouble())
-//            binding.currencyExchangeRate.error = null
-//        } catch (nfe: NumberFormatException) {
-//            binding.currencyExchangeRate.error =
-//                String.format(getString(R.string.currency_save_error_parse_rate), rateText)
-//            return
-//        }
-//        if (rate == 0.0) {
-//            rate = 1.0
-//        }
         if (currency.id.isEmpty()) {
             //Creating new mCurrency
             database.currencyDao.add(currency)

@@ -114,7 +114,7 @@
     <string name="currency_delete_title">Удалить валюту \"%1$s, %2$s\"</string>
     <string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
     <string name="currency_delete_cannot_delete_because_accounts">Невозможно удалить валюту, т.к. она используется в счетах (%1$s)</string>
-    <string name="currency_save_error_empty_name">Наименование валюты не может быть пусты</string>
+    <string name="currency_save_error_empty_name">Наименование валюты не может быть пустым</string>
     <string name="currency_save_error_empty_iso_code">Код ISO валюты не может быть пустым</string>
     <string name="currency_save_error_empty_suffix">Суффикс валюты не может быть пустым</string>
     <string name="currency_save_error_parse_rate">Невозможно распознать значение курса %1$s</string>

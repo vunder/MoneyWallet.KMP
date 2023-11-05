@@ -41,6 +41,8 @@ fun <T> AutoCompleteTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onItemClick: (T) -> Unit,
     itemContent: @Composable (T) -> Unit,
+    hasError: Boolean = false,
+    errorText: String = ""
 ) {
     val filteredSuggestions = remember(value) {
         suggestions.filter { onQuery(it) }
@@ -65,7 +67,12 @@ fun <T> AutoCompleteTextField(
                     onValueChange(it)
                 },
                 singleLine = true,
-                keyboardOptions = keyboardOptions
+                keyboardOptions = keyboardOptions,
+                isError = hasError,
+                supportingText = {
+                    if (hasError)
+                        Text(text = errorText)
+                }
             )
         }
         if (opened && filteredSuggestions.isNotEmpty()) {
