@@ -46,10 +46,10 @@ fun CurrencyListScreen(
         CurrencyBottomSheet(
             bottomSheetCurrency!!.currency,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = { bottomSheetCurrency = null },
-            onEdit = { bottomSheetCurrency = null },
-            onDelete = { bottomSheetCurrency = null },
-            onSetAsPrimary = { bottomSheetCurrency = null }
+            onRefreshRate = { },
+            onEdit = { },
+            onDelete = { },
+            onSetAsPrimary = { }
         )
     }
 }
