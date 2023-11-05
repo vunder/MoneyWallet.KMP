@@ -1,27 +1,34 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import android.content.DialogInterface
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapMerge
@@ -32,11 +39,11 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
-import ru.alexeystarchikov.moneywallet.databinding.FragmentCurrencyListBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -45,84 +52,144 @@ import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class CurrencyListFragment : FragmentBase(), MenuProvider {
-    private var _binding: FragmentCurrencyListBinding? = null
-    private val binding get() = _binding!!
-
+class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
-    private val mAdapter: CurrencyAdapter by lazy {
-        CurrencyAdapter { currency ->
-            requireActivity().supportFragmentManager.let {
-                CurrencyMenuBottomSheetFragment.newInstance(currency).apply {
-                    onRefreshRate = ::refreshRate
-                    onEdit = ::edit
-                    onDelete = ::delete
-                    onSetAsMain = ::setAsMain
-                    show(it, tag)
+//    private val mAdapter: CurrencyAdapter by lazy {
+//        CurrencyAdapter { currency ->
+//            requireActivity().supportFragmentManager.let {
+//                CurrencyMenuBottomSheetFragment.newInstance(currency).apply {
+//                    onRefreshRate = ::refreshRate
+//                    onEdit = ::edit
+//                    onDelete = ::delete
+//                    onSetAsMain = ::setAsMain
+//                    show(it, tag)
+//                }
+//            }
+//        }
+//    }
+
+    @Composable
+    override fun ComposableContent() {
+        val snackbarHostState = remember { SnackbarHostState() }
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            floatingActionButton = {
+                FloatingActionButton(onClick = {
+                    val intent = CurrencyActivity.newIntent(requireContext(), emptyGuid())
+                    startActivity(intent)
+                }) {
+                    Icon(Icons.Default.Add, "")
                 }
             }
+        ) { innerPaddings ->
+            CurrencyListScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPaddings),
+                currencies = listOf(
+                    CurrencyWithRate().apply {
+                        currency = Currency.UNKNOWN.apply { id = UUID.randomUUID() }
+                        rate =
+                            CurrencyRate(0.334, Currency.UNKNOWN)
+                    },
+                    CurrencyWithRate().apply {
+                        currency = Currency(
+                            id = UUID.randomUUID(),
+                            name = "US Dollar",
+                            suffix = "$",
+                            digits = 2,
+                            isoCode = "USD",
+                            isPrefix = true,
+                            isMain = true
+                        )
+                        rate = CurrencyRate(1.24, Currency.UNKNOWN)
+                    },
+                    CurrencyWithRate().apply {
+                        currency = Currency(
+                            id = UUID.randomUUID(), name = "Euro",
+                            suffix = "€",
+                            digits = 2,
+                            isoCode = "EUR",
+                            isPrefix = true
+                        )
+                        rate = CurrencyRate(1.31, Currency.UNKNOWN)
+                    },
+                    CurrencyWithRate().apply {
+                        currency = Currency(
+                            id = UUID.randomUUID(), name = "Currency with some very long name",
+                            suffix = "€",
+                            digits = 2,
+                            isoCode = "EUR",
+                            isPrefix = true
+                        )
+                        rate = CurrencyRate(1.31, Currency.UNKNOWN)
+                    }
+                )
+            )
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentCurrencyListBinding.inflate(inflater, container, false)
-
-        binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
-        binding.currencyRecyclerView.adapter = mAdapter
-
-        lifecycleScope.launch {
-            // Under Android 11 (SDK 30) sort is processing with error (see DAO comments)
-            val currenciesFlow =
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                    combine(
-                        mDatabase.currencyDao.observeAll(),
-                        mDatabase.currencyRateDao.all()
-                    ) { currencies, allRates ->
-                        currencies.map { c ->
-                            val r = allRates.filter { it.parentCurrencyId == c.id }
-                                .maxByOrNull { it.date ?: Date() }
-                            CurrencyWithRate().apply {
-                                currency = c
-                                rate = r
-                            }
-                        }
-                    }
-                } else {
-                    combine(
-                        mDatabase.currencyDao.observeAll(),
-                        mDatabase.currencyRateDao.latestRates()
-                    ) { currencies, rates ->
-                        currencies.map { c ->
-                            val r = rates.firstOrNull { it.parentCurrencyId == c.id }
-                            CurrencyWithRate().apply {
-                                currency = c
-                                rate = r
-                            }
-                        }
-                    }
-                }
-            currenciesFlow.collect { mAdapter.setItems(it) }
-        }
-
-        binding.floatingActionButton.setOnClickListener {
-            val intent = CurrencyActivity.newIntent(requireContext(), emptyGuid())
-            startActivity(intent)
-        }
-        return binding.root
-    }
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        _binding = FragmentCurrencyListBinding.inflate(inflater, container, false)
+//
+//        binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
+//        binding.currencyRecyclerView.adapter = mAdapter
+//
+//        lifecycleScope.launch {
+//            // Under Android 11 (SDK 30) sort is processing with error (see DAO comments)
+//            val currenciesFlow =
+//                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+//                    combine(
+//                        mDatabase.currencyDao.observeAll(),
+//                        mDatabase.currencyRateDao.all()
+//                    ) { currencies, allRates ->
+//                        currencies.map { c ->
+//                            val r = allRates.filter { it.parentCurrencyId == c.id }
+//                                .maxByOrNull { it.date ?: Date() }
+//                            CurrencyWithRate().apply {
+//                                currency = c
+//                                rate = r
+//                            }
+//                        }
+//                    }
+//                } else {
+//                    combine(
+//                        mDatabase.currencyDao.observeAll(),
+//                        mDatabase.currencyRateDao.latestRates()
+//                    ) { currencies, rates ->
+//                        currencies.map { c ->
+//                            val r = rates.firstOrNull { it.parentCurrencyId == c.id }
+//                            CurrencyWithRate().apply {
+//                                currency = c
+//                                rate = r
+//                            }
+//                        }
+//                    }
+//                }
+//            currenciesFlow.collect { mAdapter.setItems(it) }
+//        }
+//
+//        binding.floatingActionButton.setOnClickListener {
+//            val intent = CurrencyActivity.newIntent(requireContext(), emptyGuid())
+//            startActivity(intent)
+//        }
+//        return binding.root
+//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
