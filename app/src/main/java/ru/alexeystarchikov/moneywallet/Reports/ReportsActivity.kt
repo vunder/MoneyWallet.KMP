@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -56,6 +57,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.flow.collect
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
@@ -179,6 +181,14 @@ class ReportsActivity : ComponentActivity() {
         val navController = rememberNavController()
         var newReportDialogOpened by remember { mutableStateOf(false) }
         val selectedReport by _viewModel.selectedReport.collectAsState()
+
+        val lifeCycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(lifeCycleOwner.lifecycle) {
+            navController.currentBackStackEntryFlow.collect { entry ->
+                val entryName = entry.destination.route ?: entry.id
+                screenLogger.pageStart(entryName, entryName)
+            }
+        }
 
         if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
             // Tablet, landscape
