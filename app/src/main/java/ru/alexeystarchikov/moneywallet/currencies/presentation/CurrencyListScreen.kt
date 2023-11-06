@@ -30,10 +30,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -60,6 +62,7 @@ fun CurrencyListScreen(
 
     val viewModel = hiltViewModel<CurrencyListViewModel>()
     var primaryCurrencyCandidate by remember { mutableStateOf<Currency?>(null) }
+    var currencyDeleteEvent by remember { mutableStateOf<CurrencyDeleteEvent>(CurrencyDeleteEvent.None) }
 
     if (bottomSheetCurrency != null) {
         val localContext = LocalContext.current
@@ -77,7 +80,25 @@ fun CurrencyListScreen(
                 val intent = CurrencyActivity.newIntent(localContext, it.id)
                 localContext.startActivity(intent)
             },
-            onDelete = { },
+            onDelete = {
+                scope.launch {
+                    val mainCurrency = viewModel.mainCurrency.first()
+                    currencyDeleteEvent = if (it.isMain || it.id == mainCurrency.id) {
+                        CurrencyDeleteEvent.CouldNotDeletePrimaryCurrency(it.name, it.isoCode)
+                    } else {
+                        val accounts = viewModel.getAccountsWithCurrency(it.id)
+
+                        if (accounts.isNotEmpty()) {
+                            CurrencyDeleteEvent.CouldNotDeleteCurrencyInUse(
+                                it.name,
+                                it.isoCode,
+                                accounts.map { it.name })
+                        } else {
+                            CurrencyDeleteEvent.CurrencyDeleteConfirmation(it)
+                        }
+                    }
+                }
+            },
             onSetAsPrimary = { primaryCurrencyCandidate = it }
         )
     }
@@ -116,6 +137,47 @@ fun CurrencyListScreen(
                 }
             }
         )
+    }
+
+    when (currencyDeleteEvent) {
+        is CurrencyDeleteEvent.CouldNotDeleteCurrencyInUse -> {
+            val currencyEvent =
+                currencyDeleteEvent as CurrencyDeleteEvent.CouldNotDeleteCurrencyInUse
+            CouldNotDeleteCurrencyInUseDialog(
+                currencyEvent.name,
+                currencyEvent.isoCode,
+                currencyEvent.accounts.joinToString(", ")
+            ) { currencyDeleteEvent = CurrencyDeleteEvent.None }
+        }
+
+        is CurrencyDeleteEvent.CouldNotDeletePrimaryCurrency -> {
+            val currencyEvent =
+                currencyDeleteEvent as CurrencyDeleteEvent.CouldNotDeletePrimaryCurrency
+            CouldNotDeletePrimaryCurrencyDialog(
+                currencyEvent.name,
+                currencyEvent.isoCode
+            ) { currencyDeleteEvent = CurrencyDeleteEvent.None }
+        }
+
+        is CurrencyDeleteEvent.CurrencyDeleteConfirmation -> {
+            val currencyEvent =
+                currencyDeleteEvent as CurrencyDeleteEvent.CurrencyDeleteConfirmation
+            val localContext = LocalContext.current
+            CurrencyDeleteConfirmationDialog(
+                currencyName = currencyEvent.currency.name,
+                isoCode = currencyEvent.currency.isoCode,
+                onDismiss = { currencyDeleteEvent = CurrencyDeleteEvent.None },
+                onConfirm = {
+                    viewModel.deleteCurrency(currencyEvent.currency)
+                    // Clearing "Review" data
+                    PreferencesHelper.resetDashboard(localContext)
+
+                    currencyDeleteEvent = CurrencyDeleteEvent.None
+                }
+            )
+        }
+
+        else -> {}
     }
 
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
@@ -182,11 +244,9 @@ private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate)
                 )
         }
 
-        Column(horizontalAlignment = Alignment.End) {
-            val rateText = if (item.currency.isMain) {
-                ""
-            } else {
-                item.rate?.let {
+        if (!item.currency.isMain)
+            Column(horizontalAlignment = Alignment.End) {
+                val rateText = item.rate?.let {
                     val format = "%.${max(item.currency.digits, 1) * 2}f"
                     String.format(
                         Locale.getDefault(),
@@ -194,20 +254,19 @@ private fun CurrencyItem(item: CurrencyWithRate, onLongClick: (CurrencyWithRate)
                         item.rate?.rate
                     )
                 } ?: "-"
+                Text(
+                    text = rateText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontSize = 18.sp,
+                    maxLines = 1
+                )
+                val dateText =
+                    item.rate?.date?.let { SimpleDateFormat.getDateInstance().format(it) } ?: "-"
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1
+                )
             }
-            Text(
-                text = rateText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontSize = 18.sp,
-                maxLines = 1
-            )
-            val dateText =
-                item.rate?.date?.let { SimpleDateFormat.getDateInstance().format(it) } ?: "-"
-            Text(
-                text = dateText,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1
-            )
-        }
     }
 }

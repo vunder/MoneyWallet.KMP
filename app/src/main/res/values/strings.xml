@@ -28,7 +28,7 @@
     <string name="currency_create_title">Create currency</string>
     <string name="currency_edit_title">Edit currency</string>
     <string name="currency_delete_title">Delete currency \"%1$s, %2$s\"</string>
-    <string name="currency_delete_cannot_delete_main">You cannot delete currency that is currently main</string>
+    <string name="currency_delete_cannot_delete_main">You cannot delete currency that is currently primary</string>
     <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%1$s)</string>
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>

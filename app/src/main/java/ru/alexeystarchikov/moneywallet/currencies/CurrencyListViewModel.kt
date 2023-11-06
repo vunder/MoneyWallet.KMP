@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -57,6 +58,12 @@ class CurrencyListViewModel @Inject constructor(
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent
         get() = _rateUpdateEventFlow.asStateFlow()
+
+    val mainCurrency
+        get() = database.currencyRepo.mainCurrency
+
+    fun getAccountsWithCurrency(currencyId: UUID) =
+        database.accountDao.getAccountsWithCurrency(currencyId)
 
     suspend fun refreshCurrencyRate(currency: Currency) {
         val main = database.currencyRepo.mainCurrency.first()
@@ -122,5 +129,10 @@ class CurrencyListViewModel @Inject constructor(
             currency.isMain = true
             database.currencyDao.update(currency)
         }
+    }
+
+    fun deleteCurrency(currency: Currency) {
+        database.currencyRateDao.removeRates(currency.id)
+        database.currencyDao.remove(currency)
     }
 }
