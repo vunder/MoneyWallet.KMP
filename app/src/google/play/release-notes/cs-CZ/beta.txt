@@ -1,4 +1,4 @@
-Updated reports UI
+Updated reports and currencies UI
 Updated loan calculator UI
 Updated report settings UI
 Fixed transaction images view after adding more than one new image
