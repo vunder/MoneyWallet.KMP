@@ -16,17 +16,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.view.MenuProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -47,7 +43,6 @@ import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -104,34 +99,11 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPaddings),
-                currencies = currencies
+                currencies = currencies,
+                snackbarHostState = snackbarHostState
             )
         }
 
-        val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-
-        when (rateUpdateEvent) {
-            is RateUpdateEvent.GettingValue -> {
-                val text = stringResource(id = R.string.currency_refreshing_rate)
-                LaunchedEffect(true) {
-                    snackbarHostState.showSnackbar(
-                        text,
-                        duration = SnackbarDuration.Indefinite
-                    )
-                }
-            }
-
-            is RateUpdateEvent.Error -> LaunchedEffect(true) {
-                snackbarHostState.showSnackbar("Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
-            }
-            is RateUpdateEvent.NotFound -> LaunchedEffect(true) {
-                snackbarHostState.showSnackbar("Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found")
-            }
-
-            is RateUpdateEvent.Updated -> PreferencesHelper.resetDashboard(LocalContext.current)
-
-            else -> snackbarHostState.currentSnackbarData?.dismiss()
-        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

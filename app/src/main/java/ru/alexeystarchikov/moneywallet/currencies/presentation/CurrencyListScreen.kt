@@ -10,8 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +30,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.max
@@ -34,7 +40,8 @@ import kotlin.math.max
 @Composable
 fun CurrencyListScreen(
     modifier: Modifier = Modifier,
-    currencies: List<CurrencyWithRate>
+    currencies: List<CurrencyWithRate>,
+    snackbarHostState: SnackbarHostState
 ) {
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyWithRate?>(null) }
 
@@ -46,8 +53,8 @@ fun CurrencyListScreen(
         }
     }
 
+    val viewModel = hiltViewModel<CurrencyListViewModel>()
     if (bottomSheetCurrency != null) {
-        val viewModel = hiltViewModel<CurrencyListViewModel>()
         val localContext = LocalContext.current
 
         CurrencyBottomSheet(
@@ -61,6 +68,31 @@ fun CurrencyListScreen(
             onDelete = { },
             onSetAsPrimary = { }
         )
+    }
+
+    val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
+
+    when (rateUpdateEvent) {
+        is RateUpdateEvent.GettingValue -> {
+            val text = stringResource(id = R.string.currency_refreshing_rate)
+            LaunchedEffect(true) {
+                snackbarHostState.showSnackbar(
+                    text,
+                    duration = SnackbarDuration.Indefinite
+                )
+            }
+        }
+
+        is RateUpdateEvent.Error -> LaunchedEffect(true) {
+            snackbarHostState.showSnackbar("Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+        }
+        is RateUpdateEvent.NotFound -> LaunchedEffect(true) {
+            snackbarHostState.showSnackbar("Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found")
+        }
+
+        is RateUpdateEvent.Updated -> PreferencesHelper.resetDashboard(LocalContext.current)
+
+        else -> snackbarHostState.currentSnackbarData?.dismiss()
     }
 }
 
