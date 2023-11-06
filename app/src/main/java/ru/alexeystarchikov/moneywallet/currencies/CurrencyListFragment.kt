@@ -63,20 +63,6 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var currencyInfoRepository: CurrencyInfoRepository
 
-//    private val mAdapter: CurrencyAdapter by lazy {
-//        CurrencyAdapter { currency ->
-//            requireActivity().supportFragmentManager.let {
-//                CurrencyMenuBottomSheetFragment.newInstance(currency).apply {
-//                    onRefreshRate = ::refreshRate
-//                    onEdit = ::edit
-//                    onDelete = ::delete
-//                    onSetAsMain = ::setAsMain
-//                    show(it, tag)
-//                }
-//            }
-//        }
-//    }
-
     @Composable
     override fun ComposableContent() {
         val snackbarHostState = remember { SnackbarHostState() }
