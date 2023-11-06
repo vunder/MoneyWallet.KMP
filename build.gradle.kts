@@ -35,7 +35,7 @@ buildscript {
         // TODO: Apply conditionally
         if (taskName.contains("huawei", true)) {
             classpath("com.android.tools.build:gradle:8.1.2")
-            classpath("com.huawei.agconnect:agcp:1.9.1.300")
+            classpath("com.huawei.agconnect:agcp:1.9.1.301")
         }
     }
 }

@@ -39,6 +39,7 @@ object AnalyticsHelper {
         }
         try {
             APMS.getInstance().enableCollection(analyticsEnabled)
+            APMS.getInstance().setUserPrivacyAgreed(analyticsEnabled)
         } catch (e: Throwable) {
             CrashesHelper.logError(
                 e,

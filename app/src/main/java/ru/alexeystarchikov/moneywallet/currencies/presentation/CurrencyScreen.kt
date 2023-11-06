@@ -1,0 +1,327 @@
+package ru.alexeystarchikov.moneywallet.currencies.presentation
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.PersistentList
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
+import kotlin.math.max
+
+@Composable
+fun CurrencyScreen(
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState,
+    currencies: PersistentList<CurrencyInfo>,
+    name: String,
+    onNameChange: (String) -> Unit,
+    isoCode: String,
+    onIsoCodeChange: (String) -> Unit,
+    suffix: String,
+    onSuffixChange: (String) -> Unit,
+    prefixOrSuffix: Boolean,
+    onPrefixOrSuffixChange: (Boolean) -> Unit,
+    digits: Int,
+    onDigitsChange: (Int) -> Unit,
+    rate: Double,
+    onRateChange: (Double) -> Unit,
+    onRateRefresh: () -> Unit,
+    onSave: () -> Unit
+) {
+    var emptyNameError by remember { mutableStateOf(false) }
+    var emptyIsoCodeError by remember { mutableStateOf(false) }
+    var emptySuffixError by remember { mutableStateOf(false) }
+    var hasRateError by remember { mutableStateOf(false) }
+
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                emptyNameError = name.isBlank()
+                emptyIsoCodeError = isoCode.isBlank()
+                emptySuffixError = suffix.isBlank()
+                if (!emptyNameError && !emptyIsoCodeError && !emptySuffixError && !hasRateError)
+                    onSave()
+            }) {
+                Icon(
+                    painterResource(id = R.drawable.ic_save_black_24dp),
+                    stringResource(id = R.string.currency_create_title)
+                )
+            }
+        }
+    ) { innerPaddings ->
+        var digitsMenuExpanded by remember { mutableStateOf(false) }
+        var selectedDigitIndex by remember {
+            mutableIntStateOf(
+                max(
+                    0, when (digits) {
+                        6 -> 3
+                        8 -> 4
+                        else -> digits - 1
+                    }
+                )
+            )
+        }
+        var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
+        val selectCurrencyItem = { info: CurrencyInfo ->
+            emptyNameError = info.name.isBlank()
+            emptyIsoCodeError = info.code.isBlank()
+            onNameChange(info.name)
+            onIsoCodeChange(info.code)
+            if (info.suffix.isNotBlank()) {
+                emptySuffixError = info.suffix.isBlank()
+                onSuffixChange(info.suffix)
+            } else {
+                emptySuffixError = suffix.isBlank()
+            }
+        }
+
+        Column(modifier = Modifier.padding(innerPaddings)) {
+            AutoCompleteTextField(
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(id = R.string.currency_name),
+                value = name,
+                onValueChange = {
+                    emptyNameError = it.isBlank()
+                    onNameChange(it)
+                },
+                suggestions = currencies,
+                onQuery = { it.name.contains(name, ignoreCase = true) },
+                onItemClick = selectCurrencyItem,
+                itemContent = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = it.name.highlight(name))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = it.code,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(text = it.suffix)
+                        }
+                    }
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text,
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next
+                ),
+                hasError = emptyNameError,
+                errorText = stringResource(id = R.string.currency_save_error_empty_name)
+            )
+
+            AutoCompleteTextField(
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(id = R.string.currency_iso_code),
+                value = isoCode,
+                onValueChange = {
+                    emptyIsoCodeError = it.isBlank()
+                    onIsoCodeChange(it.uppercase())
+                },
+                suggestions = currencies,
+                onQuery = { it.code.contains(isoCode, ignoreCase = true) },
+                onItemClick = selectCurrencyItem,
+                itemContent = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text(text = it.name)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = it.code.highlight(template = isoCode),
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(text = it.suffix)
+                        }
+                    }
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text,
+                    capitalization = KeyboardCapitalization.Characters,
+                    imeAction = ImeAction.Next
+                ),
+                hasError = emptyIsoCodeError,
+                errorText = stringResource(id = R.string.currency_save_error_empty_iso_code)
+            )
+
+            TextField(
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
+                value = suffix,
+                onValueChange = {
+                    emptySuffixError = it.isBlank()
+                    onSuffixChange(it)
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Text,
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next
+                ),
+                singleLine = true,
+                isError = emptySuffixError,
+                supportingText = {
+                    if (emptySuffixError)
+                        Text(stringResource(id = R.string.currency_save_error_empty_suffix))
+                }
+            )
+
+            Spacer(modifier = Modifier.padding(8.dp))
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(id = R.string.currency_suffix_or_prefix)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(
+                        selected = prefixOrSuffix,
+                        onClick = { onPrefixOrSuffixChange(!prefixOrSuffix) },
+                        role = Role.Switch
+                    )
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(id = if (prefixOrSuffix) R.string.currency_use_prefix else R.string.currency_use_suffix)
+                )
+                Switch(
+                    checked = prefixOrSuffix,
+                    onCheckedChange = null
+                )
+            }
+
+            val digitStrings = stringArrayResource(id = R.array.currency_digits_values)
+
+            Spacer(modifier = Modifier.padding(8.dp))
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                text = stringResource(id = R.string.currency_digits),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { digitsMenuExpanded = true }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = digitStrings[selectedDigitIndex]
+                )
+                Icon(Icons.Default.ArrowDropDown, null)
+            }
+            DropdownMenu(
+                expanded = digitsMenuExpanded,
+                onDismissRequest = { digitsMenuExpanded = false }
+            ) {
+                digitStrings.forEachIndexed { index, digitString ->
+                    DropdownMenuItem(
+                        text = { Text(text = digitString) },
+                        onClick = {
+                            selectedDigitIndex = index
+                            onDigitsChange(
+                                when (index) {
+                                    0 -> 0
+                                    1 -> 2
+                                    2 -> 3
+                                    3 -> 6
+                                    4 -> 8
+                                    else -> 0
+                                }
+                            )
+                            digitsMenuExpanded = false
+                        }
+                    )
+                }
+            }
+
+            TextField(
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = stringResource(id = R.string.account_details_exchange_rate)) },
+                isError = hasRateError,
+                supportingText = {
+                    if (hasRateError)
+                        Text(
+                            stringResource(
+                                id = R.string.currency_save_error_parse_rate,
+                                exchangeRateText
+                            )
+                        )
+                },
+                value = exchangeRateText,
+                onValueChange = {
+                    exchangeRateText = it
+                    if (it.isNotBlank())
+                        try {
+                            val value = it.toDouble()
+                            hasRateError = value <= 0
+                            onRateChange(value)
+                        } catch (nfe: NumberFormatException) {
+                            hasRateError = true
+                        }
+                    else
+                        hasRateError = true
+                },
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done
+                ),
+                singleLine = true,
+                trailingIcon = {
+                    IconButton(onClick = onRateRefresh, enabled = isoCode.isNotBlank()) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = null,
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
