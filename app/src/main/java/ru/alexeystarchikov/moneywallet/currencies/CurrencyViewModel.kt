@@ -13,13 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateStatus
+import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -68,7 +67,7 @@ class CurrencyViewModel @Inject constructor(
     val rate
         get() = _rateFlow.asStateFlow()
 
-    private val _rateUpdateStatusFlow = MutableStateFlow<RateUpdateStatus>(RateUpdateStatus.None)
+    private val _rateUpdateStatusFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateStatus
         get() = _rateUpdateStatusFlow.asStateFlow()
 
@@ -108,11 +107,10 @@ class CurrencyViewModel @Inject constructor(
             currencyInfoRepository.getCurrencyRate(_isoCodeFlow.value, main.isoCode)
                 .catch { throwable ->
                     Log.d("", "refreshRate: getCurrencyRate error ${throwable.message}")
-                    _rateUpdateStatusFlow.update { RateUpdateStatus.RateUpdateError }
+                    _rateUpdateStatusFlow.update { RateUpdateEvent.Error(throwable.message ?: "") }
                     CrashesHelper.logError(throwable, "CurrencyViewModel.refreshRate")
                 }
-                .onStart { _rateUpdateStatusFlow.update { RateUpdateStatus.Updating } }
-//                .onCompletion { _rateUpdateStatusFlow.update { RateUpdateStatus.Updated } }
+                .onStart { _rateUpdateStatusFlow.update { RateUpdateEvent.GettingValue } }
                 .collect { rateInfo ->
                     Log.d(
                         "",
@@ -121,10 +119,10 @@ class CurrencyViewModel @Inject constructor(
                     val multiplier = 10.0.pow(max(_digitsFlow.value, 1) * 2)
                     withContext(Dispatchers.Main) {
                         if (rateInfo == null || rateInfo.code.isBlank()) {
-                            _rateUpdateStatusFlow.update { RateUpdateStatus.RateNotFoundError }
+                            _rateUpdateStatusFlow.update { RateUpdateEvent.NotFound(_isoCodeFlow.value) }
                         } else {
                             setRate((rateInfo.rate * multiplier).roundToInt() / multiplier)
-                            _rateUpdateStatusFlow.update { RateUpdateStatus.Updated }
+                            _rateUpdateStatusFlow.update { RateUpdateEvent.Updated }
                         }
                     }
                 }

@@ -16,7 +16,7 @@ import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateStatus
+import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyScreen
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -67,7 +67,7 @@ class CurrencyFragment : ComposableFragmentBase() {
         Log.d("CurrencyFragment", "rateUpdateStatus=$rateUpdateStatus")
 
         when (rateUpdateStatus) {
-            RateUpdateStatus.Updating -> {
+            is RateUpdateEvent.GettingValue -> {
                 val text = stringResource(id = R.string.currency_refreshing_rate)
                 LaunchedEffect(true) {
                     snackbarHostState.showSnackbar(
@@ -77,8 +77,8 @@ class CurrencyFragment : ComposableFragmentBase() {
                 }
             }
 
-            RateUpdateStatus.Updated -> snackbarHostState.currentSnackbarData?.dismiss()
-            RateUpdateStatus.RateUpdateError -> {
+            is RateUpdateEvent.Updated -> snackbarHostState.currentSnackbarData?.dismiss()
+            is RateUpdateEvent.Error -> {
                 LaunchedEffect(true) {
                     snackbarHostState.showSnackbar(
                         message = "Error while getting currency rate",
@@ -87,7 +87,7 @@ class CurrencyFragment : ComposableFragmentBase() {
                 }
             }
 
-            RateUpdateStatus.RateNotFoundError -> {
+            is RateUpdateEvent.NotFound -> {
                 LaunchedEffect(true) {
                     snackbarHostState.showSnackbar(
                         message = "Rate for $isoCode not found",

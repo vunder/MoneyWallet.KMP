@@ -16,20 +16,23 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.MenuProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
@@ -44,10 +47,9 @@ import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -56,7 +58,6 @@ import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -106,57 +107,32 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
                 currencies = currencies
             )
         }
-    }
 
-//    override fun onCreateView(
-//        inflater: LayoutInflater, container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        _binding = FragmentCurrencyListBinding.inflate(inflater, container, false)
-//
-//        binding.currencyRecyclerView.layoutManager = LinearLayoutManager(context)
-//        binding.currencyRecyclerView.adapter = mAdapter
-//
-//        lifecycleScope.launch {
-//            // Under Android 11 (SDK 30) sort is processing with error (see DAO comments)
-//            val currenciesFlow =
-//                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-//                    combine(
-//                        mDatabase.currencyDao.observeAll(),
-//                        mDatabase.currencyRateDao.all()
-//                    ) { currencies, allRates ->
-//                        currencies.map { c ->
-//                            val r = allRates.filter { it.parentCurrencyId == c.id }
-//                                .maxByOrNull { it.date ?: Date() }
-//                            CurrencyWithRate().apply {
-//                                currency = c
-//                                rate = r
-//                            }
-//                        }
-//                    }
-//                } else {
-//                    combine(
-//                        mDatabase.currencyDao.observeAll(),
-//                        mDatabase.currencyRateDao.latestRates()
-//                    ) { currencies, rates ->
-//                        currencies.map { c ->
-//                            val r = rates.firstOrNull { it.parentCurrencyId == c.id }
-//                            CurrencyWithRate().apply {
-//                                currency = c
-//                                rate = r
-//                            }
-//                        }
-//                    }
-//                }
-//            currenciesFlow.collect { mAdapter.setItems(it) }
-//        }
-//
-//        binding.floatingActionButton.setOnClickListener {
-//            val intent = CurrencyActivity.newIntent(requireContext(), emptyGuid())
-//            startActivity(intent)
-//        }
-//        return binding.root
-//    }
+        val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
+
+        when (rateUpdateEvent) {
+            is RateUpdateEvent.GettingValue -> {
+                val text = stringResource(id = R.string.currency_refreshing_rate)
+                LaunchedEffect(true) {
+                    snackbarHostState.showSnackbar(
+                        text,
+                        duration = SnackbarDuration.Indefinite
+                    )
+                }
+            }
+
+            is RateUpdateEvent.Error -> LaunchedEffect(true) {
+                snackbarHostState.showSnackbar("Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+            }
+            is RateUpdateEvent.NotFound -> LaunchedEffect(true) {
+                snackbarHostState.showSnackbar("Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found")
+            }
+
+            is RateUpdateEvent.Updated -> PreferencesHelper.resetDashboard(LocalContext.current)
+
+            else -> snackbarHostState.currentSnackbarData?.dismiss()
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -202,12 +178,9 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
                         ).show()
                     }
                     .onStart {
-                        mDatabase.openHelper.writableDatabase.beginTransaction()
                         snackBar.show()
                     }
                     .onCompletion {
-                        mDatabase.openHelper.writableDatabase.setTransactionSuccessful()
-                        mDatabase.openHelper.writableDatabase.endTransaction()
                         withContext(Dispatchers.Main) {
                             PreferencesHelper.resetDashboard(this@CurrencyListFragment)
                             snackBar.dismiss()
@@ -230,68 +203,6 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
             return true
         }
         return false
-    }
-
-    private fun refreshRate(currency: Currency) {
-//                val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-//                val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(currency.id)
-//                val calendar = Calendar.getInstance(Locale.getDefault())
-//                if (currencyRate!!.date == null) return super.onContextItemSelected(item)
-//                calendar.time = currencyRate.date!!
-//                if (calendar >= today)
-//                    return true
-
-        lifecycleScope.launch {
-            val snackBar = Snackbar.make(
-                requireView(),
-                R.string.currency_refreshing_rate,
-                Snackbar.LENGTH_INDEFINITE
-            )
-            val main = mDatabase.currencyRepo.mainCurrency.first()
-            currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
-                .catch {
-                    if (it !is CancellationException) {
-                        CrashesHelper.logError(
-                            it,
-                            "CurrencyListFragment.currency_item_menu_refresh_rate"
-                        )
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(
-                                context,
-                                "Error while getting currency rate",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                }
-                .onStart { snackBar.show() }
-                .onCompletion { snackBar.dismiss() }
-                .collect {
-                    if (it == null || it.code.isBlank()) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(
-                                context,
-                                "Rate for ${currency.isoCode} not found",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    } else {
-                        val currentCalendar = Calendar.getInstance(Locale.getDefault())
-                            .apply { timeInMillis = it.updateTime }
-                        val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
-                        mDatabase.currencyRateDao.add(rate)
-                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                        withContext(Dispatchers.Main) {
-                            PreferencesHelper.resetDashboard(this@CurrencyListFragment)
-                        }
-                    }
-                }
-        }
-    }
-
-    private fun edit(currency: Currency) {
-        val intent = CurrencyActivity.newIntent(requireContext(), currency.id)
-        startActivity(intent)
     }
 
     private fun delete(currency: Currency) {

@@ -18,10 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -43,11 +47,17 @@ fun CurrencyListScreen(
     }
 
     if (bottomSheetCurrency != null) {
+        val viewModel = hiltViewModel<CurrencyListViewModel>()
+        val localContext = LocalContext.current
+
         CurrencyBottomSheet(
             bottomSheetCurrency!!.currency,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = { },
-            onEdit = { },
+            onRefreshRate = viewModel::refreshCurrencyRate,
+            onEdit = {
+                val intent = CurrencyActivity.newIntent(localContext, it.id)
+                localContext.startActivity(intent)
+            },
             onDelete = { },
             onSetAsPrimary = { }
         )
