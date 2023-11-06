@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -19,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -56,32 +58,69 @@ class CurrencyListViewModel @Inject constructor(
     val rateUpdateEvent
         get() = _rateUpdateEventFlow.asStateFlow()
 
-    fun refreshCurrencyRate(currency: Currency) {
-        viewModelScope.launch {
-            val main = database.currencyRepo.mainCurrency.first()
-            currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
-                .catch { error ->
-                    if (error !is CancellationException) {
-                        CrashesHelper.logError(
-                            error,
-                            "CurrencyListViewModel.currency_item_menu_refresh_rate"
-                        )
-                    }
-                    _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+    suspend fun refreshCurrencyRate(currency: Currency) {
+        val main = database.currencyRepo.mainCurrency.first()
+        currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
+            .catch { error ->
+                if (error !is CancellationException) {
+                    CrashesHelper.logError(
+                        error,
+                        "CurrencyListViewModel.currency_item_menu_refresh_rate"
+                    )
                 }
-                .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .collect {
-                    if (it == null || it.code.isBlank()) {
-                        _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
-                    } else {
-                        val currentCalendar = Calendar.getInstance(Locale.getDefault())
-                            .apply { timeInMillis = it.updateTime }
-                        val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
-                        database.currencyRateDao.add(rate)
-                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                        _rateUpdateEventFlow.update { RateUpdateEvent.Updated }
-                    }
+                _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+            }
+            .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+            .collect {
+                if (it == null || it.code.isBlank()) {
+                    _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
+                } else {
+                    val currentCalendar = Calendar.getInstance(Locale.getDefault())
+                        .apply { timeInMillis = it.updateTime }
+                    val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
+                    database.currencyRateDao.add(rate)
+                    GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                    _rateUpdateEventFlow.update { RateUpdateEvent.Updated }
                 }
+            }
+    }
+
+    suspend fun setAsPrimary(currency: Currency) {
+        val allCurrencies = database.currencyDao.observeAll().first()
+            .filter { !it.isMain && it.id != currency.id }
+        val mainCurrency = database.currencyRepo.mainCurrency.first()
+        database.runInTransaction {
+            //New rate for old currency
+            val currencyRate = database.currencyRateDao.getRateForCurrency(currency.id)
+            var rate = CurrencyRate(
+                Calendar.getInstance(Locale.getDefault()).time,
+                1.0 / currencyRate,
+                mainCurrency
+            )
+            database.currencyRateDao.removeRates(mainCurrency.id)
+            database.currencyRateDao.add(rate)
+            //Adding new rates for all other currencies
+            for (c in allCurrencies) {
+                rate = CurrencyRate(
+                    Calendar.getInstance(Locale.getDefault()).time,
+                    database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
+                    c
+                )
+                database.currencyRateDao.removeRates(c.id)
+                database.currencyRateDao.add(rate)
+            }
+            //New rate for new main currency
+            rate = CurrencyRate(
+                Calendar.getInstance(Locale.getDefault()).time,
+                1.0,
+                currency
+            )
+            database.currencyRateDao.removeRates(currency.id)
+            database.currencyRateDao.add(rate)
+            mainCurrency.isMain = false
+            database.currencyDao.update(mainCurrency)
+            currency.isMain = true
+            database.currencyDao.update(currency)
         }
     }
 }

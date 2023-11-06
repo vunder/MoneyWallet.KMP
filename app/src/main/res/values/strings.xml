@@ -10,7 +10,7 @@
     <string name="currency_add">Add</string>
     <string name="currency_edit">Edit</string>
     <string name="currency_delete">Delete</string>
-    <string name="currency_maincurrency">Main currency</string>
+    <string name="currency_maincurrency">Primary currency</string>
     <string name="currency_name">Name</string>
     <string name="currency_iso_code">ISO code</string>
     <string name="currency_suffix">Suffix</string>

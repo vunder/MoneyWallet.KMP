@@ -242,56 +242,6 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
         }
     }
 
-    private fun setAsMain(currency: Currency) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.title_activity_currencies)
-            .setMessage(getString(R.string.currency_set_as_current_message, currency.name))
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .setPositiveButton(R.string.dialog_ok) { _: DialogInterface?, _: Int ->
-                lifecycleScope.launch {
-                    val allCurrencies = mDatabase.currencyDao.observeAll().first()
-                        .filter { !it.isMain && it.id != currency.id }
-                    val mainCurrency = mDatabase.currencyRepo.mainCurrency.first()
-                    mDatabase.runInTransaction {
-                        //New rate for old currency
-                        val currencyRate = mDatabase.currencyRateDao.getRateForCurrency(currency.id)
-                        var rate = CurrencyRate(
-                            Calendar.getInstance(Locale.getDefault()).time,
-                            1.0 / currencyRate,
-                            mainCurrency
-                        )
-                        mDatabase.currencyRateDao.removeRates(mainCurrency.id)
-                        mDatabase.currencyRateDao.add(rate)
-                        //Adding new rates for all other currencies
-                        for (c in allCurrencies) {
-                            rate = CurrencyRate(
-                                Calendar.getInstance(Locale.getDefault()).time,
-                                mDatabase.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
-                                c
-                            )
-                            mDatabase.currencyRateDao.removeRates(c.id)
-                            mDatabase.currencyRateDao.add(rate)
-                        }
-                        //New rate for new main currency
-                        rate = CurrencyRate(
-                            Calendar.getInstance(Locale.getDefault()).time,
-                            1.0,
-                            currency
-                        )
-                        mDatabase.currencyRateDao.removeRates(currency.id)
-                        mDatabase.currencyRateDao.add(rate)
-                        mainCurrency.isMain = false
-                        mDatabase.currencyDao.update(mainCurrency)
-                        currency.isMain = true
-                        mDatabase.currencyDao.update(currency)
-                    }
-                    //Clearing "Review" data
-                    PreferencesHelper.resetDashboard(this@CurrencyListFragment)
-                }
-            }
-            .show()
-    }
-
     companion object {
         private val TAG = CurrencyListFragment::class.java.name
     }
