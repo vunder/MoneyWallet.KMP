@@ -293,12 +293,12 @@ class LicenseServiceImpl(
             this.purchaseId ?: "",
             this.purchaseTime?.time ?: 0,
             this.orderId ?: "",
-            this.amount ?: 0,
+            this.invoiceId ?: "",
+            this.amount?.let { it / 100.0 } ?: -1.0,
             this.currency ?: "",
             this.quantity ?: 0,
             this.developerPayload,
             isFree = false,
-            invoiceToken = this.invoiceId,
             subscriptionToken = this.subscriptionToken
         )
 
