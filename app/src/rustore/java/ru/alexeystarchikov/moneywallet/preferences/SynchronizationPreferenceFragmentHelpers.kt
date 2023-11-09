@@ -23,12 +23,12 @@ suspend fun purchaseProVersion(
                 purchaseId = purchase.purchaseId,
                 purchaseTime = purchase.purchaseTime,
                 orderId = purchase.orderId,
+                invoiceId = purchase.invoiceId,
                 amount = purchase.amount,
                 currency = purchase.currency,
                 quantity = purchase.quantity,
                 developerPayload = purchase.developerPayload,
                 isFree = true,
-                invoiceToken = purchase.invoiceToken,
                 subscriptionToken = purchase.subscriptionToken
             )
         )

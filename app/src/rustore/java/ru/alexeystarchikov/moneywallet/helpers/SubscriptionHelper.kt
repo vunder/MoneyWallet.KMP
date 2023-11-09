@@ -64,10 +64,6 @@ class SubscriptionHelper(
         activity: Activity,
         view: View
     ) {
-        error(view, "Subscriptions in RuStore are not supported yet")
-        errorHandler?.invoke()
-        return
-
         _client = RuStoreBillingClientFactory.create(
             activity,
             "278490047",
@@ -77,21 +73,28 @@ class SubscriptionHelper(
         )
         _client?.purchases?.getPurchases()
             ?.addOnSuccessListener { purchases: List<Purchase> ->
-                val purchase =
-                    purchases.firstOrNull { p -> p.productId == SyncInfo.SUBSCRIPTION_ID }
+                val purchase = purchases
+                    .filter { it.productId == SyncInfo.SUBSCRIPTION_ID }
+                    .sortedByDescending { it.purchaseTime }
+                    .firstOrNull()
+                val monthAgo = Calendar.getInstance(Locale.getDefault()).apply {
+                    add(Calendar.MONTH, -1)
+                }.time
                 // CONFIRMED state is necessary for non-consumable purchases
-                if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID) {
+                if ((purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
+                    && monthAgo > purchase.purchaseTime
+                ) {
                     payComplete(
                         activity,
                         purchase.purchaseId ?: "",
                         purchase.purchaseTime?.time
                             ?: Calendar.getInstance(Locale.getDefault()).timeInMillis,
                         purchase.orderId ?: "",
-                        purchase.amount ?: 0,
+                        purchase.invoiceId ?: "",
+                        purchase.amount?.let { it / 100.0 } ?: -1.0,
                         purchase.currency ?: "",
                         purchase.quantity ?: 0,
                         purchase.developerPayload,
-                        purchase.invoiceId,
                         purchase.subscriptionToken
                     )
                 } else {
@@ -115,9 +118,6 @@ class SubscriptionHelper(
     }
 
     private fun launchRuStoreBilling(activity: Activity, view: View) {
-        error(view, "Subscription purchase within RuStore is not available yet")
-        return
-
         _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
             orderId = UUID.randomUUID().toString(),
@@ -127,19 +127,38 @@ class SubscriptionHelper(
             ?.addOnSuccessListener { paymentResult: PaymentResult ->
                 when (paymentResult) {
                     is PaymentResult.Success -> {
-                        payComplete(
-                            activity,
-                            purchaseId = paymentResult.purchaseId,
-                            purchaseTime = Date().time,
-                            orderId = paymentResult.orderId ?: "orderId",
-                            amount = -1,
-                            currency = "RUB",
-                            quantity = 1,
-                            developerPayload = "{anyAppInnerId: '123'}",
-                            invoiceToken = paymentResult.invoiceId,
-                            subscriptionToken = paymentResult.subscriptionToken
-                        )
-                        error(view, "Payment complete")
+                        _client?.products?.getProducts(listOf(SyncInfo.SUBSCRIPTION_ID))
+                            ?.addOnSuccessListener { products ->
+                                val product = products.firstOrNull()
+                                payComplete(
+                                    activity,
+                                    purchaseId = paymentResult.purchaseId,
+                                    purchaseTime = Date().time,
+                                    orderId = paymentResult.orderId ?: "orderId",
+                                    invoiceId = paymentResult.invoiceId,
+                                    amount = product?.price?.let { it / 100.0 } ?: -1.0,
+                                    currency = product?.currency ?: "RUB",
+                                    quantity = 1,
+                                    developerPayload = "{anyAppInnerId: '123'}",
+                                    subscriptionToken = paymentResult.subscriptionToken
+                                )
+                                error(view, "Payment complete")
+                            }
+                            ?.addOnFailureListener {
+                                payComplete(
+                                    activity,
+                                    purchaseId = paymentResult.purchaseId,
+                                    purchaseTime = Date().time,
+                                    orderId = paymentResult.orderId ?: "orderId",
+                                    invoiceId = paymentResult.invoiceId,
+                                    amount = -1.0,
+                                    currency = "RUB",
+                                    quantity = 1,
+                                    developerPayload = "{anyAppInnerId: '123'}",
+                                    subscriptionToken = paymentResult.subscriptionToken
+                                )
+                                error(view, "Payment complete")
+                            }
                     }
 
                     is PaymentResult.Cancelled ->
@@ -194,11 +213,11 @@ class SubscriptionHelper(
         purchaseId: String,
         purchaseTime: Long,
         orderId: String,
-        amount: Int,
+        invoiceId: String,
+        amount: Double,
         currency: String,
         quantity: Int,
         developerPayload: String?,
-        invoiceToken: String?,
         subscriptionToken: String?
     ) {
         showProgressHandler?.invoke(context.getString(R.string.prefs_sync_license_finishing_rustore_purchase))
@@ -210,12 +229,12 @@ class SubscriptionHelper(
                     purchaseId,
                     purchaseTime,
                     orderId,
+                    invoiceId,
                     amount,
                     currency,
                     quantity,
                     developerPayload,
                     false,
-                    invoiceToken,
                     subscriptionToken
                 )
             )
