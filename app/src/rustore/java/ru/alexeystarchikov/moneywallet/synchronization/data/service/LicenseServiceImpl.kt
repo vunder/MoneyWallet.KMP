@@ -90,51 +90,49 @@ class LicenseServiceImpl(
         productId: String
     ): RuStorePurchaseModel? {
         val channel = Channel<RuStorePurchaseModel?>()
-        error("Subscriptions in RuStore are not supported yet")
-        CoroutineScope(Dispatchers.IO).launch {
-            channel.send(null)
-        }
-//        _client = RuStoreBillingClientFactory.create(
-//            context,
-//            "278490047",
-//            "mwapp",
-//            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_LicenseServiceImpl") },
-//            debugLogs = true
-//        )
-//        _client?.purchases?.getPurchases()
-//            ?.addOnSuccessListener { purchases: List<Purchase> ->
-//                if (purchases.isNotEmpty()) {
-//                    val purchase = purchases.firstOrNull { p -> p.productId == productId }
-//                    // CONFIRMED state is necessary for non-consumable purchases
-//                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
-//                        purchase.toRuStorePurchaseModel()
-//                    else
-//                        null
-//                    CoroutineScope(Dispatchers.IO).launch {
-//                        channel.send(purchaseResult)
-//                    }
-//                } else {
-//                    CoroutineScope(Dispatchers.IO).launch {
-//                        channel.send(null)
-//                    }
-//                }
-//            }
-//            ?.addOnFailureListener { throwable: Throwable ->
-//                if (throwable is RuStoreNotInstalledException) {
-//                    error("RuStore is not installed")
-//                } else {
-//                    CrashesHelper.logError(
-//                        throwable,
-//                        "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
-//                    )
-//                    error("Exception while getting RuStore purchases")
-//                    if (throwable is RuStoreException)
-//                        throwable.resolveForBilling(context)
-//                }
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    channel.send(null)
-//                }
-//            }
+        _client = RuStoreBillingClientFactory.create(
+            context,
+            "278490047",
+            "mwapp",
+            externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_LicenseServiceImpl") },
+            debugLogs = true
+        )
+        _client?.purchases?.getPurchases()
+            ?.addOnSuccessListener { purchases: List<Purchase> ->
+                if (purchases.isNotEmpty()) {
+                    val purchase = purchases
+                        .sortedByDescending { it.purchaseTime }
+                        .firstOrNull { p -> p.productId == productId }
+                    // CONFIRMED state is necessary for non-consumable purchases
+                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
+                        purchase.toRuStorePurchaseModel()
+                    else
+                        null
+                    CoroutineScope(Dispatchers.IO).launch {
+                        channel.send(purchaseResult)
+                    }
+                } else {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        channel.send(null)
+                    }
+                }
+            }
+            ?.addOnFailureListener { throwable: Throwable ->
+                if (throwable is RuStoreNotInstalledException) {
+                    error("RuStore is not installed")
+                } else {
+                    CrashesHelper.logError(
+                        throwable,
+                        "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
+                    )
+                    error("Exception while getting RuStore purchases")
+                    if (throwable is RuStoreException)
+                        throwable.resolveForBilling(context)
+                }
+                CoroutineScope(Dispatchers.IO).launch {
+                    channel.send(null)
+                }
+            }
 
         return channel.receive()
     }
@@ -293,12 +291,12 @@ class LicenseServiceImpl(
             this.purchaseId ?: "",
             this.purchaseTime?.time ?: 0,
             this.orderId ?: "",
-            this.amount ?: 0,
+            this.invoiceId ?: "",
+            this.amount?.let { it / 100.0 } ?: -1.0,
             this.currency ?: "",
             this.quantity ?: 0,
             this.developerPayload,
-            isFree = false,
-            invoiceToken = this.invoiceId,
+            isFree = this.productId == PreferencesHelper.PRO_VERSION,
             subscriptionToken = this.subscriptionToken
         )
 
