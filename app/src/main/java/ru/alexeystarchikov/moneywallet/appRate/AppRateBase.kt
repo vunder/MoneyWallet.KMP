@@ -4,7 +4,8 @@ import android.app.Activity
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
-import java.util.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import java.util.Date
 
 abstract class AppRateBase(
     protected val context: Context
@@ -46,26 +47,35 @@ abstract class AppRateBase(
 
     private fun showRateDialog(activity: Activity) {
         if (!activity.isFinishing) {
-            AlertDialog.Builder(activity)
-                .setTitle(R.string.rate_dialog_title)
-                .setMessage(R.string.rate_dialog_message)
-                .setPositiveButton(R.string.rate_dialog_ok) { _, _ ->
-                    launchAppReview(activity)
-                }
-                .setNegativeButton(R.string.rate_dialog_no) { _, _ ->
-                    AppRatePreferenceHelper.setAgreeShowDialog(
-                        context,
-                        false
-                    )
-                }
-                .setNeutralButton(R.string.rate_dialog_cancel) { _, _ ->
-                    AppRatePreferenceHelper.setRemindInterval(
-                        context
-                    )
-                }
-                .setCancelable(false)
-                .create()
-                .show()
+            try {
+                AlertDialog.Builder(activity)
+                    .setTitle(R.string.rate_dialog_title)
+                    .setMessage(R.string.rate_dialog_message)
+                    .setPositiveButton(R.string.rate_dialog_ok) { _, _ ->
+                        launchAppReview(activity)
+                    }
+                    .setNegativeButton(R.string.rate_dialog_no) { _, _ ->
+                        AppRatePreferenceHelper.setAgreeShowDialog(
+                            context,
+                            false
+                        )
+                    }
+                    .setNeutralButton(R.string.rate_dialog_cancel) { _, _ ->
+                        AppRatePreferenceHelper.setRemindInterval(
+                            context
+                        )
+                    }
+                    .setCancelable(false)
+                    .create()
+                    .show()
+            }
+            catch (ex: Throwable)
+            {
+                val properties = mutableMapOf(
+                    "activity" to activity.localClassName
+                )
+                CrashesHelper.logError(ex, "showRateDialog", properties)
+            }
         }
     }
 
