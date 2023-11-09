@@ -99,11 +99,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountTransferColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.TodayColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -342,10 +338,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
         infoProvider: () -> IntCollection,
         onClick: (CalendarDay) -> Unit
     ) {
-        val c0 = AccentColor
-        val c1 = AmountTransferColor
-        val c2 = AmountPositiveColor
-        val c3 = AmountNegativeColor
+        val c0 = customColors.colorAccentLight
+        val c1 = customColors.amountTransferColor
+        val c2 = customColors.amountPositiveColor
+        val c3 = customColors.amountNegativeColor
         val c = MaterialTheme.colorScheme.primary
 
         Box(
@@ -450,13 +446,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
         val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
         highLightCalendar.resetTime()
         val highlightColor = if (calendar < highLightCalendar)
-            AmountNegativeColor
+            customColors.amountNegativeColor
         else if (calendar == highLightCalendar) {
-            TodayColor
+            customColors.todayColor
         } else {
             highLightCalendar.add(java.util.Calendar.DATE, 2)
             if (calendar <= highLightCalendar)
-                AmountPositiveColor
+                customColors.amountPositiveColor
             else
                 Color.Transparent
         }
@@ -565,9 +561,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     text = item.currency.amountToText(item.transaction.amount),
                     fontSize = 14.sp,
                     color = when {
-                        item.transaction.otherTransactionId != null -> AmountTransferColor
-                        item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
-                        else -> AmountNegativeColor
+                        item.transaction.otherTransactionId != null -> customColors.amountTransferColor
+                        item.transaction.amount > BigDecimal.ZERO -> customColors.amountPositiveColor
+                        else -> customColors.amountNegativeColor
                     }
                 )
                 Text(
@@ -744,9 +740,9 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     text = item.currency.amountToText(item.transaction.amount),
                     fontSize = 14.sp,
                     color = when {
-                        item.transaction.otherTransactionId != null -> AmountTransferColor
-                        item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
-                        else -> AmountNegativeColor
+                        item.transaction.otherTransactionId != null -> customColors.amountTransferColor
+                        item.transaction.amount > BigDecimal.ZERO -> customColors.amountPositiveColor
+                        else -> customColors.amountNegativeColor
                     }
                 )
                 Text(

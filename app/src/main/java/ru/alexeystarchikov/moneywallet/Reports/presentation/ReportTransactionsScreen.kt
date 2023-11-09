@@ -30,9 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountTransferColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
@@ -273,9 +271,9 @@ fun TransactionItem(
                 text = item.currency.amountToText(item.transaction.amount),
                 fontSize = 14.sp,
                 color = when {
-                    item.transaction.otherTransactionId != null -> AmountTransferColor
-                    item.transaction.amount > BigDecimal.ZERO -> AmountPositiveColor
-                    else -> AmountNegativeColor
+                    item.transaction.otherTransactionId != null -> customColors.amountTransferColor
+                    item.transaction.amount > BigDecimal.ZERO -> customColors.amountPositiveColor
+                    else -> customColors.amountNegativeColor
                 }
             )
             Text(
