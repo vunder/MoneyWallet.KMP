@@ -431,7 +431,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 count = transactions.size,
                 key = { index -> transactions[index].transaction.id }
             ) { index ->
-                TransactionItem(item = transactions[index]) {
+                TransactionItem(
+                    item = transactions[index],
+                    formatDate = { _dateFormat.format(it) },
+                    formatTime = if (_showTime) {
+                        { _timeFormat.format(it) }
+                    } else null
+                ) {
                     editTransactionObserver.launch(transactions[index].transaction.id)
                 }
             }
@@ -576,7 +582,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun TransactionItem(item: TransactionDetails, onClick: () -> Unit) {
+    fun TransactionItem(
+        item: TransactionDetails,
+        formatDate: (Date) -> String,
+        formatTime: ((Date) -> String)?,
+        onClick: () -> Unit
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -653,17 +664,18 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 }
                 //Date
                 Text(
-                    text = _dateFormat.format(item.transaction.date),
+                    text = formatDate(item.transaction.date),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 12.sp
                 )
                 //Time
-                if (_showTime)
+                formatTime?.let {
                     Text(
-                        text = _timeFormat.format(item.transaction.date),
+                        text = formatTime(item.transaction.date),
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 9.sp
                     )
+                }
                 //Number
                 if (!item.transaction.number.isNullOrBlank())
                     Text(
@@ -880,6 +892,8 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 currencyId = emptyGuid(),
                 currency = Currency.UNKNOWN
             ),
+            { _dateFormat.format(it) },
+            null,
             {}
         )
     }

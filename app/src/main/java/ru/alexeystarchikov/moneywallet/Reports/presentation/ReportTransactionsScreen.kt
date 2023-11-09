@@ -56,8 +56,7 @@ fun ReportTransactionsScreen(
             TransactionItem(
                 item = transaction,
                 formatDate = formatDate,
-                showTime = showTime,
-                formatTime = formatTime,
+                formatTime = if (showTime) formatTime else null,
                 onClick = onClick
             )
         }
@@ -88,8 +87,7 @@ fun ReportTransactionsScreen(
 fun TransactionItem(
     item: TransactionDetails,
     formatDate: (Date) -> String,
-    showTime: Boolean,
-    formatTime: (Date) -> String,
+    formatTime: ((Date) -> String)?,
     onClick: (UUID) -> Unit
 ) {
     ConstraintLayout(
@@ -182,12 +180,13 @@ fun TransactionItem(
                 fontSize = 12.sp
             )
             //Time
-            if (showTime)
+            formatTime?.let {
                 Text(
                     text = formatTime(item.transaction.date),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 9.sp
                 )
+            }
             //Number
             if (!item.transaction.number.isNullOrBlank())
                 Text(
