@@ -7,11 +7,11 @@ data class RuStorePurchaseModel(
     val purchaseId: String,
     val purchaseTime: Long,
     val orderId: String,
-    val amount: Int,
+    val invoiceId: String,
+    val amount: Double,
     val currency: String,
     val quantity: Int,
     val developerPayload: String?,
     val isFree: Boolean,
-    val invoiceToken: String?,
     val subscriptionToken: String?
 )
