@@ -90,7 +90,7 @@ fun CurrencyEditScreen(
         onRateRefresh = { viewModel.refreshRate() },
         onSave = {
             if (viewModel.trySaveCurrency())
-                navController.navigateUp()
+                navController.popBackStack()
         }
     )
 }

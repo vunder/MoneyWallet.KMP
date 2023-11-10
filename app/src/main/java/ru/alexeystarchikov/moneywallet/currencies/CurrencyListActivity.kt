@@ -5,18 +5,23 @@ import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -34,8 +39,9 @@ import androidx.navigation.navArgument
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrenciesListScreen
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrenciesListContent
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScreen
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -132,7 +138,30 @@ class CurrencyListActivity : ComposableActivityBase() {
             startDestination = startDestination
         ) {
             composable(route = Screen.CurrenciesScreen.route) {
-                CurrenciesListScreen(navController)
+                val snackbarHostState = remember { SnackbarHostState() }
+                val viewModel = hiltViewModel<CurrencyListViewModel>()
+                val currencies by viewModel.currencies.collectAsState()
+
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                    floatingActionButton = {
+                        FloatingActionButton(onClick = {
+                            navController.navigate(Screen.CurrencyEditScreen.withArgs(emptyGuid().asString()))
+                        }) {
+                            Icon(Icons.Default.Add, "")
+                        }
+                    }
+                ) { innerPaddings ->
+                    CurrenciesListContent(
+                        modifier = Modifier
+                            .padding(innerPaddings)
+                            .fillMaxSize(),
+                        currencies = currencies,
+                        snackbarHostState = snackbarHostState,
+                        onCurrencyEdit = { navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString())) }
+                    )
+                }
             }
 
             composable(

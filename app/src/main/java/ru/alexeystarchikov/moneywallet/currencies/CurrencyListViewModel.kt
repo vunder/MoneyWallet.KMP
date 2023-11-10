@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.currencies
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,19 +23,20 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.max
 
 @HiltViewModel
 class CurrencyListViewModel @Inject constructor(
@@ -51,13 +54,32 @@ class CurrencyListViewModel @Inject constructor(
                 .map { c ->
                     val r = allRates.filter { it.parentCurrencyId == c.id }
                         .maxByOrNull { it.date ?: Date() }
-                    CurrencyWithRate().apply {
-                        currency = c
-                        rate = r
-                    }
+
+                    val format = "%.${max(c.digits, 1) * 2}f"
+                    val rateText = r?.rate?.let {
+                        String.format(
+//                            Locale.getDefault(),
+                            format,
+                            it
+                        )
+                    } ?: "-"
+
+                    val dateText = r?.date?.let {
+                        SimpleDateFormat.getDateInstance().format(it)
+                    } ?: "-"
+
+                    CurrencyModel(
+                        c.id,
+                        c.name,
+                        c.isoCode,
+                        c.suffix ?: "",
+                        c.isMain,
+                        rateText,
+                        dateText
+                    )
                 }
-        }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+                .toPersistentList()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent
@@ -73,7 +95,7 @@ class CurrencyListViewModel @Inject constructor(
     fun getAccountsWithCurrency(currencyId: UUID) =
         database.accountDao.getAccountsWithCurrency(currencyId)
 
-    suspend fun refreshCurrencyRate(currency: Currency) {
+    suspend fun refreshCurrencyRate(currency: CurrencyModel) {
         val main = database.currencyRepo.mainCurrency.first()
         currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
             .catch { error ->
@@ -92,7 +114,11 @@ class CurrencyListViewModel @Inject constructor(
                 } else {
                     val currentCalendar = Calendar.getInstance(Locale.getDefault())
                         .apply { timeInMillis = it.updateTime }
-                    val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
+                    val rate = CurrencyRate(
+                        date = currentCalendar.time,
+                        rate = it.rate,
+                        parentCurrencyId = currency.id
+                    )
                     database.currencyRateDao.add(rate)
                     GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
                     _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
@@ -100,7 +126,8 @@ class CurrencyListViewModel @Inject constructor(
             }
     }
 
-    suspend fun setAsPrimary(currency: Currency) {
+    suspend fun setAsPrimary(currencyId: UUID) {
+        val currency = database.currencyDao[currencyId]!!
         val allCurrencies = database.currencyDao.observeAll().first()
             .filter { !it.isMain && it.id != currency.id }
         val mainCurrency = database.currencyRepo.mainCurrency.first()
@@ -139,7 +166,8 @@ class CurrencyListViewModel @Inject constructor(
         }
     }
 
-    fun deleteCurrency(currency: Currency) {
+    fun deleteCurrency(currencyId: UUID) {
+        val currency = database.currencyDao[currencyId]!!
         database.currencyRateDao.removeRates(currency.id)
         database.currencyDao.remove(currency)
     }

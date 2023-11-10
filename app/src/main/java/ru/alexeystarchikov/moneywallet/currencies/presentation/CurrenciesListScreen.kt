@@ -44,7 +44,7 @@ fun CurrenciesListScreen(navController: NavHostController) {
                 .fillMaxSize(),
             currencies = currencies,
             snackbarHostState = snackbarHostState,
-            navController = navController
+            onCurrencyEdit = { navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString())) }
         )
     }
 }
