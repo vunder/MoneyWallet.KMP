@@ -32,8 +32,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResour
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 @Composable
 fun TransactionListItem(
@@ -266,14 +269,52 @@ private fun getDestString(item: TransactionDetails): String {
     return ""
 }
 
+private val currencyForPreview = Currency(
+    name = "Foo",
+    suffix = "$",
+    isoCode = "USD",
+    digits = 2,
+    prefix = true,
+    main = false
+)
+private val dateFormat = SimpleDateFormat("dd.MM", Locale.US)
+private val timeFormat = SimpleDateFormat("HH:mm", Locale.US)
+
 @Preview(heightDp = 100)
 @Composable
-fun TransactionListItemPreview() {
+fun TransactionIncomePreview() {
+    TransactionListItem(
+        TransactionDetails(
+            transaction = Transaction(
+                amount = BigDecimal(136543.89),
+                memo = "Monthly salary for Nov 2023",
+                isConfirmed = true
+            ),
+            accountName = "CitiBank",
+            categoryName = "Incomes:Salary",
+            projectName = "Work",
+            currencyId = emptyGuid(),
+            currency = currencyForPreview
+        ),
+        formatDateProvider = { dateFormat.format(it) },
+        formatTimeProvider = null,
+        onClick = {}
+    )
+}
+
+@Preview(heightDp = 100)
+@Composable
+fun TransactionExpensePreview() {
     TransactionListItem(
         TransactionDetails(
             transaction = Transaction(
                 amount = BigDecimal(-532.12),
-                memo = "Some new clothes"
+                memo = "Some new clothes",
+                date = Date.from(
+                    LocalDateTime.of(2022, 10, 15, 15, 23)
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                )
             ),
             hasLocation = true,
             hasImages = true,
@@ -282,9 +323,36 @@ fun TransactionListItemPreview() {
             categoryName = "Clothes",
             projectName = "Wife",
             currencyId = emptyGuid(),
-            currency = Currency.UNKNOWN
+            currency = currencyForPreview
         ),
-        formatDateProvider = { SimpleDateFormat("dd.MM", Locale.getDefault()).format(it) },
+        formatDateProvider = dateFormat::format,
+        formatTimeProvider = timeFormat::format,
+        onClick = {}
+    )
+}
+
+@Preview(heightDp = 120)
+@Composable
+fun TransferPreview() {
+    TransactionListItem(
+        TransactionDetails(
+            transaction = Transaction(
+                amount = BigDecimal(-532.12),
+                memo = "Some new clothes",
+                otherTransactionId = UUID.randomUUID()
+            ),
+            hasLocation = true,
+            hasImages = true,
+            accountName = "Test account",
+            receiverName = "C&A",
+            categoryName = "Clothes",
+            projectName = "Wife",
+            currencyId = emptyGuid(),
+            currency = currencyForPreview,
+            otherAccountName = "Bank Account",
+            otherAccountType = AccountType.BankAccount
+        ),
+        formatDateProvider = { dateFormat.format(it) },
         formatTimeProvider = null,
         onClick = {}
     )
