@@ -78,7 +78,7 @@ fun CurrenciesListContent(
                     viewModel.refreshCurrencyRate(it)
                 }
             },
-            onEdit = { navController.navigate(Screen.CurrencyEditScreen.route + "?currencyId=${it.id.asString()}") },
+            onEdit = { navController.navigate(Screen.CurrencyEditScreen.withArgs(it.id.asString())) },
             onDelete = {
                 scope.launch {
                     val mainCurrency = viewModel.mainCurrency.first()

@@ -38,7 +38,7 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrenciesListScr
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScreen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 
 @AndroidEntryPoint
@@ -54,28 +54,11 @@ class CurrencyListActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         val viewModel = hiltViewModel<CurrencyListViewModel>()
 
-        var toolbarTextResource by remember { mutableIntStateOf(0) }
-
         val lifeCycleOwner = LocalLifecycleOwner.current
         LaunchedEffect(lifeCycleOwner.lifecycle) {
             navController.currentBackStackEntryFlow.collect { entry ->
                 val entryName = entry.destination.route ?: entry.id
-                Log.d("", entryName)
                 screenLogger.pageStart(entryName, entryName)
-                toolbarTextResource = when (entry.destination.route) {
-                    Screen.CurrenciesScreen.route ->
-                        R.string.title_activity_currencies
-
-                    Screen.CurrencyEditScreen.route -> {
-                        val currencyId = entry.arguments?.getUUID("currencyId") ?: emptyGuid()
-                        if (currencyId.isNotEmpty())
-                            R.string.currency_create_title
-                        else
-                            R.string.currency_edit_title
-                    }
-
-                    else -> 0
-                }
             }
         }
 
@@ -87,7 +70,32 @@ class CurrencyListActivity : ComposableActivityBase() {
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
                         titleContentColor = MaterialTheme.colorScheme.onSurface
                     ),
-                    title = { Text(text = if (toolbarTextResource > 0) stringResource(id = toolbarTextResource) else "") },
+                    title = {
+                        var toolbarTextResource by remember { mutableIntStateOf(0) }
+
+                        LaunchedEffect(lifeCycleOwner.lifecycle) {
+                            navController.currentBackStackEntryFlow.collect { entry ->
+                                toolbarTextResource = when {
+                                    entry.destination.route == Screen.CurrenciesScreen.route ->
+                                        R.string.title_activity_currencies
+
+                                    entry.destination.route?.startsWith(Screen.CurrencyEditScreen.route) == true -> {
+                                        Log.d("", "${entry.arguments?.getString("currencyId")}")
+                                        val currencyId =
+                                            entry.arguments?.getUUID("currencyId") ?: emptyGuid()
+                                        if (currencyId.isEmpty())
+                                            R.string.currency_create_title
+                                        else
+                                            R.string.currency_edit_title
+                                    }
+
+                                    else -> 0
+                                }
+                            }
+                        }
+
+                        Text(text = if (toolbarTextResource > 0) stringResource(id = toolbarTextResource) else "")
+                    },
                     navigationIcon = {
                         IconButton(onClick = {
                             if (!navController.popBackStack())
@@ -128,7 +136,7 @@ class CurrencyListActivity : ComposableActivityBase() {
             }
 
             composable(
-                route = Screen.CurrencyEditScreen.route,
+                route = Screen.CurrencyEditScreen.route + "/{currencyId}",
                 arguments = listOf(
                     navArgument("currencyId") {
                         type = NavType.StringType

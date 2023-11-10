@@ -18,6 +18,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 
 @Composable
 fun CurrenciesListScreen(navController: NavHostController) {
@@ -30,7 +32,7 @@ fun CurrenciesListScreen(navController: NavHostController) {
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                navController.navigate(Screen.CurrencyEditScreen.route)
+                navController.navigate(Screen.CurrencyEditScreen.withArgs(emptyGuid().asString()))
             }) {
                 Icon(Icons.Default.Add, "")
             }
