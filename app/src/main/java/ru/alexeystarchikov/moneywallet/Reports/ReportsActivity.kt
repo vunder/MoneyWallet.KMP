@@ -5,9 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.view.MenuItem
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -16,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -57,7 +53,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.collect
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
@@ -69,21 +65,15 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ReportsActivity : ComponentActivity() {
-    @Inject
-    lateinit var screenLogger: ScreenLogger
-
+class ReportsActivity : ComposableActivityBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -105,35 +95,8 @@ class ReportsActivity : ComponentActivity() {
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract()) { }
 
-    override fun onStart() {
-        super.onStart()
-        screenLogger.pageStart(this.javaClass.simpleName, this.javaClass.name)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        screenLogger.pageEnd(this.javaClass.simpleName)
-    }
-
-    override fun attachBaseContext(newBase: Context?) {
-        super.attachBaseContext(
-            AppLanguageHelper.changeLanguage(
-                newBase ?: this.applicationContext
-            )
-        )
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) {
-            onBackPressedDispatcher.onBackPressed()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onSettingContent(savedInstanceState: Bundle?) {
+        super.onSettingContent(savedInstanceState)
 
         _viewModel.initialize(this)
 
@@ -158,21 +121,26 @@ class ReportsActivity : ComponentActivity() {
                         ?.let { p -> _viewModel.selectReport(p) }
                 }
         }
-        val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
+    }
 
-        setContent {
-            val windowSizeClass = calculateWindowSizeClass(this)
-            if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID && windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
-                // Tablet mode, selecting report
-                LaunchedEffect(true) {
-                    _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
-                }
-            }
-
-            AppTheme {
-                ScreenContent(windowSizeClass, launchedFromWidget)
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+    @Composable
+    override fun ScreenContent() {
+        val widgetId = intent?.getIntExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID
+        )
+        val windowSizeClass = calculateWindowSizeClass(this)
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID && windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+            // Tablet mode, selecting report
+            LaunchedEffect(true) {
+                _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
             }
         }
+
+        val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
+
+        ScreenContent(windowSizeClass, launchedFromWidget)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

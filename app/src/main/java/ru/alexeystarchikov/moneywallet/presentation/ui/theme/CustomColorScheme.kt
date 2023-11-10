@@ -1,0 +1,16 @@
+package ru.alexeystarchikov.moneywallet.presentation.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+data class CustomColorScheme(
+    val colorAccent: Color,
+    val colorAccentLight: Color,
+    val amountPositiveColor: Color,
+    val amountPositive1Color: Color,
+    val amountNegativeColor: Color,
+    val amountNegative1Color: Color,
+    val amountTransferColor: Color,
+    val todayColor: Color,
+    val accountNegativeBalanceColor: Color,
+    val accountPositiveBalanceColor: Color
+)

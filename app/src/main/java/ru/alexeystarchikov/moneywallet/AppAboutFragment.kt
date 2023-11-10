@@ -41,7 +41,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.util.*
 
 @AndroidEntryPoint
@@ -113,7 +113,7 @@ class AppAboutFragment : ComposableFragmentBase() {
                                 modifier = Modifier.padding(top = 8.dp),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 24.sp,
-                                color = AccentColor,
+                                color = customColors.colorAccent,
                                 text = stringResource(R.string.about_author)
                             )
                         }

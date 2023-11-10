@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AccentColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun String.highlight(template: String): AnnotatedString {
@@ -17,7 +17,7 @@ fun String.highlight(template: String): AnnotatedString {
             spans.add(
                 AnnotatedString.Range(
                     SpanStyle(
-                        color = AccentColor,
+                        color = customColors.colorAccent,
                         fontWeight = FontWeight.Bold
                     ), pos, pos + template.length
                 )

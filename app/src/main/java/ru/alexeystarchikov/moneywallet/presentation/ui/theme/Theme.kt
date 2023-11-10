@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 
 
@@ -73,15 +73,49 @@ private val DarkColors = darkColorScheme(
     scrim = md_theme_dark_scrim,
 )
 
+private val customLightColors = CustomColorScheme(
+    colorAccent = Color(0xFF2196F3),
+    colorAccentLight = Color(0x7F2196F3),
+    amountPositiveColor = Color(0xFF33AA00),
+    amountPositive1Color = Color(0x4F33AA00),
+    amountNegativeColor = Color(0xFFFF4200),
+    amountNegative1Color = Color(0x4FFF4200),
+    amountTransferColor = Color(0xFF0000FF),
+    todayColor = Color(0xFFFFA500),
+    accountNegativeBalanceColor = Color(0XFFF56E74),
+    accountPositiveBalanceColor = Color(0XFF808080)
+)
+
+private val customDarkColors = CustomColorScheme(
+    colorAccent = Color(0xFF2196F3),
+    colorAccentLight = Color(0xAF2196F3),
+    amountPositiveColor = Color(0xFF1EB980),
+    amountPositive1Color = Color(0x4F1EB980),
+    amountNegativeColor = Color(0xFFFF6859),
+    amountNegative1Color = Color(0x4FFF6859),
+    amountTransferColor = Color(0xFF72DEFF),
+    todayColor = Color(0xFFFFCA7F),
+    accountNegativeBalanceColor = Color(0XFFfb989c),
+    accountPositiveBalanceColor = Color(0XFF808080)
+)
+
+var customColors = customLightColors
+
 @Composable
 fun AppTheme(
     useDarkTheme: Boolean = AppThemeHelper.isDarkTheme(),// isSystemInDarkTheme(),
-    content: @Composable() () -> Unit
+    content: @Composable () -> Unit
 ) {
     val colors = if (!useDarkTheme) {
         LightColors
     } else {
         DarkColors
+    }
+
+    customColors = if (!useDarkTheme) {
+        customLightColors
+    } else {
+        customDarkColors
     }
 
     MaterialTheme(

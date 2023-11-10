@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet
 import android.content.Context
 import android.os.Bundle
 import android.view.MenuItem
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import javax.inject.Inject
 
 @AndroidEntryPoint
-abstract class ComposableActivityBase : AppCompatActivity() {
+abstract class ComposableActivityBase : ComponentActivity() {
     @Inject
     lateinit var screenLogger: ScreenLogger
 
@@ -30,7 +30,7 @@ abstract class ComposableActivityBase : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        onSettingContent(savedInstanceState)
 
         setContent {
             AppTheme {
@@ -54,6 +54,8 @@ abstract class ComposableActivityBase : AppCompatActivity() {
         }
         return super.onOptionsItemSelected(item)
     }
+
+    protected open fun onSettingContent(savedInstanceState: Bundle?) {}
 
     @Composable
     protected abstract fun ScreenContent()
