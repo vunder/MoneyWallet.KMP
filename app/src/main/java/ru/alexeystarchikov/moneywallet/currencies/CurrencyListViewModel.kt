@@ -95,7 +95,7 @@ class CurrencyListViewModel @Inject constructor(
                     val rate = CurrencyRate(currentCalendar.time, it.rate, currency)
                     database.currencyRateDao.add(rate)
                     GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                    _rateUpdateEventFlow.update { RateUpdateEvent.Updated }
+                    _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
                 }
             }
     }
@@ -149,6 +149,7 @@ class CurrencyListViewModel @Inject constructor(
         viewModelScope.launch {
             val main = mainCurrency.first()
             val list = database.currencyDao.observeAll().first().filter { !it.isMain }
+            var updated = 0
             flowOf(*list.toTypedArray())
 //                    .filter {
 //                        val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(it.id)
@@ -166,9 +167,10 @@ class CurrencyListViewModel @Inject constructor(
                     _currenciesUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
                 .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .onCompletion { _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated } }
+                .onCompletion { _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) } }
                 .collect { rateInfo ->
                     list.firstOrNull { it.isoCode == rateInfo?.code }?.let {
+                        ++updated
                         val calendar = Calendar.getInstance(Locale.getDefault())
                             .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
                         val rate = CurrencyRate(

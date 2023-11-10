@@ -117,13 +117,11 @@ class CurrencyViewModel @Inject constructor(
                         "refreshRate: getCurrencyRate result code=${rateInfo?.code} rate=${rateInfo?.rate}"
                     )
                     val multiplier = 10.0.pow(max(_digitsFlow.value, 1) * 2)
-                    withContext(Dispatchers.Main) {
-                        if (rateInfo == null || rateInfo.code.isBlank()) {
-                            _rateUpdateStatusFlow.update { RateUpdateEvent.NotFound(_isoCodeFlow.value) }
-                        } else {
-                            setRate((rateInfo.rate * multiplier).roundToInt() / multiplier)
-                            _rateUpdateStatusFlow.update { RateUpdateEvent.Updated }
-                        }
+                    if (rateInfo == null || rateInfo.code.isBlank()) {
+                        _rateUpdateStatusFlow.update { RateUpdateEvent.NotFound(_isoCodeFlow.value) }
+                    } else {
+                        setRate((rateInfo.rate * multiplier).roundToInt() / multiplier)
+                        _rateUpdateStatusFlow.update { RateUpdateEvent.Updated() }
                     }
                 }
         }

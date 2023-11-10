@@ -205,6 +205,33 @@ fun CurrenciesListContent(
 
         else -> snackbarHostState.currentSnackbarData?.dismiss()
     }
+
+    val currenciesUpdateEvent by viewModel.currenciesUpdateEventFlow.collectAsState()
+
+    when (currenciesUpdateEvent) {
+        is RateUpdateEvent.GettingValue -> {
+            val text = stringResource(id = R.string.currency_refreshing_rates)
+            LaunchedEffect(true) {
+                snackbarHostState.showSnackbar(
+                    text,
+                    duration = SnackbarDuration.Indefinite
+                )
+            }
+        }
+
+        is RateUpdateEvent.Error -> LaunchedEffect(true) {
+            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+        }
+
+        is RateUpdateEvent.Updated -> {
+            if ((currenciesUpdateEvent as RateUpdateEvent.Updated).updatedCount > 0)
+                PreferencesHelper.resetDashboard(LocalContext.current)
+            if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
+                snackbarHostState.currentSnackbarData?.dismiss()
+        }
+
+        else -> {}
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
