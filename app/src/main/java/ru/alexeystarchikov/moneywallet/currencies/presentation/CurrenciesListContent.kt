@@ -30,15 +30,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.Screen
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -48,7 +50,8 @@ import kotlin.math.max
 fun CurrenciesListContent(
     modifier: Modifier = Modifier,
     currencies: List<CurrencyWithRate>,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    navController: NavHostController
 ) {
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyWithRate?>(null) }
 
@@ -65,7 +68,6 @@ fun CurrenciesListContent(
     var currencyDeleteEvent by remember { mutableStateOf<CurrencyDeleteEvent>(CurrencyDeleteEvent.None) }
 
     if (bottomSheetCurrency != null) {
-        val localContext = LocalContext.current
         val scope = rememberCoroutineScope()
 
         CurrencyBottomSheet(
@@ -76,10 +78,7 @@ fun CurrenciesListContent(
                     viewModel.refreshCurrencyRate(it)
                 }
             },
-            onEdit = {
-                val intent = CurrencyActivity.newIntent(localContext, it.id)
-                localContext.startActivity(intent)
-            },
+            onEdit = { navController.navigate(Screen.CurrencyEditScreen.route + "?currencyId=${it.id.asString()}") },
             onDelete = {
                 scope.launch {
                     val mainCurrency = viewModel.mainCurrency.first()
