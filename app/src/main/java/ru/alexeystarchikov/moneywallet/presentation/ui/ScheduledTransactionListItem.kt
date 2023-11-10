@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResour
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
