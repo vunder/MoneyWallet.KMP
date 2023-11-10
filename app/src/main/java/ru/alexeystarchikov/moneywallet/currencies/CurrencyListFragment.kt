@@ -43,7 +43,7 @@ import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrenciesListContent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -81,7 +81,7 @@ class CurrencyListFragment : ComposableFragmentBase(), MenuProvider {
                 }
             }
         ) { innerPaddings ->
-            CurrencyListScreen(
+            CurrenciesListContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPaddings),

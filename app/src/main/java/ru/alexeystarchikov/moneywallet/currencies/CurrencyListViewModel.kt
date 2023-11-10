@@ -1,16 +1,21 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -20,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -58,6 +62,10 @@ class CurrencyListViewModel @Inject constructor(
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent
         get() = _rateUpdateEventFlow.asStateFlow()
+
+    private val _currenciesUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
+    val currenciesUpdateEventFlow
+        get() = _currenciesUpdateEventFlow.asStateFlow()
 
     val mainCurrency
         get() = database.currencyRepo.mainCurrency
@@ -134,5 +142,44 @@ class CurrencyListViewModel @Inject constructor(
     fun deleteCurrency(currency: Currency) {
         database.currencyRateDao.removeRates(currency.id)
         database.currencyDao.remove(currency)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun refreshCurrencies() {
+        viewModelScope.launch {
+            val main = mainCurrency.first()
+            val list = database.currencyDao.observeAll().first().filter { !it.isMain }
+            flowOf(*list.toTypedArray())
+//                    .filter {
+//                        val currencyRate = mDatabase.currencyRateDao.getLatestCurrencyRate(it.id)
+//                        if (currencyRate!!.date != null) {
+//                            val calendar = Calendar.getInstance(Locale.getDefault())
+//                            calendar.time = currencyRate.date!!
+//                            return@filter calendar < today
+//                        }
+//                        false
+//                    }
+                .map { it.isoCode }
+                .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main.isoCode) }
+                .filter { it != null }
+                .catch { error ->
+                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+                }
+                .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+                .onCompletion { _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated } }
+                .collect { rateInfo ->
+                    list.firstOrNull { it.isoCode == rateInfo?.code }?.let {
+                        val calendar = Calendar.getInstance(Locale.getDefault())
+                            .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
+                        val rate = CurrencyRate(
+                            calendar.time,
+                            rateInfo?.rate ?: 1.0,
+                            it
+                        )
+                        database.currencyRateDao.add(rate)
+                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                    }
+                }
+        }
     }
 }

@@ -45,7 +45,7 @@ import java.util.Locale
 import kotlin.math.max
 
 @Composable
-fun CurrencyListScreen(
+fun CurrenciesListContent(
     modifier: Modifier = Modifier,
     currencies: List<CurrencyWithRate>,
     snackbarHostState: SnackbarHostState
