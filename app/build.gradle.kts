@@ -1,5 +1,3 @@
-import java.util.Locale
-
 plugins {
     id("com.android.application")
     kotlin("android")
@@ -350,7 +348,7 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0-beta02")
     implementation("androidx.activity:activity-ktx:1.8.0")
-    implementation("androidx.fragment:fragment-ktx:1.6.1")
+    implementation("androidx.fragment:fragment-ktx:1.6.2")
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
     implementation("androidx.paging:paging-compose:3.3.0-alpha02")
     implementation("androidx.startup:startup-runtime:1.1.1")
@@ -365,9 +363,9 @@ dependencies {
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hilt_version")
     ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
-    implementation("androidx.hilt:hilt-work:1.1.0-rc01") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.1.0-rc01") // for WorkManager injection
-    implementation("androidx.hilt:hilt-navigation-compose:1.1.0-rc01") // for compose navigation
+    implementation("androidx.hilt:hilt-work:1.1.0") // for WorkManager injection
+    ksp("androidx.hilt:hilt-compiler:1.1.0") // for WorkManager injection
+    implementation("androidx.hilt:hilt-navigation-compose:1.1.0") // for compose navigation
     // Hilt For instrumentation tests
     androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
     kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
@@ -404,7 +402,7 @@ dependencies {
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.navigation:navigation-compose:2.7.4")
+    implementation("androidx.navigation:navigation-compose:2.7.5")
     implementation("androidx.compose.material3:material3-window-size-class:1.1.2")
     // Android Studio Preview support
     implementation("androidx.compose.ui:ui-tooling-preview")

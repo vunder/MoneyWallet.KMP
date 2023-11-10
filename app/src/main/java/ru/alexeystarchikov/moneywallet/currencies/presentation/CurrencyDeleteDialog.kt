@@ -6,7 +6,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
 fun CurrencyDeleteConfirmationDialog(

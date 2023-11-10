@@ -27,17 +27,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyBottomSheet(
-    currency: Currency,
+    currency: CurrencyModel,
     onDismiss: () -> Unit,
-    onRefreshRate: (Currency) -> Unit,
-    onEdit: (Currency) -> Unit,
-    onDelete: (Currency) -> Unit,
-    onSetAsPrimary: (Currency) -> Unit
+    onRefreshRate: (CurrencyModel) -> Unit,
+    onEdit: (CurrencyModel) -> Unit,
+    onDelete: (CurrencyModel) -> Unit,
+    onSetAsPrimary: (CurrencyModel) -> Unit
 ) {
     val modalBottomSheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()

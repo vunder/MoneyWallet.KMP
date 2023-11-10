@@ -13,5 +13,5 @@ sealed interface CurrencyDeleteEvent {
         val accounts: List<String>
     ) : CurrencyDeleteEvent
 
-    data class CurrencyDeleteConfirmation(val currency: Currency) : CurrencyDeleteEvent
+    data class CurrencyDeleteConfirmation(val currency: CurrencyModel) : CurrencyDeleteEvent
 }
