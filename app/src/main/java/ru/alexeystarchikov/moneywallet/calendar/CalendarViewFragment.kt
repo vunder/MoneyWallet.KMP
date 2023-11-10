@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.util.TypedValue
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,8 +52,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -427,27 +424,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
         }
     }
 
-    @Composable
-    fun getColor(color: Int): Color {
-        return colorResource(LocalContext.current.getColorFromAttrs(color).resourceId)
-    }
-
-    private fun Context.getColorFromAttrs(attr: Int): TypedValue {
-        return TypedValue().apply {
-            theme.resolveAttribute(attr, this, true)
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         addTransactionObserver.unregister()
         editTransactionObserver.unregister()
         addScheduledTransactionObserver.unregister()
         editScheduledTransactionObserver.unregister()
-    }
-
-    private fun transactionCallback(changed: Boolean) {
-        // Do not need to do anything
     }
 
     companion object {
