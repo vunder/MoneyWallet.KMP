@@ -462,7 +462,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                 launch {
                     _notificationsFlow.filter { it == "Budget" }
                         .flatMapLatest {
-                            mBudgetsViewModel.budgets.onEach {
+                            mBudgetsViewModel.allBudgets.onEach {
                                 Log.d(
                                     "dashboard",
                                     "mBudgetsViewModel.budgets"

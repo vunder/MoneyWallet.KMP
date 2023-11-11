@@ -75,7 +75,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                 }
         }
 
-        val budgets by mViewModel.data.collectAsState()
+        val budgets by mViewModel.budgets.collectAsState()
         var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
         Scaffold(

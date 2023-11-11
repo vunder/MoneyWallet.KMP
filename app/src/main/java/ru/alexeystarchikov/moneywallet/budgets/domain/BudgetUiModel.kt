@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.budgets.domain
 
 import androidx.compose.runtime.Stable
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import java.math.BigDecimal
 import java.util.UUID
 
 @Stable
@@ -10,6 +12,22 @@ data class BudgetUiModel(
     val name: String,
     val percent: Float,
     val percentText: String,
+    val limit: BigDecimal,
     val limitText: String,
+    val balance: BigDecimal,
     val balanceText: String
-)
+) {
+    companion object {
+        val Empty = BudgetUiModel(
+            id = emptyGuid(),
+            "",
+            "",
+            0f,
+            "",
+            BigDecimal.ZERO,
+            "",
+            BigDecimal.ZERO,
+            ""
+        )
+    }
+}
