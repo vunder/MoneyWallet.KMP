@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,10 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.fragment.app.activityViewModels
@@ -47,13 +47,14 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
-import java.math.BigDecimal
+import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetListFragment : ComposableFragmentBase() {
@@ -119,8 +120,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                 }
             }
         ) { innerPaddings ->
-            val budgets by mViewModel.budgets.collectAsState()
-            val mainCurrency by mViewModel.mainCurrency.collectAsState()
+            val budgets by mViewModel.data.collectAsState()
 
             LazyColumn(
                 modifier = Modifier
@@ -130,8 +130,14 @@ class BudgetListFragment : ComposableFragmentBase() {
                 if (budgets.isEmpty())
                     item { NoBudgetsText() }
 
-                items(items = budgets, key = { it.id }) {
-                    BudgetItem(budget = it)
+                items(items = budgets, key = { it.id }) { item ->
+                    BudgetItem(
+                        budget = item,
+                        onClick = {
+                            val intent = BudgetDetailsActivity.newIntent(requireContext(), it)
+                            startActivity(intent)
+                        }
+                    )
                 }
             }
         }
@@ -150,32 +156,52 @@ class BudgetListFragment : ComposableFragmentBase() {
     }
 
     @Composable
-    fun BudgetItem(budget: Budget) {
-        Column(
+    fun BudgetItem(
+        budget: BudgetUiModel,
+        onClick: (UUID) -> Unit
+    ) {
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {  }
+                .clickable { onClick(budget.id) }
                 .padding(16.dp)
         ) {
-            Text(
-                text = "${budget.startDate}-${budget.endDate}",
-                style = MaterialTheme.typography.labelMedium
-            )
-            Text(
-                text = budget.name,
-                style = MaterialTheme.typography.headlineMedium
-            )
-//            val progress = (it.balance ?: BigDecimal.ZERO).divide(it.limit).abs().toFloat()
-            val progress = 37.15f
-            LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
-                progress = progress / 100f
-            )
-            Text(
-                modifier = Modifier.padding(top = 5.dp),
-                text = String.format("%.2f%%", progress),
-                style = MaterialTheme.typography.labelLarge
-            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = budget.period,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = budget.name,
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 5.dp),
+                    progress = budget.percent
+                )
+                Text(
+                    modifier = Modifier.padding(top = 5.dp),
+                    text = budget.percentText,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+
+            Column(
+                modifier = Modifier.align(Alignment.TopEnd),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = budget.limitText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(top = 5.dp),
+                    text = budget.balanceText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 
