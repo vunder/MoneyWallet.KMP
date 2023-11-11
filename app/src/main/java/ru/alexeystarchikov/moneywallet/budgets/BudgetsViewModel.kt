@@ -85,7 +85,8 @@ class BudgetsViewModel @Inject constructor(
         database.budgetDao.update(budget)
     }
 
-    fun delete(budget: Budget) {
+    fun delete(budgetId: UUID) {
+        val budget = database.budgetDao[budgetId]!!
         database.budgetDao.remove(budget)
         GlobalBus.post(DataChangeNotification("Budget", budget))
     }

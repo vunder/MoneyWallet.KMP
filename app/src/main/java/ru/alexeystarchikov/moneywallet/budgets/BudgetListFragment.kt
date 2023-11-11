@@ -49,6 +49,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -63,8 +64,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.UUID
 
@@ -89,32 +88,24 @@ class BudgetListFragment : ComposableFragmentBase() {
             }
         ) { innerPaddings ->
             val budgets by mViewModel.data.collectAsState()
-            var contextMenuBudgetId by remember { mutableStateOf(emptyGuid()) }
+            var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
-            LazyColumn(
+            BudgetsList(
                 modifier = Modifier
                     .padding(innerPaddings)
-                    .fillMaxSize()
-            ) {
-                if (budgets.isEmpty())
-                    item { NoBudgetsText() }
+                    .fillMaxSize(),
+                budgets,
+                onItemClick = {
+                    val intent = BudgetDetailsActivity.newIntent(requireContext(), it.id)
+                    startActivity(intent)
+                },
+                onItemLongClick = { contextMenuBudget = it }
+            )
 
-                items(items = budgets, key = { it.id }) { item ->
-                    BudgetItem(
-                        budget = item,
-                        onClick = {
-                            val intent = BudgetDetailsActivity.newIntent(requireContext(), it)
-                            startActivity(intent)
-                        },
-                        onLongClick = { contextMenuBudgetId = it }
-                    )
-                }
-            }
-
-            if (contextMenuBudgetId.isNotEmpty()) {
+            if (contextMenuBudget != null) {
                 val modalBottomSheetState = rememberModalBottomSheetState()
                 ModalBottomSheet(
-                    onDismissRequest = { contextMenuBudgetId = emptyGuid() },
+                    onDismissRequest = { contextMenuBudget = null },
                     sheetState = modalBottomSheetState,
                     dragHandle = { BottomSheetDefaults.DragHandle() }
                 ) {
@@ -126,7 +117,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        text = "budget"
+                        text = contextMenuBudget!!.name
                     )
 
                     Divider(
@@ -141,7 +132,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                             .clickable {
                                 scope.launch {
                                     modalBottomSheetState.hide()
-//                                    onRemoveReport()
+                                    edit(contextMenuBudget!!.id)
                                 }
                             }
                             .padding(12.dp)
@@ -159,7 +150,9 @@ class BudgetListFragment : ComposableFragmentBase() {
                             .clickable {
                                 scope.launch {
                                     modalBottomSheetState.hide()
-//                                    onRemoveReport()
+                                    contextMenuBudget?.let {
+                                        delete(it.id, it.name)
+                                    }
                                 }
                             }
                             .padding(12.dp)
@@ -172,6 +165,27 @@ class BudgetListFragment : ComposableFragmentBase() {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    @Composable
+    fun BudgetsList(
+        modifier: Modifier,
+        budgets: PersistentList<BudgetUiModel>,
+        onItemClick: (BudgetUiModel) -> Unit,
+        onItemLongClick: (BudgetUiModel) -> Unit
+    ) {
+        LazyColumn(modifier = modifier) {
+            if (budgets.isEmpty())
+                item { NoBudgetsText() }
+
+            items(items = budgets, key = { it.id }) { item ->
+                BudgetItem(
+                    budget = item,
+                    onClick = onItemClick,
+                    onLongClick = onItemLongClick
+                )
             }
         }
     }
@@ -192,15 +206,15 @@ class BudgetListFragment : ComposableFragmentBase() {
     @Composable
     fun BudgetItem(
         budget: BudgetUiModel,
-        onClick: (UUID) -> Unit,
-        onLongClick: (UUID) -> Unit
+        onClick: (BudgetUiModel) -> Unit,
+        onLongClick: (BudgetUiModel) -> Unit
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .combinedClickable(
-                    onClick = { onClick(budget.id) },
-                    onLongClick = { onLongClick(budget.id) }
+                    onClick = { onClick(budget) },
+                    onLongClick = { onLongClick(budget) }
                 )
                 .padding(16.dp)
         ) {
@@ -282,19 +296,19 @@ class BudgetListFragment : ComposableFragmentBase() {
         }
     }
 
-    private fun edit(budget: Budget) {
-        val budgetIntent = BudgetActivity.newIntent(context, budget.id)
+    private fun edit(budgetId: UUID) {
+        val budgetIntent = BudgetActivity.newIntent(context, budgetId)
         startActivity(budgetIntent)
     }
 
-    private fun delete(budget: Budget) {
+    private fun delete(id: UUID, name: String) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.budget_delete_title)
-            .setMessage(getString(R.string.budget_delete_message, budget.name))
+            .setMessage(getString(R.string.budget_delete_message, name))
             .setCancelable(true)
             .setNegativeButton(R.string.dialog_cancel, null)
             .setPositiveButton(R.string.budget_delete_button_yes) { _, _ ->
-                mViewModel.delete(budget)
+                mViewModel.delete(id)
             }
             .show()
     }
