@@ -1,8 +1,34 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -19,15 +45,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetListBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import java.math.BigDecimal
 
 @AndroidEntryPoint
-class BudgetListFragment : FragmentBase() {
+class BudgetListFragment : ComposableFragmentBase() {
     private val mViewModel: BudgetsViewModel by activityViewModels()
 
     private var mAdapter: BudgetAdapter? = null
@@ -70,20 +99,84 @@ class BudgetListFragment : FragmentBase() {
                 }
         }
         binding.buttonAdd.setOnClickListener {
-            if (mViewModel.hasNoAccounts()) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transaction_create_title)
-                    .setMessage(R.string.transaction_cannot_create_without_accounts)
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-                return@setOnClickListener
-            }
-
             val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
             startActivity(budgetIntent)
         }
 
+        return super.onCreateView(inflater, container, savedInstanceState)
         return binding.root
+    }
+
+    @Composable
+    override fun ComposableContent() {
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(onClick = {
+                    val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
+                    startActivity(budgetIntent)
+                }) {
+                    Icon(Icons.Default.Add, "")
+                }
+            }
+        ) { innerPaddings ->
+            val budgets by mViewModel.budgets.collectAsState()
+            val mainCurrency by mViewModel.mainCurrency.collectAsState()
+
+            LazyColumn(
+                modifier = Modifier
+                    .padding(innerPaddings)
+                    .fillMaxSize()
+            ) {
+                if (budgets.isEmpty())
+                    item { NoBudgetsText() }
+
+                items(items = budgets, key = { it.id }) {
+                    BudgetItem(budget = it)
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun NoBudgetsText() {
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 50.dp),
+            text = stringResource(id = R.string.budget_no_budgets),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.displaySmall
+        )
+    }
+
+    @Composable
+    fun BudgetItem(budget: Budget) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {  }
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "${budget.startDate}-${budget.endDate}",
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = budget.name,
+                style = MaterialTheme.typography.headlineMedium
+            )
+//            val progress = (it.balance ?: BigDecimal.ZERO).divide(it.limit).abs().toFloat()
+            val progress = 37.15f
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+                progress = progress / 100f
+            )
+            Text(
+                modifier = Modifier.padding(top = 5.dp),
+                text = String.format("%.2f%%", progress),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
