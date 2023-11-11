@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
-import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,16 +29,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -54,31 +55,38 @@ import java.util.Locale
 
 @AndroidEntryPoint
 class AppAboutActivity : ComposableActivityBase() {
-    private val viewModel: AppAboutViewModel by viewModels()
-    private var billingHelper: BillingHelper? = null
+    private var _billingHelper: BillingHelper? = null
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        billingHelper?.onNewIntent(intent)
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        checkVersionStatus()
+        _billingHelper?.onNewIntent(intent)
     }
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        billingHelper?.onActivityResult(requestCode, data)
+        _billingHelper?.onActivityResult(requestCode, data)
     }
 
     @Composable
     override fun ScreenContent() {
+        val viewModel = hiltViewModel<AppAboutViewModel>()
+        val localContext = LocalContext.current
+
+        LaunchedEffect(true) {
+            PreferencesHelper.proVersionStatus(localContext).let { status ->
+                if (status == PreferencesHelper.PurchaseStatus.Unknown)
+                    createBillingClient(false) { viewModel.setPurchased(it) }
+                else
+                    viewModel.setPurchased(status == PreferencesHelper.PurchaseStatus.Purchased)
+            }
+        }
+
         Content(
             onSendEmailClick = { sendEmailClick() },
-            onRestorePurchasesClick = { createBillingClient(false) }
+            onPurchasesClick = { createBillingClient(true) { viewModel.setPurchased(it) } },
+            onRestorePurchasesClick = { createBillingClient(false) { viewModel.setPurchased(it) } }
         )
     }
 
@@ -87,6 +95,7 @@ class AppAboutActivity : ComposableActivityBase() {
     @Composable
     fun Content(
         onSendEmailClick: () -> Unit,
+        onPurchasesClick: () -> Unit,
         onRestorePurchasesClick: () -> Unit
     ) {
         Scaffold(
@@ -161,10 +170,12 @@ class AppAboutActivity : ComposableActivityBase() {
                     }
 
                     // Purchase status
+                    val viewModel = hiltViewModel<AppAboutViewModel>()
                     val purchasedStatus by viewModel.purchaseState.collectAsStateWithLifecycle()
                     PurchaseStatus(
                         modifier = Modifier.padding(top = 8.dp, start = 8.dp),
-                        status = purchasedStatus
+                        status = purchasedStatus,
+                        onClick = onPurchasesClick
                     )
 
                     // Icons
@@ -225,7 +236,8 @@ class AppAboutActivity : ComposableActivityBase() {
     @Composable
     fun PurchaseStatus(
         modifier: Modifier = Modifier,
-        status: PreferencesHelper.PurchaseStatus
+        status: PreferencesHelper.PurchaseStatus,
+        onClick: () -> Unit
     ) {
         Row(
             modifier = modifier
@@ -240,7 +252,7 @@ class AppAboutActivity : ComposableActivityBase() {
                     .padding(start = 8.dp)
                     .clickable(
                         enabled = status != PreferencesHelper.PurchaseStatus.Purchased,
-                        onClick = { createBillingClient(true) }
+                        onClick = onClick
                     ),
                 color = textColor,
                 text = when (status) {
@@ -307,21 +319,12 @@ class AppAboutActivity : ComposableActivityBase() {
         startActivity(Intent.createChooser(emailIntent, "Send email..."))
     }
 
-    private fun checkVersionStatus() {
-        PreferencesHelper.proVersionStatus(this).let { status ->
-            if (status == PreferencesHelper.PurchaseStatus.Unknown)
-                createBillingClient(false)
-            else
-                viewModel.setPurchased(status == PreferencesHelper.PurchaseStatus.Purchased)
-        }
-    }
-
-    private fun createBillingClient(purchase: Boolean) {
-        billingHelper = BillingHelper(this).apply {
+    private fun createBillingClient(purchase: Boolean, onPurchaseStatus: (Boolean) -> Unit) {
+        _billingHelper = BillingHelper(this).apply {
             setOnPurchaseListener {
                 PreferencesHelper.fulfillProVersion(this@AppAboutActivity, it)
-                viewModel.setPurchased(it)
-                billingHelper = null
+                onPurchaseStatus(it)
+                _billingHelper = null
             }
             if (purchase)
                 purchaseProVersion()
