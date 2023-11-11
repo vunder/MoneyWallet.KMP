@@ -75,7 +75,7 @@
         app:summary="@string/short_version"
         app:title="@string/prefs_about">
         <intent
-            android:targetClass="ru.alexeystarchikov.moneywallet.AppAboutActivity"
+            android:targetClass="ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity"
             android:targetPackage="ru.alexeystarchikov.moneywallet" />
     </Preference>
 </PreferenceScreen>

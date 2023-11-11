@@ -1,9 +1,11 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.appAbout
 
 import android.content.Context
 import android.content.Intent
 import androidx.fragment.app.Fragment
 import dagger.hilt.android.AndroidEntryPoint
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 
 @AndroidEntryPoint
 class AppAboutActivity : SingleFragmentActivity() {
