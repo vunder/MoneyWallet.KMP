@@ -224,6 +224,7 @@ fun BottomSheet(
         ) {
             Icon(Icons.Default.Delete, contentDescription = null)
             Text(
+                modifier = Modifier.padding(start = 8.dp),
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurface,
                 text = stringResource(id = R.string.receiver_delete)

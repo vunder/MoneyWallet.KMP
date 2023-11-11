@@ -5,14 +5,23 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -27,6 +36,9 @@ import javax.inject.Inject
 class BudgetsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
+    private val _notificationsFlow = MutableSharedFlow<String>(1)
+    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
+
     val mainCurrency = database.currencyRepo.mainCurrency
         .stateIn(viewModelScope, SharingStarted.Lazily, Currency.UNKNOWN)
 
@@ -36,10 +48,24 @@ class BudgetsViewModel @Inject constructor(
     val data
         get() = combine(
             database.budgetDao.allObservable,
-            database.currencyRepo.mainCurrency
-        ) { budgets, currency ->
+            database.currencyRepo.mainCurrency,
+            _triggerFlow
+        ) { budgets, currency, _ ->
             budgets.map { budget ->
                 val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+                if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart) {
+                    updateBalance(budget)
+                    return@map BudgetUiModel(
+                        id = emptyGuid(),
+                        "",
+                        "",
+                        0f,
+                        "",
+                        "",
+                        ""
+                    )
+                }
+
                 val dateFormat = when (budget.type) {
                     BudgetType.Weekly -> {
                         SimpleDateFormat("E", Locale.getDefault())
@@ -73,21 +99,28 @@ class BudgetsViewModel @Inject constructor(
                     limitText = currency.amountToText(budget.limit),
                     balanceText = currency.amountToText(budget.balance)
                 )
-            }.toPersistentList()
-        }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+            }
+        }
+            .filter { list -> list.all { it.id.isNotEmpty() } }
+            .map { it.toPersistentList() }
+            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun updateBalance(budget: Budget) {
+    fun delete(budgetId: UUID) {
+        val budget = database.budgetDao[budgetId]!!
+        database.budgetDao.remove(budget)
+        GlobalBus.post(DataChangeNotification("Budget", budget))
+    }
+
+    fun triggerUpdate(value: String) = viewModelScope.launch {
+        _notificationsFlow.emit(value)
+    }
+
+    private fun updateBalance(budget: Budget) {
         val balance =
             BudgetBalanceHelper.getBudgetBalance(budget, database)
         budget.balance = balance
         budget.lastUpdate =
             Calendar.getInstance(Locale.getDefault()).time
         database.budgetDao.update(budget)
-    }
-
-    fun delete(budgetId: UUID) {
-        val budget = database.budgetDao[budgetId]!!
-        database.budgetDao.remove(budget)
-        GlobalBus.post(DataChangeNotification("Budget", budget))
     }
 }

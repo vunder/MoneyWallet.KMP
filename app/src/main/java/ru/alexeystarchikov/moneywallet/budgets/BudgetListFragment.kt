@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -30,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,24 +46,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.PersistentList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.UUID
@@ -72,11 +63,21 @@ class BudgetListFragment : ComposableFragmentBase() {
     private val mViewModel: BudgetsViewModel by activityViewModels()
 
     private val mEventsReceiver = EventsReceiver()
-    private val mNotificationsFlow = MutableSharedFlow<String>()
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ComposableContent() {
+        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+            mEventsReceiver
+//            .bindLifecycle(this)
+                .subscribe<SyncNotification> {
+                    if (it.tableName == "Budget")
+                        mViewModel.triggerUpdate(it.tableName)
+                }
+        }
+
+        val budgets by mViewModel.data.collectAsState()
+        var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
+
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(onClick = {
@@ -87,9 +88,6 @@ class BudgetListFragment : ComposableFragmentBase() {
                 }
             }
         ) { innerPaddings ->
-            val budgets by mViewModel.data.collectAsState()
-            var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
-
             BudgetsList(
                 modifier = Modifier
                     .padding(innerPaddings)
@@ -103,68 +101,18 @@ class BudgetListFragment : ComposableFragmentBase() {
             )
 
             if (contextMenuBudget != null) {
-                val modalBottomSheetState = rememberModalBottomSheetState()
-                ModalBottomSheet(
-                    onDismissRequest = { contextMenuBudget = null },
-                    sheetState = modalBottomSheetState,
-                    dragHandle = { BottomSheetDefaults.DragHandle() }
-                ) {
-                    Text(
-                        modifier = Modifier
-                            .padding(10.dp)
-                            .padding(start = 4.dp),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        text = contextMenuBudget!!.name
-                    )
-
-                    Divider(
-                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
-                        thickness = 2.dp
-                    )
-
-                    val scope = rememberCoroutineScope()
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                scope.launch {
-                                    modalBottomSheetState.hide()
-                                    edit(contextMenuBudget!!.id)
-                                }
-                            }
-                            .padding(12.dp)
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null)
-                        Text(
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            text = stringResource(id = R.string.budget_edit)
-                        )
+                BottomSheet(
+                    contextMenuBudget!!,
+                    onDismiss = { contextMenuBudget = null },
+                    onEdit = {
+                        contextMenuBudget = null
+                        edit(it)
+                    },
+                    onDelete = { id, name ->
+                        contextMenuBudget = null
+                        delete(id, name)
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                scope.launch {
-                                    modalBottomSheetState.hide()
-                                    contextMenuBudget?.let {
-                                        delete(it.id, it.name)
-                                    }
-                                }
-                            }
-                            .padding(12.dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                        Text(
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            text = stringResource(id = R.string.budget_delete)
-                        )
-                    }
-                }
+                )
             }
         }
     }
@@ -257,41 +205,75 @@ class BudgetListFragment : ComposableFragmentBase() {
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun BottomSheet(
+        budget: BudgetUiModel,
+        onDismiss: () -> Unit,
+        onEdit: (UUID) -> Unit,
+        onDelete: (UUID, String) -> Unit
+    ) {
+        val modalBottomSheetState = rememberModalBottomSheetState()
 
-        mEventsReceiver
-//            .bindLifecycle(this)
-            .subscribe<SyncNotification> {
-                if (it.tableName == "Budget")
-                    mNotificationsFlow.emit(it.tableName)
-            }
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = modalBottomSheetState,
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Text(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .padding(start = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                text = budget.name
+            )
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                merge(
-                    flowOf("Budget"),
-                    mNotificationsFlow
-                )
-                    .flatMapLatest { mViewModel.budgets }
-                    .collect { budgets ->
-                        for (budget in budgets) {
-                            val budgetTypeHelper = BudgetTypeHelper(
-                                budget.type,
-                                budget.startDate,
-                                budget.endDate
-                            )
-                            if (budget.lastUpdate != null && budget.lastUpdate!! < budgetTypeHelper.dateStart) {
-                                withContext(Dispatchers.IO) {
-                                    mViewModel.updateBalance(budget)
-                                }
-                                return@collect
-                            }
+            Divider(
+                modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+                thickness = 2.dp
+            )
+
+            val scope = rememberCoroutineScope()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        scope.launch {
+                            modalBottomSheetState.hide()
+                            onEdit(budget.id)
                         }
-//                        mAdapter?.setData(budgets)
-//                        binding.noBudgets.visibility =
-//                            if (budgets.isNotEmpty()) View.GONE else View.VISIBLE
                     }
+                    .padding(12.dp)
+            ) {
+                Icon(Icons.Default.Edit, contentDescription = null)
+                Text(
+                    modifier = Modifier.padding(start = 8.dp),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    text = stringResource(id = R.string.budget_edit)
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        scope.launch {
+                            modalBottomSheetState.hide()
+                            onDelete(budget.id, budget.name)
+                        }
+                    }
+                    .padding(12.dp)
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null)
+                Text(
+                    modifier = Modifier.padding(start = 8.dp),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    text = stringResource(id = R.string.budget_delete)
+                )
             }
         }
     }
