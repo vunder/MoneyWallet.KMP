@@ -95,7 +95,7 @@ class BudgetsViewModel @Inject constructor(
         get() = _triggerFlow
             .flatMapLatest { _budgetsFlow }
             .map { it.toPersistentList() }
-            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun delete(budgetId: UUID) {
         val budget = database.budgetDao[budgetId]!!

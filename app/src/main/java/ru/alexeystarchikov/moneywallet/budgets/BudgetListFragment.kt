@@ -120,21 +120,22 @@ class BudgetListFragment : ComposableFragmentBase() {
     @Composable
     fun BudgetsList(
         modifier: Modifier,
-        budgets: PersistentList<BudgetUiModel>,
+        budgets: PersistentList<BudgetUiModel>?,
         onItemClick: (BudgetUiModel) -> Unit,
         onItemLongClick: (BudgetUiModel) -> Unit
     ) {
         LazyColumn(modifier = modifier) {
-            if (budgets.isEmpty())
+            if (budgets?.isEmpty() == true)
                 item { NoBudgetsText() }
 
-            items(items = budgets, key = { it.id }) { item ->
-                BudgetItem(
-                    budget = item,
-                    onClick = onItemClick,
-                    onLongClick = onItemLongClick
-                )
-            }
+            if (budgets != null)
+                items(items = budgets, key = { it.id }) { item ->
+                    BudgetItem(
+                        budget = item,
+                        onClick = onItemClick,
+                        onLongClick = onItemLongClick
+                    )
+                }
         }
     }
 
