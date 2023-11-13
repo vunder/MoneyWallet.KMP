@@ -6,6 +6,7 @@ import androidx.room.Relation
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -13,34 +14,31 @@ import java.util.UUID
 
 data class ScheduleHistoryDetails(
     @Embedded
-    val schedule: HistoryScheduledTransaction = HistoryScheduledTransaction(),
-
-    @ColumnInfo(name = "HasSplits")
-    val hasSplits: Boolean = false,
+    val schedule: HistoryScheduledTransaction,
 
     @Relation(
         parentColumn = "AccountAccountID",
         entityColumn = "AccountID"
     )
-    val account: Account = Account(),
+    val account: Account,
 
     @Relation(
         parentColumn = "ReceiverReceiverID",
         entityColumn = "ReceiverID"
     )
-    val receiver: Receiver? = null,
+    val receiver: Receiver?,
 
     @Relation(
         parentColumn = "CategoryCategoryID",
         entityColumn = "CategoryID"
     )
-    val category: Category? = null,
+    val category: Category?,
 
     @Relation(
         parentColumn = "ProjectProjectID",
         entityColumn = "ProjectID"
     )
-    val project: Project? = null,
+    val project: Project?,
 
     @ColumnInfo(name = "AccountCurrencyID")
     val currencyId: UUID,
@@ -51,11 +49,20 @@ data class ScheduleHistoryDetails(
     )
     val currency: Currency,
 
+    @ColumnInfo(name = "HasSplits")
+    val hasSplits: Boolean,
+
+    @Relation(
+        parentColumn = "HistoryScheduleID",
+        entityColumn = "ParentTransactionHistoryScheduleID"
+    )
+    val splits: List<HistoryScheduledSplit>,
+
     @Relation(
         parentColumn = "OtherTransactionHistoryScheduleID",
         entityColumn = "HistoryScheduleID"
     )
-    val otherTransaction: HistoryScheduledTransaction? = null,
+    val otherTransaction: HistoryScheduledTransaction?,
 
     @Relation(
         parentColumn = "AccountAccountID",

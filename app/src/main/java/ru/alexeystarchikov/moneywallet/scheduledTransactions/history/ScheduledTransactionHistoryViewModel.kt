@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
@@ -20,6 +21,7 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
 ) : ViewModel() {
     private val _scheduleIdFlow = MutableStateFlow(emptyGuid())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val history
         get() = _scheduleIdFlow
             .filter { it.isNotEmpty() }
