@@ -1,0 +1,27 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
+
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import java.util.Date
+import java.util.UUID
+
+data class ScheduleUiModel(
+    val id: UUID,
+    val editMode: ScheduleEditHistory,
+    val processingDateText: String,
+    val receiverName: String?,
+    val accountName: String,
+    val amountText: String,
+    val categoryName: String?,
+    val projectName: String?,
+    val memo: String?,
+    val hasSplits: Boolean,
+    val otherAccountName: String?,
+    val type: ScheduleType,
+    val repeatPeriod: Int?,
+    val repeatCount: Int?,
+    val nextPayDate: Date,
+    val nextPayDateText: String,
+    val payedCount: Int
+)

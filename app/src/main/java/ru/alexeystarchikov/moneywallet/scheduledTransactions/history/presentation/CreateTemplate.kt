@@ -1,0 +1,143 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import java.util.Date
+
+@Composable
+fun CreateTemplate(item: ScheduleUiModel) {
+    val localContext = LocalContext.current
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(id = R.string.schedule_history_edit_type_create),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = item.processingDateText,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Row {
+            Text(
+                text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = item.nextPayDateText,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+            val (category, receiver, project, amountLayout) = createRefs()
+
+            Text(
+                modifier = Modifier.constrainAs(category) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(parent.start)
+                    top.linkTo(parent.top)
+                    end.linkTo(amountLayout.start)
+                },
+                text = item.categoryName ?: "",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                modifier = Modifier.constrainAs(receiver) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(parent.start)
+                    top.linkTo(category.bottom)
+                    end.linkTo(amountLayout.start)
+                },
+                text = item.receiverName ?: "",
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                modifier = Modifier.constrainAs(project) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(parent.start)
+                    top.linkTo(receiver.bottom)
+                    end.linkTo(amountLayout.start)
+                },
+                text = item.projectName ?: "",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // Amount and account
+            Column(
+                modifier = Modifier.constrainAs(amountLayout) {
+                    end.linkTo(parent.end)
+                    top.linkTo(parent.top)
+                },
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = item.amountText
+                )
+                Text(
+                    text = item.accountName,
+                    fontSize = 12.sp
+                )
+            }
+        }
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = MemoTemplatesHelper.processTemplates(localContext, item.memo, item.nextPayDate)
+                ?: "",
+            fontSize = 10.sp
+        )
+    }
+}
+
+@Preview
+@Composable
+fun CreateTemplatePreview() {
+    CreateTemplate(
+        ScheduleUiModel(
+            emptyGuid(),
+            ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.11.2023",
+            payedCount = 0
+        )
+    )
+}

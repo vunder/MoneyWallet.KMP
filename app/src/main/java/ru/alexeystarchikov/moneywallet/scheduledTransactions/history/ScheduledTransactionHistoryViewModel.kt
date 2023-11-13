@@ -9,9 +9,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.DataUiModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import java.text.DateFormat
 import java.util.UUID
 import javax.inject.Inject
 
@@ -27,20 +31,62 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
             .filter { it.isNotEmpty() }
             .flatMapLatest { database.historyScheduledTransactionDao.getHistory(it) }
             .map { list ->
-                list.mapIndexed { index, item ->
-                    val prevItem = if (item.schedule.editMode == ScheduleEditHistory.EditAndExecute) {
-                        // Skip all items before current EditAndExecute, including itself
-                        // Then skip all EditAndExecute items since they do not have any changes in current schedule
-                        list.drop(index + 1).dropWhile { it.schedule.editMode == ScheduleEditHistory.EditAndExecute }.firstOrNull()
-                    } else {
-                        if (index < (list.size - 1))
-                            list[index + 1]
-                        else
-                            null
+                list
+                    .mapIndexed { index, item ->
+                        val prevItem =
+                            if (item.schedule.editMode == ScheduleEditHistory.EditAndExecute) {
+                                // Skip all items before current EditAndExecute, including itself
+                                // Then skip all EditAndExecute items since they do not have any changes in current schedule
+                                list.drop(index + 1)
+                                    .dropWhile { it.schedule.editMode == ScheduleEditHistory.EditAndExecute }
+                                    .firstOrNull()
+                            } else {
+                                if (index < (list.size - 1))
+                                    list[index + 1]
+                                else
+                                    null
+                            }
+                        item to prevItem
                     }
-                    HistoryDataModel(item, prevItem)
+                    .map { HistoryDataModel(it.first, it.second) }
+            }
+
+    val uiData
+        get() = history
+            .map { list ->
+                val dateTimeFormatter = DateFormat.getDateTimeInstance()
+                val dateFormatter = DateFormat.getDateInstance()
+                list.map {
+                    DataUiModel(
+                        it.current.toUiModel(dateFormatter, dateTimeFormatter),
+                        it.previous?.toUiModel(dateFormatter, dateTimeFormatter)
+                    )
                 }
             }
 
     fun setScheduleId(id: UUID) = _scheduleIdFlow.update { id }
+
+    private fun ScheduleHistoryDetails.toUiModel(
+        dateFormat: DateFormat,
+        dateTimeFormat: DateFormat
+    ): ScheduleUiModel =
+        ScheduleUiModel(
+            id = schedule.id,
+            editMode = schedule.editMode,
+            processingDateText = dateTimeFormat.format(schedule.processingDate!!),
+            receiverName = receiver?.name,
+            accountName = account.name,
+            amountText = currency.amountToText(schedule.amount),
+            categoryName = category?.name,
+            projectName = project?.name,
+            memo = schedule.memo,
+            hasSplits = hasSplits,
+            otherAccountName = otherAccount?.name,
+            type = schedule.type,
+            repeatPeriod = schedule.repeatPeriod,
+            repeatCount = schedule.repeatCount,
+            nextPayDate = schedule.nextPayDate,
+            nextPayDateText = dateFormat.format(schedule.nextPayDate),
+            payedCount = schedule.payedCount
+        )
 }
