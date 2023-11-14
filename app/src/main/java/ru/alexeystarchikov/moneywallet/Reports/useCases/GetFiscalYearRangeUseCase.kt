@@ -15,7 +15,14 @@ import java.util.Locale
 class GetFiscalYearRangeUseCase {
     operator fun invoke(now: YearMonth, dates: Array<Date?>, locale: Locale = Locale.getDefault()) {
         val firstOfJan = YearMonth.of(now.year, 1)
-        val startMonth = when (locale.country) {
+        val country = locale.country.ifBlank {
+            val tag = locale.toLanguageTag()
+            if (tag.contains('-'))
+                tag.substringAfter('-')
+            else
+                tag.takeLast(2)
+        }
+        val startMonth = when (country.uppercase()) {
             "AU", "Australia" ->
                 // July
                 now.backToMonth(7)

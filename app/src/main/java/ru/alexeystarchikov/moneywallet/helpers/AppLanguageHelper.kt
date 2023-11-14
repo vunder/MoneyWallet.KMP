@@ -27,9 +27,11 @@ object AppLanguageHelper {
                     "ru" -> {
                         "ru-RU"
                     }
+
                     "en" -> {
                         "en-US"
                     }
+
                     else -> {
                         "System"
                     }
@@ -44,7 +46,7 @@ object AppLanguageHelper {
             try {
                 Log.d("AppLanguageHelper", "Set locale from $language")
                 //truncating language to first two chart to get language only, without region information
-                return setLocale(context, language.substring(0, 2))
+                return setLocale(context, language)
             } catch (exception: Exception) {
                 val props = hashMapOf("Lang" to language)
                 CrashesHelper.logError(exception, "AppLanguageHelper.changeLanguage", props)
@@ -54,20 +56,28 @@ object AppLanguageHelper {
     }
 
     private fun setLocale(context: Context, language: String): Context {
-        Log.d("AppLanguageHelper", "trying to set locale to $language")
+        val tag = Locale.getDefault().toLanguageTag()
+        val newLocaleCode = if (tag.contains('-'))
+            language.substringBefore('-') + "-" + tag.substringAfter('-')
+        else
+            language.substringBefore('-') + "-" + tag.uppercase()
+        Log.d("AppLanguageHelper", "trying to set locale to $language with $newLocaleCode")
 
-        val locale = Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
-            ?.let {
-                Log.d("AppLanguageHelper", "selected locale for $language: $it")
-                it
+        val locale =
+            Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == newLocaleCode }
+                ?.let {
+                    Log.d("AppLanguageHelper", "selected locale for $newLocaleCode: $it")
+                    it
+                } ?: run {
+                Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
             } ?: run {
-            val defLocale = Locale(language)
-            Log.d(
-                "AppLanguageHelper",
-                "did not found locale for $language, creating new: $defLocale"
-            )
-            defLocale
-        }
+                val defLocale = Locale(language)
+                Log.d(
+                    "AppLanguageHelper",
+                    "did not found locale for $newLocaleCode, creating new: $defLocale"
+                )
+                defLocale
+            }
         Locale.setDefault(locale)
 
         // updating the language for devices above android nougat
@@ -91,7 +101,7 @@ object AppLanguageHelper {
     }
 
     // the method is used update the language of application by creating
-    // object of inbuilt Locale class and passing language argument to it
+// object of inbuilt Locale class and passing language argument to it
     @TargetApi(Build.VERSION_CODES.N_MR1)
     private fun updateResources(context: Context, locale: Locale): Context {
         val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
