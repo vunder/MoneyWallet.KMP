@@ -30,7 +30,7 @@ fun DeleteTemplate(item: ScheduleUiModel) {
                 bottom.linkTo(parent.bottom)
             },
             color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.LAST,
+            nodeType = TimelineView.NodeType.FIRST,
             nodeSize = 50f,
             isDashed = false,
             isChecked = false

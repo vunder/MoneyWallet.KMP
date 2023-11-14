@@ -42,7 +42,7 @@ fun CreateTemplate(item: ScheduleUiModel) {
                 bottom.linkTo(parent.bottom)
             },
             color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.FIRST,
+            nodeType = TimelineView.NodeType.LAST,
             nodeSize = 50f,
             isDashed = false,
             isChecked = false
