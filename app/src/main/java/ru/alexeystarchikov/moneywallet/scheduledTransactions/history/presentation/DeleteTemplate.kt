@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -17,15 +20,38 @@ import java.util.Date
 
 @Composable
 fun DeleteTemplate(item: ScheduleUiModel) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(id = R.string.schedule_history_edit_type_delete),
-            style = MaterialTheme.typography.headlineMedium
+    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        val (node, data) = createRefs()
+
+        TimelineView.SingleNode(
+            modifier = Modifier.constrainAs(node) {
+                height = Dimension.fillToConstraints
+                top.linkTo(parent.top)
+                bottom.linkTo(parent.bottom)
+            },
+            color = MaterialTheme.colorScheme.primary,
+            nodeType = TimelineView.NodeType.LAST,
+            nodeSize = 50f,
+            isDashed = false,
+            isChecked = false
         )
-        Text(
-            text = item.processingDateText,
-            style = MaterialTheme.typography.bodyLarge
-        )
+
+        Column(
+            modifier = Modifier.constrainAs(data) {
+                width = Dimension.fillToConstraints
+                start.linkTo(node.end)
+                end.linkTo(parent.end)
+            }
+        ) {
+            Text(
+                text = stringResource(id = R.string.schedule_history_edit_type_delete),
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Text(
+                text = item.processingDateText,
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
     }
 }
 
