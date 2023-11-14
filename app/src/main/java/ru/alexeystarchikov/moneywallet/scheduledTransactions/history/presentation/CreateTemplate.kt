@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -31,97 +32,124 @@ import java.util.Date
 fun CreateTemplate(item: ScheduleUiModel) {
     val localContext = LocalContext.current
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(id = R.string.schedule_history_edit_type_create),
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = item.processingDateText,
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Row {
-            Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                modifier = Modifier.padding(start = 4.dp),
-                text = item.nextPayDateText,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        val (node, data) = createRefs()
 
-        ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
-            val (category, receiver, project, amountLayout) = createRefs()
+        TimelineView.SingleNode(
+            modifier = Modifier.constrainAs(node) {
+                height = Dimension.fillToConstraints
+                top.linkTo(parent.top)
+                bottom.linkTo(parent.bottom)
+            },
+            color = MaterialTheme.colorScheme.primary,
+            nodeType = TimelineView.NodeType.FIRST,
+            nodeSize = 50f,
+            isDashed = false,
+            isChecked = false
+        )
 
-            val categoryText = if (item.isTransfer) {
-                if (item.amount < BigDecimal.ZERO)
-                    stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
-                else
-                    stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
-            } else {
-                item.categoryName
+        Column(
+            modifier = Modifier.constrainAs(data) {
+                width = Dimension.fillToConstraints
+                start.linkTo(node.end)
+                end.linkTo(parent.end)
             }
+        ) {
             Text(
-                modifier = Modifier.constrainAs(category) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(parent.start)
-                    top.linkTo(parent.top)
-                    end.linkTo(amountLayout.start)
-                },
-                text = categoryText ?: "",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = stringResource(id = R.string.schedule_history_edit_type_create),
+                style = MaterialTheme.typography.headlineMedium
             )
             Text(
-                modifier = Modifier.constrainAs(receiver) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(parent.start)
-                    top.linkTo(category.bottom)
-                    end.linkTo(amountLayout.start)
-                },
-                text = item.receiverName ?: "",
-                fontWeight = FontWeight.Bold,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = item.processingDateText,
+                style = MaterialTheme.typography.bodyLarge
             )
-            Text(
-                modifier = Modifier.constrainAs(project) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(parent.start)
-                    top.linkTo(receiver.bottom)
-                    end.linkTo(amountLayout.start)
-                },
-                text = item.projectName ?: "",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            // Amount and account
-            Column(
-                modifier = Modifier.constrainAs(amountLayout) {
-                    end.linkTo(parent.end)
-                    top.linkTo(parent.top)
-                },
-                horizontalAlignment = Alignment.End
-            ) {
+            Row {
                 Text(
-                    text = item.amountText
+                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = item.accountName,
-                    fontSize = 12.sp
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = item.nextPayDateText,
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
+
+            ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+                val (category, receiver, project, amountLayout) = createRefs()
+
+                val categoryText = if (item.isTransfer) {
+                    if (item.amount < BigDecimal.ZERO)
+                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
+                    else
+                        stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+                } else {
+                    item.categoryName
+                }
+                Text(
+                    modifier = Modifier.constrainAs(category) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(parent.top)
+                        end.linkTo(amountLayout.start)
+                    },
+                    text = categoryText ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    modifier = Modifier.constrainAs(receiver) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(category.bottom)
+                        end.linkTo(amountLayout.start)
+                    },
+                    text = item.receiverName ?: "",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    modifier = Modifier.constrainAs(project) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(receiver.bottom)
+                        end.linkTo(amountLayout.start)
+                    },
+                    text = item.projectName ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                // Amount and account
+                Column(
+                    modifier = Modifier.constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(
+                        text = item.amountText
+                    )
+                    Text(
+                        text = item.accountName,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = MemoTemplatesHelper.processTemplates(
+                    localContext,
+                    item.memo,
+                    item.nextPayDate
+                )
+                    ?: "",
+                fontSize = 10.sp
+            )
         }
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = MemoTemplatesHelper.processTemplates(localContext, item.memo, item.nextPayDate)
-                ?: "",
-            fontSize = 10.sp
-        )
     }
 }
 
