@@ -2,12 +2,14 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentati
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import com.yeocak.timelineview.TimelineView
@@ -37,11 +39,13 @@ fun NothingToExecuteAutomaticallyTemplate(item: ScheduleUiModel) {
         )
 
         Column(
-            modifier = Modifier.constrainAs(data) {
-                width = Dimension.fillToConstraints
-                start.linkTo(node.end)
-                end.linkTo(parent.end)
-            }
+            modifier = Modifier
+                .padding(vertical = 10.dp, horizontal = 8.dp)
+                .constrainAs(data) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(node.end)
+                    end.linkTo(parent.end)
+                }
         ) {
             Text(
                 text = stringResource(id = R.string.schedule_history_edit_type_nothing_to_execute_automatically),

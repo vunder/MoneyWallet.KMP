@@ -40,11 +40,13 @@ fun SkipTemplate(item: ScheduleUiModel) {
         )
 
         Column(
-            modifier = Modifier.constrainAs(data) {
-                width = Dimension.fillToConstraints
-                start.linkTo(node.end)
-                end.linkTo(parent.end)
-            }
+            modifier = Modifier
+                .padding(vertical = 10.dp, horizontal = 8.dp)
+                .constrainAs(data) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(node.end)
+                    end.linkTo(parent.end)
+                }
         ) {
             Text(
                 text = stringResource(id = R.string.schedule_history_edit_type_skip),
