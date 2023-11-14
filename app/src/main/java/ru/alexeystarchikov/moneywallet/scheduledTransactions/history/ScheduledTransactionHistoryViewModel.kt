@@ -87,6 +87,13 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
             repeatCount = schedule.repeatCount,
             nextPayDate = schedule.nextPayDate,
             nextPayDateText = dateFormat.format(schedule.nextPayDate),
-            payedCount = schedule.payedCount
+            payedCount = schedule.payedCount,
+            dateText = dateTimeFormat.format(schedule.date),
+            isConfirmed = schedule.isConfirmed,
+            number = schedule.number,
+            contact = schedule.contact,
+            isWorkingDaysOnly = schedule.isWorkingDaysOnly,
+            isExecuteAutomatically = schedule.isExecuteAutomatically,
+            isGenerateNumber = schedule.isGenerateNumber
         )
 }

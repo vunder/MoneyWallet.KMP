@@ -23,5 +23,12 @@ data class ScheduleUiModel(
     val repeatCount: Int?,
     val nextPayDate: Date,
     val nextPayDateText: String,
-    val payedCount: Int
+    val payedCount: Int,
+    val dateText: String = "",
+    val isConfirmed: Boolean = false,
+    val number: String? = null,
+    val contact: String? = null,
+    val isWorkingDaysOnly: Boolean = false,
+    val isExecuteAutomatically: Boolean = false,
+    val isGenerateNumber: Boolean = false,
 )
