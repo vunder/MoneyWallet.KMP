@@ -94,6 +94,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
             contact = schedule.contact,
             isWorkingDaysOnly = schedule.isWorkingDaysOnly,
             isExecuteAutomatically = schedule.isExecuteAutomatically,
-            isGenerateNumber = schedule.isGenerateNumber
+            isGenerateNumber = schedule.isGenerateNumber,
+            isTransfer = schedule.otherId != null,
+            amount = schedule.amount
         )
 }

@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import java.math.BigDecimal
 import java.util.Date
 
 @Composable
@@ -63,6 +64,14 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
         ConstraintLayout(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
             val (category, receiver, project, amountLayout) = createRefs()
 
+            val categoryText = if (item.isTransfer) {
+                if (item.amount < BigDecimal.ZERO)
+                    stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
+                else
+                    stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+            } else {
+                item.categoryName
+            }
             Text(
                 modifier = Modifier.constrainAs(category) {
                     width = Dimension.fillToConstraints
@@ -70,7 +79,7 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                     top.linkTo(parent.top)
                     end.linkTo(amountLayout.start)
                 },
-                text = item.categoryName ?: "",
+                text = categoryText ?: "",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

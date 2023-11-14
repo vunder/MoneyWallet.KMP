@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
 
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
 
@@ -31,4 +31,6 @@ data class ScheduleUiModel(
     val isWorkingDaysOnly: Boolean = false,
     val isExecuteAutomatically: Boolean = false,
     val isGenerateNumber: Boolean = false,
+    val isTransfer: Boolean = false,
+    val amount: BigDecimal = BigDecimal.ZERO
 )
