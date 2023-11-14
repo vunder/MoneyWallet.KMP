@@ -51,13 +51,15 @@ fun EditTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
             )
         }
 
-        Text(
-            modifier = Modifier.padding(vertical = 4.dp),
-            text = buildChangelog(item = item, prevItem = prevItem),
-            fontSize = 10.sp
-        )
+        val changeLog = buildChangelog(item = item, prevItem = prevItem)
+        if (changeLog.isNotBlank())
+            Text(
+                modifier = Modifier.padding(top = 4.dp),
+                text = changeLog,
+                fontSize = 10.sp
+            )
 
-        ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        ConstraintLayout(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
             val (category, receiver, project, amountLayout) = createRefs()
 
             Text(
@@ -145,6 +147,24 @@ fun EditTemplatePreview() {
             nextPayDateText = "23.11.2023",
             payedCount = 0
         ),
-        prevItem = null
+        prevItem = ScheduleUiModel(
+            id = emptyGuid(),
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.11.2023",
+            payedCount = 0
+        )
     )
 }

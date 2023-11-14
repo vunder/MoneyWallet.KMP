@@ -52,7 +52,9 @@ fun ExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                 )
             }
 
-        ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        ConstraintLayout(modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)) {
             val (category, receiver, project, amountLayout) = createRefs()
 
             Text(
@@ -140,6 +142,24 @@ fun ExecuteTemplatePreview() {
             nextPayDateText = "23.11.2023",
             payedCount = 0
         ),
-        prevItem = null
+        prevItem = ScheduleUiModel(
+            id = emptyGuid(),
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.12.2023",
+            payedCount = 0
+        )
     )
 }
