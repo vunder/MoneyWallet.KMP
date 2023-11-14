@@ -1,0 +1,70 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import java.util.Date
+
+@Composable
+fun SkipTemplate(item: ScheduleUiModel) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(id = R.string.schedule_history_edit_type_skip),
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Text(
+            text = item.processingDateText,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Row(modifier = Modifier) {
+            Text(
+                text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = item.nextPayDateText,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun SkipTemplatePreview() {
+    SkipTemplate(
+        ScheduleUiModel(
+            emptyGuid(),
+            ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.11.2023",
+            payedCount = 0
+        )
+    )
+}
