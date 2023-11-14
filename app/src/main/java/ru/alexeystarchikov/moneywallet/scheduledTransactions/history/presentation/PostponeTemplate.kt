@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -20,25 +23,48 @@ import java.util.Date
 
 @Composable
 fun PostponeTemplate(item: ScheduleUiModel) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(id = R.string.schedule_history_edit_type_postpone),
-            style = MaterialTheme.typography.headlineMedium
+    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        val (node, data) = createRefs()
+
+        TimelineView.SingleNode(
+            modifier = Modifier.constrainAs(node) {
+                height = Dimension.fillToConstraints
+                top.linkTo(parent.top)
+                bottom.linkTo(parent.bottom)
+            },
+            color = MaterialTheme.colorScheme.primary,
+            nodeType = TimelineView.NodeType.MIDDLE,
+            nodeSize = 50f,
+            isDashed = true,
+            isChecked = true
         )
-        Text(
-            text = item.processingDateText,
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Row(modifier = Modifier) {
+
+        Column(
+            modifier = Modifier.constrainAs(data) {
+                width = Dimension.fillToConstraints
+                start.linkTo(node.end)
+                end.linkTo(parent.end)
+            }
+        ) {
             Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
-                style = MaterialTheme.typography.bodyMedium
+                text = stringResource(id = R.string.schedule_history_edit_type_postpone),
+                style = MaterialTheme.typography.headlineMedium
             )
             Text(
-                modifier = Modifier.padding(start = 4.dp),
-                text = item.nextPayDateText,
-                style = MaterialTheme.typography.bodyMedium
+                text = item.processingDateText,
+                style = MaterialTheme.typography.bodyLarge
             )
+            Row(modifier = Modifier) {
+                Text(
+                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = item.nextPayDateText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
