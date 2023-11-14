@@ -1,42 +1,31 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import com.lriccardo.timelineview.TimelineAdapter
-import com.lriccardo.timelineview.TimelineDecorator
-import com.lriccardo.timelineview.TimelineView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.FragmentBase
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
-import ru.alexeystarchikov.moneywallet.databinding.FragmentScheduledTransactionHistoryBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryCreateBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryDeleteBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryEditAndExecuteBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryEditBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteAutomaticallyBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryExecuteBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryNothingToExecuteAutomaticallyBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryNothingToExecuteBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistoryPostponeBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemScheduledTransactionHistorySkipBinding
-import ru.alexeystarchikov.moneywallet.helpers.getResourceColor
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.CreateTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.DeleteTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.EditAndExecuteTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.EditTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.ExecuteAutomaticallyTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.ExecuteTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.NothingToExecuteAutomaticallyTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.NothingToExecuteTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.PostponeTemplate
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.SkipTemplate
 
 @AndroidEntryPoint
-class ScheduledTransactionHistoryFragment : FragmentBase() {
-    private var _binding: FragmentScheduledTransactionHistoryBinding? = null
-    private val binding get() = _binding!!
-    private val adapter = HistoryAdapter()
-
+class ScheduledTransactionHistoryFragment : ComposableFragmentBase() {
     private val viewModel: ScheduledTransactionHistoryViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,33 +36,45 @@ class ScheduledTransactionHistoryFragment : FragmentBase() {
         viewModel.setScheduleId(scheduleId)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentScheduledTransactionHistoryBinding.inflate(inflater, container, false)
-        binding.history.let {
-            it.layoutManager = LinearLayoutManager(requireContext())
-            it.adapter = adapter
-            it.addItemDecoration(
-                TimelineDecorator(
-                    position = TimelineDecorator.Position.Left,
-                    indicatorColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
-                    lineColor = requireContext().getResourceColor(android.R.attr.colorPrimary),
-//                    indicatorSize = 18f,
-//                    lineWidth = 10f
-                )
-            )
-        }
-        return binding.root
-    }
+    @Composable
+    override fun ComposableContent() {
+        val data by viewModel.uiData.collectAsState(initial = emptyList())
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(
+                items = data,
+                key = { it.current.id.toString() + it.previous?.id?.toString() }) { item ->
+                when (item.current.editMode) {
+                    ScheduleEditHistory.Create -> CreateTemplate(item = item.current)
+                    ScheduleEditHistory.Edit -> EditTemplate(
+                        item = item.current,
+                        prevItem = item.previous
+                    )
 
-        lifecycleScope.launch {
-            viewModel.history.collect { adapter.submitList(it) }
+                    ScheduleEditHistory.Delete -> DeleteTemplate(item = item.current)
+                    ScheduleEditHistory.Skip -> SkipTemplate(item = item.current)
+                    ScheduleEditHistory.Postpone -> PostponeTemplate(item = item.current)
+                    ScheduleEditHistory.Execute -> ExecuteTemplate(
+                        item = item.current,
+                        prevItem = item.previous
+                    )
+
+                    ScheduleEditHistory.EditAndExecute -> EditAndExecuteTemplate(
+                        item = item.current,
+                        prevItem = item.previous
+                    )
+
+                    ScheduleEditHistory.NothingToExecute -> NothingToExecuteTemplate(item = item.current)
+                    ScheduleEditHistory.ExecuteAutomatically -> ExecuteAutomaticallyTemplate(
+                        item = item.current,
+                        prevItem = item.previous
+                    )
+
+                    ScheduleEditHistory.NothingToExecuteAutomatically -> NothingToExecuteAutomaticallyTemplate(
+                        item = item.current
+                    )
+                }
+            }
         }
     }
 }

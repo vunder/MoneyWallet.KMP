@@ -477,7 +477,6 @@ dependencies {
     implementation("com.jaredrummler:colorpicker:1.1.0")
     implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
     implementation("com.kizitonwose.calendar:compose:2.4.0")
-    implementation("com.github.lriccardo:TimelineView:1.1.2")
     implementation("com.github.yeocak:ComposableTimelineView:0.6")
     implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
     // FlowBus
