@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.constraintlayout.compose.Visibility
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
@@ -107,6 +108,8 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                         start.linkTo(parent.start)
                         top.linkTo(parent.top)
                         end.linkTo(amountLayout.start)
+                        visibility =
+                            if (categoryText.isNullOrBlank()) Visibility.Gone else Visibility.Visible
                     },
                     text = categoryText ?: "",
                     maxLines = 1,
@@ -118,6 +121,8 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                         start.linkTo(parent.start)
                         top.linkTo(category.bottom)
                         end.linkTo(amountLayout.start)
+                        visibility =
+                            if (item.receiverName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
                     },
                     text = item.receiverName ?: "",
                     fontWeight = FontWeight.Bold,
@@ -131,6 +136,8 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                         start.linkTo(parent.start)
                         top.linkTo(receiver.bottom)
                         end.linkTo(amountLayout.start)
+                        visibility =
+                            if (item.projectName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
                     },
                     text = item.projectName ?: "",
                     maxLines = 1,
