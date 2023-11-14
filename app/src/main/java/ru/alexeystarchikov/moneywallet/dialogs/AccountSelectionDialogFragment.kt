@@ -237,8 +237,8 @@ class AccountSelectionDialogFragment : DialogFragment() {
             val account = mAccounts[position]
             var currency = mCurrencies[account.currencyId]
             if (currency == null) {
-                currency = mDatabase.currencyDao[account.currencyId]
-                currency?.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
+                currency = mDatabase.currencyDao[account.currencyId] ?: Currency.UNKNOWN
+                currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
                 mCurrencies.put(account.currencyId, currency)
             }
             holder.bind(account, currency)
