@@ -46,7 +46,7 @@ fun EditTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
             nodeType = TimelineView.NodeType.MIDDLE,
             nodeSize = 50f,
             isDashed = false,
-            isChecked = true
+            isChecked = false
         )
 
         Column(

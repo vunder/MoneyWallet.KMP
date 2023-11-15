@@ -36,7 +36,7 @@ fun PostponeTemplate(item: ScheduleUiModel) {
             nodeType = TimelineView.NodeType.MIDDLE,
             nodeSize = 50f,
             isDashed = true,
-            isChecked = true
+            isChecked = false
         )
 
         Column(
