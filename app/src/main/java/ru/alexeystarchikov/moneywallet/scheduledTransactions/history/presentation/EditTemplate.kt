@@ -83,7 +83,9 @@ fun EditTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                 Text(
                     modifier = Modifier.padding(top = 4.dp),
                     text = changeLog,
-                    fontSize = 10.sp
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    style = MaterialTheme.typography.bodySmall
                 )
 
             ConstraintLayout(
@@ -206,7 +208,7 @@ fun EditTemplatePreview() {
             amountText = "$100",
             categoryName = "Cat1:Cat2",
             projectName = "Project1:Project2",
-            memo = "Some notes for the scheduled transaction",
+            memo = "Some notes for the scheduled transaction that could take more that one line",
             hasSplits = false,
             otherAccountName = null,
             type = ScheduleType.EveryDay,

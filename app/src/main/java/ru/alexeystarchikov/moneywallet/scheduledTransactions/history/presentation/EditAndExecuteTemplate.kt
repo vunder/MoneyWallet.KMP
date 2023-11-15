@@ -84,7 +84,9 @@ fun EditAndExecuteTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
                 Text(
                     modifier = Modifier.padding(top = 4.dp),
                     text = changeLog,
-                    fontSize = 10.sp
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    style = MaterialTheme.typography.bodySmall
                 )
 
             ConstraintLayout(
