@@ -1,59 +1,72 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
-import androidx.room.Ignore
 import androidx.room.Relation
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import java.util.UUID
 
 data class ScheduleHistoryDetails(
     @Embedded
-    var schedule: HistoryScheduledTransaction = HistoryScheduledTransaction(),
+    val schedule: HistoryScheduledTransaction,
 
     @Relation(
         parentColumn = "AccountAccountID",
         entityColumn = "AccountID"
     )
-    var account: Account = Account(),
+    val account: Account,
 
     @Relation(
         parentColumn = "ReceiverReceiverID",
         entityColumn = "ReceiverID"
     )
-    var receiver: Receiver? = null,
+    val receiver: Receiver?,
 
     @Relation(
         parentColumn = "CategoryCategoryID",
         entityColumn = "CategoryID"
     )
-    var category: Category? = null,
+    val category: Category?,
 
     @Relation(
         parentColumn = "ProjectProjectID",
         entityColumn = "ProjectID"
     )
-    var project: Project? = null,
+    val project: Project?,
+
+    @ColumnInfo(name = "AccountCurrencyID")
+    val currencyId: UUID,
+
+    @Relation(
+        parentColumn = "AccountCurrencyID",
+        entityColumn = "CurrencyID"
+    )
+    val currency: Currency,
+
+    @ColumnInfo(name = "HasSplits")
+    val hasSplits: Boolean,
+
+    @Relation(
+        parentColumn = "HistoryScheduleID",
+        entityColumn = "ParentTransactionHistoryScheduleID"
+    )
+    val splits: List<HistoryScheduledSplit>,
 
     @Relation(
         parentColumn = "OtherTransactionHistoryScheduleID",
         entityColumn = "HistoryScheduleID"
     )
-    var otherTransaction: HistoryScheduledTransaction? = null
-) {
-    @Ignore
-    var currency: Currency = Currency()
-    @Ignore
-    var hasSplits: Boolean = false
-    @Ignore
-    var otherAccount: Account? = null
-    @Ignore
-    var otherReceiver: Receiver? = null
-    @Ignore
-    var otherCategory: Category? = null
-    @Ignore
-    var otherProject: Project? = null
-}
+    val otherTransaction: HistoryScheduledTransaction?,
+
+    @Relation(
+        parentColumn = "AccountAccountID",
+        entityColumn = "AccountID"
+    )
+    val otherAccount: Account?
+)

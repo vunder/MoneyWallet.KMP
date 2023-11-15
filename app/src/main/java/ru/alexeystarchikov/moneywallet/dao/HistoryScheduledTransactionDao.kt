@@ -36,11 +36,23 @@ abstract class HistoryScheduledTransactionDao {
     abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
     @Transaction
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND Type>0 ORDER BY ProcessingDate DESC")
+    @Query(
+        """
+SELECT
+    hst.*,
+    EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
+    Account.CurrencyCurrencyID AS AccountCurrencyID
+FROM HistoryScheduledTransaction hst
+JOIN Account ON Account.AccountID=hst.AccountAccountID
+LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
+LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
+WHERE
+  hst.ParentScheduledTransactionID=:scheduledTransactionId
+  AND hst.Type>0
+ORDER BY ProcessingDate DESC
+"""
+    )
     abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<ScheduleHistoryDetails>>
-
-    @Query("SELECT * FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyScheduledTransactionId")
-    abstract fun getHistorySplits(historyScheduledTransactionId: UUID): List<HistoryScheduledSplit>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
@@ -48,7 +60,4 @@ abstract class HistoryScheduledTransactionDao {
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
-
-    @Query("SELECT EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=:historyId)")
-    abstract fun hasSplits(historyId: UUID): Boolean
 }

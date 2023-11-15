@@ -67,6 +67,7 @@ class BudgetListFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+            mEventsReceiver.unsubscribe()
             mEventsReceiver
 //            .bindLifecycle(this)
                 .subscribe<SyncNotification> {

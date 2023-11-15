@@ -1,0 +1,222 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import androidx.constraintlayout.compose.Visibility
+import com.yeocak.timelineview.TimelineView
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import java.math.BigDecimal
+import java.util.Date
+
+@Composable
+fun EditTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
+    val localContext = LocalContext.current
+
+    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
+        val (node, data) = createRefs()
+
+        TimelineView.SingleNode(
+            modifier = Modifier.constrainAs(node) {
+                height = Dimension.fillToConstraints
+                top.linkTo(parent.top)
+                bottom.linkTo(parent.bottom)
+            },
+            color = MaterialTheme.colorScheme.primary,
+            nodeType = TimelineView.NodeType.MIDDLE,
+            nodeSize = 50f,
+            isDashed = false,
+            isChecked = false
+        )
+
+        Column(
+            modifier = Modifier
+                .padding(vertical = 10.dp, horizontal = 8.dp)
+                .constrainAs(data) {
+                    width = Dimension.fillToConstraints
+                    start.linkTo(node.end)
+                    end.linkTo(parent.end)
+                }
+        ) {
+            Text(
+                text = stringResource(id = R.string.schedule_history_edit_type_edit),
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Text(
+                text = item.processingDateText,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Row {
+                Text(
+                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = item.nextPayDateText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            val changeLog = buildChangelog(item = item, prevItem = prevItem)
+            if (changeLog.isNotBlank())
+                Text(
+                    modifier = Modifier.padding(top = 4.dp),
+                    text = changeLog,
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+            ConstraintLayout(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+            ) {
+                val (category, receiver, project, amountLayout) = createRefs()
+
+                val categoryText = if (item.isTransfer) {
+                    if (item.amount < BigDecimal.ZERO)
+                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
+                    else
+                        stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+                } else {
+                    item.categoryName
+                }
+                Text(
+                    modifier = Modifier.constrainAs(category) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(parent.top)
+                        end.linkTo(amountLayout.start)
+                        visibility =
+                            if (categoryText.isNullOrBlank()) Visibility.Gone else Visibility.Visible
+                    },
+                    text = categoryText ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    modifier = Modifier.constrainAs(receiver) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(category.bottom)
+                        end.linkTo(amountLayout.start)
+                        visibility =
+                            if (item.receiverName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
+                    },
+                    text = item.receiverName ?: "",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    modifier = Modifier.constrainAs(project) {
+                        width = Dimension.fillToConstraints
+                        start.linkTo(parent.start)
+                        top.linkTo(receiver.bottom)
+                        end.linkTo(amountLayout.start)
+                        visibility =
+                            if (item.projectName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
+                    },
+                    text = item.projectName ?: "",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                // Amount and account
+                Column(
+                    modifier = Modifier.constrainAs(amountLayout) {
+                        end.linkTo(parent.end)
+                        top.linkTo(parent.top)
+                    },
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(
+                        text = item.amountText
+                    )
+                    Text(
+                        text = item.accountName,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = MemoTemplatesHelper.processTemplates(
+                    localContext,
+                    item.memo,
+                    item.nextPayDate
+                )
+                    ?: "",
+                fontSize = 10.sp
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun EditTemplatePreview() {
+    EditTemplate(
+        item = ScheduleUiModel(
+            id = emptyGuid(),
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.11.2023",
+            payedCount = 0
+        ),
+        prevItem = ScheduleUiModel(
+            id = emptyGuid(),
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amountText = "$100",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction that could take more that one line",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDate = Date(),
+            nextPayDateText = "23.11.2023",
+            payedCount = 0
+        )
+    )
+}
