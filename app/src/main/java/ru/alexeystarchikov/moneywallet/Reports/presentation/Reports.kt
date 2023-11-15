@@ -40,8 +40,6 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -93,7 +91,7 @@ fun ReportsScreen(
             }
         items(
             count = customReports.size,
-            key = { customReports[it].configName ?: UUID.randomUUID().asString() }
+            key = { customReports[it].reportType.name + customReports[it].configName }
         ) {
             ReportItem(
                 presenter = customReports[it],
