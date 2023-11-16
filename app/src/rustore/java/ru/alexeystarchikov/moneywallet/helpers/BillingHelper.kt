@@ -12,6 +12,7 @@ import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
+import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import java.util.UUID
 
 class BillingHelper(
@@ -58,6 +59,8 @@ class BillingHelper(
                 raiseListener(false)
                 if (throwable is RuStoreNotInstalledException) {
                     error("RuStore is not installed")
+                } else if (throwable is RuStoreUserUnauthorizedException) {
+                    error("RuStore User Not Authorized")
                 } else {
                     CrashesHelper.logError(
                         throwable,

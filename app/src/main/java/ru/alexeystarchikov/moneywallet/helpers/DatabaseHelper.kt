@@ -60,7 +60,8 @@ object DatabaseHelper {
                     exception,
                     mutableMapOf(
                         "source" to "DatabaseHelper.checkDatabase.getting_version",
-                        "databaseName" to databaseName
+                        "databaseName" to databaseName,
+                        "database-path" to (database.path ?: "")
                     ),
                     if (File(databaseName).exists())
                         ErrorAttachmentLog.attachmentWithBinary(
@@ -124,11 +125,11 @@ object DatabaseHelper {
             database.setTransactionSuccessful()
             true
         } catch (error: Exception) {
-            CrashesHelper.logError(
-                error,
-                "runMigration",
-                hashMapOf("migration" to "${migration.startVersion}-${migration.endVersion}")
+            val properties = mutableMapOf(
+                "migration" to "${migration.startVersion}-${migration.endVersion}",
+                "database-path" to (database.path ?: "")
             )
+            CrashesHelper.logError(error, "runMigration", properties)
             false
         } finally {
             database.endTransaction()

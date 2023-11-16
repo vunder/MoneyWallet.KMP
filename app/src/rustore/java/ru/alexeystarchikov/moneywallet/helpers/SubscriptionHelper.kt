@@ -22,6 +22,7 @@ import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
+import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import java.io.Closeable
 import java.util.Calendar
 import java.util.Date
@@ -104,6 +105,8 @@ class SubscriptionHelper(
             ?.addOnFailureListener { throwable: Throwable ->
                 if (throwable is RuStoreNotInstalledException) {
                     error(view, "RuStore is not installed")
+                } else if (throwable is RuStoreUserUnauthorizedException) {
+                    error("RuStore User Not Authorized")
                 } else {
                     CrashesHelper.logError(
                         throwable,

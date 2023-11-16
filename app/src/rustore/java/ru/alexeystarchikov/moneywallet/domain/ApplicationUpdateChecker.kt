@@ -6,6 +6,7 @@ import ru.rustore.sdk.appupdate.manager.factory.RuStoreAppUpdateManagerFactory
 import ru.rustore.sdk.appupdate.model.AppUpdateOptions
 import ru.rustore.sdk.appupdate.model.InstallStatus
 import ru.rustore.sdk.appupdate.model.UpdateAvailability
+import ru.rustore.sdk.core.exception.RuStoreConnectionTimeout
 
 class ApplicationUpdateChecker : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
@@ -55,7 +56,10 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                 }
             }
             .addOnFailureListener { throwable ->
-                CrashesHelper.logError(throwable, "RuStore.getAppUpdateInfo")
+                if (throwable.message?.contains("Unable to resolve host") != true
+                    && throwable !is RuStoreConnectionTimeout
+                )
+                    CrashesHelper.logError(throwable, "RuStore.getAppUpdateInfo")
             }
     }
 }

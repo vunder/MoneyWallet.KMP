@@ -19,6 +19,7 @@ import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Path
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.text.SimpleDateFormat
@@ -70,7 +71,9 @@ class ExchangeRateService {
             service.getCurrencyRateAsync(dest, source)
         } catch (error: Exception) {
             if (error !is CancellationException && error !is UnknownHostException
-                && error !is SocketTimeoutException)
+                && error !is SocketTimeoutException
+                && error !is ConnectException
+            )
                 CrashesHelper.logError(error, "ExchangeRateService.get")
             null
         }

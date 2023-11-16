@@ -42,6 +42,7 @@ import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
+import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import java.util.Calendar
 import java.util.Locale
 
@@ -104,10 +105,11 @@ class LicenseServiceImpl(
                         .sortedByDescending { it.purchaseTime }
                         .firstOrNull { p -> p.productId == productId }
                     // CONFIRMED state is necessary for non-consumable purchases
-                    val purchaseResult = if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
-                        purchase.toRuStorePurchaseModel()
-                    else
-                        null
+                    val purchaseResult =
+                        if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
+                            purchase.toRuStorePurchaseModel()
+                        else
+                            null
                     CoroutineScope(Dispatchers.IO).launch {
                         channel.send(purchaseResult)
                     }
@@ -120,6 +122,8 @@ class LicenseServiceImpl(
             ?.addOnFailureListener { throwable: Throwable ->
                 if (throwable is RuStoreNotInstalledException) {
                     error("RuStore is not installed")
+                } else if (throwable is RuStoreUserUnauthorizedException) {
+                    error("RuStore User Not Authorized")
                 } else {
                     CrashesHelper.logError(
                         throwable,

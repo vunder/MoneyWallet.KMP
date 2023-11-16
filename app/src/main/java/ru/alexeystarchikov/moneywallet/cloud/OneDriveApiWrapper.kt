@@ -238,13 +238,7 @@ class OneDriveApiWrapper(
                         .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                         .build()
 
-                    401 -> {
-                        CrashesHelper.logError(
-                            response,
-                            "OneDriveClientWrapper.request.unauthorized"
-                        )
-                        throw UnauthorizedException()
-                    }
+                    401 -> throw UnauthorizedException()
 
                     416 -> {
                         // Part upload error
@@ -259,6 +253,7 @@ class OneDriveApiWrapper(
 
                         return@addInterceptor chain.proceed(sessionInfoRequest)
                     }
+
                     else -> if (!response.isSuccessful)
                         CrashesHelper.logError(response, "OneDriveClientWrapper.request")
                 }

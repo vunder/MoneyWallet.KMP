@@ -295,6 +295,7 @@ class SharedDataService(
                                 if (error != null && error !is CancellationException && error.message?.startsWith(
                                         "Unable to resolve host"
                                     ) == false && error !is SocketTimeoutException
+                                    && error.message?.contains("UnauthorizedException") != true
                                 )
                                     CrashesHelper.logError(error, "receiveCache.getTransactions")
                                 GlobalBus.post(SharedDataReceivingNotification(false))
