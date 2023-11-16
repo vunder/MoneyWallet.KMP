@@ -246,7 +246,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 else -> {
                     if (exception is HttpException && exception.code() == 401)
                         authErrorNotification()
-                    else {
+                    else if (exception !is UnknownHostException) {
                         CrashesHelper.logError(exception, "SynchronizationWorker.license")
                         if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                             val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -334,7 +334,7 @@ class SynchronizationWorker @AssistedInject constructor(
                     else -> {
                         if (exception is HttpException && (exception.code() == 401 || exception.code() == 403))
                             authErrorNotification()
-                        else {
+                        else if (exception !is SocketException) {
                             CrashesHelper.logError(
                                 exception,
                                 "SynchronizationWorker.SyncService.getUserData"

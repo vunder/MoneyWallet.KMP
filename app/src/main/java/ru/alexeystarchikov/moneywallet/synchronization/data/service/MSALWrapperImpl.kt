@@ -183,7 +183,12 @@ class MSALWrapperImpl(
                         }
                     }
                 } else {
-                    if (exception.errorCode != "device_network_not_available" && exception.errorCode != "io_error")
+                    if (!listOf(
+                            "device_network_not_available",
+                            "io_error",
+                            "device_network_not_available_doze_mode"
+                        ).contains(exception.errorCode)
+                    )
                         exception.log("MSALWrapperImpl.getSilentTokenListener.onError")
                     resetState()
                 }

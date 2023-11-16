@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.util.*
+import kotlin.coroutines.cancellation.CancellationException
 
 abstract class BasicCoroutineWorker(
     context: Context,
@@ -177,7 +178,8 @@ abstract class BasicCoroutineWorker(
         val result = try {
             processWork(wdb, work)
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "BackgroundWorker")
+            if (e !is CancellationException)
+                CrashesHelper.logError(e, "BackgroundWorker")
             work.apply {
                 finishDate = Calendar.getInstance(Locale.getDefault()).time
                 status = Status.Failure
