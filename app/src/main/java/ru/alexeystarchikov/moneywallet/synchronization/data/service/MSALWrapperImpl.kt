@@ -183,12 +183,7 @@ class MSALWrapperImpl(
                         }
                     }
                 } else {
-                    if (!listOf(
-                            "device_network_not_available",
-                            "io_error",
-                            "device_network_not_available_doze_mode"
-                        ).contains(exception.errorCode)
-                    )
+                    if (exception.allowToLog())
                         exception.log("MSALWrapperImpl.getSilentTokenListener.onError")
                     resetState()
                 }
@@ -214,7 +209,7 @@ class MSALWrapperImpl(
                                 resetState()
                         }
                     }
-                } else if (exception.errorCode != "auth_cancelled_by_sdk") {
+                } else if (exception.allowToLog()) {
                     exception.log("MSALWrapperImpl.authenticationListener.onError")
                 }
                 resetState()
@@ -225,6 +220,12 @@ class MSALWrapperImpl(
                 resetState()
             }
         }
+
+    private fun MsalException.allowToLog() = !listOf(
+        "device_network_not_available",
+        "io_error",
+        "device_network_not_available_doze_mode"
+    ).contains(errorCode)
 
     private fun getSignOutListener(channel: Channel<Boolean>): ISingleAccountPublicClientApplication.SignOutCallback =
         object : ISingleAccountPublicClientApplication.SignOutCallback {
