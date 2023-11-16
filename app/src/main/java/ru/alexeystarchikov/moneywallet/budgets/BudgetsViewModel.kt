@@ -80,7 +80,7 @@ class BudgetsViewModel @Inject constructor(
                 period = text,
                 name = budget.name,
                 percent = progress,
-                percentText = String.format(Locale.getDefault(), "%.2f%%", progress),
+                percentText = String.format(Locale.getDefault(), "%.2f%%", progress * 100),
                 limit = budget.limit,
                 limitText = currency.amountToText(budget.limit),
                 balance = budget.balance!!,
