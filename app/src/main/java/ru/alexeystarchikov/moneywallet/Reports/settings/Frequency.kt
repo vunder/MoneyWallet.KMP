@@ -29,7 +29,7 @@ fun getReportFrequencySettingsValue(value: ReportFrequency) =
             ReportFrequency.Week -> R.string.report_settings_report_frequency_week
             ReportFrequency.Month -> R.string.report_settings_report_frequency_month
             ReportFrequency.Year -> R.string.report_settings_report_frequency_year
-            ReportFrequency.FiscalYear -> R.string.report_settings_report_frequency_fiscal_year
+//            ReportFrequency.CustomYear -> R.string.report_settings_report_frequency_custom_year
         }
     )
 
@@ -45,7 +45,7 @@ fun ReportFrequencySelectDialog(
             ReportFrequency.Week to R.string.report_settings_report_frequency_week,
             ReportFrequency.Month to R.string.report_settings_report_frequency_month,
             ReportFrequency.Year to R.string.report_settings_report_frequency_year,
-            ReportFrequency.FiscalYear to R.string.report_settings_report_frequency_fiscal_year
+//            ReportFrequency.CustomYear to R.string.report_settings_report_frequency_custom_year
         )
     }
     AlertDialog(onDismissRequest = { onSelect(null) }) {

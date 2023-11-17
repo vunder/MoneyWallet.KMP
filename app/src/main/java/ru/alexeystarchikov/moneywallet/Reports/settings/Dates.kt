@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.kizitonwose.calendar.core.atStartOfMonth
 import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
 import com.maxkeppeler.sheets.calendar.CalendarDialog
 import com.maxkeppeler.sheets.calendar.models.CalendarConfig
@@ -37,11 +36,14 @@ import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.DateFormat
-import java.time.ZoneId
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.Locale
 
 @Composable
 fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: ReportConfiguration) =
@@ -51,7 +53,7 @@ fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: Repor
         ReportDateRange.Months3 -> stringResource(R.string.report_settings_dates_months3)
         ReportDateRange.HalfYear -> stringResource(R.string.report_settings_dates_half_year)
         ReportDateRange.Year -> stringResource(R.string.report_settings_dates_year)
-        ReportDateRange.FiscalYear -> stringResource(R.string.report_settings_dates_fiscal_year)
+        ReportDateRange.CustomYear -> stringResource(R.string.report_settings_dates_custom_year)
         ReportDateRange.AllTheTime -> stringResource(R.string.report_settings_dates_all_the_time)
         ReportDateRange.Custom -> {
             val dates = arrayOfNulls<Date>(2)
@@ -65,14 +67,14 @@ fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: Repor
         }
     }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatesSelectDialog(
     dateRange: ReportDateRange,
-    startDate: Date,
-    endDate: Date,
+    startDate: LocalDate,
+    endDate: LocalDate,
     onDismiss: () -> Unit,
-    onConfirm: (Triple<ReportDateRange, Date, Date>) -> Unit
+    onConfirm: (Triple<ReportDateRange, LocalDate, LocalDate>) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember(dateRange) { mutableIntStateOf(dateRange.ordinal) }
@@ -82,23 +84,15 @@ fun DatesSelectDialog(
         R.string.report_settings_dates_months3,
         R.string.report_settings_dates_half_year,
         R.string.report_settings_dates_year,
-        R.string.report_settings_dates_fiscal_year,
+        R.string.report_settings_dates_custom_year,
         R.string.report_settings_dates_custom,
         R.string.report_settings_dates_all_the_time
     )
     val startDateRangeState = rememberUseCaseState(visible = false)
     val endDateRangeState = rememberUseCaseState(visible = false)
 
-    var startDateState by remember {
-        mutableStateOf(
-            startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-        )
-    }
-    var endDateState by remember {
-        mutableStateOf(
-            endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay().toLocalDate()
-        )
-    }
+    var startDateState by remember { mutableStateOf(startDate) }
+    var endDateState by remember { mutableStateOf(endDate) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -137,6 +131,54 @@ fun DatesSelectDialog(
                     }
                 }
 
+                // Custom Year
+                if (selectedIndex == ReportDateRange.CustomYear.ordinal) {
+                    var yearMonthSelectorExpanded by remember { mutableStateOf(false) }
+
+                    Box(modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { yearMonthSelectorExpanded = true }
+                    ) {
+                        val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                            Text(
+                                text = formatter.format(startDateState.toDateWithoutTime()),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+
+                        if (yearMonthSelectorExpanded) {
+                            DropdownMenu(
+                                expanded = yearMonthSelectorExpanded,
+                                onDismissRequest = { yearMonthSelectorExpanded = false }
+                            ) {
+                                java.time.Month.values().forEach {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                formatter.format(
+                                                    startDateState
+                                                        .withMonth(it.value)
+                                                        .toDateWithoutTime()
+                                                )
+                                            )
+                                        },
+                                        onClick = {
+                                            startDateState = YearMonth.now().withMonth(it.value)
+                                                .atStartOfMonth()
+                                            yearMonthSelectorExpanded = false
+                                        })
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Custom
                 if (selectedIndex == ReportDateRange.Custom.ordinal) {
                     Row(
                         modifier = Modifier
@@ -200,8 +242,8 @@ fun DatesSelectDialog(
                     onConfirm(
                         Triple(
                             ReportDateRange.entries[selectedIndex],
-                            startDateState.toDateWithoutTime(),
-                            endDateState.toDateAtEndOfDay()
+                            startDateState,
+                            endDateState
                         )
                     )
                 },

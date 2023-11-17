@@ -24,7 +24,7 @@ class ReportConfigurationGetDateRangeUnitTest {
             2 to ReportDateRange.Months3,
             3 to ReportDateRange.HalfYear,
             4 to ReportDateRange.Year,
-            5 to ReportDateRange.FiscalYear,
+            5 to ReportDateRange.CustomYear,
             6 to ReportDateRange.Custom,
             7 to ReportDateRange.AllTheTime
         )

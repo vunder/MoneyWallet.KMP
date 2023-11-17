@@ -337,7 +337,32 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 12) }
+        if (version < 13) {
+            // Need to update report frequency: replace FiscalYear with Year
+            //   value >= 4 replace with 3
+            val reportPrefs =
+                context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                val className = reportPrefs.getString("Class$i", "")
+                val configName = reportPrefs.getString("ConfigName$i", "")
+                val prefs = context.getSharedPreferences(
+                    String.format(
+                        "Report_%s_%s",
+                        className,
+                        configName
+                    ),
+                    Context.MODE_PRIVATE
+                )
+                if (prefs.contains(ReportConfiguration.ReportFrequencyName)) {
+                    val value = prefs.getInt(ReportConfiguration.ReportFrequencyName, 0)
+                    if (value >= 5)
+                        prefs.edit {
+                            putInt(ReportConfiguration.ReportFrequencyName, 4)
+                        }
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 13) }
     }
 
     fun readyToRestore(context: Context) {

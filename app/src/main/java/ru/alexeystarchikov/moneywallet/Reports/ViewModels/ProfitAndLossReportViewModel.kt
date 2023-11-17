@@ -66,7 +66,7 @@ class ProfitAndLossReportViewModel @Inject constructor(
                 SimpleDateFormat("d MMMM", Locale.getDefault())
 
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+            ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0]!! < dates[1]) {
@@ -190,7 +190,7 @@ class ProfitAndLossReportViewModel @Inject constructor(
             ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
             ReportFrequency.Week -> calendar.add(Calendar.DATE, 7)
             ReportFrequency.Month -> calendar.add(Calendar.MONTH, 1)
-            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+            ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
                 calendar.add(Calendar.YEAR, 1)
         }
         val endDate = calendar.time
