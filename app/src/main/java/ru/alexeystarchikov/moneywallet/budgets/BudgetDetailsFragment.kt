@@ -35,7 +35,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
