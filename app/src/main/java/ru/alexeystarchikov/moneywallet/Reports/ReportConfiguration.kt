@@ -2,12 +2,17 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import com.kizitonwose.calendar.core.atStartOfMonth
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.useCases.backToMonth
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.time.YearMonth
 import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
@@ -38,18 +43,23 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 value is Int -> {
                     editor.putInt(key, value)
                 }
+
                 value is Long -> {
                     editor.putLong(key, value)
                 }
+
                 value is Float -> {
                     editor.putFloat(key, value)
                 }
+
                 value is Boolean -> {
                     editor.putBoolean(key, value)
                 }
+
                 value is String -> {
                     editor.putString(key, value as String?)
                 }
+
                 value != null -> {
                     for (type in value.javaClass.genericInterfaces) {
                         if (type.toString() == "java.util.Set<E>") {
@@ -77,16 +87,39 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
 
     fun getDateRange(dates: Array<Date?>, defaultRange: ReportDateRange) {
         val range = getDateRange(defaultRange)
-        if (range == ReportDateRange.Custom && preferences.contains(DateRangeStartName) && preferences.contains(
-                DateRangeEndName
-            )
+        if (range == ReportDateRange.CustomYear
+            && preferences.contains(DateRangeStartName)
+        ) {
+            try {
+                val startDate = parseDate(preferences.getString(DateRangeStartName, ""))
+                Calendar.getInstance(Locale.getDefault()).apply {
+                    time = startDate
+                    val ym = YearMonth.now().backToMonth(this[Calendar.MONTH] + 1)
+                    dates[0] = ym.atStartOfMonth().toDateWithoutTime()
+                    dates[1] = ym.plusMonths(11)
+                        .atEndOfMonth()
+                        .toDateAtEndOfDay()
+                }
+            } catch (e: ParseException) {
+                val properties = mutableMapOf(
+                    "Source" to "ReportConfiguration.getDateRange_CustomYear",
+                    "defaultRange" to defaultRange.toString(),
+                    "range" to range.toString(),
+                    "DateRangeStart" to (preferences.getString(DateRangeStartName, "") ?: ""),
+                    "DateRangeEnd" to (preferences.getString(DateRangeEndName, "") ?: "")
+                )
+                CrashesHelper.logError(e, properties)
+            }
+        } else if (range == ReportDateRange.Custom
+            && preferences.contains(DateRangeStartName)
+            && preferences.contains(DateRangeEndName)
         ) {
             try {
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
             } catch (e: ParseException) {
                 val properties = mutableMapOf(
-                    "Source" to "ReportConfiguration.getDateRange",
+                    "Source" to "ReportConfiguration.getDateRange_Custom",
                     "defaultRange" to defaultRange.toString(),
                     "range" to range.toString(),
                     "DateRangeStart" to (preferences.getString(DateRangeStartName, "") ?: ""),

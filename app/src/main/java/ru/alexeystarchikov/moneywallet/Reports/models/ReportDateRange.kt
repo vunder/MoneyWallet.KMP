@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
-import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import java.time.YearMonth
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 enum class ReportDateRange {
-    Months1, PrevMonth, Months3, HalfYear, Year, FiscalYear, Custom, AllTheTime;
+    Months1, PrevMonth, Months3, HalfYear, Year, CustomYear, Custom, AllTheTime;
 
     fun getDates(dates: Array<Date?>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -48,10 +48,6 @@ enum class ReportDateRange {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
                 dates[1] = calendar.time
                 calendar.add(Calendar.MONTH, -11)
-            }
-            this == FiscalYear -> {
-                GetFiscalYearRangeUseCase().invoke(YearMonth.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1), dates)
-                return
             }
         }
         calendar[Calendar.DAY_OF_MONTH] = 1

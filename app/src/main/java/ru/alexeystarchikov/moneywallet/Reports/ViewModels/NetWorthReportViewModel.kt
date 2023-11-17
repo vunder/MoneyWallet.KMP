@@ -77,7 +77,7 @@ class NetWorthReportViewModel @Inject constructor(database: MoneyWalletDatabase)
             )
 
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+            ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0]!! < dates[1]) {

@@ -54,9 +54,12 @@ import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSeveralCategori
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitCategoriesSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitProjectsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.time.ZoneId
 import java.util.Date
 
 @Composable
@@ -131,14 +134,19 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
         viewModel.getDates(dates)
         DatesSelectDialog(
             dateRange = viewModel.dateRange,
-            startDate = dates[0]!!,
-            endDate = dates[1]!!,
+            startDate = dates[0]!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+            endDate = dates[1]!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
             onDismiss = { openDatesDialog = false },
             onConfirm = { (range, startDate, endDate) ->
                 openDatesDialog = false
                 viewModel.dateRange = range
-                if (range == ReportDateRange.Custom) {
-                    viewModel.configuration.setDates(arrayOf(startDate, endDate))
+                if (range == ReportDateRange.Custom || range == ReportDateRange.CustomYear) {
+                    viewModel.configuration.setDates(
+                        arrayOf(
+                            startDate.toDateWithoutTime(),
+                            endDate.toDateAtEndOfDay()
+                        )
+                    )
                 }
 //                        refresh(ReportSettings.TransactionConfirmStatus)
             }
@@ -438,7 +446,7 @@ fun getSettingsValue(
             database
         )
 
-        ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel!!.frequency)
+        ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel.frequency)
 
         ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(
             configuration,

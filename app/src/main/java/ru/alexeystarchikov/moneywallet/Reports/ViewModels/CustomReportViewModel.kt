@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.Reports.useCases.GetFiscalYearRangeUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -37,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.time.YearMonth
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -327,12 +325,14 @@ open class CustomReportViewModel @Inject constructor(
                 calendar.add(Calendar.YEAR, 1)
             }
 
-            ReportFrequency.FiscalYear -> {
-                val dates = arrayOfNulls<Date>(2)
-                val yearMonth = YearMonth.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1)
-                GetFiscalYearRangeUseCase().invoke(yearMonth, dates)
-                calendar.time = dates[1]!!
-            }
+//            ReportFrequency.CustomYear -> {
+//                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
+//                    calendar.set(Calendar.DAY_OF_MONTH, 1)
+//                val month = configuration.preferences.getInt(ReportConfiguration.YearStartMonthName, 1) - 1
+//                if (calendar.get(Calendar.MONTH) != month)
+//                    calendar.set(Calendar.MONTH, month)
+//                calendar.add(Calendar.YEAR, 1)
+//            }
         }
     }
 

@@ -41,7 +41,7 @@ class ReportLineChartPresenter : CustomLineChartReportPresenter {
                 )
 
                 ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-                ReportFrequency.Year, ReportFrequency.FiscalYear ->
+                ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
                     SimpleDateFormat("yyyy", Locale.getDefault())
             }
         }

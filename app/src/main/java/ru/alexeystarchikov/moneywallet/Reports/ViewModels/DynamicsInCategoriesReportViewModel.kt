@@ -56,7 +56,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWal
                 DateFormat.getDateInstance(DateFormat.SHORT)
 
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year, ReportFrequency.FiscalYear ->
+            ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         for (i in categories.indices) {
