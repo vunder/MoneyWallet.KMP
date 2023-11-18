@@ -23,6 +23,7 @@ import androidx.work.*
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -70,6 +71,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
+    @OptIn(FlowPreview::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

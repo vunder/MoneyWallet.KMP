@@ -348,6 +348,7 @@ open class App : Application(),
             }
     }
 
+    @OptIn(FlowPreview::class)
     private fun subscribe() {
         if (PreferencesHelper.getAutoSyncEnabled(this))
             job4Sync = CoroutineScope(Dispatchers.IO).launch {
