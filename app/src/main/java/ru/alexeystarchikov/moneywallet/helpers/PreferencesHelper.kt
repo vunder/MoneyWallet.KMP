@@ -877,6 +877,11 @@ object PreferencesHelper {
                             ReportFrequency.valueOf(valueRoot.textContent).ordinal
                         )
 
+                        ReportConfiguration.YearStartMonthName -> editor.putInt(
+                            name,
+                            Integer.parseInt(valueRoot.textContent)
+                        )
+
                         ReportConfiguration.IncludeSubcategoriesName, ReportConfiguration.SplitCategoriesName, ReportConfiguration.SplitProjectsName, ReportConfiguration.IncludeEmptyReceiverName, ReportConfiguration.IncludeEmptyCategoryName, ReportConfiguration.IncludeEmptyProjectName, ReportConfiguration.WithoutTagsName -> editor.putBoolean(
                             name,
                             java.lang.Boolean.parseBoolean(valueRoot.textContent)
@@ -1883,6 +1888,17 @@ object PreferencesHelper {
                         cfg.reportFrequency(ReportFrequency.Month).name +
                         "&lt;/DatePeriodType&gt;",
                 "MoneyWallet.Reports.DatePeriodType"
+            )
+        }
+        if (preferences.contains(ReportConfiguration.YearStartMonthName)) {
+            fillContainer(
+                builder,
+                ReportConfiguration.YearStartMonthName,
+                "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                        "&lt;int&gt;" +
+                        cfg.yearStartMonth.monthValue +
+                        "&lt;/int&gt;",
+                "System.Int32"
             )
         }
         if (preferences.contains(ReportConfiguration.CategoriesName)) {
