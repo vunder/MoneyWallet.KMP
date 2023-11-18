@@ -802,7 +802,6 @@
     <string name="report_settings_dates_months3">За 3 месяца</string>
     <string name="report_settings_dates_half_year">За полгода</string>
     <string name="report_settings_dates_year">Год</string>
-    <string name="report_settings_dates_custom_year">Настраиваемый год</string>
     <string name="report_settings_dates_custom_year_month_name">Начинать год с месяца</string>
     <string name="report_settings_dates_custom">Настраиваемый</string>
     <string name="report_settings_dates_all_the_time">За все время</string>

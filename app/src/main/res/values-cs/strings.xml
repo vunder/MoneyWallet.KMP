@@ -802,7 +802,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_settings_dates_months3">Poslední 3 měsíce</string>
     <string name="report_settings_dates_half_year">Půl roku</string>
     <string name="report_settings_dates_year">Rok</string>
-    <string name="report_settings_dates_custom_year">Vlastní rok</string>
     <string name="report_settings_dates_custom_year_month_name">Začněte rokem měsícem</string>
     <string name="report_settings_dates_custom">Klientský</string>
     <string name="report_settings_dates_all_the_time">Veškerý čas</string>

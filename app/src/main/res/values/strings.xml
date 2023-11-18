@@ -814,7 +814,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="report_settings_dates_months3">Last 3 months</string>
     <string name="report_settings_dates_half_year">Half year</string>
     <string name="report_settings_dates_year">Year</string>
-    <string name="report_settings_dates_custom_year">Custom year</string>
     <string name="report_settings_dates_custom_year_month_name">Start year with month</string>
     <string name="report_settings_dates_custom">Custom</string>
     <string name="report_settings_dates_all_the_time">All the time</string>

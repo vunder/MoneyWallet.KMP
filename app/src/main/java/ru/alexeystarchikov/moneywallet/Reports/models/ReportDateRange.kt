@@ -6,7 +6,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class ReportDateRange {
-    Months1, PrevMonth, Months3, HalfYear, Year, CustomYear, Custom, AllTheTime;
+    Months1, PrevMonth, Months3, HalfYear, Year, Custom, AllTheTime;
 
     fun getDates(dates: Array<Date?>) {
         val calendar = Calendar.getInstance(Locale.getDefault())

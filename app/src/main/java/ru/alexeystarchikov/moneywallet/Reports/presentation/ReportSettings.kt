@@ -140,7 +140,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
             onConfirm = { (range, startDate, endDate) ->
                 openDatesDialog = false
                 viewModel.dateRange = range
-                if (range == ReportDateRange.Custom || range == ReportDateRange.CustomYear) {
+                if (range == ReportDateRange.Custom) {
                     viewModel.configuration.setDates(
                         arrayOf(
                             startDate.toDateWithoutTime(),
