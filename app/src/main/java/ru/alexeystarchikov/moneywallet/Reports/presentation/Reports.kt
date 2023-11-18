@@ -94,6 +94,9 @@ fun ReportsScreen(
             key = { customReports[it].reportType.name + customReports[it].configName }
         ) {
             ReportItem(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItemPlacement(),
                 presenter = customReports[it],
                 onClick = { presenter -> onSelectReport(presenter) },
                 onShowMenu = { presenter ->
@@ -143,13 +146,13 @@ fun ReportGroupHeader(modifier: Modifier = Modifier, groupName: String) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportItem(
+    modifier: Modifier = Modifier,
     presenter: ReportPresenter,
     onClick: (ReportPresenter) -> Unit,
     onShowMenu: (ReportPresenter) -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .combinedClickable(
                 onClick = { onClick(presenter) },
                 onLongClick = {
