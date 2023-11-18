@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.settings.CategoriesSelectDialog
@@ -280,13 +281,17 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openReportFrequencyDialog) {
-        ReportFrequencySelectDialog(viewModel.frequency) { value ->
-            openReportFrequencyDialog = false
-            if (value != null) {
+        ReportFrequencySelectDialog(
+            viewModel.frequency,
+            viewModel.customYearDate,
+            onDismiss = { openReportFrequencyDialog = false },
+            onConfirm = { value, date ->
+                openReportFrequencyDialog = false
                 configuration.setReportFrequency(value)
-//                refresh(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ReportFrequency)
+                if (value == ReportFrequency.CustomYear)
+                    viewModel.customYearDate = date
             }
-        }
+        )
     }
 
     if (openSplitCategoriesDialog) {

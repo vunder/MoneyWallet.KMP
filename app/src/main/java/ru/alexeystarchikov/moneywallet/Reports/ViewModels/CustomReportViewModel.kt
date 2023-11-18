@@ -6,6 +6,8 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.kizitonwose.calendar.core.atStartOfMonth
+import com.kizitonwose.calendar.core.yearMonth
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -36,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -328,7 +331,7 @@ open class CustomReportViewModel @Inject constructor(
             ReportFrequency.CustomYear -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
-                val month = configuration.preferences.getInt(ReportConfiguration.YearStartMonthName, 1) - 1
+                val month = configuration.yearStartMonth.monthValue - 1
                 if (calendar.get(Calendar.MONTH) != month)
                     calendar.set(Calendar.MONTH, month)
                 calendar.add(Calendar.YEAR, 1)
@@ -397,6 +400,11 @@ open class CustomReportViewModel @Inject constructor(
         get() = ReportFrequency.Month
     val frequency: ReportFrequency
         get() = configuration.reportFrequency(defaultFrequency)
+    var customYearDate: LocalDate
+        get() = configuration.yearStartMonth.atStartOfMonth()
+        set(value) {
+            configuration.yearStartMonth = value.yearMonth
+        }
 
     //View settings
     open fun hasLineView(): Boolean = false

@@ -1,25 +1,39 @@
 package ru.alexeystarchikov.moneywallet.Reports.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.kizitonwose.calendar.core.atStartOfMonth
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Locale
 
 @Composable
 fun getReportFrequencySettingsValue(value: ReportFrequency) =
@@ -33,58 +47,15 @@ fun getReportFrequencySettingsValue(value: ReportFrequency) =
         }
     )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportFrequencySelectDialog(
     selectedItem: ReportFrequency,
-    onSelect: (ReportFrequency?) -> Unit
+    date: LocalDate,
+    onConfirm: (ReportFrequency, LocalDate) -> Unit,
+    onDismiss: () -> Unit
 ) {
-    // Custom Year
-//    if (selectedIndex == ReportDateRange.CustomYear.ordinal) {
-//        var yearMonthSelectorExpanded by remember { mutableStateOf(false) }
-//
-//        Box(modifier = Modifier
-//            .fillMaxWidth()
-//            .clickable { yearMonthSelectorExpanded = true }
-//        ) {
-//            val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
-//            Column(modifier = Modifier.fillMaxWidth()) {
-//                Text(
-//                    text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
-//                    style = MaterialTheme.typography.labelMedium
-//                )
-//                Text(
-//                    text = formatter.format(startDateState.toDateWithoutTime()),
-//                    style = MaterialTheme.typography.bodyLarge
-//                )
-//            }
-//
-//            if (yearMonthSelectorExpanded) {
-//                DropdownMenu(
-//                    expanded = yearMonthSelectorExpanded,
-//                    onDismissRequest = { yearMonthSelectorExpanded = false }
-//                ) {
-//                    Month.values().forEach {
-//                        DropdownMenuItem(
-//                            text = {
-//                                Text(
-//                                    formatter.format(
-//                                        startDateState
-//                                            .withMonth(it.value)
-//                                            .toDateWithoutTime()
-//                                    )
-//                                )
-//                            },
-//                            onClick = {
-//                                startDateState = YearMonth.now().withMonth(it.value)
-//                                    .atStartOfMonth()
-//                                yearMonthSelectorExpanded = false
-//                            })
-//                    }
-//                }
-//            }
-//        }
-//    }
+    var selectedItemState by remember { mutableStateOf(selectedItem) }
+    var dateState by remember { mutableStateOf(date) }
 
     val items = remember {
         mapOf(
@@ -95,28 +66,26 @@ fun ReportFrequencySelectDialog(
             ReportFrequency.CustomYear to R.string.report_settings_report_frequency_custom_year
         )
     }
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
-        Card {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_report_frequency)
-                )
+    AlertDialog(
+        onDismissRequest = { onDismiss() },
+        title = { Text(text = stringResource(id = R.string.report_settings_report_frequency)) },
+        text = {
+            Column {
                 items.forEach { (value, stringId) ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
-                                selected = value == selectedItem,
-                                enabled = value != selectedItem,
-                                onClick = { onSelect(value) },
+                                selected = value == selectedItemState,
+                                enabled = value != selectedItemState,
+                                onClick = { selectedItemState = value },
                                 role = Role.RadioButton
                             )
-                            .padding(16.dp),
+                            .padding(top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = value == selectedItem,
+                            selected = value == selectedItemState,
                             onClick = null
                         )
                         Text(
@@ -126,7 +95,100 @@ fun ReportFrequencySelectDialog(
                         )
                     }
                 }
+
+                // Custom Year
+                if (selectedItemState == ReportFrequency.CustomYear) {
+                    MonthSelector(
+                        date = dateState,
+                        onDateChange = { dateState = it }
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = { onDismiss() }
+            ) {
+                Text(stringResource(id = R.string.dialog_cancel))
+            }
+
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirm(selectedItemState, dateState)
+                }
+            ) {
+                Text(stringResource(id = R.string.dialog_ok))
             }
         }
+    )
+}
+
+@Composable
+private fun MonthSelector(
+    date: LocalDate,
+    onDateChange: (LocalDate) -> Unit
+) {
+    var yearMonthSelectorExpanded by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .padding(top = 8.dp)
+        .clickable { yearMonthSelectorExpanded = true }
+    ) {
+        val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = formatter.format(date.toDateWithoutTime()),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+
+        if (yearMonthSelectorExpanded) {
+            DropdownMenu(
+                expanded = yearMonthSelectorExpanded,
+                onDismissRequest = { yearMonthSelectorExpanded = false }
+            ) {
+                java.time.Month.values().forEach {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                formatter.format(
+                                    date
+                                        .withMonth(it.value)
+                                        .toDateWithoutTime()
+                                )
+                            )
+                        },
+                        onClick = {
+                            onDateChange(
+                                YearMonth.now()
+                                    .withMonth(it.value)
+                                    .atStartOfMonth()
+                            )
+                            yearMonthSelectorExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewReportFrequencySelectDialog() {
+    AppTheme {
+        ReportFrequencySelectDialog(
+            selectedItem = ReportFrequency.CustomYear,
+            LocalDate.now(),
+            onConfirm = { _, _ -> },
+            onDismiss = {}
+        )
     }
 }

@@ -2,12 +2,15 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import androidx.core.content.edit
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.useCases.backToMonth
 import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.time.YearMonth
 import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
@@ -271,6 +274,14 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             defaultFrequency.ordinal
         )]
     }
+
+    var yearStartMonth
+        get() = YearMonth.now().backToMonth(preferences.getInt(YearStartMonthName, 1))
+        set(value) {
+            preferences.edit {
+                putInt(YearStartMonthName, value.monthValue)
+            }
+        }
 
     fun setReportFrequency(reportFrequency: ReportFrequency) {
         preferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal).apply()
