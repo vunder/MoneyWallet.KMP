@@ -362,7 +362,32 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 13) }
+        if (version < 14) {
+            // Need to update report date range: update AllTheTime value
+            //   value 7 replace with 6
+            val reportPrefs =
+                context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                val className = reportPrefs.getString("Class$i", "")
+                val configName = reportPrefs.getString("ConfigName$i", "")
+                val prefs = context.getSharedPreferences(
+                    String.format(
+                        "Report_%s_%s",
+                        className,
+                        configName
+                    ),
+                    Context.MODE_PRIVATE
+                )
+                if (prefs.contains(ReportConfiguration.DateRangeName)) {
+                    val value = prefs.getInt(ReportConfiguration.DateRangeName, 0)
+                    if (value >= 7)
+                        prefs.edit {
+                            putInt(ReportConfiguration.DateRangeName, 6)
+                        }
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 14) }
     }
 
     fun readyToRestore(context: Context) {
