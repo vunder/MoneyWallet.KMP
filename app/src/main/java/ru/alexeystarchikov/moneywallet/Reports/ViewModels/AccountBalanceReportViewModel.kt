@@ -51,7 +51,7 @@ class AccountBalanceReportViewModel @Inject constructor(
                 SimpleDateFormat("d MMMM", Locale.getDefault())
 
             ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
+            ReportFrequency.Year, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         val items: MutableList<AccountChartItem> = ArrayList()

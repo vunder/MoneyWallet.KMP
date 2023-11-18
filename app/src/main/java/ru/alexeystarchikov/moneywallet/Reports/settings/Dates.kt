@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.kizitonwose.calendar.core.atStartOfMonth
 import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
 import com.maxkeppeler.sheets.calendar.CalendarDialog
 import com.maxkeppeler.sheets.calendar.models.CalendarConfig
@@ -36,14 +35,9 @@ import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.DateFormat
-import java.text.SimpleDateFormat
 import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: ReportConfiguration) =
@@ -53,7 +47,6 @@ fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: Repor
         ReportDateRange.Months3 -> stringResource(R.string.report_settings_dates_months3)
         ReportDateRange.HalfYear -> stringResource(R.string.report_settings_dates_half_year)
         ReportDateRange.Year -> stringResource(R.string.report_settings_dates_year)
-        ReportDateRange.CustomYear -> stringResource(R.string.report_settings_dates_custom_year)
         ReportDateRange.AllTheTime -> stringResource(R.string.report_settings_dates_all_the_time)
         ReportDateRange.Custom -> {
             val dates = arrayOfNulls<Date>(2)
@@ -84,7 +77,6 @@ fun DatesSelectDialog(
         R.string.report_settings_dates_months3,
         R.string.report_settings_dates_half_year,
         R.string.report_settings_dates_year,
-        R.string.report_settings_dates_custom_year,
         R.string.report_settings_dates_custom,
         R.string.report_settings_dates_all_the_time
     )
@@ -127,53 +119,6 @@ fun DatesSelectDialog(
                                     expanded = false
                                 }
                             )
-                        }
-                    }
-                }
-
-                // Custom Year
-                if (selectedIndex == ReportDateRange.CustomYear.ordinal) {
-                    var yearMonthSelectorExpanded by remember { mutableStateOf(false) }
-
-                    Box(modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { yearMonthSelectorExpanded = true }
-                    ) {
-                        val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                            Text(
-                                text = formatter.format(startDateState.toDateWithoutTime()),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-
-                        if (yearMonthSelectorExpanded) {
-                            DropdownMenu(
-                                expanded = yearMonthSelectorExpanded,
-                                onDismissRequest = { yearMonthSelectorExpanded = false }
-                            ) {
-                                java.time.Month.values().forEach {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                formatter.format(
-                                                    startDateState
-                                                        .withMonth(it.value)
-                                                        .toDateWithoutTime()
-                                                )
-                                            )
-                                        },
-                                        onClick = {
-                                            startDateState = YearMonth.now().withMonth(it.value)
-                                                .atStartOfMonth()
-                                            yearMonthSelectorExpanded = false
-                                        })
-                                }
-                            }
                         }
                     }
                 }

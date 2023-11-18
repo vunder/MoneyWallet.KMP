@@ -41,7 +41,7 @@ fun ReportLineChartView(
                         DateFormat.getDateInstance(DateFormat.SHORT)
 
                     ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-                    ReportFrequency.Year -> //, ReportFrequency.CustomYear ->
+                    ReportFrequency.Year, ReportFrequency.CustomYear ->
                         SimpleDateFormat("yyyy", Locale.getDefault())
                 }
 

@@ -339,6 +339,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         const val SplitCategoriesName = "SplitCategories"
         const val SplitProjectsName = "SplitProjects"
         const val WithoutTagsName = "WithoutTags"
+        const val YearStartMonthName = "YearStartMonth"
     }
 
     init {

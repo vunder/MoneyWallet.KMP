@@ -325,14 +325,14 @@ open class CustomReportViewModel @Inject constructor(
                 calendar.add(Calendar.YEAR, 1)
             }
 
-//            ReportFrequency.CustomYear -> {
-//                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
-//                    calendar.set(Calendar.DAY_OF_MONTH, 1)
-//                val month = configuration.preferences.getInt(ReportConfiguration.YearStartMonthName, 1) - 1
-//                if (calendar.get(Calendar.MONTH) != month)
-//                    calendar.set(Calendar.MONTH, month)
-//                calendar.add(Calendar.YEAR, 1)
-//            }
+            ReportFrequency.CustomYear -> {
+                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
+                    calendar.set(Calendar.DAY_OF_MONTH, 1)
+                val month = configuration.preferences.getInt(ReportConfiguration.YearStartMonthName, 1) - 1
+                if (calendar.get(Calendar.MONTH) != month)
+                    calendar.set(Calendar.MONTH, month)
+                calendar.add(Calendar.YEAR, 1)
+            }
         }
     }
 

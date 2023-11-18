@@ -29,7 +29,7 @@ fun getReportFrequencySettingsValue(value: ReportFrequency) =
             ReportFrequency.Week -> R.string.report_settings_report_frequency_week
             ReportFrequency.Month -> R.string.report_settings_report_frequency_month
             ReportFrequency.Year -> R.string.report_settings_report_frequency_year
-//            ReportFrequency.CustomYear -> R.string.report_settings_report_frequency_custom_year
+            ReportFrequency.CustomYear -> R.string.report_settings_report_frequency_custom_year
         }
     )
 
@@ -39,13 +39,60 @@ fun ReportFrequencySelectDialog(
     selectedItem: ReportFrequency,
     onSelect: (ReportFrequency?) -> Unit
 ) {
+    // Custom Year
+//    if (selectedIndex == ReportDateRange.CustomYear.ordinal) {
+//        var yearMonthSelectorExpanded by remember { mutableStateOf(false) }
+//
+//        Box(modifier = Modifier
+//            .fillMaxWidth()
+//            .clickable { yearMonthSelectorExpanded = true }
+//        ) {
+//            val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
+//            Column(modifier = Modifier.fillMaxWidth()) {
+//                Text(
+//                    text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
+//                    style = MaterialTheme.typography.labelMedium
+//                )
+//                Text(
+//                    text = formatter.format(startDateState.toDateWithoutTime()),
+//                    style = MaterialTheme.typography.bodyLarge
+//                )
+//            }
+//
+//            if (yearMonthSelectorExpanded) {
+//                DropdownMenu(
+//                    expanded = yearMonthSelectorExpanded,
+//                    onDismissRequest = { yearMonthSelectorExpanded = false }
+//                ) {
+//                    Month.values().forEach {
+//                        DropdownMenuItem(
+//                            text = {
+//                                Text(
+//                                    formatter.format(
+//                                        startDateState
+//                                            .withMonth(it.value)
+//                                            .toDateWithoutTime()
+//                                    )
+//                                )
+//                            },
+//                            onClick = {
+//                                startDateState = YearMonth.now().withMonth(it.value)
+//                                    .atStartOfMonth()
+//                                yearMonthSelectorExpanded = false
+//                            })
+//                    }
+//                }
+//            }
+//        }
+//    }
+
     val items = remember {
         mapOf(
             ReportFrequency.Day to R.string.report_settings_report_frequency_day,
             ReportFrequency.Week to R.string.report_settings_report_frequency_week,
             ReportFrequency.Month to R.string.report_settings_report_frequency_month,
             ReportFrequency.Year to R.string.report_settings_report_frequency_year,
-//            ReportFrequency.CustomYear to R.string.report_settings_report_frequency_custom_year
+            ReportFrequency.CustomYear to R.string.report_settings_report_frequency_custom_year
         )
     }
     AlertDialog(onDismissRequest = { onSelect(null) }) {
