@@ -24,9 +24,8 @@ class ReportConfigurationGetDateRangeUnitTest {
             2 to ReportDateRange.Months3,
             3 to ReportDateRange.HalfYear,
             4 to ReportDateRange.Year,
-            5 to ReportDateRange.CustomYear,
-            6 to ReportDateRange.Custom,
-            7 to ReportDateRange.AllTheTime
+            5 to ReportDateRange.Custom,
+            6 to ReportDateRange.AllTheTime
         )
         data.forEach {
             val mInput = it.key

@@ -833,7 +833,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Potvrzená transakce</string>
     <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
     <string name="report_settings_report_currency">Měna</string>
-    <string name="report_settings_report_frequency">Report frequency</string>
+    <string name="report_settings_report_frequency">Doba ohlášení</string>
     <string name="report_settings_report_frequency_day">Den</string>
     <string name="report_settings_report_frequency_week">Týden</string>
     <string name="report_settings_report_frequency_month">Měsíc</string>
