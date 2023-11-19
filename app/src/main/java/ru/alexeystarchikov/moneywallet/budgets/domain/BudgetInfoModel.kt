@@ -1,0 +1,13 @@
+package ru.alexeystarchikov.moneywallet.budgets.domain
+
+data class BudgetInfoModel(
+    val name: String,
+    val periodStart: String,
+    val periodEnd: String?,
+    val limit: String,
+    val spendStatus: AmountSpend,
+    val spend: String,
+    val spendPart: Float,
+    val leftStatus: AmountLeft,
+    val left: String
+)

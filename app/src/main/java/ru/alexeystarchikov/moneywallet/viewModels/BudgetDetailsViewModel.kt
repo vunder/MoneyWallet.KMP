@@ -7,13 +7,20 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.DateFormat
@@ -21,20 +28,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-enum class AmountLeft {
-    Unknown,
-    SpendOverdraft,
-    Left,
-    OverEarned,
-    NotEarned
-}
-
-enum class AmountSpend {
-    Unknown,
-    Spend,
-    Earned
-}
-
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
@@ -60,6 +54,39 @@ class BudgetDetailsViewModel @Inject constructor(
     val amountLeftStatus = mAmountLeftStatusFlow.asSharedFlow()
     val leftWithPeriodsHeader = mLeftWithPeriodsHeaderFlow.asSharedFlow()
     val leftWithPeriodsValue = mLeftWithPeriodsValueFlow.asSharedFlow()
+
+    private val _notificationsFlow = MutableSharedFlow<String>()
+    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
+    private val _budgetIdFlow = MutableStateFlow(emptyGuid())
+
+    private val _budgetFlow = _triggerFlow
+        .flatMapLatest { _budgetIdFlow }
+        .filter { it.isNotEmpty() }
+        .flatMapLatest { database.budgetDao.getLive(it) }
+        .filterNotNull()
+
+    val budgetInfo
+        get() = _budgetFlow
+            .map { budget ->
+                val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+                val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
+                val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
+                if (budgetChanged || (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart)) {
+                    budget.balance = budgetBalance
+                    budget.lastUpdate =
+                        Calendar.getInstance(Locale.getDefault()).time
+                    database.budgetDao.update(budget)
+                    return@map null
+                }
+                return@map budget
+            }
+            .filterNotNull()
+            .combine(database.currencyRepo.mainCurrency) { budget, currency ->
+                budget.toBudgetInfo(currency)
+            }
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
 
     fun setBudget(budget: Budget) {
         mBudget = budget
@@ -329,6 +356,71 @@ class BudgetDetailsViewModel @Inject constructor(
             }
         }
         statisticsData.emit(periods)
+    }
+
+    private fun Budget.toBudgetInfo(currency: Currency): BudgetInfoModel {
+        val amount = limit.subtract(balance)
+        val spendStatus: AmountSpend
+        val leftStatus: AmountLeft
+        if (limit < BigDecimal.ZERO) {
+            spendStatus = AmountSpend.Spend
+            leftStatus = if (amount > BigDecimal.ZERO) {
+                AmountLeft.SpendOverdraft
+            } else {
+                AmountLeft.Left
+            }
+        } else {
+            spendStatus = AmountSpend.Earned
+            leftStatus = if (amount < BigDecimal.ZERO) {
+                AmountLeft.OverEarned
+            } else {
+                AmountLeft.NotEarned
+            }
+        }
+        val progress = if (limit.abs().toDouble() > 1e-6)
+            balance!!
+                .divide(limit, MathContext.DECIMAL128)
+                .multiply(BigDecimal.valueOf(100))
+                .abs()
+                .toFloat() else 0f
+
+        val periods = getBudgetPeriodTitle(this)
+        return BudgetInfoModel(
+            name = this.name,
+            periodStart = periods.first,
+            periodEnd = periods.second,
+            limit = currency.amountToText(this.limit.abs()),
+            spendStatus = spendStatus,
+            spend = currency.amountToText(this.balance!!),
+            spendPart = progress,
+            leftStatus = leftStatus,
+            left = currency.amountToText(amount.abs())
+        )
+    }
+
+    private fun getBudgetPeriodTitle(budget: Budget): Pair<String, String?> {
+        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+        if (budget.type === BudgetType.Weekly) {
+            val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
+            return sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+        } else if (budget.type === BudgetType.Monthly) {
+            return if (budget.startDate == null && budget.endDate == null) {
+                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                sdf.format(budgetTypeHelper.dateStart) to null
+            } else {
+                val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
+                sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+            }
+        } else if (budget.type === BudgetType.Yearly) {
+            return if (budget.startDate == null && budget.endDate == null) {
+                val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
+                sdf.format(budgetTypeHelper.dateStart) to null
+            } else {
+                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+            }
+        } else
+            return "UNKNOWN" to null
     }
 
     class PeriodInfo(

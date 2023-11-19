@@ -4,6 +4,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.activityViewModels
@@ -16,11 +33,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -29,9 +49,8 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.viewModels.AmountLeft
-import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -40,7 +59,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class BudgetDetailsFragment : FragmentBase() {
+class BudgetDetailsFragment : ComposableFragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -48,6 +67,11 @@ class BudgetDetailsFragment : FragmentBase() {
     private var adapter: TransactionAdapter? = null
     private var _binding: FragmentBudgetDetailsBinding? = null
     private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -204,6 +228,127 @@ class BudgetDetailsFragment : FragmentBase() {
                     }.collect {}
                 }
             }
+        }
+    }
+
+    @Composable
+    override fun ComposableContent() {
+        val info by viewModel.budgetInfo.collectAsState()
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            BudgetInfo(info = info)
+        }
+    }
+
+    @Composable
+    fun BudgetInfo(info: BudgetInfoModel?) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = if (info?.periodEnd != null)
+                    stringResource(
+                        id = R.string.budget_details_period,
+                        info.periodStart,
+                        info.periodEnd
+                    )
+                else
+                    info?.periodStart ?: "",
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            NameValueRow(stringResource(id = R.string.budget_limit), info?.limit ?: "")
+
+            NameValueRow(
+                name = when (info?.spendStatus) {
+                    AmountSpend.Spend -> stringResource(R.string.budget_details_spend)
+                    AmountSpend.Earned -> stringResource(R.string.budget_details_earned)
+                    else -> "?"
+                },
+                value = info?.spend ?: ""
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                ValueText(
+                    text = String.format("%.2f%%", (info?.spendPart ?: 0f) * 100),
+                )
+            }
+
+            NameValueRow(
+                when (info?.leftStatus) {
+                    AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
+                    AmountLeft.Left -> stringResource(R.string.budget_details_left)
+                    AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
+                    AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                    else -> "?"
+                },
+                info?.left ?: ""
+            )
+
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                progress = info?.spendPart ?: 0f
+            )
+        }
+    }
+
+    @Composable
+    fun NameValueRow(name: String, value: String) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            NameText(name)
+            ValueText(value)
+        }
+    }
+
+    @Composable
+    fun NameText(text: String) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
+
+    @Composable
+    fun ValueText(text: String) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+
+    @Preview
+    @Composable
+    fun PreviewBudgetInfo() {
+        AppTheme {
+            BudgetInfo(
+                BudgetInfoModel(
+                    name = "Some budget",
+                    periodStart = "May 2023",
+                    periodEnd = "July 2023",
+                    limit = "$100,000",
+                    spendStatus = AmountSpend.Spend,
+                    spend = "$89,211.12",
+                    spendPart = .8912f,
+                    leftStatus = AmountLeft.NotEarned,
+                    left = "$23,123.45"
+                )
+            )
         }
     }
 
