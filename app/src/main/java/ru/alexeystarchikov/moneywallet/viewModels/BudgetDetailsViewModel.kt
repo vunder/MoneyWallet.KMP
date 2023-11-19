@@ -273,7 +273,7 @@ class BudgetDetailsViewModel @Inject constructor(
         var totalDiff = BigDecimal.ZERO
         for (i in 0..2) {
             when (budget.type) {
-                BudgetType.Weekly -> calendar.add(Calendar.DATE, -1)
+                BudgetType.Weekly -> calendar.add(Calendar.DATE, -7)
                 BudgetType.Monthly -> calendar.add(Calendar.MONTH, -1)
                 BudgetType.Yearly -> calendar.add(Calendar.YEAR, -1)
             }
