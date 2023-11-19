@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -9,7 +8,6 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
@@ -36,19 +34,9 @@ class BudgetDetailsViewModel @Inject constructor(
 ) : ViewModel() {
     private var mBudget: Budget? = null
     private val mBudgetFlow = MutableSharedFlow<Budget>()
-    private val mLimitFlow = MutableSharedFlow<BigDecimal>()
-    private val mAmountSpendStatusFlow = MutableSharedFlow<AmountSpend>()
-    private val mAmountSpendFlow = MutableSharedFlow<BigDecimal>()
-    private val mAmountLeftStatusFlow = MutableSharedFlow<AmountLeft>()
-    private val mAmountLeftFlow = MutableSharedFlow<BigDecimal>()
-    private val progressData = MutableSharedFlow<Double>()
-    private val statisticsData = MutableSharedFlow<List<PeriodInfo>>()
     private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
     private val mLeftWithPeriodsValueFlow = MutableSharedFlow<BigDecimal?>()
 
-    val mainCurrency = database.currencyRepo.mainCurrency
-    val budget = mBudgetFlow.asSharedFlow()
-    val limit = mLimitFlow.asSharedFlow()
     val leftWithPeriodsHeader = mLeftWithPeriodsHeaderFlow.asSharedFlow()
     val leftWithPeriodsValue = mLeftWithPeriodsValueFlow.asSharedFlow()
 
@@ -97,51 +85,6 @@ class BudgetDetailsViewModel @Inject constructor(
             }
 
     fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
-
-    fun setBudget(budget: Budget) {
-        mBudget = budget
-        viewModelScope.launch {
-            val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
-            val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
-            budget.balance = budgetBalance
-            if (budgetChanged) {
-                database.budgetDao.update(budget)
-            } else {
-                mBudgetFlow.emit(budget)
-                val amount = budget.limit.subtract(budget.balance)
-                if (budget.limit < BigDecimal.ZERO) {
-                    mAmountSpendStatusFlow.emit(AmountSpend.Spend)
-                    if (amount > BigDecimal.ZERO) {
-                        mAmountLeftStatusFlow.emit(AmountLeft.SpendOverdraft)
-                    } else {
-                        mAmountLeftStatusFlow.emit(AmountLeft.Left)
-                    }
-                } else {
-                    mAmountSpendStatusFlow.emit(AmountSpend.Earned)
-                    if (amount < BigDecimal.ZERO) {
-                        mAmountLeftStatusFlow.emit(AmountLeft.OverEarned)
-                    } else {
-                        mAmountLeftStatusFlow.emit(AmountLeft.NotEarned)
-                    }
-                }
-                mLimitFlow.emit(budget.limit.abs())
-                mAmountSpendFlow.emit(budget.balance!!.abs())
-                mAmountLeftFlow.emit(amount.abs())
-                progressData.emit(
-                    if (budget.limit.compareTo(BigDecimal.ZERO) != 0) budget.balance!!
-                        .divide(budget.limit, MathContext.DECIMAL128)
-                        .multiply(BigDecimal.valueOf(100))
-                        .abs()
-                        .toDouble() else 0.0
-                )
-                refreshPeriods()
-            }
-        }
-    }
-
-    fun progress(): SharedFlow<Double> {
-        return progressData
-    }
 
     fun transactions(): Flow<PagingData<Transaction>> = mBudgetFlow
         .map { (id, _, type, _, _, _, startDate, endDate) ->
@@ -447,7 +390,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 mLeftWithPeriodsValueFlow.emit(null)
             }
         }
-        statisticsData.emit(periods)
+//        statisticsData.emit(periods)
     }
 
     private fun Budget.toBudgetInfo(currency: Currency): BudgetInfoModel {
