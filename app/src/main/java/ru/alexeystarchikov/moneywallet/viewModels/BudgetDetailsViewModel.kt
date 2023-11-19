@@ -269,6 +269,8 @@ class BudgetDetailsViewModel @Inject constructor(
     private fun getStatistics(budget: Budget, currency: Currency): List<StatisticsModel> {
         val periods: MutableList<StatisticsModel> = ArrayList()
         val calendar = Calendar.getInstance(Locale.getDefault())
+        var totalAmount = BigDecimal.ZERO
+        var totalDiff = BigDecimal.ZERO
         for (i in 0..2) {
             when (budget.type) {
                 BudgetType.Weekly -> calendar.add(Calendar.DATE, -1)
@@ -311,6 +313,8 @@ class BudgetDetailsViewModel @Inject constructor(
 
             val amountDiff = amount.subtract(budget.limit)
             val isDiffPositive = amountDiff >= BigDecimal.ZERO
+            totalAmount += amount
+            totalDiff += amountDiff
             periods.add(
                 StatisticsModel(
                     period = period,
@@ -323,6 +327,14 @@ class BudgetDetailsViewModel @Inject constructor(
                 )
             )
         }
+        periods.add(
+            StatisticsModel(
+                period = "",
+                amount = "",
+                amountDiff = currency.amountToText(totalDiff),
+                isDiffPositive = totalDiff >= BigDecimal.ZERO
+            )
+        )
 //        if (total.compareTo(BigDecimal.ZERO) != 0) {
 //            val pi = PeriodInfo()
 //            pi.amountDiff = total
