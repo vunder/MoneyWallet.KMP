@@ -405,7 +405,7 @@ class BudgetDetailsViewModel @Inject constructor(
             return sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
         } else if (budget.type === BudgetType.Monthly) {
             return if (budget.startDate == null && budget.endDate == null) {
-                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                val sdf = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
                 sdf.format(budgetTypeHelper.dateStart) to null
             } else {
                 val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
@@ -416,7 +416,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
                 sdf.format(budgetTypeHelper.dateStart) to null
             } else {
-                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                val sdf = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
                 sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
             }
         } else
