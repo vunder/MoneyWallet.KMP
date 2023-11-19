@@ -48,10 +48,6 @@ class BudgetDetailsViewModel @Inject constructor(
     val mainCurrency = database.currencyRepo.mainCurrency
     val budget = mBudgetFlow.asSharedFlow()
     val limit = mLimitFlow.asSharedFlow()
-    val amountSpend = mAmountSpendFlow.asSharedFlow()
-    val amountSpendStatus = mAmountSpendStatusFlow.asSharedFlow()
-    val amountLeft = mAmountLeftFlow.asSharedFlow()
-    val amountLeftStatus = mAmountLeftStatusFlow.asSharedFlow()
     val leftWithPeriodsHeader = mLeftWithPeriodsHeaderFlow.asSharedFlow()
     val leftWithPeriodsValue = mLeftWithPeriodsValueFlow.asSharedFlow()
 
@@ -62,6 +58,7 @@ class BudgetDetailsViewModel @Inject constructor(
     private val _budgetFlow = _triggerFlow
         .flatMapLatest { _budgetIdFlow }
         .filter { it.isNotEmpty() }
+        .distinctUntilChanged()
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
 
@@ -84,7 +81,6 @@ class BudgetDetailsViewModel @Inject constructor(
             .combine(database.currencyRepo.mainCurrency) { budget, currency ->
                 budget.toBudgetInfo(currency)
             }
-            .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
 
