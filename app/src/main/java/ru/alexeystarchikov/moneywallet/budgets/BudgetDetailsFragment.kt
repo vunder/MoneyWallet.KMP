@@ -145,6 +145,20 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
                 Spacer(modifier = Modifier.padding(top = 8.dp))
                 statistics.forEach { BudgetStatisticsRow(it) }
 
+                val inf by viewModel.infoWithPeriods.collectAsState()
+                if (inf != null && inf!!.first != AmountLeft.Unknown && inf!!.second.isNotBlank()) {
+                    NameValueRow(
+                        name = when (inf!!.first) {
+                            AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
+                            AmountLeft.Left -> stringResource(R.string.budget_details_left)
+                            AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
+                            AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                            else -> ""
+                        },
+                        value = inf!!.second
+                    )
+                }
+
                 val transactions by viewModel.transactions.collectAsState(emptyList())
                 LazyColumn(
                     modifier = Modifier
