@@ -68,48 +68,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 
-//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-//        super.onViewCreated(view, savedInstanceState)
-//
-//        viewLifecycleOwner.lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-//                launch {
-//                    viewModel.leftWithPeriodsHeader.collect {
-//                        binding.leftWithPeriodsTitle.text = when (it) {
-//                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
-//                            AmountLeft.Left -> getString(R.string.budget_details_left)
-//                            AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
-//                            AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
-//                            else -> ""
-//                        }
-//
-//                        binding.leftWithPeriodsTitle.visibility =
-//                            if (it == AmountLeft.Unknown) View.GONE else View.VISIBLE
-//                    }
-//                }
-//                launch {
-//                    combine(mainCurrency, viewModel.leftWithPeriodsValue) { currency, value ->
-//                        if (value != null) {
-//                            binding.leftWithPeriodsValue.visibility = View.VISIBLE
-//                            binding.leftWithPeriodsValue.text =
-//                                (if (value >= BigDecimal.ZERO) "+" else "-") + currency.amountToText(
-//                                    value.abs()
-//                                )
-//                            binding.leftWithPeriodsValue.setTextColor(
-//                                ContextCompat.getColor(
-//                                    requireContext(),
-//                                    if (value >= BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative
-//                                )
-//                            )
-//                        } else {
-//                            binding.leftWithPeriodsValue.visibility = View.GONE
-//                        }
-//                    }.collect {}
-//                }
-//            }
-//        }
-//    }
-
     @Composable
     override fun ComposableContent() {
         val info by viewModel.budgetInfo.collectAsState(initial = null)
