@@ -33,7 +33,6 @@ class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private var mBudget: Budget? = null
-    private val mBudgetFlow = MutableSharedFlow<Budget>()
     private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
     private val mLeftWithPeriodsValueFlow = MutableSharedFlow<BigDecimal?>()
 
@@ -86,7 +85,7 @@ class BudgetDetailsViewModel @Inject constructor(
 
     fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
 
-    fun transactions(): Flow<PagingData<Transaction>> = mBudgetFlow
+    fun transactions(): Flow<PagingData<Transaction>> = _budgetFlow
         .map { (id, _, type, _, _, _, startDate, endDate) ->
             val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
             database.transactionDao.getTransactions(
