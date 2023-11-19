@@ -274,10 +274,11 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
         ) {
             Text(text = row.period.ifBlank { stringResource(id = R.string.total) })
             Row {
-                Text(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    text = row.amount
-                )
+                if (row.amount.isNotBlank())
+                    Text(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        text = row.amount
+                    )
                 Text(
                     text = row.amountDiff,
                     color = if (row.isDiffPositive)

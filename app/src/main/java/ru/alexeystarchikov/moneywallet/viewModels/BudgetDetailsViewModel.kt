@@ -327,14 +327,18 @@ class BudgetDetailsViewModel @Inject constructor(
                 )
             )
         }
-        periods.add(
-            StatisticsModel(
-                period = "",
-                amount = "",
-                amountDiff = currency.amountToText(totalDiff),
-                isDiffPositive = totalDiff >= BigDecimal.ZERO
+        if (totalDiff.abs().toDouble() > 1e-6) {
+            periods.add(
+                StatisticsModel(
+                    period = "",
+                    amount = "",
+                    amountDiff = (if (totalDiff >= BigDecimal.ZERO) "+" else "") + currency.amountToText(
+                        totalDiff
+                    ),
+                    isDiffPositive = totalDiff >= BigDecimal.ZERO
+                )
             )
-        )
+        }
 //        if (total.compareTo(BigDecimal.ZERO) != 0) {
 //            val pi = PeriodInfo()
 //            pi.amountDiff = total
