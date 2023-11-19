@@ -70,8 +70,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
-        val info by viewModel.budgetInfo.collectAsState(initial = null)
-
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(onClick = {
@@ -83,67 +81,81 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
                 }
             }
         ) { innerPaddings ->
-            Column(
+            val info by viewModel.budgetInfo.collectAsState(initial = null)
+            val statistics by viewModel.statistics.collectAsState(initial = emptyList())
+            val periodsInfo by viewModel.infoWithPeriods.collectAsState()
+            val transactions by viewModel.transactions.collectAsState(emptyList())
+
+            if (info != null) {
+                val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                actionBar?.title = stringResource(
+                    R.string.budget_details_title,
+                    info!!.name.replace("\"", "\\\"")
+                )
+            }
+
+            LazyColumn(
                 modifier = Modifier
                     .padding(innerPaddings)
                     .fillMaxSize()
                     .padding(16.dp)
             ) {
-                if (info != null) {
-                    val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
-                    actionBar?.title = stringResource(
-                        R.string.budget_details_title,
-                        info!!.name.replace("\"", "\\\"")
-                    )
-
-                    BudgetInfo(info = info!!)
+                info?.let {
+                    item {
+                        BudgetInfo(info = it)
+                    }
                 }
 
-                val statistics by viewModel.statistics.collectAsState(initial = emptyList())
-                Spacer(modifier = Modifier.padding(top = 8.dp))
-                statistics.forEach { BudgetStatisticsRow(it) }
+                item {
+                    Spacer(modifier = Modifier.padding(top = 8.dp))
+                }
+                items(items = statistics) { BudgetStatisticsRow(it) }
 
-                val inf by viewModel.infoWithPeriods.collectAsState()
-                if (inf != null && inf!!.first != AmountLeft.Unknown && inf!!.second.isNotBlank()) {
-                    NameValueRow(
-                        name = when (inf!!.first) {
-                            AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
-                            AmountLeft.Left -> stringResource(R.string.budget_details_left)
-                            AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
-                            AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
-                            else -> ""
-                        },
-                        value = inf!!.second
-                    )
+                periodsInfo?.let {
+                    if (it.first != AmountLeft.Unknown && it.second.isNotBlank()) {
+                        item {
+                            NameValueRow(
+                                name = when (it.first) {
+                                    AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
+                                    AmountLeft.Left -> stringResource(R.string.budget_details_left)
+                                    AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
+                                    AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                                    else -> ""
+                                },
+                                value = it.second
+                            )
+                        }
+                    }
                 }
 
-                val transactions by viewModel.transactions.collectAsState(emptyList())
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                ) {
+                if (transactions.isNotEmpty())
+                    item {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                        )
+                    }
 //                if (transactions.isNotEmpty()) {
 //                    item {
 //                        Text(text = stringResource(id = R.string.prefs_transactions))
 //                    }
 //                }
-                    items(
-                        items = transactions,
-                        key = { it.transaction.id }
-                    ) { item ->
-                        TransactionListItem(
-                            item = item,
-                            formatDateProvider = { date -> _dateFormat.format(date) },
-                            formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
-                        ) {
-                            startActivity(
-                                TransactionActivity.newIntent(
-                                    requireContext(),
-                                    item.transaction.id
-                                )
+                items(
+                    items = transactions,
+                    key = { it.transaction.id }
+                ) { item ->
+                    TransactionListItem(
+                        item = item,
+                        formatDateProvider = { date -> _dateFormat.format(date) },
+                        formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
+                    ) {
+                        startActivity(
+                            TransactionActivity.newIntent(
+                                requireContext(),
+                                item.transaction.id
                             )
-                        }
+                        )
                     }
                 }
             }
