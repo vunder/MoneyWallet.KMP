@@ -1,261 +1,301 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.budgets.BudgetActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetDetailsBinding
-import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
-import ru.alexeystarchikov.moneywallet.models.Budget
-import ru.alexeystarchikov.moneywallet.models.BudgetType
-import ru.alexeystarchikov.moneywallet.recyclerView.TransactionAdapter
-import ru.alexeystarchikov.moneywallet.viewModels.AmountLeft
-import ru.alexeystarchikov.moneywallet.viewModels.AmountSpend
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
-import javax.inject.Inject
 
 @AndroidEntryPoint
-class BudgetDetailsFragment : FragmentBase() {
-    @Inject
-    lateinit var database: MoneyWalletDatabase
-
+class BudgetDetailsFragment : ComposableFragmentBase() {
     private val viewModel: BudgetDetailsViewModel by activityViewModels()
-    private var adapter: TransactionAdapter? = null
-    private var _binding: FragmentBudgetDetailsBinding? = null
-    private val binding get() = _binding!!
+    private lateinit var _dateFormat: SimpleDateFormat
+    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var _showTime = false
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        // Inflate the layout for this fragment
-        _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
-        if (arguments != null) {
-            lifecycleScope.launch {
-                database.budgetDao.getLive(requireArguments().getUUID(ARG_BUDGET_ID))
-                    .filterNotNull()
-                    .collect { budget ->
-                        viewModel.setBudget(budget)
-                        val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
-                        actionBar?.title = String.format(
-                            Locale.getDefault(),
-                            getString(R.string.budget_details_title),
-                            budget.name.replace("\"", "\\\"")
-                        )
-                    }
-            }
-            binding.budgetDetailsEdit.setOnClickListener {
-                val budgetIntent = newIntent(context, requireArguments().getUUID(ARG_BUDGET_ID))
-                startActivity(budgetIntent)
-            }
-        }
-        binding.budgetDetailsTransactions.layoutManager = LinearLayoutManager(context)
-        adapter = TransactionAdapter(
-            requireContext(),
-            database,
-            ::editTransactionClick,
-            null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
+        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+        _dateFormat = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
         )
-        binding.budgetDetailsTransactions.adapter = adapter
-
-        val actionBar = (activity as SingleFragmentActivity).supportActionBar!!
-        val window = requireActivity().window
-        val decor = window.decorView
-
-        val views = ArrayList<View>()
-        decor.findViewsWithText(views, actionBar.title, View.FIND_VIEWS_WITH_TEXT)
-
-        ViewCompat.setTransitionName(views[0], "name")
-        ViewCompat.setTransitionName(binding.budgetDetailsPeriod, "period")
-        ViewCompat.setTransitionName(binding.budgetDetailsLimit, "limit")
-        ViewCompat.setTransitionName(binding.budgetDetailsSpend, "balance")
-        ViewCompat.setTransitionName(binding.budgetDetailsPercent, "percent")
-//        ViewCompat.setTransitionName(binding.budgetDetailsProgress, "progress")
-
-        return binding.root
+        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    @Composable
+    override fun ComposableContent() {
+        val info by viewModel.budgetInfo.collectAsState(initial = null)
 
-        val mainCurrency = viewModel.mainCurrency.onEach {
-            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch {
-                    viewModel.budget.collect { updateBudgetPeriodTitle(it) }
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(onClick = {
+                    val budgetIntent =
+                        BudgetActivity.newIntent(context, requireArguments().getUUID(ARG_BUDGET_ID))
+                    startActivity(budgetIntent)
+                }) {
+                    Icon(Icons.Default.Edit, "")
                 }
-                launch {
-                    combine(mainCurrency, viewModel.limit) { currency, limit ->
-                        currency.amountToText(limit)
-                    }.collect { binding.budgetDetailsLimit.text = it }
-                }
-                launch {
-                    viewModel.amountSpendStatus.collect {
-                        binding.budgetDetailsSpendHeader.text = when (it) {
-                            AmountSpend.Spend -> getString(R.string.budget_details_spend)
-                            AmountSpend.Earned -> getString(R.string.budget_details_earned)
-                            else -> ""
-                        }
-                    }
-                }
-                launch {
-                    combine(mainCurrency, viewModel.amountSpend) { currency, limit ->
-                        currency.amountToText(limit)
-                    }.collect { binding.budgetDetailsSpend.text = it }
-                }
-                launch {
-                    viewModel.amountLeftStatus.collect {
-                        binding.budgetDetailsLeftHeader.text = when (it) {
-                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
-                            AmountLeft.Left -> getString(R.string.budget_details_left)
-                            AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
-                            AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
-                            else -> ""
-                        }
-                    }
-                }
-                launch {
-                    combine(mainCurrency, viewModel.amountLeft) { currency, limit ->
-                        currency.amountToText(limit)
-                    }.collect { binding.budgetDetailsLeft.text = it }
-                }
-                launch {
-                    viewModel.progress().collect { x: Double ->
-                        binding.budgetDetailsProgress.progress = x.toInt()
-                        binding.budgetDetailsPercent.text =
-                            String.format(Locale.getDefault(), "%.2f%%", x)
-                    }
-                }
-                launch {
-                    viewModel.transactions().collect {
-                        adapter?.submitData(it)
-                    }
-                }
-                launch {
-                    val adapterFlow = mainCurrency.onEach {
-                        val statisticsAdapter = BudgetStatisticsAdapter(it)
-                        binding.budgetDetailsStatistics.adapter = statisticsAdapter
-                    }
-                    combine(adapterFlow, viewModel.statistics()) { _, list -> list }
-                        .collect {
-                            (binding.budgetDetailsStatistics.adapter as BudgetStatisticsAdapter).setItems(
-                                it
-                            )
-                        }
-                }
-                launch {
-                    viewModel.leftWithPeriodsHeader.collect {
-                        binding.leftWithPeriodsTitle.text = when (it) {
-                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
-                            AmountLeft.Left -> getString(R.string.budget_details_left)
-                            AmountLeft.OverEarned -> getString(R.string.budget_details_over_earned)
-                            AmountLeft.NotEarned -> getString(R.string.budget_details_not_earned)
-                            else -> ""
-                        }
+            }
+        ) { innerPaddings ->
+            Column(
+                modifier = Modifier
+                    .padding(innerPaddings)
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                if (info != null) {
+                    val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                    actionBar?.title = stringResource(
+                        R.string.budget_details_title,
+                        info!!.name.replace("\"", "\\\"")
+                    )
 
-                        binding.leftWithPeriodsTitle.visibility =
-                            if (it == AmountLeft.Unknown) View.GONE else View.VISIBLE
-                    }
+                    BudgetInfo(info = info!!)
                 }
-                launch {
-                    combine(mainCurrency, viewModel.leftWithPeriodsValue) { currency, value ->
-                        if (value != null) {
-                            binding.leftWithPeriodsValue.visibility = View.VISIBLE
-                            binding.leftWithPeriodsValue.text =
-                                (if (value >= BigDecimal.ZERO) "+" else "-") + currency.amountToText(
-                                    value.abs()
-                                )
-                            binding.leftWithPeriodsValue.setTextColor(
-                                ContextCompat.getColor(
+
+                val statistics by viewModel.statistics.collectAsState(initial = emptyList())
+                Spacer(modifier = Modifier.padding(top = 8.dp))
+                statistics.forEach { BudgetStatisticsRow(it) }
+
+                val inf by viewModel.infoWithPeriods.collectAsState()
+                if (inf != null && inf!!.first != AmountLeft.Unknown && inf!!.second.isNotBlank()) {
+                    NameValueRow(
+                        name = when (inf!!.first) {
+                            AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
+                            AmountLeft.Left -> stringResource(R.string.budget_details_left)
+                            AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
+                            AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                            else -> ""
+                        },
+                        value = inf!!.second
+                    )
+                }
+
+                val transactions by viewModel.transactions.collectAsState(emptyList())
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
+//                if (transactions.isNotEmpty()) {
+//                    item {
+//                        Text(text = stringResource(id = R.string.prefs_transactions))
+//                    }
+//                }
+                    items(
+                        items = transactions,
+                        key = { it.transaction.id }
+                    ) { item ->
+                        TransactionListItem(
+                            item = item,
+                            formatDateProvider = { date -> _dateFormat.format(date) },
+                            formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
+                        ) {
+                            startActivity(
+                                TransactionActivity.newIntent(
                                     requireContext(),
-                                    if (value >= BigDecimal.ZERO) R.color.amountPositive else R.color.amountNegative
+                                    item.transaction.id
                                 )
                             )
-                        } else {
-                            binding.leftWithPeriodsValue.visibility = View.GONE
                         }
-                    }.collect {}
+                    }
                 }
             }
         }
     }
 
-    private fun updateBudgetPeriodTitle(budget: Budget) {
-        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-        if (budget.type === BudgetType.Weekly) {
-            val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
-            binding.budgetDetailsPeriod.text =
-                String.format(
-                    Locale.getDefault(),
-                    getString(R.string.budget_details_period),
-                    sdf.format(budgetTypeHelper.dateStart),
-                    sdf.format(budgetTypeHelper.budgetDateEnd)
+    @Composable
+    fun BudgetInfo(info: BudgetInfoModel) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = if (info.periodEnd != null)
+                    stringResource(
+                        id = R.string.budget_details_period,
+                        info.periodStart,
+                        info.periodEnd
+                    )
+                else
+                    info.periodStart,
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            NameValueRow(stringResource(id = R.string.budget_limit), info.limit)
+
+            NameValueRow(
+                name = when (info.spendStatus) {
+                    AmountSpend.Spend -> stringResource(R.string.budget_details_spend)
+                    AmountSpend.Earned -> stringResource(R.string.budget_details_earned)
+                    else -> "?"
+                },
+                value = info.spend
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                ValueText(
+                    text = String.format("%.2f%%", info.spendPart * 100),
                 )
-        } else if (budget.type === BudgetType.Monthly) {
-            if (budget.startDate == null && budget.endDate == null) {
-                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                binding.budgetDetailsPeriod.text = sdf.format(budgetTypeHelper.dateStart)
-            } else {
-                val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                binding.budgetDetailsPeriod.text =
-                    String.format(
-                        Locale.getDefault(),
-                        getString(R.string.budget_details_period),
-                        sdf.format(budgetTypeHelper.dateStart),
-                        sdf.format(budgetTypeHelper.budgetDateEnd)
-                    )
             }
-        } else if (budget.type === BudgetType.Yearly) {
-            if (budget.startDate == null && budget.endDate == null) {
-                val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
-                binding.budgetDetailsPeriod.text = sdf.format(budgetTypeHelper.dateStart)
-            } else {
-                val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                binding.budgetDetailsPeriod.text =
-                    String.format(
-                        Locale.getDefault(),
-                        getString(R.string.budget_details_period),
-                        sdf.format(budgetTypeHelper.dateStart),
-                        sdf.format(budgetTypeHelper.budgetDateEnd)
+
+            NameValueRow(
+                when (info.leftStatus) {
+                    AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
+                    AmountLeft.Left -> stringResource(R.string.budget_details_left)
+                    AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
+                    AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                    else -> "?"
+                },
+                info.left
+            )
+
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                progress = info.spendPart
+            )
+        }
+    }
+
+    @Composable
+    fun NameValueRow(name: String, value: String) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            NameText(name)
+            ValueText(value)
+        }
+    }
+
+    @Composable
+    fun NameText(text: String) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
+
+    @Composable
+    fun ValueText(text: String) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+
+    @Composable
+    fun BudgetStatisticsRow(row: StatisticsModel) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = row.period.ifBlank { stringResource(id = R.string.total) })
+            Row {
+                if (row.amount.isNotBlank())
+                    Text(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        text = row.amount
                     )
+                Text(
+                    text = row.amountDiff,
+                    color = if (row.isDiffPositive)
+                        customColors.amountPositiveColor
+                    else
+                        customColors.amountNegativeColor
+                )
             }
         }
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
+    @Preview
+    @Composable
+    fun PreviewBudgetInfo() {
+        AppTheme {
+            BudgetInfo(
+                BudgetInfoModel(
+                    name = "Some budget",
+                    periodStart = "May 2023",
+                    periodEnd = "July 2023",
+                    limit = "$100,000",
+                    spendStatus = AmountSpend.Spend,
+                    spend = "$89,211.12",
+                    spendPart = .8912f,
+                    leftStatus = AmountLeft.NotEarned,
+                    left = "$23,123.45"
+                )
+            )
+        }
     }
 
-    private fun editTransactionClick(id: UUID) =
-        startActivity(TransactionActivity.newIntent(requireContext(), id))
+    @Preview
+    @Composable
+    fun PreviewBudgetStatisticsRow() {
+        AppTheme {
+            BudgetStatisticsRow(
+                StatisticsModel(
+                    "01.11 - 30.11",
+                    "$100.10",
+                    "+$3.99",
+                    isDiffPositive = true
+                )
+            )
+        }
+    }
 
     companion object {
         private const val ARG_BUDGET_ID = "BUDGET_ID"

@@ -380,9 +380,9 @@ object PreferencesHelper {
                 )
                 if (prefs.contains(ReportConfiguration.DateRangeName)) {
                     val value = prefs.getInt(ReportConfiguration.DateRangeName, 0)
-                    if (value >= 7)
+                    if (value >= 6)
                         prefs.edit {
-                            putInt(ReportConfiguration.DateRangeName, 6)
+                            putInt(ReportConfiguration.DateRangeName, value - 1)
                         }
                 }
             }
