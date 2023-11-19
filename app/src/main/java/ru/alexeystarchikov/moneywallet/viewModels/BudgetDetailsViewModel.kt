@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -52,13 +53,12 @@ class BudgetDetailsViewModel @Inject constructor(
     val leftWithPeriodsValue = mLeftWithPeriodsValueFlow.asSharedFlow()
 
     private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
     private val _budgetIdFlow = MutableStateFlow(emptyGuid())
-
-    private val _budgetFlow = _triggerFlow
+    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
         .flatMapLatest { _budgetIdFlow }
         .filter { it.isNotEmpty() }
-        .distinctUntilChanged()
+
+    private val _budgetFlow = _triggerFlow
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
 
@@ -80,6 +80,20 @@ class BudgetDetailsViewModel @Inject constructor(
             .filterNotNull()
             .combine(database.currencyRepo.mainCurrency) { budget, currency ->
                 budget.toBudgetInfo(currency)
+            }
+
+    val statistics
+        get() = _budgetFlow
+            .filter { it.balance != null }
+            .distinctUntilChanged { old, new ->
+                old.balance != new.balance
+                        && old.limit == new.limit
+                        && old.type == new.type
+                        && old.startDate == new.startDate
+                        && old.endDate == new.endDate
+            }
+            .combine(database.currencyRepo.mainCurrency) { budget, currency ->
+                getStatistics(budget, currency)
             }
 
     fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
@@ -127,10 +141,6 @@ class BudgetDetailsViewModel @Inject constructor(
 
     fun progress(): SharedFlow<Double> {
         return progressData
-    }
-
-    fun statistics(): SharedFlow<List<PeriodInfo>> {
-        return statisticsData
     }
 
     fun transactions(): Flow<PagingData<Transaction>> = mBudgetFlow
@@ -279,6 +289,92 @@ class BudgetDetailsViewModel @Inject constructor(
         return builder.toString()
     }
 
+    private fun getStatistics(budget: Budget, currency: Currency): List<StatisticsModel> {
+        val periods: MutableList<StatisticsModel> = ArrayList()
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        for (i in 0..2) {
+            when (budget.type) {
+                BudgetType.Weekly -> calendar.add(Calendar.DATE, -1)
+                BudgetType.Monthly -> calendar.add(Calendar.MONTH, -1)
+                BudgetType.Yearly -> calendar.add(Calendar.YEAR, -1)
+            }
+            val helper =
+                BudgetTypeHelper(
+                    budget.type,
+                    budget.startDate,
+                    budget.endDate,
+                    calendar.time
+                )
+            val period = when (budget.type) {
+                BudgetType.Weekly -> {
+                    val sdf: DateFormat = SimpleDateFormat("dd MMMM", Locale.getDefault())
+                    String.format(
+                        "%s - %s",
+                        sdf.format(helper.dateStart),
+                        sdf.format(helper.budgetDateEnd)
+                    )
+                }
+
+                BudgetType.Monthly -> SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(
+                    helper.dateStart
+                )
+
+                BudgetType.Yearly -> SimpleDateFormat(
+                    "yyyy",
+                    Locale.getDefault()
+                ).format(helper.dateStart)
+            }
+            val amount = BudgetBalanceHelper.getBudgetBalance(
+                budget.id,
+                database,
+                helper.dateStart,
+                helper.dateEnd
+            )
+            if (amount.compareTo(BigDecimal.ZERO) == 0) continue
+
+            val amountDiff = amount.subtract(budget.limit)
+            val isDiffPositive = amountDiff >= BigDecimal.ZERO
+            periods.add(
+                StatisticsModel(
+                    period = period,
+                    amount = currency.amountToText(amount),
+                    amountDiff = if (isDiffPositive)
+                        "+" + currency.amountToText(amountDiff)
+                    else
+                        currency.amountToText(amountDiff),
+                    isDiffPositive = isDiffPositive
+                )
+            )
+        }
+//        if (total.compareTo(BigDecimal.ZERO) != 0) {
+//            val pi = PeriodInfo()
+//            pi.amountDiff = total
+//            periods.add(pi)
+//            if (mBudget!!.limit.compareTo(BigDecimal.ZERO) != 0) {
+//                var amount =
+//                    if (mBudget!!.limit < BigDecimal.ZERO) mBudget!!.limit.subtract(mBudget!!.balance) else mBudget!!.limit.add(
+//                        mBudget!!.balance
+//                    )
+//                amount = amount.subtract(total)
+//                if (mBudget!!.limit < BigDecimal.ZERO) {
+//                    mLeftWithPeriodsHeaderFlow.emit(
+//                        if (amount > BigDecimal.ZERO) AmountLeft.SpendOverdraft else AmountLeft.Left
+//                    )
+//                    mLeftWithPeriodsValueFlow.emit(amount.abs())
+//                } else {
+//                    mLeftWithPeriodsHeaderFlow.emit(
+//                        if (amount < BigDecimal.ZERO) AmountLeft.OverEarned else AmountLeft.NotEarned
+//                    )
+//                    mLeftWithPeriodsValueFlow.emit(amount.abs().negate())
+//                }
+//            } else {
+//                mLeftWithPeriodsHeaderFlow.emit(AmountLeft.Unknown)
+//                mLeftWithPeriodsValueFlow.emit(null)
+//            }
+//        }
+        return periods
+    }
+
     private suspend fun refreshPeriods() {
         val periods: MutableList<PeriodInfo> = ArrayList()
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -308,7 +404,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 }
 
                 BudgetType.Monthly -> pi.period =
-                    SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(helper.dateStart)
+                    SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(helper.dateStart)
 
                 BudgetType.Yearly -> pi.period =
                     SimpleDateFormat("yyyy", Locale.getDefault()).format(helper.dateStart)
@@ -376,7 +472,6 @@ class BudgetDetailsViewModel @Inject constructor(
         val progress = if (limit.abs().toDouble() > 1e-6)
             balance!!
                 .divide(limit, MathContext.DECIMAL128)
-                .multiply(BigDecimal.valueOf(100))
                 .abs()
                 .toFloat() else 0f
 
@@ -387,7 +482,7 @@ class BudgetDetailsViewModel @Inject constructor(
             periodEnd = periods.second,
             limit = currency.amountToText(this.limit.abs()),
             spendStatus = spendStatus,
-            spend = currency.amountToText(this.balance!!),
+            spend = currency.amountToText(this.balance!!.abs()),
             spendPart = progress,
             leftStatus = leftStatus,
             left = currency.amountToText(amount.abs())

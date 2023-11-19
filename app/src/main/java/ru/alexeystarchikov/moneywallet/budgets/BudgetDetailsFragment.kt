@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,11 +28,12 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import java.util.Locale
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -94,18 +97,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
 //                    }
 //                }
 //                launch {
-//                    val adapterFlow = mainCurrency.onEach {
-//                        val statisticsAdapter = BudgetStatisticsAdapter(it)
-//                        binding.budgetDetailsStatistics.adapter = statisticsAdapter
-//                    }
-//                    combine(adapterFlow, viewModel.statistics()) { _, list -> list }
-//                        .collect {
-//                            (binding.budgetDetailsStatistics.adapter as BudgetStatisticsAdapter).setItems(
-//                                it
-//                            )
-//                        }
-//                }
-//                launch {
 //                    viewModel.leftWithPeriodsHeader.collect {
 //                        binding.leftWithPeriodsTitle.text = when (it) {
 //                            AmountLeft.SpendOverdraft -> getString(R.string.budget_details_spend_overdraft)
@@ -146,20 +137,31 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
     override fun ComposableContent() {
         val info by viewModel.budgetInfo.collectAsState(initial = null)
 
-        if (info != null) {
-            val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
-            actionBar?.title = String.format(
-                Locale.getDefault(),
-                getString(R.string.budget_details_title),
-                info!!.name.replace("\"", "\\\"")
-            )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            if (info != null) {
+                val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                actionBar?.title = stringResource(
+                    R.string.budget_details_title,
+                    info!!.name.replace("\"", "\\\"")
+                )
 
-            Column(
+                BudgetInfo(info = info!!)
+            }
+
+            val statistics by viewModel.statistics.collectAsState(initial = emptyList())
+
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(top = 8.dp)
             ) {
-                BudgetInfo(info = info!!)
+                items(items = statistics) {
+                    BudgetStatisticsRow(it)
+                }
             }
         }
     }
@@ -252,6 +254,29 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
         )
     }
 
+    @Composable
+    fun BudgetStatisticsRow(row: StatisticsModel) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = row.period.ifBlank { stringResource(id = R.string.total) })
+            Row {
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    text = row.amount
+                )
+                Text(
+                    text = row.amountDiff,
+                    color = if (row.isDiffPositive)
+                        customColors.amountPositiveColor
+                    else
+                        customColors.amountNegativeColor
+                )
+            }
+        }
+    }
+
     @Preview
     @Composable
     fun PreviewBudgetInfo() {
@@ -267,6 +292,21 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
                     spendPart = .8912f,
                     leftStatus = AmountLeft.NotEarned,
                     left = "$23,123.45"
+                )
+            )
+        }
+    }
+
+    @Preview
+    @Composable
+    fun PreviewBudgetStatisticsRow() {
+        AppTheme {
+            BudgetStatisticsRow(
+                StatisticsModel(
+                    "01.11 - 30.11",
+                    "$100.10",
+                    "+$3.99",
+                    isDiffPositive = true
                 )
             )
         }
