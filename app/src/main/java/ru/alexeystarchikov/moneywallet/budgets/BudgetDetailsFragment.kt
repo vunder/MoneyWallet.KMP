@@ -4,12 +4,19 @@ import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -52,6 +59,7 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
         super.onCreate(savedInstanceState)
 
         viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
+        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         _dateFormat = SimpleDateFormat(
             PreferencesHelper.getTransactionDateFormat(requireContext()),
             Locale.getDefault()
@@ -60,34 +68,11 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
             .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 
-//    override fun onCreateView(
-//        inflater: LayoutInflater, container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        // Inflate the layout for this fragment
-//        _binding = FragmentBudgetDetailsBinding.inflate(inflater, container, false)
-//        if (arguments != null) {
-//            binding.budgetDetailsEdit.setOnClickListener {
-//                val budgetIntent = newIntent(context, requireArguments().getUUID(ARG_BUDGET_ID))
-//                startActivity(budgetIntent)
-//            }
-//        }
-//        return binding.root
-//    }
-//
 //    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 //        super.onViewCreated(view, savedInstanceState)
 //
-//        val mainCurrency = viewModel.mainCurrency.onEach {
-//            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-//        }
 //        viewLifecycleOwner.lifecycleScope.launch {
 //            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-//                launch {
-//                    viewModel.transactions().collect {
-//                        adapter?.submitData(it)
-//                    }
-//                }
 //                launch {
 //                    viewModel.leftWithPeriodsHeader.collect {
 //                        binding.leftWithPeriodsTitle.text = when (it) {
@@ -129,59 +114,64 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
     override fun ComposableContent() {
         val info by viewModel.budgetInfo.collectAsState(initial = null)
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            if (info != null) {
-                val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
-                actionBar?.title = stringResource(
-                    R.string.budget_details_title,
-                    info!!.name.replace("\"", "\\\"")
-                )
-
-                BudgetInfo(info = info!!)
-            }
-
-            val statistics by viewModel.statistics.collectAsState(initial = emptyList())
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-            ) {
-                items(items = statistics) {
-                    BudgetStatisticsRow(it)
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(onClick = {
+                    val budgetIntent =
+                        BudgetActivity.newIntent(context, requireArguments().getUUID(ARG_BUDGET_ID))
+                    startActivity(budgetIntent)
+                }) {
+                    Icon(Icons.Default.Edit, "")
                 }
             }
-
-            val transactions by viewModel.transactions.collectAsState(emptyList())
-            LazyColumn(
+        ) { innerPaddings ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .padding(innerPaddings)
+                    .fillMaxSize()
+                    .padding(16.dp)
             ) {
+                if (info != null) {
+                    val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
+                    actionBar?.title = stringResource(
+                        R.string.budget_details_title,
+                        info!!.name.replace("\"", "\\\"")
+                    )
+
+                    BudgetInfo(info = info!!)
+                }
+
+                val statistics by viewModel.statistics.collectAsState(initial = emptyList())
+                Spacer(modifier = Modifier.padding(top = 8.dp))
+                statistics.forEach { BudgetStatisticsRow(it) }
+
+                val transactions by viewModel.transactions.collectAsState(emptyList())
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
 //                if (transactions.isNotEmpty()) {
 //                    item {
 //                        Text(text = stringResource(id = R.string.prefs_transactions))
 //                    }
 //                }
-                items(
-                    items = transactions,
-                    key = { it.transaction.id }
-                ) { item ->
-                    TransactionListItem(
-                        item = item,
-                        formatDateProvider = { date -> _dateFormat.format(date) },
-                        formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
-                    ) {
-                        startActivity(
-                            TransactionActivity.newIntent(
-                                requireContext(),
-                                item.transaction.id
+                    items(
+                        items = transactions,
+                        key = { it.transaction.id }
+                    ) { item ->
+                        TransactionListItem(
+                            item = item,
+                            formatDateProvider = { date -> _dateFormat.format(date) },
+                            formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
+                        ) {
+                            startActivity(
+                                TransactionActivity.newIntent(
+                                    requireContext(),
+                                    item.transaction.id
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }

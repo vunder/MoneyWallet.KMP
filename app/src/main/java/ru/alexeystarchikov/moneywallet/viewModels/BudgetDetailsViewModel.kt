@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +29,7 @@ import javax.inject.Inject
 class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
+    private var _preserveDecimals = false
     private var mBudget: Budget? = null
     private val mLeftWithPeriodsHeaderFlow = MutableSharedFlow<AmountLeft>()
     private val mLeftWithPeriodsValueFlow = MutableSharedFlow<BigDecimal?>()
@@ -65,7 +63,10 @@ class BudgetDetailsViewModel @Inject constructor(
                 return@map budget
             }
             .filterNotNull()
-            .combine(database.currencyRepo.mainCurrency) { budget, currency ->
+            .combine(
+                database.currencyRepo.mainCurrency
+                    .onEach { it.setPreserveDecimals(_preserveDecimals) }
+            ) { budget, currency ->
                 budget.toBudgetInfo(currency)
             }
 
@@ -79,11 +80,17 @@ class BudgetDetailsViewModel @Inject constructor(
                         && old.startDate == new.startDate
                         && old.endDate == new.endDate
             }
-            .combine(database.currencyRepo.mainCurrency) { budget, currency ->
+            .combine(
+                database.currencyRepo.mainCurrency
+                    .onEach { it.setPreserveDecimals(_preserveDecimals) }
+            ) { budget, currency ->
                 getStatistics(budget, currency)
             }
 
-    fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
+    fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
+    fun setPreserveDecimals(value: Boolean) {
+        _preserveDecimals = value
+    }
 
     val transactions
         get() = _budgetFlow
