@@ -85,30 +85,31 @@ class BudgetDetailsViewModel @Inject constructor(
 
     fun setBudgetId(id: UUID) = _budgetIdFlow.update { id }
 
-    fun transactions(): Flow<PagingData<Transaction>> = _budgetFlow
-        .map { (id, _, type, _, _, _, startDate, endDate) ->
-            val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
-            database.transactionDao.getTransactions(
-                SimpleSQLiteQuery(
-                    getBudgetTransactionsQuery(id),
-                    arrayOf(
-                        DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                        DateTypeConverter.toString(budgetTypeHelper.dateEnd),
-                        DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                        DateTypeConverter.toString(budgetTypeHelper.dateEnd)
+    val transactions
+        get() = _budgetFlow
+            .flatMapLatest { (id, _, type, _, _, _, startDate, endDate) ->
+                val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
+                database.transactionDao.getTransactionsDetailsList(
+                    SimpleSQLiteQuery(
+                        getBudgetTransactionsQuery(id),
+                        arrayOf(
+                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                            DateTypeConverter.toString(budgetTypeHelper.dateEnd),
+                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                            DateTypeConverter.toString(budgetTypeHelper.dateEnd)
+                        )
                     )
                 )
-            )
-        }
-        .flatMapLatest { factory ->
-            val config = PagingConfig(
-                enablePlaceholders = true,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50
-            )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-        }
+            }
+//            .flatMapLatest { factory ->
+//                val config = PagingConfig(
+//                    enablePlaceholders = true,
+//                    prefetchDistance = 50,
+//                    pageSize = 25,
+//                    initialLoadSize = 50
+//                )
+//                Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+//            }
 
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {
         val builder = StringBuilder()
@@ -228,7 +229,34 @@ class BudgetDetailsViewModel @Inject constructor(
         builder
             .append(" GROUP BY `Transaction`.TransactionID")
             .append(" ORDER BY `Transaction`.Date DESC")
-        return builder.toString()
+
+        return """
+            WITH TrdIds AS (SELECT DISTINCT TransactionID FROM ($builder))
+
+            SELECT
+                t.*,
+                EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits,
+                (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation,
+                EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages,
+                Account.Name AS AccountName,
+                Account.Type AS AccountType,
+                Account.CurrencyCurrencyID AS AccountCurrencyID,
+                Receiver.Name AS ReceiverName,
+                Category.FullName AS CategoryName,
+                Project.FullName AS ProjectName,
+                OtherAccount.Name AS OtherAccountName,
+                OtherAccount.Type AS OtherAccountType
+            FROM `Transaction` t
+            JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID
+            LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID
+            JOIN Account ON Account.AccountID=t.AccountAccountID
+            LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
+            LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
+            LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
+            LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
+            LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+            ORDER BY t.Date DESC
+            """
     }
 
     private fun getStatistics(budget: Budget, currency: Currency): List<StatisticsModel> {

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
+import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -29,20 +30,34 @@ import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetDetailsFragment : ComposableFragmentBase() {
     private val viewModel: BudgetDetailsViewModel by activityViewModels()
+    private lateinit var _dateFormat: SimpleDateFormat
+    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private var _showTime = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
+        _dateFormat = SimpleDateFormat(
+            PreferencesHelper.getTransactionDateFormat(requireContext()),
+            Locale.getDefault()
+        )
+        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 
 //    override fun onCreateView(
@@ -57,29 +72,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
 //                startActivity(budgetIntent)
 //            }
 //        }
-//        binding.budgetDetailsTransactions.layoutManager = LinearLayoutManager(context)
-//        adapter = TransactionAdapter(
-//            requireContext(),
-//            database,
-//            ::editTransactionClick,
-//            null
-//        )
-//        binding.budgetDetailsTransactions.adapter = adapter
-//
-//        val actionBar = (activity as SingleFragmentActivity).supportActionBar!!
-//        val window = requireActivity().window
-//        val decor = window.decorView
-//
-//        val views = ArrayList<View>()
-//        decor.findViewsWithText(views, actionBar.title, View.FIND_VIEWS_WITH_TEXT)
-//
-//        ViewCompat.setTransitionName(views[0], "name")
-//        ViewCompat.setTransitionName(binding.budgetDetailsPeriod, "period")
-//        ViewCompat.setTransitionName(binding.budgetDetailsLimit, "limit")
-//        ViewCompat.setTransitionName(binding.budgetDetailsSpend, "balance")
-//        ViewCompat.setTransitionName(binding.budgetDetailsPercent, "percent")
-////        ViewCompat.setTransitionName(binding.budgetDetailsProgress, "progress")
-//
 //        return binding.root
 //    }
 //
@@ -161,6 +153,36 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
             ) {
                 items(items = statistics) {
                     BudgetStatisticsRow(it)
+                }
+            }
+
+            val transactions by viewModel.transactions.collectAsState(emptyList())
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            ) {
+//                if (transactions.isNotEmpty()) {
+//                    item {
+//                        Text(text = stringResource(id = R.string.prefs_transactions))
+//                    }
+//                }
+                items(
+                    items = transactions,
+                    key = { it.transaction.id }
+                ) { item ->
+                    TransactionListItem(
+                        item = item,
+                        formatDateProvider = { date -> _dateFormat.format(date) },
+                        formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
+                    ) {
+                        startActivity(
+                            TransactionActivity.newIntent(
+                                requireContext(),
+                                item.transaction.id
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -311,9 +333,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
             )
         }
     }
-
-    private fun editTransactionClick(id: UUID) =
-        startActivity(TransactionActivity.newIntent(requireContext(), id))
 
     companion object {
         private const val ARG_BUDGET_ID = "BUDGET_ID"
