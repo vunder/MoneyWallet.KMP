@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,7 +85,7 @@ class BudgetDetailsViewModel @Inject constructor(
 
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
     val infoWithPeriods
-        get()= _infoWithPeriodsFlow.asStateFlow()
+        get() = _infoWithPeriodsFlow.asStateFlow()
 
     fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
     fun setPreserveDecimals(value: Boolean) {
@@ -115,6 +117,32 @@ class BudgetDetailsViewModel @Inject constructor(
 //                )
 //                Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
 //            }
+
+    val transactions1
+        get() = _budgetFlow
+            .map { (id, _, type, _, _, _, startDate, endDate) ->
+                val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
+                database.transactionDao.getTransactionsDetails(
+                    SimpleSQLiteQuery(
+                        getBudgetTransactionsQuery(id),
+                        arrayOf(
+                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                            DateTypeConverter.toString(budgetTypeHelper.dateEnd),
+                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                            DateTypeConverter.toString(budgetTypeHelper.dateEnd)
+                        )
+                    )
+                )
+            }
+            .flatMapLatest { factory ->
+                val config = PagingConfig(
+                    enablePlaceholders = true,
+                    prefetchDistance = 50,
+                    pageSize = 25,
+                    initialLoadSize = 50
+                )
+                Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+            }
 
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {
         val builder = StringBuilder()
