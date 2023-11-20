@@ -53,7 +53,7 @@ object PreferencesHelper {
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
     private const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
-    private const val PRESERVE_DECIMALS = "preserve_decimals"
+    const val PRESERVE_DECIMALS = "preserve_decimals"
     private const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
     const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
     const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION =
@@ -72,7 +72,7 @@ object PreferencesHelper {
     const val SHARED_DATA_ENABLED = "shared_data_enabled"
     const val SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers"
     const val SHARED_DATA_DEVICE_NAME = "shared_data_device_name"
-    private const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
+    const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transactionautofill"
@@ -84,7 +84,7 @@ object PreferencesHelper {
     private const val SYNC_SHOW_RESULTS = "sync_show_results"
     private const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
-    private const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
+    const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
 
