@@ -17,6 +17,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
         get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
     override val showTransactionTime: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+    override val transactionTimeFormat: String
+        get() = "HH:mm"
     override val autogenerateTransactionNumber: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
 

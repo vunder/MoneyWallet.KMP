@@ -11,6 +11,7 @@ interface PreferenceAccessor {
     val lastUsedAccountId: UUID
     val transactionDateFormat: String
     val showTransactionTime: Boolean
+    val transactionTimeFormat: String
     val autogenerateTransactionNumber: Boolean
 
 //    var exportDateFormat: String
