@@ -40,7 +40,8 @@ data class TransactionUiModel(
                 date = TransactionDate(
                     year = yearProvider(details.transaction.date),
                     dateText = dateProvider(details.transaction.date),
-                    timeText = timeProvider(details.transaction.date)
+                    timeText = timeProvider(details.transaction.date),
+                    value = details.transaction.date
                 ),
                 amount = when {
                     details.transaction.otherTransactionId != null ->

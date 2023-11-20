@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import java.util.Date
+
 data class TransactionDate(
     /**
      * Year value
@@ -15,9 +17,11 @@ data class TransactionDate(
     /**
      * Pre-formatted time
      */
-    val timeText: String
+    val timeText: String,
+
+    val value: Date
 ) {
     companion object {
-        val Unknown = TransactionDate(null, "", "")
+        val Unknown = TransactionDate(null, "", "", Date())
     }
 }
