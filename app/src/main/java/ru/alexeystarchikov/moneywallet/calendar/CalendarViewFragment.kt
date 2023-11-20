@@ -98,7 +98,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     lateinit var database: MoneyWalletDatabase
 
     private lateinit var _dateFormat: SimpleDateFormat
-    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private var _showTime = false
 
     private val viewModel: CalendarViewModel by activityViewModels()
@@ -411,14 +410,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
             }
             items(
                 count = transactions.size,
-                key = { index -> transactions[index].transaction.id }
+                key = { index -> transactions[index].id }
             ) { index ->
-                TransactionListItem(
-                    item = transactions[index],
-                    formatDateProvider = _dateFormat::format,
-                    formatTimeProvider = if (_showTime) _timeFormat::format else null
-                ) {
-                    editTransactionObserver.launch(transactions[index].transaction.id)
+                TransactionListItem(item = transactions[index]) {
+                    editTransactionObserver.launch(transactions[index].id)
                 }
             }
         }

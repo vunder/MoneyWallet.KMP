@@ -1,34 +1,38 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val useCases: CalendarUseCases,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private var preserveDecimals: Boolean = false
+    private var _preserveDecimals: Boolean = false
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
     private val _currentDateFlow = MutableStateFlow(LocalDate.now())
 
@@ -46,12 +50,37 @@ class CalendarViewModel @Inject constructor(
                     database.scheduledTransactionDao
                         .getScheduleOnDate(date)
                         .onEach { details ->
-                            details.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
+                            details.forEach { it.currency.setPreserveDecimals(_preserveDecimals) }
                         },
                     database.transactionDao
                         .getTransactionsDetails(date)
-                        .onEach { transactions ->
-                            transactions.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
+                        .map { list ->
+                            val dateFormat = SimpleDateFormat(
+                                preferenceAccessor.transactionDateFormat,
+                                Locale.getDefault()
+                            )
+                            val timeFormat = SimpleDateFormat(
+                                preferenceAccessor.transactionTimeFormat,
+                                Locale.getDefault()
+                            )
+                            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+                            val timeProvider: ((Date) -> String) =
+                                if (preferenceAccessor.showTransactionTime) { date ->
+                                    timeFormat.format(date)
+                                } else { _ -> "" }
+                            val currentYear = DateTimeHelper.year
+                            val yearProvider: ((Date) -> Int?) = {
+                                val yearValue = it.getDateYear()
+                                if (yearValue != currentYear)
+                                    yearValue
+                                else
+                                    null
+                            }
+
+                            list.map {
+                                it.currency.setPreserveDecimals(_preserveDecimals)
+                                TransactionUiModel.from(it, yearProvider, dateProvider, timeProvider)
+                            }
                         }
                 ) { a, b -> TransactionsCollection(a, b) }
             }
@@ -68,6 +97,6 @@ class CalendarViewModel @Inject constructor(
     }
 
     fun setPreserveDecimals(value: Boolean) {
-        preserveDecimals = value
+        _preserveDecimals = value
     }
 }
