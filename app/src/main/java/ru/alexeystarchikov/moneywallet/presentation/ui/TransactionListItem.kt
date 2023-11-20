@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
@@ -224,6 +226,188 @@ fun TransactionListItem(
 }
 
 @Composable
+fun TransactionListItem(
+    item: TransactionUiModel,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp)
+    ) {
+        ConstraintLayout(
+            modifier = Modifier
+                .padding(top = 2.dp, end = 2.dp, start = 0.dp)
+        ) {
+            val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
+            //Income or Expense
+            DrawableResource(
+                modifier = Modifier
+                    .size(14.dp)
+                    .constrainAs(transactionIcon) {
+                        bottom.linkTo(parent.bottom, margin = 10.dp)
+                        end.linkTo(parent.end, margin = 4.dp)
+                        start.linkTo(parent.start, margin = 4.dp)
+                        top.linkTo(parent.top, margin = 10.dp)
+                    },
+                drawableResId = when (item.amount) {
+                    is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
+                    is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
+                    else -> R.drawable.ic_arrow_expense_24dp
+                }
+            )
+            //Location
+            DrawableResource(
+                modifier = Modifier
+                    .size(if (item.hasLocation) 9.dp else 0.dp)
+                    .constrainAs(locationIcon) {
+                        bottom.linkTo(parent.bottom, margin = 5.dp)
+                        start.linkTo(parent.start)
+                    },
+                drawableResId = R.drawable.ic_my_location_black_24dp
+            )
+            //Images
+            DrawableResource(
+                modifier = Modifier
+                    .size(if (item.hasImages) 10.dp else 0.dp)
+                    .constrainAs(imagesIcon) {
+                        top.linkTo(parent.top, margin = 1.dp)
+                        start.linkTo(parent.start)
+                    },
+                drawableResId = R.drawable.ic_attach_file_black_24dp
+            )
+            //Confirmation
+            if (item.isConfirmed)
+                DrawableResource(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .constrainAs(confirmationIcon) {
+                            bottom.linkTo(parent.bottom, margin = 8.dp)
+                            end.linkTo(parent.end)
+                        },
+                    drawableResId = R.drawable.ic_confirmed_black_24dp
+                )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+        ) {
+            //Year
+            item.date.year?.let {
+                Text(
+                    text = it.toString(),
+                    textAlign = TextAlign.End,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 9.sp
+                )
+            }
+            //Date
+            Text(
+                text = item.date.dateText,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp
+            )
+            //Time
+            if (item.date.timeText.isNotBlank()) {
+                Text(
+                    text = item.date.timeText,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 9.sp
+                )
+            }
+            //Number
+            if (!item.number.isNullOrBlank())
+                Text(
+                    text = item.number.trim(),
+                    fontSize = 8.sp
+                )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .weight(1f)
+                .padding(horizontal = 8.dp)
+        ) {
+            //Category or transfer
+            val paymentSourceText = getSourceString(item)
+            if (paymentSourceText.isNotBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = paymentSourceText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            val paymentDestText = getDestString(item)
+            if (paymentDestText.isNotBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = paymentDestText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            //Receiver
+            if (!item.receiverName.isNullOrBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = item.receiverName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            //Project
+            if (!item.projectName.isNullOrBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = item.projectName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            //Memo
+            val memoText = item.memo ?: ""
+            if (memoText.isNotBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = memoText,
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    lineHeight = 12.sp
+                )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.End
+        ) {
+            Text(
+                text = item.amount.text,
+                fontSize = 14.sp,
+                color = when (item.amount) {
+                    is Amount.TransferAmount -> customColors.amountTransferColor
+                    is Amount.IncomeAmount -> customColors.amountPositiveColor
+                    else -> customColors.amountNegativeColor
+                }
+            )
+            Text(
+                text = item.accountName ?: "[unknown]",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
 private fun getSourceString(item: TransactionDetails): String {
     if (item.transaction.otherTransactionId != null) {
         if (item.accountType == AccountType.Loan)
@@ -254,6 +438,36 @@ private fun getSourceString(item: TransactionDetails): String {
 }
 
 @Composable
+private fun getSourceString(item: TransactionUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
+        if (item.accountType == AccountType.Loan)
+            return stringResource(
+                id = if (item.amount.isIncome)
+                    R.string.transfer_from_debt_to_account_positive
+                else
+                    R.string.transfer_from_debt_to_account_negative
+            )
+        else if (item.otherAccountType == AccountType.Loan)
+            return stringResource(
+                id = if (item.amount.isIncome)
+                    R.string.transfer_from_account_to_debt_positive
+                else
+                    R.string.transfer_from_account_to_debt_negative
+            )
+        else
+            return stringResource(
+                id = if (!item.amount.isIncome) R.string.transfer_dest else R.string.transfer_source,
+                item.otherAccountName ?: "<unknown>"
+            )
+    } else if (item.hasSplits)
+        return stringResource(id = R.string.has_splits_text)
+    else if (!item.categoryName.isNullOrBlank())
+        return item.categoryName
+    else
+        return ""
+}
+
+@Composable
 private fun getDestString(item: TransactionDetails): String {
     if (item.transaction.otherTransactionId != null) {
         return if (item.accountType == AccountType.Loan)
@@ -263,6 +477,22 @@ private fun getDestString(item: TransactionDetails): String {
         else
             stringResource(
                 id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
+                item.accountName ?: "<unknown>"
+            )
+    }
+    return ""
+}
+
+@Composable
+private fun getDestString(item: TransactionUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
+        return if (item.accountType == AccountType.Loan)
+            "[${item.accountName ?: "<unknown>"}]"
+        else if (item.otherAccountType == AccountType.Loan)
+            "[${item.otherAccountName ?: "<unknown>"}]"
+        else
+            stringResource(
+                id = if (!item.amount.isIncome) R.string.transfer_source else R.string.transfer_dest,
                 item.accountName ?: "<unknown>"
             )
     }

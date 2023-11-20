@@ -45,7 +45,7 @@ data class TransactionDetails(
     val otherAccountName: String? = null,
 
     @ColumnInfo(name = "OtherAccountType")
-    val otherAccountType: AccountType = AccountType.Cash,
+    val otherAccountType: AccountType? = null,
 
     @ColumnInfo(name = "AccountCurrencyID")
     val currencyId: UUID,

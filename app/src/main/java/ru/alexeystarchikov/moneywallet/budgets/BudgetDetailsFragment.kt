@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
-import androidx.preference.PreferenceManager
+import androidx.paging.compose.collectAsLazyPagingItems
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
@@ -44,28 +44,17 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import java.text.SimpleDateFormat
-import java.util.Locale
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetDetailsFragment : ComposableFragmentBase() {
     private val viewModel: BudgetDetailsViewModel by activityViewModels()
-    private lateinit var _dateFormat: SimpleDateFormat
-    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private var _showTime = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
         viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-        _dateFormat = SimpleDateFormat(
-            PreferencesHelper.getTransactionDateFormat(requireContext()),
-            Locale.getDefault()
-        )
-        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
     }
 
     @Composable
@@ -84,7 +73,7 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
             val info by viewModel.budgetInfo.collectAsState(initial = null)
             val statistics by viewModel.statistics.collectAsState(initial = emptyList())
             val periodsInfo by viewModel.infoWithPeriods.collectAsState()
-            val transactions by viewModel.transactions.collectAsState(emptyList())
+            val transactions = viewModel.transactions.collectAsLazyPagingItems()
 
             if (info != null) {
                 val actionBar = (activity as? SingleFragmentActivity)?.supportActionBar
@@ -128,7 +117,7 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
                     }
                 }
 
-                if (transactions.isNotEmpty())
+                if (transactions.itemCount > 0)
                     item {
                         Spacer(
                             modifier = Modifier
@@ -142,18 +131,15 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
 //                    }
 //                }
                 items(
-                    items = transactions,
-                    key = { it.transaction.id }
-                ) { item ->
-                    TransactionListItem(
-                        item = item,
-                        formatDateProvider = { date -> _dateFormat.format(date) },
-                        formatTimeProvider = if (_showTime) { time -> _timeFormat.format(time) } else null
-                    ) {
+                    count = transactions.itemCount,
+                    key = { transactions[it]!!.id }
+                ) { index ->
+                    val item = transactions[index]!!
+                    TransactionListItem(item = item) {
                         startActivity(
                             TransactionActivity.newIntent(
                                 requireContext(),
-                                item.transaction.id
+                                item.id
                             )
                         )
                     }

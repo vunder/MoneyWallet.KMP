@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.map
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,10 +14,13 @@ import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -96,32 +100,6 @@ class BudgetDetailsViewModel @Inject constructor(
 
     val transactions
         get() = _budgetFlow
-            .flatMapLatest { (id, _, type, _, _, _, startDate, endDate) ->
-                val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
-                database.transactionDao.getTransactionsDetailsList(
-                    SimpleSQLiteQuery(
-                        getBudgetTransactionsQuery(id),
-                        arrayOf(
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd),
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd)
-                        )
-                    )
-                )
-            }
-//            .flatMapLatest { factory ->
-//                val config = PagingConfig(
-//                    enablePlaceholders = true,
-//                    prefetchDistance = 50,
-//                    pageSize = 25,
-//                    initialLoadSize = 50
-//                )
-//                Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-//            }
-
-    val transactions1
-        get() = _budgetFlow
             .map { (id, _, type, _, _, _, startDate, endDate) ->
                 val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
                 database.transactionDao.getTransactionsDetails(
@@ -144,6 +122,39 @@ class BudgetDetailsViewModel @Inject constructor(
                     initialLoadSize = 50
                 )
                 Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+                    .map { pagingData ->
+                        val dateFormat = SimpleDateFormat(
+                            preferenceAccessor.transactionDateFormat,
+                            Locale.getDefault()
+                        )
+                        val timeFormat = SimpleDateFormat(
+                            preferenceAccessor.transactionTimeFormat,
+                            Locale.getDefault()
+                        )
+                        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+                        val timeProvider: ((Date) -> String) =
+                            if (preferenceAccessor.showTransactionTime) { date ->
+                                timeFormat.format(date)
+                            } else { _ -> "" }
+                        val currentYear = DateTimeHelper.year
+                        val yearProvider: ((Date) -> Int?) = {
+                            val yearValue = it.getDateYear()
+                            if (yearValue != currentYear)
+                                yearValue
+                            else
+                                null
+                        }
+
+                        pagingData.map {
+                            it.currency.setPreserveDecimals(_preserveDecimals)
+                            TransactionUiModel.from(
+                                it,
+                                yearProvider,
+                                dateProvider,
+                                timeProvider
+                            )
+                        }
+                    }
             }
 
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {

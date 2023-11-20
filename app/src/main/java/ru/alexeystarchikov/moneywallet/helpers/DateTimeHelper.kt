@@ -5,7 +5,7 @@ import java.util.*
 object DateTimeHelper {
     @JvmStatic
     val year: Int
-        get() = Calendar.getInstance(Locale.getDefault()).time.getDateYear()
+        get() = Calendar.getInstance(Locale.getDefault())[Calendar.YEAR]
 }
 
 fun Calendar.resetTime(): Calendar {
