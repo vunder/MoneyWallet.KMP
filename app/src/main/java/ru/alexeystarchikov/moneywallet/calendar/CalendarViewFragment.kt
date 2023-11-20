@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -58,7 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.activityViewModels
-import androidx.preference.PreferenceManager
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
@@ -80,7 +80,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListI
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -97,9 +96,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
-    private lateinit var _dateFormat: SimpleDateFormat
-    private var _showTime = false
-
     private val viewModel: CalendarViewModel by activityViewModels()
     private val addScheduledTransactionObserver =
         registerForActivityResult(ScheduleAddActivityContract()) {}
@@ -112,13 +108,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        _dateFormat = SimpleDateFormat(
-            PreferencesHelper.getTransactionDateFormat(requireContext()),
-            Locale.getDefault()
-        )
-        _showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
         viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         viewModel.onEvent(CalendarEvent.SelectDay(LocalDate.now()))
@@ -398,22 +387,19 @@ class CalendarViewFragment : ComposableFragmentBase() {
             state = scrollState
         ) {
             items(
-                count = scheduledTransactions.size,
-                key = { index -> scheduledTransactions[index].transaction.id }
-            ) { index ->
-                ScheduledTransactionListItem(
-                    item = scheduledTransactions[index],
-                    formatDateProvider = _dateFormat::format
-                ) {
-                    editScheduledTransactionObserver.launch(scheduledTransactions[index].transaction.id)
+                items = scheduledTransactions,
+                key = { it.id }
+            ) {
+                ScheduledTransactionListItem(item = it) {
+                    editScheduledTransactionObserver.launch(it.id)
                 }
             }
             items(
-                count = transactions.size,
-                key = { index -> transactions[index].id }
-            ) { index ->
-                TransactionListItem(item = transactions[index]) {
-                    editTransactionObserver.launch(transactions[index].id)
+                items = transactions,
+                key = { it.id }
+            ) {
+                TransactionListItem(item = it) {
+                    editTransactionObserver.launch(it.id)
                 }
             }
         }

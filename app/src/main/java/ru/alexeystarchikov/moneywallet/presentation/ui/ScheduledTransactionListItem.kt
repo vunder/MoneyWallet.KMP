@@ -23,34 +23,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.math.BigDecimal
-import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
-import java.util.UUID
 
 @Composable
 fun ScheduledTransactionListItem(
-    item: ScheduleDetails,
-    formatDateProvider: (Date) -> String,
+    item: ScheduleUiModel,
     onClick: () -> Unit
 ) {
     val calendar = java.util.Calendar.getInstance(Locale.getDefault())
-    calendar.time = item.transaction.nextPayDate
+    calendar.time = item.date.value
     calendar.resetTime()
     val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
     highLightCalendar.resetTime()
@@ -84,17 +77,16 @@ fun ScheduledTransactionListItem(
                 .fillMaxHeight()
                 .padding(start = 10.dp)
         ) {
-            val once = item.transaction.type === ScheduleType.Once
+            val once = item.type === ScheduleType.Once
             DrawableResource(
                 drawableResId = if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
             )
             Column {
                 //Year
-                val year = item.transaction.nextPayDate.getDateYear()
-                if (year != DateTimeHelper.year) {
+                item.date.year?.let {
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = year.toString(),
+                        text = it.toString(),
                         textAlign = TextAlign.End,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 9.sp
@@ -102,7 +94,7 @@ fun ScheduledTransactionListItem(
                 }
                 //Date
                 Text(
-                    text = formatDateProvider(item.transaction.nextPayDate),
+                    text = item.date.dateText,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 12.sp
                 )
@@ -149,12 +141,12 @@ fun ScheduledTransactionListItem(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Memo
-            if (!item.transaction.memo.isNullOrBlank())
+            if (!item.memo.isNullOrBlank())
                 Text(
                     text = MemoTemplatesHelper.processTemplates(
                         LocalContext.current,
-                        item.transaction.memo,
-                        item.transaction.nextPayDate
+                        item.memo,
+                        item.date.value
                     ) ?: "",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -167,11 +159,11 @@ fun ScheduledTransactionListItem(
             horizontalAlignment = Alignment.End
         ) {
             Text(
-                text = item.currency.amountToText(item.transaction.amount),
+                text = item.amount.text,
                 fontSize = 14.sp,
-                color = when {
-                    item.transaction.otherTransactionId != null -> customColors.amountTransferColor
-                    item.transaction.amount > BigDecimal.ZERO -> customColors.amountPositiveColor
+                color = when (item.amount) {
+                    is Amount.TransferAmount -> customColors.amountTransferColor
+                    is Amount.IncomeAmount -> customColors.amountPositiveColor
                     else -> customColors.amountNegativeColor
                 }
             )
@@ -185,11 +177,11 @@ fun ScheduledTransactionListItem(
 }
 
 @Composable
-private fun getScheduleCategoryString(item: ScheduleDetails): String {
-    if (item.transaction.otherTransactionId != null) {
+private fun getScheduleCategoryString(item: ScheduleUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
         return stringResource(
             id = R.string.schedule_transfer_source,
-            if (item.transaction.amount < BigDecimal.ZERO)
+            if (!item.amount.isIncome)
                 item.accountName ?: "<unknown>"
             else
                 item.otherAccountName ?: "<unknown>",
@@ -199,11 +191,11 @@ private fun getScheduleCategoryString(item: ScheduleDetails): String {
 }
 
 @Composable
-private fun getScheduleReceiverString(item: ScheduleDetails): String {
-    if (item.transaction.otherTransactionId != null) {
+private fun getScheduleReceiverString(item: ScheduleUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
         return stringResource(
             id = R.string.schedule_transfer_dest,
-            if (item.transaction.amount < BigDecimal.ZERO)
+            if (!item.amount.isIncome)
                 item.otherAccountName ?: "<unknown>"
             else
                 item.accountName ?: "<unknown>",
@@ -212,25 +204,18 @@ private fun getScheduleReceiverString(item: ScheduleDetails): String {
     return item.receiverName ?: ""
 }
 
-private val currencyForPreview = Currency(
-    name = "Foo",
-    suffix = "$",
-    isoCode = "USD",
-    digits = 2,
-    prefix = true,
-    main = false
-)
-private val dateFormat = SimpleDateFormat("dd.MM", Locale.US)
-
 @Preview(heightDp = 100)
 @Composable
-fun ScheduledIncomePreview() {
+fun PreviewScheduledIncome() {
     ScheduledTransactionListItem(
-        item = ScheduleDetails(
-            transaction = ScheduledTransaction(
-                amount = BigDecimal(900),
-                memo = "Weekly check",
-                nextPayDate = Date.from(
+        item = ScheduleUiModel(
+            amount = Amount.IncomeAmount("$900.00"),
+            memo = "Weekly check",
+            date = TransactionDate(
+                year = null,
+                dateText = "20.11",
+                timeText = "",
+                value = Date.from(
                     LocalDateTime.now()
                         .plusDays(1)
                         .atZone(ZoneId.systemDefault())
@@ -240,54 +225,57 @@ fun ScheduledIncomePreview() {
             accountName = "Bank Account",
             receiverName = "A&B",
             categoryName = "Salary",
-            projectName = "Work",
-            currencyID = emptyGuid(),
-            currency = currencyForPreview
+            projectName = "Work"
         ),
-        formatDateProvider = dateFormat::format,
         onClick = {}
     )
 }
 
 @Preview(heightDp = 100)
 @Composable
-fun ScheduledExpensePreview() {
+fun PreviewScheduledExpense() {
     ScheduledTransactionListItem(
-        item = ScheduleDetails(
-            transaction = ScheduledTransaction(
-                amount = BigDecimal(-80.99),
-                memo = "Some new clothes"
+        item = ScheduleUiModel(
+            amount = Amount.ExpenseAmount("$-80.99"),
+            memo = "Some new clothes",
+            date = TransactionDate(
+                year = null,
+                dateText = "20.11",
+                timeText = "",
+                value = Date()
             ),
             accountName = "Test account",
             receiverName = "C&A",
             categoryName = "Clothes",
             projectName = "Wife",
-            currencyID = emptyGuid(),
-            currency = currencyForPreview
         ),
-        formatDateProvider = dateFormat::format,
         onClick = {}
     )
 }
 
 @Preview(heightDp = 100)
 @Composable
-fun ScheduledTransferPreview() {
+fun PreviewScheduledTransfer() {
     ScheduledTransactionListItem(
-        item = ScheduleDetails(
-            transaction = ScheduledTransaction(
-                amount = BigDecimal(100.4),
-                memo = "Money flow",
-                otherTransactionId = UUID.randomUUID()
+        item = ScheduleUiModel(
+            amount = Amount.TransferAmount("$100.4", true),
+            memo = "Money flow",
+            date = TransactionDate(
+                year = null,
+                dateText = "20.11",
+                timeText = "",
+                value = Date.from(
+                    LocalDateTime.now()
+                        .plusDays(1)
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                )
             ),
             accountName = "Test account",
             projectName = "Wife",
-            currencyID = emptyGuid(),
-            currency = currencyForPreview,
             otherAccountName = "Bank Account",
             otherAccountType = AccountType.BankAccount
         ),
-        formatDateProvider = dateFormat::format,
         onClick = {}
     )
 }

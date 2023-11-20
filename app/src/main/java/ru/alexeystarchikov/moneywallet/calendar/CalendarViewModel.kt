@@ -8,12 +8,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
@@ -46,40 +46,46 @@ class CalendarViewModel @Inject constructor(
                 val date = Date.from(
                     day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
                 )
+                val dateFormat = SimpleDateFormat(
+                    preferenceAccessor.transactionDateFormat,
+                    Locale.getDefault()
+                )
+                val timeFormat = SimpleDateFormat(
+                    preferenceAccessor.transactionTimeFormat,
+                    Locale.getDefault()
+                )
+                val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+                val timeProvider: ((Date) -> String) =
+                    if (preferenceAccessor.showTransactionTime) { d -> timeFormat.format(d) } else { _ -> "" }
+                val currentYear = DateTimeHelper.year
+                val yearProvider: ((Date) -> Int?) = {
+                    val yearValue = it.getDateYear()
+                    if (yearValue != currentYear)
+                        yearValue
+                    else
+                        null
+                }
+
                 combine(
                     database.scheduledTransactionDao
                         .getScheduleOnDate(date)
-                        .onEach { details ->
-                            details.forEach { it.currency.setPreserveDecimals(_preserveDecimals) }
+                        .map { list ->
+                            list.map {
+                                it.currency.setPreserveDecimals(_preserveDecimals)
+                                ScheduleUiModel.from(it, yearProvider, dateProvider)
+                            }
                         },
                     database.transactionDao
                         .getTransactionsDetails(date)
                         .map { list ->
-                            val dateFormat = SimpleDateFormat(
-                                preferenceAccessor.transactionDateFormat,
-                                Locale.getDefault()
-                            )
-                            val timeFormat = SimpleDateFormat(
-                                preferenceAccessor.transactionTimeFormat,
-                                Locale.getDefault()
-                            )
-                            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                            val timeProvider: ((Date) -> String) =
-                                if (preferenceAccessor.showTransactionTime) { date ->
-                                    timeFormat.format(date)
-                                } else { _ -> "" }
-                            val currentYear = DateTimeHelper.year
-                            val yearProvider: ((Date) -> Int?) = {
-                                val yearValue = it.getDateYear()
-                                if (yearValue != currentYear)
-                                    yearValue
-                                else
-                                    null
-                            }
-
                             list.map {
                                 it.currency.setPreserveDecimals(_preserveDecimals)
-                                TransactionUiModel.from(it, yearProvider, dateProvider, timeProvider)
+                                TransactionUiModel.from(
+                                    it,
+                                    yearProvider,
+                                    dateProvider,
+                                    timeProvider
+                                )
                             }
                         }
                 ) { a, b -> TransactionsCollection(a, b) }

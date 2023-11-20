@@ -21,17 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.math.BigDecimal
-import java.text.SimpleDateFormat
-import java.util.Locale
+import java.util.Date
 
 @Composable
 fun TransactionListItem(
@@ -216,36 +212,6 @@ fun TransactionListItem(
 }
 
 @Composable
-private fun getSourceString(item: TransactionDetails): String {
-    if (item.transaction.otherTransactionId != null) {
-        if (item.accountType == AccountType.Loan)
-            return stringResource(
-                id = if (item.transaction.amount > BigDecimal.ZERO)
-                    R.string.transfer_from_debt_to_account_positive
-                else
-                    R.string.transfer_from_debt_to_account_negative
-            )
-        else if (item.otherAccountType == AccountType.Loan)
-            return stringResource(
-                id = if (item.transaction.amount > BigDecimal.ZERO)
-                    R.string.transfer_from_account_to_debt_positive
-                else
-                    R.string.transfer_from_account_to_debt_negative
-            )
-        else
-            return stringResource(
-                id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_dest else R.string.transfer_source,
-                item.otherAccountName ?: "<unknown>"
-            )
-    } else if (item.hasSplits)
-        return stringResource(id = R.string.has_splits_text)
-    else if (!item.categoryName.isNullOrBlank())
-        return item.categoryName
-    else
-        return ""
-}
-
-@Composable
 private fun getSourceString(item: TransactionUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         if (item.accountType == AccountType.Loan)
@@ -276,22 +242,6 @@ private fun getSourceString(item: TransactionUiModel): String {
 }
 
 @Composable
-private fun getDestString(item: TransactionDetails): String {
-    if (item.transaction.otherTransactionId != null) {
-        return if (item.accountType == AccountType.Loan)
-            "[${item.accountName ?: "<unknown>"}]"
-        else if (item.otherAccountType == AccountType.Loan)
-            "[${item.otherAccountName ?: "<unknown>"}]"
-        else
-            stringResource(
-                id = if (item.transaction.amount < BigDecimal.ZERO) R.string.transfer_source else R.string.transfer_dest,
-                item.accountName ?: "<unknown>"
-            )
-    }
-    return ""
-}
-
-@Composable
 private fun getDestString(item: TransactionUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return if (item.accountType == AccountType.Loan)
@@ -306,17 +256,6 @@ private fun getDestString(item: TransactionUiModel): String {
     }
     return ""
 }
-
-private val currencyForPreview = Currency(
-    name = "Foo",
-    suffix = "$",
-    isoCode = "USD",
-    digits = 2,
-    prefix = true,
-    main = false
-)
-private val dateFormat = SimpleDateFormat("dd.MM", Locale.US)
-private val timeFormat = SimpleDateFormat("HH:mm", Locale.US)
 
 @Preview(heightDp = 100)
 @Composable
@@ -344,7 +283,8 @@ fun PreviewExpense() {
             date = TransactionDate(
                 year = 2022,
                 dateText = "15.10",
-                timeText = "15:23"
+                timeText = "15:23",
+                value = Date()
             ),
             hasLocation = true,
             hasImages = true,
