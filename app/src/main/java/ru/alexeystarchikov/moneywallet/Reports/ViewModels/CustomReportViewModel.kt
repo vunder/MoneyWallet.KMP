@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,13 +32,18 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Calendar
 import java.util.Date
@@ -47,7 +53,8 @@ import javax.inject.Inject
 
 @Stable
 open class CustomReportViewModel @Inject constructor(
-    protected var database: MoneyWalletDatabase
+    protected val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableStateFlow<Int?>(null)
@@ -448,6 +455,31 @@ open class CustomReportViewModel @Inject constructor(
         .flatMapLatest {
             Log.d("report", "getTransactionsList.flatMapLatest")
             database.transactionDao.getTransactionsDetailsList(createTransactionsQuery(it))
+        }
+        .map { list ->
+            val dateFormat = SimpleDateFormat(
+                preferenceAccessor.transactionDateFormat,
+                Locale.getDefault()
+            )
+            val timeFormat = SimpleDateFormat(
+                preferenceAccessor.transactionTimeFormat,
+                Locale.getDefault()
+            )
+            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+            val timeProvider: ((Date) -> String) =
+                if (preferenceAccessor.showTransactionTime) { date ->
+                    timeFormat.format(date)
+                } else { _ -> "" }
+            val currentYear = DateTimeHelper.year
+            val yearProvider: ((Date) -> Int?) = {
+                val yearValue = it.getDateYear()
+                if (yearValue != currentYear)
+                    yearValue
+                else
+                    null
+            }
+
+            list.map { TransactionUiModel.from(it, yearProvider, dateProvider, timeProvider) }
         }
 
     companion object {

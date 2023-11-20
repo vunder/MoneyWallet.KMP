@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.*
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -13,8 +14,10 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DynamicsInCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
-    CustomReportViewModel(database) {
+class DynamicsInCategoriesReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase,
+    preferenceAccessor: PreferenceAccessor
+) : CustomReportViewModel(database, preferenceAccessor) {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 

@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -17,8 +18,10 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
-    CustomReportViewModel(database), ReportItemTransaction {
+class DailyExpensesReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase,
+    preferenceAccessor: PreferenceAccessor
+) : CustomReportViewModel(database, preferenceAccessor), ReportItemTransaction {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 
@@ -177,7 +180,7 @@ class DailyExpensesReportViewModel @Inject constructor(database: MoneyWalletData
         calendar.time = chartItem.Date
         increaseDate(calendar, frequency)
         return SimpleSQLiteQuery(
-            "WITH TrdIds AS (SELECT DISTINCT TransactionID FROM ($transactionsQuery UNION $splitsQuery)) "+
+            "WITH TrdIds AS (SELECT DISTINCT TransactionID FROM ($transactionsQuery UNION $splitsQuery)) " +
                     "SELECT t.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits, (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation, EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages, Account.Name AS AccountName, Account.Type AS AccountType, Account.CurrencyCurrencyID AS AccountCurrencyID, Receiver.Name AS ReceiverName, Category.FullName AS CategoryName, Project.FullName AS ProjectName, OtherAccount.Name AS OtherAccountName, OtherAccount.Type AS OtherAccountType FROM `Transaction` t " +
                     "JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID " +
                     "LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID JOIN Account ON Account.AccountID=t.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID " +

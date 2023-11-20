@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -17,8 +18,10 @@ import java.math.BigDecimal
 import java.util.*
 import javax.inject.Inject
 
-class ProjectsReportViewModel @Inject constructor(database: MoneyWalletDatabase) :
-    CustomReportViewModel(database), ReportItemTransaction {
+class ProjectsReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase,
+    preferenceAccessor: PreferenceAccessor
+) :    CustomReportViewModel(database, preferenceAccessor), ReportItemTransaction {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
             ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,

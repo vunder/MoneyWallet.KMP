@@ -23,207 +23,15 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Date
 import java.util.Locale
-import java.util.UUID
-
-@Composable
-fun TransactionListItem(
-    item: TransactionDetails,
-    formatDateProvider: (Date) -> String,
-    formatTimeProvider: ((Date) -> String)?,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp)
-    ) {
-        ConstraintLayout(
-            modifier = Modifier
-                .padding(top = 2.dp, end = 2.dp, start = 0.dp)
-        ) {
-            val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
-            //Income or Expense
-            DrawableResource(
-                modifier = Modifier
-                    .size(14.dp)
-                    .constrainAs(transactionIcon) {
-                        bottom.linkTo(parent.bottom, margin = 10.dp)
-                        end.linkTo(parent.end, margin = 4.dp)
-                        start.linkTo(parent.start, margin = 4.dp)
-                        top.linkTo(parent.top, margin = 10.dp)
-                    },
-                drawableResId = when {
-                    item.transaction.otherTransactionId != null -> R.drawable.ic_arrow_transfer_24dp
-                    item.transaction.amount > BigDecimal.ZERO -> R.drawable.ic_arrow_income_24dp
-                    else -> R.drawable.ic_arrow_expense_24dp
-                }
-            )
-            //Location
-            DrawableResource(
-                modifier = Modifier
-                    .size(if (item.hasLocation) 9.dp else 0.dp)
-                    .constrainAs(locationIcon) {
-                        bottom.linkTo(parent.bottom, margin = 5.dp)
-                        start.linkTo(parent.start)
-                    },
-                drawableResId = R.drawable.ic_my_location_black_24dp
-            )
-            //Images
-            DrawableResource(
-                modifier = Modifier
-                    .size(if (item.hasImages) 10.dp else 0.dp)
-                    .constrainAs(imagesIcon) {
-                        top.linkTo(parent.top, margin = 1.dp)
-                        start.linkTo(parent.start)
-                    },
-                drawableResId = R.drawable.ic_attach_file_black_24dp
-            )
-            //Confirmation
-            if (item.transaction.isConfirmed)
-                DrawableResource(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .constrainAs(confirmationIcon) {
-                            bottom.linkTo(parent.bottom, margin = 8.dp)
-                            end.linkTo(parent.end)
-                        },
-                    drawableResId = R.drawable.ic_confirmed_black_24dp
-                )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-        ) {
-            //Year
-            val year = item.transaction.date.getDateYear()
-            if (year != DateTimeHelper.year) {
-                Text(
-                    text = year.toString(),
-                    textAlign = TextAlign.End,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 9.sp
-                )
-            }
-            //Date
-            Text(
-                text = formatDateProvider(item.transaction.date),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 12.sp
-            )
-            //Time
-            formatTimeProvider?.let {
-                Text(
-                    text = formatTimeProvider(item.transaction.date),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 9.sp
-                )
-            }
-            //Number
-            if (!item.transaction.number.isNullOrBlank())
-                Text(
-                    text = item.transaction.number?.trim() ?: "",
-                    fontSize = 8.sp
-                )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .weight(1f)
-                .padding(horizontal = 8.dp)
-        ) {
-            //Category or transfer
-            val paymentSourceText = getSourceString(item)
-            if (paymentSourceText.isNotBlank())
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = paymentSourceText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            val paymentDestText = getDestString(item)
-            if (paymentDestText.isNotBlank())
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = paymentDestText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            //Receiver
-            if (!item.receiverName.isNullOrBlank())
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = item.receiverName,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            //Project
-            if (!item.projectName.isNullOrBlank())
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = item.projectName,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            //Memo
-            val memoText = item.transaction.memo ?: ""
-            if (memoText.isNotBlank())
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = memoText,
-                    fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 12.sp
-                )
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxHeight(),
-            horizontalAlignment = Alignment.End
-        ) {
-            Text(
-                text = item.currency.amountToText(item.transaction.amount),
-                fontSize = 14.sp,
-                color = when {
-                    item.transaction.otherTransactionId != null -> customColors.amountTransferColor
-                    item.transaction.amount > BigDecimal.ZERO -> customColors.amountPositiveColor
-                    else -> customColors.amountNegativeColor
-                }
-            )
-            Text(
-                text = item.accountName ?: "[unknown]",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}
 
 @Composable
 fun TransactionListItem(
@@ -512,78 +320,59 @@ private val timeFormat = SimpleDateFormat("HH:mm", Locale.US)
 
 @Preview(heightDp = 100)
 @Composable
-fun TransactionIncomePreview() {
+fun PreviewIncome() {
     TransactionListItem(
-        TransactionDetails(
-            transaction = Transaction(
-                amount = BigDecimal(136543.89),
-                memo = "Monthly salary for Nov 2023",
-                isConfirmed = true
-            ),
+        TransactionUiModel(
+            amount = Amount.IncomeAmount("$136543.89"),
+            memo = "Monthly salary for Nov 2023",
+            isConfirmed = true,
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
-            projectName = "Work",
-            currencyId = emptyGuid(),
-            currency = currencyForPreview
+            projectName = "Work"
         ),
-        formatDateProvider = { dateFormat.format(it) },
-        formatTimeProvider = null,
         onClick = {}
     )
 }
 
 @Preview(heightDp = 100)
 @Composable
-fun TransactionExpensePreview() {
+fun PreviewExpense() {
     TransactionListItem(
-        TransactionDetails(
-            transaction = Transaction(
-                amount = BigDecimal(-532.12),
-                memo = "Some new clothes",
-                date = Date.from(
-                    LocalDateTime.of(2022, 10, 15, 15, 23)
-                        .atZone(ZoneId.systemDefault())
-                        .toInstant()
-                )
+        TransactionUiModel(
+            amount = Amount.ExpenseAmount("$-532.12"),
+            memo = "Some new clothes",
+            date = TransactionDate(
+                year = 2022,
+                dateText = "15.10",
+                timeText = "15:23"
             ),
             hasLocation = true,
             hasImages = true,
             accountName = "Test account",
             receiverName = "C&A",
             categoryName = "Clothes",
-            projectName = "Wife",
-            currencyId = emptyGuid(),
-            currency = currencyForPreview
+            projectName = "Wife"
         ),
-        formatDateProvider = dateFormat::format,
-        formatTimeProvider = timeFormat::format,
         onClick = {}
     )
 }
 
 @Preview(heightDp = 120)
 @Composable
-fun TransferPreview() {
+fun PreviewTransfer() {
     TransactionListItem(
-        TransactionDetails(
-            transaction = Transaction(
-                amount = BigDecimal(-532.12),
-                memo = "Some new clothes",
-                otherTransactionId = UUID.randomUUID()
-            ),
+        TransactionUiModel(
+            amount = Amount.TransferAmount("$-532.12", false),
+            memo = "Some new clothes",
             hasLocation = true,
             hasImages = true,
             accountName = "Test account",
             receiverName = "C&A",
             categoryName = "Clothes",
             projectName = "Wife",
-            currencyId = emptyGuid(),
-            currency = currencyForPreview,
             otherAccountName = "Bank Account",
             otherAccountType = AccountType.BankAccount
         ),
-        formatDateProvider = { dateFormat.format(it) },
-        formatTimeProvider = null,
         onClick = {}
     )
 }

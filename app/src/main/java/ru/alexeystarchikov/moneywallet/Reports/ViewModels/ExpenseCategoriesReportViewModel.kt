@@ -2,16 +2,20 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import javax.inject.Inject
 
-class ExpenseCategoriesReportViewModel @Inject constructor(database: MoneyWalletDatabase) : CategoriesReportReportBase(database) {
+class ExpenseCategoriesReportViewModel @Inject constructor(
+    database: MoneyWalletDatabase,
+    preferenceAccessor: PreferenceAccessor
+) : CategoriesReportReportBase(database, preferenceAccessor) {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
-                ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
-                ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
+            ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
+            ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
+            ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
+            ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
         )
     }
 

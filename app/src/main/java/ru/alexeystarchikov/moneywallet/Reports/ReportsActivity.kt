@@ -50,7 +50,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
@@ -66,9 +65,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.text.SimpleDateFormat
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
@@ -81,9 +78,6 @@ class ReportsActivity : ComposableActivityBase() {
     lateinit var database: MoneyWalletDatabase
 
     private val _viewModel: ReportsViewModel by viewModels()
-    private lateinit var _dateFormat: SimpleDateFormat
-    private val _timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private var _showTime = false
 
     class TransactionEditActivityContract : ActivityResultContract<UUID, Any>() {
         override fun createIntent(context: Context, input: UUID): Intent =
@@ -99,13 +93,6 @@ class ReportsActivity : ComposableActivityBase() {
         super.onSettingContent(savedInstanceState)
 
         _viewModel.initialize(this)
-
-        _dateFormat = SimpleDateFormat(
-            PreferencesHelper.getTransactionDateFormat(this),
-            Locale.getDefault()
-        )
-        _showTime = PreferenceManager.getDefaultSharedPreferences(this)
-            .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
 
         val widgetId = intent?.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -455,12 +442,9 @@ class ReportsActivity : ComposableActivityBase() {
 
                 Log.d("report", "Screen.ReportTransactionsScreen.route")
 
-                ReportTransactionsScreen(
-                    transactions = transactions,
-                    formatDate = { date -> _dateFormat.format(date) },
-                    showTime = _showTime,
-                    formatTime = { time -> _timeFormat.format(time) }
-                ) { editTransactionObserver.launch(it) }
+                ReportTransactionsScreen(transactions = transactions) {
+                    editTransactionObserver.launch(it)
+                }
             }
         }
     }
