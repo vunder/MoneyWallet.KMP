@@ -109,7 +109,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
         viewModel.onEvent(CalendarEvent.SelectDay(LocalDate.now()))
     }
 

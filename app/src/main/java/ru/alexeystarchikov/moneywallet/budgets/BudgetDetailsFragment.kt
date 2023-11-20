@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
@@ -54,7 +53,6 @@ class BudgetDetailsFragment : ComposableFragmentBase() {
         super.onCreate(savedInstanceState)
 
         viewModel.setBudgetId(requireArguments().getUUID(ARG_BUDGET_ID))
-        viewModel.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
     }
 
     @Composable

@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
@@ -60,7 +59,6 @@ open class CustomReportViewModel @Inject constructor(
     private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
         protected set
-    private var _preserveDecimals = false
     private var _presenter: ReportPresenter? = null
     private val _reportTitleFlow = MutableStateFlow("")
     private val _totalValueTextFlow = MutableStateFlow("")
@@ -89,7 +87,6 @@ open class CustomReportViewModel @Inject constructor(
         if (reCreate)
             _reportItemsFlow = MutableStateFlow(persistentListOf())
         _presenter = presenter
-        _preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
         _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
@@ -368,7 +365,7 @@ open class CustomReportViewModel @Inject constructor(
             if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)
                 .filterNotNull() else database.currencyRepo.mainCurrency
         return currencyFlow
-            .onEach { it.setPreserveDecimals(_preserveDecimals) }
+            .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
     }
 
     fun saveNewReport(context: Context, presenter: ReportPresenter) {
