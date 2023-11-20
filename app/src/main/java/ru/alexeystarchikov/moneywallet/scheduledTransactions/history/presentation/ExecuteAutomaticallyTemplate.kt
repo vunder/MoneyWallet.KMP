@@ -25,12 +25,12 @@ import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
 import java.util.Date
 
 @Composable
-fun ExecuteAutomaticallyTemplate(item: ScheduleUiModel, prevItem: ScheduleUiModel?) {
+fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
     val localContext = LocalContext.current
 
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
@@ -171,7 +171,7 @@ fun ExecuteAutomaticallyTemplate(item: ScheduleUiModel, prevItem: ScheduleUiMode
 @Composable
 fun ExecuteAutomaticallyTemplatePreview() {
     ExecuteAutomaticallyTemplate(
-        item = ScheduleUiModel(
+        item = HistoryItemModel(
             id = emptyGuid(),
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
@@ -190,7 +190,7 @@ fun ExecuteAutomaticallyTemplatePreview() {
             nextPayDateText = "23.11.2023",
             payedCount = 0
         ),
-        prevItem = ScheduleUiModel(
+        prevItem = HistoryItemModel(
             id = emptyGuid(),
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",

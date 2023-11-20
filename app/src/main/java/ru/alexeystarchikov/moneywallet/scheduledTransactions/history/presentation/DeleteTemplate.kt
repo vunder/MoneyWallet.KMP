@@ -17,11 +17,11 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.util.Date
 
 @Composable
-fun DeleteTemplate(item: ScheduleUiModel) {
+fun DeleteTemplate(item: HistoryItemModel) {
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
         val (node, data) = createRefs()
 
@@ -63,7 +63,7 @@ fun DeleteTemplate(item: ScheduleUiModel) {
 @Composable
 fun DeleteTemplatePreview() {
     DeleteTemplate(
-        ScheduleUiModel(
+        HistoryItemModel(
             emptyGuid(),
             ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",

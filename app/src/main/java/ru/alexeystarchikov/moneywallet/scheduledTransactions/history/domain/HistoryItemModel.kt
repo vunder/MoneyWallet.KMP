@@ -6,7 +6,7 @@ import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
 
-data class ScheduleUiModel(
+data class HistoryItemModel(
     val id: UUID,
     val editMode: ScheduleEditHistory,
     val processingDateText: String,

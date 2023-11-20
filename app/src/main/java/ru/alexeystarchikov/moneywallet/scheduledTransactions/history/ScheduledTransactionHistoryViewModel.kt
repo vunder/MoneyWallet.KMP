@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.DataUiModel
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.text.DateFormat
 import java.util.UUID
 import javax.inject.Inject
@@ -69,8 +69,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
     private fun ScheduleHistoryDetails.toUiModel(
         dateFormat: DateFormat,
         dateTimeFormat: DateFormat
-    ): ScheduleUiModel =
-        ScheduleUiModel(
+    ): HistoryItemModel =
+        HistoryItemModel(
             id = schedule.id,
             editMode = schedule.editMode,
             processingDateText = dateTimeFormat.format(schedule.processingDate!!),

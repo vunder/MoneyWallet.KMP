@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
 
 data class DataUiModel(
-    val current: ScheduleUiModel,
-    val previous: ScheduleUiModel?
+    val current: HistoryItemModel,
+    val previous: HistoryItemModel?
 )
