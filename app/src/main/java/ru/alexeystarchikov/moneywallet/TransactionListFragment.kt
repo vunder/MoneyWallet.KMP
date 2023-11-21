@@ -84,7 +84,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
     private var optionsMenu: Menu? = null
     private lateinit var tracker: SelectionTracker<String>
 
-    private val sdf = SimpleDateFormat("MMMM yy", Locale.getDefault())
+    private val sdf = SimpleDateFormat("LLLL yy", Locale.getDefault())
     private var transactionsDate: String = ""
     private var transactionsDateToast: Toast? = null
 

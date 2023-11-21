@@ -91,7 +91,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     private val _searchModeFlow = MutableSharedFlow<Boolean>(1)
     private val _selectedCountFlow = MutableSharedFlow<Int>(1)
 
-    private val sdf = SimpleDateFormat("MMMM yy", Locale.getDefault())
+    private val sdf = SimpleDateFormat("LLLL yy", Locale.getDefault())
     private var transactionsDate: String = ""
     private var transactionsDateToast: Toast? = null
     private var forceGoBack = false

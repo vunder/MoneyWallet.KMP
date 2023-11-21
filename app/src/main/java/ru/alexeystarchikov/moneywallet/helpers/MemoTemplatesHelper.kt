@@ -55,7 +55,7 @@ object MemoTemplatesHelper {
             }
             if (pattern == "MONTH" || pattern == content.getString(R.string.template_month)) {
                 calendar.add(Calendar.MONTH, shift)
-                replacement = SimpleDateFormat("MMMM", Locale.getDefault()).format(calendar.time)
+                replacement = SimpleDateFormat("LLLL", Locale.getDefault()).format(calendar.time)
             }
             if (pattern == "YEAR" || pattern == content.getString(R.string.template_year)) {
                 calendar.add(Calendar.YEAR, shift)
