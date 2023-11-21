@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.annotation.TargetApi
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
+import android.os.LocaleList
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -87,6 +89,7 @@ object AppLanguageHelper {
         val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
         // Call this on the main thread as it may require Activity.restart()
         AppCompatDelegate.setApplicationLocales(appLocale)
+        context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList(locale)
         return context
     }
 
