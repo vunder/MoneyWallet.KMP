@@ -32,7 +32,6 @@ class CalendarViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private var _preserveDecimals: Boolean = false
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
     private val _currentDateFlow = MutableStateFlow(LocalDate.now())
 
@@ -65,13 +64,14 @@ class CalendarViewModel @Inject constructor(
                     else
                         null
                 }
+                val preserveDecimals = preferenceAccessor.preserveDecimals
 
                 combine(
                     database.scheduledTransactionDao
                         .getScheduleOnDate(date)
                         .map { list ->
                             list.map {
-                                it.currency.setPreserveDecimals(_preserveDecimals)
+                                it.currency.setPreserveDecimals(preserveDecimals)
                                 ScheduleUiModel.from(it, yearProvider, dateProvider)
                             }
                         },
@@ -79,7 +79,7 @@ class CalendarViewModel @Inject constructor(
                         .getTransactionsDetails(date)
                         .map { list ->
                             list.map {
-                                it.currency.setPreserveDecimals(_preserveDecimals)
+                                it.currency.setPreserveDecimals(preserveDecimals)
                                 TransactionUiModel.from(
                                     it,
                                     yearProvider,
@@ -100,9 +100,5 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.MonthScroll ->
                 _currentMonthFlow.update { event.value }
         }
-    }
-
-    fun setPreserveDecimals(value: Boolean) {
-        _preserveDecimals = value
     }
 }

@@ -37,8 +37,6 @@ class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private var _preserveDecimals = false
-
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _budgetIdFlow = MutableStateFlow(emptyGuid())
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
@@ -67,7 +65,7 @@ class BudgetDetailsViewModel @Inject constructor(
             .filterNotNull()
             .combine(
                 database.currencyRepo.mainCurrency
-                    .onEach { it.setPreserveDecimals(_preserveDecimals) }
+                    .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
             ) { budget, currency ->
                 budget.toBudgetInfo(currency)
             }
@@ -84,7 +82,7 @@ class BudgetDetailsViewModel @Inject constructor(
             }
             .combine(
                 database.currencyRepo.mainCurrency
-                    .onEach { it.setPreserveDecimals(_preserveDecimals) }
+                    .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
             ) { budget, currency ->
                 getStatistics(budget, currency)
             }
@@ -94,9 +92,6 @@ class BudgetDetailsViewModel @Inject constructor(
         get() = _infoWithPeriodsFlow.asStateFlow()
 
     fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
-    fun setPreserveDecimals(value: Boolean) {
-        _preserveDecimals = value
-    }
 
     val transactions
         get() = _budgetFlow
@@ -144,9 +139,10 @@ class BudgetDetailsViewModel @Inject constructor(
                             else
                                 null
                         }
+                        val preserveDecimals = preferenceAccessor.preserveDecimals
 
                         pagingData.map {
-                            it.currency.setPreserveDecimals(_preserveDecimals)
+                            it.currency.setPreserveDecimals(preserveDecimals)
                             TransactionUiModel.from(
                                 it,
                                 yearProvider,
