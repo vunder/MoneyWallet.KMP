@@ -380,38 +380,41 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         if (uri == null || activity == null)
             return
 
-        var `is`: InputStream? = null
-        var os: OutputStream? = null
+        var inputStream: InputStream? = null
+        var outputStream: OutputStream? = null
         var restored = false
         try {
             mDatabase.close()
-            `is` = requireActivity().contentResolver.openInputStream(uri)
-            if (`is` != null) {
-                os = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
+            inputStream = requireActivity().contentResolver.openInputStream(uri)
+            if (inputStream != null) {
+                outputStream = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
                 val header = ByteArray(15)
-                var read = `is`.read(header, 0, header.size)
-                if (`is`.markSupported()) {
-                    `is`.reset()
+                var read = inputStream.read(header, 0, header.size)
+                if (inputStream.markSupported()) {
+                    inputStream.reset()
                 } else {
-                    `is`.close()
-                    `is` = requireActivity().contentResolver.openInputStream(uri)
+                    inputStream.close()
+                    inputStream = requireActivity().contentResolver.openInputStream(uri)
                 }
-                if (`is` != null && read > 0) {
+                if (inputStream != null && read > 0) {
                     if (String(header) != "SQLite format 3") {
                         //No SQLite header - decrypting
-                        Encryption.decrypt(`is`, os)
+                        Encryption.decrypt(inputStream, outputStream)
+                        restored = true
                     } else {
                         //SQLite header - coping file "as is"
-                        os.write(header, 0, header.size)
+                        outputStream.write(header, 0, header.size)
                         val buffer = ByteArray(4 * 1024) // or other buffer size
-                        while (`is`.read(buffer).also { read = it } != -1) {
-                            os.write(buffer, 0, read)
+                        while (inputStream.read(buffer).also { read = it } != -1) {
+                            outputStream.write(buffer, 0, read)
                         }
-                        os.flush()
+                        outputStream.flush()
+                        restored = true
                     }
                 }
             }
         } catch (e: Exception) {
+            restored = false
             if (e is FileNotFoundException)
                 Toast.makeText(
                     requireContext(),
@@ -422,7 +425,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
         } finally {
             try {
-                `is`?.close()
+                inputStream?.close()
             } catch (e: IOException) {
                 CrashesHelper.logError(
                     e,
@@ -430,8 +433,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 )
             }
             try {
-                os?.close()
-                restored = true
+                outputStream?.close()
             } catch (e: IOException) {
                 CrashesHelper.logError(
                     e,
