@@ -50,7 +50,7 @@ class ReportListViewPresenter : CustomListViewReportPresenter {
             chartItems,
             decimalFormatter = { reportCurrency.amountToText(it) },
             onItemClick = onItemClick,
-            modifier = modifier.padding(8.dp)
+            modifier = modifier.padding(vertical = 8.dp, horizontal = 4.dp)
         )
     }
 }
