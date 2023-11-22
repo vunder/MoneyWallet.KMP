@@ -115,7 +115,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val currentMonth = remember { YearMonth.now() }
-        val startMonth = remember { currentMonth.minusMonths(100) } // Adjust as needed
+        val startMonth = remember { YearMonth.of(2000, 1) } // Adjust as needed
         val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
 
         val calendarState = rememberCalendarState(
@@ -133,14 +133,13 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 TransactionAddButton {
                     if (!database.accountDao.hasItems()) {
                         openAlertDialogState = true
-                        return@TransactionAddButton
+                    } else {
+                        val date = Date.from(
+                            currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault())
+                                .toInstant()
+                        )
+                        addTransactionObserver.launch(date)
                     }
-
-                    val date = Date.from(
-                        currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault())
-                            .toInstant()
-                    )
-                    addTransactionObserver.launch(date)
                 }
             }
         ) { innerPaddings ->

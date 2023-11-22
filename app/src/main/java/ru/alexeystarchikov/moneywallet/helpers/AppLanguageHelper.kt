@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.annotation.TargetApi
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
+import android.os.LocaleList
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -27,9 +29,11 @@ object AppLanguageHelper {
                     "ru" -> {
                         "ru-RU"
                     }
+
                     "en" -> {
                         "en-US"
                     }
+
                     else -> {
                         "System"
                     }
@@ -71,10 +75,6 @@ object AppLanguageHelper {
         Locale.setDefault(locale)
 
         // updating the language for devices above android nougat
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            return updateApplicationLocations(context, locale)
-
-        // updating the language for devices above android nougat
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.N)
             return updateResources(context, locale)
 
@@ -82,21 +82,17 @@ object AppLanguageHelper {
         return updateResourcesLegacy(context, locale)
     }
 
-    @TargetApi(Build.VERSION_CODES.TIRAMISU)
-    private fun updateApplicationLocations(context: Context, locale: Locale): Context {
-        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
-        // Call this on the main thread as it may require Activity.restart()
-        AppCompatDelegate.setApplicationLocales(appLocale)
-        return context
-    }
-
     // the method is used update the language of application by creating
     // object of inbuilt Locale class and passing language argument to it
-    @TargetApi(Build.VERSION_CODES.N_MR1)
+    @TargetApi(Build.VERSION_CODES.N)
     private fun updateResources(context: Context, locale: Locale): Context {
         val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
         // Call this on the main thread as it may require Activity.restart()
         AppCompatDelegate.setApplicationLocales(appLocale)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            context.getSystemService(LocaleManager::class.java).applicationLocales =
+                LocaleList(locale)
 
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(locale)
@@ -108,12 +104,8 @@ object AppLanguageHelper {
     private fun updateResourcesLegacy(context: Context, locale: Locale): Context {
         val resources: Resources = context.resources
         val configuration: Configuration = resources.configuration
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            configuration.setLocale(locale)
-            configuration.setLayoutDirection(locale)
-        } else {
-            configuration.locale = locale
-        }
+        configuration.setLocale(locale)
+        configuration.setLayoutDirection(locale)
         resources.updateConfiguration(configuration, resources.displayMetrics)
         return context
     }

@@ -7,7 +7,14 @@ import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
@@ -38,10 +45,21 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dagger.modules.DetailsFragmentQualifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
@@ -50,9 +68,26 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getId
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.getPixels
+import ru.alexeystarchikov.moneywallet.helpers.getPosition
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -61,7 +96,9 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 
@@ -832,8 +869,14 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                             .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
                                 val transactionDao = mDatabase.transactionDao
                                 for (key in tracker.selection) {
-                                    val transaction = transactionDao[key.getId()]
-                                    transaction?.let { changeReceiverTransaction(it, receiver) }
+                                    transactionDao[key.getId()]?.let { transaction ->
+                                        changeReceiverTransaction(transaction, receiver)
+                                        transaction.otherTransactionId?.let {
+                                            transactionDao[it]?.let { otherTransaction ->
+                                                changeReceiverTransaction(otherTransaction, receiver)
+                                            }
+                                        }
+                                    }
                                 }
                                 tracker.clearSelection()
                             }
@@ -863,9 +906,13 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                     .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
                                         val transactionDao = mDatabase.transactionDao
                                         for (key in tracker.selection) {
-                                            val transaction = transactionDao[key.getId()]
-                                            transaction?.let {
-                                                changeCategoryTransaction(it, category)
+                                            transactionDao[key.getId()]?.let { transaction ->
+                                                changeCategoryTransaction(transaction, category)
+                                                transaction.otherTransactionId?.let {
+                                                    transactionDao[it]?.let { otherTransaction ->
+                                                        changeCategoryTransaction(otherTransaction, category)
+                                                    }
+                                                }
                                             }
                                         }
                                         tracker.clearSelection()
@@ -897,8 +944,14 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                         .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
                             val transactionDao = mDatabase.transactionDao
                             for (key in tracker.selection) {
-                                val transaction = transactionDao[key.getId()]
-                                transaction?.let { changeProjectTransaction(it, project) }
+                                transactionDao[key.getId()]?.let { transaction ->
+                                    changeProjectTransaction(transaction, project)
+                                    transaction.otherTransactionId?.let {
+                                        transactionDao[it]?.let { otherTransaction ->
+                                            changeProjectTransaction(otherTransaction, project)
+                                        }
+                                    }
+                                }
                             }
                             tracker.clearSelection()
                         }
