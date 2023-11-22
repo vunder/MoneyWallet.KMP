@@ -1,3 +1,4 @@
 Sorting tags by name in Tags Report
 Calendar shows data since 2000
+Fixed text overlap in Profit&Loss report
 Improved app stability in some cases
