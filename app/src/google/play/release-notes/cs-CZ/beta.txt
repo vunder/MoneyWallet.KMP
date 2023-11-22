@@ -1,2 +1,3 @@
 Sorting tags by name in Tags Report
+Calendar shows data since 2000
 Improved app stability in some cases
