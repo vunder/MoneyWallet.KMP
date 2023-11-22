@@ -476,6 +476,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
                 else -> {
                     val errorDetails = when (error) {
+                        DatabaseHelper.Error.NotSqlite -> getString(R.string.prefs_restore_restore_error_not_sqlite)
                         DatabaseHelper.Error.RunMigration -> getString(R.string.prefs_restore_restore_error_run_migration)
                         DatabaseHelper.Error.DatabaseCreate -> getString(R.string.prefs_restore_restore_error_database_create)
                         DatabaseHelper.Error.DatabaseHelper -> getString(R.string.prefs_restore_restore_error_database_helper)
@@ -502,6 +503,10 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                 }
             }
+        } else {
+            val tempFile = requireActivity().getDatabasePath("temp.sqlite")
+            if (tempFile.exists())
+                tempFile.delete()
         }
     }
 

@@ -441,6 +441,7 @@ App remains current database</string>
     <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version\n
 Are you sure to restore this backup?</string>
     <string name="prefs_restore_incompatible">Restore anyway</string>
+    <string name="prefs_restore_restore_error_not_sqlite">Selected file cannot be used to restore database</string>
     <string name="prefs_restore_restore_error_run_migration">Database migration error</string>
     <string name="prefs_restore_restore_error_database_create">Database create error</string>
     <string name="prefs_restore_restore_error_database_helper">Database helper error</string>
