@@ -387,29 +387,44 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             mDatabase.close()
             inputStream = requireActivity().contentResolver.openInputStream(uri)
             if (inputStream != null) {
-                outputStream = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
-                val header = ByteArray(15)
-                var read = inputStream.read(header, 0, header.size)
-                if (inputStream.markSupported()) {
-                    inputStream.reset()
+                if (inputStream.available() == 0) {
+                    AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.prefs_database_section_restoring)
+                        .setMessage(
+                            getString(
+                                R.string.prefs_restore_restore_error,
+                                getString(R.string.prefs_restore_restore_error_input_is_empty)
+                            )
+                        )
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .create()
+                        .show()
                 } else {
-                    inputStream.close()
-                    inputStream = requireActivity().contentResolver.openInputStream(uri)
-                }
-                if (inputStream != null && read > 0) {
-                    if (String(header) != "SQLite format 3") {
-                        //No SQLite header - decrypting
-                        Encryption.decrypt(inputStream, outputStream)
-                        restored = true
+                    outputStream =
+                        FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
+                    val header = ByteArray(15)
+                    var read = inputStream.read(header, 0, header.size)
+                    if (inputStream.markSupported()) {
+                        inputStream.reset()
                     } else {
-                        //SQLite header - coping file "as is"
-                        outputStream.write(header, 0, header.size)
-                        val buffer = ByteArray(4 * 1024) // or other buffer size
-                        while (inputStream.read(buffer).also { read = it } != -1) {
-                            outputStream.write(buffer, 0, read)
+                        inputStream.close()
+                        inputStream = requireActivity().contentResolver.openInputStream(uri)
+                    }
+                    if (inputStream != null && read > 0) {
+                        if (String(header) != "SQLite format 3") {
+                            //No SQLite header - decrypting
+                            Encryption.decrypt(inputStream, outputStream)
+                            restored = true
+                        } else {
+                            //SQLite header - coping file "as is"
+                            outputStream.write(header, 0, header.size)
+                            val buffer = ByteArray(4 * 1024) // or other buffer size
+                            while (inputStream.read(buffer).also { read = it } != -1) {
+                                outputStream.write(buffer, 0, read)
+                            }
+                            outputStream.flush()
+                            restored = true
                         }
-                        outputStream.flush()
-                        restored = true
                     }
                 }
             }

@@ -437,6 +437,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_restore_restore_success">Restore successfully completed</string>
     <string name="prefs_restore_restore_error">Error while restoring database backup (%1$s).\n
 App remains current database</string>
+    <string name="prefs_restore_restore_error_input_is_empty">Input file is empty. Nothing to restore</string>
     <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version\n
 Are you sure to restore this backup?</string>
     <string name="prefs_restore_incompatible">Restore anyway</string>
