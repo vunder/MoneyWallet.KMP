@@ -1,7 +1,2 @@
-Updated reports and currencies UI
-Updated loan calculator UI
-Updated report settings UI
-Fixed empty values on dashboard
-Fixed PIN dialog layout on some devices
-Fixed account's order change for last item
+Sorting tags by name in Tags Report
 Improved app stability in some cases
