@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.app.Activity
 import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
@@ -490,8 +489,14 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
                             val transactionDao = mDatabase.transactionDao
                             for (key in tracker.selection) {
-                                val transaction = transactionDao[key.getId()]
-                                transaction?.let { changeReceiverTransaction(it, receiver) }
+                                transactionDao[key.getId()]?.let { transaction ->
+                                    changeReceiverTransaction(transaction, receiver)
+                                    transaction.otherTransactionId?.let {
+                                        transactionDao[it]?.let { otherTransaction ->
+                                            changeReceiverTransaction(otherTransaction, receiver)
+                                        }
+                                    }
+                                }
                             }
                             tracker.clearSelection()
                         }
@@ -520,12 +525,13 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                                 .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
                                     val transactionDao = mDatabase.transactionDao
                                     for (key in tracker.selection) {
-                                        val transaction = transactionDao[key.getId()]
-                                        transaction?.let {
-                                            changeCategoryTransaction(
-                                                it,
-                                                category
-                                            )
+                                        transactionDao[key.getId()]?.let { transaction ->
+                                            changeCategoryTransaction(transaction, category)
+                                            transaction.otherTransactionId?.let {
+                                                transactionDao[it]?.let { otherTransaction ->
+                                                    changeCategoryTransaction(otherTransaction, category)
+                                                }
+                                            }
                                         }
                                     }
                                     tracker.clearSelection()
@@ -557,8 +563,14 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
                         .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
                             val transactionDao = mDatabase.transactionDao
                             for (key in tracker.selection) {
-                                val transaction = transactionDao[key.getId()]
-                                transaction?.let { changeProjectTransaction(it, project) }
+                                transactionDao[key.getId()]?.let { transaction ->
+                                    changeProjectTransaction(transaction, project)
+                                    transaction.otherTransactionId?.let {
+                                        transactionDao[it]?.let { otherTransaction ->
+                                            changeProjectTransaction(otherTransaction, project)
+                                        }
+                                    }
+                                }
                             }
                             tracker.clearSelection()
                         }
