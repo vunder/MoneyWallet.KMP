@@ -380,38 +380,56 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         if (uri == null || activity == null)
             return
 
-        var `is`: InputStream? = null
-        var os: OutputStream? = null
+        var inputStream: InputStream? = null
+        var outputStream: OutputStream? = null
         var restored = false
         try {
             mDatabase.close()
-            `is` = requireActivity().contentResolver.openInputStream(uri)
-            if (`is` != null) {
-                os = FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
-                val header = ByteArray(15)
-                var read = `is`.read(header, 0, header.size)
-                if (`is`.markSupported()) {
-                    `is`.reset()
+            inputStream = requireActivity().contentResolver.openInputStream(uri)
+            if (inputStream != null) {
+                if (inputStream.available() == 0) {
+                    AlertDialog.Builder(requireActivity())
+                        .setTitle(R.string.prefs_database_section_restoring)
+                        .setMessage(
+                            getString(
+                                R.string.prefs_restore_restore_error,
+                                getString(R.string.prefs_restore_restore_error_input_is_empty)
+                            )
+                        )
+                        .setPositiveButton(R.string.dialog_ok, null)
+                        .create()
+                        .show()
                 } else {
-                    `is`.close()
-                    `is` = requireActivity().contentResolver.openInputStream(uri)
-                }
-                if (`is` != null && read > 0) {
-                    if (String(header) != "SQLite format 3") {
-                        //No SQLite header - decrypting
-                        Encryption.decrypt(`is`, os)
+                    outputStream =
+                        FileOutputStream(requireActivity().getDatabasePath("temp.sqlite"))
+                    val header = ByteArray(15)
+                    var read = inputStream.read(header, 0, header.size)
+                    if (inputStream.markSupported()) {
+                        inputStream.reset()
                     } else {
-                        //SQLite header - coping file "as is"
-                        os.write(header, 0, header.size)
-                        val buffer = ByteArray(4 * 1024) // or other buffer size
-                        while (`is`.read(buffer).also { read = it } != -1) {
-                            os.write(buffer, 0, read)
+                        inputStream.close()
+                        inputStream = requireActivity().contentResolver.openInputStream(uri)
+                    }
+                    if (inputStream != null && read > 0) {
+                        if (String(header) != "SQLite format 3") {
+                            //No SQLite header - decrypting
+                            Encryption.decrypt(inputStream, outputStream)
+                            restored = true
+                        } else {
+                            //SQLite header - coping file "as is"
+                            outputStream.write(header, 0, header.size)
+                            val buffer = ByteArray(4 * 1024) // or other buffer size
+                            while (inputStream.read(buffer).also { read = it } != -1) {
+                                outputStream.write(buffer, 0, read)
+                            }
+                            outputStream.flush()
+                            restored = true
                         }
-                        os.flush()
                     }
                 }
             }
         } catch (e: Exception) {
+            restored = false
             if (e is FileNotFoundException)
                 Toast.makeText(
                     requireContext(),
@@ -422,7 +440,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 CrashesHelper.logError(e, "DatabasePreferenceFragment.restoreDatabaseFromIntent")
         } finally {
             try {
-                `is`?.close()
+                inputStream?.close()
             } catch (e: IOException) {
                 CrashesHelper.logError(
                     e,
@@ -430,8 +448,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 )
             }
             try {
-                os?.close()
-                restored = true
+                outputStream?.close()
             } catch (e: IOException) {
                 CrashesHelper.logError(
                     e,
@@ -459,6 +476,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
                 else -> {
                     val errorDetails = when (error) {
+                        DatabaseHelper.Error.NotSqlite -> getString(R.string.prefs_restore_restore_error_not_sqlite)
                         DatabaseHelper.Error.RunMigration -> getString(R.string.prefs_restore_restore_error_run_migration)
                         DatabaseHelper.Error.DatabaseCreate -> getString(R.string.prefs_restore_restore_error_database_create)
                         DatabaseHelper.Error.DatabaseHelper -> getString(R.string.prefs_restore_restore_error_database_helper)
@@ -485,6 +503,10 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                         .show()
                 }
             }
+        } else {
+            val tempFile = requireActivity().getDatabasePath("temp.sqlite")
+            if (tempFile.exists())
+                tempFile.delete()
         }
     }
 

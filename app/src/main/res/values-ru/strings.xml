@@ -430,9 +430,11 @@
     <string name="prefs_restore_restore_success">Восстановление успешно завершено</string>
     <string name="prefs_restore_restore_error">Ошибка при восстановлении архива базы данных (%1$s).\n
 Приложение останется с текущей базой данных</string>
+    <string name="prefs_restore_restore_error_input_is_empty">Восстанавливаемый файл пустой</string>
     <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения\n
 Вы уверены, что хотите восстановить этот архив базы данных?</string>
     <string name="prefs_restore_incompatible">Восстановить</string>
+    <string name="prefs_restore_restore_error_not_sqlite">Выбранный файл непригоден для восстановления данных</string>
     <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции</string>
     <string name="prefs_restore_restore_error_database_create">Ошибка создания базы</string>
     <string name="prefs_restore_restore_error_database_helper">Ошибка базы</string>

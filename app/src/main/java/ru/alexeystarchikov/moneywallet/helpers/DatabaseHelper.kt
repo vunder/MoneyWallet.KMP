@@ -16,6 +16,7 @@ object DatabaseHelper {
     enum class Error {
         NoError,
         IncompatibleVersion,
+        NotSqlite,
         RunMigration,
         DatabaseCreate,
         DatabaseHelper,
@@ -26,6 +27,15 @@ object DatabaseHelper {
 
     @JvmStatic
     fun checkDatabase(context: Context, databaseName: String): Error {
+        val inputFile = context.getDatabasePath(databaseName)
+        inputFile.inputStream().use { stream ->
+            val header = ByteArray(15)
+            stream.read(header, 0, header.size)
+            if (String(header) != "SQLite format 3") {
+                return Error.NotSqlite
+            }
+        }
+
         var error = Error.NoError
         val helper = DbHelper(context, context.getDatabasePath(databaseName).path, null, DB_VERSION)
         val database = helper.writableDatabase
