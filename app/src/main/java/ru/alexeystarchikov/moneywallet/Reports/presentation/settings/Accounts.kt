@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.settings
+package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
