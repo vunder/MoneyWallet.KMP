@@ -26,7 +26,9 @@ class TagsReportViewModel @Inject constructor(
         val tags = (
                 configuration.tags?.mapNotNull { database.tagDao[it] }
                     ?: database.tagDao.all()
-                ).toMutableList()
+                )
+            .sortedBy { it.name }
+            .toMutableList()
         //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
