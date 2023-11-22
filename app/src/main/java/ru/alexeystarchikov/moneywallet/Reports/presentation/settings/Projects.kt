@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.settings
+package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,32 +37,32 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import java.util.UUID
 
 @Composable
-fun getReportCategoriesSettingsValue(
+fun getReportProjectsSettingsValue(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase
 ): String {
-    val categories = configuration.categories
-    val includeEmpty = configuration.considerEmptyCategory()
-    return if (categories == null) {
+    val projects = configuration.projects
+    val includeEmpty = configuration.considerEmptyProject()
+    return if (projects == null) {
         stringResource(
             if (includeEmpty)
-                R.string.report_settings_categories_any_category
+                R.string.report_settings_projects_any_project
             else
-                R.string.report_settings_categories_all_not_empty_category
+                R.string.report_settings_projects_all_not_empty_project
         )
     } else {
-        val categoryNames = ArrayList<String>()
+        val projectNames = ArrayList<String>()
         if (includeEmpty) {
-            categoryNames.add(stringResource(R.string.report_settings_categories_empty_category))
+            projectNames.add(stringResource(R.string.report_settings_projects_empty_project))
         }
-        categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
-        val idx = categoryNames.size.coerceIn(0, 3)
-        var value = categoryNames.subList(0, idx).joinToString(", ")
-        if (categoryNames.size > 3) {
+        projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
+        val idx = projectNames.size.coerceIn(0, 3)
+        var value = projectNames.subList(0, idx).joinToString(", ")
+        if (projectNames.size > 3) {
             value += ", ..."
         }
         value
@@ -70,18 +70,18 @@ fun getReportCategoriesSettingsValue(
 }
 
 @Composable
-fun getReportIncomeCategoriesSettingsValue(
+fun getReportAtLeastOneProjectSettingsValue(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase
 ): String {
-    val categories = configuration.categories
-    return if (categories == null) {
-        stringResource(R.string.report_settings_categories_all_income_categories)
+    val projects = configuration.projects
+    return if (projects == null) {
+        stringResource(R.string.report_settings_projects_all_not_empty_project)
     } else {
         var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
+            projects.map { database.projectDao[it] }.mapNotNull { it?.name }.take(3)
+                .joinToString(", ")
+        if (projects.size > 3) {
             value += ", ..."
         }
         value
@@ -89,60 +89,12 @@ fun getReportIncomeCategoriesSettingsValue(
 }
 
 @Composable
-fun getReportExpenseCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
-): String {
-    val categories = configuration.categories
-    return if (categories == null) {
-        stringResource(R.string.report_settings_categories_all_expense_categories)
-    } else {
-        var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
-            value += ", ..."
-        }
-        value
-    }
-}
-
-@Composable
-fun getReportSeveralCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
-): String {
-    var categories = configuration.categories
-    if (categories == null) {
-        val topCategories = database.categoryDao.getTopFrequentCategories(5)
-        if (topCategories.isNotEmpty()) {
-            categories = topCategories.map { it.id }
-        }
-    }
-    return if (categories == null) {
-        "???"
-    } else {
-        var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
-            value += ", ..."
-        }
-        value
-    }
-}
-
-@Composable
-fun getReportSplitCategoriesSettingsValue(value: Boolean): String =
-    stringResource(if (value) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false)
-
-@Composable
-fun getReportIncludeSubcategoriesSettingsValue(value: Boolean): String =
-    stringResource(if (value) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
+fun getReportSplitProjectsSettingsValue(value: Boolean): String =
+    stringResource(if (value) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SplitCategoriesSelectDialog(
+fun SplitProjectsSelectDialog(
     value: Boolean,
     onSelect: (Boolean?) -> Unit
 ) {
@@ -151,7 +103,7 @@ fun SplitCategoriesSelectDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_split_categories)
+                    text = stringResource(id = R.string.report_settings_split_projects)
                 )
                 Row(
                     modifier = Modifier
@@ -172,7 +124,7 @@ fun SplitCategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_split_categories_false)
+                        text = stringResource(id = R.string.report_settings_split_projects_false)
                     )
                 }
                 Row(
@@ -194,7 +146,7 @@ fun SplitCategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_split_categories_true)
+                        text = stringResource(id = R.string.report_settings_split_projects_true)
                     )
                 }
             }
@@ -204,94 +156,32 @@ fun SplitCategoriesSelectDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IncludeSubcategoriesSelectDialog(
-    value: Boolean,
-    onSelect: (Boolean?) -> Unit
-) {
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
-        Card {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_include_subcategories)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = !value,
-                            enabled = value,
-                            onClick = { onSelect(false) },
-                            role = Role.RadioButton
-                        )
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = !value,
-                        onClick = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_include_subcategories_false)
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = value,
-                            enabled = !value,
-                            onClick = { onSelect(true) },
-                            role = Role.RadioButton
-                        )
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = value,
-                        onClick = null
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_include_subcategories_true)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun CategoriesSelectDialog(
+fun ProjectsSelectDialog(
     title: String,
-    categories: List<CategoryWithLevel>,
+    projects: List<ProjectWithLevel>,
     selected: List<UUID>?,
-    canHasEmptyCategory: Boolean,
-    includeEmptyCategory: Boolean,
+    canHasEmptyProject: Boolean,
+    includeEmptyProject: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
 ) {
-    val selectedItems = remember(categories, selected) {
-        mutableStateListOf(*(selected ?: categories.map { it.id }).toTypedArray())
+    val selectedItems = remember(projects, selected) {
+        mutableStateListOf(*(selected ?: projects.map { it.id }).toTypedArray())
     }
-    var includeEmptyCategoryState by remember { mutableStateOf(includeEmptyCategory) }
+    var includeEmptyProjectState by remember { mutableStateOf(includeEmptyProject) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
-    val filteredCategories = rememberSaveable(categories, searchText) {
+    val filteredProjects = rememberSaveable(projects, searchText) {
         if (searchText.isBlank())
-            categories
+            projects
         else {
-            val directMatches = categories.filter { it.name.contains(searchText, true) }
-            val result = mutableListOf<CategoryWithLevel>()
+            val directMatches = projects.filter { it.name.contains(searchText, true) }
+            val result = mutableListOf<ProjectWithLevel>()
             for (match in directMatches) {
                 result.add(match)
                 var parentId = match.parentId
                 while (parentId != null) {
-                    val p = categories.find { it.id == parentId }
+                    val p = projects.find { it.id == parentId }
                     p?.let { result.add(it) }
                     parentId = p?.parentId
                 }
@@ -308,7 +198,7 @@ fun CategoriesSelectDialog(
                 Text(title)
 
                 Row {
-                    Button(onClick = { selectedItems.addAll(categories.map { it.id }) }) {
+                    Button(onClick = { selectedItems.addAll(projects.map { it.id }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }
                     Button(
@@ -332,28 +222,26 @@ fun CategoriesSelectDialog(
                     }
                 ) { }
 
-                if (canHasEmptyCategory)
+                if (canHasEmptyProject)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
-                                selected = includeEmptyCategoryState,
-                                onClick = {
-                                    includeEmptyCategoryState = !includeEmptyCategoryState
-                                },
+                                selected = includeEmptyProjectState,
+                                onClick = { includeEmptyProjectState = !includeEmptyProjectState },
                                 role = Role.Checkbox
                             )
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
-                            checked = includeEmptyCategoryState,
+                            checked = includeEmptyProjectState,
                             onCheckedChange = null
                         )
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = R.string.report_settings_categories_include_empty_category)
+                            text = stringResource(id = R.string.report_settings_projects_include_empty_project)
                         )
                     }
             }
@@ -361,7 +249,7 @@ fun CategoriesSelectDialog(
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(
-                    items = filteredCategories,
+                    items = filteredProjects,
                     key = { it.id }) { item ->
                     Row(
                         modifier = Modifier
@@ -369,7 +257,7 @@ fun CategoriesSelectDialog(
                             .selectable(
                                 selected = selectedItems.contains(item.id),
                                 onClick = {
-                                    val children = getChildrenIds(categories, item.id)
+                                    val children = getChildrenIds(projects, item.id)
                                     if (selectedItems.contains(item.id))
                                         selectedItems.removeAll(children)
                                     else
@@ -403,13 +291,13 @@ fun CategoriesSelectDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = (canHasEmptyCategory && includeEmptyCategoryState) || selectedItems.isNotEmpty(),
+                enabled = (canHasEmptyProject && includeEmptyProjectState) || selectedItems.isNotEmpty(),
                 onClick = {
                     onConfirm(
-                        if (selectedItems.size != categories.size)
-                            Pair(selectedItems, includeEmptyCategoryState)
+                        if (selectedItems.size != projects.size)
+                            Pair(selectedItems, includeEmptyProjectState)
                         else
-                            Pair(null, includeEmptyCategoryState)
+                            Pair(null, includeEmptyProjectState)
                     )
                 }
             ) {
@@ -420,7 +308,7 @@ fun CategoriesSelectDialog(
 }
 
 private fun getChildrenIds(
-    items: List<CategoryWithLevel>,
+    items: List<ProjectWithLevel>,
     parentId: UUID
 ): List<UUID> {
     val queue = mutableListOf(parentId)

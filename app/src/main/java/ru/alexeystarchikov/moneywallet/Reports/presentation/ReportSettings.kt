@@ -25,36 +25,36 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.Reports.settings.AccountSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.CategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.ConfirmStatusSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.CurrencySelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.DatesSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.IncludeSubcategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.ProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.ReceiversSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.ReportFrequencySelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.SplitCategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.SplitProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.TagsSelectionDialog
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAccountsSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneProjectSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneReceiverSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportAtLeastOneTagSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportCategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportConfirmStatusSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportCurrencySettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportDatesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportExpenseCategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportFrequencySettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportIncludeSubcategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportIncomeCategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportProjectsSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportReceiversSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSeveralCategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitCategoriesSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportSplitProjectsSettingsValue
-import ru.alexeystarchikov.moneywallet.Reports.settings.getReportTagsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ConfirmStatusSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CurrencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.DatesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.IncludeSubcategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ReceiversSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ReportFrequencySelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.SplitCategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.SplitProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.TagsSelectionDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportAccountsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportAtLeastOneProjectSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportAtLeastOneReceiverSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportAtLeastOneTagSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportConfirmStatusSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportCurrencySettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportDatesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportExpenseCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportFrequencySettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportIncludeSubcategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportIncomeCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportProjectsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportReceiversSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportSeveralCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportSplitCategoriesSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportSplitProjectsSettingsValue
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportTagsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -331,13 +331,13 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
         TagsSelectionDialog(
             allItems = tags,
             selected = viewModel.configuration.tags,
-            hasNoTagsOption = currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Tags,
+            hasNoTagsOption = currentSettings == ReportSettings.Tags,
             allowNullTags = configuration.withoutTags(),
             onDismiss = { openTagsSelectDialog = false },
             onConfirm = {
                 openTagsSelectDialog = false
                 configuration.tags = it.first
-                if (currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Tags)
+                if (currentSettings == ReportSettings.Tags)
                     configuration.setWithoutTags(it.second)
             }
         )

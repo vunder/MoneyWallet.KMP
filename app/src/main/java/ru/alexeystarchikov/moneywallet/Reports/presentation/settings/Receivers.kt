@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.settings
+package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,31 +35,32 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.util.UUID
-import kotlin.math.max
-import kotlin.math.min
 
 @Composable
-fun getReportTagsSettingsValue(
+fun getReportReceiversSettingsValue(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase
 ): String {
-    val tags = configuration.tags
-    return if (tags == null) {
+    val receivers = configuration.receivers
+    val includeEmpty = configuration.considerEmptyReceiver()
+    return if (receivers == null) {
         stringResource(
-            if (configuration.withoutTags()) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
+            if (includeEmpty)
+                R.string.report_settings_receivers_any_receiver
+            else
+                R.string.report_settings_receivers_all_not_empty_receiver
         )
     } else {
-        val tagNames = ArrayList<String>()
-        val withoutTags = configuration.withoutTags()
-        if (withoutTags) {
-            tagNames.add(stringResource(R.string.report_settings_tags_without_tags_state))
+        val receiverNames = ArrayList<String>()
+        if (includeEmpty) {
+            receiverNames.add(stringResource(R.string.report_settings_receivers_empty_receiver))
         }
-        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-        val idx = tagNames.size.coerceIn(0, 3)
-        var value = tagNames.subList(0, idx).joinToString(", ")
-        if (tagNames.size > 3) {
+        receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
+        val idx = receiverNames.size.coerceIn(0, 3)
+        var value = receiverNames.subList(0, idx).joinToString(", ")
+        if (receiverNames.size > 3) {
             value += ", ..."
         }
         value
@@ -67,19 +68,18 @@ fun getReportTagsSettingsValue(
 }
 
 @Composable
-fun getReportAtLeastOneTagSettingsValue(
+fun getReportAtLeastOneReceiverSettingsValue(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase
 ): String {
-    val tags = configuration.tags
-    return if (tags == null) {
-        stringResource(R.string.report_settings_tags_all_tags)
+    val receivers = configuration.receivers
+    return if (receivers == null) {
+        stringResource(R.string.report_settings_receivers_all_not_empty_receiver)
     } else {
-        val tagNames = java.util.ArrayList<String>()
-        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
-        val idx = min(3, tagNames.size)
-        var value = tagNames.subList(0, idx).joinToString(", ")
-        if (tagNames.size > 3) {
+        var value =
+            receivers.map { database.receiverDao[it] }.mapNotNull { it?.name }
+                .take(3).joinToString(", ")
+        if (receivers.size > 3) {
             value += ", ..."
         }
         value
@@ -88,21 +88,20 @@ fun getReportAtLeastOneTagSettingsValue(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TagsSelectionDialog(
-    allItems: List<Tag>,
+fun ReceiversSelectDialog(
+    title: String,
+    receivers: List<Receiver>,
     selected: List<UUID>?,
-    hasNoTagsOption: Boolean,
-    allowNullTags: Boolean,
+    canHasEmptyReceiver: Boolean,
+    includeEmptyReceiver: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
 ) {
     val selectedItems =
-        remember(allItems, selected) {
-            mutableStateListOf(
-                *(selected ?: allItems.map { it.id }).toTypedArray()
-            )
+        remember(receivers, selected) {
+            mutableStateListOf(*(selected ?: receivers.map { it.id }).toTypedArray())
         }
-    var noTagsSelectState by remember { mutableStateOf(allowNullTags) }
+    var includeEmptyReceiverState by remember { mutableStateOf(includeEmptyReceiver) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -111,10 +110,10 @@ fun TagsSelectionDialog(
         onDismissRequest = { onDismiss() },
         title = {
             Column {
-                Text(stringResource(id = R.string.report_settings_tags))
+                Text(title)
 
                 Row {
-                    Button(onClick = { selectedItems.addAll(allItems.map { it.id }) }) {
+                    Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }
                     Button(
@@ -138,26 +137,28 @@ fun TagsSelectionDialog(
                     }
                 ) { }
 
-                if (hasNoTagsOption)
+                if (canHasEmptyReceiver)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
-                                selected = noTagsSelectState,
-                                onClick = { noTagsSelectState = !noTagsSelectState },
+                                selected = includeEmptyReceiverState,
+                                onClick = {
+                                    includeEmptyReceiverState = !includeEmptyReceiverState
+                                },
                                 role = Role.Checkbox
                             )
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
-                            checked = noTagsSelectState,
+                            checked = includeEmptyReceiverState,
                             onCheckedChange = null
                         )
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = R.string.report_settings_tags_without_tags)
+                            text = stringResource(id = R.string.report_settings_receivers_include_empty_receiver)
                         )
                     }
             }
@@ -165,7 +166,7 @@ fun TagsSelectionDialog(
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(
-                    items = allItems.filter { it.name.contains(searchText, true) },
+                    items = receivers.filter { it.name.contains(searchText, true) },
                     key = { it.id }) { item ->
                     Row(
                         modifier = Modifier
@@ -206,15 +207,13 @@ fun TagsSelectionDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = (hasNoTagsOption && noTagsSelectState) || selectedItems.isNotEmpty(),
+                enabled = (canHasEmptyReceiver && includeEmptyReceiverState) || selectedItems.isNotEmpty(),
                 onClick = {
                     onConfirm(
-                        if (selectedItems.isEmpty() && noTagsSelectState)
-                            Pair(emptyList(), noTagsSelectState)
-                        else if (selectedItems.size != allItems.size)
-                            Pair(selectedItems, noTagsSelectState)
+                        if (selectedItems.size != receivers.size)
+                            Pair(selectedItems, includeEmptyReceiverState)
                         else
-                            Pair(null, noTagsSelectState)
+                            Pair(null, includeEmptyReceiverState)
                     )
                 }
             ) {

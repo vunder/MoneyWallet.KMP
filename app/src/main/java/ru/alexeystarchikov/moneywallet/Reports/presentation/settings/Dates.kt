@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.settings
+package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

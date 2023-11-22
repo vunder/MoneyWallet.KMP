@@ -81,11 +81,12 @@ fun ReportsScreen(
             }
         )
 
-    LazyColumn {
+    LazyColumn(modifier = Modifier.fillMaxWidth()) {
         val customReports = reports.filter { !it.configName.isNullOrBlank() }
         if (customReports.isNotEmpty())
             stickyHeader {
                 ReportGroupHeader(
+                    modifier = Modifier.fillMaxWidth().animateItemPlacement(),
                     groupName = stringResource(id = R.string.reports_group_custom)
                 )
             }
@@ -110,6 +111,7 @@ fun ReportsScreen(
         if (standardReports.isNotEmpty())
             stickyHeader {
                 ReportGroupHeader(
+                    modifier = Modifier.fillMaxWidth(),
                     groupName = stringResource(id = R.string.reports_group_standard)
                 )
             }
@@ -118,6 +120,9 @@ fun ReportsScreen(
             key = { standardReports[it].reportType.name }
         ) {
             ReportItem(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItemPlacement(),
                 presenter = standardReports[it],
                 onClick = { presenter -> onSelectReport(presenter) },
                 onShowMenu = { presenter ->
@@ -133,7 +138,6 @@ fun ReportsScreen(
 fun ReportGroupHeader(modifier: Modifier = Modifier, groupName: String) {
     Text(
         modifier = modifier
-            .fillMaxWidth()
             .background(color = MaterialTheme.colorScheme.primary)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         text = groupName,
