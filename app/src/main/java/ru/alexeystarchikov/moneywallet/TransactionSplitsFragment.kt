@@ -59,7 +59,6 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
                     accountCurrency
                         .onEach(_splitsAdapter::setCurrency)
                         .flatMapMerge { viewModel.splits() }
-                        .filter { it.isNotEmpty() }
                         .collect(_splitsAdapter::submitList)
                 }
                 launch {
