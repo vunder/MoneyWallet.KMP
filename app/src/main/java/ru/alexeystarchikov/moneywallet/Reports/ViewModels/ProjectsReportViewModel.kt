@@ -275,7 +275,6 @@ class ProjectsReportViewModel @Inject constructor(
         val transactionsConditions =
             StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)
         applyCategoriesFilter(transactionsConditions, "Transaction")
@@ -284,7 +283,6 @@ class ProjectsReportViewModel @Inject constructor(
         transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
         val splitsConditions = StringBuilder("(Split.ProjectProjectID IN ($formatted))")
         splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(splitsConditions)
         applyReceiversFilter(splitsConditions)
         applyCategoriesFilter(splitsConditions, "Split")
