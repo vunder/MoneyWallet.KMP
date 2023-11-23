@@ -145,16 +145,17 @@ class BudgetDetailsActivity : ComposableActivityBase() {
 //                }
                 items(
                     count = transactions.itemCount,
-                    key = { transactions[it]!!.id }
+                    key = { transactions[it]?.id ?: UUID.randomUUID() }
                 ) { index ->
-                    val item = transactions[index]!!
-                    TransactionListItem(item = item) {
-                        startActivity(
-                            TransactionActivity.newIntent(
-                                this@BudgetDetailsActivity,
-                                item.id
+                    transactions[index]?.let { item ->
+                        TransactionListItem(item = item) {
+                            startActivity(
+                                TransactionActivity.newIntent(
+                                    this@BudgetDetailsActivity,
+                                    item.id
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
