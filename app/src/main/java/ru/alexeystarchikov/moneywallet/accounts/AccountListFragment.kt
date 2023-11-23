@@ -137,12 +137,12 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                             elevateHeaders(true)
                         }
                     binding.accountRecyclerView.adapter = mGroupsAdapter
-                    binding.noAccountGroups.visibility = View.GONE
+                    binding.noAccountGroups.visibility =
+                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
                 } else {
                     binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
                     binding.accountRecyclerView.adapter = mAdapter
-//                    binding.noAccountGroups.visibility =
-//                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
+                    binding.noAccountGroups.visibility = View.GONE
                 }
             }
         }
