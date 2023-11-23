@@ -79,15 +79,26 @@ class ReportsActivity : ComposableActivityBase() {
 
     private val _viewModel: ReportsViewModel by viewModels()
 
-    class TransactionEditActivityContract : ActivityResultContract<UUID, Any>() {
+    class TransactionEditActivityContract : ActivityResultContract<UUID, Boolean>() {
         override fun createIntent(context: Context, input: UUID): Intent =
             TransactionActivity.newIntent(context, input)
 
-        override fun parseResult(resultCode: Int, intent: Intent?): Any = true
+        override fun parseResult(resultCode: Int, intent: Intent?): Boolean =
+            intent?.getBooleanExtra("Changed", false) == true
     }
 
     private val editTransactionObserver =
-        registerForActivityResult(TransactionEditActivityContract()) { }
+        registerForActivityResult(TransactionEditActivityContract()) {
+            if (it) {
+                val selectedReport = _viewModel.selectedReport.value
+                ViewModelProvider(
+                    this@ReportsActivity,
+                    viewModelFactory
+                )[selectedReport.reportType].apply {
+                    dataChanged()
+                }
+            }
+        }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
         super.onSettingContent(savedInstanceState)

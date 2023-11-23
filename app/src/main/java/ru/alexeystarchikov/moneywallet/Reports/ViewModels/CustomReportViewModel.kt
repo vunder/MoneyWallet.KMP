@@ -156,6 +156,10 @@ open class CustomReportViewModel @Inject constructor(
         refreshIfChanged()
     }
 
+    fun dataChanged() {
+        _needToRefreshReport = true
+    }
+
     fun cancelReport() = reportJob?.cancel()
 
     //Filters
