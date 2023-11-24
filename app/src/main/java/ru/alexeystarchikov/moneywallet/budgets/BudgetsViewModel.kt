@@ -140,6 +140,9 @@ class BudgetsViewModel @Inject constructor(
     }
 
     fun applyOrder() {
+        if (_order.isEmpty())
+            return
+
         preferenceAccessor.budgetsOrder = _order
         _order.clear()
         _orderChangedFlow.update { it + 1 }
