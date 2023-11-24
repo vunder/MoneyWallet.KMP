@@ -51,7 +51,9 @@ class BudgetsViewModel @Inject constructor(
     ) { budgets, currency ->
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-            if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart) {
+            if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart
+                || budget.balance == null
+            ) {
                 updateBalance(budget)
                 return@map BudgetUiModel.Empty
             }
