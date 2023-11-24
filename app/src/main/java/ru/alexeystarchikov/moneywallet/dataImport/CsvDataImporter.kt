@@ -3,12 +3,21 @@ package ru.alexeystarchikov.moneywallet.dataImport
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.io.InputStream
 import java.math.BigDecimal
 import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 
 class CsvDataImporter {
     private lateinit var dateFormat: SimpleDateFormat
@@ -131,7 +140,7 @@ class CsvDataImporter {
 
                     // Tags
                     if (tags >= 0) {
-                        for (tag in values[tags].split(',')) {
+                        for (tag in values[tags].split(',').filter { it.isNotBlank() }) {
                             resolveTag(tag, database)
                             database.tagDao.addTag(transaction.id, tag)
                         }
@@ -344,7 +353,7 @@ class CsvDataImporter {
         if (name.isNullOrBlank())
             return null
 
-        val parts = name.split(":").toTypedArray()
+        val parts = name.split(":").filter { it.isNotBlank() }.toTypedArray()
         var parentId: UUID? = null
         var category: Category?
         for (i in parts.indices) {
@@ -370,7 +379,7 @@ class CsvDataImporter {
         if (name.isNullOrBlank())
             return null
 
-        val parts = name.split(":").toTypedArray()
+        val parts = name.split(":").filter { it.isNotBlank() }.toTypedArray()
         var project = database.projectDao.findFullname(name)
         var parentId = project?.id
         if (project == null) {
