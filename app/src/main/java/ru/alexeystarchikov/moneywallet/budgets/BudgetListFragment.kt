@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,6 +134,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                 items(items = budgets, key = { it.id }) { item ->
                     BudgetItem(
                         budget = item,
+                        useReorder = false,
                         onClick = onItemClick,
                         onLongClick = onItemLongClick
                     )
@@ -156,31 +158,51 @@ class BudgetListFragment : ComposableFragmentBase() {
     @Composable
     fun BudgetItem(
         budget: BudgetUiModel,
+        useReorder: Boolean,
         onClick: (BudgetUiModel) -> Unit,
-        onLongClick: (BudgetUiModel) -> Unit
+        onLongClick: (BudgetUiModel) -> Unit,
+        modifier: Modifier = Modifier
     ) {
-        Box(
-            modifier = Modifier
+        Row(
+            modifier = modifier
                 .fillMaxWidth()
                 .combinedClickable(
+                    enabled = !useReorder,
                     onClick = { onClick(budget) },
                     onLongClick = { onLongClick(budget) }
                 )
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = budget.period,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    text = budget.name,
-                    style = MaterialTheme.typography.headlineMedium
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                Row {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = budget.period,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = budget.name,
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = budget.limitText,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            modifier = Modifier.padding(top = 5.dp),
+                            text = budget.balanceText,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 5.dp),
+                        .padding(top = 4.dp),
                     progress = budget.percent
                 )
                 Text(
@@ -190,20 +212,83 @@ class BudgetListFragment : ComposableFragmentBase() {
                 )
             }
 
-            Column(
-                modifier = Modifier.align(Alignment.TopEnd),
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(
-                    text = budget.limitText,
-                    style = MaterialTheme.typography.bodyMedium
+            if (useReorder)
+                Icon(
+                    modifier = Modifier.padding(start = 16.dp),
+                    imageVector = Icons.Default.Menu,
+                    contentDescription = null
                 )
-                Text(
-                    modifier = Modifier.padding(top = 5.dp),
-                    text = budget.balanceText,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+        }
+    }
+
+    @Preview
+    @Composable
+    fun PreviewBudgetItem() {
+        AppTheme {
+            BudgetItem(
+                budget = BudgetUiModel(
+                    id = UUID.randomUUID(),
+                    period = "november 2023",
+                    name = "Fun",
+                    percent = 0.48f,
+                    percentText = "48.5%",
+                    limit = BigDecimal.valueOf(1000),
+                    limitText = "$1,000.00",
+                    balance = BigDecimal.valueOf(485),
+                    balanceText = "$495.5"
+                ),
+                useReorder = false,
+                onClick = {},
+                onLongClick = {}
+            )
+        }
+    }
+
+    @Preview
+    @Composable
+    fun PreviewBudgetItemReorder() {
+        AppTheme {
+            BudgetItem(
+                budget = BudgetUiModel(
+                    id = UUID.randomUUID(),
+                    period = "november 2023",
+                    name = "Fun",
+                    percent = 0.48f,
+                    percentText = "48.5%",
+                    limit = BigDecimal.valueOf(1000),
+                    limitText = "$1,000.00",
+                    balance = BigDecimal.valueOf(485),
+                    balanceText = "$495.5"
+                ),
+                useReorder = true,
+                onClick = {},
+                onLongClick = {}
+            )
+        }
+    }
+
+    @Preview
+    @Composable
+    fun PreviewBudgetList() {
+        AppTheme {
+            BudgetsList(
+                modifier = Modifier,
+                budgets = (1..5).map {
+                    BudgetUiModel(
+                        id = UUID.randomUUID(),
+                        period = "november 2023",
+                        name = "Fun",
+                        percent = 0.48f,
+                        percentText = "48.5%",
+                        limit = BigDecimal.valueOf(1000),
+                        limitText = "$1,000.00",
+                        balance = BigDecimal.valueOf(485),
+                        balanceText = "$495.5"
+                    )
+                }.toPersistentList(),
+                onItemClick = {},
+                onItemLongClick = {}
+            )
         }
     }
 
