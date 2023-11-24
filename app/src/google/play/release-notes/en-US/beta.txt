@@ -5,4 +5,5 @@ Updating report after transaction edit
 Consider transfers in Projects report
 Fixed text overlap in Profit&Loss report
 Fixed text clip in report list view
+Fixed tag import from CSV
 Improved app stability in some cases
