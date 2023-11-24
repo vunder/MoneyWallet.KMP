@@ -29,7 +29,10 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
     override var accountsOrder: List<UUID>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""
-            return valueString.split(",".toRegex()).map { it.toUUID() }
+            return valueString
+                .split(",".toRegex())
+                .filter { it.isNotBlank() }
+                .map { it.toUUID() }
         }
         set(value) {
             _preferences.edit {
@@ -45,7 +48,10 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
     override var budgetsOrder: List<UUID>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.BUDGETS_ORDER, "") ?: ""
-            return valueString.split(",".toRegex()).map { it.toUUID() }
+            return valueString
+                .split(",".toRegex())
+                .filter { it.isNotBlank() }
+                .map { it.toUUID() }
         }
         set(value) {
             _preferences.edit {
