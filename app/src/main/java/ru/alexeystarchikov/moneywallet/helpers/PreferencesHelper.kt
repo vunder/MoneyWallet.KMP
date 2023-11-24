@@ -87,6 +87,7 @@ object PreferencesHelper {
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
+    const val BUDGETS_ORDER = "budgets_order"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -467,6 +468,10 @@ object PreferencesHelper {
 
                 APPLICATION_PREFIX + "accountsorder" -> {
                     editor.putString(ACCOUNTS_ORDER, value?.uppercase())
+                }
+
+                APPLICATION_PREFIX + "budgetsorder" -> {
+                    editor.putString(BUDGETS_ORDER, value?.uppercase())
                 }
 
                 APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
@@ -1532,6 +1537,13 @@ object PreferencesHelper {
             updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
         } else {
             removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
+        }
+        //Budgets order
+        val budgetsOrder = preferences.getString(BUDGETS_ORDER, "")
+        if (!budgetsOrder.isNullOrBlank()) {
+            updateOptionsValue(APPLICATION_PREFIX + "budgetsorder", budgetsOrder, dao)
+        } else {
+            removeOptionsValue(APPLICATION_PREFIX + "budgetsorder", dao)
         }
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "autogeneratetransactionnumber",

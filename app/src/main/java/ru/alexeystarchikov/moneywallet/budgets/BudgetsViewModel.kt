@@ -3,10 +3,10 @@ package ru.alexeystarchikov.moneywallet.budgets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -33,10 +35,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BudgetsViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
+    private val _order = mutableListOf<UUID>()
+    private val _orderChangedFlow = MutableStateFlow(0)
 
     val allBudgets = database.budgetDao.allObservable
 
@@ -89,6 +94,28 @@ class BudgetsViewModel @Inject constructor(
         }
     }
         .filter { list -> list.all { it.id.isNotEmpty() } }
+        .combine(_orderChangedFlow) { list, _ ->
+            val order = preferenceAccessor.budgetsOrder
+            if (order.isEmpty())
+                return@combine list
+
+            val mutableList = list.toMutableList()
+            val mutableOrder = order.toMutableList()
+            var i = 0
+            while (i < mutableList.size) {
+                val model = mutableList.firstOrNull { it.id == mutableOrder[i] }
+                if (model != null) {
+                    mutableList.remove(model)
+                    mutableList.add(i, model)
+                    ++i
+                } else {
+                    mutableOrder.removeAt(i)
+                }
+            }
+            if (mutableOrder.size != order.size)
+                preferenceAccessor.budgetsOrder = mutableOrder
+            mutableList
+        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val budgets
@@ -105,6 +132,17 @@ class BudgetsViewModel @Inject constructor(
 
     fun triggerUpdate(value: String) = viewModelScope.launch {
         _notificationsFlow.emit(value)
+    }
+
+    fun updateOrder(order: List<UUID>) {
+        _order.clear()
+        _order.addAll(order)
+    }
+
+    fun applyOrder() {
+        preferenceAccessor.budgetsOrder = _order
+        _order.clear()
+        _orderChangedFlow.update { it + 1 }
     }
 
     private fun updateBalance(budget: Budget) {

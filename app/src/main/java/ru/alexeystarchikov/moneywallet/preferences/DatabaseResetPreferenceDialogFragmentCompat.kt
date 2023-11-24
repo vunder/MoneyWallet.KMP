@@ -8,20 +8,26 @@ import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefClearDatabaseBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import java.util.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var _binding: DialogPrefClearDatabaseBinding? = null
     private val binding get() = _binding!!
@@ -92,6 +98,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
                 clearTable(db, "BudgetProject")
                 clearTable(db, "BudgetReceiver")
                 clearTable(db, "Budget")
+                preferenceAccessor.budgetsOrder = emptyList()
             }
             if (binding.transactionCategories.isChecked || binding.transactionProjects.isChecked || binding.transactionReceivers.isChecked) {
                 if (!binding.transactions.isChecked) {
@@ -173,6 +180,7 @@ class DatabaseResetPreferenceDialogFragmentCompat : PreferenceDialogFragmentComp
             }
             if (binding.accounts.isChecked) {
                 clearTable(db, "Account")
+                preferenceAccessor.accountsOrder = emptyList()
             }
             if (binding.currencies.isChecked) {
                 clearTable(db, "CurrencyRate")

@@ -13,6 +13,8 @@ interface PreferenceAccessor {
     val showTransactionTime: Boolean
     val transactionTimeFormat: String
     val autogenerateTransactionNumber: Boolean
+    var accountsOrder: List<UUID>
+    var budgetsOrder: List<UUID>
 
 //    var exportDateFormat: String
 //    var exportDecimalSeparator: String
