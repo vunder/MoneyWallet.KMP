@@ -26,6 +26,22 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
     override val autogenerateTransactionNumber: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
 
+    override var accountsOrder: List<UUID>
+        get() {
+            val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""
+            return valueString.split(",".toRegex()).map { it.toUUID() }
+        }
+        set(value) {
+            _preferences.edit {
+                if (value.isNotEmpty())
+                    putString(
+                        PreferencesHelper.ACCOUNTS_ORDER,
+                        value.joinToString(",") { it.asString() })
+                else
+                    remove(PreferencesHelper.ACCOUNTS_ORDER)
+            }
+        }
+
     override var budgetsOrder: List<UUID>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.BUDGETS_ORDER, "") ?: ""
@@ -33,9 +49,12 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
         }
         set(value) {
             _preferences.edit {
-                putString(
-                    PreferencesHelper.BUDGETS_ORDER,
-                    value.joinToString(",") { it.asString() })
+                if (value.isNotEmpty())
+                    putString(
+                        PreferencesHelper.BUDGETS_ORDER,
+                        value.joinToString(",") { it.asString() })
+                else
+                    remove(PreferencesHelper.BUDGETS_ORDER)
             }
         }
 }
