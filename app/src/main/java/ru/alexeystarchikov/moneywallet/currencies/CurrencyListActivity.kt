@@ -177,7 +177,10 @@ class CurrencyListActivity : ComposableActivityBase() {
                 val currencyId =
                     backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
 
-                CurrencyEditScreen(currencyId, navController)
+                CurrencyEditScreen(
+                    currencyId = currencyId,
+                    onGoBack = { navController.popBackStack() }
+                )
             }
         }
     }

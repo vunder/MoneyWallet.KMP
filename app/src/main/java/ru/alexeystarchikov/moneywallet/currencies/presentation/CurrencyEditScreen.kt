@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
@@ -21,7 +20,7 @@ import java.util.UUID
 @Composable
 fun CurrencyEditScreen(
     currencyId: UUID,
-    navController: NavHostController
+    onGoBack:() -> Unit
 ) {
     val viewModel = hiltViewModel<CurrencyViewModel>()
     viewModel.setCurrencyId(currencyId)
@@ -90,7 +89,7 @@ fun CurrencyEditScreen(
         onRateRefresh = { viewModel.refreshRate() },
         onSave = {
             if (viewModel.trySaveCurrency())
-                navController.popBackStack()
+                onGoBack()
         }
     )
 }
