@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
+import android.util.Log
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,6 +40,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 
+@Stable
 @HiltViewModel
 class CurrencyListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -50,6 +53,7 @@ class CurrencyListViewModel @Inject constructor(
             database.currencyRateDao.all(),
             _localChangesFlow
         ) { currencies, allRates, _ ->
+            Log.d("viewmodel", "CurrencyListViewModel.combine_currencies")
             currencies
                 .map { c ->
                     val r = allRates.filter { it.parentCurrencyId == c.id }
@@ -79,7 +83,7 @@ class CurrencyListViewModel @Inject constructor(
                     )
                 }
                 .toPersistentList()
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
+        }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent

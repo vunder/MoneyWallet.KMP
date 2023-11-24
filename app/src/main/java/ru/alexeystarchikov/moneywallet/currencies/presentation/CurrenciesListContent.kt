@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -44,11 +44,14 @@ import java.util.UUID
 @Composable
 fun CurrenciesListContent(
     modifier: Modifier = Modifier,
-    currencies: PersistentList<CurrencyModel>,
+//    currencies: PersistentList<CurrencyModel>,
     snackbarHostState: SnackbarHostState,
     onCurrencyEdit: (UUID) -> Unit
 ) {
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
+    val viewModel = hiltViewModel<CurrencyListViewModel>()
+    Log.d("compose", "CurrenciesListContent with CurrencyListViewModel[${viewModel.hashCode()}]")
+    val currencies by viewModel.currencies.collectAsState()
 
     LazyColumn(modifier = modifier) {
         items(items = currencies, key = { it.id }) {
@@ -58,7 +61,6 @@ fun CurrenciesListContent(
         }
     }
 
-    val viewModel = hiltViewModel<CurrencyListViewModel>()
     var primaryCurrencyCandidate by remember { mutableStateOf<CurrencyModel?>(null) }
     var currencyDeleteEvent by remember { mutableStateOf<CurrencyDeleteEvent>(CurrencyDeleteEvent.None) }
 
