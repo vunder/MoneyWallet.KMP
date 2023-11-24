@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -33,7 +34,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BudgetsViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
@@ -89,6 +91,28 @@ class BudgetsViewModel @Inject constructor(
         }
     }
         .filter { list -> list.all { it.id.isNotEmpty() } }
+        .map { list ->
+            val order = preferenceAccessor.budgetsOrder
+            if (order.isEmpty())
+                return@map list
+
+            val mutableList = list.toMutableList()
+            val mutableOrder = order.toMutableList()
+            var i = 0
+            while (i < mutableList.size) {
+                val model = mutableList.firstOrNull { it.id == mutableOrder[i] }
+                if (model != null) {
+                    mutableList.remove(model)
+                    mutableList.add(i, model)
+                    ++i
+                } else {
+                    mutableOrder.removeAt(i)
+                }
+            }
+            if (mutableOrder.size != order.size)
+                preferenceAccessor.budgetsOrder = mutableOrder
+            mutableList
+        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val budgets
