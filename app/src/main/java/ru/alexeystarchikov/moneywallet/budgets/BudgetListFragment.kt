@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomSheetDefaults
@@ -80,7 +81,7 @@ import java.util.UUID
 class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     private val mViewModel: BudgetsViewModel by activityViewModels()
     private val mEventsReceiver = EventsReceiver()
-    private var _isReordering = mutableStateOf(false)
+    private var _isReordering by mutableStateOf(false)
     private var _optionsMenu: Menu? = null
 
     @Composable
@@ -100,11 +101,22 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
 
         Scaffold(
             floatingActionButton = {
-                FloatingActionButton(onClick = {
-                    val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
-                    startActivity(budgetIntent)
-                }) {
-                    Icon(Icons.Default.Add, "")
+                if (_isReordering) {
+                    FloatingActionButton(onClick = {
+                        mViewModel.applyOrder()
+                        _isReordering = false
+                        _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = true
+                    }) {
+                        Icon(Icons.Default.Done, "")
+                    }
+
+                } else {
+                    FloatingActionButton(onClick = {
+                        val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
+                        startActivity(budgetIntent)
+                    }) {
+                        Icon(Icons.Default.Add, "")
+                    }
                 }
             }
         ) { innerPaddings ->
@@ -118,7 +130,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                     startActivity(intent)
                 },
                 onItemLongClick = { contextMenuBudget = it },
-                isReordering = _isReordering.value,
+                isReordering = _isReordering,
                 onOrderChange = { mViewModel.updateOrder(it) }
             )
 
@@ -442,7 +454,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.menu_budget_list_reorder) {
-            _isReordering.value = true
+            _isReordering = true
             _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = false
             return true
         }
