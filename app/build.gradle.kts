@@ -485,6 +485,8 @@ dependencies {
     // Compose helpers
     implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
     implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
+    // Compose reorder
+    implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
     implementation("com.github.vunder:dotmimsync:1.0.4")
 

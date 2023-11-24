@@ -2,10 +2,11 @@ package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,24 +40,34 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import org.burnoutcrew.reorderable.ReorderableItem
+import org.burnoutcrew.reorderable.ReorderableLazyListState
+import org.burnoutcrew.reorderable.detectReorder
+import org.burnoutcrew.reorderable.rememberReorderableLazyListState
+import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import java.math.BigDecimal
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -126,19 +137,36 @@ class BudgetListFragment : ComposableFragmentBase() {
         onItemClick: (BudgetUiModel) -> Unit,
         onItemLongClick: (BudgetUiModel) -> Unit
     ) {
-        LazyColumn(modifier = modifier) {
+        var data by remember { mutableStateOf(budgets?.toList() ?: emptyList()) }
+        budgets?.let { data = it.toList() }
+        val state = rememberReorderableLazyListState({ from, to ->
+            data = data.toMutableList().apply {
+                add(to.index, removeAt(from.index))
+            }
+        })
+
+        LazyColumn(
+            state = state.listState,
+            modifier = modifier.reorderable(state)
+        ) {
             if (budgets?.isEmpty() == true)
                 item { NoBudgetsText() }
 
-            if (budgets != null)
-                items(items = budgets, key = { it.id }) { item ->
+            items(items = data, key = { it.id }) { item ->
+                ReorderableItem(state, key = item.id) { isDragging ->
+                    val elevation = animateDpAsState(if (isDragging) 16.dp else 0.dp, label = "reorder")
                     BudgetItem(
                         budget = item,
-                        useReorder = false,
                         onClick = onItemClick,
-                        onLongClick = onItemLongClick
+                        onLongClick = onItemLongClick,
+                        modifier = Modifier
+                            .shadow(elevation.value)
+                            .background(MaterialTheme.colorScheme.surface),
+                        useReorder = false,
+                        reorderState = state
                     )
                 }
+            }
         }
     }
 
@@ -158,10 +186,11 @@ class BudgetListFragment : ComposableFragmentBase() {
     @Composable
     fun BudgetItem(
         budget: BudgetUiModel,
-        useReorder: Boolean,
         onClick: (BudgetUiModel) -> Unit,
         onLongClick: (BudgetUiModel) -> Unit,
-        modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+        useReorder: Boolean,
+        reorderState: ReorderableLazyListState
     ) {
         Row(
             modifier = modifier
@@ -214,7 +243,9 @@ class BudgetListFragment : ComposableFragmentBase() {
 
             if (useReorder)
                 Icon(
-                    modifier = Modifier.padding(start = 16.dp),
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .detectReorder(reorderState),
                     imageVector = Icons.Default.Menu,
                     contentDescription = null
                 )
@@ -237,9 +268,10 @@ class BudgetListFragment : ComposableFragmentBase() {
                     balance = BigDecimal.valueOf(485),
                     balanceText = "$495.5"
                 ),
-                useReorder = false,
                 onClick = {},
-                onLongClick = {}
+                onLongClick = {},
+                useReorder = false,
+                reorderState = rememberReorderableLazyListState({ _, _ -> })
             )
         }
     }
@@ -260,9 +292,10 @@ class BudgetListFragment : ComposableFragmentBase() {
                     balance = BigDecimal.valueOf(485),
                     balanceText = "$495.5"
                 ),
-                useReorder = true,
                 onClick = {},
-                onLongClick = {}
+                onLongClick = {},
+                useReorder = true,
+                reorderState = rememberReorderableLazyListState({ _, _ -> })
             )
         }
     }
