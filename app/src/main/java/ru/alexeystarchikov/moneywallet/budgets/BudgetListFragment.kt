@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.budgets
 
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -49,7 +53,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
@@ -71,10 +77,11 @@ import java.math.BigDecimal
 import java.util.UUID
 
 @AndroidEntryPoint
-class BudgetListFragment : ComposableFragmentBase() {
+class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     private val mViewModel: BudgetsViewModel by activityViewModels()
-
     private val mEventsReceiver = EventsReceiver()
+    private var _isReordering = mutableStateOf(false)
+    private var _optionsMenu: Menu? = null
 
     @Composable
     override fun ComposableContent() {
@@ -110,7 +117,9 @@ class BudgetListFragment : ComposableFragmentBase() {
                     val intent = BudgetDetailsActivity.newIntent(requireContext(), it.id)
                     startActivity(intent)
                 },
-                onItemLongClick = { contextMenuBudget = it }
+                onItemLongClick = { contextMenuBudget = it },
+                isReordering = _isReordering.value,
+                onOrderChange = { mViewModel.updateOrder(it) }
             )
 
             if (contextMenuBudget != null) {
@@ -135,13 +144,16 @@ class BudgetListFragment : ComposableFragmentBase() {
         modifier: Modifier,
         budgets: PersistentList<BudgetUiModel>?,
         onItemClick: (BudgetUiModel) -> Unit,
-        onItemLongClick: (BudgetUiModel) -> Unit
+        onItemLongClick: (BudgetUiModel) -> Unit,
+        isReordering: Boolean,
+        onOrderChange: (List<UUID>) -> Unit
     ) {
         var data by remember { mutableStateOf(budgets?.toList() ?: emptyList()) }
         budgets?.let { data = it.toList() }
         val state = rememberReorderableLazyListState({ from, to ->
             data = data.toMutableList().apply {
                 add(to.index, removeAt(from.index))
+                onOrderChange(this.map { it.id })
             }
         })
 
@@ -154,7 +166,8 @@ class BudgetListFragment : ComposableFragmentBase() {
 
             items(items = data, key = { it.id }) { item ->
                 ReorderableItem(state, key = item.id) { isDragging ->
-                    val elevation = animateDpAsState(if (isDragging) 16.dp else 0.dp, label = "reorder")
+                    val elevation =
+                        animateDpAsState(if (isDragging) 16.dp else 0.dp, label = "reorder")
                     BudgetItem(
                         budget = item,
                         onClick = onItemClick,
@@ -162,7 +175,7 @@ class BudgetListFragment : ComposableFragmentBase() {
                         modifier = Modifier
                             .shadow(elevation.value)
                             .background(MaterialTheme.colorScheme.surface),
-                        useReorder = false,
+                        useReorder = isReordering,
                         reorderState = state
                     )
                 }
@@ -320,7 +333,9 @@ class BudgetListFragment : ComposableFragmentBase() {
                     )
                 }.toPersistentList(),
                 onItemClick = {},
-                onItemLongClick = {}
+                onItemLongClick = {},
+                isReordering = false,
+                onOrderChange = {}
             )
         }
     }
@@ -413,6 +428,25 @@ class BudgetListFragment : ComposableFragmentBase() {
                 mViewModel.delete(id)
             }
             .show()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
+    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+        menuInflater.inflate(R.menu.menu_budget_list, menu)
+        _optionsMenu = menu
+    }
+
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+        if (menuItem.itemId == R.id.menu_budget_list_reorder) {
+            _isReordering.value = true
+            _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = false
+            return true
+        }
+        return false
     }
 
     companion object {
