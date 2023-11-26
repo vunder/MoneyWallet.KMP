@@ -102,7 +102,8 @@ class ReportsActivity : ComposableActivityBase() {
     override fun onSettingContent(savedInstanceState: Bundle?) {
         super.onSettingContent(savedInstanceState)
 
-        _viewModel.initialize(this)
+        if (savedInstanceState == null)
+            _viewModel.initialize(this)
 
         val widgetId = intent?.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
