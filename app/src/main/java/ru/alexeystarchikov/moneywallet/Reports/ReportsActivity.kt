@@ -308,13 +308,14 @@ class ReportsActivity : ComposableActivityBase() {
                                 val viewModel = ViewModelProvider(
                                     this@ReportsActivity,
                                     viewModelFactory
-                                )[selectedReport.reportType]
-                                viewModel.setPresenter(
-                                    presenter = selectedReport,
-                                    context = this@ReportsActivity,
-                                    reCreate = false,
-                                    resetSelected = false
-                                )
+                                )[selectedReport.reportType].apply {
+                                    setPresenter(
+                                        presenter = selectedReport,
+                                        context = this@ReportsActivity,
+                                        reCreate = false,
+                                        resetSelected = false
+                                    )
+                                }
                                 val localContext = LocalContext.current
                                 val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
 
