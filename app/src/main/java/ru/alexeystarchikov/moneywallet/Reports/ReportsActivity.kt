@@ -65,7 +65,6 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import java.text.SimpleDateFormat
 import java.util.UUID
 import javax.inject.Inject
 
@@ -225,41 +224,11 @@ class ReportsActivity : ComposableActivityBase() {
                     )
                 }
             ) { innerPaddings ->
-                Row(
+                ReportsTabletNavigation(
+                    navController = navController,
+                    startDestination = Screen.ReportsListScreen.route,
                     modifier = Modifier.padding(innerPaddings)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(.7f)
-                    ) {
-                        val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
-                        val configurationChanged =
-                            remember(configurationChangeCounter) { viewModel.needToRefreshReport }
-                        if (configurationChanged)
-                            viewModel.refreshIfChanged()
-                        val reportCalculationProgress by viewModel.progress()
-                            .collectAsStateWithLifecycle()
-
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            if (reportCalculationProgress != null) {
-                                LinearProgressIndicator(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    progress = (reportCalculationProgress ?: 0) / 100f
-                                )
-                            }
-
-                            ReportViewScreen(navController, viewModel)
-                        }
-                    }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(.3f)
-                    ) {
-                        ReportSettingsScreen(viewModel, database)
-                    }
-                }
+                )
             }
         } else {
             // Using phone's layout
@@ -362,6 +331,87 @@ class ReportsActivity : ComposableActivityBase() {
                     _viewModel.addCustomReport(it, localContext)
                 }
             )
+        }
+    }
+
+    @Composable
+    fun ReportsTabletNavigation(
+        navController: NavHostController,
+        startDestination: String,
+        modifier: Modifier = Modifier,
+    ) {
+        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+
+        NavHost(
+            modifier = modifier,
+            navController = navController,
+            startDestination = startDestination
+        ) {
+            composable(route = Screen.ReportsListScreen.route) {
+                val viewModel =
+                    remember(selectedReport.reportType.name, selectedReport.configName) {
+                        ViewModelProvider(
+                            this@ReportsActivity,
+                            viewModelFactory
+                        )[selectedReport.reportType].apply {
+                            setPresenter(selectedReport, this@ReportsActivity)
+                        }
+                    }
+
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.7f)
+                    ) {
+                        val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+                        val configurationChanged =
+                            remember(configurationChangeCounter) { viewModel.needToRefreshReport }
+                        if (configurationChanged)
+                            viewModel.refreshIfChanged()
+                        val reportCalculationProgress by viewModel.progress()
+                            .collectAsStateWithLifecycle()
+
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            if (reportCalculationProgress != null) {
+                                LinearProgressIndicator(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    progress = (reportCalculationProgress ?: 0) / 100f
+                                )
+                            }
+
+                            ReportViewScreen(navController, viewModel)
+                        }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(.3f)
+                    ) {
+                        ReportSettingsScreen(viewModel, database)
+                    }
+                }
+            }
+
+            composable(route = Screen.ReportTransactionsScreen.route) {
+                val viewModel =
+                    remember(selectedReport.reportType.name, selectedReport.configName) {
+                        ViewModelProvider(
+                            this@ReportsActivity,
+                            viewModelFactory
+                        )[selectedReport.reportType].apply {
+                            setPresenter(selectedReport, this@ReportsActivity)
+                        }
+                    }
+
+                val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
+
+                Log.d("report", "Screen.ReportTransactionsScreen.route")
+
+                ReportTransactionsScreen(transactions = transactions) {
+                    editTransactionObserver.launch(it)
+                }
+            }
         }
     }
 
