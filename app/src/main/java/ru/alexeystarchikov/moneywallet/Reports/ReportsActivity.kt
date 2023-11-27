@@ -198,12 +198,16 @@ class ReportsActivity : ComposableActivityBase() {
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = stringResource(id = R.string.title_activity_reports))
-                                ReportSimpleSelector(
-                                    modifier = Modifier
-                                        .padding(start = 16.dp),
-                                    selectedReport = selectedReport,
-                                    reports = sortedReports
-                                ) { _viewModel.selectReport(it) }
+                                val entry by navController.currentBackStackEntryFlow.collectAsState(
+                                    initial = null
+                                )
+                                if (entry?.destination?.route?.startsWith(Screen.ReportTransactionsScreen.route) != true)
+                                    ReportSimpleSelector(
+                                        modifier = Modifier
+                                            .padding(start = 16.dp),
+                                        selectedReport = selectedReport,
+                                        reports = sortedReports
+                                    ) { _viewModel.selectReport(it) }
                             }
                         },
                         navigationIcon = {
