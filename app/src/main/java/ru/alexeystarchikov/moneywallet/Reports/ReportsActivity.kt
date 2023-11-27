@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -55,6 +57,7 @@ import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
@@ -129,7 +132,9 @@ class ReportsActivity : ComposableActivityBase() {
             AppWidgetManager.INVALID_APPWIDGET_ID
         )
         val windowSizeClass = calculateWindowSizeClass(this)
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID && windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
+            && (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded || windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded)
+        ) {
             // Tablet mode, selecting report
             LaunchedEffect(true) {
                 _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
@@ -156,7 +161,7 @@ class ReportsActivity : ComposableActivityBase() {
             }
         }
 
-        if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+        if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded || windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded) {
             // Tablet, landscape
             val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
                 Log.d(
@@ -228,7 +233,8 @@ class ReportsActivity : ComposableActivityBase() {
                 ReportsTabletNavigation(
                     navController = navController,
                     startDestination = Screen.ReportsListScreen.route,
-                    modifier = Modifier.padding(innerPaddings)
+                    windowSizeClass = windowSizeClass,
+                    modifier = Modifier.padding(innerPaddings),
                 )
             }
         } else {
@@ -339,16 +345,19 @@ class ReportsActivity : ComposableActivityBase() {
     fun ReportsTabletNavigation(
         navController: NavHostController,
         startDestination: String,
+        windowSizeClass: WindowSizeClass,
         modifier: Modifier = Modifier,
     ) {
-        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
-
         NavHost(
             modifier = modifier,
             navController = navController,
             startDestination = startDestination
         ) {
             composable(route = Screen.ReportsListScreen.route) {
+                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                if (selectedReport == EmptyReportPresenter)
+                    return@composable
+
                 val viewModel =
                     remember(selectedReport.reportType.name, selectedReport.configName) {
                         ViewModelProvider(
@@ -359,42 +368,81 @@ class ReportsActivity : ComposableActivityBase() {
                         }
                     }
 
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(.7f)
-                    ) {
-                        val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
-                        val configurationChanged =
-                            remember(configurationChangeCounter) { viewModel.needToRefreshReport }
-                        if (configurationChanged)
-                            viewModel.refreshIfChanged()
-                        val reportCalculationProgress by viewModel.progress()
-                            .collectAsStateWithLifecycle()
+                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+                val configurationChanged =
+                    remember(configurationChangeCounter) { viewModel.needToRefreshReport }
+                if (configurationChanged)
+                    viewModel.refreshIfChanged()
+                val reportCalculationProgress by viewModel.progress()
+                    .collectAsStateWithLifecycle()
 
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            if (reportCalculationProgress != null) {
-                                LinearProgressIndicator(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    progress = (reportCalculationProgress ?: 0) / 100f
-                                )
+                if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+                    // Landscape mode
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .weight(.7f)
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                if (reportCalculationProgress != null) {
+                                    LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        progress = (reportCalculationProgress ?: 0) / 100f
+                                    )
+                                }
+
+                                ReportViewScreen(navController, viewModel)
                             }
-
-                            ReportViewScreen(navController, viewModel)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .weight(.3f)
+                        ) {
+                            ReportSettingsScreen(viewModel, database)
                         }
                     }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(.3f)
-                    ) {
-                        ReportSettingsScreen(viewModel, database)
+                } else {
+                    // Portrait mode
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(.4f)
+                                .padding(bottom = 16.dp)
+                        ) {
+                            ReportSettingsScreen(viewModel, database)
+                        }
+
+                        Divider()
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .weight(1f)
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                if (reportCalculationProgress != null) {
+                                    LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        progress = (reportCalculationProgress ?: 0) / 100f
+                                    )
+                                }
+
+                                ReportViewScreen(navController, viewModel)
+                            }
+                        }
                     }
                 }
             }
 
             composable(route = Screen.ReportTransactionsScreen.route) {
+                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                if (selectedReport == EmptyReportPresenter)
+                    return@composable
+
                 val viewModel =
                     remember(selectedReport.reportType.name, selectedReport.configName) {
                         ViewModelProvider(
@@ -423,7 +471,6 @@ class ReportsActivity : ComposableActivityBase() {
         startDestination: String
     ) {
         val context = LocalContext.current
-        val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
 
         NavHost(
             modifier = modifier,
@@ -449,6 +496,9 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportScreen.route) {
+                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                if (selectedReport == EmptyReportPresenter)
+                    return@composable
                 val viewModel =
                     remember(selectedReport.reportType.name, selectedReport.configName) {
                         ViewModelProvider(
@@ -477,6 +527,9 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportSettingsScreen.route) {
+                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                if (selectedReport == EmptyReportPresenter)
+                    return@composable
                 val viewModel =
                     remember(selectedReport.reportType.name, selectedReport.configName) {
                         ViewModelProvider(
@@ -491,6 +544,9 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportTransactionsScreen.route) {
+                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                if (selectedReport == EmptyReportPresenter)
+                    return@composable
                 val viewModel =
                     remember(selectedReport.reportType.name, selectedReport.configName) {
                         ViewModelProvider(
