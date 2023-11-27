@@ -38,6 +38,7 @@ fun ReportSimpleSelector(
     Box(
         modifier = modifier
             .clickable { expanded = true }
+            .padding(vertical = 8.dp)
     ) {
         Row {
             Column {

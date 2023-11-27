@@ -95,6 +95,8 @@ class ReportsViewModel @Inject constructor() : ViewModel() {
     }
 
     fun initialize(context: Context) {
+        _reports.clear()
+        _customReports.clear()
         val standardPresenters = listOf(
             ReportPresenter(
                 NetWorthReportViewModel::class.java,
