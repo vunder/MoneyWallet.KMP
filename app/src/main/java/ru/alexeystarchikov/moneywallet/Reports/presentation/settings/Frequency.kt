@@ -81,7 +81,7 @@ fun ReportFrequencySelectDialog(
                                 onClick = { selectedItemState = value },
                                 role = Role.RadioButton
                             )
-                            .padding(top = 8.dp),
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
