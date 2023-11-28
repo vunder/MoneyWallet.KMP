@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -102,6 +103,14 @@ fun PreferenceGroups() {
             name = stringResource(id = R.string.prefs_about),
             description = BuildConfig.ShortVersion,
             icon = { Icon(Icons.Outlined.Info, null) }
+        ) {
+
+        }
+
+        SettingsClickable(
+            name = stringResource(id = R.string.prefs_purchase),
+            description = stringResource(id = R.string.prefs_purchase_description),
+            icon = { Icon(Icons.Default.ShoppingCart, null) }
         ) {
 
         }

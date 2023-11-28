@@ -76,7 +76,7 @@ fun SettingsSelector(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon?.let {
                     it()
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(32.dp))
                 }
                 Column {
                     NameItem(text = name)
