@@ -109,9 +109,7 @@ private fun TextEditDialog(
         mutableStateOf(onCheck(storedValue.value))
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceTint
-    ) {
+    Surface {
         Column(
             modifier = Modifier
                 .wrapContentHeight()
@@ -120,19 +118,26 @@ private fun TextEditDialog(
         ) {
             Text(name)
             Spacer(modifier = Modifier.height(8.dp))
-            TextField(currentInput, onValueChange = {
-                // check on change, if the value is valid
-                isValid = onCheck(it.text)
-                currentInput = it
-            })
+            TextField(
+                value = currentInput,
+                onValueChange = {
+                    // check on change, if the value is valid
+                    isValid = onCheck(it.text)
+                    currentInput = it
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
             Row {
                 Spacer(modifier = Modifier.weight(1f))
-                Button(onClick = {
-                    // save and dismiss the dialog
-                    onSave(currentInput.text)
-                    onDismiss()
+                Button(
+                    onClick = {
+                        // save and dismiss the dialog
+                        onSave(currentInput.text)
+                        onDismiss()
+                    },
                     // disable / enable the button
-                }, enabled = isValid) {
+                    enabled = isValid
+                ) {
                     Text(stringResource(id = R.string.dialog_ok))
                 }
             }
@@ -161,6 +166,21 @@ private fun PreviewSettingsTextWithIcon() {
             name = "Device name",
             state = remember { mutableStateOf("My phone") },
             onSave = {}
+        )
+    }
+}
+
+
+@Preview
+@Composable
+private fun PreviewTextEditDialog() {
+    AppTheme {
+        TextEditDialog(
+            name = "Device name",
+            storedValue = remember { mutableStateOf("OnePlus") },
+            onSave = {},
+            onCheck = { true },
+            onDismiss = {}
         )
     }
 }
