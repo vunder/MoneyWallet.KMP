@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -22,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -31,9 +28,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SettingsSwitch(
     icon: @Composable (RowScope.() -> Unit)? = null,
-    text: String,
+    name: String,
     description: String? = null,
     state: State<Boolean>,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
@@ -53,26 +51,21 @@ fun SettingsSwitch(
                     Spacer(modifier = Modifier.width(16.dp))
                 }
                 Column {
-                    Text(
-                        text = text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Start,
-                        overflow = TextOverflow.Ellipsis,
+                    NameItem(
+                        text = name,
+                        enabled = enabled
                     )
                     description?.let {
-                        Text(
+                        ValueItem(
                             text = it,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f)
-                            ),
-                            textAlign = TextAlign.Start,
-                            overflow = TextOverflow.Ellipsis,
+                            enabled = enabled
                         )
                     }
                 }
             }
             Spacer(modifier = Modifier.weight(1.0f))
             Switch(
+                enabled = enabled,
                 checked = state.value,
                 onCheckedChange = { onClick() }
             )
@@ -85,7 +78,7 @@ fun SettingsSwitch(
 private fun PreviewSettingsSwitch() {
     AppTheme {
         SettingsSwitch(
-            text = "App about...",
+            name = "App about...",
             state = remember { mutableStateOf(false) },
             onClick = {}
         )
@@ -98,7 +91,7 @@ private fun PreviewSettingsSwitchWithIcon() {
     AppTheme {
         SettingsSwitch(
             icon = { Icon(Icons.Default.Info, null) },
-            text = "App about...",
+            name = "App about...",
             state = remember { mutableStateOf(true) },
             onClick = {}
         )
@@ -111,10 +104,25 @@ private fun PreviewSettingsSwitchWithDescription() {
     AppTheme {
         SettingsSwitch(
             icon = { Icon(Icons.Default.Info, null) },
-            text = "App about...",
+            name = "App about...",
             description = "Check here for app details",
             state = remember { mutableStateOf(true) },
             onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSettingsSwitchDisabled() {
+    AppTheme {
+        SettingsSwitch(
+            icon = { Icon(Icons.Default.Face, null) },
+            name = "App about...",
+            description = "Check here for app details",
+            state = remember { mutableStateOf(false) },
+            onClick = {},
+            enabled = false
         )
     }
 }
