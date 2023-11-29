@@ -89,6 +89,7 @@ object PreferencesHelper {
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
     const val BUDGETS_ORDER = "budgets_order"
+    const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"

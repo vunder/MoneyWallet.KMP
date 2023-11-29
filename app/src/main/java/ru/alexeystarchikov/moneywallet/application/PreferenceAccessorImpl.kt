@@ -60,10 +60,10 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = _yearlyDashboardValues.map { yearlyDashboardValues }
 
     override var extendedPreferences: Boolean
-        get() = _preferences.getBoolean("application_extended_preferences", false)
+        get() = _preferences.getBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, false)
         set(value) {
             _preferences.edit {
-                putBoolean("application_extended_preferences", value)
+                putBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, value)
             }
         }
     override val extendedPreferencesFlow: Flow<Boolean>
@@ -132,6 +132,7 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         when (key) {
             PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
+            PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferences.update { it + 1 }
             PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValues.update { it + 1 }
         }
     }

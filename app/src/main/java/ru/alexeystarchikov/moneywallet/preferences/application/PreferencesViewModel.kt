@@ -19,13 +19,23 @@ class PreferencesViewModel @Inject constructor(
     private val tracer: AppTracer
 ) : ViewModel() {
     val screen
-        get() = savedStateHandle.getStateFlow("preference_screen", PreferenceScreen.Application.toString())
-            .map { PreferenceScreen.from(it) }
-            .stateIn(viewModelScope, SharingStarted.Lazily, PreferenceScreen.Application)
+        get() = savedStateHandle.getStateFlow("preference_screen", "")
+            .map {
+                if (it.isBlank())
+                    null
+                else
+                    PreferenceScreen.from(it)
+            }
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setActiveScreen(value: PreferenceScreen) {
-        savedStateHandle["preference_screen"] = value.toString()
-        tracer.event("PreferenceNavigation", mapOf("screen" to value.toString()))
+    fun setActiveScreen(value: PreferenceScreen?) {
+        if (value != null) {
+            tracer.event("PreferenceNavigation", mapOf("screen" to value.toString()))
+            savedStateHandle["preference_screen"] = value.toString()
+        } else {
+            tracer.event("PreferenceNavigation", mapOf("screen" to "default"))
+            savedStateHandle["preference_screen"] = ""
+        }
     }
 
     val showNotificationPreferences
