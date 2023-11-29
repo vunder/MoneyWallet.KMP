@@ -24,13 +24,14 @@ fun SettingsClickable(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
     description: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -39,9 +40,9 @@ fun SettingsClickable(
             Spacer(modifier = Modifier.width(32.dp))
         }
         Column(modifier = Modifier.weight(1.0f)) {
-            NameItem(text = name)
+            NameItem(text = name, enabled = enabled)
             description?.let {
-                ValueItem(text = it)
+                ValueItem(text = it, enabled = enabled)
             }
         }
 //            Spacer(modifier = Modifier.weight(1.0f))
@@ -84,6 +85,18 @@ private fun PreviewSettingsClickableJustText() {
     AppTheme {
         SettingsClickable(
             name = "Sign-out",
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSettingsClickableDisabledText() {
+    AppTheme {
+        SettingsClickable(
+            name = "Sign-out",
+            enabled = false,
             onClick = {}
         )
     }

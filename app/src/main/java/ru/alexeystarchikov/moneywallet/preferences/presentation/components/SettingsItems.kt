@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,7 @@ fun NameItem(text: String, enabled: Boolean = true) {
 @Composable
 fun ValueItem(text: String, enabled: Boolean = true) {
     Text(
+        modifier = Modifier.padding(end = 8.dp),
         text = text,
         style = MaterialTheme.typography.bodyMedium.copy(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) .5f else .3f)

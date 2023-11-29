@@ -1,21 +1,38 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -28,6 +45,7 @@ fun TransactionsPreferencesContent() {
     val showTime = viewModel.showTime.collectAsState()
     val dateFormat = viewModel.dateFormat.collectAsState()
     val transactionAutoFill = viewModel.transactionAutoFill.collectAsState()
+    val autoFillingFields = viewModel.autoFillingFields.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         PreserveDecimalsComponent(
@@ -56,7 +74,15 @@ fun TransactionsPreferencesContent() {
                 value = transactionAutoFill,
                 onChange = viewModel::setTransactionAutoFill
             )
+
+            AutoFillingFieldsComponent(
+                enabled = transactionAutoFill,
+                value = autoFillingFields,
+                onSave = viewModel::setAutoFillingFields
+            )
         }
+
+        PrefsDivider()
     }
 }
 
@@ -111,15 +137,173 @@ fun AutoFillTransactionComponent(
     value: State<Boolean>,
     onChange: (Boolean) -> Unit
 ) {
-    val values = listOf("dd/MM", "d/M", "MM/dd", "M/d")
-    val names = stringArrayResource(id = R.array.prefs_trn_view_date_format_titles)
-
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_trn_auto_fill_transaction),
         description = stringResource(id = R.string.prefs_trn_auto_fill_transaction_summary),
         state = value,
         onClick = { onChange(!value.value) }
     )
+}
+
+@Composable
+fun AutoFillingFieldsComponent(
+    enabled: State<Boolean>,
+    value: State<String?>,
+    onSave: (String?) -> Unit
+) {
+    var openDialog by remember { mutableStateOf(false) }
+
+    if (openDialog) {
+        val helper = AutoFillingFieldsHelper(value.value)
+        val allChecked = remember { mutableStateOf(helper.allFields()) }
+        val accountChecked = remember { mutableStateOf(helper.account()) }
+        val amountChecked = remember { mutableStateOf(helper.amount()) }
+        val categoryChecked = remember { mutableStateOf(helper.category()) }
+        val projectChecked = remember { mutableStateOf(helper.project()) }
+        val contactChecked = remember { mutableStateOf(helper.contact()) }
+        val memoChecked = remember { mutableStateOf(helper.memo()) }
+        val splitsChecked = remember { mutableStateOf(helper.splits()) }
+
+        AlertDialog(
+            onDismissRequest = { openDialog = false },
+            title = { Text(text = stringResource(id = R.string.prefs_trn_auto_fill_fields)) },
+            text = {
+                AutoFillingFieldsDialog(
+                    allChecked = allChecked,
+                    accountChecked = accountChecked,
+                    amountChecked = amountChecked,
+                    categoryChecked = categoryChecked,
+                    projectChecked = projectChecked,
+                    contactChecked = contactChecked,
+                    memoChecked = memoChecked,
+                    splitsChecked = splitsChecked
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    openDialog = false
+                    helper.setAllFields(allChecked.value)
+                    helper.setAccount(accountChecked.value)
+                    helper.setAmount(amountChecked.value)
+                    helper.setCategory(categoryChecked.value)
+                    helper.setProject(projectChecked.value)
+                    helper.setContact(contactChecked.value)
+                    helper.setMemo(memoChecked.value)
+                    helper.setSplits(splitsChecked.value)
+                    onSave(helper.state)
+                }) {
+                    Text(text = stringResource(id = R.string.dialog_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { openDialog = false }) {
+                    Text(text = stringResource(id = R.string.dialog_cancel))
+                }
+            }
+        )
+    }
+
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_trn_auto_fill_fields),
+        enabled = enabled.value,
+        onClick = { openDialog = true }
+    )
+}
+
+@Composable
+private fun AutoFillingFieldsDialog(
+    allChecked: MutableState<Boolean>,
+    accountChecked: MutableState<Boolean>,
+    amountChecked: MutableState<Boolean>,
+    categoryChecked: MutableState<Boolean>,
+    projectChecked: MutableState<Boolean>,
+    contactChecked: MutableState<Boolean>,
+    memoChecked: MutableState<Boolean>,
+    splitsChecked: MutableState<Boolean>,
+) {
+    Column {
+        CheckboxRow(
+            name = stringResource(R.string.prefs_trn_auto_fill_all_fields),
+            checked = allChecked.value,
+            onCheckedChange = { allChecked.value = !allChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.AccountText),
+            checked = accountChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { accountChecked.value = !accountChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.AmountText),
+            checked = amountChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { amountChecked.value = !amountChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.CategoryText),
+            checked = categoryChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { categoryChecked.value = !categoryChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.ProjectText),
+            checked = projectChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { projectChecked.value = !projectChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.ContactText),
+            checked = contactChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { contactChecked.value = !contactChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.MemoText),
+            checked = memoChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { memoChecked.value = !memoChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(R.string.splits_text),
+            checked = splitsChecked.value,
+            enabled = allChecked.value,
+            onCheckedChange = { splitsChecked.value = !splitsChecked.value }
+        )
+    }
+}
+
+@Composable
+fun CheckboxRow(
+    name: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                enabled = enabled,
+                selected = checked,
+                onClick = { onCheckedChange(!checked) },
+                role = Role.Checkbox
+            )
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled
+        )
+        Text(
+            modifier = Modifier.padding(start = 16.dp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .5f)
+            ),
+            text = name
+        )
+    }
 }
 
 @Preview
@@ -162,6 +346,35 @@ fun PreviewAutoFillTransactionComponent() {
         AutoFillTransactionComponent(
             value = remember { mutableStateOf(true) },
             onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewAutoFillingFieldsComponent() {
+    AppTheme {
+        AutoFillingFieldsComponent(
+            enabled = remember { mutableStateOf(true) },
+            value = remember { mutableStateOf("") },
+            onSave = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAutoFillingFieldsDialog() {
+    AppTheme {
+        AutoFillingFieldsDialog(
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(true) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(true) }
         )
     }
 }

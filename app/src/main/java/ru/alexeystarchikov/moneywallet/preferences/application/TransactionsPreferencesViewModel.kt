@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.models.Theme
 import javax.inject.Inject
 
 @HiltViewModel
@@ -59,5 +58,17 @@ class TransactionsPreferencesViewModel @Inject constructor(
 
     fun setTransactionAutoFill(value: Boolean) {
         preferenceAccessor.transactionAutoFill = value
+    }
+
+    val autoFillingFields
+        get() = preferenceAccessor.autoFillingFieldsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.autoFillingFields
+            )
+
+    fun setAutoFillingFields(value: String?) {
+        preferenceAccessor.autoFillingFields = value
     }
 }

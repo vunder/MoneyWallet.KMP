@@ -22,6 +22,8 @@ interface PreferenceAccessor {
     val dateFormatFlow: Flow<String>
     var transactionAutoFill: Boolean
     val transactionAutoFillFlow: Flow<Boolean>
+    var autoFillingFields: String?
+    val autoFillingFieldsFlow: Flow<String?>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean

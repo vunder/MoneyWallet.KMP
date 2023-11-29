@@ -27,6 +27,7 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _showTime = MutableStateFlow(0)
     private val _dateFormat = MutableStateFlow(0)
     private val _transactionAutoFill = MutableStateFlow(0)
+    private val _autoFillingFields = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -111,6 +112,16 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     override val transactionAutoFillFlow: Flow<Boolean>
         get() = _transactionAutoFill.map { transactionAutoFill }
 
+    override var autoFillingFields: String?
+        get() = _preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.AUTO_FILLING_FIELDS, value)
+            }
+        }
+    override val autoFillingFieldsFlow: Flow<String?>
+        get() = _autoFillingFields.map { autoFillingFields }
+
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
     override val transactionDateFormat: String
@@ -177,6 +188,7 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimals.update { it + 1 }
             PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormat.update { it + 1 }
             PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFill.update { it + 1 }
+            PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFields.update { it + 1 }
         }
     }
 }
