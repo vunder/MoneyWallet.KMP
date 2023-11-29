@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import javax.inject.Inject
@@ -13,13 +14,15 @@ import javax.inject.Inject
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val tracer: AppTracer
 ) : ViewModel() {
     val screen
         get() = savedStateHandle.getStateFlow("preference_screen", PreferenceScreen.Application)
 
     fun setActiveScreen(value: PreferenceScreen) {
         savedStateHandle["preference_screen"] = value
+        tracer.event("PreferenceNavigation", mapOf("screen" to value.toString()))
     }
 
     val showNotificationPreferences
