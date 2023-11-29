@@ -9,6 +9,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
+import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
@@ -66,4 +68,9 @@ class InternalInfrastructureModule {
     @Singleton
     fun providePreferenceAccessor(@ApplicationContext context: Context): PreferenceAccessor =
         PreferenceAccessorImpl(context)
+
+    @Provides
+    @Singleton
+    fun provideAppTracer(): AppTracer =
+        AppTracerImpl()
 }
