@@ -38,16 +38,14 @@ fun SettingsClickable(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    it()
-                    Spacer(modifier = Modifier.width(32.dp))
-                }
-                Column {
-                    NameItem(text = name)
-                    description?.let {
-                        ValueItem(text = it)
-                    }
+            icon?.let {
+                it()
+                Spacer(modifier = Modifier.width(32.dp))
+            }
+            Column(modifier = Modifier.weight(1.0f)) {
+                NameItem(text = name)
+                description?.let {
+                    ValueItem(text = it)
                 }
             }
 //            Spacer(modifier = Modifier.weight(1.0f))

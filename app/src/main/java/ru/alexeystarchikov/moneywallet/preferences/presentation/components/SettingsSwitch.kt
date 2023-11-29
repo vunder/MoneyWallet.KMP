@@ -45,25 +45,23 @@ fun SettingsSwitch(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    it()
-                    Spacer(modifier = Modifier.width(32.dp))
-                }
-                Column {
-                    NameItem(
-                        text = name,
+            icon?.let {
+                it()
+                Spacer(modifier = Modifier.width(32.dp))
+            }
+            Column(modifier = Modifier.weight(1.0f)) {
+                NameItem(
+                    text = name,
+                    enabled = enabled
+                )
+                description?.let {
+                    ValueItem(
+                        text = it,
                         enabled = enabled
                     )
-                    description?.let {
-                        ValueItem(
-                            text = it,
-                            enabled = enabled
-                        )
-                    }
                 }
             }
-            Spacer(modifier = Modifier.weight(1.0f))
+
             Switch(
                 enabled = enabled,
                 checked = state.value,
@@ -105,7 +103,7 @@ private fun PreviewSettingsSwitchWithDescription() {
         SettingsSwitch(
             icon = { Icon(Icons.Default.Info, null) },
             name = "App about...",
-            description = "Check here for app details",
+            description = "Check here for app details. And some more text in this long description string",
             state = remember { mutableStateOf(true) },
             onClick = {}
         )

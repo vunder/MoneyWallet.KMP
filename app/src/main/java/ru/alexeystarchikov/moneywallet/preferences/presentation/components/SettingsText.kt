@@ -71,16 +71,14 @@ fun SettingsText(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    it()
-                    Spacer(modifier = Modifier.width(32.dp))
-                }
-                Column {
-                    NameItem(text = name)
-                    // Current value
-                    ValueItem(text = state.value)
-                }
+            icon?.let {
+                it()
+                Spacer(modifier = Modifier.width(32.dp))
+            }
+            Column(modifier = Modifier.weight(1.0f)) {
+                NameItem(text = name)
+                // Current value
+                ValueItem(text = state.value)
             }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Switch(
