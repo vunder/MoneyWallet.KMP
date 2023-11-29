@@ -80,6 +80,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
         Surface(modifier = Modifier.padding(innerPaddings)) {
             when (selectedScreen) {
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
+                PreferenceScreen.Transactions -> TransactionsPreferencesContent()
                 else -> PreferenceGroups(
                     showNotifications = showNotifications,
                     showPurchase = showPurchase,

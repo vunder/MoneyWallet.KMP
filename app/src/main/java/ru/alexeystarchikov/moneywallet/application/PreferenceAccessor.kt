@@ -13,11 +13,19 @@ interface PreferenceAccessor {
     val yearlyDashboardValuesFlow: Flow<Boolean>
     var extendedPreferences: Boolean
     val extendedPreferencesFlow: Flow<Boolean>
+
+    var preserveDecimals: Boolean
+    val preserveDecimalsFlow: Flow<Boolean>
+    var showTime: Boolean
+    val showTimeFlow: Flow<Boolean>
+    var dateFormat: String
+    val dateFormatFlow: Flow<String>
+    var transactionAutoFill: Boolean
+    val transactionAutoFillFlow: Flow<Boolean>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean
 
-    val preserveDecimals: Boolean
     val lastUsedAccountId: UUID
     val transactionDateFormat: String
     val showTransactionTime: Boolean

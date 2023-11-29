@@ -23,6 +23,10 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _languageFlow = MutableStateFlow(0)
     private val _yearlyDashboardValues = MutableStateFlow(0)
     private val _extendedPreferences = MutableStateFlow(0)
+    private val _preserveDecimals = MutableStateFlow(0)
+    private val _showTime = MutableStateFlow(0)
+    private val _dateFormat = MutableStateFlow(0)
+    private val _transactionAutoFill = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -66,8 +70,47 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     override val extendedPreferencesFlow: Flow<Boolean>
         get() = _extendedPreferences.map { extendedPreferences }
 
-    override val preserveDecimals: Boolean
+    override var preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
+            }
+        }
+    override val preserveDecimalsFlow: Flow<Boolean>
+        get() = _preserveDecimals.map { preserveDecimals }
+
+    override var showTime: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, value)
+            }
+        }
+    override val showTimeFlow: Flow<Boolean>
+        get() = _showTime.map { showTime }
+
+    override var dateFormat: String
+        get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
+            ?: "dd/MM"
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.TRANSACTION_DATE_FORMAT, value)
+            }
+        }
+    override val dateFormatFlow: Flow<String>
+        get() = _dateFormat.map { dateFormat }
+
+    override var transactionAutoFill: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, value)
+            }
+        }
+    override val transactionAutoFillFlow: Flow<Boolean>
+        get() = _transactionAutoFill.map { transactionAutoFill }
+
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
     override val transactionDateFormat: String
@@ -131,6 +174,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
             PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferences.update { it + 1 }
             PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValues.update { it + 1 }
+            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimals.update { it + 1 }
+            PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormat.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFill.update { it + 1 }
         }
     }
 }
