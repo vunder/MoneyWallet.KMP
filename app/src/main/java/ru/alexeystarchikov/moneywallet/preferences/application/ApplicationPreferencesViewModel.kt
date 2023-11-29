@@ -19,4 +19,11 @@ class ApplicationPreferencesViewModel @Inject constructor(
     fun setTheme(value: Theme) {
         preferenceAccessor.theme = value
     }
+
+    val language
+        get() = preferenceAccessor.languageFlow.stateIn(viewModelScope, SharingStarted.Lazily, "System")
+
+    fun setLanguage(value: String) {
+        preferenceAccessor.language = value
+    }
 }

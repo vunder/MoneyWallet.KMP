@@ -19,7 +19,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
     private val _themeFlow
-        get() = MutableStateFlow(1)
+        get() = MutableStateFlow(0)
+    private val _languageFlow
+        get() = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -32,6 +34,16 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         }
     override val themeFlow: Flow<Theme>
         get() = _themeFlow.map { theme }
+
+    override var language: String
+        get() = _preferences.getString(PreferencesHelper.APP_LANGUAGE, "System") ?: "System"
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.APP_LANGUAGE, value)
+            }
+        }
+    override val languageFlow: Flow<String>
+        get() = _languageFlow.map { language }
 
     override val preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)

@@ -44,6 +44,7 @@ object PreferencesHelper {
     private const val PRO_VERSION_AVAILABILITY = "has_pro_version"
     private const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
+    const val APP_LANGUAGE = "app_language"
     private const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
@@ -441,9 +442,9 @@ object PreferencesHelper {
             when (name.lowercase(Locale.getDefault())) {
                 APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
                 APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
-                    editor.putString("app_language", value)
+                    editor.putString(APP_LANGUAGE, value)
                 } else {
-                    editor.remove("app_language")
+                    editor.remove(APP_LANGUAGE)
                 }
 
                 APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
@@ -1525,7 +1526,7 @@ object PreferencesHelper {
             )
         } else
             removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
-        val language = preferences.getString("app_language", null)
+        val language = preferences.getString(APP_LANGUAGE, null)
         if (!language.isNullOrBlank() && language != "System") {
             updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
         } else {

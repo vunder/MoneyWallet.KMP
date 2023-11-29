@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.application.ApplicationPreferencesViewModel
@@ -22,12 +23,18 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun ApplicationPreferencesContent() {
     val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
-    val value = viewModel.theme.collectAsState()
+    val theme = viewModel.theme.collectAsState()
+    val language = viewModel.language.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         ThemeComponent(
-            value = value,
+            value = theme,
             onChange = viewModel::setTheme
+        )
+
+        LanguageComponent(
+            value = language,
+            onChange = viewModel::setLanguage
         )
     }
 }
@@ -38,22 +45,44 @@ fun ThemeComponent(
     onChange: (Theme) -> Unit
 ) {
     val names = stringArrayResource(id = R.array.prefs_app_theme_names)
-    Column(modifier = Modifier.fillMaxSize()) {
-        SettingsSelector(
-            name = stringResource(id = R.string.prefs_app_theme),
-            description = stringResource(
-                id = R.string.prefs_app_theme_description,
-                names[value.value.ordinal]
-            ),
-            state = value,
-            items = persistentMapOf(
-                Theme.System to names[0],
-                Theme.Light to names[1],
-                Theme.Dark to names[2]
-            ),
-            onSave = onChange
-        )
-    }
+
+    SettingsSelector(
+        name = stringResource(id = R.string.prefs_app_theme),
+        description = stringResource(
+            id = R.string.prefs_app_theme_description,
+            names[value.value.ordinal]
+        ),
+        state = value,
+        items = persistentMapOf(
+            Theme.System to names[0],
+            Theme.Light to names[1],
+            Theme.Dark to names[2]
+        ),
+        onSave = onChange
+    )
+}
+
+@Composable
+fun LanguageComponent(
+    value: State<String>,
+    onChange: (String) -> Unit
+) {
+    val values = listOf("System", "en-US", "cs-CZ", "ru-RU")
+    val names = stringArrayResource(id = R.array.prefs_app_language_names)
+
+    SettingsSelector(
+        name = stringResource(id = R.string.prefs_app_language),
+        description = stringResource(
+            id = R.string.prefs_app_language_description,
+            names[values.indexOf(value.value).coerceAtLeast(0)]
+        ),
+        state = value,
+        items = values
+            .mapIndexed { index, s -> Pair(s, names[index]) }
+            .associate { it }
+            .toPersistentMap(),
+        onSave = onChange
+    )
 }
 
 @Preview
@@ -62,6 +91,17 @@ private fun PreviewThemeComponent() {
     AppTheme {
         ThemeComponent(
             value = remember { mutableStateOf(Theme.System) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLanguageComponent() {
+    AppTheme {
+        LanguageComponent(
+            value = remember { mutableStateOf("ru-RU") },
             onChange = {}
         )
     }

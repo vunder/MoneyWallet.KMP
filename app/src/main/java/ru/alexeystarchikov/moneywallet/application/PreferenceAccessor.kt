@@ -7,6 +7,8 @@ import java.util.UUID
 interface PreferenceAccessor {
     var theme: Theme
     val themeFlow: Flow<Theme>
+    var language: String
+    val languageFlow: Flow<String>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean
