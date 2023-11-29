@@ -12,7 +12,7 @@ sealed class PreferenceScreen {
     data object Notifications : PreferenceScreen()
     data object AnonymousStatistics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
-    data object AppPurchase : PreferenceScreen()
+    data object Purchase : PreferenceScreen()
 
     override fun toString(): String =
         this.javaClass.name
@@ -31,7 +31,7 @@ sealed class PreferenceScreen {
                 "Notifications" -> Notifications
                 "AnonymousStatistics" -> AnonymousStatistics
                 "AppAbout" -> AppAbout
-                "AppPurchase" -> AppPurchase
+                "Purchase" -> Purchase
                 else -> Application
             }
 

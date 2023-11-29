@@ -46,7 +46,7 @@ class PreferenceScreenUnitTest {
                 PreferenceScreen.Notifications to "Notifications",
                 PreferenceScreen.AnonymousStatistics to "AnonymousStatistics",
                 PreferenceScreen.AppAbout to "AppAbout",
-                PreferenceScreen.AppPurchase to "AppPurchase",
+                PreferenceScreen.Purchase to "Purchase",
             )
 
         @JvmStatic
@@ -63,7 +63,7 @@ class PreferenceScreenUnitTest {
                 "Notifications" to PreferenceScreen.Notifications,
                 "AnonymousStatistics" to PreferenceScreen.AnonymousStatistics,
                 "AppAbout" to PreferenceScreen.AppAbout,
-                "AppPurchase" to PreferenceScreen.AppPurchase
+                "Purchase" to PreferenceScreen.Purchase
             )
     }
 }
