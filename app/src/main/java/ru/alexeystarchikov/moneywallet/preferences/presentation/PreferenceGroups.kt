@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,15 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,12 +21,10 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun SettingsSwitch(
+fun SettingsClickable(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
     description: String? = null,
-    state: State<Boolean>,
-    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
@@ -51,48 +44,29 @@ fun SettingsSwitch(
                     Spacer(modifier = Modifier.width(32.dp))
                 }
                 Column {
-                    NameItem(
-                        text = name,
-                        enabled = enabled
-                    )
+                    NameItem(text = name)
                     description?.let {
-                        ValueItem(
-                            text = it,
-                            enabled = enabled
-                        )
+                        ValueItem(text = it)
                     }
                 }
             }
-            Spacer(modifier = Modifier.weight(1.0f))
-            Switch(
-                enabled = enabled,
-                checked = state.value,
-                onCheckedChange = { onClick() }
-            )
+//            Spacer(modifier = Modifier.weight(1.0f))
+//            Icon(
+//                Icons.Rounded.KeyboardArrowRight,
+//                tint = MaterialTheme.colorScheme.surfaceTint,
+//                contentDescription = null
+//            )
         }
     }
 }
 
 @Preview
 @Composable
-private fun PreviewSettingsSwitch() {
+private fun PreviewSettingsClickable() {
     AppTheme {
-        SettingsSwitch(
-            name = "App about...",
-            state = remember { mutableStateOf(false) },
-            onClick = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewSettingsSwitchWithIcon() {
-    AppTheme {
-        SettingsSwitch(
+        SettingsClickable(
             icon = { Icon(Icons.Default.Info, null) },
             name = "App about...",
-            state = remember { mutableStateOf(true) },
             onClick = {}
         )
     }
@@ -100,13 +74,12 @@ private fun PreviewSettingsSwitchWithIcon() {
 
 @Preview
 @Composable
-private fun PreviewSettingsSwitchWithDescription() {
+private fun PreviewSettingsClickableWithDescription() {
     AppTheme {
-        SettingsSwitch(
+        SettingsClickable(
             icon = { Icon(Icons.Default.Info, null) },
             name = "App about...",
             description = "Check here for app details",
-            state = remember { mutableStateOf(true) },
             onClick = {}
         )
     }
@@ -114,15 +87,11 @@ private fun PreviewSettingsSwitchWithDescription() {
 
 @Preview
 @Composable
-private fun PreviewSettingsSwitchDisabled() {
+private fun PreviewSettingsClickableJustText() {
     AppTheme {
-        SettingsSwitch(
-            icon = { Icon(Icons.Default.Face, null) },
-            name = "App about...",
-            description = "Check here for app details",
-            state = remember { mutableStateOf(false) },
-            onClick = {},
-            enabled = false
+        SettingsClickable(
+            name = "Sign-out",
+            onClick = {}
         )
     }
 }

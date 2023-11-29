@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
