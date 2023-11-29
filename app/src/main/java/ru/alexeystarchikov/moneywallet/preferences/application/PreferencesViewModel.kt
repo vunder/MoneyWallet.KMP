@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
@@ -18,10 +19,12 @@ class PreferencesViewModel @Inject constructor(
     private val tracer: AppTracer
 ) : ViewModel() {
     val screen
-        get() = savedStateHandle.getStateFlow("preference_screen", PreferenceScreen.Application)
+        get() = savedStateHandle.getStateFlow("preference_screen", PreferenceScreen.Application.toString())
+            .map { PreferenceScreen.from(it) }
+            .stateIn(viewModelScope, SharingStarted.Lazily, PreferenceScreen.Application)
 
     fun setActiveScreen(value: PreferenceScreen) {
-        savedStateHandle["preference_screen"] = value
+        savedStateHandle["preference_screen"] = value.toString()
         tracer.event("PreferenceNavigation", mapOf("screen" to value.toString()))
     }
 
