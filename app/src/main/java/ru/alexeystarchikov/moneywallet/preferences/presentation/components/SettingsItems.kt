@@ -26,7 +26,7 @@ fun ValueItem(text: String, enabled: Boolean = true) {
         style = MaterialTheme.typography.bodyMedium.copy(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) .5f else .3f)
         ),
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         textAlign = TextAlign.Start
     )
 }
