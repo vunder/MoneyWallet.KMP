@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.UUID
 
 interface PreferenceAccessor {
+    var theme: Theme
+    val themeFlow: Flow<Theme>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean

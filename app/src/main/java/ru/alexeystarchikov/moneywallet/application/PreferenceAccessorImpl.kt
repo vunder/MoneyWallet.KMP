@@ -1,16 +1,37 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.UUID
 
-class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
+class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
+    SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
+    private val _themeFlow
+        get() = MutableStateFlow(1)
+
+    override var theme: Theme
+        get() = Theme.fromString(
+            _preferences.getString(PreferencesHelper.APP_THEME, "Default") ?: "Default"
+        )
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.APP_THEME, value.name)
+            }
+        }
+    override val themeFlow: Flow<Theme>
+        get() = _themeFlow.map { theme }
 
     override val preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
@@ -63,4 +84,17 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor {
                     remove(PreferencesHelper.BUDGETS_ORDER)
             }
         }
+
+    init {
+        _preferences.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (sharedPreferences == null || key == null)
+            return
+
+        when (key) {
+            PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
+        }
+    }
 }
