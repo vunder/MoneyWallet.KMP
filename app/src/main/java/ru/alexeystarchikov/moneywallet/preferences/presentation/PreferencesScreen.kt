@@ -1,0 +1,91 @@
+package ru.alexeystarchikov.moneywallet.preferences.presentation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PreferencesScreen(onNavigateBack: () -> Unit) {
+    val viewModel = hiltViewModel<PreferencesViewModel>()
+    val showNotifications by viewModel.showNotificationPreferences.collectAsState()
+
+    val purchased = PreferencesHelper.proVersionStatus(LocalContext.current)
+    val showPurchase = purchased != PreferencesHelper.PurchaseStatus.Purchased
+
+    val selectedScreen by viewModel.screen.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                title = {
+                    Text(
+                        text = stringResource(
+                            id = when (selectedScreen) {
+                                null -> R.string.prefs_activity_title
+                                PreferenceScreen.Security -> R.string.prefs_security
+                                PreferenceScreen.Application -> R.string.prefs_application
+                                PreferenceScreen.Transactions -> R.string.prefs_transactions
+                                PreferenceScreen.Shortcuts -> R.string.prefs_shortcuts
+                                PreferenceScreen.Confirmations -> R.string.prefs_confirmations
+                                PreferenceScreen.Database -> R.string.prefs_database
+                                PreferenceScreen.Synchronization -> R.string.prefs_sync
+                                PreferenceScreen.SharedData -> R.string.prefs_shared_data
+                                PreferenceScreen.Notifications -> R.string.prefs_notifications
+                                PreferenceScreen.AnonymousStatistics -> R.string.prefs_app_analytics
+                                PreferenceScreen.AppAbout -> R.string.prefs_about
+                                PreferenceScreen.Purchase -> R.string.prefs_purchase
+//                                else -> R.string.prefs_activity_title
+                            }
+                        )
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = {
+                        if (selectedScreen != null)
+                            viewModel.setActiveScreen(null)
+                        else
+                            onNavigateBack()
+                    }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        },
+    ) { innerPaddings ->
+        Surface(modifier = Modifier.padding(innerPaddings)) {
+            when (selectedScreen) {
+                PreferenceScreen.Application -> ApplicationPreferencesContent()
+                else -> PreferenceGroups(
+                    showNotifications = showNotifications,
+                    showPurchase = showPurchase,
+                    onScreenClick = { viewModel.setActiveScreen(it) }
+                )
+            }
+        }
+    }
+}

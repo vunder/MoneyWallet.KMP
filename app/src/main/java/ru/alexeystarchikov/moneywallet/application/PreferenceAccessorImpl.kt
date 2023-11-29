@@ -18,14 +18,11 @@ import java.util.UUID
 class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
-    private val _themeFlow
-        get() = MutableStateFlow(0)
-    private val _languageFlow
-        get() = MutableStateFlow(0)
-    private val _yearlyDashboardValues
-        get() = MutableStateFlow(0)
-    private val _extendedPreferences
-        get() = MutableStateFlow(0)
+
+    private val _themeFlow = MutableStateFlow(0)
+    private val _languageFlow = MutableStateFlow(0)
+    private val _yearlyDashboardValues = MutableStateFlow(0)
+    private val _extendedPreferences = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(

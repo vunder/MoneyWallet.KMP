@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,34 +64,30 @@ fun <T> SettingsSelector(
         }
     }
 
-    Surface(
-        color = Color.Transparent,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        onClick = { isDialogShown = true }
+            .clickable { isDialogShown = true }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    it()
-                    Spacer(modifier = Modifier.width(32.dp))
-                }
-                Column {
-                    NameItem(text = name)
-                    // Current value
-                    ValueItem(text = description ?: items[state.value] ?: "")
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            icon?.let {
+                it()
+                Spacer(modifier = Modifier.width(32.dp))
             }
+            Column {
+                NameItem(text = name)
+                // Current value
+                ValueItem(text = description ?: items[state.value] ?: "")
+            }
+        }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Switch(
 //                checked = state.value,
 //                onCheckedChange = { onClick() }
 //            )
-        }
     }
 }
 
@@ -114,7 +110,7 @@ fun <T> SettingsSelector(
 
 
 @Composable
-private fun<T> SelectDialog(
+private fun <T> SelectDialog(
     name: String,
     storedValue: State<T>,
     items: PersistentMap<T, String>,
@@ -186,7 +182,11 @@ private fun PreviewSelectDialog() {
         SelectDialog(
             name = "Application theme",
             storedValue = remember { mutableStateOf(Theme.Light) },
-            items = persistentMapOf(Theme.System to "System" , Theme.Light to "Light", Theme.Dark to "Dark"),
+            items = persistentMapOf(
+                Theme.System to "System",
+                Theme.Light to "Light",
+                Theme.Dark to "Dark"
+            ),
             onSelect = {}
         )
     }
