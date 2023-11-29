@@ -11,6 +11,8 @@ interface PreferenceAccessor {
     val languageFlow: Flow<String>
     var yearlyDashboardValues: Boolean
     val yearlyDashboardValuesFlow: Flow<Boolean>
+    var extendedPreferences: Boolean
+    val extendedPreferencesFlow: Flow<Boolean>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean

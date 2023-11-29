@@ -24,6 +24,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = MutableStateFlow(0)
     private val _yearlyDashboardValues
         get() = MutableStateFlow(0)
+    private val _extendedPreferences
+        get() = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -56,6 +58,16 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         }
     override val yearlyDashboardValuesFlow: Flow<Boolean>
         get() = _yearlyDashboardValues.map { yearlyDashboardValues }
+
+    override var extendedPreferences: Boolean
+        get() = _preferences.getBoolean("application_extended_preferences", false)
+        set(value) {
+            _preferences.edit {
+                putBoolean("application_extended_preferences", value)
+            }
+        }
+    override val extendedPreferencesFlow: Flow<Boolean>
+        get() = _extendedPreferences.map { extendedPreferences }
 
     override val preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)

@@ -2,12 +2,16 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +31,7 @@ fun ApplicationPreferencesContent() {
     val theme = viewModel.theme.collectAsState()
     val language = viewModel.language.collectAsState()
     val yearlyValues = viewModel.yearlyValues.collectAsState()
+    val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         ThemeComponent(
@@ -42,6 +47,13 @@ fun ApplicationPreferencesContent() {
         YearlyDashboardValuesComponent(
             value = yearlyValues,
             onChange = viewModel::setYearlyValues
+        )
+
+        Divider(modifier = Modifier.fillMaxWidth())
+
+        ExtendedPreferencesComponent(
+            value = extendedPreferences,
+            onChange = viewModel::setExtendedPreferences
         )
     }
 }
@@ -105,6 +117,19 @@ fun YearlyDashboardValuesComponent(
     )
 }
 
+@Composable
+fun ExtendedPreferencesComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        icon = { Icon(painterResource(id = R.drawable.baseline_app_settings_alt_24), null) },
+        name = stringResource(id = R.string.prefs_app_extended_preferences),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
 @Preview
 @Composable
 private fun PreviewThemeComponent() {
@@ -132,6 +157,17 @@ private fun PreviewLanguageComponent() {
 private fun PreviewYearlyDashboardValuesComponent() {
     AppTheme {
         YearlyDashboardValuesComponent(
+            value = remember { mutableStateOf(false) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewExtendedPreferencesComponent() {
+    AppTheme {
+        ExtendedPreferencesComponent(
             value = remember { mutableStateOf(false) },
             onChange = {}
         )
