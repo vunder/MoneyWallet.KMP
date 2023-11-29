@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,40 +35,36 @@ fun SettingsSwitch(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    Surface(
-        color = Color.Transparent,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        onClick = onClick
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            icon?.let {
-                it()
-                Spacer(modifier = Modifier.width(32.dp))
-            }
-            Column(modifier = Modifier.weight(1.0f)) {
-                NameItem(
-                    text = name,
+        icon?.let {
+            it()
+            Spacer(modifier = Modifier.width(32.dp))
+        }
+        Column(modifier = Modifier.weight(1.0f)) {
+            NameItem(
+                text = name,
+                enabled = enabled
+            )
+            description?.let {
+                ValueItem(
+                    text = it,
                     enabled = enabled
                 )
-                description?.let {
-                    ValueItem(
-                        text = it,
-                        enabled = enabled
-                    )
-                }
             }
-
-            Switch(
-                enabled = enabled,
-                checked = state.value,
-                onCheckedChange = { onClick() }
-            )
         }
+
+        Switch(
+            enabled = enabled,
+            checked = state.value,
+            onCheckedChange = { onClick() }
+        )
     }
 }
 

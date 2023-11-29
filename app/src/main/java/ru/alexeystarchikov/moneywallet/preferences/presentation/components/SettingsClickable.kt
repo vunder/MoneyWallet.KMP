@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,11 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -27,34 +26,30 @@ fun SettingsClickable(
     description: String? = null,
     onClick: () -> Unit
 ) {
-    Surface(
-        color = Color.Transparent,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        onClick = onClick
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            icon?.let {
-                it()
-                Spacer(modifier = Modifier.width(32.dp))
+        icon?.let {
+            it()
+            Spacer(modifier = Modifier.width(32.dp))
+        }
+        Column(modifier = Modifier.weight(1.0f)) {
+            NameItem(text = name)
+            description?.let {
+                ValueItem(text = it)
             }
-            Column(modifier = Modifier.weight(1.0f)) {
-                NameItem(text = name)
-                description?.let {
-                    ValueItem(text = it)
-                }
-            }
+        }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Icon(
 //                Icons.Rounded.KeyboardArrowRight,
 //                tint = MaterialTheme.colorScheme.surfaceTint,
 //                contentDescription = null
 //            )
-        }
     }
 }
 

@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
@@ -10,6 +13,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,13 +29,17 @@ fun PreferenceGroups(
     showPurchase: Boolean,
     onScreenClick: (PreferenceScreen) -> Unit
 ) {
-    Column {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+    ) {
         SettingsClickable(
             name = stringResource(id = R.string.prefs_security),
             description = stringResource(id = R.string.prefs_security_description),
             icon = { Icon(painterResource(id = R.drawable.ic_security_black_24dp), null) }
         ) {
-            onScreenClick(PreferenceScreen.Security)
+//            onScreenClick(PreferenceScreen.Security)
         }
 
         SettingsClickable(

@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -49,7 +49,7 @@ fun ApplicationPreferencesContent() {
             onChange = viewModel::setYearlyValues
         )
 
-        Divider(modifier = Modifier.fillMaxWidth())
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
 
         ExtendedPreferencesComponent(
             value = extendedPreferences,
