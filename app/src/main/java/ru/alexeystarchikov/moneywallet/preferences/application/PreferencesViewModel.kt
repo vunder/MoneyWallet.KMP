@@ -18,6 +18,15 @@ class PreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
     private val tracer: AppTracer
 ) : ViewModel() {
+    val screenValue: PreferenceScreen?
+        get() {
+            val value = savedStateHandle.get<String>("preference_screen")
+            return if (value.isNullOrBlank())
+                null
+            else
+                PreferenceScreen.from(value)
+        }
+
     val screen
         get() = savedStateHandle.getStateFlow("preference_screen", "")
             .map {

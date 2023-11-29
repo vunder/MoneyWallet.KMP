@@ -62,7 +62,7 @@ class SettingsActivity :
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (_viewModel?.screen?.value != null) {
+            if (_viewModel?.screenValue != null) {
                 _viewModel?.setActiveScreen(null)
             } else {
                 this.remove()
@@ -82,7 +82,7 @@ class SettingsActivity :
     override fun ScreenContent() {
         _viewModel = hiltViewModel()
         PreferencesScreen(
-            viewModel = _viewModel!!,
+//            viewModel = _viewModel!!,
             onNavigateBack = { onBackPressedDispatcher.onBackPressed() })
     }
 

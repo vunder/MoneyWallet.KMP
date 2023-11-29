@@ -26,11 +26,8 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PreferencesScreen(
-    viewModel: PreferencesViewModel,
-    onNavigateBack: () -> Unit
-) {
-//    val viewModel = hiltViewModel<PreferencesViewModel>()
+fun PreferencesScreen(onNavigateBack: () -> Unit) {
+    val viewModel = hiltViewModel<PreferencesViewModel>()
     val showNotifications by viewModel.showNotificationPreferences.collectAsState()
 
     val purchased = PreferencesHelper.proVersionStatus(LocalContext.current)
