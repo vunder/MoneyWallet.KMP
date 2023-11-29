@@ -36,6 +36,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -44,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun <T> SettingsSelector(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
+    description: String? = null,
     state: State<T>,
     items: PersistentMap<T, String>,
     onSave: (T) -> Unit
@@ -84,7 +86,7 @@ fun <T> SettingsSelector(
                 Column {
                     NameItem(text = name)
                     // Current value
-                    ValueItem(text = items[state.value] ?: "")
+                    ValueItem(text = description ?: items[state.value] ?: "")
                 }
             }
 //            Spacer(modifier = Modifier.weight(1.0f))
@@ -96,62 +98,23 @@ fun <T> SettingsSelector(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SettingsSelector(
-    icon: @Composable (RowScope.() -> Unit)? = null,
-    name: String,
-    state: State<String>,
-    items: PersistentList<String>,
-    onSave: (String) -> Unit
-) {
-    // if the dialog is visible
-    var isDialogShown by remember { mutableStateOf(false) }
+//@Composable
+//fun SettingsSelector(
+//    icon: @Composable (RowScope.() -> Unit)? = null,
+//    name: String,
+//    state: State<String>,
+//    items: PersistentList<String>,
+//    onSave: (String) -> Unit
+//) {
+//    SettingsSelector(
+//        icon = icon,
+//        name = name,
+//        state = state,
+//        items = items.associateWith { it }.toPersistentMap(),
+//        onSave = onSave
+//    )
+//}
 
-    // conditional visibility in dependence to state
-    if (isDialogShown) {
-        AlertDialog(onDismissRequest = {
-            // dismiss the dialog on touch outside
-            isDialogShown = false
-        }) {
-            SelectDialog(name, state, items) {
-                // to dismiss dialog from within
-                isDialogShown = false
-                onSave(it)
-            }
-        }
-    }
-
-    Surface(
-        color = Color.Transparent,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        onClick = { isDialogShown = true }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                icon?.let {
-                    it()
-                    Spacer(modifier = Modifier.width(32.dp))
-                }
-                Column {
-                    NameItem(text = name)
-                    // Current value
-                    ValueItem(text = state.value)
-                }
-            }
-//            Spacer(modifier = Modifier.weight(1.0f))
-//            Switch(
-//                checked = state.value,
-//                onCheckedChange = { onClick() }
-//            )
-        }
-    }
-}
 
 @Composable
 private fun<T> SelectDialog(
@@ -205,72 +168,6 @@ private fun<T> SelectDialog(
     }
 }
 
-
-@Composable
-private fun SelectDialog(
-    name: String,
-    storedValue: State<String>,
-    items: PersistentList<String>,
-    onSelect: (String) -> Unit
-) {
-    // storage for new input
-    var selectedItemState by remember { mutableStateOf(storedValue.value) }
-
-    Surface {
-        Column(
-            modifier = Modifier
-                .wrapContentHeight()
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(name)
-            Spacer(modifier = Modifier.height(8.dp))
-            Column {
-                items.forEach { value ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = value == selectedItemState,
-                                enabled = value != selectedItemState,
-                                onClick = {
-                                    selectedItemState = value
-                                    onSelect(value)
-                                },
-                                role = Role.RadioButton
-                            )
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = value == selectedItemState,
-                            onClick = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 16.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = value
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewSettingsSelector() {
-    AppTheme {
-        SettingsSelector(
-            name = "Device name",
-            state = remember { mutableStateOf("My phone") },
-            items = persistentListOf(),
-            onSave = {}
-        )
-    }
-}
-
 @Preview
 @Composable
 private fun PreviewSettingsSelectorWithIcon() {
@@ -279,7 +176,7 @@ private fun PreviewSettingsSelectorWithIcon() {
             icon = { Icon(Icons.Default.Phone, null) },
             name = "Device name",
             state = remember { mutableStateOf("My phone") },
-            items = persistentListOf(),
+            items = persistentMapOf(),
             onSave = {}
         )
     }
@@ -288,19 +185,6 @@ private fun PreviewSettingsSelectorWithIcon() {
 @Preview
 @Composable
 private fun PreviewSelectDialog() {
-    AppTheme {
-        SelectDialog(
-            name = "Device name",
-            storedValue = remember { mutableStateOf("OnePlus") },
-            items = persistentListOf("iPhone", "OnePlus", "PC", "Laptop", "Tablet"),
-            onSelect = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewGenericSelectDialog() {
     AppTheme {
         SelectDialog(
             name = "Application theme",
