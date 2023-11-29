@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.application.ApplicationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -25,6 +26,7 @@ fun ApplicationPreferencesContent() {
     val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
     val language = viewModel.language.collectAsState()
+    val yearlyValues = viewModel.yearlyValues.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         ThemeComponent(
@@ -35,6 +37,11 @@ fun ApplicationPreferencesContent() {
         LanguageComponent(
             value = language,
             onChange = viewModel::setLanguage
+        )
+
+        YearlyDashboardValuesComponent(
+            value = yearlyValues,
+            onChange = viewModel::setYearlyValues
         )
     }
 }
@@ -85,6 +92,19 @@ fun LanguageComponent(
     )
 }
 
+@Composable
+fun YearlyDashboardValuesComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_app_show_yearly_values_on_dashboard),
+        description = stringResource(id = R.string.prefs_app_show_yearly_values_on_dashboard_description),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
 @Preview
 @Composable
 private fun PreviewThemeComponent() {
@@ -102,6 +122,17 @@ private fun PreviewLanguageComponent() {
     AppTheme {
         LanguageComponent(
             value = remember { mutableStateOf("ru-RU") },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewYearlyDashboardValuesComponent() {
+    AppTheme {
+        YearlyDashboardValuesComponent(
+            value = remember { mutableStateOf(false) },
             onChange = {}
         )
     }

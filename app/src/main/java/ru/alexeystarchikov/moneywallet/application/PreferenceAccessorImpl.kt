@@ -22,6 +22,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = MutableStateFlow(0)
     private val _languageFlow
         get() = MutableStateFlow(0)
+    private val _yearlyDashboardValues
+        get() = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -44,6 +46,16 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         }
     override val languageFlow: Flow<String>
         get() = _languageFlow.map { language }
+
+    override var yearlyDashboardValues: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, value)
+            }
+        }
+    override val yearlyDashboardValuesFlow: Flow<Boolean>
+        get() = _yearlyDashboardValues.map { yearlyDashboardValues }
 
     override val preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
@@ -107,6 +119,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
 
         when (key) {
             PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
+            PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
+            PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValues.update { it + 1 }
         }
     }
 }

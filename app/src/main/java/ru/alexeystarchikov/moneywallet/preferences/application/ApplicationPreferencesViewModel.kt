@@ -14,16 +14,35 @@ class ApplicationPreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     val theme
-        get() = preferenceAccessor.themeFlow.stateIn(viewModelScope, SharingStarted.Lazily, Theme.System)
+        get() = preferenceAccessor.themeFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.theme
+        )
 
     fun setTheme(value: Theme) {
         preferenceAccessor.theme = value
     }
 
     val language
-        get() = preferenceAccessor.languageFlow.stateIn(viewModelScope, SharingStarted.Lazily, "System")
+        get() = preferenceAccessor.languageFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.language
+        )
 
     fun setLanguage(value: String) {
         preferenceAccessor.language = value
+    }
+
+    val yearlyValues
+        get() = preferenceAccessor.yearlyDashboardValuesFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.yearlyDashboardValues
+        )
+
+    fun setYearlyValues(value: Boolean) {
+        preferenceAccessor.yearlyDashboardValues = value
     }
 }

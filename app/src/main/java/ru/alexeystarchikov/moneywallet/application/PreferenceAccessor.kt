@@ -9,6 +9,8 @@ interface PreferenceAccessor {
     val themeFlow: Flow<Theme>
     var language: String
     val languageFlow: Flow<String>
+    var yearlyDashboardValues: Boolean
+    val yearlyDashboardValuesFlow: Flow<Boolean>
 //    val appExitConfirmation: Boolean
 //    val isQrCodeScanVisible: Boolean
 //    var showHiddenAccounts: Boolean
