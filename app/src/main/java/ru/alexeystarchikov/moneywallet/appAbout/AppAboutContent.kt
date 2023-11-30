@@ -38,8 +38,11 @@ import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
-fun AppAboutContent() {
-    val viewModel = hiltViewModel<AppAboutViewModel>()
+fun AppAboutContent(
+    viewModel: AppAboutViewModel,
+    onRequestPurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
+    onRestorePurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit
+) {
     val localContext = LocalContext.current
 
     Scaffold(floatingActionButton = {
@@ -104,7 +107,7 @@ fun AppAboutContent() {
                 PurchaseStatusComponent(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp),
                     status = purchasedStatus,
-                    onClick = onPurchasesClick
+                    onClick = { onRequestPurchase { viewModel.setPurchased(it) } }
                 )
 
                 // Icons
@@ -153,7 +156,7 @@ fun AppAboutContent() {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(start = 16.dp, bottom = 16.dp),
-                onClick = onRestorePurchasesClick
+                onClick = { onRestorePurchase { viewModel.setPurchased(it) } }
             ) {
                 Text(stringResource(R.string.prefs_about_restore_purchases))
             }
