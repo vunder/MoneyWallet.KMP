@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.widget.Toast
+import androidx.biometric.BiometricManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
@@ -9,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,6 +29,12 @@ fun SecurityPreferencesContent() {
     val lockInBackground = viewModel.lockInBackground.collectAsState()
     val useBiometric = viewModel.useBiometric.collectAsState()
 
+    val localContext = LocalContext.current
+    val status = remember(localContext) {
+        val biometricManager = BiometricManager.from(localContext)
+        biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         PasswordProtectionComponent(
             value = passwordProtection,
@@ -36,11 +45,34 @@ fun SecurityPreferencesContent() {
             enabled = passwordProtection
         )
 
-        FingerprintsComponent(
-            value = useBiometric,
-            enabled = passwordProtection,
-            onChange = viewModel::setUseBiometric
-        )
+        when (status) {
+            BiometricManager.BIOMETRIC_SUCCESS -> {
+                FingerprintsComponent(
+                    value = useBiometric,
+                    enabled = passwordProtection,
+                    onChange = viewModel::setUseBiometric
+                )
+            }
+
+            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE, BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
+                viewModel.setUseBiometric(false)
+            }
+
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
+                viewModel.setUseBiometric(false)
+                FingerprintsComponent(
+                    value = remember { mutableStateOf(false) },
+                    enabled = remember { mutableStateOf(false) },
+                    summary = stringResource(id = R.string.prefs_security_biometrics_no_associations),
+                    onChange = {}
+                )
+            }
+
+            else -> {
+                Toast.makeText(localContext, "Unknown Biometric result $status", Toast.LENGTH_SHORT)
+                    .show()
+            }
+        }
 
 //        ProtectQuickInputComponent(
 //            value = remember { mutableStateOf(false) },
@@ -82,12 +114,14 @@ fun ChangePinComponent(
 fun FingerprintsComponent(
     value: State<Boolean>,
     enabled: State<Boolean>,
+    summary: String? = null,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         icon = { Icon(painterResource(id = R.drawable.ic_fingerprint_black_24dp), null) },
         name = stringResource(id = R.string.prefs_security_biometrics),
-        description = stringResource(id = R.string.prefs_security_biometrics_description),
+        description = summary
+            ?: stringResource(id = R.string.prefs_security_biometrics_description),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }
