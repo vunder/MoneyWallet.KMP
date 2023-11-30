@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.decrypt
+import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -228,11 +230,11 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = _fillSplitsFromReceipt.map { fillSplitsFromReceipt }
 
     override var fnsLogin: String?
-        get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
         set(value) {
             _preferences.edit {
                 value
-                    ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it) }
+                    ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it.encrypt()) }
                     ?: run { remove(PreferencesHelper.FNS_LK_LOGIN) }
             }
         }
@@ -240,11 +242,11 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = _fnsLogin.map { fnsLogin }
 
     override var fnsPassword: String?
-        get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
         set(value) {
             _preferences.edit {
                 value
-                    ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it) }
+                    ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it.encrypt()) }
                     ?: run { remove(PreferencesHelper.FNS_LK_PASSWORD) }
             }
         }
