@@ -77,10 +77,11 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                     }
                 }
             )
-        },
+        }
     ) { innerPaddings ->
         Surface(modifier = Modifier.padding(innerPaddings)) {
             when (selectedScreen) {
+                PreferenceScreen.Security -> SecurityPreferencesContent()
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
