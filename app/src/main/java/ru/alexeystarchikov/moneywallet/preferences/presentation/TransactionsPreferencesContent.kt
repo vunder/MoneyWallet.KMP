@@ -46,6 +46,13 @@ fun TransactionsPreferencesContent() {
     val dateFormat = viewModel.dateFormat.collectAsState()
     val transactionAutoFill = viewModel.transactionAutoFill.collectAsState()
     val autoFillingFields = viewModel.autoFillingFields.collectAsState()
+    val autoCorrectAmount = viewModel.autoCorrectAmount.collectAsState()
+    val useLocationByDefault = viewModel.useLocationByDefault.collectAsState()
+    val activateReceiverSearch = viewModel.activateReceiverSearch.collectAsState()
+    val activateCategorySearch = viewModel.activateCategorySearch.collectAsState()
+    val activateProjectSearch = viewModel.activateProjectSearch.collectAsState()
+    val useContacts = viewModel.useContacts.collectAsState()
+    val generateTransactionNumber = viewModel.generateTransactionNumber.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         PreserveDecimalsComponent(
@@ -79,6 +86,41 @@ fun TransactionsPreferencesContent() {
                 enabled = transactionAutoFill,
                 value = autoFillingFields,
                 onSave = viewModel::setAutoFillingFields
+            )
+
+            AutoCorrectAmountComponent(
+                value = autoCorrectAmount,
+                onChange = viewModel::setAutoCorrectAmount
+            )
+
+            UseLocationByDefaultComponent(
+                value = useLocationByDefault,
+                onChange = viewModel::setUseLocationByDefault
+            )
+
+            ActivateReceiverSearchComponent(
+                value = activateReceiverSearch,
+                onChange = viewModel::setActivateReceiverSearch
+            )
+
+            ActivateCategorySearchComponent(
+                value = activateCategorySearch,
+                onChange = viewModel::setActivateCategorySearch
+            )
+
+            ActivateProjectSearchComponent(
+                value = activateProjectSearch,
+                onChange = viewModel::setActivateProjectSearch
+            )
+
+            UseContactsComponent(
+                value = useContacts,
+                onChange = viewModel::setUseContacts
+            )
+
+            AutoGenerateTransactionNumberComponent(
+                value = generateTransactionNumber,
+                onChange = viewModel::setGenerateTransactionNumber
             )
         }
 
@@ -211,6 +253,92 @@ fun AutoFillingFieldsComponent(
 }
 
 @Composable
+fun AutoCorrectAmountComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_auto_correct_amount),
+        description = stringResource(id = R.string.prefs_trn_auto_correct_amount_description),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun UseLocationByDefaultComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_default_location_usage),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun ActivateReceiverSearchComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_activate_receiver_search),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun ActivateCategorySearchComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_activate_category_search),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun ActivateProjectSearchComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_activate_project_search),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun UseContactsComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_use_contacts),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun AutoGenerateTransactionNumberComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_autogenerate_number),
+        description = stringResource(id = R.string.prefs_trn_autogenerate_number_summary),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
 private fun AutoFillingFieldsDialog(
     allChecked: MutableState<Boolean>,
     accountChecked: MutableState<Boolean>,
@@ -230,43 +358,43 @@ private fun AutoFillingFieldsDialog(
         CheckboxRow(
             name = stringResource(R.string.AccountText),
             checked = accountChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { accountChecked.value = !accountChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.AmountText),
             checked = amountChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { amountChecked.value = !amountChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.CategoryText),
             checked = categoryChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { categoryChecked.value = !categoryChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.ProjectText),
             checked = projectChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { projectChecked.value = !projectChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.ContactText),
             checked = contactChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { contactChecked.value = !contactChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.MemoText),
             checked = memoChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { memoChecked.value = !memoChecked.value }
         )
         CheckboxRow(
             name = stringResource(R.string.splits_text),
             checked = splitsChecked.value,
-            enabled = allChecked.value,
+            enabled = !allChecked.value,
             onCheckedChange = { splitsChecked.value = !splitsChecked.value }
         )
     }
@@ -375,6 +503,83 @@ private fun PreviewAutoFillingFieldsDialog() {
             remember { mutableStateOf(true) },
             remember { mutableStateOf(false) },
             remember { mutableStateOf(true) }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewAutoCorrectAmountComponent() {
+    AppTheme {
+        AutoCorrectAmountComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUseLocationByDefaultComponent() {
+    AppTheme {
+        UseLocationByDefaultComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewActivateReceiverSearchComponent() {
+    AppTheme {
+        ActivateReceiverSearchComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewActivateCategorySearchComponent() {
+    AppTheme {
+        ActivateCategorySearchComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewActivateProjectSearchComponent() {
+    AppTheme {
+        ActivateProjectSearchComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUseContactsComponent() {
+    AppTheme {
+        UseContactsComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewAutoGenerateTransactionNumberComponent() {
+    AppTheme {
+        AutoGenerateTransactionNumberComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
         )
     }
 }

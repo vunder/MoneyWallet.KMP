@@ -28,6 +28,13 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _dateFormat = MutableStateFlow(0)
     private val _transactionAutoFill = MutableStateFlow(0)
     private val _autoFillingFields = MutableStateFlow(0)
+    private val _autoCorrectAmount = MutableStateFlow(0)
+    private val _useLocationByDefault = MutableStateFlow(0)
+    private val _activateCategorySearch = MutableStateFlow(0)
+    private val _activateReceiverSearch = MutableStateFlow(0)
+    private val _activateProjectSearch = MutableStateFlow(0)
+    private val _useContacts = MutableStateFlow(0)
+    private val _generateTransactionNumber = MutableStateFlow(0)
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -122,6 +129,76 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     override val autoFillingFieldsFlow: Flow<String?>
         get() = _autoFillingFields.map { autoFillingFields }
 
+    override var autoCorrectAmount: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, value)
+            }
+        }
+    override val autoCorrectAmountFlow: Flow<Boolean>
+        get() = _autoCorrectAmount.map { autoCorrectAmount }
+
+    override var useLocationByDefault: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, value)
+            }
+        }
+    override val useLocationByDefaultFlow: Flow<Boolean>
+        get() = _useLocationByDefault.map { useLocationByDefault }
+
+    override var activateReceiverSearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, value)
+            }
+        }
+    override val activateReceiverSearchFlow: Flow<Boolean>
+        get() = _activateReceiverSearch.map { activateReceiverSearch }
+
+    override var activateCategorySearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, value)
+            }
+        }
+    override val activateCategorySearchFlow: Flow<Boolean>
+        get() = _activateCategorySearch.map { activateCategorySearch }
+
+    override var activateProjectSearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, value)
+            }
+        }
+    override val activateProjectSearchFlow: Flow<Boolean>
+        get() = _activateProjectSearch.map { activateProjectSearch }
+
+    override var useContacts: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.USE_CONTACTS, value)
+            }
+        }
+    override val useContactsFlow: Flow<Boolean>
+        get() = _useContacts.map { useContacts }
+
+    override var generateTransactionNumber: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, value)
+            }
+        }
+    override val generateTransactionNumberFlow: Flow<Boolean>
+        get() = _generateTransactionNumber.map { generateTransactionNumber }
+
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
     override val transactionDateFormat: String
@@ -189,6 +266,13 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormat.update { it + 1 }
             PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFill.update { it + 1 }
             PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFields.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmount.update { it + 1 }
+            PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefault.update { it + 1 }
+            PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearch.update { it + 1 }
+            PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearch.update { it + 1 }
+            PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearch.update { it + 1 }
+            PreferencesHelper.USE_CONTACTS -> _useContacts.update { it + 1 }
+            PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumber.update { it + 1 }
         }
     }
 }

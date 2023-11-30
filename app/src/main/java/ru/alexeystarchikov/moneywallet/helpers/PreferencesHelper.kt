@@ -77,7 +77,7 @@ object PreferencesHelper {
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transactionautofill"
-    private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
     const val SYNC_ENABLED = "sync_enabled"
     const val AUTO_SYNC = "auto_sync"
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
@@ -90,6 +90,10 @@ object PreferencesHelper {
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
     const val BUDGETS_ORDER = "budgets_order"
     const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
+    const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
+    const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
+    const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
+    const val USE_CONTACTS = "use_contacts"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -482,17 +486,22 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
-                    "activate_receiver_search",
+                    ACTIVATE_RECEIVER_SEARCH,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean(
-                    "activate_category_search",
+                    ACTIVATE_CATEGORY_SEARCH,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean(
-                    "activate_project_search",
+                    ACTIVATE_PROJECT_SEARCH,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
+                APPLICATION_PREFIX + "usecontacts" -> editor.putBoolean(
+                    USE_CONTACTS,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
@@ -1393,17 +1402,22 @@ object PreferencesHelper {
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activatereceiversearch",
-            preferences.getBoolean("activate_receiver_search", false),
+            preferences.getBoolean(ACTIVATE_RECEIVER_SEARCH, true),
             dao
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activatecategorysearch",
-            preferences.getBoolean("activate_category_search", false),
+            preferences.getBoolean(ACTIVATE_CATEGORY_SEARCH, true),
             dao
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activateprojectsearch",
-            preferences.getBoolean("activate_project_search", false),
+            preferences.getBoolean(ACTIVATE_PROJECT_SEARCH, true),
+            dao
+        )
+        updateOptionsValue(
+            APPLICATION_PREFIX + "usecontacts",
+            preferences.getBoolean(USE_CONTACTS, true),
             dao
         )
         updateOrRemoveUUIDOptionsValue(

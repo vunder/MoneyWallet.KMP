@@ -71,4 +71,88 @@ class TransactionsPreferencesViewModel @Inject constructor(
     fun setAutoFillingFields(value: String?) {
         preferenceAccessor.autoFillingFields = value
     }
+
+    val autoCorrectAmount
+        get() = preferenceAccessor.autoCorrectAmountFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.autoCorrectAmount
+            )
+
+    fun setAutoCorrectAmount(value: Boolean) {
+        preferenceAccessor.autoCorrectAmount = value
+    }
+
+    val useLocationByDefault
+        get() = preferenceAccessor.useLocationByDefaultFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.useLocationByDefault
+            )
+
+    fun setUseLocationByDefault(value: Boolean) {
+        preferenceAccessor.useLocationByDefault = value
+    }
+
+    val activateReceiverSearch
+        get() = preferenceAccessor.activateReceiverSearchFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.activateReceiverSearch
+            )
+
+    fun setActivateReceiverSearch(value: Boolean) {
+        preferenceAccessor.activateReceiverSearch = value
+    }
+
+    val activateCategorySearch
+        get() = preferenceAccessor.activateCategorySearchFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.activateCategorySearch
+            )
+
+    fun setActivateCategorySearch(value: Boolean) {
+        preferenceAccessor.activateCategorySearch = value
+    }
+
+    val activateProjectSearch
+        get() = preferenceAccessor.activateProjectSearchFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.activateProjectSearch
+            )
+
+    fun setActivateProjectSearch(value: Boolean) {
+        preferenceAccessor.activateProjectSearch = value
+    }
+
+    val useContacts
+        get() = preferenceAccessor.useContactsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.useContacts
+            )
+
+    fun setUseContacts(value: Boolean) {
+        preferenceAccessor.useContacts = value
+    }
+
+    val generateTransactionNumber
+        get() = preferenceAccessor.generateTransactionNumberFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.generateTransactionNumber
+            )
+
+    fun setGenerateTransactionNumber(value: Boolean) {
+        preferenceAccessor.generateTransactionNumber = value
+    }
 }

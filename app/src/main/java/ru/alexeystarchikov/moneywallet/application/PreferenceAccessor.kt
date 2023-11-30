@@ -24,9 +24,20 @@ interface PreferenceAccessor {
     val transactionAutoFillFlow: Flow<Boolean>
     var autoFillingFields: String?
     val autoFillingFieldsFlow: Flow<String?>
-//    val appExitConfirmation: Boolean
-//    val isQrCodeScanVisible: Boolean
-//    var showHiddenAccounts: Boolean
+    var autoCorrectAmount: Boolean
+    val autoCorrectAmountFlow: Flow<Boolean>
+    var useLocationByDefault: Boolean
+    val useLocationByDefaultFlow: Flow<Boolean>
+    var activateReceiverSearch: Boolean
+    val activateReceiverSearchFlow: Flow<Boolean>
+    var activateCategorySearch: Boolean
+    val activateCategorySearchFlow: Flow<Boolean>
+    var activateProjectSearch: Boolean
+    val activateProjectSearchFlow: Flow<Boolean>
+    var useContacts: Boolean
+    val useContactsFlow: Flow<Boolean>
+    var generateTransactionNumber: Boolean
+    val generateTransactionNumberFlow: Flow<Boolean>
 
     val lastUsedAccountId: UUID
     val transactionDateFormat: String
