@@ -155,4 +155,31 @@ class TransactionsPreferencesViewModel @Inject constructor(
     fun setGenerateTransactionNumber(value: Boolean) {
         preferenceAccessor.generateTransactionNumber = value
     }
+
+    val isRussian
+        get() = preferenceAccessor.isRussian
+
+    val showQrScanIcon
+        get() = preferenceAccessor.showQrScanIconFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.showQrScanIcon
+            )
+
+    fun setShowQrScanIcon(value: Boolean) {
+        preferenceAccessor.showQrScanIcon = value
+    }
+
+    val fillSplitsFromReceipt
+        get() = preferenceAccessor.fillSplitsFromReceiptFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.fillSplitsFromReceipt
+            )
+
+    fun setFillSplitsFromReceipt(value: Boolean) {
+        preferenceAccessor.fillSplitsFromReceipt = value
+    }
 }

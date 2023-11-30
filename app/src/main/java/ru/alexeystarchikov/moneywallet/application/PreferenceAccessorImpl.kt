@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
+import java.util.Locale
 import java.util.UUID
 
 class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
@@ -35,6 +36,11 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _activateProjectSearch = MutableStateFlow(0)
     private val _useContacts = MutableStateFlow(0)
     private val _generateTransactionNumber = MutableStateFlow(0)
+    private val _showQrScanIcon = MutableStateFlow(0)
+    private val _fillSplitsFromReceipt = MutableStateFlow(0)
+
+    override val isRussian: Boolean
+        get() = Locale.getDefault().language != "ru" && Locale.getDefault().country != "ru"
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -199,6 +205,26 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     override val generateTransactionNumberFlow: Flow<Boolean>
         get() = _generateTransactionNumber.map { generateTransactionNumber }
 
+    override var showQrScanIcon: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
+            }
+        }
+    override val showQrScanIconFlow: Flow<Boolean>
+        get() = _showQrScanIcon.map { showQrScanIcon }
+
+    override var fillSplitsFromReceipt: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, value)
+            }
+        }
+    override val fillSplitsFromReceiptFlow: Flow<Boolean>
+        get() = _fillSplitsFromReceipt.map { fillSplitsFromReceipt }
+
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
     override val transactionDateFormat: String
@@ -273,6 +299,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearch.update { it + 1 }
             PreferencesHelper.USE_CONTACTS -> _useContacts.update { it + 1 }
             PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumber.update { it + 1 }
+            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIcon.update { it + 1 }
+            PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceipt.update { it + 1 }
         }
     }
 }

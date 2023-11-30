@@ -5,6 +5,8 @@ import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.UUID
 
 interface PreferenceAccessor {
+    val isRussian: Boolean
+
     var theme: Theme
     val themeFlow: Flow<Theme>
     var language: String
@@ -38,6 +40,11 @@ interface PreferenceAccessor {
     val useContactsFlow: Flow<Boolean>
     var generateTransactionNumber: Boolean
     val generateTransactionNumberFlow: Flow<Boolean>
+
+    var showQrScanIcon: Boolean
+    val showQrScanIconFlow: Flow<Boolean>
+    var fillSplitsFromReceipt: Boolean
+    val fillSplitsFromReceiptFlow: Flow<Boolean>
 
     val lastUsedAccountId: UUID
     val transactionDateFormat: String

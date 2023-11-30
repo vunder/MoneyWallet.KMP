@@ -94,6 +94,7 @@ object PreferencesHelper {
     const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
     const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
     const val USE_CONTACTS = "use_contacts"
+    const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -1226,7 +1227,7 @@ object PreferencesHelper {
 
     fun isQrCodeScanVisible(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("qrcode_scan_icon_visible", true)
+            .getBoolean(QRCODE_SCAN_ICON_VISIBLE, true)
 
     fun getAutorunDatabaseCheck(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

@@ -53,6 +53,8 @@ fun TransactionsPreferencesContent() {
     val activateProjectSearch = viewModel.activateProjectSearch.collectAsState()
     val useContacts = viewModel.useContacts.collectAsState()
     val generateTransactionNumber = viewModel.generateTransactionNumber.collectAsState()
+    val showQrScanIcon = viewModel.showQrScanIcon.collectAsState()
+    val fillSplitsFromReceipt = viewModel.fillSplitsFromReceipt.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         PreserveDecimalsComponent(
@@ -124,7 +126,27 @@ fun TransactionsPreferencesContent() {
             )
         }
 
-        PrefsDivider()
+        if (viewModel.isRussian) {
+            PrefsDivider()
+
+            SettingsGroup(name = stringResource(id = R.string.prefs_trn_scan_receipt_category)) {
+                ShowQrScanIconComponent(
+                    value = showQrScanIcon,
+                    onChange = viewModel::setShowQrScanIcon
+                )
+
+                FillSplitsFromReceiptComponent(
+                    value = fillSplitsFromReceipt,
+                    onChange = viewModel::setFillSplitsFromReceipt
+                )
+
+                SignInToFnsComponent(
+                    enabled = fillSplitsFromReceipt
+//                    value = showQrScanIcon,
+//                    onChange = viewModel::setShowQrScanIcon
+                )
+            }
+        }
     }
 }
 
@@ -335,6 +357,44 @@ fun AutoGenerateTransactionNumberComponent(
         description = stringResource(id = R.string.prefs_trn_autogenerate_number_summary),
         state = value,
         onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun ShowQrScanIconComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_show_scan_icon),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun FillSplitsFromReceiptComponent(
+    value: State<Boolean>,
+    onChange: (Boolean) -> Unit
+) {
+    SettingsSwitch(
+        name = stringResource(id = R.string.prefs_trn_fill_in_split),
+        description = stringResource(id = R.string.prefs_trn_fill_in_split_description),
+        state = value,
+        onClick = { onChange(!value.value) }
+    )
+}
+
+@Composable
+fun SignInToFnsComponent(
+//    value: State<Boolean>,
+    enabled: State<Boolean>,
+//    onChange: (Boolean) -> Unit
+) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_trn_scan_receipt_fns_login),
+        enabled = enabled.value,
+        onClick = { }
     )
 }
 
@@ -580,6 +640,38 @@ fun PreviewAutoGenerateTransactionNumberComponent() {
         AutoGenerateTransactionNumberComponent(
             value = remember { mutableStateOf(true) },
             onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewShowQrScanIconComponent() {
+    AppTheme {
+        ShowQrScanIconComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewFillSplitsFromReceiptComponent() {
+    AppTheme {
+        FillSplitsFromReceiptComponent(
+            value = remember { mutableStateOf(true) },
+            onChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSignInToFnsComponent() {
+    AppTheme {
+        SignInToFnsComponent(
+            enabled = remember { mutableStateOf(false) }
         )
     }
 }
