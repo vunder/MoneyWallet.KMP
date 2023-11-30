@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
@@ -41,17 +40,21 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 fun AppAboutContent(
     viewModel: AppAboutViewModel,
     onRequestPurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
-    onRestorePurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit
+    onRestorePurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val localContext = LocalContext.current
 
-    Scaffold(floatingActionButton = {
-        FloatingActionButton(onClick = {
-            AppAboutHelpers.sendEmail(localContext, viewModel.isProVersion)
-        }) {
-            Icon(Icons.Filled.Email, "")
+    Scaffold(
+        modifier = modifier,
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                AppAboutHelpers.sendEmail(localContext, viewModel.isProVersion)
+            }) {
+                Icon(Icons.Filled.Email, "")
+            }
         }
-    }) { innerPaddings ->
+    ) { innerPaddings ->
         Box(
             modifier = Modifier
                 .padding(innerPaddings)
@@ -136,16 +139,16 @@ fun AppAboutContent(
                         Image(
                             modifier = Modifier
                                 .size(80.dp)
-                                .clickable { AppAboutHelpers.openFbPage(localContext) }
-                                .padding(end = 8.dp),
+                                .padding(end = 8.dp)
+                                .clickable { AppAboutHelpers.openFbPage(localContext) },
                             painter = painterResource(R.drawable.social_fb),
                             contentDescription = null
                         )
                     Image(
                         modifier = Modifier
                             .size(80.dp)
-                            .clickable { AppAboutHelpers.openVkPage(localContext) }
-                            .padding(end = 8.dp),
+                            .padding(end = 8.dp)
+                            .clickable { AppAboutHelpers.openVkPage(localContext) },
                         painter = painterResource(R.drawable.social_vk),
                         contentDescription = null
                     )

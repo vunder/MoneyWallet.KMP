@@ -3,12 +3,26 @@ package ru.alexeystarchikov.moneywallet.appAbout
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
@@ -39,6 +53,7 @@ class AppAboutActivity : ComposableActivityBase() {
         _billingHelper?.onActivityResult(requestCode, data)
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
         val viewModel = hiltViewModel<AppAboutViewModel>()
@@ -53,11 +68,29 @@ class AppAboutActivity : ComposableActivityBase() {
             }
         }
 
-        AppAboutContent(
-            viewModel,
-            onRequestPurchase = { createBillingClient(true, it) },
-            onRestorePurchase = { createBillingClient(false, it) }
-        )
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    title = { Text(text = stringResource(id = R.string.app_name)) },
+                    navigationIcon = {
+                        IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = null)
+                        }
+                    }
+                )
+            }
+        ) { innerPaddings ->
+            AppAboutContent(
+                modifier = Modifier.padding(innerPaddings),
+                viewModel = viewModel,
+                onRequestPurchase = { createBillingClient(true, it) },
+                onRestorePurchase = { createBillingClient(false, it) }
+            )
+        }
     }
 
     private fun createBillingClient(purchase: Boolean, onPurchaseStatus: (Boolean) -> Unit) {
