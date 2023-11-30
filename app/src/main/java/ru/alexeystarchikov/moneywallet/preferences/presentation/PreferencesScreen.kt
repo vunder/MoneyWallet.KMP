@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -82,6 +83,10 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
             when (selectedScreen) {
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
+                PreferenceScreen.AppAbout -> AppAboutContent(
+                    onRequestPurchase = {},
+                    onRestorePurchase = {})
+
                 else -> PreferenceGroups(
                     showNotifications = showNotifications,
                     showPurchase = showPurchase,

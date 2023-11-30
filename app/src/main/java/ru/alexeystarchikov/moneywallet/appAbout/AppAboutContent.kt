@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
@@ -38,11 +39,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun AppAboutContent(
-    viewModel: AppAboutViewModel,
     onRequestPurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
     onRestorePurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val viewModel = hiltViewModel<AppAboutViewModel>()
     val localContext = LocalContext.current
 
     Scaffold(

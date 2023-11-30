@@ -86,7 +86,6 @@ class AppAboutActivity : ComposableActivityBase() {
         ) { innerPaddings ->
             AppAboutContent(
                 modifier = Modifier.padding(innerPaddings),
-                viewModel = viewModel,
                 onRequestPurchase = { createBillingClient(true, it) },
                 onRestorePurchase = { createBillingClient(false, it) }
             )

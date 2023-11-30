@@ -15,7 +15,7 @@ import javax.inject.Inject
 class AppAboutViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private val _purchaseStateFlow = MutableStateFlow(PurchaseStatus.Unknown)
+    private val _purchaseStateFlow = MutableStateFlow(preferenceAccessor.proVersionStatus)
 
     val purchaseState
         get() = _purchaseStateFlow.asStateFlow()
