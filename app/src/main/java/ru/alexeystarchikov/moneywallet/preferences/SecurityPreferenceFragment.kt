@@ -6,17 +6,16 @@ import android.os.Bundle
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricPrompt.PromptInfo
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class SecurityPreferenceFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeListener {

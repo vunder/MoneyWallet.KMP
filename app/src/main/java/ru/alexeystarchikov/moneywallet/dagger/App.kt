@@ -21,19 +21,23 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -50,7 +54,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
-import java.util.*
+import java.util.Date
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -82,6 +87,9 @@ open class App : Application(),
 
     @Inject
     lateinit var mWrapper: CloudService
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     override fun getWorkManagerConfiguration() =
         Configuration.Builder()
@@ -150,14 +158,10 @@ open class App : Application(),
         var runReviewCheck = false
         if (activitiesRunning == 0) {
             // app went from background
-            val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
-            if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
-                val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
+            if (preferenceAccessor.passwordProtection) {
+                val pin = preferenceAccessor.passwordPin
                 if (pin.isBlank()) {
-                    preferences.edit()
-                        .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-                        .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                        .apply()
+                    preferenceAccessor.passwordProtection = false
                     runReviewCheck = true
                 } else if (activity is FragmentActivity) {
                     val fragmentManager = activity.supportFragmentManager
@@ -172,19 +176,14 @@ open class App : Application(),
                     val orientationChanged = resources.configuration.orientation != prevOrientation
                     appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation)
                         .apply()
-                    if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(
-                            PreferencesHelper.LOCK_IN_BACKGROUND,
-                            true
-                        ) && !orientationChanged
+                    if (fragments.isEmpty() || hasPinDialog || preferenceAccessor.lockInBackground
+                        && !orientationChanged
                     ) {
                         CoroutineScope(Dispatchers.Main).launch {
                             PINDialogFragment.askPin(
                                 pin,
                                 false,
-                                preferences.getBoolean(
-                                    PreferencesHelper.BIOMETRICS_PROTECTION,
-                                    false
-                                ),
+                                preferenceAccessor.useBiometric,
                                 fragmentManager
                             )
                                 .filter { it }

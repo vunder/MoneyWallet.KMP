@@ -65,7 +65,7 @@ object PreferencesHelper {
     const val PASSWORD_PIN_VALUE = "password_pin_value"
     const val PASSWORD_PROTECTION = "password_protection"
     const val BIOMETRICS_PROTECTION = "security_biometrics"
-    private const val PROTECT_QUICK_INPUT = "protect_quick_input"
+    const val PROTECT_QUICK_INPUT = "protect_quick_input"
     const val LOCK_IN_BACKGROUND = "lock_in_background"
     private const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
     private const val EXPORT_GROUP_SEPARATOR = "export_group_separator"

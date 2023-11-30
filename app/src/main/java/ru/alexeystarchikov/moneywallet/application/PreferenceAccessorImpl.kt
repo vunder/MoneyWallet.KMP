@@ -25,6 +25,11 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
+    private val _passwordProtectionFlow = MutableStateFlow(0)
+    private val _passwordPinFlow = MutableStateFlow(0)
+    private val _useBiometricFlow = MutableStateFlow(0)
+    private val _protectQuickInputFlow = MutableStateFlow(0)
+    private val _lockInBackgroundFlow = MutableStateFlow(0)
     private val _themeFlow = MutableStateFlow(0)
     private val _languageFlow = MutableStateFlow(0)
     private val _yearlyDashboardValues = MutableStateFlow(0)
@@ -48,6 +53,61 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
+
+    override var passwordProtection: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.PASSWORD_PROTECTION, value)
+                if (!value)
+                    remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+            }
+        }
+    override val passwordProtectionFlow: Flow<Boolean>
+        get() = _passwordProtectionFlow.map { passwordProtection }
+
+    override var passwordPin: String
+        get() = _preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, "")?.decrypt() ?: ""
+        set(value) {
+            _preferences.edit {
+                if (value.isBlank())
+                    remove(PreferencesHelper.PASSWORD_PIN_VALUE)
+                else
+                    putString(PreferencesHelper.PASSWORD_PIN_VALUE, value.encrypt())
+            }
+        }
+    override val passwordPinFlow: Flow<String>
+        get() = _passwordPinFlow.map { passwordPin }
+
+    override var useBiometric: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, value)
+            }
+        }
+    override val useBiometricFlow: Flow<Boolean>
+        get() = _useBiometricFlow.map { useBiometric }
+
+    override var protectQuickInput: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.PROTECT_QUICK_INPUT, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.PROTECT_QUICK_INPUT, value)
+            }
+        }
+    override val protectQuickInputFlow: Flow<Boolean>
+        get() = _protectQuickInputFlow.map { protectQuickInput }
+
+    override var lockInBackground: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, value)
+            }
+        }
+    override val lockInBackgroundFlow: Flow<Boolean>
+        get() = _lockInBackgroundFlow.map { lockInBackground }
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -267,7 +327,10 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             //No check timestamp or last time checked is more than a week ago
             if (!_preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) ||
                 !_preferences.contains(PreferencesHelper.PRO_VERSION_LAST_CHECK)
-                || ((_preferences.getLong(PreferencesHelper.PRO_VERSION_LAST_CHECK, 0) - weekAgo) < 0)
+                || ((_preferences.getLong(
+                    PreferencesHelper.PRO_VERSION_LAST_CHECK,
+                    0
+                ) - weekAgo) < 0)
             ) return PurchaseStatus.Unknown
 
             return if (_preferences.getBoolean(
@@ -338,6 +401,11 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             return
 
         when (key) {
+            PreferencesHelper.PASSWORD_PROTECTION -> _passwordProtectionFlow.update { it + 1 }
+            PreferencesHelper.PASSWORD_PIN_VALUE -> _passwordPinFlow.update { it + 1 }
+            PreferencesHelper.BIOMETRICS_PROTECTION -> _useBiometricFlow.update { it + 1 }
+            PreferencesHelper.PROTECT_QUICK_INPUT -> _protectQuickInputFlow.update { it + 1 }
+            PreferencesHelper.LOCK_IN_BACKGROUND -> _lockInBackgroundFlow.update { it + 1 }
             PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
             PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferences.update { it + 1 }

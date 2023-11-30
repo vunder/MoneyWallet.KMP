@@ -8,6 +8,17 @@ import java.util.UUID
 interface PreferenceAccessor {
     val isRussian: Boolean
 
+    var passwordProtection: Boolean
+    val passwordProtectionFlow: Flow<Boolean>
+    var passwordPin: String
+    val passwordPinFlow: Flow<String>
+    var useBiometric: Boolean
+    val useBiometricFlow: Flow<Boolean>
+    var protectQuickInput: Boolean
+    val protectQuickInputFlow: Flow<Boolean>
+    var lockInBackground: Boolean
+    val lockInBackgroundFlow: Flow<Boolean>
+
     var theme: Theme
     val themeFlow: Flow<Theme>
     var language: String
