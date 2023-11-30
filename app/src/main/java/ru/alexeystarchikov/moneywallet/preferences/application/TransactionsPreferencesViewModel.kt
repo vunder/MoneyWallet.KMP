@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import javax.inject.Inject
@@ -182,4 +183,18 @@ class TransactionsPreferencesViewModel @Inject constructor(
     fun setFillSplitsFromReceipt(value: Boolean) {
         preferenceAccessor.fillSplitsFromReceipt = value
     }
+
+    val fnsSignedIn
+        get() = combine(
+            preferenceAccessor.fnsLoginFlow,
+            preferenceAccessor.fnsPasswordFlow
+        ) { login, password -> hasCredentials(login, password) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                hasCredentials(preferenceAccessor.fnsLogin, preferenceAccessor.fnsPassword)
+            )
+
+    private fun hasCredentials(login: String?, password: String?) =
+        !login.isNullOrBlank() && !password.isNullOrBlank()
 }

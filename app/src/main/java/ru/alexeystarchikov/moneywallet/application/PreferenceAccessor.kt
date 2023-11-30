@@ -45,6 +45,10 @@ interface PreferenceAccessor {
     val showQrScanIconFlow: Flow<Boolean>
     var fillSplitsFromReceipt: Boolean
     val fillSplitsFromReceiptFlow: Flow<Boolean>
+    var fnsLogin: String?
+    val fnsLoginFlow: Flow<String?>
+    var fnsPassword: String?
+    val fnsPasswordFlow: Flow<String?>
 
     val lastUsedAccountId: UUID
     val transactionDateFormat: String

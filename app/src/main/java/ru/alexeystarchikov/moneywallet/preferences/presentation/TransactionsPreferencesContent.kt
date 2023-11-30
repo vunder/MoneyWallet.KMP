@@ -55,6 +55,7 @@ fun TransactionsPreferencesContent() {
     val generateTransactionNumber = viewModel.generateTransactionNumber.collectAsState()
     val showQrScanIcon = viewModel.showQrScanIcon.collectAsState()
     val fillSplitsFromReceipt = viewModel.fillSplitsFromReceipt.collectAsState()
+    val fnsSignedIn = viewModel.fnsSignedIn.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         PreserveDecimalsComponent(
@@ -141,6 +142,7 @@ fun TransactionsPreferencesContent() {
                 )
 
                 SignInToFnsComponent(
+                    signedIn = fnsSignedIn,
                     enabled = fillSplitsFromReceipt
 //                    value = showQrScanIcon,
 //                    onChange = viewModel::setShowQrScanIcon
@@ -387,12 +389,17 @@ fun FillSplitsFromReceiptComponent(
 
 @Composable
 fun SignInToFnsComponent(
-//    value: State<Boolean>,
+    signedIn: State<Boolean>,
     enabled: State<Boolean>,
 //    onChange: (Boolean) -> Unit
 ) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_trn_scan_receipt_fns_login),
+        description = if (!signedIn.value)
+            stringResource(id = R.string.prefs_trn_scan_receipt_fns_login_description)
+        else
+            ":)"
+        ,
         enabled = enabled.value,
         onClick = { }
     )
@@ -671,6 +678,7 @@ fun PreviewFillSplitsFromReceiptComponent() {
 fun PreviewSignInToFnsComponent() {
     AppTheme {
         SignInToFnsComponent(
+            signedIn = remember { mutableStateOf(false) },
             enabled = remember { mutableStateOf(false) }
         )
     }

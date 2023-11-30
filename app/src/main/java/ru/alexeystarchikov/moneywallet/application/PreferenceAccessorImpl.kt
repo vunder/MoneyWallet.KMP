@@ -38,6 +38,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _generateTransactionNumber = MutableStateFlow(0)
     private val _showQrScanIcon = MutableStateFlow(0)
     private val _fillSplitsFromReceipt = MutableStateFlow(0)
+    private val _fnsLogin = MutableStateFlow(0)
+    private val _fnsPassword = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language != "ru" && Locale.getDefault().country != "ru"
@@ -225,6 +227,26 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     override val fillSplitsFromReceiptFlow: Flow<Boolean>
         get() = _fillSplitsFromReceipt.map { fillSplitsFromReceipt }
 
+    override var fnsLogin: String?
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.FNS_LK_LOGIN, value)
+            }
+        }
+    override val fnsLoginFlow: Flow<String?>
+        get() = _fnsLogin.map { fnsLogin }
+
+    override var fnsPassword: String?
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.FNS_LK_PASSWORD, value)
+            }
+        }
+    override val fnsPasswordFlow: Flow<String?>
+        get() = _fnsPassword.map { fnsPassword }
+
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
     override val transactionDateFormat: String
@@ -301,6 +323,8 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumber.update { it + 1 }
             PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIcon.update { it + 1 }
             PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceipt.update { it + 1 }
+            PreferencesHelper.FNS_LK_LOGIN -> _fnsLogin.update { it + 1 }
+            PreferencesHelper.FNS_LK_PASSWORD -> _fnsPassword.update { it + 1 }
         }
     }
 }
