@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -593,7 +594,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private var showedFreeMonthDialog = false
     private fun freeMonthDialog() {
-        if (PreferencesHelper.proVersionStatus(requireContext()) != PreferencesHelper.PurchaseStatus.Purchased
+        if (PreferencesHelper.proVersionStatus(requireContext()) != PurchaseStatus.Purchased
             || !hasLicense
             || licenseData?.isValid == true
             || licenseData?.hadFree == true

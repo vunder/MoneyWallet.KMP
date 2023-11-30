@@ -17,6 +17,7 @@ import org.powermock.modules.junit4.PowerMockRunner
 import org.powermock.reflect.Whitebox
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.*
 
@@ -127,7 +128,7 @@ class PreferencesHelperUnitTest {
     fun `proVersionStatus should return Purchased in DEBUG app`() {
         Whitebox.setInternalState(BuildConfig::class.java, "DEBUG", true)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.Purchased,
+            PurchaseStatus.Purchased,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }
@@ -136,7 +137,7 @@ class PreferencesHelperUnitTest {
     fun `proVersionStatus should return Unknown when no AVAILABILITY key`() {
         Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(false)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.Unknown,
+            PurchaseStatus.Unknown,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }
@@ -146,7 +147,7 @@ class PreferencesHelperUnitTest {
         Mockito.`when`(mPreferences.contains("has_pro_version")).thenReturn(true)
         Mockito.`when`(mPreferences.contains("pro_version_last_check")).thenReturn(false)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.Unknown,
+            PurchaseStatus.Unknown,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }
@@ -160,7 +161,7 @@ class PreferencesHelperUnitTest {
         Mockito.`when`(mPreferences.getLong("pro_version_last_check", 0))
             .thenReturn(calendar.time.time)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.Unknown,
+            PurchaseStatus.Unknown,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }
@@ -175,7 +176,7 @@ class PreferencesHelperUnitTest {
             .thenReturn(calendar.time.time)
         Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(false)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.NotPurchased,
+            PurchaseStatus.NotPurchased,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }
@@ -190,7 +191,7 @@ class PreferencesHelperUnitTest {
             .thenReturn(calendar.time.time)
         Mockito.`when`(mPreferences.getBoolean("has_pro_version", false)).thenReturn(true)
         Assert.assertEquals(
-            PreferencesHelper.PurchaseStatus.Purchased,
+            PurchaseStatus.Purchased,
             PreferencesHelper.proVersionStatus(mockContext)
         )
     }

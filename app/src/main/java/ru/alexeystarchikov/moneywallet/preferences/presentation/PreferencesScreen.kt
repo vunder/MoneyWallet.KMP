@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
@@ -31,7 +32,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
     val showNotifications by viewModel.showNotificationPreferences.collectAsState()
 
     val purchased = PreferencesHelper.proVersionStatus(LocalContext.current)
-    val showPurchase = purchased != PreferencesHelper.PurchaseStatus.Purchased
+    val showPurchase = purchased != PurchaseStatus.Purchased
 
     val selectedScreen by viewModel.screen.collectAsState()
 
