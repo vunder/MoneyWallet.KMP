@@ -17,6 +17,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.*
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -35,6 +36,9 @@ class BudgetFragment : FragmentBase() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
+    @Inject
+    lateinit var tracer: AppTracer
+
     private var mBudget: Budget? = null
     private var mCurrency: Currency? = null
     private var mBudgetCategories: MutableList<Category> = ArrayList()
@@ -48,6 +52,7 @@ class BudgetFragment : FragmentBase() {
         super.onCreate(savedInstanceState)
 
         val budgetId = arguments?.getUUID(ARG_BUDGET_ID) ?: emptyGuid()
+        tracer.event("Budget", mapOf("mode" to if (budgetId.isNotEmpty()) "Edit" else "New"))
         activity?.setTitle(if (budgetId.isNotEmpty()) R.string.budget_edit_title else R.string.budget_create_title)
         if (context != null) {
             mBudget = if (budgetId.isNotEmpty()) mDatabase.budgetDao[budgetId] else Budget()
