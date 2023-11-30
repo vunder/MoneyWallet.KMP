@@ -83,9 +83,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
             when (selectedScreen) {
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
-                PreferenceScreen.AppAbout -> AppAboutContent(
-                    onRequestPurchase = {},
-                    onRestorePurchase = {})
+                PreferenceScreen.AppAbout -> AppAboutContent()
 
                 else -> PreferenceGroups(
                     showNotifications = showNotifications,

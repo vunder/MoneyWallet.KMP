@@ -39,9 +39,9 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun AppAboutContent(
-    onRequestPurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
-    onRestorePurchase: (onPurchaseStatus: (Boolean) -> Unit) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRequestPurchase: ((onPurchaseStatus: (Boolean) -> Unit) -> Unit)? = null,
+    onRestorePurchase: ((onPurchaseStatus: (Boolean) -> Unit) -> Unit)? = null
 ) {
     val viewModel = hiltViewModel<AppAboutViewModel>()
     val localContext = LocalContext.current
@@ -111,7 +111,7 @@ fun AppAboutContent(
                 PurchaseStatusComponent(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp),
                     status = purchasedStatus,
-                    onClick = { onRequestPurchase { viewModel.setPurchased(it) } }
+                    onClick = { onRequestPurchase?.invoke { viewModel.setPurchased(it) } }
                 )
 
                 // Icons
@@ -156,14 +156,15 @@ fun AppAboutContent(
                 }
             }
 
-            Button(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp, bottom = 16.dp),
-                onClick = { onRestorePurchase { viewModel.setPurchased(it) } }
-            ) {
-                Text(stringResource(R.string.prefs_about_restore_purchases))
-            }
+            if (onRestorePurchase != null)
+                Button(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 16.dp, bottom = 16.dp),
+                    onClick = { onRestorePurchase { viewModel.setPurchased(it) } }
+                ) {
+                    Text(stringResource(R.string.prefs_about_restore_purchases))
+                }
         }
     }
 }
@@ -172,7 +173,7 @@ fun AppAboutContent(
 fun PurchaseStatusComponent(
     modifier: Modifier = Modifier,
     status: PurchaseStatus,
-    onClick: () -> Unit
+    onClick: (() -> Unit)?
 ) {
     Row(
         modifier = modifier
@@ -186,8 +187,8 @@ fun PurchaseStatusComponent(
             modifier = Modifier
                 .padding(start = 8.dp)
                 .clickable(
-                    enabled = status != PurchaseStatus.Purchased,
-                    onClick = onClick
+                    enabled = onClick != null && status != PurchaseStatus.Purchased,
+                    onClick = { onClick?.invoke() }
                 ),
             color = textColor,
             text = when (status) {
