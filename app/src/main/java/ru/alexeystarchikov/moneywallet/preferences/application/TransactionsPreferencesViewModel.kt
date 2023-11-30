@@ -208,7 +208,7 @@ class TransactionsPreferencesViewModel @Inject constructor(
     }
 
     val fnsPassword
-        get() = preferenceAccessor.fnsLoginFlow
+        get() = preferenceAccessor.fnsPasswordFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.Lazily,
