@@ -506,6 +506,11 @@ object PreferencesHelper {
                     java.lang.Boolean.parseBoolean(value)
                 )
 
+                APPLICATION_PREFIX + "qrcodescanvisible" -> editor.putBoolean(
+                    QRCODE_SCAN_ICON_VISIBLE,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
                 APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(
                     USE_LOCATION_BY_DEFAULT,
                     java.lang.Boolean.parseBoolean(value)
@@ -1419,6 +1424,11 @@ object PreferencesHelper {
         updateOptionsValue(
             APPLICATION_PREFIX + "usecontacts",
             preferences.getBoolean(USE_CONTACTS, true),
+            dao
+        )
+        updateOptionsValue(
+            APPLICATION_PREFIX + "qrcodescanvisible",
+            preferences.getBoolean(QRCODE_SCAN_ICON_VISIBLE, true),
             dao
         )
         updateOrRemoveUUIDOptionsValue(

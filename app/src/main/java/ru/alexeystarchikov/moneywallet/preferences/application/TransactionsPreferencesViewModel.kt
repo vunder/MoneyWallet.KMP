@@ -195,6 +195,30 @@ class TransactionsPreferencesViewModel @Inject constructor(
                 hasCredentials(preferenceAccessor.fnsLogin, preferenceAccessor.fnsPassword)
             )
 
+    val fnsLogin
+        get() = preferenceAccessor.fnsLoginFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.fnsLogin
+            )
+
+    fun setFnsLogin(value: String?) {
+        preferenceAccessor.fnsLogin = value
+    }
+
+    val fnsPassword
+        get() = preferenceAccessor.fnsLoginFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.fnsPassword
+            )
+
+    fun setFnsPassword(value: String?) {
+        preferenceAccessor.fnsPassword = value
+    }
+
     private fun hasCredentials(login: String?, password: String?) =
         !login.isNullOrBlank() && !password.isNullOrBlank()
 }

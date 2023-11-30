@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
@@ -24,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,8 +61,14 @@ fun TransactionsPreferencesContent() {
     val showQrScanIcon = viewModel.showQrScanIcon.collectAsState()
     val fillSplitsFromReceipt = viewModel.fillSplitsFromReceipt.collectAsState()
     val fnsSignedIn = viewModel.fnsSignedIn.collectAsState()
+    val fnsLogin = viewModel.fnsLogin.collectAsState()
+    val fnsPassword = viewModel.fnsPassword.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
         PreserveDecimalsComponent(
             value = preserveDecimals,
             onChange = viewModel::setPreserveDecimals
@@ -143,9 +154,13 @@ fun TransactionsPreferencesContent() {
 
                 SignInToFnsComponent(
                     signedIn = fnsSignedIn,
-                    enabled = fillSplitsFromReceipt
-//                    value = showQrScanIcon,
-//                    onChange = viewModel::setShowQrScanIcon
+                    enabled = fillSplitsFromReceipt,
+                    login = fnsLogin,
+                    password = fnsPassword,
+                    onSave = { l, p ->
+                        viewModel.setFnsLogin(l)
+                        viewModel.setFnsPassword(p)
+                    }
                 )
             }
         }
@@ -391,17 +406,44 @@ fun FillSplitsFromReceiptComponent(
 fun SignInToFnsComponent(
     signedIn: State<Boolean>,
     enabled: State<Boolean>,
-//    onChange: (Boolean) -> Unit
+    login: State<String?>,
+    password: State<String?>,
+    onSave: (login: String?, password: String?) -> Unit
 ) {
+    var openDialog by remember { mutableStateOf(false) }
+
+    if (openDialog) {
+        val loginText = remember { mutableStateOf(login.value) }
+        val passwordText = remember { mutableStateOf(password.value) }
+
+        AlertDialog(
+            onDismissRequest = { openDialog = false },
+            title = { Text(stringResource(R.string.prefs_trn_scan_receipt_fns_login)) },
+            text = { FnsLoginDialog(loginText, passwordText) },
+            confirmButton = {
+                TextButton(onClick = {
+                    openDialog = false
+                    onSave(loginText.value, passwordText.value)
+                }) {
+                    Text(text = stringResource(id = R.string.dialog_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { openDialog = false }) {
+                    Text(text = stringResource(id = R.string.dialog_cancel))
+                }
+            }
+        )
+    }
+
     SettingsClickable(
         name = stringResource(id = R.string.prefs_trn_scan_receipt_fns_login),
         description = if (!signedIn.value)
             stringResource(id = R.string.prefs_trn_scan_receipt_fns_login_description)
         else
-            ":)"
-        ,
+            ":)",
         enabled = enabled.value,
-        onClick = { }
+        onClick = { openDialog = true }
     )
 }
 
@@ -463,6 +505,25 @@ private fun AutoFillingFieldsDialog(
             checked = splitsChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { splitsChecked.value = !splitsChecked.value }
+        )
+    }
+}
+
+@Composable
+private fun FnsLoginDialog(login: MutableState<String?>, password: MutableState<String?>) {
+    Column {
+        TextField(
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(id = R.string.prefs_trn_scan_receipt_login)) },
+            value = login.value ?: "",
+            onValueChange = { login.value = it.ifBlank { null } }
+        )
+        TextField(
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(id = R.string.prefs_trn_scan_receipt_password)) },
+            value = password.value ?: "",
+            onValueChange = { password.value = it.ifBlank { null } },
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Password)
         )
     }
 }
@@ -679,7 +740,21 @@ fun PreviewSignInToFnsComponent() {
     AppTheme {
         SignInToFnsComponent(
             signedIn = remember { mutableStateOf(false) },
-            enabled = remember { mutableStateOf(false) }
+            enabled = remember { mutableStateOf(false) },
+            login = remember { mutableStateOf("") },
+            password = remember { mutableStateOf("") },
+            onSave = { _, _ -> }
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFnsLoginDialog() {
+    AppTheme {
+        FnsLoginDialog(
+            remember { mutableStateOf("my-name") },
+            remember { mutableStateOf("my-pass") }
         )
     }
 }

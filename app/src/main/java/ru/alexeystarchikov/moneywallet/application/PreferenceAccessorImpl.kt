@@ -42,7 +42,7 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _fnsPassword = MutableStateFlow(0)
 
     override val isRussian: Boolean
-        get() = Locale.getDefault().language != "ru" && Locale.getDefault().country != "ru"
+        get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
     override var theme: Theme
         get() = Theme.fromString(
@@ -231,7 +231,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)
         set(value) {
             _preferences.edit {
-                putString(PreferencesHelper.FNS_LK_LOGIN, value)
+                value
+                    ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it) }
+                    ?: run { remove(PreferencesHelper.FNS_LK_LOGIN) }
             }
         }
     override val fnsLoginFlow: Flow<String?>
@@ -241,7 +243,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)
         set(value) {
             _preferences.edit {
-                putString(PreferencesHelper.FNS_LK_PASSWORD, value)
+                value
+                    ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it) }
+                    ?: run { remove(PreferencesHelper.FNS_LK_PASSWORD) }
             }
         }
     override val fnsPasswordFlow: Flow<String?>
