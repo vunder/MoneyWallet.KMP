@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.io.File
@@ -41,8 +42,8 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    private const val PRO_VERSION_AVAILABILITY = "has_pro_version"
-    private const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
+    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
+    const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
     const val APP_LANGUAGE = "app_language"
     private const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
@@ -2189,9 +2190,5 @@ object PreferencesHelper {
         } else if (option != null) {
             dao.remove(option)
         }
-    }
-
-    enum class PurchaseStatus {
-        Purchased, NotPurchased, Unknown
     }
 }

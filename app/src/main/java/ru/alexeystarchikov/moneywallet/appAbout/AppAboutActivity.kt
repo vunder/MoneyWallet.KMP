@@ -48,10 +48,11 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
+import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.util.Locale
 
 @AndroidEntryPoint
 class AppAboutActivity : ComposableActivityBase() {
@@ -76,10 +77,10 @@ class AppAboutActivity : ComposableActivityBase() {
 
         LaunchedEffect(true) {
             PreferencesHelper.proVersionStatus(localContext).let { status ->
-                if (status == PreferencesHelper.PurchaseStatus.Unknown)
+                if (status == PurchaseStatus.Unknown)
                     createBillingClient(false) { viewModel.setPurchased(it) }
                 else
-                    viewModel.setPurchased(status == PreferencesHelper.PurchaseStatus.Purchased)
+                    viewModel.setPurchased(status == PurchaseStatus.Purchased)
             }
         }
 
@@ -172,7 +173,7 @@ class AppAboutActivity : ComposableActivityBase() {
                     // Purchase status
                     val viewModel = hiltViewModel<AppAboutViewModel>()
                     val purchasedStatus by viewModel.purchaseState.collectAsStateWithLifecycle()
-                    PurchaseStatus(
+                    PurchaseStatusComponent(
                         modifier = Modifier.padding(top = 8.dp, start = 8.dp),
                         status = purchasedStatus,
                         onClick = onPurchasesClick
@@ -199,8 +200,7 @@ class AppAboutActivity : ComposableActivityBase() {
                             .padding(top = 8.dp),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        val fbVisible =
-                            remember { Locale.getDefault().language != "ru" && Locale.getDefault().country != "ru" }
+                        val fbVisible = remember { !viewModel.isRussian }
                         if (fbVisible)
                             Image(
                                 modifier = Modifier
@@ -234,16 +234,16 @@ class AppAboutActivity : ComposableActivityBase() {
     }
 
     @Composable
-    fun PurchaseStatus(
+    fun PurchaseStatusComponent(
         modifier: Modifier = Modifier,
-        status: PreferencesHelper.PurchaseStatus,
+        status: PurchaseStatus,
         onClick: () -> Unit
     ) {
         Row(
             modifier = modifier
         ) {
             Text(stringResource(R.string.prefs_about_purchase_caption))
-            val textColor = if (status == PreferencesHelper.PurchaseStatus.Purchased)
+            val textColor = if (status == PurchaseStatus.Purchased)
                 MaterialTheme.colorScheme.onSurface
             else
                 MaterialTheme.colorScheme.primary
@@ -251,14 +251,14 @@ class AppAboutActivity : ComposableActivityBase() {
                 modifier = Modifier
                     .padding(start = 8.dp)
                     .clickable(
-                        enabled = status != PreferencesHelper.PurchaseStatus.Purchased,
+                        enabled = status != PurchaseStatus.Purchased,
                         onClick = onClick
                     ),
                 color = textColor,
                 text = when (status) {
-                    PreferencesHelper.PurchaseStatus.Unknown -> "N/A"
-                    PreferencesHelper.PurchaseStatus.Purchased -> stringResource(R.string.prefs_about_purchase_status_true)
-                    PreferencesHelper.PurchaseStatus.NotPurchased -> stringResource(R.string.prefs_about_purchase_status_false)
+                    PurchaseStatus.Unknown -> "N/A"
+                    PurchaseStatus.Purchased -> stringResource(R.string.prefs_about_purchase_status_true)
+                    PurchaseStatus.NotPurchased -> stringResource(R.string.prefs_about_purchase_status_false)
                 }
             )
         }

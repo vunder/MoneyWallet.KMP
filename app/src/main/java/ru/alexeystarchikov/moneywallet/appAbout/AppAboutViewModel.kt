@@ -1,14 +1,21 @@
 package ru.alexeystarchikov.moneywallet.appAbout
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import javax.inject.Inject
 
-class AppAboutViewModel : ViewModel() {
-    private val _purchaseStateFlow = MutableStateFlow(PreferencesHelper.PurchaseStatus.Unknown)
+@HiltViewModel
+class AppAboutViewModel @Inject constructor(
+    private val preferenceAccessor: PreferenceAccessor
+) : ViewModel() {
+    private val _purchaseStateFlow = MutableStateFlow(PurchaseStatus.Unknown)
 
     val purchaseState
         get() = _purchaseStateFlow.asStateFlow()
@@ -16,9 +23,15 @@ class AppAboutViewModel : ViewModel() {
     fun setPurchased(value: Boolean) {
         _purchaseStateFlow.update {
             if (value)
-                PreferencesHelper.PurchaseStatus.Purchased
+                PurchaseStatus.Purchased
             else
-                PreferencesHelper.PurchaseStatus.NotPurchased
+                PurchaseStatus.NotPurchased
         }
     }
+
+    val isRussian: Boolean
+        get() = preferenceAccessor.isRussian
+
+    val isProVersion: Boolean
+        get() = preferenceAccessor.isProVersion
 }

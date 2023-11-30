@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.UUID
 
@@ -49,6 +50,9 @@ interface PreferenceAccessor {
     val fnsLoginFlow: Flow<String?>
     var fnsPassword: String?
     val fnsPasswordFlow: Flow<String?>
+
+    val proVersionStatus: PurchaseStatus
+    val isProVersion: Boolean
 
     val lastUsedAccountId: UUID
     val transactionDateFormat: String

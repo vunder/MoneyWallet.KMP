@@ -8,13 +8,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.decrypt
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
+import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
@@ -252,6 +255,29 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
         }
     override val fnsPasswordFlow: Flow<String?>
         get() = _fnsPassword.map { fnsPassword }
+
+    override val proVersionStatus: PurchaseStatus
+        get() {
+            if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
+
+            val calendar = Calendar.getInstance(Locale.getDefault())
+            calendar.add(Calendar.DATE, -7)
+            val weekAgo = calendar.time.time
+
+            //No check timestamp or last time checked is more than a week ago
+            if (!_preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) ||
+                !_preferences.contains(PreferencesHelper.PRO_VERSION_LAST_CHECK)
+                || ((_preferences.getLong(PreferencesHelper.PRO_VERSION_LAST_CHECK, 0) - weekAgo) < 0)
+            ) return PurchaseStatus.Unknown
+
+            return if (_preferences.getBoolean(
+                    PreferencesHelper.PRO_VERSION_AVAILABILITY,
+                    false
+                )
+            ) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
+        }
+    override val isProVersion: Boolean
+        get() = proVersionStatus == PurchaseStatus.Purchased
 
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
