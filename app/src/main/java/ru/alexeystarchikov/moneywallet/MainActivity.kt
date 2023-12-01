@@ -21,7 +21,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
@@ -33,9 +32,10 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
@@ -74,6 +74,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
     @Inject
     lateinit var appStoreCheck: AppStoreCheck
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -280,20 +283,14 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     .setTitle(R.string.prefs_app_analytics)
                     .setMessage(R.string.prefs_app_analytics_collect_warning)
                     .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
-                        PreferenceManager.getDefaultSharedPreferences(this)
-                            .edit()
-                            .putBoolean("analytics_enabled", true)
-                            .putBoolean("crash_reports_enabled", true)
-                            .putBoolean("crash_reports_auto_send", false)
-                            .apply()
+                        preferenceAccessor.sendAnalytics = true
+                        preferenceAccessor.crashReports = true
+                        preferenceAccessor.autoSendCrashReports = false
                     }
                     .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
-                        PreferenceManager.getDefaultSharedPreferences(this)
-                            .edit()
-                            .putBoolean("analytics_enabled", false)
-                            .putBoolean("crash_reports_enabled", false)
-                            .putBoolean("crash_reports_auto_send", false)
-                            .apply()
+                        preferenceAccessor.sendAnalytics = false
+                        preferenceAccessor.crashReports = false
+                        preferenceAccessor.autoSendCrashReports = false
                     }
                     .setOnDismissListener {
                         prefs.edit().putLong("ever_asked", Date().time).apply()

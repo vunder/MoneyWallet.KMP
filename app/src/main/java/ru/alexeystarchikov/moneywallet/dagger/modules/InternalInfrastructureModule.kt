@@ -13,6 +13,8 @@ import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
+import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
@@ -81,6 +83,10 @@ class InternalInfrastructureModule {
 
     @Provides
     @Singleton
-    fun provideAppTracerConfigurator(@ApplicationContext context: Context): AppTracerConfigurator =
-        AppTracerConfiguratorImpl(context)
+    fun provideAppTracerConfigurator(@ApplicationContext context: Context, platformConfigurator: PlatformAppTracerConfigurator): AppTracerConfigurator =
+        AppTracerConfiguratorImpl(context, platformConfigurator)
+
+    @Provides
+    fun providePlatformAppTracerConfigurator(@ApplicationContext context: Context): PlatformAppTracerConfigurator =
+        PlatformAppTracerConfiguratorImpl(context)
 }

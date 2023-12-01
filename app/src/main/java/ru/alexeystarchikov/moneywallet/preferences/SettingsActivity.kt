@@ -129,19 +129,19 @@ class SettingsActivity :
                     .startActivities()
             }
 
-            "crash_reports_auto_send" -> {
-                val autoSend = sharedPreferences.getBoolean(key, false)
-                if (autoSend) {
-                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                } else {
-                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
-                }
-            }
+//            "crash_reports_auto_send" -> {
+//                val autoSend = sharedPreferences.getBoolean(key, false)
+//                if (autoSend) {
+//                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+//                } else {
+//                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
+//                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
+//                }
+//            }
 
-            "analytics_enabled", "crash_reports_enabled" -> {
-                PreferencesHelper.configureAnalytics(this)
-            }
+//            "analytics_enabled", "crash_reports_enabled" -> {
+//                PreferencesHelper.configureAnalytics(this)
+//            }
 
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
                 configureAutoBackup(sharedPreferences)
