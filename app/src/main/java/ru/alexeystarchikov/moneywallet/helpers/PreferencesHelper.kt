@@ -75,7 +75,7 @@ object PreferencesHelper {
     const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
-    const val TRANSACTION_AUTO_FILL = "transactionautofill"
+    const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
     const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
     const val SYNC_ENABLED = "sync_enabled"
     const val AUTO_SYNC = "auto_sync"
@@ -397,7 +397,16 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 14) }
+        if (version < 15) {
+            if (sharedPreferences.contains("transactionautofill")) {
+                val value = sharedPreferences.getBoolean("transactionautofill", true)
+                sharedPreferences.edit {
+                    putBoolean("transaction_auto_fill", value)
+                    remove("transactionautofill")
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 15) }
     }
 
     fun readyToRestore(context: Context) {

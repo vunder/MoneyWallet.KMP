@@ -41,13 +41,13 @@
         <SwitchPreference
             app:defaultValue="true"
             app:iconSpaceReserved="false"
-            app:key="transactionautofill"
+            app:key="transaction_auto_fill"
             app:summary="@string/prefs_trn_auto_fill_transaction_summary"
             app:title="@string/prefs_trn_auto_fill_transaction" />
 
         <ru.alexeystarchikov.moneywallet.preferences.AutoFillingFieldsPreference
             android:key="auto_filling_fields"
-            app:dependency="transactionautofill"
+            app:dependency="transaction_auto_fill"
             app:iconSpaceReserved="false"
             app:title="@string/prefs_trn_auto_fill_fields" />
 

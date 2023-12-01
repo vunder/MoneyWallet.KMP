@@ -35,24 +35,24 @@ class PreferenceAccessorImpl(
     private val _lockInBackgroundFlow = MutableStateFlow(0)
     private val _themeFlow = MutableStateFlow(0)
     private val _languageFlow = MutableStateFlow(0)
-    private val _yearlyDashboardValues = MutableStateFlow(0)
-    private val _extendedPreferences = MutableStateFlow(0)
-    private val _preserveDecimals = MutableStateFlow(0)
-    private val _showTime = MutableStateFlow(0)
-    private val _dateFormat = MutableStateFlow(0)
-    private val _transactionAutoFill = MutableStateFlow(0)
-    private val _autoFillingFields = MutableStateFlow(0)
-    private val _autoCorrectAmount = MutableStateFlow(0)
-    private val _useLocationByDefault = MutableStateFlow(0)
-    private val _activateCategorySearch = MutableStateFlow(0)
-    private val _activateReceiverSearch = MutableStateFlow(0)
-    private val _activateProjectSearch = MutableStateFlow(0)
-    private val _useContacts = MutableStateFlow(0)
-    private val _generateTransactionNumber = MutableStateFlow(0)
-    private val _showQrScanIcon = MutableStateFlow(0)
-    private val _fillSplitsFromReceipt = MutableStateFlow(0)
-    private val _fnsLogin = MutableStateFlow(0)
-    private val _fnsPassword = MutableStateFlow(0)
+    private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
+    private val _extendedPreferencesFlow = MutableStateFlow(0)
+    private val _preserveDecimalsFlow = MutableStateFlow(0)
+    private val _showTimeFlow = MutableStateFlow(0)
+    private val _dateFormatFlow = MutableStateFlow(0)
+    private val _transactionAutoFillFlow = MutableStateFlow(0)
+    private val _autoFillingFieldsFlow = MutableStateFlow(0)
+    private val _autoCorrectAmountFlow = MutableStateFlow(0)
+    private val _useLocationByDefaultFlow = MutableStateFlow(0)
+    private val _activateCategorySearchFlow = MutableStateFlow(0)
+    private val _activateReceiverSearchFlow = MutableStateFlow(0)
+    private val _activateProjectSearchFlow = MutableStateFlow(0)
+    private val _useContactsFlow = MutableStateFlow(0)
+    private val _generateTransactionNumberFlow = MutableStateFlow(0)
+    private val _showQrScanIconFlow = MutableStateFlow(0)
+    private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
+    private val _fnsLoginFlow = MutableStateFlow(0)
+    private val _fnsPasswordFlow = MutableStateFlow(0)
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
@@ -145,7 +145,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val yearlyDashboardValuesFlow: Flow<Boolean>
-        get() = _yearlyDashboardValues.map { yearlyDashboardValues }
+        get() = _yearlyDashboardValuesFlow.map { yearlyDashboardValues }
 
     override var extendedPreferences: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, false)
@@ -155,7 +155,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val extendedPreferencesFlow: Flow<Boolean>
-        get() = _extendedPreferences.map { extendedPreferences }
+        get() = _extendedPreferencesFlow.map { extendedPreferences }
 
     override var preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
@@ -165,7 +165,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val preserveDecimalsFlow: Flow<Boolean>
-        get() = _preserveDecimals.map { preserveDecimals }
+        get() = _preserveDecimalsFlow.map { preserveDecimals }
 
     override var showTime: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
@@ -175,7 +175,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val showTimeFlow: Flow<Boolean>
-        get() = _showTime.map { showTime }
+        get() = _showTimeFlow.map { showTime }
 
     override var dateFormat: String
         get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
@@ -186,7 +186,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val dateFormatFlow: Flow<String>
-        get() = _dateFormat.map { dateFormat }
+        get() = _dateFormatFlow.map { dateFormat }
 
     override var transactionAutoFill: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
@@ -196,7 +196,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val transactionAutoFillFlow: Flow<Boolean>
-        get() = _transactionAutoFill.map { transactionAutoFill }
+        get() = _transactionAutoFillFlow.map { transactionAutoFill }
 
     override var autoFillingFields: String?
         get() = _preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
@@ -206,7 +206,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val autoFillingFieldsFlow: Flow<String?>
-        get() = _autoFillingFields.map { autoFillingFields }
+        get() = _autoFillingFieldsFlow.map { autoFillingFields }
 
     override var autoCorrectAmount: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
@@ -216,7 +216,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val autoCorrectAmountFlow: Flow<Boolean>
-        get() = _autoCorrectAmount.map { autoCorrectAmount }
+        get() = _autoCorrectAmountFlow.map { autoCorrectAmount }
 
     override var useLocationByDefault: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
@@ -226,7 +226,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val useLocationByDefaultFlow: Flow<Boolean>
-        get() = _useLocationByDefault.map { useLocationByDefault }
+        get() = _useLocationByDefaultFlow.map { useLocationByDefault }
 
     override var activateReceiverSearch: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
@@ -236,7 +236,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val activateReceiverSearchFlow: Flow<Boolean>
-        get() = _activateReceiverSearch.map { activateReceiverSearch }
+        get() = _activateReceiverSearchFlow.map { activateReceiverSearch }
 
     override var activateCategorySearch: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
@@ -246,7 +246,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val activateCategorySearchFlow: Flow<Boolean>
-        get() = _activateCategorySearch.map { activateCategorySearch }
+        get() = _activateCategorySearchFlow.map { activateCategorySearch }
 
     override var activateProjectSearch: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
@@ -256,7 +256,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val activateProjectSearchFlow: Flow<Boolean>
-        get() = _activateProjectSearch.map { activateProjectSearch }
+        get() = _activateProjectSearchFlow.map { activateProjectSearch }
 
     override var useContacts: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
@@ -266,7 +266,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val useContactsFlow: Flow<Boolean>
-        get() = _useContacts.map { useContacts }
+        get() = _useContactsFlow.map { useContacts }
 
     override var generateTransactionNumber: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
@@ -276,7 +276,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val generateTransactionNumberFlow: Flow<Boolean>
-        get() = _generateTransactionNumber.map { generateTransactionNumber }
+        get() = _generateTransactionNumberFlow.map { generateTransactionNumber }
 
     override var showQrScanIcon: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
@@ -286,7 +286,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val showQrScanIconFlow: Flow<Boolean>
-        get() = _showQrScanIcon.map { showQrScanIcon }
+        get() = _showQrScanIconFlow.map { showQrScanIcon }
 
     override var fillSplitsFromReceipt: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
@@ -296,7 +296,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val fillSplitsFromReceiptFlow: Flow<Boolean>
-        get() = _fillSplitsFromReceipt.map { fillSplitsFromReceipt }
+        get() = _fillSplitsFromReceiptFlow.map { fillSplitsFromReceipt }
 
     override var fnsLogin: String?
         get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
@@ -308,7 +308,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val fnsLoginFlow: Flow<String?>
-        get() = _fnsLogin.map { fnsLogin }
+        get() = _fnsLoginFlow.map { fnsLogin }
 
     override var fnsPassword: String?
         get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
@@ -320,7 +320,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val fnsPasswordFlow: Flow<String?>
-        get() = _fnsPassword.map { fnsPassword }
+        get() = _fnsPasswordFlow.map { fnsPassword }
 
     override val proVersionStatus: PurchaseStatus
         get() {
@@ -447,23 +447,23 @@ class PreferenceAccessorImpl(
             PreferencesHelper.LOCK_IN_BACKGROUND -> _lockInBackgroundFlow.update { it + 1 }
             PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
-            PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferences.update { it + 1 }
-            PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValues.update { it + 1 }
-            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimals.update { it + 1 }
-            PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormat.update { it + 1 }
-            PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFill.update { it + 1 }
-            PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFields.update { it + 1 }
-            PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmount.update { it + 1 }
-            PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefault.update { it + 1 }
-            PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearch.update { it + 1 }
-            PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearch.update { it + 1 }
-            PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearch.update { it + 1 }
-            PreferencesHelper.USE_CONTACTS -> _useContacts.update { it + 1 }
-            PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumber.update { it + 1 }
-            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIcon.update { it + 1 }
-            PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceipt.update { it + 1 }
-            PreferencesHelper.FNS_LK_LOGIN -> _fnsLogin.update { it + 1 }
-            PreferencesHelper.FNS_LK_PASSWORD -> _fnsPassword.update { it + 1 }
+            PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
+            PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }
+            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
+            PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmountFlow.update { it + 1 }
+            PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefaultFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearchFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearchFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearchFlow.update { it + 1 }
+            PreferencesHelper.USE_CONTACTS -> _useContactsFlow.update { it + 1 }
+            PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumberFlow.update { it + 1 }
+            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
+            PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
+            PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
+            PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
