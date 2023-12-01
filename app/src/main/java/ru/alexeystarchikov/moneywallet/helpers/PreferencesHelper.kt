@@ -11,8 +11,6 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -1744,26 +1742,6 @@ object PreferencesHelper {
                 }
             }
         }
-    }
-
-    @SuppressLint("VisibleForTests")
-    fun configureAnalytics(context: Context) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val analyticsEnabled = preferences.getBoolean(ANALYTICS_ENABLED, true)
-        val crashReportsEnabled = preferences.getBoolean(CRASH_REPORTS_ENABLED, true)
-        val autoSend = preferences.getBoolean(CRASH_REPORTS_AUTO_SEND, false)
-        // AppCenter
-        Analytics.setEnabled(analyticsEnabled)
-        Crashes.setEnabled(crashReportsEnabled)
-        if (autoSend) {
-            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-        } else {
-            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit {
-                remove(Crashes.PREF_KEY_ALWAYS_SEND)
-            }
-        }
-
-        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {

@@ -294,9 +294,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     }
                     .setOnDismissListener {
                         prefs.edit().putLong("ever_asked", Date().time).apply()
-                        preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
-                        preferenceAccessor.crashReports = preferenceAccessor.crashReports
-                        preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
+//                        preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
+//                        preferenceAccessor.crashReports = preferenceAccessor.crashReports
+//                        preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
                     }
                     .show()
             }

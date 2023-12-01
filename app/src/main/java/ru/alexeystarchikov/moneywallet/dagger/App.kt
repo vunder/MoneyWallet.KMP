@@ -108,7 +108,9 @@ open class App : Application(),
             Crashes::class.java
         )
         // Configuring crashes and analytics
-        PreferencesHelper.configureAnalytics(this)
+        preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
+        preferenceAccessor.crashReports = preferenceAccessor.crashReports
+        preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
 
         StoreHelper.configure(this)
 
@@ -290,19 +292,14 @@ open class App : Application(),
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.SEND)
+                        preferenceAccessor.autoSendCrashReports = false
+                        preferenceAccessor.crashReports = true
                     }
                     .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
+                        preferenceAccessor.crashReports = false
                     }
                     .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", true).apply()
-                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                        preferenceAccessor.autoSendCrashReports = true
                     }
                     .create().show()
 
