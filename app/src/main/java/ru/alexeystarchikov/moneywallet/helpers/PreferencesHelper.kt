@@ -96,6 +96,9 @@ object PreferencesHelper {
     const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
     const val USE_CONTACTS = "use_contacts"
     const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
+    const val CRASH_REPORTS_ENABLED = "crash_reports_enabled"
+    const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
+    const val ANALYTICS_ENABLED = "analytics_enabled"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -531,17 +534,17 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
                 APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
                 APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean(
-                    "crash_reports_enabled",
+                    CRASH_REPORTS_ENABLED,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean(
-                    "crash_reports_auto_send",
+                    CRASH_REPORTS_AUTO_SEND,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean(
-                    "analytics_enabled",
+                    ANALYTICS_ENABLED,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
@@ -1490,21 +1493,21 @@ object PreferencesHelper {
         //AppCenter
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "crashesenabled",
-            "crash_reports_enabled",
+            CRASH_REPORTS_ENABLED,
             true,
             preferences,
             dao
         )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "crashesautosend",
-            "crash_reports_auto_send",
+            CRASH_REPORTS_AUTO_SEND,
             false,
             preferences,
             dao
         )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "analyticsenabled",
-            "analytics_enabled",
+            ANALYTICS_ENABLED,
             true,
             preferences,
             dao
@@ -1746,9 +1749,9 @@ object PreferencesHelper {
     @SuppressLint("VisibleForTests")
     fun configureAnalytics(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val analyticsEnabled = preferences.getBoolean("analytics_enabled", true)
-        val crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true)
-        val autoSend = preferences.getBoolean("crash_reports_auto_send", false)
+        val analyticsEnabled = preferences.getBoolean(ANALYTICS_ENABLED, true)
+        val crashReportsEnabled = preferences.getBoolean(CRASH_REPORTS_ENABLED, true)
+        val autoSend = preferences.getBoolean(CRASH_REPORTS_AUTO_SEND, false)
         // AppCenter
         Analytics.setEnabled(analyticsEnabled)
         Crashes.setEnabled(crashReportsEnabled)

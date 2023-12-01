@@ -21,7 +21,10 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
-class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
+class PreferenceAccessorImpl(
+    context: Context,
+    private val appTracerConfigurator: AppTracerConfigurator
+) : PreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -50,6 +53,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
     private val _fillSplitsFromReceipt = MutableStateFlow(0)
     private val _fnsLogin = MutableStateFlow(0)
     private val _fnsPassword = MutableStateFlow(0)
+    private val _crashReportsFlow = MutableStateFlow(0)
+    private val _autoSendCrashReportsFlow = MutableStateFlow(0)
+    private val _sendAnalyticsFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -392,6 +398,39 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             }
         }
 
+    override var crashReports: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, value)
+            }
+            appTracerConfigurator.setCrashReportEnabled(value)
+        }
+    override val crashReportsFlow: Flow<Boolean>
+        get() = _crashReportsFlow.map { crashReports }
+
+    override var autoSendCrashReports: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, value)
+            }
+            appTracerConfigurator.autoSendCrashReports(value)
+        }
+    override val autoSendCrashReportsFlow: Flow<Boolean>
+        get() = _autoSendCrashReportsFlow.map { autoSendCrashReports }
+
+    override var sendAnalytics: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ANALYTICS_ENABLED, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ANALYTICS_ENABLED, value)
+            }
+            appTracerConfigurator.setAnalyticsEnabled(value)
+        }
+    override val sendAnalyticsFlow: Flow<Boolean>
+        get() = _sendAnalyticsFlow.map { sendAnalytics }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -425,6 +464,9 @@ class PreferenceAccessorImpl(context: Context) : PreferenceAccessor,
             PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceipt.update { it + 1 }
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLogin.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPassword.update { it + 1 }
+            PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
+            PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
+            PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
         }
     }
 }

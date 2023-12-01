@@ -10,7 +10,7 @@ sealed class PreferenceScreen {
     data object Synchronization : PreferenceScreen()
     data object SharedData : PreferenceScreen()
     data object Notifications : PreferenceScreen()
-    data object AnonymousStatistics : PreferenceScreen()
+    data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
     data object Purchase : PreferenceScreen()
 
@@ -29,7 +29,7 @@ sealed class PreferenceScreen {
                 "Synchronization" -> Synchronization
                 "SharedData" -> SharedData
                 "Notifications" -> Notifications
-                "AnonymousStatistics" -> AnonymousStatistics
+                "Analytics" -> Analytics
                 "AppAbout" -> AppAbout
                 "Purchase" -> Purchase
                 else -> Application

@@ -58,7 +58,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                                 PreferenceScreen.Synchronization -> R.string.prefs_sync
                                 PreferenceScreen.SharedData -> R.string.prefs_shared_data
                                 PreferenceScreen.Notifications -> R.string.prefs_notifications
-                                PreferenceScreen.AnonymousStatistics -> R.string.prefs_app_analytics
+                                PreferenceScreen.Analytics -> R.string.prefs_app_analytics
                                 PreferenceScreen.AppAbout -> R.string.prefs_about
                                 PreferenceScreen.Purchase -> R.string.prefs_purchase
 //                                else -> R.string.prefs_activity_title
@@ -84,6 +84,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                 PreferenceScreen.Security -> SecurityPreferencesContent()
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
+                PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 
                 else -> PreferenceGroups(

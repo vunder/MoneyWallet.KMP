@@ -88,4 +88,11 @@ interface PreferenceAccessor {
 //    val autoSyncWifiOnly: Boolean
 //    val syncShowResults:Boolean
 //    val syncShowWithResultsOnly:Boolean
+
+    var crashReports: Boolean
+    val crashReportsFlow: Flow<Boolean>
+    var autoSendCrashReports: Boolean
+    val autoSendCrashReportsFlow: Flow<Boolean>
+    var sendAnalytics: Boolean
+    val sendAnalyticsFlow: Flow<Boolean>
 }

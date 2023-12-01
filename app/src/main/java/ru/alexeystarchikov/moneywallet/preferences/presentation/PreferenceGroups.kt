@@ -29,10 +29,12 @@ fun PreferenceGroups(
     showPurchase: Boolean,
     onScreenClick: (PreferenceScreen) -> Unit
 ) {
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
     ) {
         SettingsClickable(
             name = stringResource(id = R.string.prefs_security),
@@ -111,7 +113,7 @@ fun PreferenceGroups(
             description = stringResource(id = R.string.prefs_app_analytics_description),
             icon = { Icon(painterResource(id = R.drawable.ic_bug_report_24dp), null) }
         ) {
-            onScreenClick(PreferenceScreen.AnonymousStatistics)
+            onScreenClick(PreferenceScreen.Analytics)
         }
 
         SettingsClickable(

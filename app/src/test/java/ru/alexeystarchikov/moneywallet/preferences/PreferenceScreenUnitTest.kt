@@ -44,7 +44,7 @@ class PreferenceScreenUnitTest {
                 PreferenceScreen.Synchronization to "Synchronization",
                 PreferenceScreen.SharedData to "SharedData",
                 PreferenceScreen.Notifications to "Notifications",
-                PreferenceScreen.AnonymousStatistics to "AnonymousStatistics",
+                PreferenceScreen.Analytics to "Analytics",
                 PreferenceScreen.AppAbout to "AppAbout",
                 PreferenceScreen.Purchase to "Purchase",
             )
@@ -61,7 +61,7 @@ class PreferenceScreenUnitTest {
                 "Synchronization" to PreferenceScreen.Synchronization,
                 "SharedData" to PreferenceScreen.SharedData,
                 "Notifications" to PreferenceScreen.Notifications,
-                "AnonymousStatistics" to PreferenceScreen.AnonymousStatistics,
+                "Analytics" to PreferenceScreen.Analytics,
                 "AppAbout" to PreferenceScreen.AppAbout,
                 "Purchase" to PreferenceScreen.Purchase
             )
