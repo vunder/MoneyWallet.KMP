@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.AnalyticsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.EmptyIcon
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -66,6 +67,7 @@ fun CrashReportsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
+        icon = { EmptyIcon() },
         name = stringResource(id = R.string.prefs_app_analytics_crashes_enabled),
         state = value,
         onClick = { onChange(!value.value) }
@@ -79,6 +81,7 @@ fun AutoSendCrashReportsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
+        icon = { EmptyIcon() },
         name = stringResource(id = R.string.prefs_app_analytics_crashes_auto_send),
         state = value,
         enabled = enabled.value,
@@ -92,6 +95,7 @@ fun SendAnalyticsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
+        icon = { EmptyIcon() },
         name = stringResource(id = R.string.prefs_app_analytics_analytics_enabled),
         state = value,
         onClick = { onChange(!value.value) }

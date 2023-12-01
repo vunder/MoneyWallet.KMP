@@ -44,3 +44,8 @@ fun PrefsDivider() {
     Spacer(modifier = Modifier.size(8.dp))
     Divider(modifier = Modifier.fillMaxWidth())
 }
+
+@Composable
+fun EmptyIcon() {
+    Spacer(modifier = Modifier.size(24.dp))
+}

@@ -13,15 +13,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -42,9 +47,24 @@ fun SettingsGroup(
                 Spacer(modifier = Modifier.width(32.dp))
             }
             Column {
-                NameItem(text = name)
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f)
+                    ),
+                    textAlign = TextAlign.Start,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (!description.isNullOrBlank())
-                    ValueItem(text = description)
+                    Text(
+                        modifier = Modifier.padding(end = 8.dp),
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .8f)
+                        ),
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Start
+                    )
             }
         }
         Spacer(modifier = Modifier.padding(vertical = 8.dp))
