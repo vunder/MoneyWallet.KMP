@@ -2,14 +2,12 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -122,7 +120,7 @@ fun ExtendedPreferencesComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        icon = { Icon(painterResource(id = R.drawable.baseline_app_settings_alt_24), null) },
+        iconResId = R.drawable.baseline_app_settings_alt_24,
         name = stringResource(id = R.string.prefs_app_extended_preferences),
         state = value,
         onClick = { onChange(!value.value) }

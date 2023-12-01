@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -21,13 +21,110 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun SettingsSwitch(
+    name: String,
+    description: String? = null,
+    state: State<Boolean>,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    SettingsSwitchInt(
+        name = name,
+        description = description,
+        state = state,
+        enabled = enabled,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun SettingsSwitch(
+    reserveIconSpace: Boolean,
+    name: String,
+    description: String? = null,
+    state: State<Boolean>,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    if (reserveIconSpace)
+        SettingsSwitchInt(
+            icon = { EmptyIcon() },
+            name = name,
+            description = description,
+            state = state,
+            enabled = enabled,
+            onClick = onClick
+        )
+    else
+        SettingsSwitchInt(
+            name = name,
+            description = description,
+            state = state,
+            enabled = enabled,
+            onClick = onClick
+        )
+}
+
+@Composable
+fun SettingsSwitch(
+    @DrawableRes iconResId: Int,
+    name: String,
+    description: String? = null,
+    state: State<Boolean>,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    SettingsSwitchInt(
+        icon = {
+            Icon(
+                modifier = Modifier.alpha(if (enabled) 1f else .5f),
+                painter = painterResource(id = iconResId),
+                contentDescription = null
+            )
+        },
+        name = name,
+        description = description,
+        state = state,
+        enabled = enabled,
+        onClick = onClick
+    )
+}
+
+@Composable
+fun SettingsSwitch(
+    icon: ImageVector,
+    name: String,
+    description: String? = null,
+    state: State<Boolean>,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    SettingsSwitchInt(
+        icon = {
+            Icon(
+                modifier = Modifier.alpha(if (enabled) 1f else .5f),
+                imageVector = icon,
+                contentDescription = null
+            )
+        },
+        name = name,
+        description = description,
+        state = state,
+        enabled = enabled,
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun SettingsSwitchInt(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
     description: String? = null,
@@ -85,7 +182,7 @@ private fun PreviewSettingsSwitch() {
 private fun PreviewSettingsSwitchWithIcon() {
     AppTheme {
         SettingsSwitch(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = Icons.Default.Info,
             name = "App about...",
             state = remember { mutableStateOf(true) },
             onClick = {}
@@ -98,7 +195,7 @@ private fun PreviewSettingsSwitchWithIcon() {
 private fun PreviewSettingsSwitchWithDescription() {
     AppTheme {
         SettingsSwitch(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = Icons.Default.Info,
             name = "App about...",
             description = "Check here for app details. And some more text in this long description string",
             state = remember { mutableStateOf(true) },
@@ -112,7 +209,7 @@ private fun PreviewSettingsSwitchWithDescription() {
 private fun PreviewSettingsSwitchDisabled() {
     AppTheme {
         SettingsSwitch(
-            icon = { Icon(Icons.Default.Face, null) },
+            icon = Icons.Default.Face,
             name = "App about...",
             description = "Check here for app details",
             state = remember { mutableStateOf(false) },

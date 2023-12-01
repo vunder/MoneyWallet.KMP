@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -12,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -118,7 +116,7 @@ fun FingerprintsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        icon = { Icon(painterResource(id = R.drawable.ic_fingerprint_black_24dp), null) },
+        iconResId = R.drawable.ic_fingerprint_black_24dp,
         name = stringResource(id = R.string.prefs_security_biometrics),
         description = summary
             ?: stringResource(id = R.string.prefs_security_biometrics_description),
