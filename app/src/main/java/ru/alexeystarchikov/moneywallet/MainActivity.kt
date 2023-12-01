@@ -286,17 +286,13 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                         preferenceAccessor.sendAnalytics = true
                         preferenceAccessor.crashReports = true
                         preferenceAccessor.autoSendCrashReports = false
+                        prefs.edit().putLong("ever_asked", Date().time).apply()
                     }
                     .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
                         preferenceAccessor.sendAnalytics = false
                         preferenceAccessor.crashReports = false
                         preferenceAccessor.autoSendCrashReports = false
-                    }
-                    .setOnDismissListener {
                         prefs.edit().putLong("ever_asked", Date().time).apply()
-//                        preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
-//                        preferenceAccessor.crashReports = preferenceAccessor.crashReports
-//                        preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
                     }
                     .show()
             }

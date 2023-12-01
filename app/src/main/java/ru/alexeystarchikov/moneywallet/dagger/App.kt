@@ -108,9 +108,12 @@ open class App : Application(),
             Crashes::class.java
         )
         // Configuring crashes and analytics
-        preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
-        preferenceAccessor.crashReports = preferenceAccessor.crashReports
-        preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
+        val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
+        if (prefs.getLong("ever_asked", 0L) != 0L) {
+            preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
+            preferenceAccessor.crashReports = preferenceAccessor.crashReports
+            preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
+        }
 
         StoreHelper.configure(this)
 
