@@ -41,7 +41,7 @@ fun PreferenceGroups(
             description = stringResource(id = R.string.prefs_security_description),
             icon = { Icon(painterResource(id = R.drawable.ic_security_black_24dp), null) }
         ) {
-//            onScreenClick(PreferenceScreen.Security)
+            onScreenClick(PreferenceScreen.Security)
         }
 
         SettingsClickable(
