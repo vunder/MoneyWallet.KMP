@@ -388,7 +388,12 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 14) }
+        if (version < 15) {
+            sharedPreferences.edit {
+                remove("review_last_update_date")
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 15) }
     }
 
     fun readyToRestore(context: Context) {
