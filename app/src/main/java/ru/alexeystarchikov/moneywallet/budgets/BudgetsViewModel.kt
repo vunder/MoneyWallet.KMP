@@ -55,7 +55,7 @@ class BudgetsViewModel @Inject constructor(
                 || budget.balance == null
             ) {
                 updateBalance(budget)
-                return@map BudgetUiModel.Empty
+//                return@map BudgetUiModel.Empty
             }
 
             val dateFormat = when (budget.type) {
