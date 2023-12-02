@@ -139,9 +139,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Year
-                if (transaction.Date!!.after(reviewHelper.yearStart) && transaction.Date!!.before(
-                        reviewHelper.yearEnd
-                    )
+                if (transaction.Date!!.after(reviewHelper.yearStart)
+                    && transaction.Date!!.before(reviewHelper.yearEnd)
                 ) {
                     if (positiveAmount) {
                         yearIncome =

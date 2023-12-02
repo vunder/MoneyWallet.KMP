@@ -108,12 +108,14 @@ class DashboardViewModel @Inject constructor(
             calendar[1900, 0] = 0
         }
         val reviewHelper = DashboardHelper()
-        if (calendar.time.before(reviewHelper.dayStart) ||
-            calendar.time.after(reviewHelper.dayEnd) ||
-            calendar.time.before(reviewHelper.weekStart) ||
-            calendar.time.after(reviewHelper.weekEnd) ||
-            calendar.time.before(reviewHelper.monthStart) ||
-            calendar.time.after(reviewHelper.monthEnd)
+        if (calendar.time.before(reviewHelper.dayStart)
+            || calendar.time.after(reviewHelper.dayEnd)
+            || calendar.time.before(reviewHelper.weekStart)
+            || calendar.time.after(reviewHelper.weekEnd)
+            || calendar.time.before(reviewHelper.monthStart)
+            || calendar.time.after(reviewHelper.monthEnd)
+            || calendar.time.before(reviewHelper.yearStart)
+            || calendar.time.after(reviewHelper.yearEnd)
         ) {
             val incomesQuery = StringBuilder()
                 .append("SELECT total(\"Transaction\".Amount * (")
@@ -208,7 +210,7 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
             }
-            if (calendar.time.before(reviewHelper.yearStart) || calendar.time.after(reviewHelper.yearStart)) {
+            if (calendar.time.before(reviewHelper.yearStart) || calendar.time.after(reviewHelper.yearEnd)) {
                 mDatabase.query(
                     incomesQuery.toString(),
                     arrayOf(
