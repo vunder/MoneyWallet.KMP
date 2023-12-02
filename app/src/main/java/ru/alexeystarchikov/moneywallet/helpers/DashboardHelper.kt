@@ -57,6 +57,7 @@ class DashboardHelper(locale: Locale, date: Date) {
         monthEnd = calendar.time
 
         //year
+        calendar.time = date
         calendar[Calendar.DAY_OF_MONTH] = 1
         calendar[Calendar.MONTH] = 0
         yearStart = calendar.time

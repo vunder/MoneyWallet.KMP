@@ -11,6 +11,8 @@ import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -25,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import java.io.File
@@ -398,6 +399,12 @@ object PreferencesHelper {
             }
         }
         if (version < 15) {
+            sharedPreferences.edit {
+                remove("review_last_update_date")
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 15) }
+        if (version < 16) {
             if (sharedPreferences.contains("transactionautofill")) {
                 val value = sharedPreferences.getBoolean("transactionautofill", true)
                 sharedPreferences.edit {
@@ -406,7 +413,7 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 15) }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 16) }
     }
 
     fun readyToRestore(context: Context) {
