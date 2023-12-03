@@ -53,7 +53,12 @@ class BudgetsViewModel @Inject constructor(
         val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-            if (budget.lastUpdate != null && (budget.lastUpdate!! < helper.dateStart || budget.lastUpdate!! < today)
+            // Updating if
+            //  - no balance value
+            //  - last time update is not in the interval of the budget
+            //  - did not update today (budget period could be ahead of "today",
+            //    then we will always skip this budget. To avoid this - checking for "today's" update)
+            if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart && budget.lastUpdate!! < today
                 || budget.balance == null
             ) {
                 updateBalance(budget)
