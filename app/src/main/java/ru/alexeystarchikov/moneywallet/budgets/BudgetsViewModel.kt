@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -49,13 +50,14 @@ class BudgetsViewModel @Inject constructor(
         allBudgets,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
+        val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-            if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart
+            if (budget.lastUpdate != null && (budget.lastUpdate!! < helper.dateStart || budget.lastUpdate!! < today)
                 || budget.balance == null
             ) {
                 updateBalance(budget)
-//                return@map BudgetUiModel.Empty
+                return@map BudgetUiModel.Empty
             }
 
             val dateFormat = when (budget.type) {
