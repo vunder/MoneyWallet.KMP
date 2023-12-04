@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.content.Intent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsActivity
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
@@ -84,6 +86,11 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                 PreferenceScreen.Security -> SecurityPreferencesContent()
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
+                PreferenceScreen.Shortcuts -> {
+//                    ShortcutsPreferencesContent()
+                    val localContext = LocalContext.current
+                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
+                }
                 PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 
