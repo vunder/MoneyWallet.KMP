@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -14,10 +16,15 @@ fun ShortcutsPreferencesContent() {
     }
 }
 
+@Composable
+fun ShortcutListItem() {
+    TransactionListItem(item = TransactionUiModel(), onClick = {})
+}
+
 @Preview
 @Composable
-private fun PreviewShortcutsPreferencesContent() {
+private fun PreviewShortcutListItem() {
     AppTheme {
-        ShortcutsPreferencesContent()
+        ShortcutListItem()
     }
 }
