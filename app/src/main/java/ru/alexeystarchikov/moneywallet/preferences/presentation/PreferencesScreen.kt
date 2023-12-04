@@ -50,11 +50,13 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                     Text(
                         text = stringResource(
                             id = when (selectedScreen) {
+                                PreferenceScreen.Shortcuts,
                                 null -> R.string.prefs_activity_title
+
                                 PreferenceScreen.Security -> R.string.prefs_security
                                 PreferenceScreen.Application -> R.string.prefs_application
                                 PreferenceScreen.Transactions -> R.string.prefs_transactions
-                                PreferenceScreen.Shortcuts -> R.string.prefs_shortcuts
+//                                PreferenceScreen.Shortcuts -> R.string.prefs_shortcuts
                                 PreferenceScreen.Confirmations -> R.string.prefs_confirmations
                                 PreferenceScreen.Database -> R.string.prefs_database
                                 PreferenceScreen.Synchronization -> R.string.prefs_sync
@@ -82,15 +84,19 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
         }
     ) { innerPaddings ->
         Surface(modifier = Modifier.padding(innerPaddings)) {
+            if (selectedScreen == PreferenceScreen.Shortcuts) {
+                val localContext = LocalContext.current
+                localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
+            }
             when (selectedScreen) {
                 PreferenceScreen.Security -> SecurityPreferencesContent()
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
-                PreferenceScreen.Shortcuts -> {
-//                    ShortcutsPreferencesContent()
-                    val localContext = LocalContext.current
-                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
-                }
+//                PreferenceScreen.Shortcuts -> {
+////                    ShortcutsPreferencesContent()
+//                    val localContext = LocalContext.current
+//                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
+//                }
                 PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 
