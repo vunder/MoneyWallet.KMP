@@ -62,6 +62,13 @@ interface PreferenceAccessor {
     var fnsPassword: String?
     val fnsPasswordFlow: Flow<String?>
 
+    var exitConfirmation: Boolean
+    val exitConfirmationFlow: Flow<Boolean>
+    var scheduledTransactionExecution: Boolean
+    val scheduledTransactionExecutionFlow: Flow<Boolean>
+    var confirmChangesCancellation: Boolean
+    val confirmChangesCancellationFlow: Flow<Boolean>
+
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
 

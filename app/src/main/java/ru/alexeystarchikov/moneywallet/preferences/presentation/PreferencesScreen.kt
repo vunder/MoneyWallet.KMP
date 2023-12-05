@@ -97,6 +97,11 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
 //                    val localContext = LocalContext.current
 //                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
 //                }
+                PreferenceScreen.Confirmations -> ConfirmationsPreferencesContent()
+//                PreferenceScreen.Database -> ConfirmationsPreferencesContent()
+//                PreferenceScreen.Synchronization -> ConfirmationsPreferencesContent()
+//                PreferenceScreen.SharedData -> ConfirmationsPreferencesContent()
+//                PreferenceScreen.Notifications -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 

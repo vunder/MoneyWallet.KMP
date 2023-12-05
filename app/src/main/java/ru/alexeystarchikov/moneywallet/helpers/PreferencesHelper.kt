@@ -54,7 +54,7 @@ object PreferencesHelper {
     private const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val PRESERVE_DECIMALS = "preserve_decimals"
-    private const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
+    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
     const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
     const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION =
         "transaction_changes_cancellation_confirmation"

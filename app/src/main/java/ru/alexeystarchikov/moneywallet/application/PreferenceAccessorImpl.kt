@@ -53,6 +53,9 @@ class PreferenceAccessorImpl(
     private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
+    private val _exitConfirmationFlow = MutableStateFlow(0)
+    private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
+    private val _confirmChangesCancellationFlow = MutableStateFlow(0)
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
@@ -322,6 +325,39 @@ class PreferenceAccessorImpl(
     override val fnsPasswordFlow: Flow<String?>
         get() = _fnsPasswordFlow.map { fnsPassword }
 
+    override var exitConfirmation: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, value)
+            }
+        }
+    override val exitConfirmationFlow: Flow<Boolean>
+        get() = _exitConfirmationFlow.map { exitConfirmation }
+
+    override var scheduledTransactionExecution: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, value)
+            }
+        }
+    override val scheduledTransactionExecutionFlow: Flow<Boolean>
+        get() = _scheduledTransactionExecutionFlow.map { scheduledTransactionExecution }
+
+    override var confirmChangesCancellation: Boolean
+        get() = _preferences.getBoolean(
+            PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
+            true
+        )
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, value)
+            }
+        }
+    override val confirmChangesCancellationFlow: Flow<Boolean>
+        get() = _confirmChangesCancellationFlow.map { confirmChangesCancellation }
+
     override val proVersionStatus: PurchaseStatus
         get() {
             if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
@@ -464,6 +500,9 @@ class PreferenceAccessorImpl(
             PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
+            PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
+            PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
