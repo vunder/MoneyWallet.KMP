@@ -45,6 +45,7 @@ fun <T> SettingsSelector(
     description: String? = null,
     state: State<T>,
     items: PersistentMap<T, String>,
+    enabled: Boolean = true,
     onSave: (T) -> Unit
 ) {
     // if the dialog is visible
@@ -78,36 +79,13 @@ fun <T> SettingsSelector(
                 Spacer(modifier = Modifier.width(32.dp))
             }
             Column {
-                NameItem(text = name)
+                NameItem(text = name, enabled = enabled)
                 // Current value
-                ValueItem(text = description ?: items[state.value] ?: "")
+                ValueItem(text = description ?: items[state.value] ?: "", enabled = enabled)
             }
         }
-//            Spacer(modifier = Modifier.weight(1.0f))
-//            Switch(
-//                checked = state.value,
-//                onCheckedChange = { onClick() }
-//            )
     }
 }
-
-//@Composable
-//fun SettingsSelector(
-//    icon: @Composable (RowScope.() -> Unit)? = null,
-//    name: String,
-//    state: State<String>,
-//    items: PersistentList<String>,
-//    onSave: (String) -> Unit
-//) {
-//    SettingsSelector(
-//        icon = icon,
-//        name = name,
-//        state = state,
-//        items = items.associateWith { it }.toPersistentMap(),
-//        onSave = onSave
-//    )
-//}
-
 
 @Composable
 private fun <T> SelectDialog(

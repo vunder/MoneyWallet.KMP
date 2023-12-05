@@ -56,6 +56,8 @@ class PreferenceAccessorImpl(
     private val _exitConfirmationFlow = MutableStateFlow(0)
     private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
     private val _confirmChangesCancellationFlow = MutableStateFlow(0)
+    private val _autoBackupFlow = MutableStateFlow(0)
+    private val _autoBackupPeriodFlow = MutableStateFlow(0)
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
@@ -358,6 +360,27 @@ class PreferenceAccessorImpl(
     override val confirmChangesCancellationFlow: Flow<Boolean>
         get() = _confirmChangesCancellationFlow.map { confirmChangesCancellation }
 
+    override var autoBackup: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, value)
+            }
+        }
+    override val autoBackupFlow: Flow<Boolean>
+        get() = _autoBackupFlow.map { autoBackup }
+
+    override var autoBackupPeriod: String
+        get() = _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
+            ?: "3days"
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, value)
+            }
+        }
+    override val autoBackupPeriodFlow: Flow<String>
+        get() = _autoBackupFlow.map { autoBackupPeriod }
+
     override val proVersionStatus: PurchaseStatus
         get() {
             if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
@@ -503,6 +526,8 @@ class PreferenceAccessorImpl(
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
+            PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
+            PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> _autoBackupPeriodFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }

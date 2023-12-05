@@ -98,7 +98,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
 //                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
 //                }
                 PreferenceScreen.Confirmations -> ConfirmationsPreferencesContent()
-//                PreferenceScreen.Database -> ConfirmationsPreferencesContent()
+                PreferenceScreen.Database -> DatabasePreferencesContent()
 //                PreferenceScreen.Synchronization -> ConfirmationsPreferencesContent()
 //                PreferenceScreen.SharedData -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Notifications -> NotificationsPreferencesContent()

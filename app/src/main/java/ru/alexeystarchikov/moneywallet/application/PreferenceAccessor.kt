@@ -69,6 +69,11 @@ interface PreferenceAccessor {
     var confirmChangesCancellation: Boolean
     val confirmChangesCancellationFlow: Flow<Boolean>
 
+    var autoBackup: Boolean
+    val autoBackupFlow: Flow<Boolean>
+    var autoBackupPeriod: String
+    val autoBackupPeriodFlow: Flow<String>
+
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
 
