@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -148,7 +149,8 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                     val context = it.context.applicationContext
                     val app = context as App
                     AmountDialogFragment.compute(
-                        app.activity!!.supportFragmentManager,
+                        /// TODO: Will fail!!!
+                        (app.activity!! as AppCompatActivity).supportFragmentManager,
                         info.startBalance,
                         info.currency,
                         false

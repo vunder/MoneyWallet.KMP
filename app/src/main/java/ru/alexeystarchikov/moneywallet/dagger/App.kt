@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
@@ -65,7 +64,7 @@ open class App : Application(),
     SharedPreferences.OnSharedPreferenceChangeListener,
     Configuration.Provider {
 
-    private var mActivity: WeakReference<AppCompatActivity?>? = null
+    private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
@@ -149,13 +148,10 @@ open class App : Application(),
         unsubscribe()
     }
 
-    val activity: AppCompatActivity?
+    val activity: Activity?
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        if (activity !is AppCompatActivity)
-            return
-
         mActivity = WeakReference(activity)
     }
 
@@ -215,9 +211,6 @@ open class App : Application(),
     }
 
     override fun onActivityResumed(activity: Activity) {
-        if (activity !is AppCompatActivity)
-            return
-
         mActivity = WeakReference(activity)
     }
 
