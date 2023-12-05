@@ -101,7 +101,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
 //                PreferenceScreen.Database -> ConfirmationsPreferencesContent()
 //                PreferenceScreen.Synchronization -> ConfirmationsPreferencesContent()
 //                PreferenceScreen.SharedData -> ConfirmationsPreferencesContent()
-//                PreferenceScreen.Notifications -> ConfirmationsPreferencesContent()
+                PreferenceScreen.Notifications -> NotificationsPreferencesContent()
                 PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 
