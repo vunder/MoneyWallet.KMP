@@ -163,17 +163,17 @@ abstract class BasicCoroutineWorker(
                     type = "inputData"
                 )
             )
-            if (tags.isNotEmpty())
-                wdb.worklogDao.add(
-                    Worklog(
-                        id = UUID.randomUUID(),
-                        parentId = work.id,
-                        name = "tags",
-                        value = tags.joinToString(","),
-                        type = "tags"
-                    )
-                )
         }
+        if (tags.isNotEmpty())
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "tags",
+                    value = tags.joinToString(","),
+                    type = "tags"
+                )
+            )
 
         val result = try {
             processWork(wdb, work)
@@ -191,6 +191,14 @@ abstract class BasicCoroutineWorker(
                     parentId = work.id,
                     name = "doWork.exception.message",
                     value = e.message
+                )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "doWork.exception.stackTrace",
+                    value = e.stackTraceToString()
                 )
             )
 
