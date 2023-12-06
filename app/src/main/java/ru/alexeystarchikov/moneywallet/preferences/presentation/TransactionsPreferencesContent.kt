@@ -38,7 +38,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider

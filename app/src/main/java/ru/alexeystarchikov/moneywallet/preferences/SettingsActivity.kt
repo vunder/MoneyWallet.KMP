@@ -9,19 +9,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.Composable
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.*
 import javax.inject.Inject
@@ -110,10 +106,6 @@ class SettingsActivity :
     @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
-            PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
-                configureAutoBackup(sharedPreferences)
-            }
-
             PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
                 configureAutoSync(sharedPreferences)
             }
@@ -130,26 +122,6 @@ class SettingsActivity :
         super.onStop()
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
-    }
-
-    private fun configureAutoBackup(sharedPreferences: SharedPreferences) {
-        val enabled = sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
-        val period =
-            sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
-        if (enabled) {
-            lifecycleScope.launch {
-                if (cloudWrapper.init()) {
-                    val quota = cloudWrapper.getQuota()
-                    quota.checkQuotaAndShowDialog(this@SettingsActivity)
-                    BackupWorker.launchPeriodically(this@SettingsActivity, getDays(period))
-                } else {
-                    sharedPreferences.edit()
-                        .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
-                }
-            }
-        } else {
-            BackupWorker.cancelPeriodically(this)
-        }
     }
 
     private fun configureAutoSync(sharedPreferences: SharedPreferences) {

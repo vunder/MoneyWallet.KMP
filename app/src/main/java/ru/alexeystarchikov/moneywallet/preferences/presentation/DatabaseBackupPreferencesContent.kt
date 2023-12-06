@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -55,6 +56,7 @@ import java.util.Locale
 
 @Composable
 fun DatabaseBackupPreferencesContent() {
+    val localContext = LocalContext.current
     val viewModel = hiltViewModel<DatabasePreferencesViewModel>()
     val autoBackup = viewModel.autoBackup.collectAsState()
     val autoBackupPeriod = viewModel.autoBackupPeriod.collectAsState()
@@ -88,13 +90,26 @@ fun DatabaseBackupPreferencesContent() {
 
         AutoBackupComponent(
             value = autoBackup,
-            onChange = viewModel::setAutoBackup
+            onChange = {
+                viewModel.setAutoBackup(it)
+                if (it)
+                    BackupWorker.launchPeriodically(
+                        localContext,
+                        viewModel.autoBackupPeriod.value.days
+                    )
+                else
+                    BackupWorker.cancelPeriodically(localContext)
+            }
         )
 
         AutoBackupPeriodComponent(
             value = autoBackupPeriod,
             enabled = autoBackup,
-            onChange = viewModel::setAutoBackupPeriod
+            onChange = {
+                viewModel.setAutoBackupPeriod(it)
+                if (viewModel.autoBackup.value)
+                    BackupWorker.launchPeriodically(localContext, it.days)
+            }
         )
     }
 }

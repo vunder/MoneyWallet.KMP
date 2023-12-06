@@ -24,8 +24,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import javax.inject.Inject
 import javax.inject.Named
 
-enum class DaysEnum {
-    `1day`, `3days`, `7days`
+enum class DaysEnum(val days: Int) {
+    `1day`(1), `3days`(3), `7days`(7)
 }
 
 @HiltViewModel
