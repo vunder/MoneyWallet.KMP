@@ -27,15 +27,14 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.checkDatabase
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -245,46 +244,6 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         refreshSavedBackups()
     }
 
-    private fun prepareDatabaseBackup(path: String): Boolean {
-        // Preparing database file
-        PreferencesHelper.check(requireContext(), mDatabase)
-        PreferencesHelper.backupValues(requireContext(), mDatabase.optionDao)
-        mDatabase.openHelper.writableDatabase.execSQL("VACUUM;")
-
-        val outfile = File.createTempFile("dbBackup", ".sqlite", requireContext().cacheDir)
-        requireContext().getDatabasePath("moneywallet.sqlite").copyTo(outfile, overwrite = true)
-
-        try {
-            DatabaseHelper.DbHelper(requireContext(), outfile.path, null, DB_VERSION)
-                .use { it.disableSync() }
-        } catch (e: Exception) {
-            CrashesHelper.logError(
-                e,
-                "DatabasePreferenceFragment.prepareDatabaseBackup.deprovision"
-            )
-            outfile.delete()
-            File(outfile.path + "-journal").delete()
-            return false
-        }
-
-        // Encrypting data
-        val inputStream: InputStream
-        val outputStream: OutputStream
-        return try {
-            inputStream =
-                FileInputStream(outfile)//requireActivity().getDatabasePath("moneywallet.sqlite"))
-            outputStream = FileOutputStream(path)
-            val res = Encryption.encrypt(inputStream, outputStream)
-            inputStream.close()
-            outputStream.close()
-            res
-        } catch (e: Exception) {
-            File(path).delete()
-            CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
-            false
-        }
-    }
-
     private fun backupToOneDrive() {
         lifecycleScope.launch {
             if (initOneDrive()) {
@@ -329,8 +288,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             "yyyy-MM-dd-HH-mm-ss",
             Locale.getDefault()
         ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
+        val outfile = File(backupFolder, filename)
         try {
-            val prepared = prepareDatabaseBackup(backupFolder.path + "/" + filename)
+            val prepared = DatabaseHelper.prepareDatabaseBackup(mDatabase, requireContext(), outfile, true)
             if (!prepared) {
                 Toast.makeText(
                     activity,
@@ -343,11 +303,10 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
             CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
             return
         }
-        val file = File(backupFolder, filename)
         val uri = FileProvider.getUriForFile(
             requireActivity(),
             "${BuildConfig.APPLICATION_ID}.provider",
-            file
+            outfile
         )
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND

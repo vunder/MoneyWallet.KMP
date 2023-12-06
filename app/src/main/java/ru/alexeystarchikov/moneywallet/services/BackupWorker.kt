@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import android.Manifest
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -21,22 +20,18 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
-import java.io.FileInputStream
-import java.io.InputStream
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -104,9 +99,8 @@ class BackupWorker @AssistedInject constructor(
                 needDeleteFile = true
                 val encryptedBackup =
                     File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
-                if (!prepareDatabaseBackup(encryptedBackup)) {
+                if (!DatabaseHelper.prepareDatabaseBackup(database, applicationContext, encryptedBackup, false)) {
                     errorNotification(R.string.notifications_backup_error_database_prepare)
-                    encryptedBackup.delete()
                     finishWithError(
                         wdb,
                         work,
@@ -295,63 +289,6 @@ class BackupWorker @AssistedInject constructor(
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
-        }
-    }
-
-    private fun prepareDatabaseBackup(outputFile: File): Boolean {
-        Log.d("backup", "prepare: start")
-        PreferencesHelper.check(applicationContext, database)
-        PreferencesHelper.backupValues(applicationContext, database.optionDao)
-
-        Log.d("backup", "prepare: file copy start")
-        val databaseCopyFile =
-            File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
-        applicationContext.getDatabasePath("moneywallet.sqlite")
-            .copyTo(databaseCopyFile, overwrite = true)
-        Log.d("backup", "prepare: file copy finish")
-
-        try {
-            Log.d("backup", "prepare: disableSync start")
-            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
-                .use { it.disableSync() }
-            Log.d("backup", "prepare: disableSync finish")
-        } catch (e: Exception) {
-            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.deprovision")
-            databaseCopyFile.delete()
-            File(databaseCopyFile.path + "-journal").delete()
-            Log.d("backup", "prepare: error")
-            return false
-        }
-
-//        try {
-//            Log.d("backup", "prepare: vacuum start")
-//            DatabaseHelper.DbHelper(applicationContext, databaseCopyFile.path, null, DB_VERSION)
-//                .use { it.writableDatabase.execSQL("VACUUM;") }
-//            Log.d("backup", "prepare: vacuum finish")
-//        } catch (e: Exception) {
-//            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup.vacuum")
-//            databaseCopyFile.delete()
-//            File(databaseCopyFile.path + "-journal").delete()
-//            Log.d("backup", "prepare: error")
-//            return false
-//        }
-
-        val inputStream: InputStream
-        return try {
-            Log.d("backup", "prepare: encrypt start")
-            inputStream =
-                FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
-            outputFile.outputStream().use { outputStream -> encrypt(inputStream, outputStream) }
-            inputStream.close()
-            databaseCopyFile.delete()
-            File(databaseCopyFile.path + "-journal").delete()
-            Log.d("backup", "prepare: encrypt finish")
-            Log.d("backup", "prepare: finish")
-            true
-        } catch (e: Exception) {
-            CrashesHelper.logError(e, "BackupWorker.prepareDatabaseBackup")
-            Log.d("backup", "prepare: error")
-            false
         }
     }
 
