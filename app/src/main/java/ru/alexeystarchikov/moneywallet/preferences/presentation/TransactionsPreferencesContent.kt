@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,6 +38,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -43,9 +47,11 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.Locale
 
 @Composable
 fun TransactionsPreferencesContent() {
+    val localContext = LocalContext.current
     val viewModel = hiltViewModel<TransactionsPreferencesViewModel>()
     val preserveDecimals = viewModel.preserveDecimals.collectAsState()
     val showTime = viewModel.showTime.collectAsState()
@@ -145,7 +151,18 @@ fun TransactionsPreferencesContent() {
             SettingsGroup(name = stringResource(id = R.string.prefs_trn_scan_receipt_category)) {
                 ShowQrScanIconComponent(
                     value = showQrScanIcon,
-                    onChange = viewModel::setShowQrScanIcon
+                    onChange = {
+                        viewModel.setShowQrScanIcon(it)
+                        if (Locale.getDefault().language.lowercase()
+                                .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
+                        ) {
+                            if (it) {
+                                ShortcutsHelper.installQrCodeScanShortcut(localContext)
+                            } else {
+                                ShortcutsHelper.removeQrCodeScanShortcut(localContext)
+                            }
+                        }
+                    }
                 )
 
                 FillSplitsFromReceiptComponent(

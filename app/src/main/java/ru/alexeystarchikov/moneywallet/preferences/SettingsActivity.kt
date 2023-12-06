@@ -1,21 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.Composable
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.TaskStackBuilder
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.work.*
-import com.microsoft.appcenter.crashes.Crashes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.*
@@ -26,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.*
 import javax.inject.Inject
@@ -115,59 +110,12 @@ class SettingsActivity :
     @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
-            "app_theme" ->                 //Recreating app main activity when changing theme
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-
-            "app_language" -> {
-                // Just restarting activity when changing language
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-            }
-
-//            "crash_reports_auto_send" -> {
-//                val autoSend = sharedPreferences.getBoolean(key, false)
-//                if (autoSend) {
-//                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-//                } else {
-//                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-//                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
-//                }
-//            }
-
-//            "analytics_enabled", "crash_reports_enabled" -> {
-//                PreferencesHelper.configureAnalytics(this)
-//            }
-
             PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
                 configureAutoBackup(sharedPreferences)
             }
 
             PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
                 configureAutoSync(sharedPreferences)
-            }
-
-            "qrcode_scan_icon_visible" -> {
-                if (Locale.getDefault().language.lowercase()
-                        .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
-                ) {
-                    if (PreferencesHelper.isQrCodeScanVisible(this)) {
-                        ShortcutsHelper.installQrCodeScanShortcut(this)
-                    } else {
-                        ShortcutsHelper.removeQrCodeScanShortcut(this)
-                    }
-                }
-            }
-
-            PreferencesHelper.AUTORUN_DATABASE_CHECK -> {
-                if (PreferencesHelper.getAutorunDatabaseCheck(this))
-                    DatabaseMaintenanceWorker.runPeriodically(this)
-                else
-                    DatabaseMaintenanceWorker.cancelPeriodically(this)
             }
         }
     }

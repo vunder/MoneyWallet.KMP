@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.app.Activity
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -8,12 +10,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.app.TaskStackBuilder
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.application.ApplicationPreferencesViewModel
@@ -24,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ApplicationPreferencesContent() {
+    val localContext = LocalContext.current
     val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
     val language = viewModel.language.collectAsState()
@@ -33,12 +39,26 @@ fun ApplicationPreferencesContent() {
     Column(modifier = Modifier.fillMaxSize()) {
         ThemeComponent(
             value = theme,
-            onChange = viewModel::setTheme
+            onChange = {
+                viewModel.setTheme(it)
+                // Recreating app main activity when changing theme
+                TaskStackBuilder.create(localContext)
+                    .addNextIntent(Intent(localContext, MainActivity::class.java))
+                    .addNextIntent((localContext as Activity).intent)
+                    .startActivities()
+            }
         )
 
         LanguageComponent(
             value = language,
-            onChange = viewModel::setLanguage
+            onChange = {
+                viewModel.setLanguage(it)
+                // Just restarting activity when changing language
+                TaskStackBuilder.create(localContext)
+                    .addNextIntent(Intent(localContext, MainActivity::class.java))
+                    .addNextIntent((localContext as Activity).intent)
+                    .startActivities()
+            }
         )
 
         YearlyDashboardValuesComponent(
