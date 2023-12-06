@@ -389,7 +389,7 @@ class TransactionEditViewModel @Inject constructor(
         raiseMemo()
         mAmount = transaction.amount
         raiseAmount()
-        mAccount = mDatabase.accountDao[transaction.accountId]
+        mAccount = mDatabase.accountDao[transaction.accountId] ?: mDatabase.accountDao.first()
         viewModelScope.launch {
             raiseAccount()
         }
