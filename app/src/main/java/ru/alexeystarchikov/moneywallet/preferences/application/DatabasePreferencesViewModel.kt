@@ -78,4 +78,15 @@ class DatabasePreferencesViewModel @Inject constructor(
         BackupWorker.cancelAllSingle(context)
         BackupWorker.launchOnce(context, authenticator.authHeader)
     }
+
+    val autoRunDatabaseCheck
+        get() = preferenceAccessor.autoRunDatabaseCheckFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.autoRunDatabaseCheck
+        )
+
+    fun setAutoRunDatabaseCheck(value: Boolean) {
+        preferenceAccessor.autoRunDatabaseCheck = value
+    }
 }

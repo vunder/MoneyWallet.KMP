@@ -73,6 +73,8 @@ interface PreferenceAccessor {
     val autoBackupFlow: Flow<Boolean>
     var autoBackupPeriod: String
     val autoBackupPeriodFlow: Flow<String>
+    var autoRunDatabaseCheck: Boolean
+    val autoRunDatabaseCheckFlow: Flow<Boolean>
 
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
