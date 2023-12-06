@@ -14,7 +14,6 @@ import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.*
 import ru.alexeystarchikov.moneywallet.application.AppTracer
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
@@ -26,12 +25,7 @@ import kotlin.math.pow
 @AndroidEntryPoint
 class SettingsActivity :
     ComposableActivityBase(),
-// SingleFragmentActivity(),
-//    PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
     OnSharedPreferenceChangeListener {
-    @Inject
-    lateinit var cloudWrapper: CloudService
-
     @Inject
     lateinit var tracer: AppTracer
 
@@ -77,32 +71,6 @@ class SettingsActivity :
             onNavigateBack = { onBackPressedDispatcher.onBackPressed() })
     }
 
-//    override fun createFragment(): Fragment {
-//        return SettingsFragment()
-//    }
-
-//    override fun onPreferenceStartFragment(
-//        caller: PreferenceFragmentCompat,
-//        pref: Preference
-//    ): Boolean {
-//        // Instantiate the new Fragment
-//        val args = pref.extras
-//        val fragment = supportFragmentManager.fragmentFactory.instantiate(
-//            classLoader,
-//            pref.fragment ?: ""
-//        )
-//        fragment.arguments = args
-//        fragment.setTargetFragment(caller, 0)
-//        // Replace the existing Fragment with the new Fragment
-//        supportFragmentManager.commit {
-//            setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-//            replace(R.id.fragment_container, fragment)
-//            addToBackStack(null)
-//        }
-//        title = pref.title
-//        return true
-//    }
-
     @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
@@ -141,14 +109,5 @@ class SettingsActivity :
         } else {
             SynchronizationWorker.cancelPeriodically(this)
         }
-    }
-
-    private fun getDays(value: String?): Int {
-        when (value) {
-            "1day" -> return 1
-            "3days" -> return 3
-            "7days" -> return 7
-        }
-        return 1
     }
 }
