@@ -11,15 +11,11 @@ fun DatabasePreferencesContent() {
     Column(modifier = Modifier.fillMaxWidth()) {
         DatabaseBackupPreferencesContent()
 
-        PrefsDivider()
-
         DatabaseRestorePreferencesContent()
 
-        PrefsDivider()
+        DatabaseSavedBackupsPreferencesContent()
 
         DatabaseImportPreferencesContent()
-
-        PrefsDivider()
 
         DatabaseOtherPreferencesContent()
     }

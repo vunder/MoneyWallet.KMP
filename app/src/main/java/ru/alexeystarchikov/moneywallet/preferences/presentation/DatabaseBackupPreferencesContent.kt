@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
@@ -112,6 +113,7 @@ fun DatabaseBackupPreferencesContent() {
             }
         )
     }
+    PrefsDivider()
 }
 
 @Composable
