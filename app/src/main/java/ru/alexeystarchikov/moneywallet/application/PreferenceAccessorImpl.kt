@@ -380,7 +380,7 @@ class PreferenceAccessorImpl(
             }
         }
     override val autoBackupPeriodFlow: Flow<String>
-        get() = _autoBackupFlow.map { autoBackupPeriod }
+        get() = _autoBackupPeriodFlow.map { autoBackupPeriod }
 
     override var autoRunDatabaseCheck: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, true)
