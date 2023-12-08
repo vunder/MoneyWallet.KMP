@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.application
 
 import android.app.Activity
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,15 +10,23 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -35,6 +44,8 @@ class DatabasePreferencesViewModel @Inject constructor(
     private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase
 ) : ViewModel() {
+    val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
+
     val autoBackup
         get() = preferenceAccessor.autoBackupFlow.stateIn(
             viewModelScope,
@@ -88,5 +99,26 @@ class DatabasePreferencesViewModel @Inject constructor(
 
     fun setAutoRunDatabaseCheck(value: Boolean) {
         preferenceAccessor.autoRunDatabaseCheck = value
+    }
+
+    fun restoreDatabase(context: Context, path: String): Boolean {
+        val error = DatabaseHelper.checkDatabase(context, path)
+        if (error == DatabaseHelper.Error.NoError)
+            doDatabaseRestore(context, path)
+        dbRestoreError.update { error }
+        return error == DatabaseHelper.Error.NoError
+    }
+
+    private fun doDatabaseRestore(context: Context, path: String) {
+        preferenceAccessor.autoSyncEnabled = false
+        preferenceAccessor.syncEnabled = false
+        database.close()
+        SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
+        context.getDatabasePath(path)
+            .renameTo(context.getDatabasePath("moneywallet.sqlite"))
+        PreferencesHelper.readyToRestore(context)
+        PreferencesHelper.resetDashboard(context)
+        AppHelper.triggerRebirth(context, MainActivity::class.java)
+        SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
     }
 }

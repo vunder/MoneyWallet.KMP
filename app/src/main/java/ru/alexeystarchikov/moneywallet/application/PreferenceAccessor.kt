@@ -8,6 +8,7 @@ import java.util.UUID
 interface PreferenceAccessor {
     val isRussian: Boolean
 
+    // Security
     var passwordProtection: Boolean
     val passwordProtectionFlow: Flow<Boolean>
     var passwordPin: String
@@ -19,6 +20,7 @@ interface PreferenceAccessor {
     var lockInBackground: Boolean
     val lockInBackgroundFlow: Flow<Boolean>
 
+    // Application
     var theme: Theme
     val themeFlow: Flow<Theme>
     var language: String
@@ -28,6 +30,7 @@ interface PreferenceAccessor {
     var extendedPreferences: Boolean
     val extendedPreferencesFlow: Flow<Boolean>
 
+    // Transactions
     var preserveDecimals: Boolean
     val preserveDecimalsFlow: Flow<Boolean>
     var showTime: Boolean
@@ -53,6 +56,7 @@ interface PreferenceAccessor {
     var generateTransactionNumber: Boolean
     val generateTransactionNumberFlow: Flow<Boolean>
 
+    // QR
     var showQrScanIcon: Boolean
     val showQrScanIconFlow: Flow<Boolean>
     var fillSplitsFromReceipt: Boolean
@@ -62,6 +66,7 @@ interface PreferenceAccessor {
     var fnsPassword: String?
     val fnsPasswordFlow: Flow<String?>
 
+    // Confirmations
     var exitConfirmation: Boolean
     val exitConfirmationFlow: Flow<Boolean>
     var scheduledTransactionExecution: Boolean
@@ -69,12 +74,19 @@ interface PreferenceAccessor {
     var confirmChangesCancellation: Boolean
     val confirmChangesCancellationFlow: Flow<Boolean>
 
+    // Database
     var autoBackup: Boolean
     val autoBackupFlow: Flow<Boolean>
     var autoBackupPeriod: String
     val autoBackupPeriodFlow: Flow<String>
     var autoRunDatabaseCheck: Boolean
     val autoRunDatabaseCheckFlow: Flow<Boolean>
+
+    // Sync
+    var syncEnabled: Boolean
+    val syncEnabledFlow: Flow<Boolean>
+    var autoSyncEnabled: Boolean
+    val autoSyncEnabledFlow: Flow<Boolean>
 
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean

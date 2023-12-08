@@ -28,15 +28,20 @@ class PreferenceAccessorImpl(
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
+    // Security
     private val _passwordProtectionFlow = MutableStateFlow(0)
     private val _passwordPinFlow = MutableStateFlow(0)
     private val _useBiometricFlow = MutableStateFlow(0)
     private val _protectQuickInputFlow = MutableStateFlow(0)
     private val _lockInBackgroundFlow = MutableStateFlow(0)
+
+    // Application
     private val _themeFlow = MutableStateFlow(0)
     private val _languageFlow = MutableStateFlow(0)
     private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
     private val _extendedPreferencesFlow = MutableStateFlow(0)
+
+    // Transactions
     private val _preserveDecimalsFlow = MutableStateFlow(0)
     private val _showTimeFlow = MutableStateFlow(0)
     private val _dateFormatFlow = MutableStateFlow(0)
@@ -53,12 +58,22 @@ class PreferenceAccessorImpl(
     private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
+
+    // Confirmations
     private val _exitConfirmationFlow = MutableStateFlow(0)
     private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
     private val _confirmChangesCancellationFlow = MutableStateFlow(0)
+
+    // Database
     private val _autoBackupFlow = MutableStateFlow(0)
     private val _autoBackupPeriodFlow = MutableStateFlow(0)
     private val _autoRunDatabaseCheckFlow = MutableStateFlow(0)
+
+    // Sync
+    private val _syncEnabledFlow = MutableStateFlow(0)
+    private val _autoSyncEnabledFlow = MutableStateFlow(0)
+
+    // Analytics
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
@@ -328,6 +343,26 @@ class PreferenceAccessorImpl(
     override val fnsPasswordFlow: Flow<String?>
         get() = _fnsPasswordFlow.map { fnsPassword }
 
+    override var syncEnabled: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SYNC_ENABLED, value)
+            }
+        }
+    override val syncEnabledFlow: Flow<Boolean>
+        get() = _syncEnabledFlow.map { syncEnabled }
+
+    override var autoSyncEnabled: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.AUTO_SYNC, value)
+            }
+        }
+    override val autoSyncEnabledFlow: Flow<Boolean>
+        get() = _autoSyncEnabledFlow.map { autoSyncEnabled }
+
     override var exitConfirmation: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
         set(value) {
@@ -535,6 +570,8 @@ class PreferenceAccessorImpl(
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
+            PreferencesHelper.SYNC_ENABLED -> _syncEnabledFlow.update { it + 1 }
+            PreferencesHelper.AUTO_SYNC -> _autoSyncEnabledFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
