@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -27,9 +28,11 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -120,5 +123,24 @@ class DatabasePreferencesViewModel @Inject constructor(
         PreferencesHelper.resetDashboard(context)
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
+    }
+
+    private val _savedBackupsFlow = MutableStateFlow(emptyList<SavedBackupModel>())
+    val savedBackups = _savedBackupsFlow.asStateFlow()
+
+    fun refreshSavedBackups(context: Context) {
+        val savedFilesDir = File(context.filesDir.path + "/Copies")
+        if (savedFilesDir.exists()) {
+            _savedBackupsFlow.update {
+                savedFilesDir.list()?.map { name ->
+                    SavedBackupModel(
+                        name,
+                        File(savedFilesDir, name).length()
+                    )
+                } ?: emptyList()
+            }
+        } else {
+            _savedBackupsFlow.update { emptyList() }
+        }
     }
 }

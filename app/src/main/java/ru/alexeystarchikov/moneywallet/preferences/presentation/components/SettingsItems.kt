@@ -23,6 +23,7 @@ fun NameItem(text: String, enabled: Boolean = true) {
         ),
         textAlign = TextAlign.Start,
         overflow = TextOverflow.Ellipsis,
+        maxLines = 1
     )
 }
 
