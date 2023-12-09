@@ -135,6 +135,7 @@ class DatabasePreferencesViewModel @Inject constructor(
                 savedFilesDir.list()?.map { name ->
                     SavedBackupModel(
                         name,
+                        savedFilesDir.path,
                         File(savedFilesDir, name).length()
                     )
                 } ?: emptyList()
