@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,10 +60,26 @@ fun DatabaseSavedBackupsPreferencesContent() {
         var showDeleteFileDialog by remember { mutableStateOf(false) }
 
         if (showBottomSheet) {
+            val scope = rememberCoroutineScope()
+            val activity = LocalContext.current as Activity
+
             FileBottomSheetDialog(
                 filename = selectedFile.filename,
                 onBackup = {},
-                onUpload = {},
+                onUpload = {
+                    scope.launch {
+                        if (viewModel.initOneDrive(activity)) {
+                            val newFile = File(activity.cacheDir, selectedFile.filename)
+                            File(selectedFile.fullpath).apply {
+                                copyTo(newFile, true)
+                                delete()
+                            }
+                            viewModel.launchSavedBackupUpload(localContext, newFile.path)
+                        }
+                        showBottomSheet = false
+                        viewModel.refreshSavedBackups(localContext)
+                    }
+                },
                 onDelete = {
                     showBottomSheet = false
                     showDeleteFileDialog = true
@@ -75,7 +92,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                 filename = selectedFile.filename,
                 onConfirm = {
                     showDeleteFileDialog = false
-                    File(selectedFile.path, selectedFile.filename).delete()
+                    File(selectedFile.fullpath).delete()
                     viewModel.refreshSavedBackups(localContext)
                 },
                 onDismiss = { showDeleteFileDialog = false }

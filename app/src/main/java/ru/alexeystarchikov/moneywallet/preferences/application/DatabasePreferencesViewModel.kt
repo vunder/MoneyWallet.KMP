@@ -135,10 +135,11 @@ class DatabasePreferencesViewModel @Inject constructor(
         if (savedFilesDir.exists()) {
             _savedBackupsFlow.update {
                 savedFilesDir.list()?.map { name ->
+                    val file = File(savedFilesDir, name)
                     SavedBackupModel(
                         name,
-                        savedFilesDir.path,
-                        File(savedFilesDir, name).length()
+                        file.path,
+                        file.length()
                     )
                 }
                     ?.toPersistentList() ?: persistentListOf()
@@ -147,4 +148,7 @@ class DatabasePreferencesViewModel @Inject constructor(
             _savedBackupsFlow.update { persistentListOf() }
         }
     }
+
+    fun launchSavedBackupUpload(context: Context, filename: String) =
+        BackupWorker.launchOnce(context, filename, authenticator.authHeader)
 }
