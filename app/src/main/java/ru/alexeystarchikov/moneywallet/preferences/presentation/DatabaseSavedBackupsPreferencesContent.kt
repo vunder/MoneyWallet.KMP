@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -35,8 +37,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -44,6 +50,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.io.File
+import java.io.FileInputStream
+import java.io.InputStream
 
 @Composable
 fun DatabaseSavedBackupsPreferencesContent() {
@@ -60,14 +68,45 @@ fun DatabaseSavedBackupsPreferencesContent() {
         var showDeleteFileDialog by remember { mutableStateOf(false) }
 
         if (showBottomSheet) {
-            val scope = rememberCoroutineScope()
             val activity = LocalContext.current as Activity
 
             FileBottomSheetDialog(
                 filename = selectedFile.filename,
-                onBackup = {},
+                onBackup = {
+                    val savedFile = File(selectedFile.fullpath)
+                    val outputFile = File(activity.cacheDir, selectedFile.filename)
+                    // Encrypting data
+                    val encrypted = try {
+                        Log.d("db prefs", "save backup: encrypt start")
+                        FileInputStream(savedFile).use { inputStream ->
+                            outputFile.outputStream().use { outputStream ->
+                                Encryption.encrypt(
+                                    inputStream,
+                                    outputStream
+                                )
+                                Log.d("db prefs", "save backup: encrypt finish")
+                            }
+                        }
+                        savedFile.delete()
+                        true
+                    } catch (e: Exception) {
+                        if (outputFile.exists())
+                            outputFile.delete()
+                        CrashesHelper.logError(e, "DatabaseSavedBackupsPreferencesContent.encrypt")
+                        false
+                    }
+
+                    if (encrypted)
+                        CoroutineScope(Dispatchers.IO).launch {
+                            if (viewModel.initOneDrive(activity)) {
+                                viewModel.launchSavedBackupUpload(localContext, outputFile.path)
+                            }
+                            showBottomSheet = false
+                            viewModel.refreshSavedBackups(localContext)
+                        }
+                },
                 onUpload = {
-                    scope.launch {
+                    CoroutineScope(Dispatchers.IO).launch {
                         if (viewModel.initOneDrive(activity)) {
                             val newFile = File(activity.cacheDir, selectedFile.filename)
                             File(selectedFile.fullpath).apply {
@@ -135,9 +174,9 @@ fun SavedBackupComponent(name: String, size: Float, onClick: () -> Unit) {
 @Composable
 fun FileBottomSheetDialog(
     filename: String,
-    onBackup: (String) -> Unit,
-    onUpload: (String) -> Unit,
-    onDelete: (String) -> Unit,
+    onBackup: () -> Unit,
+    onUpload: () -> Unit,
+    onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val modalBottomSheetState = rememberModalBottomSheetState()
@@ -165,14 +204,16 @@ fun FileBottomSheetDialog(
         )
 
         Column(modifier = Modifier
-            .padding(16.dp)
+            .fillMaxWidth()
             .clickable {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
-                    onBackup(filename)
+                    onBackup()
                 }
-            }) {
+            }
+            .padding(16.dp)
+        ) {
             Row {
                 Icon(painterResource(id = R.drawable.ic_backup_black_24dp), null)
                 Text(
@@ -190,14 +231,16 @@ fun FileBottomSheetDialog(
             )
         }
         Column(modifier = Modifier
-            .padding(16.dp)
+            .fillMaxWidth()
             .clickable {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
-                    onUpload(filename)
+                    onUpload()
                 }
-            }) {
+            }
+            .padding(16.dp)
+        ) {
             Row {
                 Icon(painterResource(id = R.drawable.ic_cloud_download_black_24dp), null)
                 Text(
@@ -215,14 +258,16 @@ fun FileBottomSheetDialog(
             )
         }
         Column(modifier = Modifier
-            .padding(16.dp)
+            .fillMaxWidth()
             .clickable {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
-                    onDelete(filename)
+                    onDelete()
                 }
-            }) {
+            }
+            .padding(16.dp)
+        ) {
             Row {
                 Icon(Icons.Default.Delete, null)
                 Text(
