@@ -151,4 +151,6 @@ class DatabasePreferencesViewModel @Inject constructor(
 
     fun launchSavedBackupUpload(context: Context, filename: String) =
         BackupWorker.launchOnce(context, filename, authenticator.authHeader)
+
+    fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 }
