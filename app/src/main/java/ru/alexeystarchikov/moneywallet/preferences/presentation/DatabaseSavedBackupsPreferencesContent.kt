@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -13,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,28 +37,48 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.io.File
 
 @Composable
 fun DatabaseSavedBackupsPreferencesContent() {
     val viewModel: DatabasePreferencesViewModel = hiltViewModel()
-    viewModel.refreshSavedBackups(LocalContext.current)
+    val localContext = LocalContext.current
+    LaunchedEffect(true) {
+        viewModel.refreshSavedBackups(localContext)
+    }
     val savedBackups by viewModel.savedBackups.collectAsState()
 
     if (savedBackups.isNotEmpty()) {
         var showBottomSheet by remember { mutableStateOf(false) }
-        var selectedFilename by remember { mutableStateOf("") }
+        var selectedFile by remember { mutableStateOf(SavedBackupModel("", "", 0)) }
+        var showDeleteFileDialog by remember { mutableStateOf(false) }
 
         if (showBottomSheet) {
             FileBottomSheetDialog(
-                filename = selectedFilename,
+                filename = selectedFile.filename,
                 onBackup = {},
                 onUpload = {},
-                onDelete = {},
+                onDelete = {
+                    showBottomSheet = false
+                    showDeleteFileDialog = true
+                },
                 onDismiss = { showBottomSheet = false }
+            )
+        }
+        if (showDeleteFileDialog) {
+            DeleteFileDialog(
+                filename = selectedFile.filename,
+                onConfirm = {
+                    showDeleteFileDialog = false
+                    File(selectedFile.path, selectedFile.filename).delete()
+                    viewModel.refreshSavedBackups(localContext)
+                },
+                onDismiss = { showDeleteFileDialog = false }
             )
         }
 
@@ -72,7 +95,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                     name = it.filename,
                     size = it.length / 1024f,
                     onClick = {
-                        selectedFilename = it.filename
+                        selectedFile = it
                         showBottomSheet = true
                     }
                 )
@@ -196,6 +219,36 @@ fun FileBottomSheetDialog(
     }
 }
 
+@Composable
+fun DeleteFileDialog(
+    filename: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(id = R.string.prefs_database_saved_backups_file_delete_title)) },
+        text = {
+            Text(
+                text = stringResource(
+                    id = R.string.prefs_database_saved_backups_file_delete_message,
+                    filename
+                )
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(text = stringResource(id = R.string.prefs_database_saved_backups_file_delete_yes))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(id = R.string.dialog_no))
+            }
+        }
+    )
+}
+
 @Preview
 @Composable
 private fun PreviewSavedBackupComponent() {
@@ -210,13 +263,25 @@ private fun PreviewSavedBackupComponent() {
 
 @Preview
 @Composable
-fun PreviewFileBottomSheetDialog() {
+private fun PreviewFileBottomSheetDialog() {
     AppTheme {
         FileBottomSheetDialog(
             filename = "saved file.bak",
             onBackup = {},
             onUpload = {},
             onDelete = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDeleteFileDialog() {
+    AppTheme {
+        DeleteFileDialog(
+            filename = "File-to-delete.bak",
+            onConfirm = {},
             onDismiss = {}
         )
     }

@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -125,7 +127,7 @@ class DatabasePreferencesViewModel @Inject constructor(
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
     }
 
-    private val _savedBackupsFlow = MutableStateFlow(emptyList<SavedBackupModel>())
+    private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())
     val savedBackups = _savedBackupsFlow.asStateFlow()
 
     fun refreshSavedBackups(context: Context) {
@@ -138,10 +140,11 @@ class DatabasePreferencesViewModel @Inject constructor(
                         savedFilesDir.path,
                         File(savedFilesDir, name).length()
                     )
-                } ?: emptyList()
+                }
+                    ?.toPersistentList() ?: persistentListOf()
             }
         } else {
-            _savedBackupsFlow.update { emptyList() }
+            _savedBackupsFlow.update { persistentListOf() }
         }
     }
 }
