@@ -51,7 +51,7 @@ class DynamicsInCategoriesReportViewModel @Inject constructor(
         splitConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         applyAccountsFilter(splitConditions)
         applyReceiversFilter(splitConditions)
-        applyProjectsFilter(splitConditions, "Split.ProjectProjectID")
+        applyProjectsFilter(splitConditions, "Split")
         applyConfirmationFilter(splitConditions)
         val items = ArrayList<ChartItem>()
         val sdf = when (frequency) {
