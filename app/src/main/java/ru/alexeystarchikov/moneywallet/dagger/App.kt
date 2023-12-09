@@ -83,8 +83,8 @@ open class App : Application(),
     @Inject
     lateinit var mWrapper: CloudService
 
-    override fun getWorkManagerConfiguration() =
-        Configuration.Builder()
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .build()
 
