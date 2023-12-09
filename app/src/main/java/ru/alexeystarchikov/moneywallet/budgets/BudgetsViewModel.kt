@@ -61,8 +61,8 @@ class BudgetsViewModel @Inject constructor(
             if (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart && budget.lastUpdate!! < today
                 || budget.balance == null
             ) {
-                updateBalance(budget)
-                return@map BudgetUiModel.Empty
+                if (updateBalance(budget))
+                    return@map BudgetUiModel.Empty
             }
 
             val dateFormat = when (budget.type) {
@@ -157,12 +157,16 @@ class BudgetsViewModel @Inject constructor(
         _orderChangedFlow.update { it + 1 }
     }
 
-    private fun updateBalance(budget: Budget) {
+    private fun updateBalance(budget: Budget): Boolean {
         val balance =
             BudgetBalanceHelper.getBudgetBalance(budget, database)
-        budget.balance = balance
-        budget.lastUpdate =
-            Calendar.getInstance(Locale.getDefault()).time
-        database.budgetDao.update(budget)
+        if (balance != budget.balance) {
+            budget.balance = balance
+            budget.lastUpdate =
+                Calendar.getInstance(Locale.getDefault()).time
+            database.budgetDao.update(budget)
+            return true
+        }
+        return false
     }
 }
