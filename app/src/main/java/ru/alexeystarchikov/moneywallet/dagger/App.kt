@@ -20,18 +20,15 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
@@ -90,8 +87,8 @@ open class App : Application(),
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
-    override fun getWorkManagerConfiguration() =
-        Configuration.Builder()
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .build()
 

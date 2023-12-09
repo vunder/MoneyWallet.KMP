@@ -201,6 +201,16 @@ abstract class BasicCoroutineWorker(
                     value = e.stackTraceToString()
                 )
             )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = UUID.randomUUID(),
+                        parentId = work.id,
+                        name = "doWork.exception.stopReason",
+                        value = stopReason.toString()
+                    )
+                )
+            }
 
             onException(e)
 
