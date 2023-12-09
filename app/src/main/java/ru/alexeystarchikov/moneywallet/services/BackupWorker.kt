@@ -84,7 +84,6 @@ class BackupWorker @AssistedInject constructor(
         }
         val wrapper = OneDriveApiWrapper(authHeader)
         var uploadUrl = ""
-        var needDeleteFile = false
         var file: File? = null
 
         try {
@@ -96,10 +95,15 @@ class BackupWorker @AssistedInject constructor(
             // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
             val sourceFilename = inputData.getString(FILENAME)
             file = if (sourceFilename.isNullOrBlank()) {
-                needDeleteFile = true
                 val encryptedBackup =
                     File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
-                if (!DatabaseHelper.prepareDatabaseBackup(database, applicationContext, encryptedBackup, false)) {
+                if (!DatabaseHelper.prepareDatabaseBackup(
+                        database,
+                        applicationContext,
+                        encryptedBackup,
+                        false
+                    )
+                ) {
                     errorNotification(R.string.notifications_backup_error_database_prepare)
                     finishWithError(
                         wdb,
@@ -118,9 +122,7 @@ class BackupWorker @AssistedInject constructor(
             val fileLength = file!!.length().toInt()
             val quotaInfo = wrapper.getQuota()
             if (quotaInfo.remaining < fileLength) {
-                if (needDeleteFile) {
-                    file.delete()
-                }
+                file.delete()
                 quotaReachedErrorNotification(fileLength, quotaInfo.remaining)
                 finishWithError(wdb, work, "quotaInfo", "Quota limit reached")
                 return Result.failure(resultData)
@@ -137,8 +139,7 @@ class BackupWorker @AssistedInject constructor(
             val uploadSession = try {
                 wrapper.createUploadSession("/MoneyWallet/Backup", filename)
             } catch (e: Throwable) {
-                if (needDeleteFile)
-                    file.delete()
+                file.delete()
                 if (e is CancellationException)
                     notificationManager?.cancel(notificationId)
                 else
@@ -168,8 +169,7 @@ class BackupWorker @AssistedInject constructor(
                             fileLength
                         )
                     } catch (_: CancellationException) {
-                        if (needDeleteFile)
-                            file.delete()
+                        file.delete()
                         notificationManager?.cancel(notificationId)
                         wrapper.cancelUploadSession(uploadSession.uploadUrl)
                         finishWithError(wdb, work, "backup", "Task was cancelled")
@@ -184,9 +184,7 @@ class BackupWorker @AssistedInject constructor(
 //                                "bytesTransferred" to e.bytesTransferred.toString()
 //                            )
 //                            CrashesHelper.logError(e, properties, null)
-                            if (needDeleteFile) {
-                                file.delete()
-                            }
+                            file.delete()
                             finishWithError(wdb, work, "file-request.socket", e)
                             wrapper.cancelUploadSession(uploadSession.uploadUrl)
                             Result.retry()
@@ -202,9 +200,7 @@ class BackupWorker @AssistedInject constructor(
                                 val properties = hashMapOf("Source" to "Send part io exception")
                                 CrashesHelper.logError(e, properties)
                             }
-                            if (needDeleteFile) {
-                                file.delete()
-                            }
+                            file.delete()
                             finishWithError(wdb, work, "file-request", e)
                             Result.retry()
                         } else {
@@ -229,14 +225,11 @@ class BackupWorker @AssistedInject constructor(
             }
             finishNotification(filename, fileLength)
             setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
-            if (needDeleteFile) {
-                file.delete()
-            }
+            file.delete()
             finishWithSuccess(wdb, work, "backup", fileLength.toString())
             return Result.success(resultData)
         } catch (exception: Throwable) {
-            if (needDeleteFile)
-                file?.delete()
+            file?.delete()
             when (exception) {
                 is UnauthorizedException -> {
                     signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
