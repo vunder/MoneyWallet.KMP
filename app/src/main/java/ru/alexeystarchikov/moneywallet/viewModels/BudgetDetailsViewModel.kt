@@ -119,16 +119,13 @@ class BudgetDetailsViewModel @Inject constructor(
                 Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
                     .map { pagingData ->
                         val dateFormat = SimpleDateFormat(
-                            preferenceAccessor.transactionDateFormat,
+                            preferenceAccessor.dateFormat,
                             Locale.getDefault()
                         )
-                        val timeFormat = SimpleDateFormat(
-                            preferenceAccessor.transactionTimeFormat,
-                            Locale.getDefault()
-                        )
+                        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
                         val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
                         val timeProvider: ((Date) -> String) =
-                            if (preferenceAccessor.showTransactionTime) { date ->
+                            if (preferenceAccessor.showTime) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
                         val currentYear = DateTimeHelper.year

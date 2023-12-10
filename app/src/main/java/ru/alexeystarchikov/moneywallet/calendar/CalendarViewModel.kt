@@ -46,16 +46,16 @@ class CalendarViewModel @Inject constructor(
                     day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
                 )
                 val dateFormat = SimpleDateFormat(
-                    preferenceAccessor.transactionDateFormat,
+                    preferenceAccessor.dateFormat,
                     Locale.getDefault()
                 )
                 val timeFormat = SimpleDateFormat(
-                    preferenceAccessor.transactionTimeFormat,
+                    preferenceAccessor.timeFormat,
                     Locale.getDefault()
                 )
                 val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
                 val timeProvider: ((Date) -> String) =
-                    if (preferenceAccessor.showTransactionTime) { d -> timeFormat.format(d) } else { _ -> "" }
+                    if (preferenceAccessor.showTime) { d -> timeFormat.format(d) } else { _ -> "" }
                 val currentYear = DateTimeHelper.year
                 val yearProvider: ((Date) -> Int?) = {
                     val yearValue = it.getDateYear()

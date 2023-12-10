@@ -459,16 +459,16 @@ open class CustomReportViewModel @Inject constructor(
         }
         .map { list ->
             val dateFormat = SimpleDateFormat(
-                preferenceAccessor.transactionDateFormat,
+                preferenceAccessor.dateFormat,
                 Locale.getDefault()
             )
             val timeFormat = SimpleDateFormat(
-                preferenceAccessor.transactionTimeFormat,
+                preferenceAccessor.timeFormat,
                 Locale.getDefault()
             )
             val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
             val timeProvider: ((Date) -> String) =
-                if (preferenceAccessor.showTransactionTime) { date ->
+                if (preferenceAccessor.showTime) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
             val currentYear = DateTimeHelper.year

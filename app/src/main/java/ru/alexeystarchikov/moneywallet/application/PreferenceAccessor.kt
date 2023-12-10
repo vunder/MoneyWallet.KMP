@@ -37,6 +37,7 @@ interface PreferenceAccessor {
     val showTimeFlow: Flow<Boolean>
     var dateFormat: String
     val dateFormatFlow: Flow<String>
+    val timeFormat: String
     var transactionAutoFill: Boolean
     val transactionAutoFillFlow: Flow<Boolean>
     var autoFillingFields: String?
@@ -81,6 +82,8 @@ interface PreferenceAccessor {
     val autoBackupPeriodFlow: Flow<String>
     var autoRunDatabaseCheck: Boolean
     val autoRunDatabaseCheckFlow: Flow<Boolean>
+    var resetDatabaseSettings: String?
+    val resetDatabaseSettingsFlow: Flow<String?>
 
     // Sync
     var syncEnabled: Boolean
@@ -92,10 +95,6 @@ interface PreferenceAccessor {
     val isProVersion: Boolean
 
     val lastUsedAccountId: UUID
-    val transactionDateFormat: String
-    val showTransactionTime: Boolean
-    val transactionTimeFormat: String
-    val autogenerateTransactionNumber: Boolean
     var accountsOrder: List<UUID>
     var budgetsOrder: List<UUID>
 
@@ -115,6 +114,7 @@ interface PreferenceAccessor {
 //    val syncShowResults:Boolean
 //    val syncShowWithResultsOnly:Boolean
 
+    // Analytics
     var crashReports: Boolean
     val crashReportsFlow: Flow<Boolean>
     var autoSendCrashReports: Boolean

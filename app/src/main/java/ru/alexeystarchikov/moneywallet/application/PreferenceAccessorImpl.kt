@@ -68,6 +68,7 @@ class PreferenceAccessorImpl(
     private val _autoBackupFlow = MutableStateFlow(0)
     private val _autoBackupPeriodFlow = MutableStateFlow(0)
     private val _autoRunDatabaseCheckFlow = MutableStateFlow(0)
+    private val _resetDatabaseSettingsFlow = MutableStateFlow(0)
 
     // Sync
     private val _syncEnabledFlow = MutableStateFlow(0)
@@ -208,6 +209,9 @@ class PreferenceAccessorImpl(
         }
     override val dateFormatFlow: Flow<String>
         get() = _dateFormatFlow.map { dateFormat }
+
+    override val timeFormat: String
+        get() = "HH:mm"
 
     override var transactionAutoFill: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
@@ -427,6 +431,52 @@ class PreferenceAccessorImpl(
     override val autoRunDatabaseCheckFlow: Flow<Boolean>
         get() = _autoRunDatabaseCheckFlow.map { autoRunDatabaseCheck }
 
+    override var resetDatabaseSettings: String?
+        get() = _preferences.getString(PreferencesHelper.RESET_DATABASE_SETTINGS, null)
+        set(value) {
+            _preferences.edit {
+                if (value.isNullOrBlank())
+                    remove(PreferencesHelper.AUTORUN_DATABASE_CHECK)
+                else
+                    putString(PreferencesHelper.AUTORUN_DATABASE_CHECK, value)
+            }
+        }
+    override val resetDatabaseSettingsFlow: Flow<String?>
+        get() = _resetDatabaseSettingsFlow.map { resetDatabaseSettings }
+
+    override var crashReports: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, value)
+            }
+            appTracerConfigurator.setCrashReportEnabled(value)
+        }
+    override val crashReportsFlow: Flow<Boolean>
+        get() = _crashReportsFlow.map { crashReports }
+
+    override var autoSendCrashReports: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, value)
+            }
+            appTracerConfigurator.autoSendCrashReports(value)
+        }
+    override val autoSendCrashReportsFlow: Flow<Boolean>
+        get() = _autoSendCrashReportsFlow.map { autoSendCrashReports }
+
+    override var sendAnalytics: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ANALYTICS_ENABLED, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ANALYTICS_ENABLED, value)
+            }
+            appTracerConfigurator.setAnalyticsEnabled(value)
+        }
+    override val sendAnalyticsFlow: Flow<Boolean>
+        get() = _sendAnalyticsFlow.map { sendAnalytics }
+
     override val proVersionStatus: PurchaseStatus
         get() {
             if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
@@ -455,15 +505,6 @@ class PreferenceAccessorImpl(
 
     override val lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
-    override val transactionDateFormat: String
-        get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")!!
-            .replace("/", ".")
-    override val showTransactionTime: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
-    override val transactionTimeFormat: String
-        get() = "HH:mm"
-    override val autogenerateTransactionNumber: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
 
     override var accountsOrder: List<UUID>
         get() {
@@ -502,39 +543,6 @@ class PreferenceAccessorImpl(
                     remove(PreferencesHelper.BUDGETS_ORDER)
             }
         }
-
-    override var crashReports: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, value)
-            }
-            appTracerConfigurator.setCrashReportEnabled(value)
-        }
-    override val crashReportsFlow: Flow<Boolean>
-        get() = _crashReportsFlow.map { crashReports }
-
-    override var autoSendCrashReports: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.CRASH_REPORTS_AUTO_SEND, value)
-            }
-            appTracerConfigurator.autoSendCrashReports(value)
-        }
-    override val autoSendCrashReportsFlow: Flow<Boolean>
-        get() = _autoSendCrashReportsFlow.map { autoSendCrashReports }
-
-    override var sendAnalytics: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.ANALYTICS_ENABLED, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.ANALYTICS_ENABLED, value)
-            }
-            appTracerConfigurator.setAnalyticsEnabled(value)
-        }
-    override val sendAnalyticsFlow: Flow<Boolean>
-        get() = _sendAnalyticsFlow.map { sendAnalytics }
 
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
@@ -577,6 +585,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> _autoBackupPeriodFlow.update { it + 1 }
             PreferencesHelper.AUTORUN_DATABASE_CHECK -> _autoRunDatabaseCheckFlow.update { it + 1 }
+            PreferencesHelper.RESET_DATABASE_SETTINGS -> _resetDatabaseSettingsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }

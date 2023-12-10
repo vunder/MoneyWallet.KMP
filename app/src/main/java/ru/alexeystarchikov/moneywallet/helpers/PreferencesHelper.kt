@@ -51,7 +51,7 @@ object PreferencesHelper {
     const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
     const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
-    private const val RESET_DATABASE_SETTINGS = "clear_database"
+    const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val PRESERVE_DECIMALS = "preserve_decimals"
     const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
