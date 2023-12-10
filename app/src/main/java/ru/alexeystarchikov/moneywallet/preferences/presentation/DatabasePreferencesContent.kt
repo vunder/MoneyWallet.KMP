@@ -20,7 +20,7 @@ fun DatabasePreferencesContent() {
 
         DatabaseSavedBackupsPreferencesContent()
 
-        DatabaseImportPreferencesContent()
+        DatabaseImportExportPreferencesContent()
 
         DatabaseOtherPreferencesContent()
     }

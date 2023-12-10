@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun DatabaseImportPreferencesContent() {
+fun DatabaseImportExportPreferencesContent() {
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),
         icon = { Icon(painterResource(id = R.drawable.baseline_import_export_24), null) }
