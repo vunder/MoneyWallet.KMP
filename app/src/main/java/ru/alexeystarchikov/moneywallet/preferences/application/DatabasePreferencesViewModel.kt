@@ -153,4 +153,18 @@ class DatabasePreferencesViewModel @Inject constructor(
         BackupWorker.launchOnce(context, filename, authenticator.authHeader)
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
+
+    companion object {
+        const val DELETE_ALL_DATA = "DeleteAllData"
+        const val DELETE_ACCOUNTS = "DeleteAccounts"
+        const val DELETE_GROUP_OF_ACCOUNTS = "DeleteGroupOfAccounts"
+        const val DELETE_TRANSACTIONS = "DeleteTransactions"
+        const val DELETE_RECEIVERS = "DeleteReceivers"
+        const val DELETE_CATEGORIES = "DeleteCategories"
+        const val DELETE_PROJECTS = "DeleteProjects"
+        const val DELETE_SCHEDULED_TRANSACTION = "DeleteScheduledTransactions"
+        const val DELETE_BUDGETS = "DeleteBudgets"
+        const val DELETE_CURRENCIES = "DeleteCurrencies"
+        const val DELETE_IMAGES = "DeleteImages"
+    }
 }
