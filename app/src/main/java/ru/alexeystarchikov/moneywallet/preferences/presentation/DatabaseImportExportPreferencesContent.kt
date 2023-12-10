@@ -1,22 +1,31 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.content.Intent
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DatabaseImportExportPreferencesContent() {
+    val localContext = LocalContext.current
+
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),
         icon = { Icon(painterResource(id = R.drawable.baseline_import_export_24), null) }
     ) {
-        ImportFromCsvComponent()
+        ImportFromCsvComponent {
+            localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
+        }
+
         ExportToCsvComponent()
         ExportToExcelComponent()
     }
@@ -24,8 +33,12 @@ fun DatabaseImportExportPreferencesContent() {
 }
 
 @Composable
-fun ImportFromCsvComponent() {
-
+fun ImportFromCsvComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_database_import_from_csv_title),
+        description = stringResource(id = R.string.prefs_database_import_from_csv_summary),
+        onClick = onClick
+    )
 }
 
 @Composable
@@ -42,7 +55,7 @@ fun ExportToExcelComponent() {
 @Composable
 private fun PreviewImportFromCsvComponent() {
     AppTheme {
-        ImportFromCsvComponent()
+        ImportFromCsvComponent(onClick = {})
     }
 }
 
