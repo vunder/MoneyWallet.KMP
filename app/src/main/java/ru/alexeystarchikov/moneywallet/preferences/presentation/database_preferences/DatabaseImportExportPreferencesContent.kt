@@ -3,6 +3,10 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation.database_prefer
 import android.content.Intent
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,7 +30,13 @@ fun DatabaseImportExportPreferencesContent() {
             localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
         }
 
-        ExportToCsvComponent {}
+        var showCsvExportDialog by remember { mutableStateOf(false) }
+        if (showCsvExportDialog) {
+            ExportToCsvDialog(
+                onDismiss = {showCsvExportDialog = false}
+            )
+        }
+        ExportToCsvComponent {showCsvExportDialog = true}
 
         ExportToExcelComponent {}
     }
