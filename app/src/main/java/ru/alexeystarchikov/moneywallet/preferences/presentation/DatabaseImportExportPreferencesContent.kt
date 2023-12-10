@@ -26,8 +26,9 @@ fun DatabaseImportExportPreferencesContent() {
             localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
         }
 
-        ExportToCsvComponent()
-        ExportToExcelComponent()
+        ExportToCsvComponent {}
+
+        ExportToExcelComponent {}
     }
     PrefsDivider()
 }
@@ -42,13 +43,21 @@ fun ImportFromCsvComponent(onClick: () -> Unit) {
 }
 
 @Composable
-fun ExportToCsvComponent() {
-
+fun ExportToCsvComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_database_export_csv_title),
+        description = stringResource(id = R.string.prefs_database_export_csv_summary),
+        onClick = onClick
+    )
 }
 
 @Composable
-fun ExportToExcelComponent() {
-
+fun ExportToExcelComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_database_export_excel_title),
+        description = stringResource(id = R.string.prefs_database_export_excel_summary),
+        onClick = onClick
+    )
 }
 
 @Preview
@@ -63,7 +72,7 @@ private fun PreviewImportFromCsvComponent() {
 @Composable
 private fun PreviewExportToCsvComponent() {
     AppTheme {
-        ExportToCsvComponent()
+        ExportToCsvComponent(onClick = {})
     }
 }
 
@@ -71,6 +80,6 @@ private fun PreviewExportToCsvComponent() {
 @Composable
 private fun PreviewExportToExcelComponent() {
     AppTheme {
-        ExportToExcelComponent()
+        ExportToExcelComponent(onClick = {})
     }
 }
