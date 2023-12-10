@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Prefs
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.time.LocalDate
 
 @Composable
 fun DatabaseImportExportPreferencesContent() {
@@ -33,10 +34,12 @@ fun DatabaseImportExportPreferencesContent() {
         var showCsvExportDialog by remember { mutableStateOf(false) }
         if (showCsvExportDialog) {
             ExportToCsvDialog(
-                onDismiss = {showCsvExportDialog = false}
+                startDate = LocalDate.now(),
+                endDate = LocalDate.now(),
+                onDismiss = { showCsvExportDialog = false }
             )
         }
-        ExportToCsvComponent {showCsvExportDialog = true}
+        ExportToCsvComponent { showCsvExportDialog = true }
 
         ExportToExcelComponent {}
     }
