@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult

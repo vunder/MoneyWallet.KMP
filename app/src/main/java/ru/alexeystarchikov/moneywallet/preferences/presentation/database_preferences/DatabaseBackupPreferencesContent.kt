@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.app.Activity
 import android.content.Intent

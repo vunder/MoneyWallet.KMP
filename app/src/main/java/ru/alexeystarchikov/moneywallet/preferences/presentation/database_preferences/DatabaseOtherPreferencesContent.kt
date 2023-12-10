@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size

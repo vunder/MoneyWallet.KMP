@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.app.Activity
 import android.util.Log
@@ -51,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.io.File
 import java.io.FileInputStream
-import java.io.InputStream
 
 @Composable
 fun DatabaseSavedBackupsPreferencesContent() {
