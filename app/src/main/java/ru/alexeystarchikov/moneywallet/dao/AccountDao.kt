@@ -115,6 +115,10 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun first(): Account?
 
+    @Transaction
+    @Query("SELECT * FROM Account LIMIT 1")
+    abstract fun firstWithCurrency(): AccountWithCurrency?
+
     @get:Query("SELECT * FROM AccountsGroup")
     abstract val groups: Flow<List<AccountsGroup>>
 
