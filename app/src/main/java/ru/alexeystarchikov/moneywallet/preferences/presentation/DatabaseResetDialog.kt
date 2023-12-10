@@ -12,71 +12,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.DatabaseResetHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DatabaseResetDialog(
-    value: String?,
-    onConfirm: (String?) -> Unit,
+    helper: DatabaseResetHelper,
+    onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val checked = HashSet(value?.split(",".toRegex()) ?: emptySet())
-    var deleteAllData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_ALL_DATA)
-        )
-    }
-    var accountsData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_ACCOUNTS)
-        )
-    }
-    var groupsData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_GROUP_OF_ACCOUNTS)
-        )
-    }
-    var transactionsData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_TRANSACTIONS)
-        )
-    }
-    var imagesData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_IMAGES)
-        )
-    }
-    var receiversData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_RECEIVERS)
-        )
-    }
-    var categoriesData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_CATEGORIES)
-        )
-    }
-    var projectsData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_PROJECTS)
-        )
-    }
-    var scheduleData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_SCHEDULED_TRANSACTION)
-        )
-    }
-    var budgetsData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_BUDGETS)
-        )
-    }
-    var currenciesData by remember {
-        mutableStateOf(
-            checked.isEmpty() || checked.contains(DatabasePreferencesViewModel.DELETE_CURRENCIES)
-        )
-    }
+    var deleteAllData by remember { mutableStateOf(helper.allData) }
+    var accountsData by remember { mutableStateOf(helper.accountsData) }
+    var groupsData by remember { mutableStateOf(helper.groupsData) }
+    var transactionsData by remember { mutableStateOf(helper.transactionsData) }
+    var imagesData by remember { mutableStateOf(helper.imagesData) }
+    var receiversData by remember { mutableStateOf(helper.receiversData) }
+    var categoriesData by remember { mutableStateOf(helper.categoriesData) }
+    var projectsData by remember { mutableStateOf(helper.projectsData) }
+    var scheduleData by remember { mutableStateOf(helper.scheduleData) }
+    var budgetsData by remember { mutableStateOf(helper.budgetsData) }
+    var currenciesData by remember { mutableStateOf(helper.currenciesData) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -189,31 +144,19 @@ fun DatabaseResetDialog(
                                 || currenciesData
                         ),
                 onClick = {
-                    checked.clear()
-                    if (deleteAllData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_ALL_DATA)
-                    if (accountsData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_ACCOUNTS)
-                    if (groupsData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_GROUP_OF_ACCOUNTS)
-                    if (transactionsData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_TRANSACTIONS)
-                    if (imagesData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_IMAGES)
-                    if (receiversData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_RECEIVERS)
-                    if (categoriesData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_CATEGORIES)
-                    if (projectsData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_PROJECTS)
-                    if (scheduleData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_SCHEDULED_TRANSACTION)
-                    if (budgetsData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_BUDGETS)
-                    if (currenciesData)
-                        checked.add(DatabasePreferencesViewModel.DELETE_CURRENCIES)
+                    helper.allData = deleteAllData
+                    helper.accountsData = accountsData
+                    helper.groupsData = groupsData
+                    helper.transactionsData = transactionsData
+                    helper.imagesData = imagesData
+                    helper.receiversData = receiversData
+                    helper.categoriesData = categoriesData
+                    helper.projectsData = projectsData
+                    helper.scheduleData = scheduleData
+                    helper.budgetsData = budgetsData
+                    helper.currenciesData = currenciesData
 
-                    onConfirm(if (checked.size == 11) null else checked.joinToString(","))
+                    onConfirm()
                 }
             ) {
                 Text(text = stringResource(id = R.string.dialog_ok))
@@ -232,7 +175,7 @@ fun DatabaseResetDialog(
 private fun PreviewDatabaseResetDialog() {
     AppTheme {
         DatabaseResetDialog(
-            value = null,
+            helper = DatabaseResetHelper(),
             onConfirm = {},
             onDismiss = {}
         )

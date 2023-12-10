@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.preferences.application
 import android.app.Activity
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.sqlite.db.SupportSQLiteDatabase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -25,11 +27,15 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.preferences.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -154,17 +160,157 @@ class DatabasePreferencesViewModel @Inject constructor(
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
-    companion object {
-        const val DELETE_ALL_DATA = "DeleteAllData"
-        const val DELETE_ACCOUNTS = "DeleteAccounts"
-        const val DELETE_GROUP_OF_ACCOUNTS = "DeleteGroupOfAccounts"
-        const val DELETE_TRANSACTIONS = "DeleteTransactions"
-        const val DELETE_RECEIVERS = "DeleteReceivers"
-        const val DELETE_CATEGORIES = "DeleteCategories"
-        const val DELETE_PROJECTS = "DeleteProjects"
-        const val DELETE_SCHEDULED_TRANSACTION = "DeleteScheduledTransactions"
-        const val DELETE_BUDGETS = "DeleteBudgets"
-        const val DELETE_CURRENCIES = "DeleteCurrencies"
-        const val DELETE_IMAGES = "DeleteImages"
+    var resetSettings
+        get() = preferenceAccessor.resetDatabaseSettings
+        set(value) {
+            preferenceAccessor.resetDatabaseSettings = value
+        }
+
+    fun resetDatabase(helper: DatabaseResetHelper, context: Context) {
+        preferenceAccessor.autoSyncEnabled = false
+        preferenceAccessor.syncEnabled = false
+
+        if (helper.allData) {
+            database.close()
+            SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
+        } else {
+            try {
+                DatabaseHelper.DbHelper(
+                    context,
+                    context.getDatabasePath("moneywallet.sqlite").path,
+                    null,
+                    DB_VERSION
+                )
+                    .use { it.disableSync() }
+            } catch (e: Exception) {
+                CrashesHelper.logError(e, "DatabaseResetPreferenceDialogFragmentCompat.deprovision")
+            }
+
+            val db = database.openHelper.writableDatabase
+            db.beginTransaction()
+            if (helper.budgetsData) {
+                clearTable(db, "BudgetCategory")
+                clearTable(db, "BudgetAccount")
+                clearTable(db, "BudgetProject")
+                clearTable(db, "BudgetReceiver")
+                clearTable(db, "Budget")
+                preferenceAccessor.budgetsOrder = emptyList()
+            }
+            if (helper.categoriesData || helper.projectsData || helper.receiversData) {
+                if (!helper.transactionsData) {
+                    val sb = StringBuilder()
+                    if (helper.categoriesData) {
+                        sb.append("CategoryCategoryID=NULL")
+                    }
+                    if (helper.projectsData) {
+                        if (sb.isNotEmpty()) {
+                            sb.append(", ")
+                        }
+                        sb.append("ProjectProjectID=NULL")
+                    }
+                    if (sb.isNotEmpty()) {
+                        db.execSQL(String.format("Update Split SET %s", sb.toString()))
+                    }
+                    if (helper.receiversData) {
+                        if (sb.isNotEmpty()) {
+                            sb.append(", ")
+                        }
+                        sb.append("ReceiverReceiverID=NULL")
+                    }
+                    db.execSQL(String.format("Update `Transaction` SET %s", sb.toString()))
+                }
+                if (helper.scheduleData) {
+                    val sb = StringBuilder()
+                    if (helper.categoriesData) {
+                        sb.append("CategoryCategoryID=NULL")
+                    }
+                    if (helper.projectsData) {
+                        if (sb.isNotEmpty()) {
+                            sb.append(", ")
+                        }
+                        sb.append("ProjectProjectID=NULL")
+                    }
+                    if (sb.isNotEmpty()) {
+                        db.execSQL(String.format("Update ScheduledSplit SET %s", sb.toString()))
+                    }
+                    if (helper.receiversData) {
+                        if (sb.isNotEmpty()) {
+                            sb.append(", ")
+                        }
+                        sb.append("ReceiverReceiverID=NULL")
+                    }
+                    db.execSQL(String.format("Update ScheduledTransaction SET %s", sb.toString()))
+                }
+            }
+            if (helper.receiversData) {
+                clearTable(db, "Receiver")
+            }
+            if (helper.categoriesData) {
+                db.execSQL("UPDATE Category SET ParentCategoryCategoryID=NULL")
+                clearTable(db, "Category")
+            }
+            if (helper.projectsData) {
+                db.execSQL("UPDATE Project SET ParentProjectProjectID=NULL")
+                clearTable(db, "Project")
+            }
+            if (helper.transactionsData) {
+                clearTable(db, "TransactionImage")
+                clearTable(db, "TransactionLocation")
+                clearTable(db, "Split")
+                db.execSQL("UPDATE `Transaction` SET OtherTransactionTransactionID=NULL")
+                clearTable(db, "Transaction")
+            } else {
+                if (helper.imagesData) {
+                    clearTable(db, "TransactionImage")
+                }
+            }
+            if (helper.scheduleData) {
+                clearTable(db, "HistoryScheduledSplit")
+                clearTable(db, "HistoryScheduledTransaction")
+                clearTable(db, "ScheduledSplit")
+                clearTable(db, "ScheduledTransaction")
+            }
+            if (helper.groupsData) {
+                clearTable(db, "AccountGroupPair")
+                clearTable(db, "AccountsGroup")
+            }
+            if (helper.accountsData) {
+                clearTable(db, "Account")
+                preferenceAccessor.accountsOrder = emptyList()
+            }
+            if (helper.currenciesData) {
+                clearTable(db, "CurrencyRate")
+                clearTable(db, "Currency")
+            }
+            if (helper.transactionsData && !helper.accountsData) {
+                db.execSQL("UPDATE Account SET Balance=NULL;")
+            }
+            if (helper.transactionsData || helper.budgetsData) {
+                db.execSQL("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;")
+            }
+            db.endTransaction()
+            db.execSQL("VACUUM;")
+        }
+        PreferencesHelper.readyToRestore(context)
+        AppHelper.triggerRebirth(context, MainActivity::class.java)
+        Toast.makeText(
+            context,
+            R.string.prefs_database_reset_complete,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    private fun clearTable(db: SupportSQLiteDatabase, tableName: String) {
+        db.execSQL(String.format("DELETE FROM `%s`", tableName))
+        db.query("SELECT * FROM sqlite_sequence WHERE name=?", arrayOf<Any>(tableName))
+            .use { cursor ->
+                if (cursor.moveToNext()) db.execSQL(
+                    "UPDATE sqlite_sequence SET seq=0 WHERE name=?",
+                    arrayOf<Any>(tableName)
+                ) else db.execSQL(
+                    "INSERT INTO sqlite_sequence (name, seq) VALUES (?, 0)",
+                    arrayOf<Any>(tableName)
+                )
+            }
     }
 }

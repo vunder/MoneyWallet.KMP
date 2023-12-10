@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.DatabaseResetHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -92,7 +93,34 @@ fun DatabaseOtherPreferencesContent() {
             )
         }
 
-        ResetDatabaseComponent {}
+        var showDatabaseResetDialog by remember { mutableStateOf(false) }
+        var showResetProgress by remember { mutableStateOf(false) }
+        if (showDatabaseResetDialog) {
+            val helper = DatabaseResetHelper().apply {
+                value = viewModel.resetSettings
+            }
+            DatabaseResetDialog(
+                helper = helper,
+                onConfirm = {
+                    showDatabaseResetDialog = false
+                    showResetProgress = true
+                    viewModel.resetSettings = helper.value
+                    viewModel.resetDatabase(helper, localContext)
+                    showResetProgress = false
+                },
+                onDismiss = { showDatabaseResetDialog = false }
+            )
+        }
+
+        Box {
+            if (showResetProgress)
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(65.dp)
+                        .align(Alignment.Center)
+                )
+            ResetDatabaseComponent { showDatabaseResetDialog = true }
+        }
     }
 }
 
