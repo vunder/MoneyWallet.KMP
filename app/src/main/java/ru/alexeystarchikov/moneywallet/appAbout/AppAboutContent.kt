@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
@@ -87,8 +88,14 @@ fun AppAboutContent(
                         )
                         Text(
                             fontSize = 18.sp,
-                            text = stringResource(R.string.full_version)
+                            text = BuildConfig.VERSION_NAME
                         )
+                        Row {
+                            Text(
+                                style = MaterialTheme.typography.bodySmall,
+                                text = "Build for: ${BuildConfig.FLAVOR}"
+                            )
+                        }
                         Text(
                             modifier = Modifier.padding(top = 8.dp),
                             fontSize = 12.sp,
