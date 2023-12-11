@@ -18,32 +18,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
 import com.maxkeppeler.sheets.calendar.CalendarDialog
 import com.maxkeppeler.sheets.calendar.models.CalendarConfig
 import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.CheckboxRow
+import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () -> Unit) {
-    var allAccounts by remember { mutableStateOf(true) }
+fun ExportToCsvDialog(onDismiss: () -> Unit) {
+    val viewModel: ExportToCsvViewModel = hiltViewModel()
+    val allAccounts by viewModel.allAccounts.collectAsState()
     val startDateRangeState = rememberUseCaseState(visible = false)
     val endDateRangeState = rememberUseCaseState(visible = false)
-    var startDateState by remember { mutableStateOf(startDate) }
-    var endDateState by remember { mutableStateOf(endDate) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -52,29 +50,20 @@ fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () ->
                 CheckboxRow(
                     name = stringResource(id = R.string.prefs_database_export_csv_all_accounts),
                     checked = allAccounts,
-                    onCheckedChange = { allAccounts = it }
+                    onCheckedChange = { viewModel.setAllAccounts(it) }
                 )
 
-                Spacer(modifier = Modifier.size(16.dp))
+                if (!allAccounts) {
+                    val accounts by viewModel.accounts.collectAsState(initial = emptyList())
+                    val selectedAccount by viewModel.selectedAccount.collectAsState()
 
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = stringResource(id = R.string.AccountText))
-                        Text(text = "$123.54")
-                    }
-                    FilledTonalButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { /*TODO*/ }
-                    ) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = "<account>",
-                            textAlign = TextAlign.Start
-                        )
-                    }
+                    Spacer(modifier = Modifier.size(16.dp))
+
+                    AccountSelectComponent(
+                        selectedAccount = selectedAccount,
+                        accounts = accounts,
+                        onSelect = { viewModel.setSelectedAccount(it) }
+                    )
                 }
 
                 Spacer(modifier = Modifier.size(16.dp))
@@ -109,7 +98,7 @@ fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () ->
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                startDateState.toString(),
+                                viewModel.startDate.toString(),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -125,7 +114,7 @@ fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () ->
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                endDateState.toString(),
+                                viewModel.endDate.toString(),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -133,15 +122,15 @@ fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () ->
 
                     CalendarDialog(
                         state = startDateRangeState,
-                        selection = CalendarSelection.Date(selectedDate = startDateState) {
-                            startDateState = it
+                        selection = CalendarSelection.Date(selectedDate = viewModel.startDate) {
+                            viewModel.startDate = it
                         },
                         config = CalendarConfig(monthSelection = true, yearSelection = true)
                     )
                     CalendarDialog(
                         state = endDateRangeState,
-                        selection = CalendarSelection.Date(selectedDate = endDateState) {
-                            endDateState = it
+                        selection = CalendarSelection.Date(selectedDate = viewModel.endDate) {
+                            viewModel.endDate = it
                         },
                         config = CalendarConfig(monthSelection = true, yearSelection = true)
                     )
@@ -166,8 +155,6 @@ fun ExportToCsvDialog(startDate: LocalDate, endDate: LocalDate, onDismiss: () ->
 private fun PreviewExportToCsv() {
     AppTheme {
         ExportToCsvDialog(
-            startDate = LocalDate.now().minusDays(1),
-            endDate = LocalDate.now().plusDays(2),
             onDismiss = {}
         )
     }

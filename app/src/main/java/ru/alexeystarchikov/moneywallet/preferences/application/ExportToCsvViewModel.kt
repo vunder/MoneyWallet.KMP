@@ -1,0 +1,66 @@
+package ru.alexeystarchikov.moneywallet.preferences.application
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+
+@HiltViewModel
+class ExportToCsvViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase
+) : ViewModel() {
+    private val _allAccountsFlow = MutableStateFlow(true)
+    val allAccounts = _allAccountsFlow.asStateFlow()
+    fun setAllAccounts(value: Boolean) =
+        _allAccountsFlow.update { value }
+
+    val accounts = database.accountRepo.allWithCurrencyAndBalance
+
+    private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
+    val selectedAccount = combine(
+        _selectedAccount,
+        accounts
+    ) { selected, all ->
+        selected ?: all.first()
+    }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            database.accountDao.firstWithCurrency()!!
+        )
+
+    fun setSelectedAccount(value: AccountWithCurrency) =
+        _selectedAccount.update { value }
+
+    private var _startDate: LocalDate? = null
+    var startDate: LocalDate
+        get() = _startDate ?: if (database.transactionDao.noTransactions())
+            LocalDate.now()
+        else
+            database.transactionDao.minDate()?.toInstant()?.atZone(ZoneId.systemDefault())
+                ?.toLocalDate() ?: LocalDate.now()
+        set(value) {
+            _startDate = value
+        }
+
+    private var _endDate: LocalDate? = null
+    var endDate: LocalDate
+        get() = _endDate ?: if (database.transactionDao.noTransactions())
+            LocalDate.now()
+        else
+            database.transactionDao.maxDate()?.toInstant()?.atZone(ZoneId.systemDefault())
+                ?.toLocalDate() ?: LocalDate.now()
+        set(value) {
+            _endDate = value
+        }
+}
