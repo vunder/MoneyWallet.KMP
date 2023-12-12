@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 
 @Composable
-fun AccountSelectComponent(
+fun AccountFieldComponent(
     selectedAccount: AccountWithCurrency,
     accounts: List<AccountWithCurrency>,
     onSelect: (AccountWithCurrency) -> Unit
@@ -40,10 +38,10 @@ fun AccountSelectComponent(
             Text(text = selectedAccount.currency.amountToText(selectedAccount.account.balance))
         }
         Box(modifier = Modifier.fillMaxWidth()) {
-            var dropDownExpanded by remember { mutableStateOf(false) }
+            var showAccountSelector by remember { mutableStateOf(false) }
 
             FilledTonalButton(
-                onClick = { /*TODO*/ }
+                onClick = { showAccountSelector = true }
             ) {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
@@ -52,27 +50,15 @@ fun AccountSelectComponent(
                 )
             }
 
-            DropdownMenu(
-                expanded = dropDownExpanded,
-                onDismissRequest = { dropDownExpanded = false }) {
-                accounts.forEach {
-                    DropdownMenuItem(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(text = it.account.name)
-                                Text(text = it.currency.amountToText(it.account.balance))
-                            }
-                        },
-                        onClick = {
-                            dropDownExpanded = false
-                            onSelect(it)
-                        }
-                    )
-                }
+            if (showAccountSelector) {
+                AccountSelectDialog(
+                    accounts = accounts.filter { it.account.id != selectedAccount.account.id },
+                    onSelect = {
+                        showAccountSelector = false
+                        onSelect(it)
+                    },
+                    onDismiss = { showAccountSelector = false }
+                )
             }
         }
     }
@@ -82,7 +68,7 @@ fun AccountSelectComponent(
 @Composable
 private fun PreviewAccountSelectComponent() {
     AppTheme {
-        AccountSelectComponent(
+        AccountFieldComponent(
             selectedAccount = AccountWithCurrency().apply {
                 account = Account(name = "My account", balance = BigDecimal(103.2))
                 currency = Currency(suffix = "p.")

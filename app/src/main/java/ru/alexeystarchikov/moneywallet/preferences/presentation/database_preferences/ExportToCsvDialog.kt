@@ -32,7 +32,7 @@ import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.CheckboxRow
-import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectComponent
+import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,10 +59,10 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
 
                     Spacer(modifier = Modifier.size(16.dp))
 
-                    AccountSelectComponent(
+                    AccountFieldComponent(
                         selectedAccount = selectedAccount,
                         accounts = accounts,
-                        onSelect = { viewModel.setSelectedAccount(it) }
+                        onSelect = viewModel::setSelectedAccount
                     )
                 }
 
