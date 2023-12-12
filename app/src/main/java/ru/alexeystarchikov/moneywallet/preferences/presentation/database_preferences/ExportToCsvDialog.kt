@@ -20,6 +20,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,6 +45,7 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
     val allAccounts by viewModel.allAccounts.collectAsState()
     val startDateRangeState = rememberUseCaseState(visible = false)
     val endDateRangeState = rememberUseCaseState(visible = false)
+    var showDataFormatDialog by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -120,6 +124,11 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
                         }
                     }
 
+                    if (showDataFormatDialog) {
+                        ExportDataFormatDialog(
+                            onDismiss = { showDataFormatDialog = false }
+                        )
+                    }
                     CalendarDialog(
                         state = startDateRangeState,
                         selection = CalendarSelection.Date(selectedDate = viewModel.startDate) {
