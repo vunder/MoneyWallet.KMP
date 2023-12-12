@@ -34,7 +34,7 @@
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
     <string name="currency_save_error_parse_rate">Cannot parse rate value %1$s</string>
-    <string name="currency_set_as_current">Set as main currency</string>
+    <string name="currency_set_as_current">Set as primary currency</string>
     <string name="currency_set_as_current_message">Are you sure to set "%1$s" as current currency (rates of all currencies will be recalculated)?</string>
     <string name="currency_transfer">Currency transfer</string>
     <string name="currency_transfer_source">From currency</string>
@@ -643,7 +643,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
     <string name="account_details_exchange_rate">Exchange rate</string>
-    <string name="account_details_exchange_rate_balance">Balance in main currency</string>
+    <string name="account_details_exchange_rate_balance">Balance in primary currency</string>
     <string name="account_details_debit_card_overdraft">Overdraft</string>
     <string name="account_details_debit_card_available_balance">Available balance</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
@@ -731,7 +731,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="review_title_year_incomes">This year incomes</string>
     <string name="review_title_year_expenses">This year expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
-    <string name="review_main_currency_null_title">Main currency is not available</string>
+    <string name="review_main_currency_null_title">Primary currency is not available</string>
     <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
     <!-- Category editor -->

@@ -632,7 +632,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="account_details_deposit_end_date">Datum splatnosti vkladu</string>
     <string name="account_details_description">Popis</string>
     <string name="account_details_exchange_rate">Směnný kurz</string>
-    <string name="account_details_exchange_rate_balance">Balance in main currency</string>
+    <string name="account_details_exchange_rate_balance">Balance in primary currency</string>
     <string name="account_details_debit_card_overdraft">Přečerpání</string>
     <string name="account_details_debit_card_available_balance">Disponibilní zůstatek</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
@@ -720,7 +720,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="review_title_year_incomes">This year incomes</string>
     <string name="review_title_year_expenses">This year expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
-    <string name="review_main_currency_null_title">Main currency is not available</string>
+    <string name="review_main_currency_null_title">Primary currency is not available</string>
     <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
     <!-- Category editor -->
