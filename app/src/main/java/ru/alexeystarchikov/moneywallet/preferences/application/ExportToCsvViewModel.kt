@@ -7,8 +7,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import java.time.LocalDate
@@ -17,7 +19,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExportToCsvViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     val allAccounts = _allAccountsFlow.asStateFlow()
@@ -25,6 +28,13 @@ class ExportToCsvViewModel @Inject constructor(
         _allAccountsFlow.update { value }
 
     val accounts = database.accountRepo.allWithCurrencyAndBalance
+        .map { list ->
+            val showClosedAccounts = preferenceAccessor.showClosedAccounts
+            val preserveDecimals = preferenceAccessor.preserveDecimals
+            list
+                .filter { showClosedAccounts || it.account.isOpen }
+                .onEach { it.currency.setPreserveDecimals(preserveDecimals) }
+        }
 
     private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
     val selectedAccount = combine(

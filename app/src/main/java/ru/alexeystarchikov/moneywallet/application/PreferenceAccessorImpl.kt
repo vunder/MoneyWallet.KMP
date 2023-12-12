@@ -79,6 +79,8 @@ class PreferenceAccessorImpl(
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
 
+    private val _showClosedAccountsFlow = MutableStateFlow(0)
+
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
@@ -544,6 +546,17 @@ class PreferenceAccessorImpl(
             }
         }
 
+    override var showClosedAccounts: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, value)
+            }
+            appTracerConfigurator.setAnalyticsEnabled(value)
+        }
+    override val showClosedAccountsFlow: Flow<Boolean>
+        get() = _showClosedAccountsFlow.map { showClosedAccounts }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -589,6 +602,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
+            PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
         }
     }
 }

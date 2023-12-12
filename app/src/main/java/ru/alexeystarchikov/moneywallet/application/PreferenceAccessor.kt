@@ -97,6 +97,8 @@ interface PreferenceAccessor {
     val lastUsedAccountId: UUID
     var accountsOrder: List<UUID>
     var budgetsOrder: List<UUID>
+    var showClosedAccounts: Boolean
+    val showClosedAccountsFlow: Flow<Boolean>
 
 //    var exportDateFormat: String
 //    var exportDecimalSeparator: String

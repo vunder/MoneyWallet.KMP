@@ -52,7 +52,7 @@ fun AccountFieldComponent(
 
             if (showAccountSelector) {
                 AccountSelectDialog(
-                    accounts = accounts.filter { it.account.id != selectedAccount.account.id },
+                    accounts = accounts,
                     onSelect = {
                         showAccountSelector = false
                         onSelect(it)
