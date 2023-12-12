@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import android.util.Log
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -36,6 +35,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
+@Stable
 @HiltViewModel
 class CurrencyViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -43,8 +43,7 @@ class CurrencyViewModel @Inject constructor(
 ) : ViewModel() {
     private var _currencyId: UUID = emptyGuid()
     private val _currencyNameFlow = MutableStateFlow("")
-    val currencyName
-        get() = _currencyNameFlow.asStateFlow()
+    val currencyName = _currencyNameFlow.asStateFlow()
 
     private val _isoCodeFlow = MutableStateFlow("")
     val isoCode
@@ -78,8 +77,10 @@ class CurrencyViewModel @Inject constructor(
                 .map { it.toPersistentList() }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 
-    fun setCurrencyName(value: String) =
+    fun setCurrencyName(value: String) {
+        Log.d("", "setCurrencyName=$value")
         _currencyNameFlow.update { value }
+    }
 
     fun setIsoCode(value: String) =
         _isoCodeFlow.update { value }

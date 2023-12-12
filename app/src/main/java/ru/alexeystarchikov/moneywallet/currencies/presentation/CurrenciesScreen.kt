@@ -19,9 +19,11 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 
 @Composable
-fun CurrenciesScreen(navController: NavHostController) {
+fun CurrenciesScreen(
+    navController: NavHostController,
+    snackbarHostState: SnackbarHostState
+) {
     Log.d("", "composable CurrenciesScreen")
-    val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
