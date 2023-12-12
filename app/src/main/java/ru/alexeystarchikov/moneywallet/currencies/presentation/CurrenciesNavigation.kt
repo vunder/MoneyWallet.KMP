@@ -4,11 +4,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -27,7 +29,10 @@ fun CurrenciesNavigation(
         startDestination = startDestination
     ) {
         composable(route = Screen.CurrenciesScreen.route) {
-            CurrenciesScreen(navController)
+            CurrenciesScreen(
+                navController = navController,
+                snackbarHostState = snackbarHostState
+            )
         }
 
         composable(
@@ -42,9 +47,12 @@ fun CurrenciesNavigation(
         ) { backStackEntry ->
             val currencyId =
                 backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
+            val viewModel = hiltViewModel<CurrencyViewModel>()
+            viewModel.setCurrencyId(currencyId)
 
             CurrencyEditScreen(
-                currencyId = currencyId,
+                viewModel = viewModel,
+                snackbarHostState = snackbarHostState,
                 onGoBack = { navController.popBackStack() }
             )
         }

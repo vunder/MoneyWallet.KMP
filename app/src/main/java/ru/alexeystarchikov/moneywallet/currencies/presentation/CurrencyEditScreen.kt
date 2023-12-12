@@ -7,37 +7,29 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
-import java.util.UUID
 
 @Composable
 fun CurrencyEditScreen(
-    currencyId: UUID,
+    viewModel: CurrencyViewModel,
+    snackbarHostState: SnackbarHostState,
     onGoBack:() -> Unit
 ) {
-    val viewModel = hiltViewModel<CurrencyViewModel>()
-    viewModel.setCurrencyId(currencyId)
+    val currencies = viewModel.currencies.collectAsState()
+    val currencyName = viewModel.currencyName.collectAsState()
+    val isoCode = viewModel.isoCode.collectAsState()
+    val suffix = viewModel.suffix.collectAsState()
+    val prefixOrSuffix = viewModel.prefixOrSuffix.collectAsState()
+    val digits = viewModel.digits.collectAsState()
+    val rate = viewModel.rate.collectAsState()
+    val rateUpdateStatus = viewModel.rateUpdateStatus.collectAsState()
+    Log.d("CurrencyFragment", "rateUpdateStatus=${rateUpdateStatus.value}")
 
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    val currencies by viewModel.currencies.collectAsState()
-    val currencyName by viewModel.currencyName.collectAsState()
-    val isoCode by viewModel.isoCode.collectAsState()
-    val suffix by viewModel.suffix.collectAsState()
-    val prefixOrSuffix by viewModel.prefixOrSuffix.collectAsState()
-    val digits by viewModel.digits.collectAsState()
-    val rate by viewModel.rate.collectAsState()
-    val rateUpdateStatus by viewModel.rateUpdateStatus.collectAsState()
-    Log.d("CurrencyFragment", "rateUpdateStatus=$rateUpdateStatus")
-
-    when (rateUpdateStatus) {
+    when (rateUpdateStatus.value) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rate)
             LaunchedEffect(true) {
@@ -61,7 +53,7 @@ fun CurrencyEditScreen(
         is RateUpdateEvent.NotFound -> {
             LaunchedEffect(true) {
                 snackbarHostState.showSnackbar(
-                    message = "Rate for $isoCode not found",
+                    message = "Rate for ${isoCode.value} not found",
                     duration = SnackbarDuration.Long
                 )
             }

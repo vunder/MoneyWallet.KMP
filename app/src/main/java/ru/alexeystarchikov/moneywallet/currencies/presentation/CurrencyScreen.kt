@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,18 +51,18 @@ import kotlin.math.max
 fun CurrencyScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
-    currencies: PersistentList<CurrencyInfo>,
-    name: String,
+    currencies: State<PersistentList<CurrencyInfo>>,
+    name: State<String>,
     onNameChange: (String) -> Unit,
-    isoCode: String,
+    isoCode: State<String>,
     onIsoCodeChange: (String) -> Unit,
-    suffix: String,
+    suffix: State<String>,
     onSuffixChange: (String) -> Unit,
-    prefixOrSuffix: Boolean,
+    prefixOrSuffix: State<Boolean>,
     onPrefixOrSuffixChange: (Boolean) -> Unit,
-    digits: Int,
+    digits: State<Int>,
     onDigitsChange: (Int) -> Unit,
-    rate: Double,
+    rate: State<Double>,
     onRateChange: (Double) -> Unit,
     onRateRefresh: () -> Unit,
     onSave: () -> Unit
@@ -76,9 +77,9 @@ fun CurrencyScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                emptyNameError = name.isBlank()
-                emptyIsoCodeError = isoCode.isBlank()
-                emptySuffixError = suffix.isBlank()
+                emptyNameError = name.value.isBlank()
+                emptyIsoCodeError = isoCode.value.isBlank()
+                emptySuffixError = suffix.value.isBlank()
                 if (!emptyNameError && !emptyIsoCodeError && !emptySuffixError && !hasRateError)
                     onSave()
             }) {
@@ -93,15 +94,15 @@ fun CurrencyScreen(
         var selectedDigitIndex by remember {
             mutableIntStateOf(
                 max(
-                    0, when (digits) {
+                    0, when (digits.value) {
                         6 -> 3
                         8 -> 4
-                        else -> digits - 1
+                        else -> digits.value - 1
                     }
                 )
             )
         }
-        var exchangeRateText by remember(rate) { mutableStateOf(rate.toString()) }
+        var exchangeRateText by remember(rate.value) { mutableStateOf(rate.value.toString()) }
         val selectCurrencyItem = { info: CurrencyInfo ->
             emptyNameError = info.name.isBlank()
             emptyIsoCodeError = info.code.isBlank()
@@ -111,7 +112,7 @@ fun CurrencyScreen(
                 emptySuffixError = info.suffix.isBlank()
                 onSuffixChange(info.suffix)
             } else {
-                emptySuffixError = suffix.isBlank()
+                emptySuffixError = suffix.value.isBlank()
             }
         }
 
@@ -119,17 +120,17 @@ fun CurrencyScreen(
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_name),
-                value = name,
+                value = name.value,
                 onValueChange = {
                     emptyNameError = it.isBlank()
                     onNameChange(it)
                 },
-                suggestions = currencies,
-                onQuery = { it.name.contains(name, ignoreCase = true) },
+                suggestions = currencies.value,
+                onQuery = { it.name.contains(name.value, ignoreCase = true) },
                 onItemClick = selectCurrencyItem,
                 itemContent = {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = it.name.highlight(name))
+                        Text(text = it.name.highlight(name.value))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -154,13 +155,13 @@ fun CurrencyScreen(
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_iso_code),
-                value = isoCode,
+                value = isoCode.value,
                 onValueChange = {
                     emptyIsoCodeError = it.isBlank()
                     onIsoCodeChange(it.uppercase())
                 },
-                suggestions = currencies,
-                onQuery = { it.code.contains(isoCode, ignoreCase = true) },
+                suggestions = currencies.value,
+                onQuery = { it.code.contains(isoCode.value, ignoreCase = true) },
                 onItemClick = selectCurrencyItem,
                 itemContent = {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -170,7 +171,7 @@ fun CurrencyScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = it.code.highlight(template = isoCode),
+                                text = it.code.highlight(template = isoCode.value),
                                 fontWeight = FontWeight.Bold
                             )
                             Text(text = it.suffix)
@@ -189,7 +190,7 @@ fun CurrencyScreen(
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
-                value = suffix,
+                value = suffix.value,
                 onValueChange = {
                     emptySuffixError = it.isBlank()
                     onSuffixChange(it)
@@ -217,8 +218,8 @@ fun CurrencyScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .selectable(
-                        selected = prefixOrSuffix,
-                        onClick = { onPrefixOrSuffixChange(!prefixOrSuffix) },
+                        selected = prefixOrSuffix.value,
+                        onClick = { onPrefixOrSuffixChange(!prefixOrSuffix.value) },
                         role = Role.Switch
                     )
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -227,10 +228,10 @@ fun CurrencyScreen(
             ) {
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
-                    text = stringResource(id = if (prefixOrSuffix) R.string.currency_use_prefix else R.string.currency_use_suffix)
+                    text = stringResource(id = if (prefixOrSuffix.value) R.string.currency_use_prefix else R.string.currency_use_suffix)
                 )
                 Switch(
-                    checked = prefixOrSuffix,
+                    checked = prefixOrSuffix.value,
                     onCheckedChange = null
                 )
             }
@@ -314,7 +315,7 @@ fun CurrencyScreen(
                 ),
                 singleLine = true,
                 trailingIcon = {
-                    IconButton(onClick = onRateRefresh, enabled = isoCode.isNotBlank()) {
+                    IconButton(onClick = onRateRefresh, enabled = isoCode.value.isNotBlank()) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = null,
