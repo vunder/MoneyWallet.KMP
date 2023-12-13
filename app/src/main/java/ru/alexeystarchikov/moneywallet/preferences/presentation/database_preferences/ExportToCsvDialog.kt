@@ -129,6 +129,11 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
                             onDismiss = { showDataFormatDialog = false }
                         )
                     }
+                    if (showDataFormatDialog) {
+                        ExportDataFormatDialog(
+                            onDismiss = { showDataFormatDialog = false }
+                        )
+                    }
                     CalendarDialog(
                         state = startDateRangeState,
                         selection = CalendarSelection.Date(selectedDate = viewModel.startDate) {
