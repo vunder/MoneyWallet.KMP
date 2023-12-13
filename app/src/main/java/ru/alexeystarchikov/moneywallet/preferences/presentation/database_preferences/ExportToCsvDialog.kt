@@ -167,7 +167,9 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { /*TODO*/ }) {
+            TextButton(onClick = {
+                onDismiss()
+            }) {
                 Text(text = stringResource(id = R.string.prefs_database_export))
             }
         },
