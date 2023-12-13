@@ -16,10 +16,13 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
@@ -83,6 +86,8 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
             )
         }
     ) { innerPaddings ->
+        val coroutineScope = rememberCoroutineScope()
+
         Surface(modifier = Modifier.padding(innerPaddings)) {
             if (selectedScreen == PreferenceScreen.Shortcuts) {
                 val localContext = LocalContext.current
@@ -108,7 +113,12 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                 else -> PreferenceGroups(
                     showNotifications = showNotifications,
                     showPurchase = showPurchase,
-                    onScreenClick = { viewModel.setActiveScreen(it) }
+                    onScreenClick = {
+                        coroutineScope.launch {
+                            delay(300)
+                            viewModel.setActiveScreen(it)
+                        }
+                    }
                 )
             }
         }
