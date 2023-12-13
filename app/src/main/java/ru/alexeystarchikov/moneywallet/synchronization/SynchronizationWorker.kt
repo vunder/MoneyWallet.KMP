@@ -191,9 +191,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
                 Log.e("sync", "Auth init error", exception)
-                if (exception is CancellationException) {
-                    notificationManager.cancel(notificationId)
-                } else {
+                if (exception !is CancellationException) {
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -204,11 +202,10 @@ class SynchronizationWorker @AssistedInject constructor(
 //                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
                                     .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
                             )
-                        notificationManager.notify(notificationId, builder.build())
-                    } else {
-                        notificationManager.cancel(notificationId)
+                        notificationManager.notify(Random.nextInt(), builder.build())
                     }
                 }
+                notificationManager.cancel(notificationId)
 
                 finishWithError(wdb, work, "signin", exception)
 
@@ -772,9 +769,12 @@ class SynchronizationWorker @AssistedInject constructor(
             // Important messages channel
             notificationManager.createNotificationChannel(
                 NotificationChannel(
-                    IMPORTANT_CHANNEL_ID, getString(R.string.notifications_sync_important_channel_name), NotificationManager.IMPORTANCE_DEFAULT
+                    IMPORTANT_CHANNEL_ID,
+                    getString(R.string.notifications_sync_important_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = getString(R.string.notifications_sync_important_channel_description)
+                    description =
+                        getString(R.string.notifications_sync_important_channel_description)
                 }
             )
         }

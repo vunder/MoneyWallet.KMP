@@ -92,6 +92,14 @@ abstract class BasicCoroutineWorker(
                 value = exception.message
             )
         )
+        wdb.worklogDao.add(
+            Worklog(
+                id = UUID.randomUUID(),
+                parentId = work.id,
+                name = "${source}.exception.type",
+                value = exception.javaClass.name
+            )
+        )
     }
 
     protected fun finishWithError(
