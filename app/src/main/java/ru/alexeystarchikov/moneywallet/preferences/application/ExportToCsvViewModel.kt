@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.dataExport.ExportField
+import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -92,5 +94,28 @@ class ExportToCsvViewModel @Inject constructor(
         set(value) {
             if (value != preferenceAccessor.exportGroupSeparator)
                 preferenceAccessor.exportGroupSeparator = value
+        }
+
+    var fieldsOrder: List<Pair<ExportField, Boolean>>
+        get() {
+            val order = preferenceAccessor.exportFieldsOrder
+            return if (!order.isNullOrBlank()) {
+                val stringMap = MapHelper.unpack(order)
+                val list = mutableListOf<Pair<ExportField, Boolean>>()
+                for (key in stringMap.keys) {
+                    list.add(ExportField.valueOf(key) to java.lang.Boolean.parseBoolean(stringMap[key]))
+                }
+                for (f in ExportField.entries) {
+                    if (!list.any { it.first == f })
+                        list.add(f to false)
+                }
+                list
+            } else {
+                ExportField.entries.map { it to true }
+            }
+        }
+        set(value) {
+            preferenceAccessor.exportFieldsOrder =
+                value.joinToString("&") { it.first.toString() + "=" + it.second.toString() }
         }
 }

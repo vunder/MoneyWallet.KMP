@@ -103,10 +103,7 @@ interface PreferenceAccessor {
     var exportDateFormat: String
     var exportDecimalSeparator: String
     var exportGroupSeparator: String
-//
-//    val isFnsEnabled: Boolean
-//    var fnsLogin: String
-//    var fnsPassword: String
+    var exportFieldsOrder: String?
 //
 //    var sharedDataEnabled: Boolean
 //

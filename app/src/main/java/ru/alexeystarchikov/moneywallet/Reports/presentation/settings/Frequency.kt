@@ -154,7 +154,7 @@ private fun MonthSelector(
                 expanded = yearMonthSelectorExpanded,
                 onDismissRequest = { yearMonthSelectorExpanded = false }
             ) {
-                java.time.Month.values().forEach {
+                java.time.Month.entries.forEach {
                     DropdownMenuItem(
                         text = {
                             Text(

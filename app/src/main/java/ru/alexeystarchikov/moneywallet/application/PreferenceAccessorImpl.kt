@@ -592,6 +592,17 @@ class PreferenceAccessorImpl(
             }
         }
 
+    override var exportFieldsOrder: String?
+        get() = _preferences.getString(PreferencesHelper.EXPORT_FIELDS_ORDER, null)
+        set(value) {
+            _preferences.edit {
+                if (!value.isNullOrBlank())
+                    putString(PreferencesHelper.EXPORT_FIELDS_ORDER, value)
+                else
+                    remove(PreferencesHelper.EXPORT_FIELDS_ORDER)
+            }
+        }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }

@@ -45,6 +45,7 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
     val allAccounts by viewModel.allAccounts.collectAsState()
     val startDateRangeState = rememberUseCaseState(visible = false)
     val endDateRangeState = rememberUseCaseState(visible = false)
+    var showFieldsOrderDialog by remember { mutableStateOf(false) }
     var showDataFormatDialog by remember { mutableStateOf(false) }
 
     AlertDialog(
@@ -76,7 +77,7 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    FilledTonalButton(onClick = { /*TODO*/ }) {
+                    FilledTonalButton(onClick = { showFieldsOrderDialog = true }) {
                         Text(text = stringResource(id = R.string.prefs_database_export_csv_fields_order))
                     }
                     FilledTonalButton(onClick = { showDataFormatDialog = true }) {
@@ -124,6 +125,16 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
                         }
                     }
 
+                    if (showFieldsOrderDialog) {
+                        ExportFieldsOrderDialog(
+                            fields = viewModel.fieldsOrder,
+                            onConfirm = {
+                                showFieldsOrderDialog = false
+                                viewModel.fieldsOrder = it
+                            },
+                            onDismiss = { showFieldsOrderDialog = false }
+                        )
+                    }
                     if (showDataFormatDialog) {
                         ExportDataFormatDialog(
                             dateFormat = viewModel.dateFormat,
