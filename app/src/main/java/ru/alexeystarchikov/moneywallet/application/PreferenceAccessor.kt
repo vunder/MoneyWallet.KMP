@@ -100,9 +100,9 @@ interface PreferenceAccessor {
     var showClosedAccounts: Boolean
     val showClosedAccountsFlow: Flow<Boolean>
 
-//    var exportDateFormat: String
-//    var exportDecimalSeparator: String
-//    var exportGroupSeparator: String
+    var exportDateFormat: String
+    var exportDecimalSeparator: String
+    var exportGroupSeparator: String
 //
 //    val isFnsEnabled: Boolean
 //    var fnsLogin: String

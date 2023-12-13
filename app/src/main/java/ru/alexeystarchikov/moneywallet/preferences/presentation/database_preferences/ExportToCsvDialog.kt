@@ -79,7 +79,7 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
                     FilledTonalButton(onClick = { /*TODO*/ }) {
                         Text(text = stringResource(id = R.string.prefs_database_export_csv_fields_order))
                     }
-                    FilledTonalButton(onClick = { /*TODO*/ }) {
+                    FilledTonalButton(onClick = { showDataFormatDialog = true }) {
                         Text(text = stringResource(id = R.string.prefs_database_export_csv_data_format))
                     }
                 }
@@ -126,11 +126,15 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
 
                     if (showDataFormatDialog) {
                         ExportDataFormatDialog(
-                            onDismiss = { showDataFormatDialog = false }
-                        )
-                    }
-                    if (showDataFormatDialog) {
-                        ExportDataFormatDialog(
+                            dateFormat = viewModel.dateFormat,
+                            decimalSeparator = viewModel.decimalSeparator,
+                            groupSeparator = viewModel.groupSeparator,
+                            onConfirm = { format, decimal, group ->
+                                showDataFormatDialog = false
+                                viewModel.dateFormat = format
+                                viewModel.decimalSeparator = decimal
+                                viewModel.groupSeparator = group
+                            },
                             onDismiss = { showDataFormatDialog = false }
                         )
                     }

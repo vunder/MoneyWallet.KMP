@@ -73,4 +73,24 @@ class ExportToCsvViewModel @Inject constructor(
         set(value) {
             _endDate = value
         }
+
+    var dateFormat: String
+        get() = preferenceAccessor.exportDateFormat
+        set(value) {
+            if (value != preferenceAccessor.exportDateFormat)
+                preferenceAccessor.exportDateFormat = value
+
+        }
+    var decimalSeparator: String
+        get() = preferenceAccessor.exportDecimalSeparator
+        set(value) {
+            if (value != preferenceAccessor.exportDecimalSeparator)
+                preferenceAccessor.exportDecimalSeparator = value
+        }
+    var groupSeparator: String
+        get() = preferenceAccessor.exportGroupSeparator
+        set(value) {
+            if (value != preferenceAccessor.exportGroupSeparator)
+                preferenceAccessor.exportGroupSeparator = value
+        }
 }

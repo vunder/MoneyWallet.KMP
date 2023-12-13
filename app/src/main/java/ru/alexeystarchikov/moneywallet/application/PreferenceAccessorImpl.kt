@@ -17,6 +17,8 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
+import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
@@ -556,6 +558,39 @@ class PreferenceAccessorImpl(
         }
     override val showClosedAccountsFlow: Flow<Boolean>
         get() = _showClosedAccountsFlow.map { showClosedAccounts }
+
+    override var exportDateFormat: String
+        get() = _preferences.getString(
+            PreferencesHelper.EXPORT_DATE_FORMAT,
+            SimpleDateFormat.getDateInstance().toString()
+        ) ?: SimpleDateFormat.getDateInstance().toString()
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.EXPORT_DATE_FORMAT, value)
+            }
+        }
+
+    override var exportDecimalSeparator: String
+        get() = _preferences.getString(
+            PreferencesHelper.EXPORT_DECIMAL_SEPARATOR,
+            DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+        ) ?: DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.EXPORT_DECIMAL_SEPARATOR, value)
+            }
+        }
+
+    override var exportGroupSeparator: String
+        get() = _preferences.getString(
+            PreferencesHelper.EXPORT_GROUP_SEPARATOR,
+            DecimalFormatSymbols.getInstance().groupingSeparator.toString()
+        ) ?: DecimalFormatSymbols.getInstance().groupingSeparator.toString()
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.EXPORT_GROUP_SEPARATOR, value)
+            }
+        }
 
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
