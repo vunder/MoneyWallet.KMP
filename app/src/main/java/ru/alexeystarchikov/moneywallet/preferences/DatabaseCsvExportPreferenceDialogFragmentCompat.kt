@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportCsvBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -140,7 +141,18 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
-                    val exporter = CsvDataExporter(requireContext(), database)
+                    val fieldsOrder = ExportField.getFieldsOrder(requireContext())
+                    val dateFormat = PreferencesHelper.getExportDateFormat(requireContext())
+                    val decimalSeparator =
+                        PreferencesHelper.getExportDecimalSeparator(requireContext())
+                    val groupSeparator = PreferencesHelper.getExportGroupSeparator(requireContext())
+                    val exporter = CsvDataExporter(
+                        fieldsOrder,
+                        dateFormat,
+                        decimalSeparator,
+                        groupSeparator,
+                        database
+                    )
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)
