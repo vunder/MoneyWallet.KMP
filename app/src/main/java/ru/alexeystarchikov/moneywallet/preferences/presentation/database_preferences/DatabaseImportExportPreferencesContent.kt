@@ -1,22 +1,28 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -24,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun DatabaseImportExportPreferencesContent() {
+fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState) {
     val localContext = LocalContext.current
     val viewModel: DatabasePreferencesViewModel = hiltViewModel()
 
@@ -44,13 +50,33 @@ fun DatabaseImportExportPreferencesContent() {
                 onPurchase = {
                     showNonProVersionLimitations = false
                     ///TODO: Request purchase
+                    Toast.makeText(
+                        localContext,
+                        "Please go to \"About\" page to purchase the app",
+                        Toast.LENGTH_LONG
+                    ).show()
                 },
                 onDismiss = { showNonProVersionLimitations = false }
             )
         }
         var showCsvExportDialog by remember { mutableStateOf(false) }
         if (showCsvExportDialog) {
+            val csvExportViewModel: ExportToCsvViewModel = hiltViewModel()
+            val coroutineScope = rememberCoroutineScope()
+
             ExportToCsvDialog(
+                viewModel = csvExportViewModel,
+                onConfirm = {
+                    showCsvExportDialog = false
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "Exporting CSV...",
+                            actionLabel = "Foo",
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Indefinite
+                        )
+                    }
+                },
                 onDismiss = { showCsvExportDialog = false }
             )
         }
