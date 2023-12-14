@@ -89,8 +89,10 @@ fun DatabaseBackupPreferencesContent() {
             isDialogShown = true
         }
 
+        val lastFinishedWork = viewModel.lastFinishedWorkFlow.collectAsState(initial = null)
         AutoBackupComponent(
             value = autoBackup,
+            lastFinishedWork = lastFinishedWork,
             onChange = {
                 viewModel.setAutoBackup(it)
                 if (it)
@@ -195,10 +197,12 @@ fun BackupDialog(
 @Composable
 fun AutoBackupComponent(
     value: State<Boolean>,
+    lastFinishedWork: State<String?>,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_database_backup_auto_backup),
+        description = if (value.value) lastFinishedWork.value else null,
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -323,6 +327,7 @@ private fun PreviewAutoBackupComponent() {
     AppTheme {
         AutoBackupComponent(
             value = remember { mutableStateOf(true) },
+            lastFinishedWork = remember { mutableStateOf("") },
             onChange = {}
         )
     }

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -41,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
+import java.text.SimpleDateFormat
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -53,7 +55,8 @@ class DatabasePreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
     @Named("OneDrive")
     private val authenticator: AuthLayerWrapper,
-    val database: MoneyWalletDatabase
+    val database: MoneyWalletDatabase,
+    private val workDb: WorkDatabase
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -82,6 +85,13 @@ class DatabasePreferencesViewModel @Inject constructor(
     fun setAutoBackupPeriod(value: DaysEnum) {
         preferenceAccessor.autoBackupPeriod = value.name
     }
+
+    val lastFinishedWorkFlow = workDb.workDao.lastTaskWork(BackupWorker::class.java.name)
+        .map { lastFinishedWork ->
+            lastFinishedWork?.let {
+                SimpleDateFormat.getDateTimeInstance().format(it.startDate)
+            }
+        }
 
     suspend fun initOneDrive(activity: Activity): Boolean {
         val channel = Channel<Boolean>()
