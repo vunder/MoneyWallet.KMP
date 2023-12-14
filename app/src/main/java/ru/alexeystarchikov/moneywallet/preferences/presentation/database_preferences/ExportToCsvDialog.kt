@@ -25,9 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
 import com.maxkeppeler.sheets.calendar.CalendarDialog
 import com.maxkeppeler.sheets.calendar.models.CalendarConfig
@@ -36,12 +34,14 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExportToCsvDialog(onDismiss: () -> Unit) {
-    val viewModel: ExportToCsvViewModel = hiltViewModel()
+fun ExportToCsvDialog(
+    viewModel: ExportToCsvViewModel,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
     val allAccounts by viewModel.allAccounts.collectAsState()
     val startDateRangeState = rememberUseCaseState(visible = false)
     val endDateRangeState = rememberUseCaseState(visible = false)
@@ -167,9 +167,7 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                onDismiss()
-            }) {
+            TextButton(onClick = onConfirm) {
                 Text(text = stringResource(id = R.string.prefs_database_export))
             }
         },
@@ -179,14 +177,4 @@ fun ExportToCsvDialog(onDismiss: () -> Unit) {
             }
         }
     )
-}
-
-@Preview
-@Composable
-private fun PreviewExportToCsv() {
-    AppTheme {
-        ExportToCsvDialog(
-            onDismiss = {}
-        )
-    }
 }
