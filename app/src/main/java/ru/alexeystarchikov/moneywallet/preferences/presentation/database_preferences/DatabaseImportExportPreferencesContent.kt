@@ -11,7 +11,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -21,12 +23,13 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun DatabaseImportExportPreferencesContent() {
     val localContext = LocalContext.current
+    val viewModel: DatabasePreferencesViewModel = hiltViewModel()
 
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),
         icon = { Icon(painterResource(id = R.drawable.baseline_import_export_24), null) }
     ) {
-        ImportFromCsvComponent {
+        ImportFromCsvComponent(viewModel.noAccounts) {
             localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
         }
 
@@ -36,36 +39,39 @@ fun DatabaseImportExportPreferencesContent() {
                 onDismiss = { showCsvExportDialog = false }
             )
         }
-        ExportToCsvComponent { showCsvExportDialog = true }
+        ExportToCsvComponent(viewModel.noAccounts) { showCsvExportDialog = true }
 
-        ExportToExcelComponent {}
+        ExportToExcelComponent(viewModel.noAccounts) {}
     }
     PrefsDivider()
 }
 
 @Composable
-fun ImportFromCsvComponent(onClick: () -> Unit) {
+fun ImportFromCsvComponent(disabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_database_import_from_csv_title),
-        description = stringResource(id = R.string.prefs_database_import_from_csv_summary),
+        description = stringResource(id = if (disabled) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_import_from_csv_summary),
+        enabled = !disabled,
         onClick = onClick
     )
 }
 
 @Composable
-fun ExportToCsvComponent(onClick: () -> Unit) {
+fun ExportToCsvComponent(disabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_database_export_csv_title),
-        description = stringResource(id = R.string.prefs_database_export_csv_summary),
+        description = stringResource(id = if (disabled) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_export_csv_summary),
+        enabled = !disabled,
         onClick = onClick
     )
 }
 
 @Composable
-fun ExportToExcelComponent(onClick: () -> Unit) {
+fun ExportToExcelComponent(disabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_database_export_excel_title),
-        description = stringResource(id = R.string.prefs_database_export_excel_summary),
+        description = stringResource(id = if (disabled) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_export_excel_summary),
+        enabled = !disabled,
         onClick = onClick
     )
 }
@@ -74,7 +80,15 @@ fun ExportToExcelComponent(onClick: () -> Unit) {
 @Composable
 private fun PreviewImportFromCsvComponent() {
     AppTheme {
-        ImportFromCsvComponent(onClick = {})
+        ImportFromCsvComponent(disabled = false, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewDisabledImportFromCsvComponent() {
+    AppTheme {
+        ImportFromCsvComponent(disabled = true, onClick = {})
     }
 }
 
@@ -82,7 +96,7 @@ private fun PreviewImportFromCsvComponent() {
 @Composable
 private fun PreviewExportToCsvComponent() {
     AppTheme {
-        ExportToCsvComponent(onClick = {})
+        ExportToCsvComponent(disabled = false, onClick = {})
     }
 }
 
@@ -90,6 +104,6 @@ private fun PreviewExportToCsvComponent() {
 @Composable
 private fun PreviewExportToExcelComponent() {
     AppTheme {
-        ExportToExcelComponent(onClick = {})
+        ExportToExcelComponent(disabled = false, onClick = {})
     }
 }

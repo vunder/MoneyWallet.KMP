@@ -57,6 +57,8 @@ class DatabasePreferencesViewModel @Inject constructor(
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
+    val noAccounts = !database.accountDao.hasItems()
+
     val autoBackup
         get() = preferenceAccessor.autoBackupFlow.stateIn(
             viewModelScope,
