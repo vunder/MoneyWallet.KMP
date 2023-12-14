@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -137,7 +138,7 @@ fun BackupDialog(
         title = { Text(text = stringResource(id = R.string.prefs_database_backup_select_target_title)) },
         text = {
             val names = stringArrayResource(id = R.array.prefs_database_backup_target)
-            var selectedItem by remember { mutableStateOf(-1) }
+            var selectedItem by remember { mutableIntStateOf(-1) }
             Column {
                 Row(
                     modifier = Modifier

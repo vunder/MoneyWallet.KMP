@@ -14,10 +14,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
@@ -32,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -56,11 +55,13 @@ class DatabasePreferencesViewModel @Inject constructor(
     @Named("OneDrive")
     private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
-    private val workDb: WorkDatabase
+    workDb: WorkDatabase
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
     val noAccounts = !database.accountDao.hasItems()
+    val hasNoProLicense
+        get() = preferenceAccessor.proVersionStatus != PurchaseStatus.Purchased
 
     val autoBackup
         get() = preferenceAccessor.autoBackupFlow.stateIn(

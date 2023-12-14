@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.content.Intent
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,15 +36,38 @@ fun DatabaseImportExportPreferencesContent() {
             localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
         }
 
+        var showNonProVersionLimitations by remember { mutableStateOf(false) }
+        var showNonProVersionLimitationsForCsv by remember { mutableStateOf(false) }
+        if (showNonProVersionLimitations) {
+            NonProVersionLimitationsDialog(
+                csvExport = showNonProVersionLimitationsForCsv,
+                onPurchase = {
+                    showNonProVersionLimitations = false
+                    ///TODO: Request purchase
+                },
+                onDismiss = { showNonProVersionLimitations = false }
+            )
+        }
         var showCsvExportDialog by remember { mutableStateOf(false) }
         if (showCsvExportDialog) {
             ExportToCsvDialog(
                 onDismiss = { showCsvExportDialog = false }
             )
         }
-        ExportToCsvComponent(viewModel.noAccounts) { showCsvExportDialog = true }
+        ExportToCsvComponent(viewModel.noAccounts) {
+            if (viewModel.hasNoProLicense) {
+                showNonProVersionLimitationsForCsv = true
+                showNonProVersionLimitations = true
+            }
+            showCsvExportDialog = true
+        }
 
-        ExportToExcelComponent(viewModel.noAccounts) {}
+        ExportToExcelComponent(viewModel.noAccounts) {
+            if (viewModel.hasNoProLicense) {
+                showNonProVersionLimitationsForCsv = false
+                showNonProVersionLimitations = true
+            }
+        }
     }
     PrefsDivider()
 }
@@ -76,6 +102,29 @@ fun ExportToExcelComponent(disabled: Boolean, onClick: () -> Unit) {
     )
 }
 
+@Composable
+fun NonProVersionLimitationsDialog(
+    csvExport: Boolean,
+    onPurchase: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        title = { Text(text = stringResource(id = if (csvExport) R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)) },
+        text = { Text(text = stringResource(id = if (csvExport) R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)) },
+        onDismissRequest = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(id = R.string.dialog_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onPurchase) {
+                Text(text = stringResource(id = R.string.prefs_purchase))
+            }
+        }
+    )
+}
+
 @Preview
 @Composable
 private fun PreviewImportFromCsvComponent() {
@@ -105,5 +154,29 @@ private fun PreviewExportToCsvComponent() {
 private fun PreviewExportToExcelComponent() {
     AppTheme {
         ExportToExcelComponent(disabled = false, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+fun PreviewCsvNonProVersionLimitationsDialog() {
+    AppTheme {
+        NonProVersionLimitationsDialog(
+            csvExport = true,
+            onPurchase = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewExcelNonProVersionLimitationsDialog() {
+    AppTheme {
+        NonProVersionLimitationsDialog(
+            csvExport = false,
+            onPurchase = {},
+            onDismiss = {}
+        )
     }
 }
