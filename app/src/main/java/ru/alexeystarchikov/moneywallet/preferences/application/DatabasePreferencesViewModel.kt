@@ -59,7 +59,7 @@ class DatabasePreferencesViewModel @Inject constructor(
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
-    val noAccounts = !database.accountDao.hasItems()
+    val hasAccounts = database.accountDao.hasItems()
     val hasNoProLicense
         get() = preferenceAccessor.proVersionStatus != PurchaseStatus.Purchased
 

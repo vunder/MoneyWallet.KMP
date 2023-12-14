@@ -47,7 +47,7 @@ fun DatabaseOtherPreferencesContent() {
         icon = { Icon(painterResource(id = R.drawable.ic_data_usage_black_24dp), null) }
     ) {
         RunDatabaseCheckAutomaticallyComponent(
-            disabled = viewModel.noAccounts,
+            enabled = viewModel.hasAccounts,
             value = autoRunDatabaseCheck,
             onChange = {
                 viewModel.setAutoRunDatabaseCheck(it)
@@ -58,7 +58,7 @@ fun DatabaseOtherPreferencesContent() {
             }
         )
 
-        RunDatabaseCheckComponent(disabled = viewModel.noAccounts) {
+        RunDatabaseCheckComponent(enabled = viewModel.hasAccounts) {
             DatabaseMaintenanceWorker.runManually(localContext)
         }
 
@@ -127,25 +127,25 @@ fun DatabaseOtherPreferencesContent() {
 
 @Composable
 fun RunDatabaseCheckAutomaticallyComponent(
-    disabled: Boolean,
+    enabled: Boolean,
     value: State<Boolean>,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_database_autorun_check_title),
-        description = stringResource(id = if (disabled) R.string.prefs_database_check_not_available_without_accounts else R.string.prefs_database_autorun_check_description),
-        enabled = !disabled,
+        description = stringResource(id = if (enabled) R.string.prefs_database_autorun_check_description else R.string.prefs_database_check_not_available_without_accounts),
+        enabled = enabled,
         state = value,
         onClick = { onChange(!value.value) }
     )
 }
 
 @Composable
-fun RunDatabaseCheckComponent(disabled: Boolean, onClick: () -> Unit) {
+fun RunDatabaseCheckComponent(enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_database_check_title),
-        description = stringResource(id = if (disabled) R.string.prefs_database_check_not_available_without_accounts else R.string.prefs_database_check_description),
-        enabled = !disabled,
+        description = stringResource(id = if (enabled) R.string.prefs_database_check_description else R.string.prefs_database_check_not_available_without_accounts),
+        enabled = enabled,
         onClick = onClick
     )
 }
@@ -206,7 +206,7 @@ fun DatabaseSizeChangedDialog(
 private fun PreviewRunDatabaseCheckAutomaticallyComponent() {
     AppTheme {
         RunDatabaseCheckAutomaticallyComponent(
-            disabled = false,
+            enabled = true,
             value = remember { mutableStateOf(false) },
             onChange = {}
         )
@@ -217,7 +217,7 @@ private fun PreviewRunDatabaseCheckAutomaticallyComponent() {
 @Composable
 private fun PreviewRunDatabaseCheckComponent() {
     AppTheme {
-        RunDatabaseCheckComponent(disabled = false, onClick = {})
+        RunDatabaseCheckComponent(enabled = false, onClick = {})
     }
 }
 

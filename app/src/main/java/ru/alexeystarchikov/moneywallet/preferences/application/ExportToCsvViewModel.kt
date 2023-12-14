@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
+import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -25,6 +27,9 @@ class ExportToCsvViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
+    private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
+    private val _dataExportStateFlow = MutableStateFlow<DataExportState>(DataExportState.None)
+
     val allAccounts = _allAccountsFlow.asStateFlow()
     fun setAllAccounts(value: Boolean) =
         _allAccountsFlow.update { value }
@@ -38,7 +43,6 @@ class ExportToCsvViewModel @Inject constructor(
                 .onEach { it.currency.setPreserveDecimals(preserveDecimals) }
         }
 
-    private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
     val selectedAccount = combine(
         _selectedAccount,
         accounts
@@ -118,4 +122,23 @@ class ExportToCsvViewModel @Inject constructor(
             preferenceAccessor.exportFieldsOrder =
                 value.joinToString("&") { it.first.toString() + "=" + it.second.toString() }
         }
+
+    val dataExportState = _dataExportStateFlow.asStateFlow()
+
+    suspend fun launchCsvExport() {
+        if (_allAccountsFlow.value)
+            _dataExportStateFlow.update { DataExportState.ExportingAllAccountToCsv }
+        else if (_selectedAccount.value != null)
+            _dataExportStateFlow.update {
+                DataExportState.ExportingSingleAccountToCsv(
+                    _selectedAccount.value!!.account.name
+                )
+            }
+        delay(5000)
+        _dataExportStateFlow.update { DataExportState.ExportCompleted }
+    }
+
+    fun cancelExport() {
+        _dataExportStateFlow.update { DataExportState.None }
+    }
 }
