@@ -29,6 +29,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportExcelBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -141,7 +142,8 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
         CoroutineScope(Dispatchers.IO + exportJob).launch {
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
-                    val exporter = ExcelDataExporter(requireContext(), database)
+                    val exporter =
+                        ExcelDataExporter(ExportField.getFieldsOrder(requireContext()), database)
                     val calendar = Calendar.getInstance(Locale.getDefault())
                     calendar.time = endDate
                     calendar.add(Calendar.DATE, 1)

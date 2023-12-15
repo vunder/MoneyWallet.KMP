@@ -14,9 +14,10 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.OutputStream
 import java.util.*
 
-class ExcelDataExporter(context: Context, private val database: MoneyWalletDatabase) :
-    DataExporter {
-    private val fieldsOrder: Map<ExportField, Boolean> = ExportField.getFieldsOrder(context)
+class ExcelDataExporter(
+    private val fieldsOrder: Map<ExportField, Boolean>,
+    private val database: MoneyWalletDatabase
+) : DataExporter {
     private val accountNames: MutableMap<UUID, String> = HashMap()
     private val categoryNames: MutableMap<UUID, String?> = HashMap()
     private val projectNames: MutableMap<UUID, String?> = HashMap()
@@ -156,6 +157,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                 cursor.getUUID(cursor.getColumnIndex("AccountAccountID"))
                             )
                         )
+
                         ExportField.Date -> {
                             // Putting date/time without formatting
                             val date =
@@ -163,9 +165,11 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                             cell.setCellValue(date)
                             cell.cellStyle = dateCellStyle
                         }
+
                         ExportField.Number -> cell.setCellValue(
                             cursor.getString(cursor.getColumnIndex("Number"))
                         )
+
                         ExportField.Category -> {
                             var colIndex = cursor.getColumnIndex("CategoryCategoryID")
                             val categoryId = cursor.getUUID(colIndex)
@@ -178,18 +182,21 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                 )
                             )
                         }
+
                         ExportField.Receiver -> {
                             val colIndex = cursor.getColumnIndex("ReceiverReceiverID")
                             cursor.getUUID(colIndex)?.let {
                                 cell.setCellValue(resolveReceiver(it))
                             }
                         }
+
                         ExportField.Project -> {
                             val colIndex = cursor.getColumnIndex("ProjectProjectID")
                             cursor.getUUID(colIndex)?.let {
                                 cell.setCellValue(resolveProject(it))
                             }
                         }
+
                         ExportField.Amount -> cell.setCellValue(
                             cursor.getDouble(
                                 cursor.getColumnIndex(
@@ -197,15 +204,18 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                 )
                             )
                         )
+
                         ExportField.Confirmation -> {
                             val colIndex = cursor.getColumnIndex("IsConfirmed")
                             if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0) cell.setCellValue(
                                 "X"
                             )
                         }
+
                         ExportField.Notes -> cell.setCellValue(
                             cursor.getString(cursor.getColumnIndex("Memo"))
                         )
+
                         ExportField.Contact -> cell.setCellValue(
                             cursor.getString(
                                 cursor.getColumnIndex(
@@ -213,11 +223,13 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                 )
                             )
                         )
+
                         ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
                             cell.setCellValue(
                                 database.tagDao.getTags(cursor.getUUID(0)!!).joinToString(",")
                             )
                         }
+
                         ExportField.Location -> if (!cursor.isNull(cursor.getColumnIndex("Latitude"))) {
                             cell.setCellValue(
                                 cursor.getString(cursor.getColumnIndex("Latitude"))
@@ -256,6 +268,7 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                             )
                                         )
                                     }
+
                                     ExportField.Project -> {
                                         val colIndex =
                                             splitCursor.getColumnIndex("ProjectProjectID")
@@ -263,14 +276,17 @@ class ExcelDataExporter(context: Context, private val database: MoneyWalletDatab
                                             cell.setCellValue(resolveProject(it))
                                         }
                                     }
+
                                     ExportField.Amount -> cell.setCellValue(
                                         splitCursor.getDouble(
                                             splitCursor.getColumnIndex("Amount")
                                         )
                                     )
+
                                     ExportField.Notes -> cell.setCellValue(
                                         splitCursor.getString(splitCursor.getColumnIndex("Memo"))
                                     )
+
                                     else -> {}
                                 }
                             }
