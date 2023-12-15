@@ -110,7 +110,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
 //                PreferenceScreen.Shortcuts -> ShortcutsPreferencesContent()
                 PreferenceScreen.Confirmations -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Database -> DatabasePreferencesContent(snackbarHostState)
-                PreferenceScreen.Synchronization -> SynchronizationPreferencesContent()
+                PreferenceScreen.Synchronization -> SynchronizationPreferencesContent(syncViewModel)
 //                PreferenceScreen.SharedData -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Notifications -> NotificationsPreferencesContent()
                 PreferenceScreen.Analytics -> AnalyticsContent()
