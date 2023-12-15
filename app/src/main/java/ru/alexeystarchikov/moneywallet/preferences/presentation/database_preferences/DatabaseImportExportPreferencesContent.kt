@@ -112,7 +112,12 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
     when (exportState) {
         is DataExportState.ExportingAllAccounts -> {
             val state = exportState as DataExportState.ExportingAllAccounts
-            val message = stringResource(id = R.string.prefs_database_export_csv_progress_all)
+            val message = stringResource(
+                id = when (state.exportType) {
+                    ExportType.CsvExport -> R.string.prefs_database_export_csv_progress_all
+                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_progress_all
+                }
+            )
             LaunchedEffect(true) {
                 val result = snackbarHostState.showSnackbar(
                     message = message,
@@ -127,7 +132,10 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
         is DataExportState.ExportingSingleAccount -> {
             val state = exportState as DataExportState.ExportingSingleAccount
             val message = stringResource(
-                id = R.string.prefs_database_export_csv_progress_single_account,
+                id = when (state.exportType) {
+                    ExportType.CsvExport -> R.string.prefs_database_export_csv_progress_single_account
+                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_progress_single_account
+                },
                 state.accountName
             )
             LaunchedEffect(true) {
