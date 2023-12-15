@@ -5,19 +5,20 @@ import java.io.File
 
 sealed interface DataExportState {
     data object None : DataExportState
-    class ExportingAllAccountToCsv(private val job: Job) : DataExportState {
+
+    open class Exporting(private val job: Job, val exportType: ExportType) : DataExportState {
         fun cancel() = job.cancel()
     }
 
-    class ExportingSingleAccountToCsv(private val job: Job, val accountName: String) :
-        DataExportState {
-        fun cancel() = job.cancel()
-    }
+    class ExportingAllAccounts(job: Job, exportType: ExportType) : Exporting(job, exportType)
 
-    class ExportCompleted(val file: File, val exportType: String) : DataExportState
+    class ExportingSingleAccount(job: Job, exportType: ExportType, val accountName: String) :
+        Exporting(job, exportType)
+
+    class ExportCompleted(val file: File, val exportType: ExportType) : DataExportState
 
     class ExportError(val message: String) : DataExportState
 
     fun DataExportState.isNotInProgress() =
-        this !is ExportingAllAccountToCsv && this !is ExportingSingleAccountToCsv
+        this !is ExportingAllAccounts && this !is ExportingSingleAccount
 }

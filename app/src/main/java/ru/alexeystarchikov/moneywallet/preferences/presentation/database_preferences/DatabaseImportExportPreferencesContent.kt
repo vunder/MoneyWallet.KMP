@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewMo
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState.None.isNotInProgress
+import ru.alexeystarchikov.moneywallet.preferences.domain.ExportType
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -109,8 +110,8 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
     PrefsDivider()
 
     when (exportState) {
-        is DataExportState.ExportingAllAccountToCsv -> {
-            val state = exportState as DataExportState.ExportingAllAccountToCsv
+        is DataExportState.ExportingAllAccounts -> {
+            val state = exportState as DataExportState.ExportingAllAccounts
             val message = stringResource(id = R.string.prefs_database_export_csv_progress_all)
             LaunchedEffect(true) {
                 val result = snackbarHostState.showSnackbar(
@@ -123,8 +124,8 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
             }
         }
 
-        is DataExportState.ExportingSingleAccountToCsv -> {
-            val state = exportState as DataExportState.ExportingSingleAccountToCsv
+        is DataExportState.ExportingSingleAccount -> {
+            val state = exportState as DataExportState.ExportingSingleAccount
             val message = stringResource(
                 id = R.string.prefs_database_export_csv_progress_single_account,
                 state.accountName
@@ -150,7 +151,10 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                     state.file
                 )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = state.exportType
+                type = when (state.exportType) {
+                    ExportType.CsvExport -> "text/csv"
+                    ExportType.ExcelExport -> "application/vnd.ms-excel"
+                }
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 putExtra(
                     Intent.EXTRA_STREAM,

@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
+import ru.alexeystarchikov.moneywallet.preferences.domain.ExportType
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -148,13 +149,12 @@ class ExportToCsvViewModel @Inject constructor(
         val account = _selectedAccount.value?.account ?: Account()
 
         if (allAccounts)
-            _dataExportStateFlow.update { DataExportState.ExportingAllAccountToCsv(job) }
+            _dataExportStateFlow.update {
+                DataExportState.ExportingAllAccounts(job, ExportType.CsvExport)
+            }
         else
             _dataExportStateFlow.update {
-                DataExportState.ExportingSingleAccountToCsv(
-                    job,
-                    account.name
-                )
+                DataExportState.ExportingSingleAccount(job, ExportType.CsvExport, account.name)
             }
         CoroutineScope(Dispatchers.IO + job).launch {
             val exportFolder = File(context.filesDir.path + "/exports")
@@ -216,10 +216,8 @@ class ExportToCsvViewModel @Inject constructor(
                 if (job.isActive) {
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            File(
-                                exportFolder,
-                                filename
-                            ), "text/csv"
+                            File(exportFolder, filename),
+                            ExportType.CsvExport
                         )
                     }
                 } else {
