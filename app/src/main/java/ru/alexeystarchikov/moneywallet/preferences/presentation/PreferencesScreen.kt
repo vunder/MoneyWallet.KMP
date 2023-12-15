@@ -80,10 +80,12 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                 },
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (selectedScreen != null)
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        if (selectedScreen != null) {
                             viewModel.setActiveScreen(null)
-                        else
+                        } else {
                             onNavigateBack()
+                        }
                     }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = null)
                     }

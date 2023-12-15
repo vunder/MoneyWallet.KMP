@@ -173,7 +173,7 @@ class DatabaseExcelExportPreferenceDialogFragmentCompat : PreferenceDialogFragme
                     .setPositiveButton(R.string.dialog_contact_support) { _: DialogInterface?, _: Int ->
                         val emailIntent = Intent(Intent.ACTION_SENDTO)
                         emailIntent.data = Uri.parse("mailto:")
-                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("your@email.com"))
+                        emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                         emailIntent.putExtra(
                             Intent.EXTRA_SUBJECT,
                             String.format(

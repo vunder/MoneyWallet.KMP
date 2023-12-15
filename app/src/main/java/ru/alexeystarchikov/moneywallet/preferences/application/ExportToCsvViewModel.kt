@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.preferences.application
 
+import android.content.Context
+import android.text.format.DateFormat
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,14 +17,25 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
+import java.io.File
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -125,20 +142,117 @@ class ExportToCsvViewModel @Inject constructor(
 
     val dataExportState = _dataExportStateFlow.asStateFlow()
 
-    suspend fun launchCsvExport() {
-        if (_allAccountsFlow.value)
-            _dataExportStateFlow.update { DataExportState.ExportingAllAccountToCsv }
-        else if (_selectedAccount.value != null)
+    fun launchCsvExport(context: Context) {
+        val job = Job()
+        val allAccounts = _allAccountsFlow.value
+        val account = _selectedAccount.value?.account ?: Account()
+
+        if (allAccounts)
+            _dataExportStateFlow.update { DataExportState.ExportingAllAccountToCsv(job) }
+        else
             _dataExportStateFlow.update {
                 DataExportState.ExportingSingleAccountToCsv(
-                    _selectedAccount.value!!.account.name
+                    job,
+                    account.name
                 )
             }
-        delay(5000)
-        _dataExportStateFlow.update { DataExportState.ExportCompleted }
+        CoroutineScope(Dispatchers.IO + job).launch {
+            val exportFolder = File(context.filesDir.path + "/exports")
+            if (!exportFolder.exists()) {
+                if (!exportFolder.mkdir()) {
+                    job.complete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                    return@launch
+                }
+            } else {
+                val files = exportFolder.listFiles()
+                if (files != null) {
+                    for (file in files) {
+                        if (!file.delete()) {
+                            Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name)
+                        }
+                    }
+                }
+            }
+
+            val filename = (
+                    if (allAccounts)
+                        "MoneyWallet "
+                                + SimpleDateFormat(
+                            "dd-MM-yyyy HH-mm-ss", Locale.getDefault()
+                        ).format(Calendar.getInstance(Locale.getDefault()).time)
+                    else
+                        account.name
+                    ) + ".csv"
+
+            try {
+                val map = LinkedHashMap<ExportField, Boolean>()
+                fieldsOrder.forEach { map[it.first] = it.second }
+                val exporter = CsvDataExporter(
+                    map,
+                    preferenceAccessor.exportDateFormat,
+                    preferenceAccessor.exportDecimalSeparator,
+                    preferenceAccessor.exportGroupSeparator,
+                    database
+                )
+                FileOutputStream(File(exportFolder, filename)).use { outputStream ->
+                    if (allAccounts)
+                        exporter.exportAllAccounts(
+                            startDate.toDateWithoutTime(),
+                            endDate.toDateAtEndOfDay(),
+                            outputStream,
+                            job
+                        )
+                    else
+                        exporter.exportSingleAccount(
+                            startDate.toDateWithoutTime(),
+                            endDate.toDateAtEndOfDay(),
+                            account.id,
+                            outputStream,
+                            job
+                        )
+                }
+
+                if (job.isActive) {
+                    _dataExportStateFlow.update {
+                        DataExportState.ExportCompleted(
+                            File(
+                                exportFolder,
+                                filename
+                            ), "text/csv"
+                        )
+                    }
+                } else {
+                    File(exportFolder, filename).delete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                }
+            } catch (e: CancellationException) {
+                File(exportFolder, filename).delete()
+                _dataExportStateFlow.update { DataExportState.None }
+            } catch (e: Exception) {
+                job.cancel()
+                File(exportFolder, filename).delete()
+                val dateFormat = DateFormat.getDateFormat(context)
+                val properties = mutableMapOf<String, String>(
+                    "Source" to "CsvExport",
+                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                    "startDate" to dateFormat.format(startDate),
+                    "endDate" to dateFormat.format(endDate),
+                    "Filename" to filename,
+                    "ExportDateFormat" to preferenceAccessor.exportDateFormat,
+                    "ExportDecimalSeparator" to preferenceAccessor.exportDecimalSeparator,
+                    "ExportGroupSeparator" to preferenceAccessor.exportGroupSeparator
+                )
+                CrashesHelper.logError(e, properties)
+
+                _dataExportStateFlow.update {
+                    DataExportState.ExportError(
+                        e.message ?: e.javaClass.name
+                    )
+                }
+            }
+        }
     }
 
-    fun cancelExport() {
-        _dataExportStateFlow.update { DataExportState.None }
-    }
+    fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
 }

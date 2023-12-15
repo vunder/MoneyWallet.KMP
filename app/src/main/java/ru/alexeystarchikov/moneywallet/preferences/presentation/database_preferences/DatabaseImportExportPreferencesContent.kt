@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.database_preferences
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -20,16 +21,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
-import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState.ExportingAllAccountToCsv.isNotInProgress
+import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState.None.isNotInProgress
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -78,9 +78,7 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                 viewModel = csvExportViewModel,
                 onConfirm = {
                     showCsvExportDialog = false
-                    CoroutineScope(Dispatchers.IO).launch {
-                        csvExportViewModel.launchCsvExport()
-                    }
+                    csvExportViewModel.launchCsvExport(localContext)
                 },
                 onDismiss = { showCsvExportDialog = false }
             )
@@ -111,7 +109,8 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
     PrefsDivider()
 
     when (exportState) {
-        DataExportState.ExportingAllAccountToCsv -> {
+        is DataExportState.ExportingAllAccountToCsv -> {
+            val state = exportState as DataExportState.ExportingAllAccountToCsv
             val message = stringResource(id = R.string.prefs_database_export_csv_progress_all)
             LaunchedEffect(true) {
                 val result = snackbarHostState.showSnackbar(
@@ -120,16 +119,15 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                     duration = SnackbarDuration.Indefinite
                 )
                 if (result == SnackbarResult.Dismissed)
-                    csvExportViewModel.cancelExport()
+                    state.cancel()
             }
         }
 
         is DataExportState.ExportingSingleAccountToCsv -> {
-            val accountName =
-                (exportState as DataExportState.ExportingSingleAccountToCsv).accountName
+            val state = exportState as DataExportState.ExportingSingleAccountToCsv
             val message = stringResource(
                 id = R.string.prefs_database_export_csv_progress_single_account,
-                accountName
+                state.accountName
             )
             LaunchedEffect(true) {
                 val result = snackbarHostState.showSnackbar(
@@ -138,11 +136,57 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                     duration = SnackbarDuration.Indefinite
                 )
                 if (result == SnackbarResult.Dismissed)
-                    csvExportViewModel.cancelExport()
+                    state.cancel()
             }
         }
 
-        DataExportState.ExportCompleted -> snackbarHostState.currentSnackbarData?.dismiss()
+        is DataExportState.ExportCompleted -> {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val state = exportState as DataExportState.ExportCompleted
+            val uri =
+                FileProvider.getUriForFile(
+                    localContext,
+                    "${BuildConfig.APPLICATION_ID}.provider",
+                    state.file
+                )
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = state.exportType
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                putExtra(
+                    Intent.EXTRA_STREAM,
+                    uri
+                )
+            }
+            val chooser = Intent.createChooser(
+                shareIntent,
+                stringResource(id = R.string.prefs_database_export_csv_select_target_title)
+            ).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            val resInfoList = localContext.packageManager
+                .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+            for (resolveInfo in resInfoList) {
+                val packageName = resolveInfo.activityInfo.packageName
+                localContext.grantUriPermission(
+                    packageName,
+                    uri,
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            localContext.startActivity(chooser)
+            csvExportViewModel.finishExport()
+        }
+
+        is DataExportState.ExportError -> {
+            val state = exportState as DataExportState.ExportError
+            snackbarHostState.currentSnackbarData?.dismiss()
+            LaunchedEffect(true) {
+                snackbarHostState.showSnackbar(
+                    message = state.message,
+                    duration = SnackbarDuration.Short
+                )
+            }
+        }
 
         else -> {}//snackbarHostState.currentSnackbarData?.dismiss()
     }
