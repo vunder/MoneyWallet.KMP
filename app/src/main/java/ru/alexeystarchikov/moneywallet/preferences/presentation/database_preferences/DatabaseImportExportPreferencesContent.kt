@@ -26,7 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.DatabasePreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState.None.isNotInProgress
@@ -41,8 +41,8 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
     val viewModel: DatabasePreferencesViewModel = hiltViewModel()
-    val csvExportViewModel: ExportToCsvViewModel = hiltViewModel()
-    val exportState by csvExportViewModel.dataExportState.collectAsState()
+    val exportViewModel: ExportToDataViewModel = hiltViewModel()
+    val exportState by exportViewModel.dataExportState.collectAsState()
 
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),
@@ -76,10 +76,10 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
         var showCsvExportDialog by remember { mutableStateOf(false) }
         if (showCsvExportDialog) {
             ExportToCsvDialog(
-                viewModel = csvExportViewModel,
+                viewModel = exportViewModel,
                 onConfirm = {
                     showCsvExportDialog = false
-                    csvExportViewModel.launchCsvExport(localContext)
+                    exportViewModel.launchCsvExport(localContext)
                 },
                 onDismiss = { showCsvExportDialog = false }
             )
@@ -91,11 +91,22 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                 if (viewModel.hasNoProLicense) {
                     showNonProVersionLimitationsForCsv = true
                     showNonProVersionLimitations = true
-                }
-                showCsvExportDialog = true
+                } else
+                    showCsvExportDialog = true
             }
         )
 
+        var showExcelExportDialog by remember { mutableStateOf(false) }
+        if (showExcelExportDialog) {
+            ExportToExcelDialog(
+                viewModel = exportViewModel,
+                onConfirm = {
+                    showExcelExportDialog = false
+                    exportViewModel.launchExcelExport(localContext)
+                },
+                onDismiss = { showExcelExportDialog = false }
+            )
+        }
         ExportToExcelComponent(
             enabled = exportState.isNotInProgress(),
             available = viewModel.hasAccounts,
@@ -103,7 +114,8 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                 if (viewModel.hasNoProLicense) {
                     showNonProVersionLimitationsForCsv = false
                     showNonProVersionLimitations = true
-                }
+                } else
+                    showExcelExportDialog = true
             }
         )
     }
@@ -186,15 +198,22 @@ fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState)
                 )
             }
             localContext.startActivity(chooser)
-            csvExportViewModel.finishExport()
+            exportViewModel.finishExport()
         }
 
         is DataExportState.ExportError -> {
-            val state = exportState as DataExportState.ExportError
             snackbarHostState.currentSnackbarData?.dismiss()
+            val state = exportState as DataExportState.ExportError
+            val message = stringResource(
+                id = when (state.exportType) {
+                    ExportType.CsvExport -> R.string.prefs_database_export_csv_error
+                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_error
+                },
+                state.exportType
+            )
             LaunchedEffect(true) {
                 snackbarHostState.showSnackbar(
-                    message = state.message,
+                    message = message,
                     duration = SnackbarDuration.Short
                 )
             }

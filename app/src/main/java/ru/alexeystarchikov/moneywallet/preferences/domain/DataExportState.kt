@@ -17,7 +17,7 @@ sealed interface DataExportState {
 
     class ExportCompleted(val file: File, val exportType: ExportType) : DataExportState
 
-    class ExportError(val message: String) : DataExportState
+    class ExportError(val message: String, val exportType: ExportType) : DataExportState
 
     fun DataExportState.isNotInProgress() =
         this !is ExportingAllAccounts && this !is ExportingSingleAccount

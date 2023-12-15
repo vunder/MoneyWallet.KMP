@@ -31,14 +31,14 @@ import com.maxkeppeler.sheets.calendar.CalendarDialog
 import com.maxkeppeler.sheets.calendar.models.CalendarConfig
 import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.application.ExportToCsvViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportToCsvDialog(
-    viewModel: ExportToCsvViewModel,
+    viewModel: ExportToDataViewModel,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {

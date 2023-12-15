@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
+import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
@@ -40,7 +41,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
-class ExportToCsvViewModel @Inject constructor(
+class ExportToDataViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
@@ -245,7 +246,112 @@ class ExportToCsvViewModel @Inject constructor(
 
                 _dataExportStateFlow.update {
                     DataExportState.ExportError(
-                        e.message ?: e.javaClass.name
+                        e.message ?: e.javaClass.name,
+                        ExportType.CsvExport
+                    )
+                }
+            }
+        }
+    }
+
+    fun launchExcelExport(context: Context) {
+        val job = Job()
+        val allAccounts = _allAccountsFlow.value
+        val account = _selectedAccount.value?.account ?: Account()
+
+        if (allAccounts)
+            _dataExportStateFlow.update {
+                DataExportState.ExportingAllAccounts(job, ExportType.ExcelExport)
+            }
+        else
+            _dataExportStateFlow.update {
+                DataExportState.ExportingSingleAccount(job, ExportType.ExcelExport, account.name)
+            }
+        CoroutineScope(Dispatchers.IO + job).launch {
+            val exportFolder = File(context.filesDir.path + "/exports")
+            if (!exportFolder.exists()) {
+                if (!exportFolder.mkdir()) {
+                    job.complete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                    return@launch
+                }
+            } else {
+                val files = exportFolder.listFiles()
+                if (files != null) {
+                    for (file in files) {
+                        if (!file.delete()) {
+                            Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name)
+                        }
+                    }
+                }
+            }
+
+            val filename = (
+                    if (allAccounts)
+                        "MoneyWallet "
+                                + SimpleDateFormat(
+                            "dd-MM-yyyy HH-mm-ss", Locale.getDefault()
+                        ).format(Calendar.getInstance(Locale.getDefault()).time)
+                    else
+                        account.name
+                    ) + ".xls"
+
+            try {
+                val map = LinkedHashMap<ExportField, Boolean>()
+                fieldsOrder.forEach { map[it.first] = it.second }
+                val exporter = ExcelDataExporter(
+                    map,
+                    database
+                )
+                FileOutputStream(File(exportFolder, filename)).use { outputStream ->
+                    if (allAccounts)
+                        exporter.exportAllAccounts(
+                            startDate.toDateWithoutTime(),
+                            endDate.toDateAtEndOfDay(),
+                            outputStream,
+                            job
+                        )
+                    else
+                        exporter.exportSingleAccount(
+                            startDate.toDateWithoutTime(),
+                            endDate.toDateAtEndOfDay(),
+                            account.id,
+                            outputStream,
+                            job
+                        )
+                }
+
+                if (job.isActive) {
+                    _dataExportStateFlow.update {
+                        DataExportState.ExportCompleted(
+                            File(exportFolder, filename),
+                            ExportType.ExcelExport
+                        )
+                    }
+                } else {
+                    File(exportFolder, filename).delete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                }
+            } catch (e: CancellationException) {
+                File(exportFolder, filename).delete()
+                _dataExportStateFlow.update { DataExportState.None }
+            } catch (e: Exception) {
+                job.cancel()
+                File(exportFolder, filename).delete()
+                val dateFormat = DateFormat.getDateFormat(context)
+                val properties = mutableMapOf<String, String>(
+                    "Source" to "ExcelExport",
+                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                    "startDate" to dateFormat.format(startDate),
+                    "endDate" to dateFormat.format(endDate),
+                    "Filename" to filename
+                )
+                CrashesHelper.logError(e, properties)
+
+                _dataExportStateFlow.update {
+                    DataExportState.ExportError(
+                        e.message ?: e.javaClass.name,
+                        ExportType.ExcelExport
                     )
                 }
             }
