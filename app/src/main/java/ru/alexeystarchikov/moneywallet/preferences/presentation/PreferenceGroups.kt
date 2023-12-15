@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -19,12 +20,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.Calendar
+import java.util.Locale
 
 @Composable
 fun PreferenceGroups(
+    syncStatus: SyncStatus?,
     showNotifications: Boolean,
     showPurchase: Boolean,
     onScreenClick: (PreferenceScreen) -> Unit
@@ -84,8 +90,36 @@ fun PreferenceGroups(
             onScreenClick(PreferenceScreen.Database)
         }
 
+        val syncSummary = if (syncStatus != null) {
+            buildString(500) {
+                append(
+                    stringResource(
+                        id = R.string.prefs_sync_summary_time,
+                        DateUtils.getRelativeTimeSpanString(
+                            syncStatus.startTime.time,
+                            Calendar.getInstance(Locale.getDefault()).time.time,
+                            DateUtils.MINUTE_IN_MILLIS,
+                            DateUtils.FORMAT_ABBREV_ALL
+                        )
+                    ),
+                )
+                if (syncStatus.totalChanges > 0) {
+                    appendLine(
+                        stringResource(
+                            id = R.string.prefs_sync_summary_changes,
+                            syncStatus.totalChanges
+                        )
+                    )
+                } else if (syncStatus.status == Status.Failure) {
+                    appendLine(stringResource(id = R.string.prefs_sync_summary_error))
+                }
+            }
+        } else {
+            null
+        }
         SettingsClickable(
             name = stringResource(id = R.string.prefs_sync),
+            description = syncSummary,
             icon = { Icon(painterResource(id = R.drawable.ic_sync_black_24dp), null) }
         ) {
             onScreenClick(PreferenceScreen.Synchronization)
@@ -140,6 +174,7 @@ fun PreferenceGroups(
 private fun PreviewPreferenceGroups() {
     AppTheme {
         PreferenceGroups(
+            syncStatus = null,
             showNotifications = true,
             showPurchase = true,
             onScreenClick = {}

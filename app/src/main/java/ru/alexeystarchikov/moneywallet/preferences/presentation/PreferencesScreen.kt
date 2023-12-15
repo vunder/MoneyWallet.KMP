@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsActivity
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +41,8 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val viewModel = hiltViewModel<PreferencesViewModel>()
     val showNotifications by viewModel.showNotificationPreferences.collectAsState()
+    val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
+    val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
 
     val purchased = PreferencesHelper.proVersionStatus(LocalContext.current)
     val showPurchase = purchased != PurchaseStatus.Purchased
@@ -104,20 +107,17 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                 PreferenceScreen.Security -> SecurityPreferencesContent()
                 PreferenceScreen.Application -> ApplicationPreferencesContent()
                 PreferenceScreen.Transactions -> TransactionsPreferencesContent()
-//                PreferenceScreen.Shortcuts -> {
-////                    ShortcutsPreferencesContent()
-//                    val localContext = LocalContext.current
-//                    localContext.startActivity(Intent(localContext, ShortcutsActivity::class.java))
-//                }
+//                PreferenceScreen.Shortcuts -> ShortcutsPreferencesContent()
                 PreferenceScreen.Confirmations -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Database -> DatabasePreferencesContent(snackbarHostState)
-//                PreferenceScreen.Synchronization -> ConfirmationsPreferencesContent()
+                PreferenceScreen.Synchronization -> SynchronizationPreferencesContent()
 //                PreferenceScreen.SharedData -> ConfirmationsPreferencesContent()
                 PreferenceScreen.Notifications -> NotificationsPreferencesContent()
                 PreferenceScreen.Analytics -> AnalyticsContent()
                 PreferenceScreen.AppAbout -> AppAboutContent()
 
                 else -> PreferenceGroups(
+                    syncStatus = syncStatus,
                     showNotifications = showNotifications,
                     showPurchase = showPurchase,
                     onScreenClick = {
