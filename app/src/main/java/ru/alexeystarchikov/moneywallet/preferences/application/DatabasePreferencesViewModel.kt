@@ -141,6 +141,11 @@ class DatabasePreferencesViewModel @Inject constructor(
         context.getDatabasePath(path)
             .renameTo(context.getDatabasePath("moneywallet.sqlite"))
         PreferencesHelper.readyToRestore(context)
+        Toast.makeText(
+            context,
+            R.string.prefs_restore_restore_success,
+            Toast.LENGTH_LONG
+        ).show()
         PreferencesHelper.resetDashboard(context)
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
