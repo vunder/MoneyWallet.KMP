@@ -381,7 +381,7 @@ class PreferenceAccessorImpl(
         get() = _syncEnabledFlow.map { syncEnabled }
 
     override var autoSyncEnabled: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC, true)
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
         set(value) {
             _preferences.edit {
                 putBoolean(PreferencesHelper.AUTO_SYNC, value)
@@ -406,7 +406,7 @@ class PreferenceAccessorImpl(
         get() = _autoSyncPeriodFlow.map { autoSyncPeriod }
 
     override var autoSyncWifiOnly: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, false)
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, true)
         set(value) {
             _preferences.edit {
                 putBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, value)
