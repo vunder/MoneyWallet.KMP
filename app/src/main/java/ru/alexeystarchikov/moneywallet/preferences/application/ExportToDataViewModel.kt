@@ -50,6 +50,7 @@ class ExportToDataViewModel @Inject constructor(
     private val _dataExportStateFlow = MutableStateFlow<DataExportState>(DataExportState.None)
 
     val allAccounts = _allAccountsFlow.asStateFlow()
+
     fun setAllAccounts(value: Boolean) =
         _allAccountsFlow.update { value }
 
