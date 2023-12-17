@@ -1,9 +1,171 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 
+import android.text.format.DateUtils
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.work.WorkInfo
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import java.util.Calendar
+import java.util.Locale
+import java.util.concurrent.ExecutionException
 
 @Composable
-fun SyncStatusComponent(viewModel: SynchronizationPreferencesViewModel) {
+fun SyncStatusComponent(
+    snackbarHostState: SnackbarHostState,
+    viewModel: SynchronizationPreferencesViewModel
+) {
+    val lastStatus by viewModel.latestStatusFlow.collectAsState(initial = null)
+    val extendedPreferences by viewModel.extendedPreferences.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val localContext = LocalContext.current
 
+    RunSyncComponent {
+        try {
+            val info = SynchronizationWorker.getWorkInfos(localContext)
+            if (info.any { it.state == WorkInfo.State.RUNNING }) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Already running sync",
+                        duration = SnackbarDuration.Long
+                    )
+                }
+            }
+        } catch (ignored: ExecutionException) {
+        }
+
+        SynchronizationWorker.launchOnce(
+            localContext,
+            userId = viewModel.userId,
+            authHeader = viewModel.authHeader,
+            wifiOnly = false
+        )
+    }
+
+    if (lastStatus != null) {
+        val summary = buildString(500) {
+            appendLine(
+                DateUtils.getRelativeTimeSpanString(
+                    lastStatus!!.startTime.time,
+                    Calendar.getInstance(Locale.getDefault()).time.time,
+                    DateUtils.MINUTE_IN_MILLIS,
+                    DateUtils.FORMAT_ABBREV_ALL
+                )
+            )
+            if (lastStatus!!.totalChanges > 0) {
+                appendLine(
+                    stringResource(
+                        id = R.string.prefs_sync_summary_changes,
+                        lastStatus!!.totalChanges
+                    )
+                )
+            } else if (lastStatus!!.status == Status.Failure) {
+                appendLine(stringResource(id = R.string.prefs_sync_summary_error))
+            }
+        }
+
+        LastSyncStatusComponent(
+            status = summary,
+            onClick = {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = lastStatus!!.summary.ifBlank { "<empty>" },
+                        duration = SnackbarDuration.Short
+                    )
+                }
+            }
+        )
+    }
+
+    if (extendedPreferences)
+        SyncLogComponent {
+            ///TODO: Show sync log
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(
+                    message = "need to show log!!!",
+                    duration = SnackbarDuration.Long
+                )
+            }
+        }
+}
+
+@Composable
+fun RunSyncComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_sync_button),
+        description = stringResource(id = R.string.prefs_sync_button_description),
+        icon = {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_sync_animated),
+                contentDescription = null
+            )
+        },
+        onClick = onClick
+    )
+}
+
+@Composable
+fun LastSyncStatusComponent(
+    status: String,
+    onClick: () -> Unit
+) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_sync_last_sync_status),
+        description = status,
+        icon = { Icon(Icons.Outlined.Info, null) },
+        onClick = onClick
+    )
+}
+
+@Composable
+fun SyncLogComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_sync_view_sync_log),
+        icon = { Icon(Icons.Default.List, null) },
+        onClick = onClick
+    )
+}
+
+@Preview
+@Composable
+fun PreviewRunSyncComponent() {
+    AppTheme {
+        RunSyncComponent {}
+    }
+}
+
+@Preview
+@Composable
+fun PreviewLastSyncStatusComponent() {
+    AppTheme {
+        LastSyncStatusComponent(
+            status = "foo",
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSyncLogComponent() {
+    AppTheme {
+        SyncLogComponent {}
+    }
 }

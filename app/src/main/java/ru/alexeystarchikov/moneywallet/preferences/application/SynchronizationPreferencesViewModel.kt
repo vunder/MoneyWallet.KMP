@@ -16,14 +16,18 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import javax.inject.Inject
+import javax.inject.Named
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SynchronizationPreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
-    private val workDb: WorkDatabase
+    private val workDb: WorkDatabase,
+    @Named("GenericSync")
+    private val authWrapper: AuthLayerWrapper
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
         .filterNotNull()
@@ -33,20 +37,24 @@ class SynchronizationPreferencesViewModel @Inject constructor(
                 log.second.firstOrNull { x -> x.name == "SyncResult.finish" }
             val syncResultString = syncResultLog?.value
 
+            val summary: String
             val totalChanges = if (!syncResultString.isNullOrBlank()) {
                 val syncResult =
                     Json.decodeFromString<SyncResult>(syncResultString)
+                summary = syncResult.toString()
                 (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
                         (syncResult.changesAppliedOnServer?.totalAppliedChanges
                             ?: 0)
             } else {
+                summary = ""
                 0
             }
 
             SyncStatus(
                 log.first.startDate,
                 log.first.status,
-                totalChanges
+                totalChanges,
+                summary
             )
         }
 
@@ -133,4 +141,15 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     fun setShowSyncNotificationsWithResultsOnly(value: Boolean) {
         preferenceAccessor.showSyncNotificationsWithResultsOnly = value
     }
+
+    val extendedPreferences
+        get() = preferenceAccessor.extendedPreferencesFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                preferenceAccessor.extendedPreferences
+            )
+
+    val authHeader get() = authWrapper.authHeader
+    val userId get() = authWrapper.userId
 }

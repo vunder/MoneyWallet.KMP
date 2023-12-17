@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -16,7 +17,10 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.SyncStatusComponent
 
 @Composable
-fun SynchronizationPreferencesContent(viewModel: SynchronizationPreferencesViewModel) {
+fun SynchronizationPreferencesContent(
+    snackbarHostState: SnackbarHostState,
+    viewModel: SynchronizationPreferencesViewModel
+) {
     val syncEnabled = viewModel.syncEnabled.collectAsState()
 
     Column(
@@ -35,7 +39,7 @@ fun SynchronizationPreferencesContent(viewModel: SynchronizationPreferencesViewM
 
             PrefsDivider()
 
-            SyncStatusComponent(viewModel)
+            SyncStatusComponent(snackbarHostState, viewModel)
 
             PrefsDivider()
 
