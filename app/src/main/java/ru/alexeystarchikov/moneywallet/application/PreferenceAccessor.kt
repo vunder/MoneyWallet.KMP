@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.application
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.util.UUID
 
 interface PreferenceAccessor {
@@ -86,6 +88,8 @@ interface PreferenceAccessor {
     val resetDatabaseSettingsFlow: Flow<String?>
 
     // Sync
+    var authProvider: AuthProvider
+    val authProviderFlow: Flow<AuthProvider>
     var syncEnabled: Boolean
     val syncEnabledFlow: Flow<Boolean>
     var autoSyncEnabled: Boolean

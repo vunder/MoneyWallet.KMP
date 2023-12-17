@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
-import android.app.Application
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import javax.inject.Named
@@ -58,11 +58,11 @@ class SynchronizationModule {
     @Singleton
     @Named("GenericSync")
     fun provideGenericSyncAuthWrapper(
-        application: Application,
+        preferenceAccessor: PreferenceAccessor,
         @Named("Sync")
         msal: AuthLayerWrapper,
         @Named("YSync")
         yal: AuthLayerWrapper
     ): AuthLayerWrapper =
-        GenericALWrapperImpl(application, msal, yal)
+        GenericALWrapperImpl(preferenceAccessor, msal, yal)
 }

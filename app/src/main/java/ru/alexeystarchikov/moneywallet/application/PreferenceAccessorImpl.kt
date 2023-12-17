@@ -17,6 +17,8 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -73,6 +75,7 @@ class PreferenceAccessorImpl(
     private val _resetDatabaseSettingsFlow = MutableStateFlow(0)
 
     // Sync
+    private val _authProviderFlow = MutableStateFlow(0)
     private val _syncEnabledFlow = MutableStateFlow(0)
     private val _autoSyncEnabledFlow = MutableStateFlow(0)
 
@@ -350,6 +353,20 @@ class PreferenceAccessorImpl(
         }
     override val fnsPasswordFlow: Flow<String?>
         get() = _fnsPasswordFlow.map { fnsPassword }
+
+    override var authProvider: AuthProvider
+        get() = AuthProvider.valueOf(
+            _preferences.getString(PreferencesHelper.AUTH_PROVIDER, null)
+                ?: AuthProvider.Microsoft.name
+        )
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.AUTH_PROVIDER, value.name)
+            }
+        }
+
+    override val authProviderFlow: Flow<AuthProvider>
+        get() = _authProviderFlow.map { authProvider }
 
     override var syncEnabled: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, true)
@@ -637,6 +654,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
+            PreferencesHelper.AUTH_PROVIDER -> _authProviderFlow.update { it + 1 }
             PreferencesHelper.SYNC_ENABLED -> _syncEnabledFlow.update { it + 1 }
             PreferencesHelper.AUTO_SYNC -> _autoSyncEnabledFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }

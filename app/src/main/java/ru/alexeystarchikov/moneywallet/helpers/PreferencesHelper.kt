@@ -77,6 +77,7 @@ object PreferencesHelper {
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
     const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    const val AUTH_PROVIDER = "auth_provider"
     const val SYNC_ENABLED = "sync_enabled"
     const val AUTO_SYNC = "auto_sync"
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
