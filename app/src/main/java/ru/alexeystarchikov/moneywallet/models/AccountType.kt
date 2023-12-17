@@ -16,7 +16,7 @@ enum class AccountType(val value: Int) {
 
     companion object {
         fun fromInt(value: Int): AccountType {
-            return if (value == 0xFF || value == 8) Other else values()[value]
+            return if (value == 0xFF || value == 8) Other else entries[value]
         }
     }
 }

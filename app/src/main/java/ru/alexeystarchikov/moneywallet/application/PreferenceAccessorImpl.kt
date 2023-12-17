@@ -78,6 +78,8 @@ class PreferenceAccessorImpl(
     private val _authProviderFlow = MutableStateFlow(0)
     private val _syncEnabledFlow = MutableStateFlow(0)
     private val _autoSyncEnabledFlow = MutableStateFlow(0)
+    private val _autoSyncPeriodFlow = MutableStateFlow(0)
+    private val _autoSyncWifiOnlyFlow = MutableStateFlow(0)
 
     // Analytics
     private val _crashReportsFlow = MutableStateFlow(0)
@@ -388,6 +390,31 @@ class PreferenceAccessorImpl(
     override val autoSyncEnabledFlow: Flow<Boolean>
         get() = _autoSyncEnabledFlow.map { autoSyncEnabled }
 
+    override var autoSyncPeriod: SyncPeriod
+        get() = SyncPeriod.entries.first {
+            it.value == _preferences.getInt(
+                PreferencesHelper.AUTO_SYNC_PERIOD,
+                0
+            )
+        }
+        set(value) {
+            _preferences.edit {
+                putInt(PreferencesHelper.AUTO_SYNC_PERIOD, value.value)
+            }
+        }
+    override val autoSyncPeriodFlow: Flow<SyncPeriod>
+        get() = _autoSyncPeriodFlow.map { autoSyncPeriod }
+
+    override var autoSyncWifiOnly: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, value)
+            }
+        }
+    override val autoSyncWifiOnlyFlow: Flow<Boolean>
+        get() = _autoSyncWifiOnlyFlow.map { autoSyncWifiOnly }
+
     override var exitConfirmation: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
         set(value) {
@@ -657,6 +684,8 @@ class PreferenceAccessorImpl(
             PreferencesHelper.AUTH_PROVIDER -> _authProviderFlow.update { it + 1 }
             PreferencesHelper.SYNC_ENABLED -> _syncEnabledFlow.update { it + 1 }
             PreferencesHelper.AUTO_SYNC -> _autoSyncEnabledFlow.update { it + 1 }
+            PreferencesHelper.AUTO_SYNC_PERIOD -> _autoSyncPeriodFlow.update { it + 1 }
+            PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> _autoSyncWifiOnlyFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
