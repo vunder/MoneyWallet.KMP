@@ -80,6 +80,8 @@ class PreferenceAccessorImpl(
     private val _autoSyncEnabledFlow = MutableStateFlow(0)
     private val _autoSyncPeriodFlow = MutableStateFlow(0)
     private val _autoSyncWifiOnlyFlow = MutableStateFlow(0)
+    private val _syncShowResultsFlow = MutableStateFlow(0)
+    private val _showSyncNotificationsWithResultsOnlyFlow = MutableStateFlow(0)
 
     // Analytics
     private val _crashReportsFlow = MutableStateFlow(0)
@@ -415,6 +417,26 @@ class PreferenceAccessorImpl(
     override val autoSyncWifiOnlyFlow: Flow<Boolean>
         get() = _autoSyncWifiOnlyFlow.map { autoSyncWifiOnly }
 
+    override var syncShowResults: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SYNC_SHOW_RESULTS, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SYNC_SHOW_RESULTS, value)
+            }
+        }
+    override val syncShowResultsFlow: Flow<Boolean>
+        get() = _syncShowResultsFlow.map { syncShowResults }
+
+    override var showSyncNotificationsWithResultsOnly: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY, value)
+            }
+        }
+    override val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
+        get() = _showSyncNotificationsWithResultsOnlyFlow.map { showSyncNotificationsWithResultsOnly }
+
     override var exitConfirmation: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
         set(value) {
@@ -686,6 +708,8 @@ class PreferenceAccessorImpl(
             PreferencesHelper.AUTO_SYNC -> _autoSyncEnabledFlow.update { it + 1 }
             PreferencesHelper.AUTO_SYNC_PERIOD -> _autoSyncPeriodFlow.update { it + 1 }
             PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> _autoSyncWifiOnlyFlow.update { it + 1 }
+            PreferencesHelper.SYNC_SHOW_RESULTS -> _syncShowResultsFlow.update { it + 1 }
+            PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY -> _showSyncNotificationsWithResultsOnlyFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }

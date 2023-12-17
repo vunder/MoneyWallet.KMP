@@ -109,4 +109,28 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     fun setAutoSyncWifiOnly(value: Boolean) {
         preferenceAccessor.autoSyncWifiOnly = value
     }
+
+    val showResults
+        get() = preferenceAccessor.syncShowResultsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                preferenceAccessor.syncShowResults
+            )
+
+    fun setShowResults(value: Boolean) {
+        preferenceAccessor.syncShowResults = value
+    }
+
+    val showSyncNotificationsWithResultsOnly
+        get() = preferenceAccessor.showSyncNotificationsWithResultsOnlyFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                preferenceAccessor.showSyncNotificationsWithResultsOnly
+            )
+
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) {
+        preferenceAccessor.showSyncNotificationsWithResultsOnly = value
+    }
 }

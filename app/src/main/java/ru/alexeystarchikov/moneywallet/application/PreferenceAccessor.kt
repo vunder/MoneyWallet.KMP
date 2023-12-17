@@ -98,6 +98,10 @@ interface PreferenceAccessor {
     val autoSyncPeriodFlow: Flow<SyncPeriod>
     var autoSyncWifiOnly: Boolean
     val autoSyncWifiOnlyFlow: Flow<Boolean>
+    var syncShowResults: Boolean
+    val syncShowResultsFlow: Flow<Boolean>
+    var showSyncNotificationsWithResultsOnly: Boolean
+    val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
 
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
