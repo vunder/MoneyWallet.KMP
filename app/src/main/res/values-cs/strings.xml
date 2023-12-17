@@ -307,6 +307,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
     <string name="prefs_database_saved_backups_file_delete_yes">Smazat soubor</string>
     <string name="prefs_sync">Synchronization</string>
+    <string name="prefs_sync_license_status">License status</string>
     <string name="prefs_sync_data_processing">Synchronization data processing</string>
     <string name="prefs_sync_data_processing_message">None of the information entered by the user is used as advertising and is not transferred to third parties\n
 All data is aggregated by user ID and cannot be associated with any specific person</string>
