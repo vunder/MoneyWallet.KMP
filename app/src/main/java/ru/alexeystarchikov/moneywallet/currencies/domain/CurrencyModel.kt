@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.currencies.domain
 
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import java.util.UUID
 
-@Stable
+@Immutable
 data class CurrencyModel(
     val id: UUID,
     val name: String,
