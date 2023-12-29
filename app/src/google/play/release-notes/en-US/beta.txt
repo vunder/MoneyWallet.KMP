@@ -1,11 +1,1 @@
-Manual sorting in list of budgets
-Sorting tags by name in Tags Report
-Calendar shows data since 2000
-Updating report after transaction edit
-Consider transfers in Projects report
-Added tablet portrait orientation in reports
-Fixed text overlap in Profit&Loss report
-Fixed text clip in report list view
-Fixed tag import from CSV
-Fixed currency creation screen
 Improved app stability in some cases
