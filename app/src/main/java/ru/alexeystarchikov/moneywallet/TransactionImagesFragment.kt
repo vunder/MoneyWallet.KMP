@@ -242,8 +242,9 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
                         )
                         .setNegativeButton(R.string.dialog_no, null)
                         .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+                            val imagesToDelete = selectedImagesState.toList()
                             selectedImagesState.clear()
-                            viewModel.deleteImages(selectedImagesState)
+                            viewModel.deleteImages(imagesToDelete)
                             updateSelectionMode()
                         }
                         .show()

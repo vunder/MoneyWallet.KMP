@@ -1,1 +1,2 @@
+Fixed transaction image removal
 Improved app stability in some cases
