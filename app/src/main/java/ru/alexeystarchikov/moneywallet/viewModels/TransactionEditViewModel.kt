@@ -775,6 +775,7 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     fun addImage(bytes: ByteArray?) {
+        Log.d("", "Adding new image")
         val image = TransactionImage()
         image.image = bytes
         images.add(image)
@@ -1479,7 +1480,7 @@ class TransactionEditViewModel @Inject constructor(
 
     private fun raiseImages() {
         viewModelScope.launch {
-            _imagesFlow.emit(images)
+            _imagesFlow.emit(images.toList())
         }
     }
 

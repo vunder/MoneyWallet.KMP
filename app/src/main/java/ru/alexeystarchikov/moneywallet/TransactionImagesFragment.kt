@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -127,6 +128,11 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
     override fun ComposableContent() {
         val images by viewModel.images().collectAsStateWithLifecycle(emptyList())
         val selectedImages = remember { selectedImagesState }
+
+        Log.d("", "images=${images.size} selected=${selectedImages.size}")
+
+        if (selectedImages.size > images.size)
+            return
 
         val orientation = LocalContext.current.resources.configuration.orientation
         LazyVerticalGrid(
@@ -242,9 +248,8 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
                         )
                         .setNegativeButton(R.string.dialog_no, null)
                         .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                            val imagesToDelete = selectedImagesState.toList()
+                            viewModel.deleteImages(selectedImagesState)
                             selectedImagesState.clear()
-                            viewModel.deleteImages(imagesToDelete)
                             updateSelectionMode()
                         }
                         .show()
