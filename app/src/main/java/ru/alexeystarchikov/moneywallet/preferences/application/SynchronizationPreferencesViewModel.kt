@@ -1,23 +1,32 @@
 package ru.alexeystarchikov.moneywallet.preferences.application
 
+import android.app.Activity
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -27,7 +36,8 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
     private val workDb: WorkDatabase,
     @Named("GenericSync")
-    private val authWrapper: AuthLayerWrapper
+    private val authWrapper: AuthLayerWrapper,
+    private val licenseService: LicenseService
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
         .filterNotNull()
@@ -152,4 +162,22 @@ class SynchronizationPreferencesViewModel @Inject constructor(
 
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId
+
+    fun initialize(context: Context) = authWrapper.initialize(context)
+
+    private val _licenseStatus = MutableStateFlow(SyncLicenseStatus(false, null))
+    val licenseStatus = _licenseStatus.asStateFlow()
+
+    fun licenseStatusClick(activity: Activity) {
+//        if ((preference.summary ?: "").contains("401")) {
+//            viewModelScope.launch {
+//                authWrapper.signOut().filter { it }
+//                    .collect { authWrapper.initialize(activity, true) }
+//            }
+//        } else {
+//            viewModelScope.launch {
+//                licenseService.refreshLicenceStatus(activity)
+//            }
+//        }
+    }
 }
