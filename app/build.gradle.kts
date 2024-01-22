@@ -343,11 +343,11 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.exifinterface:exifinterface:1.3.6")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0-beta02")
-    implementation("androidx.activity:activity-ktx:1.8.1")
+    implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("androidx.fragment:fragment-ktx:1.6.2")
     implementation("androidx.paging:paging-runtime-ktx:3.2.1")
     implementation("androidx.paging:paging-compose:3.3.0-alpha02")
@@ -402,7 +402,7 @@ dependencies {
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.navigation:navigation-compose:2.7.5")
+    implementation("androidx.navigation:navigation-compose:2.7.6")
     implementation("androidx.compose.material3:material3-window-size-class:1.1.2")
     // Android Studio Preview support
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -411,7 +411,7 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     // Optional - Integration with activities
-    implementation("androidx.activity:activity-compose:1.8.1")
+    implementation("androidx.activity:activity-compose:1.8.2")
     // Optional - Integration with ViewModels
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
@@ -439,12 +439,12 @@ dependencies {
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
     huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
-    googleImplementation("com.google.android.gms:play-services-base:18.2.0")
+    googleImplementation("com.google.android.gms:play-services-base:18.3.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
     googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
-    googleImplementation("com.google.android.gms:play-services-basement:18.2.0")
+    googleImplementation("com.google.android.gms:play-services-basement:18.3.0")
     googleImplementation("com.google.android.gms:play-services-location:21.0.1")
-    googleImplementation("com.android.billingclient:billing-ktx:6.0.1")
+    googleImplementation("com.android.billingclient:billing-ktx:6.1.0")
     googleImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     googleImplementation("com.google.android.play:app-update:2.1.0")
     googleImplementation("com.google.android.play:app-update-ktx:2.1.0")
