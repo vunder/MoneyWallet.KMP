@@ -96,7 +96,11 @@ android {
 //        testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += listOf("en", "ru", "cs")
-        manifestPlaceholders["YANDEX_CLIENT_ID"] = "4abd8c6ecda64839a6b98469effa898b"
+        addManifestPlaceholders(
+            mapOf(
+                "YANDEX_CLIENT_ID" to "4abd8c6ecda64839a6b98469effa898b"
+            )
+        )
         multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
     }
     signingConfigs {
