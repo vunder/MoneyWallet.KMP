@@ -46,13 +46,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
         //Do not add "purchase" is case there is no info in options
         //It means that purchase history processing failed in the main activity
-//        val purchased = PreferencesHelper.proVersionStatus(requireContext())
-//        if (purchased != PreferencesHelper.PurchaseStatus.Purchased) {
-//            addPreferencesFromResource(R.xml.app_purchase)
-//            if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
-//                createBillingClient(false)
-//            }
-//        }
+        val purchased = PreferencesHelper.proVersionStatus(requireContext())
+        if (purchased != PreferencesHelper.PurchaseStatus.Purchased && PreferencesHelper.getExtentedPreferences(requireContext())) {
+            addPreferencesFromResource(R.xml.app_purchase)
+            if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
+                createBillingClient(false)
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
