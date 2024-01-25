@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
@@ -165,8 +164,8 @@ class SynchronizationPreferencesViewModel @Inject constructor(
 
     fun initialize(context: Context) = authWrapper.initialize(context)
 
-    private val _licenseStatus = MutableStateFlow(SyncLicenseStatus(false, null))
-    val licenseStatus = _licenseStatus.asStateFlow()
+//    private val _licenseStatus = MutableStateFlow(SyncLicenseStatus(false, null))
+//    val licenseStatus = _licenseStatus.asStateFlow()
 
     fun licenseStatusClick(activity: Activity) {
 //        if ((preference.summary ?: "").contains("401")) {
