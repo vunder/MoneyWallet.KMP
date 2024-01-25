@@ -205,7 +205,7 @@ class YALWrapperImpl(
         canUseInteractiveFlow: Boolean
     ): Boolean {
         val channel = Channel<YandexAuthToken?>()
-        val yandexAuthContract = YandexAuthContract(scopes.toSet())
+        val yandexAuthContract = YandexAuthContract(emptySet())// scopes.toSet())
         val contract = (activity as AppCompatActivity).activityResultRegistry.register(
             "YandexAuthContract",
             yandexAuthContract

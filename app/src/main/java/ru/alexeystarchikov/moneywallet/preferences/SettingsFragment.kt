@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -47,11 +46,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
         //Do not add "purchase" is case there is no info in options
         //It means that purchase history processing failed in the main activity
-        val purchased = PreferencesHelper.proVersionStatus(requireContext())
-        if (purchased != PurchaseStatus.Purchased) {
-            addPreferencesFromResource(R.xml.app_purchase)
-            if (purchased == PurchaseStatus.Unknown) {
-                createBillingClient(false)
+        if (PreferencesHelper.getExtentedPreferences(requireContext())) {
+            val purchased = PreferencesHelper.proVersionStatus(requireContext())
+            if (purchased != PreferencesHelper.PurchaseStatus.Purchased) {
+                addPreferencesFromResource(R.xml.app_purchase)
+                if (purchased == PreferencesHelper.PurchaseStatus.Unknown) {
+                    createBillingClient(false)
+                }
             }
         }
 

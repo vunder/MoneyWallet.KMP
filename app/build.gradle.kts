@@ -96,7 +96,11 @@ android {
 //        testInstrumentationRunnerArguments += mapOf("runnerBuilder" to "de.mannodermaus.junit5.AndroidJUnit5Builder")
         vectorDrawables.useSupportLibrary = true
         resourceConfigurations += listOf("en", "ru", "cs")
-        manifestPlaceholders["YANDEX_CLIENT_ID"] = "4abd8c6ecda64839a6b98469effa898b"
+        addManifestPlaceholders(
+            mapOf(
+                "YANDEX_CLIENT_ID" to "4abd8c6ecda64839a6b98469effa898b"
+            )
+        )
         multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
     }
     signingConfigs {
@@ -174,7 +178,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.2"
+        kotlinCompilerExtensionVersion = "1.5.8"
     }
     // Configuring release uploads
     playConfigs {
@@ -440,12 +444,12 @@ dependencies {
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
     huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
     //Google
-    googleImplementation("com.google.android.gms:play-services-base:18.2.0")
+    googleImplementation("com.google.android.gms:play-services-base:18.3.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
     googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
-    googleImplementation("com.google.android.gms:play-services-basement:18.2.0")
+    googleImplementation("com.google.android.gms:play-services-basement:18.3.0")
     googleImplementation("com.google.android.gms:play-services-location:21.0.1")
-    googleImplementation("com.android.billingclient:billing-ktx:6.0.1")
+    googleImplementation("com.android.billingclient:billing-ktx:6.1.0")
     googleImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     googleImplementation("com.google.android.play:app-update:2.1.0")
     googleImplementation("com.google.android.play:app-update-ktx:2.1.0")
