@@ -21,4 +21,7 @@ interface WorklogDao {
 
     @Query("SELECT * FROM Worklog WHERE parentId=:parent")
     fun get(parent: UUID): Flow<List<Worklog>>
+
+    @Query("DELETE FROM Worklog WHERE parentId=:parent")
+    fun removeChildren(parent: UUID)
 }
