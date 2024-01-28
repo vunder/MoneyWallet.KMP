@@ -191,6 +191,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                 .debounce(300)
                 .collect { hideProgress(true) }
         }
+
+        findPreference<Preference>("view_sync_log")?.isVisible =
+            PreferencesHelper.getExtentedPreferences(requireContext())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -668,7 +671,6 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun updateLastSyncStatus(work: Work?, worklog: Worklog?) {
         findPreference<Preference>("last_sync_status")?.isVisible = work != null
-        findPreference<Preference>("view_sync_log")?.isVisible = work != null
         if (work == null)
             return
 
