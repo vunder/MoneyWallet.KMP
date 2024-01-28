@@ -448,7 +448,7 @@ dependencies {
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
     googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
     googleImplementation("com.google.android.gms:play-services-basement:18.3.0")
-    googleImplementation("com.google.android.gms:play-services-location:21.0.1")
+    googleImplementation("com.google.android.gms:play-services-location:21.1.0")
     googleImplementation("com.android.billingclient:billing-ktx:6.1.0")
     googleImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     googleImplementation("com.google.android.play:app-update:2.1.0")
@@ -467,7 +467,7 @@ dependencies {
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     rustoreImplementation("com.google.android.gms:play-services-maps:18.2.0")
     rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.3")
-    rustoreImplementation("com.google.android.gms:play-services-location:21.0.1")
+    rustoreImplementation("com.google.android.gms:play-services-location:21.1.0")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
     rustoreImplementation("ru.rustore.sdk:appupdate:0.2.0")
 
