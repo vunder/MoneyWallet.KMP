@@ -190,11 +190,11 @@ android {
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         // Enable support for the new language APIs - for Calendar lib (when minSdkVersion<26)
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_18
+        targetCompatibility = JavaVersion.VERSION_18
     }
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
+        jvmTarget = JavaVersion.VERSION_18.toString()
 //        useIR = true
     }
     sourceSets {

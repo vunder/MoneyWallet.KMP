@@ -81,27 +81,39 @@ abstract class BasicCoroutineWorker(
         source: String,
         exception: Throwable
     ) {
-        work.apply {
-            finishDate = Calendar.getInstance(Locale.getDefault()).time
-            status = Status.Failure
+        if (exception is CancellationException)
+            cancelWork(wdb, work)
+        else {
+            work.apply {
+                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "${source}.exception.message",
+                    value = exception.message
+                )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = UUID.randomUUID(),
+                    parentId = work.id,
+                    name = "${source}.exception.type",
+                    value = exception.javaClass.name
+                )
+            )
         }
-        wdb.workDao.update(work)
-        wdb.worklogDao.add(
-            Worklog(
-                id = UUID.randomUUID(),
-                parentId = work.id,
-                name = "${source}.exception.message",
-                value = exception.message
-            )
-        )
-        wdb.worklogDao.add(
-            Worklog(
-                id = UUID.randomUUID(),
-                parentId = work.id,
-                name = "${source}.exception.type",
-                value = exception.javaClass.name
-            )
-        )
+    }
+
+    protected fun cancelWork(
+        wdb: WorkDatabase,
+        work: Work,
+    ) {
+        wdb.worklogDao.removeChildren(work.id)
+        wdb.workDao.remove(work)
     }
 
     protected fun finishWithError(

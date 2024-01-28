@@ -238,7 +238,10 @@ class SynchronizationWorker @AssistedInject constructor(
         } catch (exception: Throwable) {
             Log.e("sync", "License get error", exception)
             when (exception) {
-                is SocketTimeoutException, is SocketException -> networkErrorNotification(exception)
+                is SocketTimeoutException, is SocketException -> networkErrorNotification(
+                    exception
+                )
+
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
                     if (exception is HttpException && exception.code() == 401)
@@ -456,7 +459,8 @@ class SynchronizationWorker @AssistedInject constructor(
                 if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     val replaceIntent =
                         Intent(applicationContext, ActionReceiver::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            flags =
+                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                             putExtra(
                                 SignInHandlerActivity.SCHEDULE_SYNC,
                                 SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
@@ -485,7 +489,8 @@ class SynchronizationWorker @AssistedInject constructor(
 
                     val processIntent =
                         Intent(applicationContext, ActionReceiver::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            flags =
+                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                             putExtra(
                                 SignInHandlerActivity.SCHEDULE_SYNC,
                                 SignInHandlerActivity.SYNC_NORMAL
@@ -805,7 +810,8 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
-        val dontShow = this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
+        val dontShow =
+            this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
         val hideEmpty =
             this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) || showWithResultsOnly
         if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
@@ -1087,7 +1093,10 @@ class SynchronizationWorker @AssistedInject constructor(
                         .putString(JOB_TYPE, if (autoLaunch) "auto" else "manual")
                         .apply {
                             if (scheduleSyncState.isNotEmpty())
-                                putString(SignInHandlerActivity.SCHEDULE_SYNC, scheduleSyncState)
+                                putString(
+                                    SignInHandlerActivity.SCHEDULE_SYNC,
+                                    scheduleSyncState
+                                )
                             val jobType = when {
                                 forceJobType.isNotBlank() -> forceJobType
                                 autoLaunch -> "auto"
@@ -1110,7 +1119,8 @@ class SynchronizationWorker @AssistedInject constructor(
             WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun getWorkInfosFlow(context: Context): Flow<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME).asFlow()
+            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
+                .asFlow()
 
         fun launchPeriodically(
             context: Context,
