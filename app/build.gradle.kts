@@ -154,7 +154,7 @@ android {
             buildConfigField("String", "FnsClientSecret", fnsClientSecret)
             resValue("string", "full_version", getFullVersion())
             resValue("string", "short_version", getVersionTag())
-            resValue("string", "app_copyright", "Copyright © 2018-2023")
+            resValue("string", "app_copyright", "Copyright © 2018-2024")
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
@@ -284,14 +284,17 @@ huaweiPublish {
                     "include" to "**/beta.txt"
                 )
             )
-            releaseNotes = files.map { file ->
-                val path = file.path
-                val locale = file.parentFile.name
-                ru.cian.huawei.publish.ReleaseNote(
-                    lang = localeOverride[locale] ?: locale,
-                    filePath = path
-                )
-            }
+            releaseNotes = ru.cian.huawei.publish.ReleaseNotesExtension(
+                descriptions = files.map { file ->
+                    val path = file.path
+                    val locale = file.parentFile.name
+                    ru.cian.huawei.publish.ReleaseNote(
+                        lang = localeOverride[locale] ?: locale,
+                        filePath = path
+                    )
+                },
+                removeHtmlTags = false
+            )
         }
     }
 }
@@ -397,7 +400,7 @@ dependencies {
     implementation("com.google.android.material:material:1.10.0")
 
     //Compose
-    val composeBom = platform("androidx.compose:compose-bom:2023.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
     implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
@@ -445,7 +448,7 @@ dependencies {
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.3.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    googleImplementation("com.google.maps.android:android-maps-utils:3.5.3")
+    googleImplementation("com.google.maps.android:android-maps-utils:3.8.2")
     googleImplementation("com.google.android.gms:play-services-basement:18.3.0")
     googleImplementation("com.google.android.gms:play-services-location:21.1.0")
     googleImplementation("com.android.billingclient:billing-ktx:6.1.0")
@@ -457,7 +460,7 @@ dependencies {
     googleImplementation("com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6")
     //Amazon
     amazonImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    amazonImplementation("com.google.maps.android:android-maps-utils:3.5.3")
+    amazonImplementation("com.google.maps.android:android-maps-utils:3.8.2")
     amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
     rustoreImplementation("ru.rustore.sdk:billingclient:2.2.0")
@@ -465,13 +468,13 @@ dependencies {
     rustoreImplementation("ru.rustore.sdk:review:0.1.6")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     rustoreImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    rustoreImplementation("com.google.maps.android:android-maps-utils:3.5.3")
+    rustoreImplementation("com.google.maps.android:android-maps-utils:3.8.2")
     rustoreImplementation("com.google.android.gms:play-services-location:21.1.0")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
     rustoreImplementation("ru.rustore.sdk:appupdate:0.2.0")
 
     // MS Auth
-    implementation("com.microsoft.identity.client:msal:4.9.0")
+    implementation("com.microsoft.identity.client:msal:5.0.1")
     // Yandex Auth
     implementation("com.yandex.android:authsdk:2.5.1")
 
@@ -479,16 +482,16 @@ dependencies {
     implementation("com.brandongogetap:stickyheaders:0.6.2")
     implementation("com.github.PhilJay:MPAndroidChart:3.1.0")
     implementation("com.jaredrummler:colorpicker:1.1.0")
-    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.2")
-    implementation("com.kizitonwose.calendar:compose:2.4.0")
+    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3")
+    implementation("com.kizitonwose.calendar:compose:2.4.1")
     implementation("com.github.yeocak:ComposableTimelineView:0.6")
-    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.6")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.7")
     // FlowBus
     implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
     implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
     // Compose helpers
-    implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.0")
-    implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.0")
+    implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.1")
+    implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.1")
     // Compose reorder
     implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
@@ -497,14 +500,14 @@ dependencies {
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
-    implementation("com.squareup.okhttp3:okhttp:5.0.0-alpha.2")
+    implementation("com.squareup.okhttp3:okhttp:5.0.0-alpha.12")
 //    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation("com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.2")
+    implementation("com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.12")
     implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
 
     //AppCenter
-    implementation("com.microsoft.appcenter:appcenter-analytics:5.0.2")
-    implementation("com.microsoft.appcenter:appcenter-crashes:5.0.2")
+    implementation("com.microsoft.appcenter:appcenter-analytics:5.0.4")
+    implementation("com.microsoft.appcenter:appcenter-crashes:5.0.4")
     //GoogleAnalytics
     implementation(platform("com.google.firebase:firebase-bom:32.4.0"))
     implementation("com.google.firebase:firebase-analytics-ktx")
