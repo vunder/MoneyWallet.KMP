@@ -6,13 +6,13 @@ plugins {
     kotlin("plugin.parcelize") version "1.9.22" apply false
     id("com.google.devtools.ksp") version "1.9.22-1.0.17" apply false
 
-    id("com.google.dagger.hilt.android") version "2.48.1" apply false
+    id("com.google.dagger.hilt.android") version "2.50" apply false
 
     id("com.google.gms.google-services") version "4.4.0" apply false
 
-    id("com.github.ben-manes.versions") version "0.47.0" apply false
-    id("com.github.triplet.play") version "3.8.4" apply false
-    id("ru.cian.huawei-publish-gradle-plugin") version "1.3.6" apply false
+    id("com.github.ben-manes.versions") version "0.51.0" apply false
+    id("com.github.triplet.play") version "3.8.6" apply false
+    id("ru.cian.huawei-publish-gradle-plugin") version "1.4.2" apply false
 }
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
