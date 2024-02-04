@@ -389,7 +389,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
     androidTestImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junit_version")
-    testImplementation("org.junit.platform:junit-platform-launcher:1.10.0")
+    testImplementation("org.junit.platform:junit-platform-launcher:1.10.1")
     testImplementation("org.powermock:powermock-module-junit4:2.0.9")
     testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
@@ -464,14 +464,14 @@ dependencies {
     amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
     rustoreImplementation("ru.rustore.sdk:billingclient:2.2.0")
-    rustoreImplementation("ru.rustore.sdk:pushclient:0.6.0")
-    rustoreImplementation("ru.rustore.sdk:review:0.1.6")
+    rustoreImplementation("ru.rustore.sdk:pushclient:1.3.0")
+    rustoreImplementation("ru.rustore.sdk:review:2.0.0")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     rustoreImplementation("com.google.android.gms:play-services-maps:18.2.0")
     rustoreImplementation("com.google.maps.android:android-maps-utils:3.8.2")
     rustoreImplementation("com.google.android.gms:play-services-location:21.1.0")
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
-    rustoreImplementation("ru.rustore.sdk:appupdate:0.2.0")
+    rustoreImplementation("ru.rustore.sdk:appupdate:2.0.0")
 
     // MS Auth
     implementation("com.microsoft.identity.client:msal:5.0.1")
