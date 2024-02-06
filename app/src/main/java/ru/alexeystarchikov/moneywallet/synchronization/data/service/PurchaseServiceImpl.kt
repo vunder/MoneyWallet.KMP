@@ -134,7 +134,7 @@ class PurchaseServiceImpl : PurchaseService {
                     CrashesHelper.logError(
                         response,
                         "PurchaseServiceImpl -> Interceptor:deserialize response",
-                        mapOf("store" to store)
+                        mapOf("store" to store, "responseJson" to responseJson)
                     )
 //                    return@addInterceptor Response.Builder()
 //                        .code(200)
