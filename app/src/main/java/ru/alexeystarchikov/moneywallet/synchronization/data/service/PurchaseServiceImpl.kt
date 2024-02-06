@@ -109,7 +109,7 @@ class PurchaseServiceImpl : PurchaseService {
                     .build()
                 val response = chain.proceed(request)
 //                val requestJson = request.readBodyString()
-                val responseJson = response.body?.readString() ?: ""
+                val responseJson = response.body.readString()
                 try {
                     when (store) {
                         "huawei" -> json.decodeFromString(
