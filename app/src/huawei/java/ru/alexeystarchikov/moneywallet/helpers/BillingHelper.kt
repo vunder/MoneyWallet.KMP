@@ -86,6 +86,8 @@ class BillingHelper(
                             payComplete()
                         } else if (startPurchase) {
                             launchHuaweiBilling()
+                        } else {
+                            raiseListener(false)
                         }
                     }
                     .addOnFailureListener {
