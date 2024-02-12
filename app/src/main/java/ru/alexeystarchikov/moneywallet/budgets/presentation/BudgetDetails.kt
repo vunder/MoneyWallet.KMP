@@ -72,10 +72,10 @@ fun BudgetInfo(info: BudgetInfoModel) {
         )
 
         LinearProgressIndicator(
+            progress = { info.spendPart },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            progress = info.spendPart
         )
     }
 }
