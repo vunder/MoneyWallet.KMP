@@ -391,8 +391,8 @@ class ReportsActivity : ComposableActivityBase() {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (reportCalculationProgress != null) {
                                     LinearProgressIndicator(
+                                        progress = { (reportCalculationProgress ?: 0) / 100f },
                                         modifier = Modifier.fillMaxWidth(),
-                                        progress = (reportCalculationProgress ?: 0) / 100f
                                     )
                                 }
 
@@ -430,8 +430,8 @@ class ReportsActivity : ComposableActivityBase() {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (reportCalculationProgress != null) {
                                     LinearProgressIndicator(
+                                        progress = { (reportCalculationProgress ?: 0) / 100f },
                                         modifier = Modifier.fillMaxWidth(),
-                                        progress = (reportCalculationProgress ?: 0) / 100f
                                     )
                                 }
 
