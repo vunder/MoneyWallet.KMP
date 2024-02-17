@@ -25,9 +25,9 @@ import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -254,10 +254,10 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                 }
 
                 LinearProgressIndicator(
+                    progress = { budget.percent },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 4.dp),
-                    progress = budget.percent
                 )
                 Text(
                     modifier = Modifier.padding(top = 5.dp),
@@ -378,7 +378,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                 text = budget.name
             )
 
-            Divider(
+            HorizontalDivider(
                 modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
                 thickness = 2.dp
             )

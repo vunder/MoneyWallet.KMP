@@ -113,8 +113,8 @@ fun ReportViewScreen(
         ) {
             if (reportCalculationProgress != null) {
                 LinearProgressIndicator(
+                    progress = { (reportCalculationProgress ?: 0) / 100f },
                     modifier = Modifier.fillMaxWidth(),
-                    progress = (reportCalculationProgress ?: 0) / 100f
                 )
             }
 
