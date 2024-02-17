@@ -83,7 +83,7 @@ fun getVersionTag(): String {
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk = 34
-    buildToolsVersion = "33.0.2"
+    buildToolsVersion = "34.0.0"
     defaultConfig {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = 23
