@@ -495,7 +495,7 @@ dependencies {
     // Compose reorder
     implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
-    implementation("com.github.vunder:dotmimsync:1.0.4")
+    implementation("com.github.vunder:dotmimsync:1.0.5")
 
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
