@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.ExperimentalSerializationApi
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
@@ -13,6 +14,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class SynchronizationModule {
+    @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @Singleton
     fun providePurchaseService(): PurchaseService = PurchaseServiceImpl()
@@ -34,9 +36,10 @@ class SynchronizationModule {
     fun provideLicenseService(
         @Named("GenericSync")
         authWrapper: AuthLayerWrapper,
-        purchaseService: PurchaseService
+        purchaseService: PurchaseService,
+        preferenceAccessor: PreferenceAccessor
     ): LicenseService =
-        LicenseServiceImpl(authWrapper, purchaseService)
+        LicenseServiceImpl(authWrapper, purchaseService, preferenceAccessor)
 
     @Provides
     @Singleton
