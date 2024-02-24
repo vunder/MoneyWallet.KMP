@@ -8,23 +8,33 @@ import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import javax.inject.Inject
 import javax.inject.Named
@@ -163,6 +173,50 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val userId get() = authWrapper.userId
 
     fun initialize(context: Context) = authWrapper.initialize(context)
+
+    val licenseStatus = flow {
+        authWrapper.state.onEach { this.emit(it) }.collect()
+        licenseService.status.onEach { this.emit(it) }.collect()
+        licenseService.licenseDataStatus.onEach { this.emit(it) }.collect()
+        licenseService.licenseStatus.filterNotNull().onEach { this.emit(it) }.collect()
+    }.map {
+        if (it is AuthState)
+            when (it) {
+                AuthState.WaitingToStart, AuthState.NeedToSignIn -> SyncLicenseStatus.NotSignedIn
+                in AuthState.GettingApp..AuthState.GettingTokenSilently -> SyncLicenseStatus.SigningIn
+                AuthState.SigningOut -> SyncLicenseStatus.SigningOut
+                AuthState.SignedOut -> SyncLicenseStatus.SignedOut
+                AuthState.SignedIn -> SyncLicenseStatus.SignedIn
+                else -> SyncLicenseStatus.NotSignedIn
+            }
+        else if (it is LicenseCheckState && it in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense)
+            SyncLicenseStatus.GettingLicense
+        else if (it is DataResponse<*> && !it.succeed && it.statusCode == "401")
+            SyncLicenseStatus.Unauthorized
+        else if (it is LicenseStatusResponse)
+            if (it.isValid)
+                SyncLicenseStatus.HasLicense
+            else
+                SyncLicenseStatus.NoLicense
+        else
+            SyncLicenseStatus.NotSignedIn
+    }.distinctUntilChanged()
+
+    val syncStatus = licenseService.status.map {
+        return@map when (it) {
+            in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense ->
+                SyncLicenseStatus.GettingLicense
+
+            LicenseCheckState.Done ->
+                SyncLicenseStatus.HasLicense
+
+            LicenseCheckState.NothingToDo ->
+                SyncLicenseStatus.Unauthorized
+
+            else ->
+                SyncLicenseStatus.NoLicense
+        }
+    }
 
 //    private val _licenseStatus = MutableStateFlow(SyncLicenseStatus(false, null))
 //    val licenseStatus = _licenseStatus.asStateFlow()

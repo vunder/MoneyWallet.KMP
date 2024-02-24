@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.R
@@ -10,6 +12,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
+    LaunchedEffect(key1 = true) {
+        viewModel.licenseStatus.collect {
+            Log.d("", "LicenseStatus=$it")
+        }
+    }
     LicenseStatusComponent {}
 
     SupportComponent {}
