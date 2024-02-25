@@ -307,7 +307,6 @@ ksp {
 
 val hilt_version: String by project
 val junit_version: String by project
-val room_version: String by project
 
 val googleImplementation by configurations
 val huaweiImplementation by configurations
@@ -357,10 +356,10 @@ dependencies {
     implementation(libs.lifecycle.common.java8)
 
     //Room
-    implementation("androidx.room:room-runtime:$room_version")
-    ksp("androidx.room:room-compiler:$room_version")
-    androidTestImplementation("androidx.room:room-testing:$room_version")
-    implementation("androidx.room:room-ktx:$room_version")
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    androidTestImplementation(libs.room.testing)
+    implementation(libs.room.ktx)
 
     // Hilt (IoC)
     implementation("com.google.dagger:hilt-android:$hilt_version")
