@@ -419,8 +419,8 @@ dependencies {
 //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
     //Glance
-    implementation("androidx.glance:glance-appwidget:1.0.0")
-    implementation("androidx.glance:glance-material3:1.0.0")
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
