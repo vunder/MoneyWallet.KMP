@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionMenuBottomSheetFragment
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
@@ -63,10 +64,14 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
     private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
@@ -526,7 +531,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     }
 
     private fun startQrScanFlow(): Boolean {
-        if (!PreferencesHelper.isProVersion(requireContext())) {
+        if (!preferenceAccessor.isProVersion) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.prefs_purchase_unlock_title)
                 .setMessage(R.string.qrcode_not_available_in_free_version)

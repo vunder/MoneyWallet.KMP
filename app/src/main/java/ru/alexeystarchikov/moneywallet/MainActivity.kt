@@ -258,7 +258,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 //            putExtra("scrollTo", "sync_notifications")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
-            if (PreferencesHelper.isProVersion(this)) {
+            if (preferenceAccessor.isProVersion) {
                 startScanQrCode(this)
             } else {
                 AlertDialog.Builder(this)

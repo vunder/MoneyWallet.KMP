@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
@@ -36,6 +37,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
     @Inject
     lateinit var wdb: WorkDatabase
 
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     private var billingHelper: BillingHelper? = null
 
     fun onNewIntent(intent: Intent?) = billingHelper?.onNewIntent(intent)
@@ -47,7 +51,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
         //Do not add "purchase" is case there is no info in options
         //It means that purchase history processing failed in the main activity
-        if (PreferencesHelper.getExtentedPreferences(requireContext())) {
+        if (preferenceAccessor.extendedPreferences) {
             val purchased = PreferencesHelper.proVersionStatus(requireContext())
             if (purchased != PurchaseStatus.Purchased) {
                 addPreferencesFromResource(R.xml.app_purchase)
@@ -134,14 +138,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (preference.title === getString(R.string.prefs_purchase)) {
-            if (PreferencesHelper.isProVersion(requireContext())) {
+            if (preferenceAccessor.isProVersion) {
                 Snackbar.make(requireView(), "Already bought this", Snackbar.LENGTH_LONG).show()
             } else {
                 createBillingClient(true)
                 return true
             }
         } else if (preference.title === getString(R.string.prefs_shared_data)) {
-            if (!PreferencesHelper.isProVersion(requireContext())) {
+            if (!preferenceAccessor.isProVersion) {
                 AlertDialog.Builder(requireContext())
                     .setMessage(R.string.prefs_purchase_unlock_shared_data)
                     .setTitle(R.string.prefs_purchase_unlock_title)

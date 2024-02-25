@@ -1125,10 +1125,6 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(APP_EXIT_CONFIRMATION, true)
 
-    fun getExtentedPreferences(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("application_extended_preferences", false)
-
     fun getPreserveDecimals(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
 

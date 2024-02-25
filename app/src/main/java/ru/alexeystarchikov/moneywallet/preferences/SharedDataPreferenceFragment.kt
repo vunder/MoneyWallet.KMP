@@ -14,8 +14,11 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreference
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -27,6 +30,9 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
     @Inject
     lateinit var mWrapper: CloudService
 
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_shared_data, rootKey)
         val preference = findPreference<Preference>(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
@@ -34,7 +40,7 @@ class SharedDataPreferenceFragment : PreferenceFragmentCompat(), OnSharedPrefere
             PreferencesHelper.SHARED_DATA_SUBSCRIBERS,
             ""
         )
-        if (!PreferencesHelper.isProVersion(requireContext())) {
+        if (!preferenceAccessor.isProVersion) {
             val syncEnabledPreference =
                 findPreference<SwitchPreference>(PreferencesHelper.SHARED_DATA_ENABLED)
             if (syncEnabledPreference != null) syncEnabledPreference.isChecked = false

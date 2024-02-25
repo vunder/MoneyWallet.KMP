@@ -27,6 +27,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -52,6 +53,9 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
 
     @Inject
     lateinit var wdb: WorkDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var backupContentObserver: ActivityResultLauncher<String> =
         registerForActivityResult(GetContent()) { uri: Uri? -> restoreDatabaseFromUri(uri) }
@@ -118,12 +122,12 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 DatabaseResetPreferenceDialogFragmentCompat.newInstance(preference.getKey())
         } else if (preference is DatabaseExcelExportPreference && context != null) {
             dialogFragment =
-                if (PreferencesHelper.isProVersion(requireContext())) DatabaseExcelExportPreferenceDialogFragmentCompat.newInstance(
+                if (preferenceAccessor.isProVersion) DatabaseExcelExportPreferenceDialogFragmentCompat.newInstance(
                     preference.getKey()
                 ) else return
         } else if (preference is DatabaseCsvExportPreference && context != null) {
             dialogFragment =
-                if (PreferencesHelper.isProVersion(requireContext())) DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(
+                if (preferenceAccessor.isProVersion) DatabaseCsvExportPreferenceDialogFragmentCompat.newInstance(
                     preference.getKey()
                 ) else return
         }
@@ -198,7 +202,7 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
                 return true
             }
             /*"database_import_csv",*/ "database_export_excel", "database_export_csv" -> {
-            if (!PreferencesHelper.isProVersion(requireContext())) {
+            if (!preferenceAccessor.isProVersion) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)
                     .setMessage(if (preference.key == "database_export_csv") R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)
@@ -290,7 +294,8 @@ class DatabasePreferenceFragment : PreferenceFragmentBase() {
         ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
         val outfile = File(backupFolder, filename)
         try {
-            val prepared = DatabaseHelper.prepareDatabaseBackup(mDatabase, requireContext(), outfile, true)
+            val prepared =
+                DatabaseHelper.prepareDatabaseBackup(mDatabase, requireContext(), outfile, true)
             if (!prepared) {
                 Toast.makeText(
                     activity,

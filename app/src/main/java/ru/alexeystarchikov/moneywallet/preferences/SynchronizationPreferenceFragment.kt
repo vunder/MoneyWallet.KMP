@@ -31,6 +31,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -71,6 +72,9 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     @Inject
     lateinit var database: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     @OptIn(FlowPreview::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -194,7 +198,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
         }
 
         findPreference<Preference>("view_sync_log")?.isVisible =
-            PreferencesHelper.getExtentedPreferences(requireContext())
+            preferenceAccessor.extendedPreferences
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -298,7 +302,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         .appendLine(Build.VERSION.SDK_INT)
                         .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
                         .append("Flavor=").appendLine(BuildConfig.FLAVOR)
-                        .appendLine(if (PreferencesHelper.isProVersion(requireContext())) "Pro" else "(NoPro)")
+                        .appendLine(if (preferenceAccessor.isProVersion) "Pro" else "(NoPro)")
                         .appendLine("DB_VERSION=$DB_VERSION")
 //                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
 //                        if (cursor.moveToNext()) {
