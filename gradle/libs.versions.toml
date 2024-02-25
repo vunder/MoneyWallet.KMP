@@ -2,7 +2,7 @@
 activity-ktx = "1.8.2"
 appcenter = "5.0.4"
 appcompat = "1.6.1"
-authsdk = "2.5.1"
+yandex-authsdk = "2.5.1"
 biometric = "1.1.0"
 colorpicker = "1.1.0"
 composable-timeline-view = "0.6"
@@ -52,7 +52,7 @@ vectordrawable = "1.1.0"
 lifecycle = "2.7.0"
 viewpager2 = "1.1.0-beta02"
 work-runtime-ktx = "2.9.0"
-compose-bom = "2024.02.00"
+compose-bom = "2024.02.01"
 
 [libraries]
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
@@ -78,7 +78,7 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
 appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
-authsdk = { module = "com.yandex.android:authsdk", version.ref = "authsdk" }
+yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }

@@ -468,7 +468,7 @@ dependencies {
     // MS Auth
     implementation(libs.msal)
     // Yandex Auth
-    implementation(libs.authsdk)
+    implementation(libs.yandex.authsdk)
 
     //Third-party
     implementation(libs.stickyheaders)
