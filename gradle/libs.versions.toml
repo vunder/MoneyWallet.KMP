@@ -3,11 +3,17 @@ activity-ktx = "1.8.2"
 appcompat = "1.6.1"
 authsdk = "2.5.1"
 biometric = "1.1.0"
+colorpicker = "1.1.0"
+composable-timeline-view = "0.6"
+compose = "2.4.1"
+compose-dialogs = "1.2.1"
 constraintlayout-compose = "1.0.1"
 core-testing = "2.2.0"
 datastore-preferences = "1.0.0"
 constraintlayout-solver = "2.0.4"
 constraintlayout = "2.1.4"
+dotmimsync = "1.0.5"
+flow-bus = "1.1"
 fragment-ktx = "1.6.2"
 exifinterface = "1.3.7"
 glance = "1.0.0"
@@ -17,7 +23,10 @@ junit-jupiter = "5.10.2"
 junit-platform-launcher = "1.10.1"
 kotlin = "1.9.22"
 coroutines = "1.7.3"
+kotlinx-collections-immutable = "0.3.7"
+kotlin-csv-jvm = "1.9.3"
 material-icons-extended = "1.6.2"
+mp-android-chart = "3.1.0"
 msal = "5.0.1"
 navigation-compose = "2.7.7"
 paging-compose = "3.3.0-alpha03"
@@ -26,11 +35,13 @@ powermock = "2.0.9"
 preference-ktx = "1.2.1"
 recyclerview = "1.3.2"
 recyclerview-selection = "1.1.0"
+reorderable = "0.9.6"
 room = "2.6.1"
 runner = "1.5.2"
 serialization = "1.6.0"
 core-ktx = "1.12.0"
 startup-runtime = "1.1.1"
+stickyheaders = "0.6.2"
 vectordrawable = "1.1.0"
 lifecycle = "2.7.0"
 viewpager2 = "1.1.0-beta02"
@@ -61,11 +72,19 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 authsdk = { module = "com.yandex.android:authsdk", version.ref = "authsdk" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
+composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
+compose = { module = "com.kizitonwose.calendar:compose", version.ref = "compose" }
+compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
+compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
 constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }
+dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
+flowbus-android = { module = "com.github.Kosert.FlowBus:FlowBus-android", version.ref = "flow-bus" }
+flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
 google-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
@@ -79,7 +98,9 @@ junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.re
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit-jupiter" }
 jupiter-junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
+kotlin-csv-jvm = { module = "com.github.doyaaaaaken:kotlin-csv-jvm", version.ref = "kotlin-csv-jvm" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
@@ -92,6 +113,7 @@ lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmo
 lifecycle-common-java8 = { module = "androidx.lifecycle:lifecycle-common-java8", version.ref = "lifecycle" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging-compose" }
 paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging-runtime-ktx" }
@@ -100,11 +122,13 @@ powermock-module-junit4 = { module = "org.powermock:powermock-module-junit4", ve
 preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference-ktx" }
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
 recyclerview-selection = { module = "androidx.recyclerview:recyclerview-selection", version.ref = "recyclerview-selection" }
+reorderable = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderable" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup-runtime" }
+stickyheaders = { module = "com.brandongogetap:stickyheaders", version.ref = "stickyheaders" }
 vectordrawable = { module = "androidx.vectordrawable:vectordrawable", version.ref = "vectordrawable" }
 viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }

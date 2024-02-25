@@ -471,23 +471,23 @@ dependencies {
     implementation(libs.authsdk)
 
     //Third-party
-    implementation("com.brandongogetap:stickyheaders:0.6.2")
-    implementation("com.github.PhilJay:MPAndroidChart:3.1.0")
-    implementation("com.jaredrummler:colorpicker:1.1.0")
-    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3")
-    implementation("com.kizitonwose.calendar:compose:2.4.1")
-    implementation("com.github.yeocak:ComposableTimelineView:0.6")
-    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.7")
+    implementation(libs.stickyheaders)
+    implementation(libs.mpandroidchart)
+    implementation(libs.colorpicker)
+    implementation(libs.kotlin.csv.jvm)
+    implementation(libs.compose)
+    implementation(libs.composabletimelineview)
+    implementation(libs.kotlinx.collections.immutable)
     // FlowBus
-    implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
-    implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
+    implementation(libs.flowbus)
+    implementation(libs.flowbus.android)
     // Compose helpers
-    implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.1")
-    implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.1")
+    implementation(libs.compose.dialogs.core)
+    implementation(libs.compose.dialogs.calendar)
     // Compose reorder
-    implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
+    implementation(libs.reorderable)
 
-    implementation("com.github.vunder:dotmimsync:1.0.5")
+    implementation(libs.dotmimsync)
 
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
