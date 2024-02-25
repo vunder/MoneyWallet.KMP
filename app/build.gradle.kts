@@ -490,16 +490,16 @@ dependencies {
     implementation(libs.dotmimsync)
 
     // Retrofit
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
-    implementation("com.squareup.okhttp3:okhttp:5.0.0-alpha.2")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit2.kotlinx.serialization.converter)
+    implementation(libs.okhttp)
 //    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation("com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.2")
-    implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
+    implementation(libs.okhttp.urlconnection)
+    implementation(libs.kotlin.coroutines.okhttp)
 
     //AppCenter
-    implementation("com.microsoft.appcenter:appcenter-analytics:5.0.4")
-    implementation("com.microsoft.appcenter:appcenter-crashes:5.0.4")
+    implementation(libs.appcenter.analytics)
+    implementation(libs.appcenter.crashes)
     //GoogleAnalytics
     implementation(platform("com.google.firebase:firebase-bom:32.4.0"))
     implementation("com.google.firebase:firebase-analytics-ktx")
