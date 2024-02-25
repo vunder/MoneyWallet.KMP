@@ -466,9 +466,9 @@ dependencies {
     rustoreImplementation("ru.rustore.sdk:appupdate:2.0.0")
 
     // MS Auth
-    implementation("com.microsoft.identity.client:msal:5.0.1")
+    implementation(libs.msal)
     // Yandex Auth
-    implementation("com.yandex.android:authsdk:2.5.1")
+    implementation(libs.authsdk)
 
     //Third-party
     implementation("com.brandongogetap:stickyheaders:0.6.2")
