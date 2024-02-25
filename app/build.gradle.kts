@@ -305,13 +305,9 @@ ksp {
     arg("room.incremental", "true")
 }
 
-val kotlin_version: String by project
 val hilt_version: String by project
 val junit_version: String by project
 val room_version: String by project
-val coroutines_version: String by project
-val serialization_version: String by project
-val lifecycle_version: String by project
 
 val googleImplementation by configurations
 val huaweiImplementation by configurations
@@ -326,40 +322,39 @@ dependencies {
     }
 
     //Kotlin
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization_version")
+    implementation(libs.kotlin.stdlib.jdk8)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.jetbrains.serialization.core)
+    implementation(libs.jetbrains.serialization.json)
+    implementation(libs.jetbrains.serialization.core.jvm)
 
     //AndroidX
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.vectordrawable:vectordrawable:1.1.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("androidx.constraintlayout:constraintlayout-solver:2.0.4")
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
+    implementation(libs.core.ktx)
+    implementation(libs.vectordrawable)
+    implementation(libs.constraintlayout)
+    implementation(libs.constraintlayout.solver)
+    implementation(libs.datastore.preferences)
+    implementation(libs.recyclerview)
+    implementation(libs.recyclerview.selection)
+    implementation(libs.appcompat)
+    implementation(libs.preference.ktx)
+    implementation(libs.exifinterface)
+    implementation(libs.work.runtime.ktx)
+    implementation(libs.biometric)
+    implementation(libs.viewpager2)
+    implementation(libs.activity.ktx)
+    implementation(libs.fragment.ktx)
+    implementation(libs.paging.runtime.ktx)
+    implementation(libs.paging.compose)
+    implementation(libs.startup.runtime)
+//    implementation("androidx.window:window:1.2.0-beta04")
 
     //Lifecycle
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycle_version")
-
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.exifinterface:exifinterface:1.3.7")
-    implementation("androidx.work:work-runtime-ktx:2.9.0")
-    implementation("androidx.biometric:biometric:1.1.0")
-    implementation("androidx.viewpager2:viewpager2:1.1.0-beta02")
-    implementation("androidx.activity:activity-ktx:1.8.2")
-    implementation("androidx.fragment:fragment-ktx:1.6.2")
-    implementation("androidx.paging:paging-runtime-ktx:3.2.1")
-    implementation("androidx.paging:paging-compose:3.3.0-alpha03")
-    implementation("androidx.startup:startup-runtime:1.1.1")
-//    implementation("androidx.window:window:1.2.0-beta04")
+    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(libs.lifecycle.viewmodel.savedstate)
+    implementation(libs.lifecycle.common.java8)
 
     //Room
     implementation("androidx.room:room-runtime:$room_version")
@@ -394,7 +389,7 @@ dependencies {
     testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
+    testImplementation(libs.kotlinx.coroutines.test)
 
     //Material
     implementation("com.google.android.material:material:1.10.0")
@@ -420,8 +415,8 @@ dependencies {
     // Optional - Integration with activities
     implementation("androidx.activity:activity-compose:1.8.2")
     // Optional - Integration with ViewModels
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
     // Tracing
 //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
