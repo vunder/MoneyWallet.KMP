@@ -2,6 +2,7 @@
 activity-ktx = "1.8.2"
 appcompat = "1.6.1"
 biometric = "1.1.0"
+constraintlayout-compose = "1.0.1"
 datastore-preferences = "1.0.0"
 constraintlayout-solver = "2.0.4"
 constraintlayout = "2.1.4"
@@ -11,6 +12,8 @@ hilt = "2.50"
 hilt-android = "1.1.0"
 kotlin = "1.9.22"
 coroutines = "1.7.3"
+material-icons-extended = "1.6.2"
+navigation-compose = "2.7.7"
 paging-compose = "3.3.0-alpha03"
 paging-runtime-ktx = "3.2.1"
 preference-ktx = "1.2.1"
@@ -24,12 +27,25 @@ vectordrawable = "1.1.0"
 lifecycle = "2.7.0"
 viewpager2 = "1.1.0-beta02"
 work-runtime-ktx = "2.9.0"
+compose-bom = "2024.02.00"
 
 [libraries]
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-compose-ui-material3-windows = { group = "androidx.compose.material3", name = "material3-window-size-class" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayout-compose" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-android" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-android" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-android" }
+androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "material-icons-extended" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }

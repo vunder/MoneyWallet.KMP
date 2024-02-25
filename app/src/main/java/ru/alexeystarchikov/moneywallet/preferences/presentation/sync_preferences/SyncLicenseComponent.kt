@@ -2,13 +2,14 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preference
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Support
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.first
@@ -96,7 +97,7 @@ fun SupportComponent(onClick: () -> Unit) {
         name = stringResource(id = R.string.prefs_sync_support_request),
         icon = {
             Icon(
-                painterResource(id = R.drawable.ic_support_black_24),
+                Icons.Default.Support,
                 contentDescription = null
             )
         },
