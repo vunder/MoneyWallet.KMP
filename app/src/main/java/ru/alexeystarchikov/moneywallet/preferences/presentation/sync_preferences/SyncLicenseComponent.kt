@@ -1,31 +1,86 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 
-import android.util.Log
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.text.DateFormat
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
-    LaunchedEffect(key1 = true) {
-        viewModel.licenseStatus.collect {
-            Log.d("", "LicenseStatus=$it")
+    val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
+
+    if (signedIn) {
+        val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
+        val localContext = LocalContext.current
+        val coroutineScope = rememberCoroutineScope()
+
+        LicenseStatusComponent(status) {
+            coroutineScope.launch {
+                viewModel.refreshLicenseStatus(localContext)
+            }
+        }
+
+        SupportComponent {
+            coroutineScope.launch {
+                val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = Uri.parse("mailto:")
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+                    putExtra(
+                        Intent.EXTRA_SUBJECT,
+                        String.format(
+                            "#MoneyWallet %s sync license support request",
+                            BuildConfig.VERSION_NAME
+                        )
+                    )
+                    val detailsText = viewModel.supportEmailText.first()
+
+                    putExtra(Intent.EXTRA_TEXT, detailsText)
+                }
+                localContext.startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            }
         }
     }
-    LicenseStatusComponent {}
-
-    SupportComponent {}
 }
 
 @Composable
-fun LicenseStatusComponent(onClick: () -> Unit) {
+fun LicenseStatusComponent(status: SyncLicenseStatus, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_license_status),
+        description = when (status) {
+            SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
+            is SyncLicenseStatus.FreeSubscription -> {
+                val dateString =
+                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate)
+                stringResource(id = R.string.prefs_sync_license_free_license, dateString)
+            }
+
+            is SyncLicenseStatus.Subscription -> {
+                val dateString =
+                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate)
+                stringResource(id = R.string.prefs_sync_license_free_license, dateString)
+            }
+
+            SyncLicenseStatus.InvalidNotApproved -> stringResource(id = R.string.prefs_sync_license_not_approved)
+            SyncLicenseStatus.InvalidExpired -> stringResource(id = R.string.prefs_sync_license_expired)
+            SyncLicenseStatus.InvalidInactive -> stringResource(id = R.string.prefs_sync_license_not_active)
+            SyncLicenseStatus.Invalid -> stringResource(id = R.string.prefs_sync_license_invalid)
+        },
         onClick = onClick
     )
 }
@@ -34,6 +89,12 @@ fun LicenseStatusComponent(onClick: () -> Unit) {
 fun SupportComponent(onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_support_request),
+        icon = {
+            Icon(
+                painterResource(id = R.drawable.ic_support_black_24),
+                contentDescription = null
+            )
+        },
         onClick = onClick
     )
 }
@@ -42,7 +103,7 @@ fun SupportComponent(onClick: () -> Unit) {
 @Composable
 private fun PreviewLicenseStatusComponent() {
     AppTheme {
-        LicenseStatusComponent {}
+        LicenseStatusComponent(SyncLicenseStatus.NoData) {}
     }
 }
 

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.application
 
 import android.app.Activity
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
@@ -23,19 +24,25 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -173,53 +180,55 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val userId get() = authWrapper.userId
 
     fun initialize(context: Context) = authWrapper.initialize(context)
+    suspend fun refreshLicenseStatus(context: Context) = licenseService.refreshLicenceStatus(context)
 
-    val licenseStatus = flow {
-        authWrapper.state.onEach { this.emit(it) }.collect()
-        licenseService.status.onEach { this.emit(it) }.collect()
-        licenseService.licenseDataStatus.onEach { this.emit(it) }.collect()
-        licenseService.licenseStatus.filterNotNull().onEach { this.emit(it) }.collect()
-    }.map {
-        if (it is AuthState)
-            when (it) {
-                AuthState.WaitingToStart, AuthState.NeedToSignIn -> SyncLicenseStatus.NotSignedIn
-                in AuthState.GettingApp..AuthState.GettingTokenSilently -> SyncLicenseStatus.SigningIn
-                AuthState.SigningOut -> SyncLicenseStatus.SigningOut
-                AuthState.SignedOut -> SyncLicenseStatus.SignedOut
-                AuthState.SignedIn -> SyncLicenseStatus.SignedIn
-                else -> SyncLicenseStatus.NotSignedIn
-            }
-        else if (it is LicenseCheckState && it in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense)
-            SyncLicenseStatus.GettingLicense
-        else if (it is DataResponse<*> && !it.succeed && it.statusCode == "401")
-            SyncLicenseStatus.Unauthorized
-        else if (it is LicenseStatusResponse)
-            if (it.isValid)
-                SyncLicenseStatus.HasLicense
-            else
-                SyncLicenseStatus.NoLicense
-        else
-            SyncLicenseStatus.NotSignedIn
-    }.distinctUntilChanged()
-
-    val syncStatus = licenseService.status.map {
-        return@map when (it) {
-            in LicenseCheckState.GettingServerLicense..LicenseCheckState.RegettingServerLicense ->
-                SyncLicenseStatus.GettingLicense
-
-            LicenseCheckState.Done ->
-                SyncLicenseStatus.HasLicense
-
-            LicenseCheckState.NothingToDo ->
-                SyncLicenseStatus.Unauthorized
-
-            else ->
-                SyncLicenseStatus.NoLicense
-        }
+    val signedInFlow = authWrapper.state.map {
+        it == AuthState.SignedIn
     }
 
-//    private val _licenseStatus = MutableStateFlow(SyncLicenseStatus(false, null))
-//    val licenseStatus = _licenseStatus.asStateFlow()
+    val signedIn = authWrapper.currentState == AuthState.SignedIn
+
+    val licenseStatus = licenseService.licenseStatus
+        .map {
+            when {
+                it == null -> SyncLicenseStatus.NoData
+                it.isValid && it.isFree -> SyncLicenseStatus.FreeSubscription(it.expiresOn)
+                it.isValid && !it.isFree -> SyncLicenseStatus.Subscription(it.expiresOn)
+                it.validity == Validity.NotChecked -> SyncLicenseStatus.InvalidNotApproved
+                Calendar.getInstance(Locale.getDefault()).timeInMillis > it.expiresOn.time -> SyncLicenseStatus.InvalidExpired
+                !it.isActive -> SyncLicenseStatus.InvalidInactive
+                else -> SyncLicenseStatus.Invalid
+            }
+        }
+
+    val supportEmailText = licenseService.licenseStatus.map {
+        val detailsBuilder = StringBuilder(700)
+            .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
+            .appendLine("License validity is ${it?.validity} (id is ${it?.id})")
+            .append("UserId=").appendLine(authWrapper.userId)
+            .append("App ").appendLine(BuildConfig.VERSION_NAME)
+            .append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
+            .appendLine(Build.VERSION.SDK_INT)
+            .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+            .append("Flavor=").appendLine(BuildConfig.FLAVOR)
+            .appendLine(if (preferenceAccessor.isProVersion) "Pro" else "(NoPro)")
+            .appendLine("DB_VERSION=$DB_VERSION")
+//                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
+//                        if (cursor.moveToNext()) {
+//                            detailsBuilder
+//                                .append("Last DB update: ")
+//                                .append("Date=").append(cursor.getString(0)).append(", ")
+//                                .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+//                                .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+//                                .append("AndroidVersion=").appendLine(cursor.getInt(3))
+//                        }
+//                    }
+        detailsBuilder
+            .appendLine()
+            .appendLine("Describe your problem...")
+
+        detailsBuilder.toString()
+    }
 
     fun licenseStatusClick(activity: Activity) {
 //        if ((preference.summary ?: "").contains("401")) {

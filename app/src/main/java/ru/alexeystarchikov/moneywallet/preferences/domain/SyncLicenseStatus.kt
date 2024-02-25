@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences.domain
 
+import java.util.Date
+
 sealed interface SyncLicenseStatus {
-    data object NotSignedIn : SyncLicenseStatus
-    data object SigningIn : SyncLicenseStatus
-    data object SignedIn : SyncLicenseStatus
-    data object SigningOut : SyncLicenseStatus
-    data object SignedOut : SyncLicenseStatus
-    data object GettingLicense : SyncLicenseStatus
-    data object HasLicense : SyncLicenseStatus
-    data object NoLicense : SyncLicenseStatus
-    data object Unauthorized : SyncLicenseStatus
+    data object NoData : SyncLicenseStatus
+    data class FreeSubscription(val expirationDate: Date) : SyncLicenseStatus
+    data class Subscription(val expirationDate: Date) : SyncLicenseStatus
+    data object InvalidNotApproved : SyncLicenseStatus
+    data object InvalidExpired : SyncLicenseStatus
+    data object InvalidInactive : SyncLicenseStatus
+    data object Invalid : SyncLicenseStatus
 }
