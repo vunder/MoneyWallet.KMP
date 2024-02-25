@@ -362,17 +362,16 @@ dependencies {
     implementation(libs.room.ktx)
 
     // Hilt (IoC)
-    implementation("com.google.dagger:hilt-android:$hilt_version")
-    ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
-    implementation("androidx.hilt:hilt-work:1.1.0") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.1.0") // for WorkManager injection
-    implementation("androidx.hilt:hilt-navigation-compose:1.1.0") // for compose navigation
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.work) // for WorkManager injection
+    ksp(libs.androidx.hilt.compiler) // for WorkManager injection
+    implementation(libs.androidx.hilt.navigation.compose) // for compose navigation
     // Hilt For instrumentation tests
-    androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    androidTestImplementation(libs.hilt.android.testing)
     // Hilt For local unit tests
-    testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    testImplementation(libs.google.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
 
     // Unit tests
     testImplementation("androidx.arch.core:core-testing:2.2.0")
