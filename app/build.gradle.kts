@@ -305,7 +305,6 @@ ksp {
     arg("room.incremental", "true")
 }
 
-val hilt_version: String by project
 val junit_version: String by project
 
 val googleImplementation by configurations
@@ -374,17 +373,17 @@ dependencies {
     kspAndroidTest(libs.hilt.compiler)
 
     // Unit tests
-    testImplementation("androidx.arch.core:core-testing:2.2.0")
-    testImplementation("androidx.test:runner:1.5.2")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junit_version")
-    testImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junit_version")
-    testImplementation("org.junit.platform:junit-platform-launcher:1.10.1")
-    testImplementation("org.powermock:powermock-module-junit4:2.0.9")
-    testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
+    testImplementation(libs.androidx.core.testing)
+    testImplementation(libs.androidx.runner)
+    testImplementation(libs.junit.jupiter.api)
+    androidTestImplementation(libs.jupiter.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testImplementation(libs.junit.jupiter.params)
+    androidTestImplementation(libs.jupiter.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.vintage.engine)
+    testImplementation(libs.junit.platform.launcher)
+    testImplementation(libs.powermock.module.junit4)
+    testImplementation(libs.powermock.api.mockito2)
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
     testImplementation(libs.kotlinx.coroutines.test)
