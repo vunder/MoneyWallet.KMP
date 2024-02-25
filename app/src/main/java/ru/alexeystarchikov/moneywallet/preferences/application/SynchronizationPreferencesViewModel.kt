@@ -4,37 +4,25 @@ import android.app.Activity
 import android.content.Context
 import android.os.Build
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -180,7 +168,9 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val userId get() = authWrapper.userId
 
     fun initialize(context: Context) = authWrapper.initialize(context)
-    suspend fun refreshLicenseStatus(context: Context) = licenseService.refreshLicenceStatus(context)
+
+    suspend fun refreshLicenseStatus(context: Context) =
+        licenseService.refreshLicenceStatus(context)
 
     val signedInFlow = authWrapper.state.map {
         it == AuthState.SignedIn
@@ -189,7 +179,7 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val signedIn = authWrapper.currentState == AuthState.SignedIn
 
     val isGettingLicense = licenseService.status.map {
-        it in LicenseCheckState.SigningIn .. LicenseCheckState.NothingToDo
+        it in LicenseCheckState.SigningIn..LicenseCheckState.NothingToDo
     }
 
     val licenseStatus = licenseService.licenseStatus
@@ -234,16 +224,10 @@ class SynchronizationPreferencesViewModel @Inject constructor(
         detailsBuilder.toString()
     }
 
-    fun licenseStatusClick(activity: Activity) {
-//        if ((preference.summary ?: "").contains("401")) {
-//            viewModelScope.launch {
-//                authWrapper.signOut().filter { it }
-//                    .collect { authWrapper.initialize(activity, true) }
-//            }
-//        } else {
-//            viewModelScope.launch {
-//                licenseService.refreshLicenceStatus(activity)
-//            }
-//        }
+    fun signIn(activity: Activity) = authWrapper.initialize(activity, true)
+
+    suspend fun signOut(context: Context): Boolean {
+        licenseService.resetSavedLicense(context)
+        return authWrapper.signOut().first()
     }
 }
