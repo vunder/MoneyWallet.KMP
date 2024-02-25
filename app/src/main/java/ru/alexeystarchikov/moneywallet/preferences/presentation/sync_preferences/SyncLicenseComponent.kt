@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -73,7 +74,7 @@ fun LicenseStatusComponent(status: SyncLicenseStatus, onClick: () -> Unit) {
             is SyncLicenseStatus.Subscription -> {
                 val dateString =
                     DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate)
-                stringResource(id = R.string.prefs_sync_license_free_license, dateString)
+                stringResource(id = R.string.prefs_sync_license_purchased_license, dateString)
             }
 
             SyncLicenseStatus.InvalidNotApproved -> stringResource(id = R.string.prefs_sync_license_not_approved)
@@ -101,9 +102,57 @@ fun SupportComponent(onClick: () -> Unit) {
 
 @Preview
 @Composable
-private fun PreviewLicenseStatusComponent() {
+private fun PreviewLicenseStatusComponent_NoData() {
     AppTheme {
         LicenseStatusComponent(SyncLicenseStatus.NoData) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_FreeSubscription() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date())) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_Subscription() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date())) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_InvalidNotApproved() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.InvalidNotApproved) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_InvalidExpired() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.InvalidExpired) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_InvalidInactive() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.InvalidInactive) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_Invalid() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.Invalid) {}
     }
 }
 
