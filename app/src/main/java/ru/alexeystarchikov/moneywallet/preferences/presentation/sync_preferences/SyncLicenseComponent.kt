@@ -12,6 +12,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
@@ -30,8 +31,10 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
         val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
         val localContext = LocalContext.current
         val coroutineScope = rememberCoroutineScope()
+        val canClickLicense by viewModel.isGettingLicense.map { !it }
+            .collectAsState(initial = false)
 
-        LicenseStatusComponent(status) {
+        LicenseStatusComponent(status, enabled = canClickLicense) {
             coroutineScope.launch {
                 viewModel.refreshLicenseStatus(localContext)
             }
@@ -60,9 +63,10 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 }
 
 @Composable
-fun LicenseStatusComponent(status: SyncLicenseStatus, onClick: () -> Unit) {
+fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_license_status),
+        enabled = enabled,
         description = when (status) {
             SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
@@ -104,7 +108,15 @@ fun SupportComponent(onClick: () -> Unit) {
 @Composable
 private fun PreviewLicenseStatusComponent_NoData() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.NoData) {}
+        LicenseStatusComponent(SyncLicenseStatus.NoData, true) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLicenseStatusComponent_NoData_Disabled() {
+    AppTheme {
+        LicenseStatusComponent(SyncLicenseStatus.NoData, false) {}
     }
 }
 
@@ -112,7 +124,7 @@ private fun PreviewLicenseStatusComponent_NoData() {
 @Composable
 private fun PreviewLicenseStatusComponent_FreeSubscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date())) {}
+        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date()), true) {}
     }
 }
 
@@ -120,7 +132,7 @@ private fun PreviewLicenseStatusComponent_FreeSubscription() {
 @Composable
 private fun PreviewLicenseStatusComponent_Subscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date())) {}
+        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date()), true) {}
     }
 }
 
@@ -128,7 +140,7 @@ private fun PreviewLicenseStatusComponent_Subscription() {
 @Composable
 private fun PreviewLicenseStatusComponent_InvalidNotApproved() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.InvalidNotApproved) {}
+        LicenseStatusComponent(SyncLicenseStatus.InvalidNotApproved, true) {}
     }
 }
 
@@ -136,7 +148,7 @@ private fun PreviewLicenseStatusComponent_InvalidNotApproved() {
 @Composable
 private fun PreviewLicenseStatusComponent_InvalidExpired() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.InvalidExpired) {}
+        LicenseStatusComponent(SyncLicenseStatus.InvalidExpired, true) {}
     }
 }
 
@@ -144,7 +156,7 @@ private fun PreviewLicenseStatusComponent_InvalidExpired() {
 @Composable
 private fun PreviewLicenseStatusComponent_InvalidInactive() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.InvalidInactive) {}
+        LicenseStatusComponent(SyncLicenseStatus.InvalidInactive, true) {}
     }
 }
 
@@ -152,7 +164,7 @@ private fun PreviewLicenseStatusComponent_InvalidInactive() {
 @Composable
 private fun PreviewLicenseStatusComponent_Invalid() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.Invalid) {}
+        LicenseStatusComponent(SyncLicenseStatus.Invalid, true) {}
     }
 }
 

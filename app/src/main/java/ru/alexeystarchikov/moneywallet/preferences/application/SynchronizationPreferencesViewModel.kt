@@ -188,6 +188,10 @@ class SynchronizationPreferencesViewModel @Inject constructor(
 
     val signedIn = authWrapper.currentState == AuthState.SignedIn
 
+    val isGettingLicense = licenseService.status.map {
+        it in LicenseCheckState.SigningIn .. LicenseCheckState.NothingToDo
+    }
+
     val licenseStatus = licenseService.licenseStatus
         .map {
             when {
