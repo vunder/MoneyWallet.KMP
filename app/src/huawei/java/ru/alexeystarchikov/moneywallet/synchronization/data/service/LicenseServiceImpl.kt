@@ -20,6 +20,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
@@ -109,7 +110,7 @@ class LicenseServiceImpl(
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
                     // If more than 10 days license is invalid and last time checked it recently - disabling sync
-                    preferenceAccessor.syncEnablec = false
+                    preferenceAccessor.syncEnabled = false
                 }
             }
         }
