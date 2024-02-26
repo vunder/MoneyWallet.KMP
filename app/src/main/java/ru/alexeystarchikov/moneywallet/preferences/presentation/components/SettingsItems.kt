@@ -42,7 +42,7 @@ fun ValueItem(text: String, enabled: Boolean = true) {
 
 @Composable
 fun PrefsDivider() {
-    Spacer(modifier = Modifier.size(8.dp))
+//    Spacer(modifier = Modifier.size(8.dp))
     HorizontalDivider(modifier = Modifier.fillMaxWidth())
 }
 
