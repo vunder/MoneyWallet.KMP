@@ -413,7 +413,15 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 16) }
+        if (version < 17) {
+            if (sharedPreferences.contains(AUTO_SYNC_PERIOD)) {
+                val value = sharedPreferences.getString(AUTO_SYNC_PERIOD, "0")?.toIntOrNull() ?: 0
+                sharedPreferences.edit {
+                    putInt(AUTO_SYNC_PERIOD, value)
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 17) }
     }
 
     fun readyToRestore(context: Context) {
