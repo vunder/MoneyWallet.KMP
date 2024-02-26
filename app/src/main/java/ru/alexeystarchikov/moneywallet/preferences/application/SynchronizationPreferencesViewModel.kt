@@ -186,8 +186,8 @@ class SynchronizationPreferencesViewModel @Inject constructor(
         .map {
             when {
                 it == null -> SyncLicenseStatus.NoData
-                it.isValid && it.isFree -> SyncLicenseStatus.FreeSubscription(it.expiresOn)
-                it.isValid && !it.isFree -> SyncLicenseStatus.Subscription(it.expiresOn)
+                it.isValid && it.isFree -> SyncLicenseStatus.FreeSubscription(it.expiresOn, it.purchaseStore.name)
+                it.isValid && !it.isFree -> SyncLicenseStatus.Subscription(it.expiresOn, it.purchaseStore.name)
                 it.validity == Validity.NotChecked -> SyncLicenseStatus.InvalidNotApproved
                 Calendar.getInstance(Locale.getDefault()).timeInMillis > it.expiresOn.time -> SyncLicenseStatus.InvalidExpired
                 !it.isActive -> SyncLicenseStatus.InvalidInactive

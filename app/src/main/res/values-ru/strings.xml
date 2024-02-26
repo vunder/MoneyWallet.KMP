@@ -214,7 +214,6 @@
     <string name="prefs_database_check_description">Запускает проверку целостности базы данных вручную в дополнение к автоматическому выполнению</string>
     <string name="prefs_database_check_not_available_without_accounts">Проверка целостности недоступена, т.к. нет ни одного счета</string>
     <string name="prefs_sync">Синхронизация</string>
-    <string name="prefs_sync_license_status">Статус лицензии</string>
     <string name="prefs_sync_data_processing">Обработка данных при Синхронизации</string>
     <string name="prefs_sync_data_processing_message">Никакая из вводимой пользователем информация не используется в качестве рекламы и не передается третьим лицам\n
 Все данные объединены идентификатором пользователя и не могут быть соотнесены с каким-либо конкретным человеком</string>

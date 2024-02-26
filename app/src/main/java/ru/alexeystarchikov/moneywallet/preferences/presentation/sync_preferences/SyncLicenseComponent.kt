@@ -28,19 +28,19 @@ import java.util.Date
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
 
-    if (signedIn) {
-        val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
-        val localContext = LocalContext.current
-        val coroutineScope = rememberCoroutineScope()
-        val canClickLicense by viewModel.isGettingLicense.map { !it }
-            .collectAsState(initial = false)
+    val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
+    val localContext = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val canClickLicense by viewModel.isGettingLicense.map { !it }
+        .collectAsState(initial = false)
 
-        LicenseStatusComponent(status, enabled = canClickLicense) {
-            coroutineScope.launch {
-                viewModel.refreshLicenseStatus(localContext)
-            }
+    LicenseStatusComponent(status, enabled = canClickLicense) {
+        coroutineScope.launch {
+            viewModel.refreshLicenseStatus(localContext)
         }
+    }
 
+    if (signedIn) {
         SupportComponent {
             coroutineScope.launch {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
@@ -66,9 +66,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 @Composable
 fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_license_status),
-        enabled = enabled,
-        description = when (status) {
+        name = when (status) {
             SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
                 val dateString =
@@ -86,6 +84,21 @@ fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick:
             SyncLicenseStatus.InvalidExpired -> stringResource(id = R.string.prefs_sync_license_expired)
             SyncLicenseStatus.InvalidInactive -> stringResource(id = R.string.prefs_sync_license_not_active)
             SyncLicenseStatus.Invalid -> stringResource(id = R.string.prefs_sync_license_invalid)
+        },
+        enabled = enabled,
+        description = when (status) {
+            is SyncLicenseStatus.FreeSubscription -> stringResource(
+                id = R.string.prefs_sync_license_purchased_from,
+                status.store
+            )
+
+            is SyncLicenseStatus.Subscription -> stringResource(
+                id = R.string.prefs_sync_license_purchased_from,
+                status.store
+            )
+
+            else -> null
+
         },
         onClick = onClick
     )
@@ -125,7 +138,7 @@ private fun PreviewLicenseStatusComponent_NoData_Disabled() {
 @Composable
 private fun PreviewLicenseStatusComponent_FreeSubscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date()), true) {}
+        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date(), "Goo"), true) {}
     }
 }
 
@@ -133,7 +146,7 @@ private fun PreviewLicenseStatusComponent_FreeSubscription() {
 @Composable
 private fun PreviewLicenseStatusComponent_Subscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date()), true) {}
+        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date(), "Foo"), true) {}
     }
 }
 
