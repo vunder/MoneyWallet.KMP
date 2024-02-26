@@ -2,6 +2,8 @@
 activity-ktx = "1.8.2"
 appcenter = "5.0.4"
 appcompat = "1.6.1"
+desugar_jdk_libs = "2.0.3"
+material = "1.10.0"
 yandex-authsdk = "2.5.1"
 biometric = "1.1.0"
 colorpicker = "1.1.0"
@@ -53,6 +55,7 @@ lifecycle = "2.7.0"
 viewpager2 = "1.1.0-beta02"
 work-runtime-ktx = "2.9.0"
 compose-bom = "2024.02.01"
+firebase-bom = "32.4.0"
 
 [libraries]
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
@@ -78,6 +81,8 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
 appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
 yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
@@ -95,6 +100,9 @@ flowbus-android = { module = "com.github.Kosert.FlowBus:FlowBus-android", versio
 flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
 google-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
+google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+google-firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
+google-firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore-ktx" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }

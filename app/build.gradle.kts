@@ -313,7 +313,7 @@ val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")// for Calendar lib (when minSdkVersion<26)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)// for Calendar lib (when minSdkVersion<26)
     implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1") {
         exclude(group = "com.android.support", module = "support-annotations")
@@ -389,7 +389,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 
     //Material
-    implementation("com.google.android.material:material:1.10.0")
+    implementation(libs.material)
 
     //Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -501,9 +501,9 @@ dependencies {
     implementation(libs.appcenter.analytics)
     implementation(libs.appcenter.crashes)
     //GoogleAnalytics
-    implementation(platform("com.google.firebase:firebase-bom:32.4.0"))
-    implementation("com.google.firebase:firebase-analytics-ktx")
-    implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation(platform(libs.google.firebase.bom))
+    implementation(libs.google.firebase.analytics)
+    implementation(libs.google.firebase.firestore)
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
