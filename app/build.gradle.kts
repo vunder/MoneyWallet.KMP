@@ -1,14 +1,14 @@
 plugins {
-    id("com.android.application")
-    kotlin("android")
-    kotlin("plugin.serialization")
-    kotlin("plugin.parcelize")
-    id("dagger.hilt.android.plugin")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.jetbrainsKotlin)
+    alias(libs.plugins.jetbrainsKotlinParcelize)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
+    alias(libs.plugins.daggerHilt)
+    alias(libs.plugins.ksp)
 
-    id("com.github.ben-manes.versions")
-    id("com.github.triplet.play")
-    id("ru.cian.huawei-publish-gradle-plugin")
+    alias(libs.plugins.gradleVersions)
+    alias(libs.plugins.googlePublish)
+    alias(libs.plugins.huaweiPublish)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()

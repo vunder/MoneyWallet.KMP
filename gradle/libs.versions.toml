@@ -32,7 +32,10 @@ fragment-ktx = "1.6.2"
 glance = "1.0.0"
 google-app-update-ktx = "2.1.0"
 google-play-services-basement = "18.3.0"
+google-publish = "3.8.6"
 google-review-ktx = "2.0.1"
+google-services = "4.4.0"
+gradle-versions = "0.51.0"
 hilt = "2.50"
 hilt-android = "1.2.0"
 hms-appservice = "6.10.0.301"
@@ -43,6 +46,7 @@ hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
 hms-push = "6.12.0.300"
 hms-scanplus = "2.12.0.301"
+huawei-publish = "1.4.2"
 junit-jupiter = "5.10.2"
 junit-platform-launcher = "1.10.2"
 kotlin = "1.9.22"
@@ -208,6 +212,10 @@ yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 daggerHilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }
+googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
+gradleVersions = { id = "com.github.ben-manes.versions", version.ref = "gradle-versions" }
+huaweiPublish = { id = "ru.cian.huawei-publish-gradle-plugin", version.ref = "huawei-publish" }
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
