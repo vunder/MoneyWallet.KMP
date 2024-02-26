@@ -424,19 +424,19 @@ dependencies {
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     // to prompt to download HMS Core (https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/integrate-sdk-installer-0000001271165922)
-    huaweiImplementation("com.huawei.hms:hmscoreinstaller:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:location:6.11.0.301")
-    huaweiImplementation("com.huawei.hms:maps:6.11.2.301")
-    huaweiImplementation("com.huawei.hms:iap:6.13.0.300")
+    huaweiImplementation(libs.hms.hmscoreinstaller)
+    huaweiImplementation(libs.hms.location)
+    huaweiImplementation(libs.hms.maps)
+    huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-    huaweiImplementation("com.huawei.hms:appservice:6.10.0.301")
-    huaweiImplementation("com.huawei.hms:push:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:hianalytics:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:scanplus:2.12.0.301")
+    huaweiImplementation(libs.hms.appservice)
+    huaweiImplementation(libs.hms.push)
+    huaweiImplementation(libs.hms.hianalytics)
+    huaweiImplementation(libs.hms.scanplus)
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
-    huaweiImplementation("com.huawei.agconnect:agconnect-crash:1.9.1.301")
+    huaweiImplementation(libs.agconnect.crash)
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
-    huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
+    huaweiImplementation(libs.agconnect.apms)
     //Google
     googleImplementation("com.google.android.gms:play-services-base:18.3.0")
     googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
