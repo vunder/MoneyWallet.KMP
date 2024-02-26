@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.AutoSyncPreferenceComponent
+import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.SyncEnabledComponent
 import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.SyncLicenseComponent
 import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.SyncNotificationsComponent
 import ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences.SyncSigninComponent
@@ -75,16 +76,22 @@ fun SynchronizationPreferencesContent(
 
         SyncSigninComponent(viewModel)
 
-        if (syncEnabled.value) {
-            AutoSyncPreferenceComponent(viewModel)
+        if (signedIn) {
+            SyncEnabledComponent(syncEnabled) { viewModel.setSyncEnabled(it) }
 
-            PrefsDivider()
+            if (syncEnabled.value) {
+                PrefsDivider()
 
-            SyncStatusComponent(snackbarHostState, viewModel)
+                AutoSyncPreferenceComponent(viewModel)
 
-            PrefsDivider()
+                PrefsDivider()
 
-            SyncNotificationsComponent(viewModel)
+                SyncStatusComponent(snackbarHostState, viewModel)
+
+                PrefsDivider()
+
+                SyncNotificationsComponent(viewModel)
+            }
         }
     }
 }
