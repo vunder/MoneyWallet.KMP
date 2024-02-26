@@ -455,15 +455,15 @@ dependencies {
     amazonImplementation(libs.android.maps.utils)
     amazonImplementation(libs.amazon.appstore.sdk)
     //RuStore
-    rustoreImplementation("ru.rustore.sdk:billingclient:2.2.0")
-    rustoreImplementation("ru.rustore.sdk:pushclient:1.3.0")
-    rustoreImplementation("ru.rustore.sdk:review:2.0.0")
+    rustoreImplementation(libs.rustore.billingclient)
+    rustoreImplementation(libs.rustore.pushclient)
+    rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
     rustoreImplementation(libs.play.services.maps)
     rustoreImplementation(libs.android.maps.utils)
     rustoreImplementation(libs.play.services.location)
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
-    rustoreImplementation("ru.rustore.sdk:appupdate:2.0.0")
+    rustoreImplementation(libs.rustore.appupdate)
 
     // MS Auth
     implementation(libs.msal)
