@@ -8,79 +8,79 @@ android-billing-ktx = "6.1.0"
 android-maps-utils = "3.8.2"
 appcenter = "5.0.4"
 appcompat = "1.6.1"
-com-google-android-gms-play-services-code-scanner = "16.1.0"
-com-google-android-gms-play-services-location = "21.1.0"
-desugar_jdk_libs = "2.0.3"
-google-review-ktx = "2.0.1"
-google-app-update-ktx = "2.1.0"
-google-play-services-basement = "18.3.0"
-hms-appservice = "6.10.0.301"
-hms-location = "6.11.0.301"
-hms-hmscoreinstaller = "6.12.0.300"
-hms-hianalytics = "6.12.0.300"
-hms-iap = "6.13.0.300"
-hms-maps = "6.11.2.301"
-material = "1.10.0"
-hms-scanplus = "2.12.0.301"
-hms-push = "6.12.0.300"
-notification-hubs-android-sdk-fcm = "1.1.6"
-play-services-maps = "18.2.0"
-play-services-base = "18.3.0"
-yandex-authsdk = "2.5.1"
 biometric = "1.1.0"
 colorpicker = "1.1.0"
+com-google-android-gms-play-services-code-scanner = "16.1.0"
+com-google-android-gms-play-services-location = "21.1.0"
 composable-timeline-view = "0.6"
 compose = "2.4.1"
+compose-bom = "2024.02.01"
 compose-dialogs = "1.2.1"
-constraintlayout-compose = "1.0.1"
-core-testing = "2.2.0"
-datastore-preferences = "1.0.0"
-constraintlayout-solver = "2.0.4"
 constraintlayout = "2.1.4"
+constraintlayout-compose = "1.0.1"
+constraintlayout-solver = "2.0.4"
+core-ktx = "1.12.0"
+core-testing = "2.2.0"
+coroutines = "1.7.3"
+datastore-preferences = "1.0.0"
+desugar_jdk_libs = "2.0.3"
 dotmimsync = "1.0.5"
+exifinterface = "1.3.7"
+firebase-bom = "32.7.2"
 flow-bus = "1.1"
 fragment-ktx = "1.6.2"
-exifinterface = "1.3.7"
 glance = "1.0.0"
+google-app-update-ktx = "2.1.0"
+google-play-services-basement = "18.3.0"
+google-review-ktx = "2.0.1"
 hilt = "2.50"
 hilt-android = "1.2.0"
+hms-appservice = "6.10.0.301"
+hms-hianalytics = "6.12.0.300"
+hms-hmscoreinstaller = "6.12.0.300"
+hms-iap = "6.13.0.300"
+hms-location = "6.11.0.301"
+hms-maps = "6.11.2.301"
+hms-push = "6.12.0.300"
+hms-scanplus = "2.12.0.301"
 junit-jupiter = "5.10.2"
 junit-platform-launcher = "1.10.2"
 kotlin = "1.9.22"
-coroutines = "1.7.3"
 kotlin-coroutines-okhttp = "1.0"
-kotlinx-collections-immutable = "0.3.7"
 kotlin-csv-jvm = "1.9.3"
+kotlinx-collections-immutable = "0.3.7"
+lifecycle = "2.7.0"
+material = "1.10.0"
 mp-android-chart = "3.1.0"
 msal = "5.0.1"
 navigation-compose = "2.7.7"
-okhttp-urlconnection = "5.0.0-alpha.2"
+notification-hubs-android-sdk-fcm = "1.1.6"
 okhttp = "5.0.0-alpha.2"
+okhttp-urlconnection = "5.0.0-alpha.2"
 paging-compose = "3.3.0-alpha03"
 paging-runtime-ktx = "3.2.1"
+play-services-base = "18.3.0"
+play-services-maps = "18.2.0"
 powermock = "2.0.9"
 preference-ktx = "1.2.1"
 recyclerview = "1.3.2"
 recyclerview-selection = "1.1.0"
 reorderable = "0.9.6"
-retrofit2-kotlinx-serialization-converter = "1.0.0"
 retrofit = "2.9.0"
+retrofit2-kotlinx-serialization-converter = "1.0.0"
 room = "2.6.1"
 runner = "1.5.2"
+rustore-appupdate = "2.0.0"
+rustore-billingclient = "2.2.0"
+rustore-pushclient = "1.3.0"
+rustore-review = "2.0.0"
 serialization = "1.6.0"
-core-ktx = "1.12.0"
 startup-runtime = "1.1.1"
 stickyheaders = "0.6.2"
 vectordrawable = "1.1.0"
-lifecycle = "2.7.0"
 viewpager2 = "1.1.0-beta02"
 work-runtime-ktx = "2.9.0"
-compose-bom = "2024.02.01"
-firebase-bom = "32.7.2"
-rustore-appupdate = "2.0.0"
-rustore-billingclient = "2.2.0"
-rustore-review = "2.0.0"
-rustore-pushclient = "1.3.0"
+yandex-authsdk = "2.5.1"
 
 [libraries]
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
@@ -94,14 +94,14 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-material3-windowssizeclass = { group = "androidx.compose.material3", name = "material3-window-size-class" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
-androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
-androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayout-compose" }
 androidx-core-testing = { module = "androidx.arch.core:core-testing", version.ref = "core-testing" }
-androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-android" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-android" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-android" }
@@ -111,98 +111,98 @@ appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", 
 appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
-desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
-play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "com-google-android-gms-play-services-code-scanner" }
-play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
-play-services-basement = { module = "com.google.android.gms:play-services-basement", version.ref = "google-play-services-basement" }
-hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-appservice" }
-hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
-hms-hianalytics = { module = "com.huawei.hms:hianalytics", version.ref = "hms-hianalytics" }
-hms-hmscoreinstaller = { module = "com.huawei.hms:hmscoreinstaller", version.ref = "hms-hmscoreinstaller" }
-hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location" }
-hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
-hms-push = { module = "com.huawei.hms:push", version.ref = "hms-push" }
-hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
-material = { module = "com.google.android.material:material", version.ref = "material" }
-notification-hubs-android-sdk-fcm = { module = "com.microsoft.azure:notification-hubs-android-sdk-fcm", version.ref = "notification-hubs-android-sdk-fcm" }
-play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "google-review-ktx" }
-play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-app-update-ktx" }
-play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }
-play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
-yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose = { module = "com.kizitonwose.calendar:compose", version.ref = "compose" }
-compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
-constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
+compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
+constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }
+desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
-flowbus-android = { module = "com.github.Kosert.FlowBus:FlowBus-android", version.ref = "flow-bus" }
 flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
+flowbus-android = { module = "com.github.Kosert.FlowBus:FlowBus-android", version.ref = "flow-bus" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
-google-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
-google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 google-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
+google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 google-firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx" }
+google-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
-junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-launcher" }
-jupiter-junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit-jupiter" }
+hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-appservice" }
+hms-hianalytics = { module = "com.huawei.hms:hianalytics", version.ref = "hms-hianalytics" }
+hms-hmscoreinstaller = { module = "com.huawei.hms:hmscoreinstaller", version.ref = "hms-hmscoreinstaller" }
+hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
+hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location" }
+hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
+hms-push = { module = "com.huawei.hms:push", version.ref = "hms-push" }
+hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
+jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
+jetbrains-serialization-core-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm", version.ref = "serialization" }
+jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit-jupiter" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter" }
+junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-launcher" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit-jupiter" }
+jupiter-junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit-jupiter" }
 jupiter-junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
 kotlin-coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", version.ref = "kotlin-coroutines-okhttp" }
 kotlin-csv-jvm = { module = "com.github.doyaaaaaken:kotlin-csv-jvm", version.ref = "kotlin-csv-jvm" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
-jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
-jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
-jetbrains-serialization-core-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm", version.ref = "serialization" }
+lifecycle-common-java8 = { module = "androidx.lifecycle:lifecycle-common-java8", version.ref = "lifecycle" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
-lifecycle-common-java8 = { module = "androidx.lifecycle:lifecycle-common-java8", version.ref = "lifecycle" }
-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+material = { module = "com.google.android.material:material", version.ref = "material" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
-okhttp-urlconnection = { module = "com.squareup.okhttp3:okhttp-urlconnection", version.ref = "okhttp-urlconnection" }
+notification-hubs-android-sdk-fcm = { module = "com.microsoft.azure:notification-hubs-android-sdk-fcm", version.ref = "notification-hubs-android-sdk-fcm" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+okhttp-urlconnection = { module = "com.squareup.okhttp3:okhttp-urlconnection", version.ref = "okhttp-urlconnection" }
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging-compose" }
 paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging-runtime-ktx" }
+play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-app-update-ktx" }
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "google-review-ktx" }
+play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
+play-services-basement = { module = "com.google.android.gms:play-services-basement", version.ref = "google-play-services-basement" }
+play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "com-google-android-gms-play-services-code-scanner" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
+play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }
 powermock-api-mockito2 = { module = "org.powermock:powermock-api-mockito2", version.ref = "powermock" }
 powermock-module-junit4 = { module = "org.powermock:powermock-module-junit4", version.ref = "powermock" }
 preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference-ktx" }
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
 recyclerview-selection = { module = "androidx.recyclerview:recyclerview-selection", version.ref = "recyclerview-selection" }
 reorderable = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderable" }
-retrofit2-kotlinx-serialization-converter = { module = "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter", version.ref = "retrofit2-kotlinx-serialization-converter" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+retrofit2-kotlinx-serialization-converter = { module = "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter", version.ref = "retrofit2-kotlinx-serialization-converter" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
 rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
-rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
 rustore-pushclient = { module = "ru.rustore.sdk:pushclient", version.ref = "rustore-pushclient" }
+rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup-runtime" }
 stickyheaders = { module = "com.brandongogetap:stickyheaders", version.ref = "stickyheaders" }
 vectordrawable = { module = "androidx.vectordrawable:vectordrawable", version.ref = "vectordrawable" }
 viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
+yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
