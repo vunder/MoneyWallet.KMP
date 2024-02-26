@@ -305,8 +305,6 @@ ksp {
     arg("room.incremental", "true")
 }
 
-val junit_version: String by project
-
 val googleImplementation by configurations
 val huaweiImplementation by configurations
 val amazonImplementation by configurations
