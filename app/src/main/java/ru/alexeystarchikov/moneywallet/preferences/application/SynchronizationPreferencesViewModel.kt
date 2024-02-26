@@ -167,7 +167,7 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId
 
-    fun initialize(context: Context) = authWrapper.initialize(context)
+    suspend fun initialize(context: Context) = licenseService.refreshLicenceStatus(context)
 
     suspend fun refreshLicenseStatus(context: Context) =
         licenseService.refreshLicenceStatus(context)

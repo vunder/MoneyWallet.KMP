@@ -73,8 +73,10 @@ class LicenseServiceImpl(
         TODO("not implemented")
     }
 
-    override suspend fun resetSavedLicense(context: Context) =
+    override suspend fun resetSavedLicense(context: Context) {
         saveLicense(context, null)
+        _licenseStatus.emit(null)
+    }
 
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
