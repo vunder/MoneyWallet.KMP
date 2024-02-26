@@ -443,9 +443,7 @@ dependencies {
     googleImplementation(libs.play.services.location)
     googleImplementation(libs.billingclient.billing.ktx)
     googleImplementation(libs.play.services.code.scanner)
-    googleImplementation(libs.play.app.update)
     googleImplementation(libs.play.app.update.ktx)
-    googleImplementation(libs.play.review)
     googleImplementation(libs.play.review.ktx)
     googleImplementation(libs.notification.hubs.android.sdk.fcm)
     //Amazon

@@ -12,9 +12,7 @@ com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.1.0"
 desugar_jdk_libs = "2.0.3"
 google-review-ktx = "2.0.1"
-google-review = "2.0.1"
 google-app-update-ktx = "2.1.0"
-google-app-update = "2.1.0"
 google-play-services-basement = "18.3.0"
 hms-appservice = "6.10.0.301"
 hms-location = "6.11.0.301"
@@ -128,9 +126,7 @@ hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus
 material = { module = "com.google.android.material:material", version.ref = "material" }
 notification-hubs-android-sdk-fcm = { module = "com.microsoft.azure:notification-hubs-android-sdk-fcm", version.ref = "notification-hubs-android-sdk-fcm" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "google-review-ktx" }
-play-review = { module = "com.google.android.play:review", version.ref = "google-review" }
 play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-app-update-ktx" }
-play-app-update = { module = "com.google.android.play:app-update", version.ref = "google-app-update" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }
 play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
 yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
