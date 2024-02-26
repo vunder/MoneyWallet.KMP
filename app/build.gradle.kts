@@ -399,10 +399,10 @@ dependencies {
     implementation(libs.androidx.compose.ui)
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
-    implementation(libs.androidx.compose.ui.material3)
-    implementation(libs.androidx.material.icons.extended)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.compose.ui.material3.windows)
+    implementation(libs.androidx.compose.material3.windowssizeclass)
     // Android Studio Preview support
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
