@@ -2,6 +2,7 @@
 activity-ktx = "1.8.2"
 agconnect-apms = "1.6.2.300"
 agconnect-crash = "1.9.1.301"
+agp = "8.1.4"
 amazon-appstore-sdk = "3.0.4"
 android-billing-ktx = "6.1.0"
 android-maps-utils = "3.8.2"
@@ -208,3 +209,5 @@ viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpag
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
 
 [plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
