@@ -1,2 +1,3 @@
+Updated application preferences UI
 Fixed transaction image removal
 Improved app stability in some cases
