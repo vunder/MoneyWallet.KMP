@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import android.os.Build
+import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon.Companion.Text
 import androidx.compose.ui.platform.LocalContext
@@ -62,9 +64,10 @@ fun SynchronizationPreferencesContent(
             return
         }
         val localContext = LocalContext.current
-        LaunchedEffect(key1 = true, block = {
-            viewModel.initialize(localContext)
-        })
+        val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
+        LaunchedEffect(signedIn) {
+            viewModel.refreshLicenseStatus(localContext)
+        }
 
         SyncLicenseComponent(viewModel)
 

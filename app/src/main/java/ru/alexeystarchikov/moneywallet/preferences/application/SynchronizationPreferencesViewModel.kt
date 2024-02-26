@@ -167,16 +167,12 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId
 
-    suspend fun initialize(context: Context) = licenseService.refreshLicenceStatus(context)
-
     suspend fun refreshLicenseStatus(context: Context) =
         licenseService.refreshLicenceStatus(context)
 
     val signedInFlow = authWrapper.state.map {
         it == AuthState.SignedIn
     }
-
-    val signedIn = authWrapper.currentState == AuthState.SignedIn
 
     val isGettingLicense = licenseService.status.map {
         it in LicenseCheckState.SigningIn..LicenseCheckState.NothingToDo
