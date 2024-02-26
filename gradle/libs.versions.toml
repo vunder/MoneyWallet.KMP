@@ -48,6 +48,7 @@ junit-platform-launcher = "1.10.2"
 kotlin = "1.9.22"
 kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.9.3"
+kotlin-ksp = "1.9.22-1.0.17"
 kotlinx-collections-immutable = "0.3.7"
 lifecycle = "2.7.0"
 material = "1.10.0"
@@ -206,4 +207,8 @@ yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
+daggerHilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
