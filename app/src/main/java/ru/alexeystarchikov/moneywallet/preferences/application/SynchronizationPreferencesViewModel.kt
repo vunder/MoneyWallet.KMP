@@ -171,23 +171,31 @@ class SynchronizationPreferencesViewModel @Inject constructor(
         licenseService.refreshLicenceStatus(context)
 
     val signingInFlow = authWrapper.state.map {
-        it in AuthState.GettingApp .. AuthState.GettingTokenSilently
+        it in AuthState.GettingApp..AuthState.GettingTokenSilently
     }
 
     val signedInFlow = authWrapper.state.map {
         it == AuthState.SignedIn
     }
 
-    val isGettingLicense = licenseService.status.map {
-        it in LicenseCheckState.SigningIn..LicenseCheckState.NothingToDo
+    val canGetLicense = licenseService.status.map {
+        it == LicenseCheckState.Unknown || it == LicenseCheckState.Done
     }
 
     val licenseStatus = licenseService.licenseStatus
         .map {
             when {
                 it == null -> SyncLicenseStatus.NoData
-                it.isValid && it.isFree -> SyncLicenseStatus.FreeSubscription(it.expiresOn, it.purchaseStore.name)
-                it.isValid && !it.isFree -> SyncLicenseStatus.Subscription(it.expiresOn, it.purchaseStore.name)
+                it.isValid && it.isFree -> SyncLicenseStatus.FreeSubscription(
+                    it.expiresOn,
+                    it.purchaseStore.name
+                )
+
+                it.isValid && !it.isFree -> SyncLicenseStatus.Subscription(
+                    it.expiresOn,
+                    it.purchaseStore.name
+                )
+
                 it.validity == Validity.NotChecked -> SyncLicenseStatus.InvalidNotApproved
                 Calendar.getInstance(Locale.getDefault()).timeInMillis > it.expiresOn.time -> SyncLicenseStatus.InvalidExpired
                 !it.isActive -> SyncLicenseStatus.InvalidInactive

@@ -27,14 +27,12 @@ import java.util.Date
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
-
     val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
     val localContext = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val canClickLicense by viewModel.isGettingLicense.map { !it }
-        .collectAsState(initial = false)
+    val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
 
-    LicenseStatusComponent(status, enabled = canClickLicense) {
+    LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
         coroutineScope.launch {
             viewModel.refreshLicenseStatus(localContext)
         }

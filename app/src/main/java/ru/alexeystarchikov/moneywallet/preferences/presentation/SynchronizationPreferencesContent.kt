@@ -128,7 +128,7 @@ fun SynchronizationPreferencesContent(
 
                 PrefsDivider()
 
-//                SyncStatusComponent(snackbarHostState, viewModel)
+                SyncStatusComponent(snackbarHostState, viewModel)
 
                 PrefsDivider()
 
