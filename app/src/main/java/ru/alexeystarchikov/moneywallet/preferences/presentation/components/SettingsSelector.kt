@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ fun <T> SettingsSelector(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (enabled) 1f else .5f)
             .clickable { isDialogShown = true }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -79,9 +81,9 @@ fun <T> SettingsSelector(
                 Spacer(modifier = Modifier.width(32.dp))
             }
             Column {
-                NameItem(text = name, enabled = enabled)
+                NameItem(text = name)
                 // Current value
-                ValueItem(text = description ?: items[state.value] ?: "", enabled = enabled)
+                ValueItem(text = description ?: items[state.value] ?: "")
             }
         }
     }

@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -30,6 +31,7 @@ fun SettingsClickable(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (enabled) 1f else .5f)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -40,9 +42,9 @@ fun SettingsClickable(
             Spacer(modifier = Modifier.width(32.dp))
         }
         Column(modifier = Modifier.weight(1.0f)) {
-            NameItem(text = name, enabled = enabled)
+            NameItem(text = name)
             description?.let {
-                ValueItem(text = it, enabled = enabled)
+                ValueItem(text = it)
             }
         }
 //            Spacer(modifier = Modifier.weight(1.0f))

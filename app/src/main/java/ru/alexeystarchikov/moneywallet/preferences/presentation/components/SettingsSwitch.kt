@@ -85,7 +85,6 @@ fun SettingsSwitch(
     SettingsSwitchInt(
         icon = {
             Icon(
-                modifier = Modifier.alpha(if (enabled) 1f else .5f),
                 painter = painterResource(id = iconResId),
                 contentDescription = null
             )
@@ -110,7 +109,6 @@ fun SettingsSwitch(
     SettingsSwitchInt(
         icon = {
             Icon(
-                modifier = Modifier.alpha(if (enabled) 1f else .5f),
                 imageVector = icon,
                 contentDescription = null
             )
@@ -135,6 +133,7 @@ private fun SettingsSwitchInt(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (enabled) 1f else .5f)
             .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -145,15 +144,9 @@ private fun SettingsSwitchInt(
             Spacer(modifier = Modifier.width(32.dp))
         }
         Column(modifier = Modifier.weight(1.0f)) {
-            NameItem(
-                text = name,
-                enabled = enabled
-            )
+            NameItem(text = name)
             description?.let {
-                ValueItem(
-                    text = it,
-                    enabled = enabled
-                )
+                ValueItem(text = it)
             }
         }
 
