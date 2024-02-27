@@ -116,14 +116,6 @@ interface PreferenceAccessor {
     var exportDecimalSeparator: String
     var exportGroupSeparator: String
     var exportFieldsOrder: String?
-//
-//    var sharedDataEnabled: Boolean
-//
-//    var syncEnabled: Boolean
-//    var autoSyncEnabled: Boolean
-//    val autoSyncWifiOnly: Boolean
-//    val syncShowResults:Boolean
-//    val syncShowWithResultsOnly:Boolean
 
     // Analytics
     var crashReports: Boolean

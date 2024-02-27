@@ -373,7 +373,7 @@ class PreferenceAccessorImpl(
         get() = _authProviderFlow.map { authProvider }
 
     override var syncEnabled: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, true)
+        get() = _preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false)
         set(value) {
             _preferences.edit {
                 putBoolean(PreferencesHelper.SYNC_ENABLED, value)

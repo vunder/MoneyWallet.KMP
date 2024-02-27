@@ -121,7 +121,7 @@ fun SynchronizationPreferencesContent(
                 )
             }
 
-            if (syncEnabled.value) {
+            if (syncEnabled.value && hasLicense) {
                 PrefsDivider()
 
                 AutoSyncPreferenceComponent(viewModel)
