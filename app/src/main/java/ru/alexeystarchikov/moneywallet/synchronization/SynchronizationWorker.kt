@@ -14,7 +14,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
-import androidx.lifecycle.asFlow
 import androidx.preference.PreferenceManager
 import androidx.work.*
 import com.mimetis.dotmim.sync.*
@@ -90,19 +89,25 @@ class SynchronizationWorker @AssistedInject constructor(
 
     override fun canDoWork(lastWork: Work?): Boolean {
         // Do not process in case sync disabled
-        if (!PreferencesHelper.getSyncEnabled(applicationContext))
+        if (!PreferencesHelper.getSyncEnabled(applicationContext)) {
+            Log.d("sync", "Can not run sync, it is disabled")
             return false
+        }
 
         // Do not process in case auto-sync disabled and this is periodic task
         if (inputData.getString(JOB_TYPE) == "periodic"
             && !PreferencesHelper.getAutoSyncEnabled(applicationContext)
-        )
+        ) {
+            Log.d("sync", "Can not run periodic sync, autosync it is disabled")
             return false
+        }
 
         // Do not process if there is a running task
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
-        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
+        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1) {
+            Log.d("sync", "Can not run sync, while other is in progress")
             return false
+        }
 
         // For manual sync and sync after changes in app - always allow to run
         if (inputData.getString(JOB_TYPE) == "auto" || inputData.getString(JOB_TYPE) == "manual")
@@ -118,8 +123,10 @@ class SynchronizationWorker @AssistedInject constructor(
             if (lastWork.status == Status.Success
                 && lastWork.finishDate != null
                 && (Date().time - lastWork.finishDate!!.time) < milliSecondsPeriod * 0.75
-            )
+            ) {
+                Log.d("sync", "Can not run periodic sync, sync period was not reached")
                 return false
+            }
         }
 
         return true
@@ -1119,8 +1126,7 @@ class SynchronizationWorker @AssistedInject constructor(
             WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun getWorkInfosFlow(context: Context): Flow<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
-                .asFlow()
+            WorkManager.getInstance(context).getWorkInfosByTagFlow(ANY_JOB_UNIQUE_NAME)
 
         fun launchPeriodically(
             context: Context,
