@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 
 import android.text.format.DateUtils
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
@@ -10,9 +14,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.work.WorkInfo
@@ -37,26 +43,26 @@ fun SyncStatusComponent(
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
 
-    RunSyncComponent {
-        try {
-            val info = SynchronizationWorker.getWorkInfos(localContext)
-            if (info.any { it.state == WorkInfo.State.RUNNING }) {
-                coroutineScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = "Already running sync",
-                        duration = SnackbarDuration.Long
-                    )
-                }
-            }
-        } catch (ignored: ExecutionException) {
-        }
-
-        SynchronizationWorker.launchOnce(
-            localContext,
-            userId = viewModel.userId,
-            authHeader = viewModel.authHeader,
-            wifiOnly = false
-        )
+    RunSyncComponent() {
+//        try {
+//            val info = SynchronizationWorker.getWorkInfos(localContext)
+//            if (info.any { it.state == WorkInfo.State.RUNNING }) {
+//                coroutineScope.launch {
+//                    snackbarHostState.showSnackbar(
+//                        message = "Already running sync",
+//                        duration = SnackbarDuration.Long
+//                    )
+//                }
+//            }
+//        } catch (ignored: ExecutionException) {
+//        }
+//
+//        SynchronizationWorker.launchOnce(
+//            localContext,
+//            userId = viewModel.userId,
+//            authHeader = viewModel.authHeader,
+//            wifiOnly = false
+//        )
     }
 
     if (lastStatus != null) {
@@ -106,18 +112,21 @@ fun SyncStatusComponent(
         }
 }
 
+@OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
 fun RunSyncComponent(onClick: () -> Unit) {
+    var atEnd by remember { mutableStateOf(false)}
+    val image = AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_button),
         description = stringResource(id = R.string.prefs_sync_button_description),
         icon = {
             Icon(
-                painter = painterResource(id = R.drawable.ic_sync_animated),
+                painter = rememberAnimatedVectorPainter(image, atEnd),
                 contentDescription = null
             )
         },
-        onClick = onClick
+        onClick = {atEnd = !atEnd}
     )
 }
 
@@ -138,7 +147,7 @@ fun LastSyncStatusComponent(
 fun SyncLogComponent(onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_view_sync_log),
-        icon = { Icon(Icons.Default.List, null) },
+        icon = { Icon(Icons.AutoMirrored.Filled.List, null) },
         onClick = onClick
     )
 }

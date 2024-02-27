@@ -41,8 +41,6 @@ fun SynchronizationPreferencesContent(
     viewModel: SynchronizationPreferencesViewModel,
     onGoBack: () -> Unit
 ) {
-    val syncEnabled = viewModel.syncEnabled.collectAsState()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -89,6 +87,7 @@ fun SynchronizationPreferencesContent(
             if (!hasLicense)
                 PurchaseSubscriptionComponent {}
 
+            val syncEnabled = viewModel.syncEnabled.collectAsState()
             var showDataUsage by remember { mutableStateOf(false) }
             SyncEnabledComponent(
                 state = syncEnabled,
@@ -129,7 +128,7 @@ fun SynchronizationPreferencesContent(
 
                 PrefsDivider()
 
-                SyncStatusComponent(snackbarHostState, viewModel)
+//                SyncStatusComponent(snackbarHostState, viewModel)
 
                 PrefsDivider()
 
