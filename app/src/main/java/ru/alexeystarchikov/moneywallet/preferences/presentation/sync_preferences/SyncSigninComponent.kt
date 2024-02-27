@@ -27,16 +27,16 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 @Composable
 fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
     val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
+    val signingIn by viewModel.signingInFlow.collectAsState(initial = false)
     val authProvider = viewModel.authProvider.collectAsState()
 
     SyncProviderComponent(
         value = authProvider,
-        enabled = !signedIn,
+        enabled = !signedIn && !signingIn,
         onChange = { viewModel.setAuthProvider(it) }
     )
 
     if (!signedIn) {
-        val signingIn by viewModel.signingInFlow.collectAsState(initial = false)
         val localContext = LocalContext.current
         SigninComponent(!signingIn) {
             viewModel.signIn(localContext as Activity)
