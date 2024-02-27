@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,26 +44,33 @@ fun SyncStatusComponent(
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
 
-    RunSyncComponent() {
-//        try {
-//            val info = SynchronizationWorker.getWorkInfos(localContext)
-//            if (info.any { it.state == WorkInfo.State.RUNNING }) {
-//                coroutineScope.launch {
-//                    snackbarHostState.showSnackbar(
-//                        message = "Already running sync",
-//                        duration = SnackbarDuration.Long
-//                    )
-//                }
-//            }
-//        } catch (ignored: ExecutionException) {
-//        }
-//
-//        SynchronizationWorker.launchOnce(
-//            localContext,
-//            userId = viewModel.userId,
-//            authHeader = viewModel.authHeader,
-//            wifiOnly = false
-//        )
+    var running by remember { mutableStateOf(false) }
+
+    LaunchedEffect(true) {
+        SynchronizationWorker.getWorkInfosFlow(localContext).collect {
+            running = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+        }
+    }
+
+    RunSyncComponent(running) {
+        try {
+            if (running) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Already running sync",
+                        duration = SnackbarDuration.Long
+                    )
+                }
+            } else {
+                SynchronizationWorker.launchOnce(
+                    localContext,
+                    userId = viewModel.userId,
+                    authHeader = viewModel.authHeader,
+                    wifiOnly = false
+                )
+            }
+        } catch (ignored: ExecutionException) {
+        }
     }
 
     if (lastStatus != null) {
@@ -93,7 +101,8 @@ fun SyncStatusComponent(
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
                         message = lastStatus!!.summary.ifBlank { "<empty>" },
-                        duration = SnackbarDuration.Short
+                        duration = SnackbarDuration.Long,
+                        withDismissAction = true
                     )
                 }
             }
@@ -114,19 +123,19 @@ fun SyncStatusComponent(
 
 @OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
-fun RunSyncComponent(onClick: () -> Unit) {
-    var atEnd by remember { mutableStateOf(false)}
+fun RunSyncComponent(isRunning: Boolean, onClick: () -> Unit) {
     val image = AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_button),
         description = stringResource(id = R.string.prefs_sync_button_description),
         icon = {
             Icon(
-                painter = rememberAnimatedVectorPainter(image, atEnd),
+                painter = rememberAnimatedVectorPainter(image, isRunning),
                 contentDescription = null
             )
         },
-        onClick = {atEnd = !atEnd}
+        enabled = !isRunning,
+        onClick = onClick
     )
 }
 
@@ -156,7 +165,15 @@ fun SyncLogComponent(onClick: () -> Unit) {
 @Composable
 fun PreviewRunSyncComponent() {
     AppTheme {
-        RunSyncComponent {}
+        RunSyncComponent(false) {}
+    }
+}
+
+@Preview
+@Composable
+fun PreviewRunSyncComponent_Running() {
+    AppTheme {
+        RunSyncComponent(true) {}
     }
 }
 
