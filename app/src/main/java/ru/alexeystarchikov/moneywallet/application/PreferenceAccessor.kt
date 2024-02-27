@@ -106,11 +106,15 @@ interface PreferenceAccessor {
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
 
-    val lastUsedAccountId: UUID
+    var lastUsedAccountId: UUID
+    fun resetLastUsedAccount()
     var accountsOrder: List<UUID>
+    val accountsOrderFlow: Flow<List<UUID>>
     var budgetsOrder: List<UUID>
     var showClosedAccounts: Boolean
     val showClosedAccountsFlow: Flow<Boolean>
+    var showAccountGroups: Boolean
+    val showAccountGroupsFlow: Flow<Boolean>
 
     var exportDateFormat: String
     var exportDecimalSeparator: String

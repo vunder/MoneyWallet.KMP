@@ -10,11 +10,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -22,24 +24,18 @@ import kotlin.math.min
 @HiltViewModel
 class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private val viewModeFlow = MutableSharedFlow<Boolean>(1)
-    private val showClosedAccountsFlow = MutableSharedFlow<Boolean>(1)
-    private val accountsOrderFlow = MutableSharedFlow<String>(1)
     private val accountsFlow
         get() = combine(
             database.accountRepo.allWithCurrency.map { it.toMutableList() },
 //            database.accountDao.allWithCurrency().map { it.toMutableList() },
-            accountsOrderFlow,
-            showClosedAccountsFlow
-        ) { accounts, orderString, showClosed ->
+            preferenceAccessor.accountsOrderFlow,
+            preferenceAccessor.showClosedAccountsFlow
+        ) { accounts, order, showClosed ->
             Log.d("accounts list", "viewmodel: New list of accounts from repo")
-            if (orderString.isNotEmpty()) {
-                val order = orderString
-                    .split(",".toRegex())
-                    .filter { it.isNotBlank() }
-                    .map { it.toUUID() }
+            if (order.isNotEmpty()) {
                 for ((index, id) in order.withIndex()) {
                     accounts.find { it.account.id == id }?.let {
                         val newIndex = max(0, min(index, accounts.size - 1))
@@ -62,7 +58,7 @@ class AccountListViewModel @Inject constructor(
             .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
 
     val accounts
-        get() = viewModeFlow
+        get() = preferenceAccessor.showAccountGroupsFlow
             .filter { !it }
             .flatMapLatest { accountsFlow }
             .onEach { items ->
@@ -78,7 +74,8 @@ class AccountListViewModel @Inject constructor(
 
     val accountGroups
         get() = combine(
-            viewModeFlow.filter { it }.flatMapLatest { groupDetailsFlow },
+            preferenceAccessor.showAccountGroupsFlow.filter { it }
+                .flatMapLatest { groupDetailsFlow },
             database.currencyDao.observeAll(),
             database.currencyRateDao.latestRates()
         ) { groups, currencies, rates ->
@@ -92,14 +89,17 @@ class AccountListViewModel @Inject constructor(
             Pair(groups, currenciesWithDetails)
         }
 
-    val viewGroups
-        get() = viewModeFlow
-    val showClosedAccounts
-        get() = showClosedAccountsFlow
+    fun setViewGroups(value: Boolean) {
+        preferenceAccessor.showAccountGroups = value
+    }
 
-    fun setViewGroups(value: Boolean) = viewModeFlow.tryEmit(value)
-    fun setAccountsOrder(value: String) = accountsOrderFlow.tryEmit(value)
-    fun setShowClosedAccounts(value: Boolean) = showClosedAccountsFlow.tryEmit(value)
+    fun setAccountsOrder(value: List<UUID>) {
+        preferenceAccessor.accountsOrder = value
+    }
+
+    fun setShowClosedAccounts(value: Boolean) {
+        preferenceAccessor.showClosedAccounts = value
+    }
 
     private fun updateAccountBalance(account: Account) {
         val balance = database.accountDao.getBalance(account.id)

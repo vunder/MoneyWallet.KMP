@@ -44,7 +44,7 @@ object PreferencesHelper {
     const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
     const val APP_LANGUAGE = "app_language"
-    private const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
+    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"

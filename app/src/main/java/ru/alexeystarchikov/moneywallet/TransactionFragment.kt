@@ -24,7 +24,6 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.preference.PreferenceManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
@@ -106,7 +105,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                     scheduleMode,
                     editAndExecute,
                     requireArguments(),
-                    PreferencesHelper.getAutogenerateTransactionNumber(requireContext()),
+                    preferenceAccessor.generateTransactionNumber,
                     requireContext()
                 )
             } catch (_: NoAccountsException) {
@@ -138,12 +137,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            val confirmCancellation =
-                PreferenceManager.getDefaultSharedPreferences(requireActivity())
-                    .getBoolean(
-                        PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
-                        true
-                    )
+            val confirmCancellation = preferenceAccessor.confirmChangesCancellation
             if (hasChanged && confirmCancellation) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.transaction_editor_has_changed)
@@ -228,8 +222,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
-        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible =
-            PreferencesHelper.isQrCodeScanVisible(requireContext())
+        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = preferenceAccessor.showQrScanIcon
         optionsMenu = menu
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -461,12 +454,12 @@ class TransactionFragment : FragmentBase(), MenuProvider {
     }
 
     private fun scanSplits(receiptInfo: ReceiptInfo) {
-        if (!PreferencesHelper.isFnsEnabled(requireContext()))
+        if (!preferenceAccessor.fillSplitsFromReceipt)
             return
-        val login = PreferencesHelper.getFnsLogin(requireContext())
-        val password = PreferencesHelper.getFnsPassword(requireContext())
+        val login = preferenceAccessor.fnsLogin
+        val password = preferenceAccessor.fnsPassword
 
-        if (login.isBlank() || password.isBlank()) {
+        if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.receipt_no_fns_login_title)
                 .setMessage(R.string.receipt_no_fns_login_message)

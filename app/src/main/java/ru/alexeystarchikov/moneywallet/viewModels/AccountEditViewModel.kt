@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
@@ -33,7 +34,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AccountEditViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private var accountId = emptyGuid()
     var currency: Currency? = null
@@ -49,7 +51,6 @@ class AccountEditViewModel @Inject constructor(
     private var additionalInfo: String? = null
     var image: ByteArray? = null
         private set
-    private var preserveDecimals = false
     private val _editModeFlow = MutableStateFlow(false)
     private val _nameFlow = MutableStateFlow("")
     private val _currencyFlow = MutableStateFlow<Currency?>(null)
@@ -61,7 +62,7 @@ class AccountEditViewModel @Inject constructor(
     private val _additionalInfoFlow = MutableSharedFlow<String?>(1)
     private val _imageFlow = MutableStateFlow<ByteArray?>(null)
 
-    suspend fun init(context: Context, accountId: UUID, accountType: AccountType) {
+    suspend fun init(accountId: UUID, accountType: AccountType) {
         this.accountId = accountId
         initialBalance = BigDecimal.ZERO
         if (accountId.isNotEmpty()) {
@@ -105,8 +106,7 @@ class AccountEditViewModel @Inject constructor(
             additionalInfo = null
             image = null
         }
-        preserveDecimals = PreferencesHelper.getPreserveDecimals(context)
-        currency!!.setPreserveDecimals(preserveDecimals)
+        currency!!.setPreserveDecimals(preferenceAccessor.preserveDecimals)
         _editModeFlow.emit(accountId.isNotEmpty())
         _nameFlow.emit(name!!)
         _currencyFlow.emit(currency)
@@ -220,7 +220,7 @@ class AccountEditViewModel @Inject constructor(
     fun setCurrency(value: Currency) {
         if (currency != value) {
             currency = value
-            currency!!.setPreserveDecimals(preserveDecimals)
+            currency!!.setPreserveDecimals(preferenceAccessor.preserveDecimals)
             _currencyFlow.update { currency!! }
             viewModelScope.launch {
                 _additionalInfoFlow.emit(additionalInfo)

@@ -342,7 +342,7 @@ open class App : Application(),
 
     @OptIn(FlowPreview::class)
     private fun subscribe() {
-        if (PreferencesHelper.getAutoSyncEnabled(this))
+        if (preferenceAccessor.autoSyncEnabled)
             job4Sync = CoroutineScope(Dispatchers.IO).launch {
                 mSyncFlow
                     .debounce(10.seconds)
@@ -400,13 +400,13 @@ open class App : Application(),
     }
 
     private fun onTransactionNotification() {
-        if (PreferencesHelper.getSyncEnabled(this) && PreferencesHelper.getAutoSyncEnabled(this)) {
+        if (preferenceAccessor.syncEnabled && preferenceAccessor.autoSyncEnabled) {
             // Do not keep sync notification
             SynchronizationWorker.launchOnce(
                 this,
                 forceHideNotification = true,
                 autoLaunch = true,
-                wifiOnly = PreferencesHelper.getAutoSyncWifiOnly(this)
+                wifiOnly = preferenceAccessor.autoSyncWifiOnly
             )
         }
     }

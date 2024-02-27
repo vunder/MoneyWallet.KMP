@@ -7,14 +7,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -33,6 +33,9 @@ class SignInHandlerActivity : AppCompatActivity() {
 
     @Inject
     lateinit var cloudService: CloudService
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +67,7 @@ class SignInHandlerActivity : AppCompatActivity() {
                             forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
                                 ?: "",
                             wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                                    && PreferencesHelper.getAutoSyncWifiOnly(this)
+                                    && preferenceAccessor.autoSyncWifiOnly
                         )
                     }
                 BACKUP ->

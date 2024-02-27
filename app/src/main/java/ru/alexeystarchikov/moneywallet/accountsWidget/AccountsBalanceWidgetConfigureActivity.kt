@@ -1,35 +1,52 @@
 package ru.alexeystarchikov.moneywallet.accountsWidget
 
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAccountsBalanceWidget
-import androidx.appcompat.app.AppCompatActivity
-import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import javax.inject.Inject
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import android.os.Bundle
 import android.content.Intent
-import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import android.graphics.Color
-import android.view.*
-import android.widget.*
+import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.CheckBox
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
+import com.jaredrummler.android.colorpicker.ColorPickerDialog
+import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.AccountsBalanceWidgetConfigureBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAccountsBalanceWidget
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
-import java.util.*
+import java.util.UUID
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
+class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener,
+    MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var mAccounts: List<AccountWithCurrency>
@@ -126,12 +143,12 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                         this@AccountsBalanceWidgetConfigureActivity,
                         filterHidden = false
                     )
-                    val showClosed =
-                        PreferencesHelper.getShowHiddenAccounts(this@AccountsBalanceWidgetConfigureActivity)
+                    val showClosed = preferenceAccessor.showClosedAccounts
                     val items: MutableList<Item> = ArrayList()
                     val ids =
                         loadAccounts(this@AccountsBalanceWidgetConfigureActivity, mAppWidgetId)
-                    mAccounts = accounts.filter { showClosed || it.account.isOpen || ids.contains(it.account.id) }
+                    mAccounts =
+                        accounts.filter { showClosed || it.account.isOpen || ids.contains(it.account.id) }
                     var count = 0
                     for (account in mAccounts) {
                         var balance = account.account.balance
@@ -139,7 +156,7 @@ class AccountsBalanceWidgetConfigureActivity : AppCompatActivity(), ColorPickerD
                             balance = mDatabase.accountDao.getBalance(account.account.id)
                         }
                         val currency = account.currency
-                        currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(this@AccountsBalanceWidgetConfigureActivity))
+                        currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
                         val index = ids.indexOf(account.account.id)
                         items.add(
                             Item(

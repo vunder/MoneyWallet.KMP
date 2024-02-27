@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
         addMenuProvider(this)
 
-        if (PreferencesHelper.getSyncEnabled(this)) {
+        if (preferenceAccessor.syncEnabled) {
             authWrapper.initialize(this, false)
         }
 
@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         )
             notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
 
-        if (PreferencesHelper.getAutorunDatabaseCheck(this))
+        if (preferenceAccessor.autoRunDatabaseCheck)
             DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
@@ -336,7 +336,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.main_top_menu, menu)
         syncMenuItem = menu.findItem(R.id.synchronize)
-        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
+        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -453,7 +453,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
 
-        syncMenuItem?.isVisible = PreferencesHelper.getSyncEnabled(this)
+        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
         syncMenuItem?.isEnabled = authWrapper.currentState == AuthState.SignedIn
         (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
     }
@@ -462,7 +462,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
     private var backpressToast: Toast? = null
 
     private fun shouldFinish(): Boolean {
-        if (!PreferencesHelper.getAppExitConfirmation(this))
+        if (!preferenceAccessor.exitConfirmation)
             return true
         val currentTime = System.currentTimeMillis()
         return (currentTime - lastPress) < 3000

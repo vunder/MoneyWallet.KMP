@@ -72,6 +72,8 @@ open class CustomReportViewModel @Inject constructor(
     private val _configurationChangeCounter = MutableStateFlow(0)
     val configurationChangeCounter = _configurationChangeCounter.asStateFlow()
 
+    val preserveDecimals get() = preferenceAccessor.preserveDecimals
+
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
 

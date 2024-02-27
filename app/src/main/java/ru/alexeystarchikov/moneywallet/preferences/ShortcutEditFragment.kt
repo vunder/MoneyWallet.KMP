@@ -29,33 +29,43 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.databinding.FragmentShortcutEditBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
+import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class ShortcutEditFragment : FragmentBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private val viewModel: TransactionEditViewModel by activityViewModels()
 
@@ -220,9 +230,7 @@ class ShortcutEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val accountCurrency = viewModel.currencyFlow.onEach {
-            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-        }
+        val accountCurrency = viewModel.currencyFlow
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch {
@@ -352,9 +360,6 @@ class ShortcutEditFragment : FragmentBase() {
         lifecycleScope.launch {
             viewModel.currencyFlow
                 .take(1)
-                .onEach {
-                    it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
-                }
                 .flatMapLatest { currency ->
                     AmountDialogFragment.compute(
                         requireActivity().supportFragmentManager,

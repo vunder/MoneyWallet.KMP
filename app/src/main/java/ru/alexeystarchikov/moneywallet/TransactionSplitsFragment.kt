@@ -2,7 +2,13 @@ package ru.alexeystarchikov.moneywallet
 
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.ContextMenu
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.MenuProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -13,7 +19,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
@@ -21,10 +26,11 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionSplitsBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemSplitBinding
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
-import java.util.*
+import java.util.Dictionary
+import java.util.Hashtable
+import java.util.UUID
 
 class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
     private lateinit var _splitsAdapter: SplitsAdapter
@@ -51,7 +57,7 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         val accountCurrency = viewModel.currencyFlow.onEach {
-            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+            it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {

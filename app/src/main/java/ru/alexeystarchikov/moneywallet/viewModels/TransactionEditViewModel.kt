@@ -12,35 +12,73 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.NoAccountsException
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT_ID
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.skip
+import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionImage
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
-import kotlin.collections.ArrayList
 import kotlin.math.min
 
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
 
     sealed class CategoryData {
@@ -128,7 +166,7 @@ class TransactionEditViewModel @Inject constructor(
     val accountFlow = mAccountFlow.filterNotNull()
     val currencyFlow = accountFlow.flatMapLatest {
         mDatabase.currencyDao.getForAccountFlow(it.id)
-    }
+    }.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
     val receiverFlow = mReceiverFlow.asStateFlow()
     val categoryFlow = mCategoryDataFlow.asStateFlow()
     val projectFlow = mProjectDataFlow.asStateFlow()
@@ -279,7 +317,12 @@ class TransactionEditViewModel @Inject constructor(
             val accountId: UUID = if (arguments.containsKey(ARG_ACCOUNT_ID)) {
                 arguments.getUUID(ARG_ACCOUNT_ID)
             } else {
-                PreferencesHelper.getLastUsedAccountId(preferences, mDatabase)
+                val id = preferenceAccessor.lastUsedAccountId
+                if (id.isNotEmpty() && mDatabase.accountDao[id] == null) {
+                    preferenceAccessor.resetLastUsedAccount()
+                    emptyGuid()
+                } else
+                    id
             }
             if (accountId.isNotEmpty()) {
                 transaction.accountId = mDatabase.accountDao[accountId]!!.id

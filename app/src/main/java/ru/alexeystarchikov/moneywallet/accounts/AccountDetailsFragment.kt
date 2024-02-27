@@ -33,7 +33,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.selection.ItemDetailsLookup
 import androidx.recyclerview.selection.ItemKeyProvider
 import androidx.recyclerview.selection.SelectionPredicates
@@ -60,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dagger.modules.DetailsFragmentQualifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
@@ -110,6 +110,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @DetailsFragmentQualifier
     @Inject
     lateinit var factory: AbstractSavedStateViewModelFactory
+
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var _binding: FragmentAccountDetailsBinding? = null
     private val binding get() = _binding!!
@@ -298,10 +300,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 Log.d("account details", "onCreateView accountFlow=$account")
 
                 adapter = TransactionAdapter(
-                    preserveDecimals = PreferencesHelper.getPreserveDecimals(requireContext()),
-                    dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext()),
-                    showTime = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                        .getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false),
+                    preserveDecimals = preferenceAccessor.preserveDecimals,
+                    dateFormat = preferenceAccessor.dateFormat,
+                    showTime = preferenceAccessor.showTime,
                     mDatabase,
                     { id: UUID ->
                         if (!tracker.hasSelection()) {
@@ -407,9 +408,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             launch {
                 mViewModel.accountFlow
                     .onEach {
-                        it.currency.setPreserveDecimals(
-                            PreferencesHelper.getPreserveDecimals(requireContext())
-                        )
+                        it.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
                     }
                     .map { it.account }
                     .collect { account ->

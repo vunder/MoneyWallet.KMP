@@ -24,6 +24,7 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
@@ -32,6 +33,7 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
@@ -44,10 +46,15 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @AndroidEntryPoint
 class AccountListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     private val viewModel: AccountListViewModel by activityViewModels()
 
     private var mAdapter = AccountAdapter(::accountClick, ::callAccountMenu)
@@ -67,11 +74,6 @@ class AccountListFragment : FragmentBase(), MenuProvider {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        viewModel.setViewGroups(PreferencesHelper.getShowGroupOfAccounts(prefs))
-        viewModel.setAccountsOrder(PreferencesHelper.getAccountsOrder(prefs))
-        viewModel.setShowClosedAccounts(PreferencesHelper.getShowHiddenAccounts(prefs))
 
         requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
     }
@@ -100,16 +102,12 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         binding.buttonAdd.setOnClickListener {
-            lifecycleScope.launch {
-                viewModel.viewGroups.take(1).collect {
-                    if (it) {
-                        val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-                        startActivity(accountGroupEditIntent)
-                    } else {
-                        val accountEditIntent = AccountEditActivity.newIntent(context)
-                        startActivity(accountEditIntent)
-                    }
-                }
+            if (preferenceAccessor.showAccountGroups) {
+                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
+                startActivity(accountGroupEditIntent)
+            } else {
+                val accountEditIntent = AccountEditActivity.newIntent(context)
+                startActivity(accountEditIntent)
             }
         }
 
@@ -130,7 +128,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
 
         lifecycleScope.launch {
-            viewModel.viewGroups.collect {
+            preferenceAccessor.showAccountGroupsFlow.collect {
                 if (it) {
                     binding.accountRecyclerView.layoutManager =
                         StickyLayoutManager(context, mGroupsAdapter).apply {
@@ -148,7 +146,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            viewModel.showClosedAccounts.collect {
+            preferenceAccessor.showClosedAccountsFlow.collect {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
             }
@@ -170,8 +168,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch {
-            val preserveDecimals =
-                PreferencesHelper.getPreserveDecimals(requireContext())
+            val preserveDecimals = preferenceAccessor.preserveDecimals
             merge(flowOf("Account"), mNotificationsFlow)
                 .flatMapLatest { viewModel.accountGroups }
                 .onEach {
@@ -194,7 +191,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         mOptionsMenu = menu
 
         lifecycleScope.launch {
-            viewModel.viewGroups.collect {
+            preferenceAccessor.showAccountGroupsFlow.collect {
                 if (it) {
                     switchOptionsToGroups()
                 } else {
@@ -203,7 +200,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             }
         }
         lifecycleScope.launch {
-            viewModel.showClosedAccounts.collect {
+            preferenceAccessor.showClosedAccountsFlow.collect {
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
                 mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
             }
@@ -334,14 +331,7 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     private fun reorderAccount(apply: Boolean) {
         mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
         if (apply) {
-            val orderString = mAdapter.mAccounts.joinToString(",") { it.account.id.asString() }
-            viewModel.setAccountsOrder(orderString)
-            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit {
-                putString(
-                    PreferencesHelper.ACCOUNTS_ORDER,
-                    orderString
-                )
-            }
+            viewModel.setAccountsOrder(mAdapter.mAccounts.map { it.account.id })
         }
         mAdapter.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true

@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
@@ -88,7 +89,10 @@ class PreferenceAccessorImpl(
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
 
+    // Runtime - Accounts
+    private val _accountsOrderFlow = MutableStateFlow(0)
     private val _showClosedAccountsFlow = MutableStateFlow(0)
+    private val _showAccountGroupsFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -573,8 +577,16 @@ class PreferenceAccessorImpl(
     override val isProVersion: Boolean
         get() = proVersionStatus == PurchaseStatus.Purchased
 
-    override val lastUsedAccountId: UUID
+    override var lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
+        set(value) {
+            _preferences.edit {
+                putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, value)
+            }
+        }
+
+    override fun resetLastUsedAccount() =
+        _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
 
     override var accountsOrder: List<UUID>
         get() {
@@ -594,6 +606,8 @@ class PreferenceAccessorImpl(
                     remove(PreferencesHelper.ACCOUNTS_ORDER)
             }
         }
+    override val accountsOrderFlow: Flow<List<UUID>>
+        get() = _accountsOrderFlow.map { accountsOrder }
 
     override var budgetsOrder: List<UUID>
         get() {
@@ -624,6 +638,16 @@ class PreferenceAccessorImpl(
         }
     override val showClosedAccountsFlow: Flow<Boolean>
         get() = _showClosedAccountsFlow.map { showClosedAccounts }
+
+    override var showAccountGroups: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, value)
+            }
+        }
+    override val showAccountGroupsFlow: Flow<Boolean>
+        get() = _showAccountGroupsFlow.map { showAccountGroups }
 
     override var exportDateFormat: String
         get() = _preferences.getString(
@@ -720,6 +744,8 @@ class PreferenceAccessorImpl(
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
             PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
+            PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
+            PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
         }
     }
 }
