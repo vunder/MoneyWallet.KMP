@@ -24,14 +24,14 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
-import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.databinding.DialogPrefExportCsvBinding
+import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.io.File
@@ -47,6 +47,9 @@ import javax.inject.Inject
 class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragmentCompat() {
     @Inject
     lateinit var database: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var allAccounts = false
     private var account: Account? = null
@@ -142,10 +145,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
             try {
                 FileOutputStream(exportFolder.path + "/" + filename).use { os ->
                     val fieldsOrder = ExportField.getFieldsOrder(requireContext())
-                    val dateFormat = PreferencesHelper.getExportDateFormat(requireContext())
-                    val decimalSeparator =
-                        PreferencesHelper.getExportDecimalSeparator(requireContext())
-                    val groupSeparator = PreferencesHelper.getExportGroupSeparator(requireContext())
+                    val dateFormat = preferenceAccessor.exportDateFormat
+                    val decimalSeparator = preferenceAccessor.exportDecimalSeparator
+                    val groupSeparator = preferenceAccessor.exportGroupSeparator
                     val exporter = CsvDataExporter(
                         fieldsOrder,
                         dateFormat,
@@ -176,13 +178,9 @@ class DatabaseCsvExportPreferenceDialogFragmentCompat : PreferenceDialogFragment
                     "startDate" to (dateFormat?.format(startDate) ?: startDate.toString()),
                     "endDate" to (dateFormat?.format(endDate) ?: startDate.toString()),
                     "Filename" to filename,
-                    "ExportDateFormat" to PreferencesHelper.getExportDateFormat(requireContext()),
-                    "ExportDecimalSeparator" to PreferencesHelper.getExportDecimalSeparator(
-                        requireContext()
-                    ),
-                    "ExportGroupSeparator" to PreferencesHelper.getExportGroupSeparator(
-                        requireContext()
-                    )
+                    "ExportDateFormat" to preferenceAccessor.exportDateFormat,
+                    "ExportDecimalSeparator" to preferenceAccessor.exportDecimalSeparator,
+                    "ExportGroupSeparator" to preferenceAccessor.exportGroupSeparator
                 )
                 CrashesHelper.logError(e, properties)
                 withContext(Dispatchers.Main) {

@@ -121,10 +121,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
     override fun onResume() {
         super.onResume()
-        sdf = SimpleDateFormat(
-            PreferencesHelper.getTransactionDateFormat(requireContext()),
-            Locale.getDefault()
-        )
+        sdf = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
     }
 
     override fun onDestroy() {
@@ -232,7 +229,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
     private fun updateYearlyCardsVisibility() {
         _binding?.cards?.yearlyLayout?.visibility =
-            if (PreferencesHelper.isShowYearlyValuesOnDashboard(requireContext()))
+            if (preferenceAccessor.yearlyDashboardValues)
                 View.VISIBLE
             else
                 View.GONE
@@ -279,7 +276,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
                 launch {
                     mViewModel.changes.collect {
-                        it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
                         val preferences =
                             PreferenceManager.getDefaultSharedPreferences(requireContext())
                         mViewModel.updateValues(preferences)
@@ -383,7 +379,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                     mViewModel.mainCurrency.collect {
                         // Schedule
                         mScheduleAdapter = DashboardScheduleAdapter(
-                            PreferencesHelper.getTransactionDateFormat(requireContext()),
+                            preferenceAccessor.dateFormat,
                             { details ->
                                 requireActivity().supportFragmentManager.let {
                                     ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
@@ -447,11 +443,6 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
                             calendar.add(Calendar.DATE, 3)
                             it.filter { i -> i.transaction.nextPayDate < calendar.time }
                         }
-                        .onEach {
-                            val preserveDecimals =
-                                PreferencesHelper.getPreserveDecimals(requireContext())
-                            it.forEach { i -> i.currency?.setPreserveDecimals(preserveDecimals) }
-                        }
                         .filter { ::mScheduleAdapter.isInitialized }
                         .collect {
                             binding.scheduleTitle.visibility =
@@ -504,8 +495,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_dashboard, menu)
-        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible =
-            PreferencesHelper.isQrCodeScanVisible(requireContext())
+        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = preferenceAccessor.showQrScanIcon
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -564,9 +554,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
     }
 
     private fun execute(transaction: ScheduledTransactionDetails) {
-        val confirmExecution = PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .getBoolean(PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION, true)
-        if (confirmExecution) {
+        if (preferenceAccessor.scheduledTransactionExecution) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.schedule_execute_title)
                 .setMessage(

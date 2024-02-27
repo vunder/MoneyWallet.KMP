@@ -65,7 +65,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 wdb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
                     .filterNotNull()
-                    .filter { PreferencesHelper.getSyncEnabled(requireContext()) }
+                    .filter { preferenceAccessor.syncEnabled }
                     .collect { work ->
                         wdb.worklogDao.get(work.id)
                             .collect { log ->
