@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
+import kotlin.math.max
 
 @Composable
 fun SyncStatusComponent(
@@ -45,14 +46,21 @@ fun SyncStatusComponent(
     val localContext = LocalContext.current
 
     var running by remember { mutableStateOf(false) }
+    var runInfo by remember { mutableStateOf<WorkInfo?>(null) }
 
     LaunchedEffect(true) {
         SynchronizationWorker.getWorkInfosFlow(localContext).collect {
+            runInfo = it.maxByOrNull { workInfo ->
+                max(
+                    workInfo.progress.getLong("LAST_EXECUTED_TIME", 0),
+                    workInfo.outputData.getLong("LAST_EXECUTED_TIME", 0)
+                )
+            }
             running = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
         }
     }
 
-    RunSyncComponent(running) {
+    RunSyncComponent(running, runInfo) {
         try {
             if (running) {
                 coroutineScope.launch {
@@ -123,11 +131,21 @@ fun SyncStatusComponent(
 
 @OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
-fun RunSyncComponent(isRunning: Boolean, onClick: () -> Unit) {
+fun RunSyncComponent(isRunning: Boolean, runInfo: WorkInfo?, onClick: () -> Unit) {
     val image = AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
+    val progress = runInfo?.progress?.getInt(SynchronizationWorker.PROGRESS_VALUE, -1) ?: -1
+    val progressMessage = runInfo?.progress?.getString(SynchronizationWorker.PROGRESS_MESSAGE)
+    val summary = when {
+        runInfo?.state?.isFinished != false || !isRunning -> stringResource(R.string.prefs_sync_button_description)
+        !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
+        progress >= 0 -> "${stringResource(R.string.prefs_sync_button_progress)}$progress%"
+        !progressMessage.isNullOrEmpty() -> progressMessage
+        else -> stringResource(R.string.prefs_sync_button_progress)
+    }
+
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_button),
-        description = stringResource(id = R.string.prefs_sync_button_description),
+        description = summary,
         icon = {
             Icon(
                 painter = rememberAnimatedVectorPainter(image, isRunning),
@@ -165,7 +183,7 @@ fun SyncLogComponent(onClick: () -> Unit) {
 @Composable
 fun PreviewRunSyncComponent() {
     AppTheme {
-        RunSyncComponent(false) {}
+        RunSyncComponent(false, null) {}
     }
 }
 
@@ -173,7 +191,7 @@ fun PreviewRunSyncComponent() {
 @Composable
 fun PreviewRunSyncComponent_Running() {
     AppTheme {
-        RunSyncComponent(true) {}
+        RunSyncComponent(true, null) {}
     }
 }
 
