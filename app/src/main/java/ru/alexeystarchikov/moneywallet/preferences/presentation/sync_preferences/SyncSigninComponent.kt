@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.sync_preferences
 
 import android.app.Activity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -10,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.collections.immutable.toPersistentMap
@@ -34,8 +36,9 @@ fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
     )
 
     if (!signedIn) {
+        val signingIn by viewModel.signingInFlow.collectAsState(initial = false)
         val localContext = LocalContext.current
-        SigninComponent {
+        SigninComponent(!signingIn) {
             viewModel.signIn(localContext as Activity)
         }
     } else {
@@ -67,10 +70,11 @@ fun SyncProviderComponent(
 }
 
 @Composable
-fun SigninComponent(onClick: () -> Unit) {
+fun SigninComponent(enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_sign_in),
-        icon = { Icon(painterResource(id = R.drawable.ic_baseline_login_black_24), null) },
+        icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
+        enabled = enabled,
         onClick = onClick
     )
 }
@@ -79,7 +83,7 @@ fun SigninComponent(onClick: () -> Unit) {
 fun SignoutComponent(onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_sync_sign_out),
-        icon = { Icon(painterResource(id = R.drawable.ic_baseline_logout_black_24), null) },
+        icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
         onClick = onClick
     )
 }
@@ -112,7 +116,15 @@ private fun PreviewSyncProviderComponent_Yandex() {
 @Composable
 private fun PreviewSigninComponent() {
     AppTheme {
-        SigninComponent {}
+        SigninComponent(true) {}
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSigninComponent_Disabled() {
+    AppTheme {
+        SigninComponent(false) {}
     }
 }
 
