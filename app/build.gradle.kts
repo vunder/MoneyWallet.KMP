@@ -216,18 +216,20 @@ android {
         resources {
             excludes += listOf(
                 "repackage/**",
+                "LICENSE.md",
+                "LICENSE-notice.md",
                 "LICENSE.txt",
+                "NOTICE.md",
                 "NOTICE.txt",
                 "META-INF/LICENSE",
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE-notice.md",
                 "META-INF/LICENSE.txt",
                 "META-INF/NOTICE",
+                "META-INF/NOTICE.md",
                 "META-INF/NOTICE.txt",
                 "META-INF/maven/**",
                 "META-INF/DEPENDENCIES",
-                "META-INF/LICENSE",
-                "META-INF/LICENSE.txt",
-                "META-INF/NOTICE",
-                "META-INF/NOTICE.txt",
                 "META-INF/maven/**"
             )
         }
