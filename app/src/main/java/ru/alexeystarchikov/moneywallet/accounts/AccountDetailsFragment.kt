@@ -111,6 +111,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var factory: AbstractSavedStateViewModelFactory
 
+    @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
     private var _binding: FragmentAccountDetailsBinding? = null
