@@ -75,7 +75,7 @@ class BudgetsViewModel @Inject constructor(
                 }
 
                 BudgetType.Yearly -> {
-                    SimpleDateFormat("MMM", Locale.getDefault())
+                    SimpleDateFormat("LLLL", Locale.getDefault())
                 }
             }
             val text =
