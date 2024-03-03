@@ -42,4 +42,13 @@ class ShortcutsProviderImpl @Inject constructor(
         } else {
             TODO("VERSION.SDK_INT < N_MR1")
         }
+
+    override fun remove(id: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java) ?: return
+        shortcutManager.removeDynamicShortcuts(listOf(id))
+        if (shortcutManager.pinnedShortcuts.find { it.id == id } != null)
+            shortcutManager.disableShortcuts(listOf(id))
+    }
 }

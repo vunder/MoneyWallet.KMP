@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
@@ -18,11 +20,14 @@ class ShortcutsViewModel @Inject constructor(
     private val provider: ShortcutsProvider,
     private val database: MoneyWalletDatabase,
 ) : ViewModel() {
-    fun shortcuts() = flow {
+    private val _updatesFlow = MutableStateFlow(0)
+
+    fun shortcuts() = _updatesFlow.map {
         val data = provider.getShortcuts()
         val result = ArrayList<ShortcutData>()
         for (item in data) {
-            val account = database.accountRepo.getWithCurrency(item.transaction.accountId) ?: continue
+            val account =
+                database.accountRepo.getWithCurrency(item.transaction.accountId) ?: continue
             val otherAccount = if (item.transaction.otherTransactionId != null)
                 database.accountDao[database.transactionDao[item.transaction.otherTransactionId!!]?.accountId
                     ?: emptyGuid()]
@@ -66,6 +71,14 @@ class ShortcutsViewModel @Inject constructor(
             )
             result.add(shortcut)
         }
-        emit(result)
+
+        return@map result
     }
+
+    fun removeShortcut(id: String) {
+        provider.remove(id)
+        refreshList()
+    }
+
+    private fun refreshList() = _updatesFlow.update { it + 1 }
 }
