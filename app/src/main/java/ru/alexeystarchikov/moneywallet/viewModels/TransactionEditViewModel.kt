@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.preference.PreferenceManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,9 +33,8 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper.processTemplates
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -78,7 +76,8 @@ import kotlin.math.min
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
 
     sealed class CategoryData {
@@ -179,8 +178,7 @@ class TransactionEditViewModel @Inject constructor(
         isScheduledTransaction: Boolean,
         editAndExecute: Boolean,
         arguments: Bundle,
-        autoGenerateNumber: Boolean,
-        context: Context
+        autoGenerateNumber: Boolean
     ) {
         mLocation = null
         shouldRemoveLocation = false
@@ -204,7 +202,6 @@ class TransactionEditViewModel @Inject constructor(
         mAutoGenerateNumber = autoGenerateNumber
 
         val transaction: Transaction?
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (mTransactionId.isNotEmpty()) {
             if (!isScheduledTransaction) {
                 if (!isDuplicate) {
@@ -243,8 +240,7 @@ class TransactionEditViewModel @Inject constructor(
                     if (scheduledTransaction.isGenerateNumber) {
                         transaction.number = getNextNumber(transaction.accountId)
                     }
-                    transaction.memo = if (editAndExecute) processTemplates(
-                        context,
+                    transaction.memo = if (editAndExecute) memoProcessor.processTemplates(
                         scheduledTransaction.memo,
                         transaction.date
                     ) else scheduledTransaction.memo
@@ -266,8 +262,7 @@ class TransactionEditViewModel @Inject constructor(
                         split.amount = amount1
                         split.categoryId = categoryId
                         split.projectId = projectId
-                        split.memo = if (editAndExecute) processTemplates(
-                            context,
+                        split.memo = if (editAndExecute) memoProcessor.processTemplates(
                             memo,
                             scheduledTransaction.nextPayDate
                         ) else memo
@@ -408,8 +403,7 @@ class TransactionEditViewModel @Inject constructor(
             if (mTransactionId.isEmpty())
                 updateNextPayDate()
         }
-        val useLocationByDefault =
-            preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
+        val useLocationByDefault = preferenceAccessor.useLocationByDefault
         _canTrackLocationFlow.update { useLocationByDefault && !isEditMode && !isScheduledMode }
         _transactionLocationFlow.update { useLocationByDefault }
         val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
@@ -515,7 +509,7 @@ class TransactionEditViewModel @Inject constructor(
     val category: Category?
         get() = mCategory
 
-    fun setCategory(value: Category?, context: Context) {
+    fun setCategory(value: Category?) {
         resetSplits()
         if (mCategory?.id != value?.id) {
             mOtherAccount = null
@@ -523,9 +517,7 @@ class TransactionEditViewModel @Inject constructor(
             raiseCategory()
             raiseChanged()
             if (value != null) {
-                val preferences =
-                    PreferenceManager.getDefaultSharedPreferences(context)
-                if (preferences.getBoolean("auto_correct_amount", true)) {
+                if (preferenceAccessor.autoCorrectAmount) {
                     amount = if (value.isIncome) {
                         mAmount!!.abs()
                     } else {
@@ -559,9 +551,9 @@ class TransactionEditViewModel @Inject constructor(
     val receiver: Receiver?
         get() = mReceiver
 
-    fun setReceiver(value: Receiver?, context: Context) {
+    fun setReceiver(value: Receiver?) {
         if (mReceiver?.id != value?.id) {
-            fillDataFromReceiver(value, context)
+            fillDataFromReceiver(value)
             mReceiver = value
             raiseReceiver()
             raiseChanged()
@@ -1263,8 +1255,7 @@ class TransactionEditViewModel @Inject constructor(
             val useLocation =
                 mEditAndExecute && flag || !mIsScheduledTransaction && (flag || _editModeFlow.value)
             if (mCategory != null) {
-                val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-                if (preferences.getBoolean("auto_correct_amount", true)) {
+                if (preferenceAccessor.autoCorrectAmount) {
                     amount = if (mCategory!!.isIncome) {
                         mAmount!!.abs()
                     } else {
@@ -1549,18 +1540,14 @@ class TransactionEditViewModel @Inject constructor(
         return numberText
     }
 
-    private fun fillDataFromReceiver(receiver: Receiver?, context: Context) {
-        if (PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+    private fun fillDataFromReceiver(receiver: Receiver?) {
+        if (preferenceAccessor.transactionAutoFill
             && mReceiver == null && mTransactionId.isEmpty() && !mIsScheduledTransaction
         ) {
             val transaction =
                 mDatabase.transactionDao.getLatestTransactionForReceiver(receiver!!.id)
             if (transaction != null) {
-                val helper = AutoFillingFieldsHelper(
-                    PreferenceManager.getDefaultSharedPreferences(context)
-                        .getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
-                )
+                val helper = AutoFillingFieldsHelper(preferenceAccessor.autoFillingFields)
                 //Account
                 if (!mAccountChanged && (helper.allFields() || helper.account())) {
                     val account = mDatabase.accountDao[transaction.accountId]
@@ -1584,10 +1571,8 @@ class TransactionEditViewModel @Inject constructor(
                         if (helper.allFields() || helper.category()) {
                             if (transaction.categoryId != null && mCategory == null) {
                                 val category = mDatabase.categoryDao[transaction.categoryId]
-                                setCategory(category, context)
-                                if (PreferenceManager.getDefaultSharedPreferences(context)
-                                        .getBoolean("auto_correct_amount", true)
-                                ) {
+                                setCategory(category)
+                                if (preferenceAccessor.autoCorrectAmount) {
                                     amount = if (category!!.isIncome) {
                                         mAmount!!.abs()
                                     } else {

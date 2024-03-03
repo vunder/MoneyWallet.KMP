@@ -89,8 +89,7 @@ class ShortcutEditFragment : FragmentBase() {
             schedule = false,
             editAndExecute = false,
             arguments = Bundle.EMPTY,
-            autoGenerateNumber = false,
-            context = requireContext()
+            autoGenerateNumber = false
         )
         requireActivity().intent?.extras?.let {
             val transaction = ShortcutsHelper.bundleToTransaction(it, database)
@@ -376,10 +375,7 @@ class ShortcutEditFragment : FragmentBase() {
         if (activity == null) return
         val fragment = ReceiverSelectionDialogFragment.newInstance(viewModel.receiver, true)
         fragment.setOnReceiverSelectionDialogListener {
-            viewModel.setReceiver(
-                it,
-                requireContext()
-            )
+            viewModel.setReceiver(it)
         }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
@@ -519,7 +515,7 @@ class ShortcutEditFragment : FragmentBase() {
             fragment.setOnCategorySelectionDialogListener(object :
                 CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.setCategory(category, requireContext())
+                    viewModel.setCategory(category)
                 }
 
                 override fun onAccountSelected(account: Account?) {

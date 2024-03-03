@@ -498,7 +498,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             if (locateReceiver && location != null) location.longitude else null
         )
         fragment.setOnReceiverSelectionDialogListener {
-            viewModel.setReceiver(it, requireContext())
+            viewModel.setReceiver(it)
         }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
@@ -588,7 +588,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.setCategory(category, requireContext())
+                    viewModel.setCategory(category)
                 }
 
                 override fun onAccountSelected(account: Account?) {

@@ -105,8 +105,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                     scheduleMode,
                     editAndExecute,
                     requireArguments(),
-                    preferenceAccessor.generateTransactionNumber,
-                    requireContext()
+                    preferenceAccessor.generateTransactionNumber
                 )
             } catch (_: NoAccountsException) {
                 AlertDialog.Builder(requireContext())
