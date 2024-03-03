@@ -1,39 +1,173 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.hilt.navigation.compose.hiltViewModel
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.Date
 
 @Composable
 fun ShortcutsPreferencesContent() {
     val viewmodel = hiltViewModel<ShortcutsViewModel>()
     val shortcuts by viewmodel.shortcuts().collectAsState(initial = emptyList())
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
-        items(items = shortcuts, key = {it.id}) {
-            ShortcutListItem(model = it.transaction)
+        items(items = shortcuts, key = { it.id }) {
+            ShortcutListItem(
+                shortText = it.shortText,
+                longText = it.longText,
+                model = it.transaction
+            )
         }
     }
 }
 
 @Composable
-fun ShortcutListItem(model: TransactionUiModel) {
-    TransactionListItem(item = model, onClick = {})
+fun ShortcutListItem(shortText: String, longText: String, model: TransactionUiModel) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .2f)),
+        shape = RoundedCornerShape(6.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = shortText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(text = longText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                }
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(Icons.Filled.Delete, null)
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                ConstraintLayout(
+                    modifier = Modifier
+                        .padding(top = 2.dp, end = 2.dp, start = 0.dp)
+                ) {
+                    val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
+                    //Income or Expense
+                    DrawableResource(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .constrainAs(transactionIcon) {
+                                bottom.linkTo(parent.bottom, margin = 10.dp)
+                                end.linkTo(parent.end, margin = 4.dp)
+                                start.linkTo(parent.start, margin = 4.dp)
+                                top.linkTo(parent.top, margin = 10.dp)
+                            },
+                        drawableResId = when (model.amount) {
+                            is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
+                            is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
+                            else -> R.drawable.ic_arrow_expense_24dp
+                        }
+                    )
+                    //Location
+                    if (model.hasLocation)
+                        Icon(
+                            modifier = Modifier
+                                .size(9.dp)
+                                .constrainAs(locationIcon) {
+                                    bottom.linkTo(parent.bottom, margin = 5.dp)
+                                    start.linkTo(parent.start)
+                                },
+                            imageVector = Icons.Default.MyLocation,
+                            contentDescription = null
+                        )
+                    //Images
+                    if (model.hasImages)
+                        Icon(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .constrainAs(imagesIcon) {
+                                    top.linkTo(parent.top, margin = 1.dp)
+                                    start.linkTo(parent.start)
+                                },
+                            imageVector = Icons.Default.AttachFile,
+                            contentDescription = null
+                        )
+                    //Confirmation
+                    if (model.isConfirmed)
+                        DrawableResource(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .constrainAs(confirmationIcon) {
+                                    bottom.linkTo(parent.bottom, margin = 8.dp)
+                                    end.linkTo(parent.end)
+                                },
+                            drawableResId = R.drawable.ic_confirmed_black_24dp
+                        )
+                }
+            }
+        }
+//    TransactionListItem(item = model, onClick = {})
+    }
 }
 
-@Preview
+@Preview(heightDp = 120)
 @Composable
 private fun PreviewShortcutListItem() {
     AppTheme {
-        ShortcutListItem(TransactionUiModel())
+        ShortcutListItem(
+            "Short title",
+            "Long shortcut title",
+            TransactionUiModel(
+                amount = Amount.ExpenseAmount("$-532.12"),
+                memo = "Some new clothes",
+                date = TransactionDate.Unknown,
+                hasLocation = true,
+                hasImages = false,
+                isConfirmed = true,
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife"
+            )
+        )
     }
 }
