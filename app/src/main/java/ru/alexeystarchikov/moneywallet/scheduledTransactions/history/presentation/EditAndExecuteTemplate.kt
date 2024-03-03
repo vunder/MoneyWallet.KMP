@@ -31,8 +31,6 @@ import java.util.Date
 
 @Composable
 fun EditAndExecuteTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
-    val localContext = LocalContext.current
-
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
         val (node, data) = createRefs()
 
@@ -165,12 +163,7 @@ fun EditAndExecuteTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) 
             }
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = MemoTemplatesHelper.processTemplates(
-                    localContext,
-                    item.memo,
-                    item.nextPayDate
-                )
-                    ?: "",
+                text = item.memo ?: "",
                 fontSize = 10.sp
             )
         }

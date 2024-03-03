@@ -9,7 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -21,7 +20,6 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -31,8 +29,6 @@ import java.util.Date
 
 @Composable
 fun CreateTemplate(item: HistoryItemModel) {
-    val localContext = LocalContext.current
-
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
         val (node, data) = createRefs()
 
@@ -150,12 +146,7 @@ fun CreateTemplate(item: HistoryItemModel) {
             }
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = MemoTemplatesHelper.processTemplates(
-                    localContext,
-                    item.memo,
-                    item.nextPayDate
-                )
-                    ?: "",
+                text = item.memo ?: "",
                 fontSize = 10.sp
             )
         }

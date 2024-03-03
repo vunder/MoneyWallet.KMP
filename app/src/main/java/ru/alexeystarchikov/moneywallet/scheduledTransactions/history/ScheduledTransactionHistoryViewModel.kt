@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -21,7 +22,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScheduledTransactionHistoryViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _scheduleIdFlow = MutableStateFlow(emptyGuid())
 
@@ -58,8 +60,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
                 val dateFormatter = DateFormat.getDateInstance()
                 list.map {
                     DataUiModel(
-                        it.current.toUiModel(dateFormatter, dateTimeFormatter),
-                        it.previous?.toUiModel(dateFormatter, dateTimeFormatter)
+                        it.current.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor),
+                        it.previous?.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor)
                     )
                 }
             }
@@ -68,7 +70,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
 
     private fun ScheduleHistoryDetails.toUiModel(
         dateFormat: DateFormat,
-        dateTimeFormat: DateFormat
+        dateTimeFormat: DateFormat,
+        memoProcessor: MemoProcessor
     ): HistoryItemModel =
         HistoryItemModel(
             id = schedule.id,
@@ -79,7 +82,7 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
             amountText = currency.amountToText(schedule.amount),
             categoryName = category?.name,
             projectName = project?.name,
-            memo = schedule.memo,
+            memo = memoProcessor.processTemplates(schedule.memo, schedule.nextPayDate),
             hasSplits = hasSplits,
             otherAccountName = otherAccount?.name,
             type = schedule.type,
