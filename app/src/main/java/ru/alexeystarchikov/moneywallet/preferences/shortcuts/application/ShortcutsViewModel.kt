@@ -10,9 +10,12 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import java.text.SimpleDateFormat
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,6 +28,14 @@ class ShortcutsViewModel @Inject constructor(
     fun shortcuts() = flow {
         val data = provider.getShortcuts()
         val result = ArrayList<ShortcutData>()
+        val dateFormat = SimpleDateFormat(
+            preferenceAccessor.dateFormat,
+            Locale.getDefault()
+        )
+        val timeFormat = SimpleDateFormat(
+            preferenceAccessor.timeFormat,
+            Locale.getDefault()
+        )
         for (item in data) {
             val account = database.accountRepo.getWithCurrency(item.transaction.accountId)
             val otherAccount = if (item.transaction.otherTransactionId != null)
@@ -38,7 +49,15 @@ class ShortcutsViewModel @Inject constructor(
                 item.longText,
                 TransactionUiModel(
                     id = item.transaction.id,
-                    date = TransactionDate(0, "", "", item.transaction.date),
+                    date = TransactionDate(
+                        item.transaction.date.getDateYear(),
+                        dateFormat.format(item.transaction.date),
+                        if (preferenceAccessor.showTime)
+                            timeFormat.format(item.transaction.date)
+                        else
+                            "",
+                        item.transaction.date
+                    ),
                     amount = Amount.IncomeAmount(""),
                     isConfirmed = item.transaction.isConfirmed,
                     number = item.transaction.number,
