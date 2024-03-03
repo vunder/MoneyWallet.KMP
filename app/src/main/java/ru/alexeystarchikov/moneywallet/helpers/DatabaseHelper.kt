@@ -59,6 +59,9 @@ object DatabaseHelper {
             }
         else
             0
+        if (version == 0 && helper.version < DB_VERSION) {
+            version = helper.version
+        }
         if (version == 0) {
             // Trying to detect database version
             try {
@@ -148,8 +151,13 @@ object DatabaseHelper {
 
     class DbHelper(context: Context?, name: String?, factory: CursorFactory?, version: Int) :
         SQLiteOpenHelper(context, name, factory, version), AutoCloseable {
+        private var _version = version
         override fun onCreate(db: SQLiteDatabase) {}
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            _version = oldVersion
+        }
+
+        val version get() = _version
     }
 
     const val newGuidSql: String =
