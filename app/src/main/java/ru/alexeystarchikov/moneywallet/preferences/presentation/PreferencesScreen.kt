@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesContent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
