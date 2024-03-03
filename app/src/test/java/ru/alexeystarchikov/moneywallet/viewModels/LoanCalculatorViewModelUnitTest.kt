@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 @ExperimentalCoroutinesApi
 class LoanCalculatorViewModelUnitTest {
     private lateinit var viewModel: LoanCalculatorViewModel
+    private lateinit var preferenceAccessor: PreferenceAccessor
     private val mainCurrency = Currency()
 
     @get:Rule
@@ -46,7 +48,9 @@ class LoanCalculatorViewModelUnitTest {
         Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         val databaseMock = MoneyWalletDatabase(internalMock)
 
-        viewModel = LoanCalculatorViewModel(databaseMock)
+        preferenceAccessor = Mockito.mock(PreferenceAccessor::class.java)
+
+        viewModel = LoanCalculatorViewModel(databaseMock, preferenceAccessor)
     }
 
     @Test

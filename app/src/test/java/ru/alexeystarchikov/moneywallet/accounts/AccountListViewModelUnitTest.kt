@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.any
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
@@ -34,6 +35,7 @@ class AccountListViewModelUnitTest {
     private lateinit var sut: AccountListViewModel
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
+    private lateinit var preferenceAccessor: PreferenceAccessor
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -59,8 +61,10 @@ class AccountListViewModelUnitTest {
         Mockito.`when`(dbMock.currencyDao).thenReturn(currencyDaoMock)
         Mockito.`when`(dbMock.currencyRateDao).thenReturn(currencyRateDaoMock)
 
-        sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock))
-        sut.setAccountsOrder("")
+        preferenceAccessor = Mockito.mock(PreferenceAccessor::class.java)
+
+        sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock), preferenceAccessor)
+        sut.setAccountsOrder(emptyList())
         sut.setShowClosedAccounts(true)
         sut.setViewGroups(false)
     }
