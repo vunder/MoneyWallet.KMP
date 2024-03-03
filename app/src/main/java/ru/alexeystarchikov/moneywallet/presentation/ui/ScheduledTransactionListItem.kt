@@ -143,11 +143,7 @@ fun ScheduledTransactionListItem(
             //Memo
             if (!item.memo.isNullOrBlank())
                 Text(
-                    text = MemoTemplatesHelper.processTemplates(
-                        LocalContext.current,
-                        item.memo,
-                        item.date.value
-                    ) ?: "",
+                    text = item.memo,
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 12.sp

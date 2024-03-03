@@ -31,7 +31,8 @@ data class TransactionUiModel(
             details: TransactionDetails,
             yearProvider: (Date) -> Int?,
             dateProvider: (Date) -> String,
-            timeProvider: (Date) -> String
+            timeProvider: (Date) -> String,
+            memoProcessor: MemoProcessor
         ): TransactionUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -57,7 +58,7 @@ data class TransactionUiModel(
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = details.transaction.memo,
+                memo = memoProcessor.processTemplates(details.transaction.memo, details.transaction.date),
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 hasLocation = details.hasLocation,
