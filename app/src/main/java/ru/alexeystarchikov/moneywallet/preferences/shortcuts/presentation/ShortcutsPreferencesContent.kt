@@ -27,9 +27,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,17 +80,33 @@ fun ShortcutListItem(shortText: String, longText: String, model: TransactionUiMo
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = shortText, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(text = longText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(
+                        style = MaterialTheme.typography.bodyMedium,
+                        text = shortText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                    Text(
+                        style = MaterialTheme.typography.bodyMedium,
+                        text = longText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
                 }
                 IconButton(onClick = { /*TODO*/ }) {
                     Icon(Icons.Filled.Delete, null)
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+            ) {
+                // Icons
                 ConstraintLayout(
                     modifier = Modifier
                         .padding(top = 2.dp, end = 2.dp, start = 0.dp)
+                        .align(Alignment.CenterVertically)
                 ) {
                     val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
                     //Income or Expense
@@ -143,13 +161,64 @@ fun ShortcutListItem(shortText: String, longText: String, model: TransactionUiMo
                             drawableResId = R.drawable.ic_confirmed_black_24dp
                         )
                 }
+                // Data
+                Column(modifier = Modifier.weight(1f)) {
+                    if (!model.categoryName.isNullOrEmpty())
+                        Text(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            text = model.categoryName
+                        )
+                    if (!model.receiverName.isNullOrEmpty())
+                        Text(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            text = model.receiverName
+                        )
+                    if (!model.projectName.isNullOrEmpty())
+                        Text(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            text = model.projectName
+                        )
+                    if (!model.memo.isNullOrEmpty())
+                        Text(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 10.sp,
+                            text = model.memo
+                        )
+                }
+                // Amount
+                Column(
+                    modifier = Modifier,
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(style = MaterialTheme.typography.bodyMedium, text = model.amount.text)
+                    Text(
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.sp,
+                        text = model.accountName ?: ""
+                    )
+                }
             }
         }
 //    TransactionListItem(item = model, onClick = {})
     }
 }
 
-@Preview(heightDp = 120)
+@Preview
 @Composable
 private fun PreviewShortcutListItem() {
     AppTheme {
@@ -158,15 +227,15 @@ private fun PreviewShortcutListItem() {
             "Long shortcut title",
             TransactionUiModel(
                 amount = Amount.ExpenseAmount("$-532.12"),
-                memo = "Some new clothes",
+                memo = "Some notes for transaction",
                 date = TransactionDate.Unknown,
                 hasLocation = true,
-                hasImages = false,
+                hasImages = true,
                 isConfirmed = true,
-                accountName = "Test account",
-                receiverName = "C&A",
-                categoryName = "Clothes",
-                projectName = "Wife"
+                accountName = "My cash",
+                receiverName = "Some receiver",
+                categoryName = "Cat1:Cat2",
+                projectName = "Project1:Project2"
             )
         )
     }
