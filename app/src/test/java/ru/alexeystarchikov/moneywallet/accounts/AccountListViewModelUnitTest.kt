@@ -188,7 +188,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setShowClosedAccounts(true)
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(true))
 
         val accounts = sut.accounts.first()
 
@@ -222,7 +223,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setShowClosedAccounts(false)
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(false))
 
         val accounts = sut.accounts.first()
 
@@ -259,7 +261,8 @@ class AccountListViewModelUnitTest {
             )
         Mockito.`when`(accountDaoMock.getBalance(any(UUID::class.java)))
             .thenReturn(BigDecimal(1))
-        sut.setViewGroups(true)
+        Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
+            .thenReturn(flowOf(true))
 
         sut.accountGroups.first()
 
@@ -284,7 +287,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setViewGroups(true)
+        Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
+            .thenReturn(flowOf(true))
 
         val (groups, _) = sut.accountGroups.first()
 
