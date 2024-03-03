@@ -9,6 +9,8 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import javax.inject.Inject
@@ -24,18 +26,38 @@ class ShortcutsViewModel @Inject constructor(
         val data = provider.getShortcuts()
         val result = ArrayList<ShortcutData>()
         for (item in data) {
+            val account = database.accountRepo.getWithCurrency(item.transaction.accountId)
+            val otherAccount = if (item.transaction.otherTransactionId != null)
+                database.accountDao[database.transactionDao[item.transaction.otherTransactionId!!]?.accountId
+                    ?: emptyGuid()]
+            else
+                null
             val shortcut = ShortcutData(
                 item.id,
                 item.shortText,
                 item.longText,
                 TransactionUiModel(
+                    id = item.transaction.id,
                     date = TransactionDate(0, "", "", item.transaction.date),
                     amount = Amount.IncomeAmount(""),
                     isConfirmed = item.transaction.isConfirmed,
                     number = item.transaction.number,
-                    memo = memoProcessor.processTemplates(item.transaction.memo, item.transaction.date)
-                ),
-                item.tags ?: emptyList()
+                    memo = memoProcessor.processTemplates(
+                        item.transaction.memo,
+                        item.transaction.date
+                    ),
+                    contact = item.transaction.contact,
+                    hasSplits = database.transactionDao.hasSplits(item.transaction.id),
+                    hasLocation = database.transactionDao.hasLocation(item.transaction.id),
+                    hasImages = database.transactionDao.hasImages(item.transaction.id),
+                    accountName = account?.account?.name,
+                    accountType = account?.account?.type ?: AccountType.Cash,
+                    receiverName = database.receiverDao[item.transaction.receiverId]?.name,
+                    categoryName = database.categoryDao[item.transaction.categoryId]?.name,
+                    projectName = database.projectDao[item.transaction.projectId]?.name,
+                    otherAccountName = otherAccount?.name,
+                    otherAccountType = otherAccount?.type
+                )
             )
             result.add(shortcut)
         }
