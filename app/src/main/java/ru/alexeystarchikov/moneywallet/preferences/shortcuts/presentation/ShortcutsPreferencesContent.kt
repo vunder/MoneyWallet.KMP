@@ -60,7 +60,14 @@ fun ShortcutsPreferencesContent() {
             properties = DialogProperties(dismissOnClickOutside = false),
             onDismissRequest = { itemToRemove = null },
             title = { Text(stringResource(id = R.string.prefs_shortcuts_remove_title)) },
-            text = { Text(stringResource(id = R.string.prefs_shortcuts_remove_message, itemToRemove!!.shortText)) },
+            text = {
+                Text(
+                    stringResource(
+                        id = R.string.prefs_shortcuts_remove_message,
+                        itemToRemove!!.shortText
+                    )
+                )
+            },
             dismissButton = {
                 TextButton(onClick = { itemToRemove = null }) {
                     Text(stringResource(id = R.string.dialog_cancel))
@@ -84,7 +91,7 @@ fun ShortcutsPreferencesContent() {
                 longText = it.longText,
                 model = it.transaction,
                 {},
-                {},
+                onLongClick = { viewmodel.pinShortcut(it.id) },
                 onDeleteClick = { itemToRemove = it }
             )
         }

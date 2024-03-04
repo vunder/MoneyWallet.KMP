@@ -6,6 +6,11 @@ interface ShortcutsProvider {
     fun getShortcuts(): List<ShortcutsInfo>
 
     /**
+     * Pin a shortcut to a desktop
+     */
+    fun pin(shortcutInfo: ShortcutsInfo)
+
+    /**
      * Remove shortcut with @param id
      */
     fun remove(id: String)

@@ -75,6 +75,11 @@ class ShortcutsViewModel @Inject constructor(
         return@map result
     }
 
+    fun pinShortcut(id: String) {
+        val data = provider.getShortcuts().firstOrNull { it.id == id } ?: return
+        provider.pin(data)
+    }
+
     fun removeShortcut(id: String) {
         provider.remove(id)
         refreshList()
