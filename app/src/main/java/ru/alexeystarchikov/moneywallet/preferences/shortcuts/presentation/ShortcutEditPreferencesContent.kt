@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +28,7 @@ fun ShortcutEditPreferencesContent(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(scrollState)
+            .padding(16.dp)
     ) {
         ShortTitleEditComponent(
             value = shortTitleText.value,
@@ -43,8 +46,15 @@ fun ShortcutEditPreferencesContent(
         AmountComponent(amountText = "$100.43", onClick = { /*TODO*/ })
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        Spacer(modifier = Modifier.size(8.dp))
         ReceiverComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        Spacer(modifier = Modifier.size(8.dp))
         AccountComponent(accountText = "", balanceText = "", onClick = { /*TODO*/ })
+        Spacer(modifier = Modifier.size(8.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            ConfirmationComponent(value = false, onChange = { /*TODO*/ }, modifier = Modifier.weight(1f))
+            UseLocationComponent(value = false, onChange = { /*TODO*/ })
+        }
     }
 }
 
