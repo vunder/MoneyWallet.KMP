@@ -172,6 +172,18 @@ private fun PreviewSettingsSwitch() {
 
 @Preview
 @Composable
+private fun PreviewSettingsSwitchLongText() {
+    AppTheme {
+        SettingsSwitch(
+            name = "Some long test string for switch preference component",
+            state = remember { mutableStateOf(false) },
+            onClick = {}
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun PreviewSettingsSwitchWithIcon() {
     AppTheme {
         SettingsSwitch(

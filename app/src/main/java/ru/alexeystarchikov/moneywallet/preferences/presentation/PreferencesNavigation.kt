@@ -8,13 +8,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesContent
 
 @Composable
-fun PreferencesNavigation(navController: NavHostController, modifier: Modifier) {
+fun PreferencesNavigation(
+    navController: NavHostController,
+    modifier: Modifier,
+    onNavigateBack: () -> Unit
+) {
     val viewModel = hiltViewModel<PreferencesViewModel>()
     val extendedPreferences by viewModel.extendedPreferences.collectAsState()
     val isProVersion by viewModel.isProVersion.collectAsState()
@@ -40,13 +46,59 @@ fun PreferencesNavigation(navController: NavHostController, modifier: Modifier) 
                     PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
                     PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                     PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                    PreferenceScreen.SharedData -> navController.navigate(PrefsScreen.PrefsSharedDataScreen.route)
+                    PreferenceScreen.SharedData -> navController.navigate(PrefsScreen.SharedDataScreen.route)
                     PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
                     PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
                     PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
                     PreferenceScreen.Purchase -> {}
                 }
             }
+        }
+
+        composable(route = PrefsScreen.SecurityScreen.route) {
+            SecurityPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.ApplicationScreen.route) {
+            ApplicationPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.TransactionsScreen.route) {
+            TransactionsPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.ShortcutsScreen.route) {
+            ShortcutsPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.ConfirmationsScreen.route) {
+            ConfirmationsPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.DatabaseScreen.route) {
+            DatabasePreferencesContent()
+        }
+
+        composable(route = PrefsScreen.SynchronizationScreen.route) {
+            SynchronizationPreferencesContent(
+                syncViewModel,
+                onGoBack = onNavigateBack
+            )
+        }
+
+        composable(route = PrefsScreen.SharedDataScreen.route) {
+        }
+
+        composable(route = PrefsScreen.NotificationsScreen.route) {
+            NotificationsPreferencesContent()
+        }
+
+        composable(route = PrefsScreen.AnalyticsScreen.route) {
+            AnalyticsContent()
+        }
+
+        composable(route = PrefsScreen.AboutScreen.route) {
+            AppAboutContent()
         }
     }
 }

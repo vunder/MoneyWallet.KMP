@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,18 +30,20 @@ import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.domain.DataExportState.None.isNotInProgress
 import ru.alexeystarchikov.moneywallet.preferences.domain.ExportType
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun DatabaseImportExportPreferencesContent(snackbarHostState: SnackbarHostState) {
+fun DatabaseImportExportPreferencesContent() {
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
     val viewModel: DatabasePreferencesViewModel = hiltViewModel()
     val exportViewModel: ExportToDataViewModel = hiltViewModel()
     val exportState by exportViewModel.dataExportState.collectAsState()
+    val snackbarHostState = LocalSnackbarHostState.current
 
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),

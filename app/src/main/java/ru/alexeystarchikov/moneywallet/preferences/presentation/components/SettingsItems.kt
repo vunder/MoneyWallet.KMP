@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -22,8 +21,8 @@ fun NameItem(text: String, enabled: Boolean = true) {
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .5f)
         ),
         textAlign = TextAlign.Start,
-        overflow = TextOverflow.Ellipsis,
-        maxLines = 1
+//        overflow = TextOverflow.Ellipsis,
+//        maxLines = 1
     )
 }
 
