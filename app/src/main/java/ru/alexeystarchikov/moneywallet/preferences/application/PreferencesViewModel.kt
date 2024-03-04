@@ -47,8 +47,15 @@ class PreferencesViewModel @Inject constructor(
         }
     }
 
-    val showNotificationPreferences
+    val extendedPreferences
         get() = preferenceAccessor.extendedPreferencesFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.extendedPreferences
+        )
+
+    val isProVersion
+        get() = preferenceAccessor.isProVersionFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
             preferenceAccessor.extendedPreferences

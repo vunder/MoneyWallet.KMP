@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.Shortc
 fun PreferencesScreen(onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val viewModel = hiltViewModel<PreferencesViewModel>()
-    val showNotifications by viewModel.showNotificationPreferences.collectAsState()
+    val showNotifications by viewModel.extendedPreferences.collectAsState()
     val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
     val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
 
