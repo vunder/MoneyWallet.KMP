@@ -43,6 +43,8 @@ fun ShortcutEditPreferencesContent(
         AmountComponent(amountText = "$100.43", onClick = { /*TODO*/ })
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        ReceiverComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        AccountComponent(accountText = "", balanceText = "", onClick = { /*TODO*/ })
     }
 }
 
