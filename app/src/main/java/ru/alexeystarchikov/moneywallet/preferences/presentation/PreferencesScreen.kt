@@ -68,7 +68,17 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                                     PrefsScreen.AboutScreen.route -> R.string.prefs_about
 //                                    PrefsScreen.PurchaseScreen.route -> R.string.prefs_purchase
 
-                                    else -> R.string.prefs_activity_title
+                                    else -> {
+                                        if (entry.destination.route?.startsWith(PrefsScreen.ShortcutEditScreen.route) == true) {
+                                            if (entry.arguments?.getString("shortcutId")
+                                                    .isNullOrBlank()
+                                            )
+                                                R.string.prefs_shortcuts_create
+                                            else
+                                                R.string.prefs_shortcuts_edit
+                                        } else
+                                            R.string.prefs_activity_title
+                                    }
                                 }
                             }
                         }

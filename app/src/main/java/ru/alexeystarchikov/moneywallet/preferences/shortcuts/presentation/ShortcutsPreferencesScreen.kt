@@ -19,10 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
-import java.util.UUID
 
 @Composable
-fun ShortcutsPreferencesContent(onNavigate: (String?) -> Unit) {
+fun ShortcutsPreferencesScreen(onNavigate: (String?) -> Unit) {
     val viewmodel = hiltViewModel<ShortcutsViewModel>()
     val shortcuts by viewmodel.shortcuts().collectAsState(initial = emptyList())
     var itemToRemove by remember { mutableStateOf<ShortcutData?>(null) }

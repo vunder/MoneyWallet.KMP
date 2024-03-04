@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPr
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 
 @Composable
 fun PreferencesNavigation(
@@ -71,7 +71,7 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.ShortcutsScreen.route) {
-            ShortcutsPreferencesContent { shortcutId ->
+            ShortcutsPreferencesScreen { shortcutId ->
                 navController.navigate(
                     if (shortcutId.isNullOrEmpty())
                         PrefsScreen.ShortcutEditScreen.route
