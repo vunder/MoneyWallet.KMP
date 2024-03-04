@@ -14,13 +14,4 @@ sealed class PrefsScreen(val route: String) {
     data object NotificationsScreen : PrefsScreen("prefs-notifications")
     data object AnalyticsScreen : PrefsScreen("prefs-analytics")
     data object AboutScreen : PrefsScreen("prefs-about")
-
-    fun withArgs(vararg parameters: String) =
-        buildString {
-            append(route)
-            parameters.forEach {
-                append('/')
-                append(it)
-            }
-        }
 }
