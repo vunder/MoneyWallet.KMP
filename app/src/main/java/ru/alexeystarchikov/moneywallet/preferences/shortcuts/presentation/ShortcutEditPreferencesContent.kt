@@ -52,7 +52,11 @@ fun ShortcutEditPreferencesContent(
         AccountComponent(accountText = "", balanceText = "", onClick = { /*TODO*/ })
         Spacer(modifier = Modifier.size(8.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            ConfirmationComponent(value = false, onChange = { /*TODO*/ }, modifier = Modifier.weight(1f))
+            ConfirmationComponent(
+                value = false,
+                onChange = { /*TODO*/ },
+                modifier = Modifier.weight(1f)
+            )
             UseLocationComponent(value = false, onChange = { /*TODO*/ })
         }
         Spacer(modifier = Modifier.size(8.dp))
@@ -64,7 +68,7 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(8.dp))
         ProjectComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
         Spacer(modifier = Modifier.size(8.dp))
-        // Contact
+        ContactComponent(value = "", onChange = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.size(8.dp))
         // Tags
     }
