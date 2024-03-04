@@ -70,7 +70,7 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(value = "", onChange = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.size(8.dp))
-        // Tags
+        TagsComponent(tags = emptyList(), allTags = emptyList(), modifier = Modifier.fillMaxWidth())
     }
 }
 
