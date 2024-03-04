@@ -41,7 +41,8 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(8.dp))
 
         AmountComponent(amountText = "$100.43", onClick = { /*TODO*/ })
-        CategoryComponent(valueText = "", onClick = { /*TODO*/ })
+        Spacer(modifier = Modifier.size(8.dp))
+        CategoryComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
     }
 }
 
