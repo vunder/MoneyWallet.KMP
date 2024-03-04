@@ -569,7 +569,7 @@ class ShortcutEditFragment : FragmentBase() {
         val contactAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            contactList
+            contactList.distinct()
         )
         binding.contactField.contact.setAdapter(contactAdapter)
     }
