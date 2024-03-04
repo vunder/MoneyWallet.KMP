@@ -10,15 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.preference.PreferenceManager
-import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.*
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import java.util.*
 import javax.inject.Inject
 import kotlin.math.pow
 
