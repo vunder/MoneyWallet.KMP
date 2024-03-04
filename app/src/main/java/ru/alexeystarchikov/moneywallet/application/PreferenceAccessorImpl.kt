@@ -94,6 +94,8 @@ class PreferenceAccessorImpl(
     private val _showClosedAccountsFlow = MutableStateFlow(0)
     private val _showAccountGroupsFlow = MutableStateFlow(0)
 
+    private val _proVersionStatusFlow = MutableStateFlow(0)
+
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
@@ -576,6 +578,8 @@ class PreferenceAccessorImpl(
         }
     override val isProVersion: Boolean
         get() = proVersionStatus == PurchaseStatus.Purchased
+    override val isProVersionFlow: Flow<Boolean>
+        get() = _proVersionStatusFlow.map { proVersionStatus == PurchaseStatus.Purchased }
 
     override var lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
@@ -746,6 +750,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
             PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
             PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
+            PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
         }
     }
 }

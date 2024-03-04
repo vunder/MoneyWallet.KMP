@@ -105,6 +105,7 @@ interface PreferenceAccessor {
 
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
+    val isProVersionFlow: Flow<Boolean>
 
     var lastUsedAccountId: UUID
     fun resetLastUsedAccount()
