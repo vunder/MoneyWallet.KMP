@@ -50,7 +50,7 @@ fun ShortcutEditPreferencesContent(
         ReceiverComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
         Spacer(modifier = Modifier.size(8.dp))
         AccountComponent(accountText = "", balanceText = "", onClick = { /*TODO*/ })
-        Spacer(modifier = Modifier.size(8.dp))
+        Spacer(modifier = Modifier.size(12.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             ConfirmationComponent(
                 value = false,
@@ -59,15 +59,15 @@ fun ShortcutEditPreferencesContent(
             )
             UseLocationComponent(value = false, onChange = { /*TODO*/ })
         }
-        Spacer(modifier = Modifier.size(8.dp))
+        Spacer(modifier = Modifier.size(12.dp))
         MemoComponent(
             value = "",
             onChange = { /*TODO*/ },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.size(8.dp))
+        Spacer(modifier = Modifier.size(12.dp))
         ProjectComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
-        Spacer(modifier = Modifier.size(8.dp))
+        Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(value = "", onChange = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.size(8.dp))
         // Tags
