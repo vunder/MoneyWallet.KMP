@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
-import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,24 +16,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutEditActivity
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
+import java.util.UUID
 
 @Composable
-fun ShortcutsPreferencesContent() {
+fun ShortcutsPreferencesContent(onNavigate: (String?) -> Unit) {
     val viewmodel = hiltViewModel<ShortcutsViewModel>()
     val shortcuts by viewmodel.shortcuts().collectAsState(initial = emptyList())
     var itemToRemove by remember { mutableStateOf<ShortcutData?>(null) }
-    val localContext = LocalContext.current
 
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                localContext.startActivity(Intent(localContext, ShortcutEditActivity::class.java))
+                onNavigate(null)
             }) {
                 Icon(Icons.Default.Add, null)
             }
@@ -48,24 +44,27 @@ fun ShortcutsPreferencesContent() {
             )
         }
 
-        LazyColumn(modifier = Modifier
-            .padding(innerPaddings)
-            .fillMaxWidth()) {
+        LazyColumn(
+            modifier = Modifier
+                .padding(innerPaddings)
+                .fillMaxWidth()
+        ) {
             items(items = shortcuts, key = { it.id }) {
                 ShortcutListItem(
                     shortText = it.shortText,
                     longText = it.longText,
                     model = it.transaction,
                     onClick = {
-                        val data = viewmodel.getData(it.id)
-                        if (data != null) {
-                            val intent = Intent(localContext, ShortcutEditActivity::class.java)
-                            ShortcutsHelper.setData(intent, data.transaction, data.tags)
-                            ShortcutsHelper.setId(intent, it.id)
-                            ShortcutsHelper.setShortTitle(intent, it.shortText)
-                            ShortcutsHelper.setLongTitle(intent, it.longText)
-                            localContext.startActivity(intent)
-                        }
+                        onNavigate(it.id)
+//                        val data = viewmodel.getData(it.id)
+//                        if (data != null) {
+//                            val intent = Intent(localContext, ShortcutEditActivity::class.java)
+//                            ShortcutsHelper.setData(intent, data.transaction, data.tags)
+//                            ShortcutsHelper.setId(intent, it.id)
+//                            ShortcutsHelper.setShortTitle(intent, it.shortText)
+//                            ShortcutsHelper.setLongTitle(intent, it.longText)
+//                            localContext.startActivity(intent)
+//                        }
                     },
                     onLongClick = { viewmodel.pinShortcut(it.id) },
                     onDeleteClick = { itemToRemove = it }

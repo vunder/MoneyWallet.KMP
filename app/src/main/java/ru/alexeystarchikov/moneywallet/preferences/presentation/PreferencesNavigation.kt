@@ -6,13 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesContent
 
 @Composable
@@ -68,7 +71,25 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.ShortcutsScreen.route) {
-            ShortcutsPreferencesContent()
+            ShortcutsPreferencesContent { shortcutId ->
+                navController.navigate(
+                    if (shortcutId.isNullOrEmpty())
+                        PrefsScreen.ShortcutEditScreen.route
+                    else
+                        PrefsScreen.ShortcutEditScreen.route + "?shortcutId=$shortcutId"
+                )
+            }
+        }
+
+        composable(
+            route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",
+            arguments = listOf(navArgument("shortcutId") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val shortcutId = backStackEntry.arguments?.getString("shortcutId")
+            ShortcutEditPreferencesScreen(shortcutId)
         }
 
         composable(route = PrefsScreen.ConfirmationsScreen.route) {

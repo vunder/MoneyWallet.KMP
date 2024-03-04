@@ -6,6 +6,7 @@ sealed class PrefsScreen(val route: String) {
     data object ApplicationScreen : PrefsScreen("prefs-application")
     data object TransactionsScreen : PrefsScreen("prefs-transactions")
     data object ShortcutsScreen : PrefsScreen("prefs-shortcuts")
+    data object ShortcutEditScreen : PrefsScreen("prefs-shortcut-edit")
     data object ConfirmationsScreen : PrefsScreen("prefs-confirmations")
     data object DatabaseScreen : PrefsScreen("prefs-database")
     data object SynchronizationScreen : PrefsScreen("prefs-synchronization")
