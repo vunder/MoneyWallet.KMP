@@ -36,20 +36,26 @@ fun TagsComponent(
     modifier: Modifier = Modifier
 ) {
     var text by remember { mutableStateOf("") }
-    val t = remember { mutableListOf(*tags.toTypedArray()) }
+    val chipTags = remember { mutableListOf(*tags.toTypedArray()) }
     Column(modifier = modifier) {
         AutoCompleteTextField(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.transaction_editor_field_tags),
             value = text,
             onValueChange = { text = it },
-            suggestions = allTags - tags.toSet(),
+            suggestions = allTags - chipTags.toSet(),
             onQuery = { it.contains(text) },
             onItemClick = {
-                t.add(text)
+                chipTags.add(text)
                 text = ""
             },
-            itemContent = { Text(it) }
+            itemContent = { Text(it) },
+            onPressEnter = {
+                if (text.isNotEmpty() && !tags.contains(text)) {
+                    chipTags.add(text)
+                    text = ""
+                }
+            }
         )
         FlowRow(
             modifier = Modifier
@@ -57,7 +63,7 @@ fun TagsComponent(
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            t.forEach { tagText ->
+            chipTags.forEach { tagText ->
                 InputChip(
                     selected = false,
                     shape = RoundedCornerShape(InputChipDefaults.AvatarSize),
@@ -69,7 +75,7 @@ fun TagsComponent(
                             null,
                             Modifier
                                 .size(InputChipDefaults.AvatarSize)
-                                .clickable { t.remove(tagText) }
+                                .clickable { chipTags.remove(tagText) }
                         )
                     }
                 )
