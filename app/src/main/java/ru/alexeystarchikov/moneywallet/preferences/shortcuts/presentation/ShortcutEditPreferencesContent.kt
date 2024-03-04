@@ -55,6 +55,18 @@ fun ShortcutEditPreferencesContent(
             ConfirmationComponent(value = false, onChange = { /*TODO*/ }, modifier = Modifier.weight(1f))
             UseLocationComponent(value = false, onChange = { /*TODO*/ })
         }
+        Spacer(modifier = Modifier.size(8.dp))
+        MemoComponent(
+            value = "",
+            onChange = { /*TODO*/ },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.size(8.dp))
+        ProjectComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        Spacer(modifier = Modifier.size(8.dp))
+        // Contact
+        Spacer(modifier = Modifier.size(8.dp))
+        // Tags
     }
 }
 
@@ -63,8 +75,8 @@ fun ShortcutEditPreferencesContent(
 private fun PreviewShortcutEditPreferencesContent() {
     AppTheme {
         ShortcutEditPreferencesContent(
-            remember { mutableStateOf("short") },
-            remember { mutableStateOf("long long long") }
+            remember { mutableStateOf("Short") },
+            remember { mutableStateOf("Long long long") }
         )
     }
 }
