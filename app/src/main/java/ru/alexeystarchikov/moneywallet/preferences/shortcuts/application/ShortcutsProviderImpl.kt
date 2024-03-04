@@ -46,6 +46,17 @@ class ShortcutsProviderImpl @Inject constructor(
             TODO("VERSION.SDK_INT < N_MR1")
         }
 
+    override fun canAddMoreShortcuts(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+            val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+            if (shortcutManager != null) {
+                val staticCount = shortcutManager.manifestShortcuts.count { it.isEnabled }
+                return (shortcutManager.maxShortcutCountPerActivity - staticCount) > shortcutManager.dynamicShortcuts.size
+            }
+        }
+        return true
+    }
+
     override fun pin(shortcutInfo: ShortcutsInfo) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val info = ShortcutsHelper.transactionToShortcut(

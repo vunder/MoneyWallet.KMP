@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
@@ -74,6 +75,8 @@ class ShortcutsViewModel @Inject constructor(
 
         return@map result
     }
+
+    fun getData(id: String): ShortcutsInfo? = provider.getShortcuts().firstOrNull { it.id == id }
 
     fun pinShortcut(id: String) {
         val data = provider.getShortcuts().firstOrNull { it.id == id } ?: return
