@@ -35,6 +35,7 @@ fun ProjectComponent(
         Text(
             modifier = Modifier.padding(start = 4.dp),
             text = stringResource(id = R.string.ProjectText),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
         )

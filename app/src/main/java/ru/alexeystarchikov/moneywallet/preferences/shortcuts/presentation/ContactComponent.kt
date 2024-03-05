@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.presentation.AutoCompleteTextField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -38,11 +39,11 @@ fun ContactComponent(
 //    )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewContactComponent() {
     AppTheme {
-        var text by remember {mutableStateOf("")}
+        var text by remember {mutableStateOf("John Smith")}
         ContactComponent(text, {text = it}, suggestions = listOf("aaa","aa","a2","a b", "bbb", "ccc"))
 //        ContactComponent("Jack Black", {})
     }

@@ -5,8 +5,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.window.DialogProperties
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun RemoveShortcutDialog(
@@ -40,4 +42,12 @@ fun RemoveShortcutDialog(
             }
         }
     )
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewRemoveShortcutDialog() {
+    AppTheme {
+        RemoveShortcutDialog(shortcutName = "shortcut", onDismiss = { }, onSubmit = {})
+    }
 }

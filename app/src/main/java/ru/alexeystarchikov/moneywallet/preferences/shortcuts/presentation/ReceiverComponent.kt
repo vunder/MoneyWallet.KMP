@@ -35,6 +35,7 @@ fun ReceiverComponent(
         Text(
             modifier = Modifier.padding(start = 4.dp),
             text = stringResource(id = R.string.ReceiverText),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
         )

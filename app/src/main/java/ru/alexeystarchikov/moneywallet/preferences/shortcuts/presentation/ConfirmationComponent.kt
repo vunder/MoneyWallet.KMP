@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -34,15 +35,16 @@ fun ConfirmationComponent(
         Checkbox(checked = value, onCheckedChange = null)
         Text(
             modifier = Modifier
-                .padding(start = 4.dp)
+                .padding(start = 8.dp)
                 .align(Alignment.CenterVertically),
             text = stringResource(id = R.string.IsConfirmedText),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium
         )
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewConfirmationComponent() {
     AppTheme {

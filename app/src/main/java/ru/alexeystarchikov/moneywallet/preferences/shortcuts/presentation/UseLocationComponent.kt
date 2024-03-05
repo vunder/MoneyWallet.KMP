@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -33,16 +34,17 @@ fun UseLocationComponent(
     ) {
         Text(
             modifier = Modifier
-                .padding(end = 4.dp)
+                .padding(end = 8.dp)
                 .align(Alignment.CenterVertically),
             text = stringResource(id = R.string.UseLocationText),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium
         )
         Switch(checked = value, onCheckedChange = null)
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewUseLocationComponent() {
     AppTheme {

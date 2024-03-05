@@ -30,12 +30,14 @@ fun AccountComponent(
             Text(
                 modifier = Modifier.padding(start = 4.dp).weight(1f),
                 text = stringResource(id = R.string.AccountText),
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Light
             )
             Text(
                 modifier = Modifier.padding(end = 4.dp),
                 text = balanceText.ifEmpty { "?" },
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Light,
                 textAlign = TextAlign.End

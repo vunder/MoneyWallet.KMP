@@ -35,6 +35,7 @@ fun CategoryComponent(
         Text(
             modifier = Modifier.padding(start = 4.dp),
             text = stringResource(id = R.string.CategoryText),
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
         )
