@@ -65,10 +65,10 @@ fun <T> AutoCompleteTextField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onKeyEvent {
-                        if (it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
-                            || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                        if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
+                            || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
                         ) {
-                            onPressEnter?.invoke()
+                            onPressEnter.invoke()
                             true
                         } else
                             false
