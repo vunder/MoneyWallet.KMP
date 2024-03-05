@@ -19,13 +19,18 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
-import androidx.work.*
+import androidx.work.WorkInfo
 import com.google.android.material.snackbar.Snackbar
 import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -42,10 +47,17 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.text.DateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import javax.inject.Named
@@ -601,7 +613,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
 
     private var showedFreeMonthDialog = false
     private fun freeMonthDialog() {
-        if (PreferencesHelper.proVersionStatus(requireContext()) != PurchaseStatus.Purchased
+        if (preferenceAccessor.proVersionStatus != PurchaseStatus.Purchased
             || !hasLicense
             || licenseData?.isValid == true
             || licenseData?.hadFree == true

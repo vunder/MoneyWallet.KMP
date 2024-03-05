@@ -29,7 +29,8 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -52,7 +53,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         //Do not add "purchase" is case there is no info in options
         //It means that purchase history processing failed in the main activity
         if (preferenceAccessor.extendedPreferences) {
-            val purchased = PreferencesHelper.proVersionStatus(requireContext())
+            val purchased = preferenceAccessor.proVersionStatus
             if (purchased != PurchaseStatus.Purchased) {
                 addPreferencesFromResource(R.xml.app_purchase)
                 if (purchased == PurchaseStatus.Unknown) {

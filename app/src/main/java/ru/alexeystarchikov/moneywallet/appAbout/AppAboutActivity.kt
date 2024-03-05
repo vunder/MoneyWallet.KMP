@@ -24,6 +24,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -33,6 +34,9 @@ import javax.inject.Inject
 class AppAboutActivity : ComposableActivityBase() {
     @Inject
     lateinit var tracer: AppTracer
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var _billingHelper: BillingHelper? = null
 
@@ -60,7 +64,7 @@ class AppAboutActivity : ComposableActivityBase() {
         val localContext = LocalContext.current
 
         LaunchedEffect(true) {
-            PreferencesHelper.proVersionStatus(localContext).let { status ->
+            preferenceAccessor.proVersionStatus.let { status ->
                 if (status == PurchaseStatus.Unknown)
                     createBillingClient(false) { viewModel.setPurchased(it) }
                 else
