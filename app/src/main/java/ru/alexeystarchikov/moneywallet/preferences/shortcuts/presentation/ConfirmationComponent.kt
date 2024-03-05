@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
@@ -31,6 +30,7 @@ fun ConfirmationComponent(
                 onClick = { onChange(!value) },
                 role = Role.Checkbox
             )
+            .padding(vertical = 8.dp)
     ) {
         Checkbox(checked = value, onCheckedChange = null)
         Text(

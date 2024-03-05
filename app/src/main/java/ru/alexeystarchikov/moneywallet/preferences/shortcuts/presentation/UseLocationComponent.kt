@@ -31,6 +31,7 @@ fun UseLocationComponent(
                 onClick = { onChange(!value) },
                 role = Role.Switch
             )
+            .padding(vertical = 8.dp)
     ) {
         Text(
             modifier = Modifier
