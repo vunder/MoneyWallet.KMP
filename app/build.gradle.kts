@@ -466,7 +466,7 @@ dependencies {
     amazonImplementation("com.google.maps.android:android-maps-utils:3.8.2")
     amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
     //RuStore
-    rustoreImplementation("ru.rustore.sdk:billingclient:2.2.0")
+    rustoreImplementation("ru.rustore.sdk:billingclient:5.0.0")
     rustoreImplementation("ru.rustore.sdk:pushclient:1.3.0")
     rustoreImplementation("ru.rustore.sdk:review:2.0.0")
     rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
