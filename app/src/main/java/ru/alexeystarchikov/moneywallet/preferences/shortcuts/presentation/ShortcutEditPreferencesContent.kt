@@ -17,12 +17,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ShortcutEditPreferencesContent(
     shortTitleText: MutableState<String>,
-    longTitleText: MutableState<String>
+    longTitleText: MutableState<String>,
+    amountText: MutableState<String>,
+    onAmountChangeRequest: () -> Unit,
+    categoryText: MutableState<String>,
+    onCategoryChangeRequest: () -> Unit,
+    onCategoryClear: () -> Unit,
+    receiverText: MutableState<String>,
+    onReceiverChangeRequest: () -> Unit,
+    onReceiverClear: () -> Unit,
+    accountNameText: MutableState<String>,
+    accountBalanceText: MutableState<String>,
+    onAccountChangeRequest: () -> Unit,
+    confirmedValue: MutableState<Boolean>,
+    useLocationValue: MutableState<Boolean>,
+    memoText: MutableState<String>,
+    projectText: MutableState<String>,
+    onProjectChangeRequest: () -> Unit,
+    onProjectClear: () -> Unit,
+    contactText: MutableState<String>,
+    tags: MutableList<String>,
+    allTags: ImmutableList<String>
 ) {
     val scrollState = rememberScrollState()
 
@@ -45,13 +67,25 @@ fun ShortcutEditPreferencesContent(
 
         Spacer(modifier = Modifier.size(8.dp))
 
-        AmountComponent(amountText = "$100.43", onClick = { /*TODO*/ })
+        AmountComponent(amountText = amountText.value, onClick = onAmountChangeRequest)
         Spacer(modifier = Modifier.size(8.dp))
-        CategoryComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        CategoryComponent(
+            valueText = categoryText.value,
+            onClick = onCategoryChangeRequest,
+            onClear = onCategoryClear
+        )
         Spacer(modifier = Modifier.size(8.dp))
-        ReceiverComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        ReceiverComponent(
+            valueText = receiverText.value,
+            onClick = onReceiverChangeRequest,
+            onClear = onReceiverClear
+        )
         Spacer(modifier = Modifier.size(8.dp))
-        AccountComponent(accountText = "", balanceText = "", onClick = { /*TODO*/ })
+        AccountComponent(
+            accountText = accountNameText.value,
+            balanceText = accountBalanceText.value,
+            onClick = onAccountChangeRequest
+        )
 //        Spacer(modifier = Modifier.size(12.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -59,28 +93,40 @@ fun ShortcutEditPreferencesContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             ConfirmationComponent(
-                value = false,
-                onChange = { /*TODO*/ },
+                value = confirmedValue.value,
+                onChange = { confirmedValue.value = it },
                 modifier = Modifier.padding(vertical = 8.dp)
             )
             UseLocationComponent(
-                value = false,
-                onChange = { /*TODO*/ },
+                value = useLocationValue.value,
+                onChange = { useLocationValue.value = it },
                 modifier = Modifier.padding(vertical = 8.dp)
             )
         }
 //        Spacer(modifier = Modifier.size(12.dp))
         MemoComponent(
-            value = "",
-            onChange = { /*TODO*/ },
+            value = memoText.value,
+            onChange = { memoText.value = it },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.size(12.dp))
-        ProjectComponent(valueText = "", onClick = { /*TODO*/ }, onClear = { /*TODO*/ })
+        ProjectComponent(
+            valueText = projectText.value,
+            onClick = onProjectChangeRequest,
+            onClear = onProjectClear
+        )
         Spacer(modifier = Modifier.size(12.dp))
-        ContactComponent(value = "", onChange = { /*TODO*/ }, modifier = Modifier.fillMaxWidth())
+        ContactComponent(
+            value = contactText.value,
+            onChange = { contactText.value = it },
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(modifier = Modifier.size(8.dp))
-        TagsComponent(tags = emptyList(), allTags = emptyList(), modifier = Modifier.fillMaxWidth())
+        TagsComponent(
+            tags = tags,
+            allTags = allTags,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -89,8 +135,28 @@ fun ShortcutEditPreferencesContent(
 private fun PreviewShortcutEditPreferencesContent() {
     AppTheme {
         ShortcutEditPreferencesContent(
-            remember { mutableStateOf("Short") },
-            remember { mutableStateOf("Long long long") }
+            shortTitleText = remember { mutableStateOf("Short") },
+            longTitleText = remember { mutableStateOf("Long long long") },
+            amountText = remember { mutableStateOf("$100.43") },
+            onAmountChangeRequest = {},
+            categoryText = remember { mutableStateOf("Cat1:Cat2") },
+            onCategoryChangeRequest = {},
+            onCategoryClear = {},
+            receiverText = remember { mutableStateOf("Some receiver") },
+            onReceiverChangeRequest = {},
+            onReceiverClear = {},
+            accountNameText = remember { mutableStateOf("Bank account") },
+            accountBalanceText = remember { mutableStateOf("$45612.12") },
+            onAccountChangeRequest = {},
+            confirmedValue = remember { mutableStateOf(false) },
+            useLocationValue = remember { mutableStateOf(true) },
+            memoText = remember { mutableStateOf("Some memo\nNew line") },
+            projectText = remember { mutableStateOf("Home") },
+            onProjectChangeRequest = {},
+            onProjectClear = {},
+            contactText = remember { mutableStateOf("John Smith") },
+            tags = remember { mutableListOf("Foo", "Boo", "Goo") },
+            allTags = emptyList<String>().toImmutableList()
         )
     }
 }

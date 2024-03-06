@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
@@ -32,28 +31,27 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagsComponent(
-    tags: List<String>,
+    tags: MutableList<String>,
     allTags: List<String>,
     modifier: Modifier = Modifier
 ) {
     var text by remember { mutableStateOf("") }
-    val chipTags = remember { mutableListOf(*tags.toTypedArray()) }
     Column(modifier = modifier) {
         AutoCompleteTextField(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.transaction_editor_field_tags),
             value = text,
             onValueChange = { text = it },
-            suggestions = allTags - chipTags.toSet(),
+            suggestions = allTags - tags.toSet(),
             onQuery = { it.contains(text) },
             onItemClick = {
-                chipTags.add(text)
+                tags.add(text)
                 text = ""
             },
             itemContent = { Text(it) },
             onPressEnter = {
                 if (text.isNotEmpty() && !tags.contains(text)) {
-                    chipTags.add(text)
+                    tags.add(text)
                     text = ""
                 }
             }
@@ -64,7 +62,7 @@ fun TagsComponent(
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            chipTags.forEach { tagText ->
+            tags.forEach { tagText ->
                 InputChip(
                     selected = false,
                     shape = RoundedCornerShape(InputChipDefaults.AvatarSize),
@@ -76,7 +74,7 @@ fun TagsComponent(
                             null,
                             Modifier
                                 .size(InputChipDefaults.AvatarSize)
-                                .clickable { chipTags.remove(tagText) }
+                                .clickable { tags.remove(tagText) }
                         )
                     }
                 )
@@ -90,7 +88,7 @@ fun TagsComponent(
 private fun PreviewTagsComponent() {
     AppTheme {
         TagsComponent(
-            tags = listOf("Bill", "Alice", "John", "Bob", "James"),
+            tags = remember { mutableListOf("Bill", "Alice", "John", "Bob", "James") },
             allTags = emptyList()
         )
     }
