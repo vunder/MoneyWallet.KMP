@@ -5,7 +5,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.asFlow
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -13,6 +12,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -95,14 +98,18 @@ fun PreferencesNavigation(
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            val selectedAccountId by backStackEntry.savedStateHandle.getLiveData<UUID?>("accountId", null).asFlow().collectAsState(
-                initial = null
-            )
+            val selectedAccountId by backStackEntry.savedStateHandle.getStateFlow<UUID?>(
+                "accountId",
+                null
+            ).collectAsState(initial = null)
             ShortcutEditPreferencesScreen(
                 shortcutId = shortcutId,
                 accountId = selectedAccountId,
                 onAccountSelectRequest = {
-                    navController.navigate(PrefsScreen.AccountSelectScreen.route)
+                    CoroutineScope(Dispatchers.Main).launch {
+                        delay(200)
+                        navController.navigate(PrefsScreen.AccountSelectScreen.route)
+                    }
                 }
             )
         }
