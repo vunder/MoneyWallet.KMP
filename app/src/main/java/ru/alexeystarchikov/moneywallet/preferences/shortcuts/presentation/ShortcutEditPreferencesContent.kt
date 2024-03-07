@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun ShortcutEditPreferencesContent(
     shortTitleText: MutableState<String>,
     longTitleText: MutableState<String>,
-    amountText: MutableState<String>,
+    amountText: String,
     onAmountChangeRequest: () -> Unit,
     categoryText: MutableState<String>,
     onCategoryChangeRequest: () -> Unit,
@@ -66,7 +66,7 @@ fun ShortcutEditPreferencesContent(
 
         Spacer(modifier = Modifier.size(8.dp))
 
-        AmountComponent(amountText = amountText.value, onClick = onAmountChangeRequest)
+        AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(
             valueText = categoryText.value,
@@ -136,7 +136,7 @@ private fun PreviewShortcutEditPreferencesContent() {
         ShortcutEditPreferencesContent(
             shortTitleText = remember { mutableStateOf("Short") },
             longTitleText = remember { mutableStateOf("Long long long") },
-            amountText = remember { mutableStateOf("$100.43") },
+            amountText = "$100.43",
             onAmountChangeRequest = {},
             categoryText = remember { mutableStateOf("Cat1:Cat2") },
             onCategoryChangeRequest = {},

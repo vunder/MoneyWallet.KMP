@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import java.math.BigDecimal
 import java.util.UUID
@@ -13,21 +14,30 @@ import java.util.UUID
 @Composable
 fun ShortcutEditPreferencesScreen(
     shortcutId: String?,
+    amount: BigDecimal?,
+    onAmountChangeRequest: (BigDecimal, UUID) -> Unit,
     accountId: UUID?,
     onAccountSelectRequest: () -> Unit
 ) {
     val viewModel: ShortcutEditViewModel = hiltViewModel()
+    amount?.let { viewModel.setAmount(it) }
     accountId?.let { viewModel.setAccountId(it) }
+
     val account by viewModel.account.collectAsState(initial = null)
+    val amountText by viewModel.amountText.collectAsState(initial = "")
     val allTags = viewModel.allTags.collectAsState()
-    val amountText = remember { mutableStateOf("") }
     val categoryText = remember { mutableStateOf("") }
 
     ShortcutEditPreferencesContent(
         shortTitleText = remember { mutableStateOf("") },
         longTitleText = remember { mutableStateOf("") },
         amountText = amountText,
-        onAmountChangeRequest = { amountText.value = "$345.77" },
+        onAmountChangeRequest = {
+            onAmountChangeRequest(
+                viewModel.getAmount(),
+                account?.currency?.id ?: emptyGuid()
+            )
+        },
         categoryText = categoryText,
         onCategoryChangeRequest = {},
         onCategoryClear = {},

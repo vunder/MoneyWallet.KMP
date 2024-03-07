@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -12,8 +14,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
@@ -21,6 +28,9 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
@@ -94,17 +104,63 @@ fun PreferencesNavigation(
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
+            val selectedAmount by backStackEntry.savedStateHandle.getStateFlow<BigDecimal>(
+                "amount",
+                BigDecimal.ZERO
+            ).collectAsState()
             val selectedAccountId by backStackEntry.savedStateHandle.getStateFlow<UUID?>(
                 "accountId",
                 null
-            ).collectAsState(initial = null)
+            ).collectAsState()
             ShortcutEditPreferencesScreen(
                 shortcutId = shortcutId,
+                amount = selectedAmount,
+                onAmountChangeRequest = { amount, currencyId ->
+                    navController.navigate(buildString {
+                        append(PrefsScreen.AmountSelectScreen.route)
+                        append("?amount=$amount")
+                        append("?currencyId=${currencyId.asString()}")
+                    })
+                },
                 accountId = selectedAccountId,
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
                 }
             )
+        }
+
+        dialog(
+            route = PrefsScreen.AmountSelectScreen.route + "?amount={amount}&currencyId={currencyId}",
+            arguments = listOf(
+                navArgument("amount") {
+                    type = NavType.StringType
+                    nullable = true
+                },
+                navArgument("currencyId") {
+                    type = NavType.StringType
+                    nullable = true
+                }
+            )
+        ) { backStackEntry ->
+            val inputAmount = BigDecimal(backStackEntry.arguments?.getString("amount") ?: "0")
+            val inputCurrencyId = backStackEntry.arguments?.getUUID("currencyId") ?: emptyGuid()
+            val amountViewModel = hiltViewModel<AmountViewModel>()
+            LaunchedEffect(key1 = true) {
+                amountViewModel.setup(
+                    inputAmount,
+                    inputCurrencyId,
+                    inputAmount <= BigDecimal.ZERO,
+                    NegativeSignUsage.DontCare
+                )
+            }
+            AmountSelectDialogContent { amount ->
+                amount?.let {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("amount", it.toString())
+                }
+                navController.popBackStack()
+            }
         }
 
         dialog(
