@@ -15,17 +15,64 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.text.parseAsHtml
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.math.BigDecimal
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
 @Composable
-fun AmountSelectDialogContent(onAmountSelected: (BigDecimal?) -> Unit) {
+fun AmountSelectDialogContent(
+    viewModel: AmountViewModel,
+    onDismiss: () -> Unit,
+    onAmountSelected: () -> Unit
+) {
+    val history by viewModel.history().collectAsState()
+    val currentNumber by viewModel.currentNumberText().collectAsState()
+    AmountSelectDialogContentInternal(
+        historyText = history,
+        resultText = currentNumber,
+        hasDecimals = viewModel.canHaveDecimalsFlow,
+        onDigit = { viewModel.inputNumber(it) },
+        onSeparator = { viewModel.separator() },
+        onSignChange = { viewModel.sign() },
+        onClear = { viewModel.reset() },
+        onBackspace = { viewModel.back() },
+        onDivide = { viewModel.divide() },
+        onMultiply = { viewModel.multiply() },
+        onSubtract = { viewModel.minus() },
+        onAdd = { viewModel.plus() },
+        onCalculate = { viewModel.equals() },
+        onDismiss = onDismiss,
+        onAmountSelected = onAmountSelected
+    )
+}
+
+@Composable
+private fun AmountSelectDialogContentInternal(
+    historyText: String,
+    resultText: String,
+    hasDecimals: Boolean,
+    onDigit: (String) -> Unit,
+    onSeparator: () -> Unit,
+    onSignChange: () -> Unit,
+    onClear: () -> Unit,
+    onBackspace: () -> Unit,
+    onDivide: () -> Unit,
+    onMultiply: () -> Unit,
+    onSubtract: () -> Unit,
+    onAdd: () -> Unit,
+    onCalculate: () -> Unit,
+    onDismiss: () -> Unit,
+    onAmountSelected: () -> Unit
+) {
     LazyVerticalGrid(
         modifier = Modifier
             .fillMaxWidth()
@@ -34,29 +81,49 @@ fun AmountSelectDialogContent(onAmountSelected: (BigDecimal?) -> Unit) {
         columns = GridCells.Fixed(4),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        item { ClearButton("C") }
-        item { DeleteButton("&lt;") }
-        item { OperationButton("&#177;") }
-        item { OperationButton("&#247;") }
+        item(span = { GridItemSpan(4) }) {
+            Text(
+                text = historyText,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End
+            )
+        }
+        item(span = { GridItemSpan(4) }) {
+            Text(
+                text = resultText,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End,
+                fontSize = 25.sp
+            )
+        }
 
-        item { DigitsButton("7") }
-        item { DigitsButton("8") }
-        item { DigitsButton("9") }
-        item { OperationButton("&#215;") }
+        item { ClearButton { onClear() } }
+        item { BackspaceButton { onBackspace() } }
+        item { OperationButton("&#177;") { onSignChange() } }
+        item { OperationButton("&#247;") { onDivide() } }
 
-        item { DigitsButton("4") }
-        item { DigitsButton("5") }
-        item { DigitsButton("6") }
-        item { OperationButton("&#45;") }
+        item { DigitsButton("7") { onDigit("7") } }
+        item { DigitsButton("8") { onDigit("8") } }
+        item { DigitsButton("9") { onDigit("9") } }
+        item { OperationButton("&#215;") { onMultiply() } }
 
-        item { DigitsButton("1") }
-        item { DigitsButton("2") }
-        item { DigitsButton("3") }
-        item { OperationButton("&#43;") }
+        item { DigitsButton("4") { onDigit("4") } }
+        item { DigitsButton("5") { onDigit("5") } }
+        item { DigitsButton("6") { onDigit("6") } }
+        item { OperationButton("&#45;") { onSubtract() } }
 
-        item(span = { GridItemSpan(2) }) { DigitsButton("0") }
-        item { DigitsButton(".") }
-        item { EqualsButton("&#61;") }
+        item { DigitsButton("1") { onDigit("1") } }
+        item { DigitsButton("2") { onDigit("2") } }
+        item { DigitsButton("3") { onDigit("3") } }
+        item { OperationButton("&#43;") { onAdd() } }
+
+        item(span = { GridItemSpan(2) }) {
+            DigitsButton("0") { onDigit("0") }
+        }
+        item { DigitsButton(".", enabled = hasDecimals) { onSeparator() } }
+        item { EqualsButton { onCalculate() } }
 
         item(span = { GridItemSpan(4) }) {
             Spacer(modifier = Modifier.size(16.dp))
@@ -64,29 +131,25 @@ fun AmountSelectDialogContent(onAmountSelected: (BigDecimal?) -> Unit) {
         item(span = { GridItemSpan(2) }) {
         }
         item {
-            TextButton(onClick = {}) { Text(stringResource(id = R.string.dialog_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
         }
         item {
-            TextButton(onClick = {}) { Text(stringResource(id = R.string.dialog_ok)) }
+            TextButton(onClick = onAmountSelected) { Text(stringResource(id = R.string.dialog_ok)) }
         }
     }
 }
 
 @Composable
-private fun DigitsButton(text: String, modifier: Modifier = Modifier) {
-    OutlinedButton(
-        onClick = { /*TODO*/ },
-        modifier = modifier,
-    ) {
+private fun DigitsButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = enabled) {
         ButtonText(text)
     }
 }
 
 @Composable
-private fun OperationButton(text: String, modifier: Modifier = Modifier) {
+private fun OperationButton(text: String, onClick: () -> Unit) {
     OutlinedButton(
-        onClick = { /*TODO*/ },
-        modifier = modifier,
+        onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
     ) {
         ButtonText(text)
@@ -94,35 +157,32 @@ private fun OperationButton(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DeleteButton(text: String, modifier: Modifier = Modifier) {
+private fun BackspaceButton(onClick: () -> Unit) {
     OutlinedButton(
-        onClick = { /*TODO*/ },
-        modifier = modifier,
+        onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.outline)
     ) {
-        ButtonText(text)
+        ButtonText("&lt;")
     }
 }
 
 @Composable
-private fun ClearButton(text: String, modifier: Modifier = Modifier) {
+private fun ClearButton(onClick: () -> Unit) {
     OutlinedButton(
-        onClick = { /*TODO*/ },
-        modifier = modifier,
+        onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
     ) {
-        ButtonText(text)
+        ButtonText("C")
     }
 }
 
 @Composable
-private fun EqualsButton(text: String, modifier: Modifier = Modifier) {
+private fun EqualsButton(onClick: () -> Unit) {
     OutlinedButton(
-        onClick = { /*TODO*/ },
-        modifier = modifier,
+        onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
-        ButtonText(text)
+        ButtonText("&#61;")
     }
 }
 
@@ -133,6 +193,22 @@ private fun ButtonText(text: String) = Text(text.parseAsHtml().toString())
 @Composable
 private fun PreviewAmountSelectDialogContent() {
     AppTheme {
-        AmountSelectDialogContent() {}
+        AmountSelectDialogContentInternal(
+            historyText = "1+2-10*5",
+            resultText = "456.78",
+            hasDecimals = false,
+            onDigit = {},
+            onSeparator = {},
+            onSignChange = {},
+            onClear = {},
+            onBackspace = {},
+            onDivide = {},
+            onMultiply = {},
+            onSubtract = {},
+            onAdd = {},
+            onCalculate = {},
+            onDismiss = {},
+            onAmountSelected = {}
+        )
     }
 }

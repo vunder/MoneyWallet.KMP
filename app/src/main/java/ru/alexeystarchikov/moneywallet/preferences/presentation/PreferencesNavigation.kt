@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -14,7 +13,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -145,22 +143,23 @@ fun PreferencesNavigation(
             val inputAmount = BigDecimal(backStackEntry.arguments?.getString("amount") ?: "0")
             val inputCurrencyId = backStackEntry.arguments?.getUUID("currencyId") ?: emptyGuid()
             val amountViewModel = hiltViewModel<AmountViewModel>()
-            LaunchedEffect(key1 = true) {
-                amountViewModel.setup(
-                    inputAmount,
-                    inputCurrencyId,
-                    inputAmount <= BigDecimal.ZERO,
-                    NegativeSignUsage.DontCare
-                )
-            }
-            AmountSelectDialogContent { amount ->
-                amount?.let {
+            Log.d("", "setup amount")
+            amountViewModel.setup(
+                inputAmount,
+                inputCurrencyId,
+                inputAmount <= BigDecimal.ZERO,
+                NegativeSignUsage.DontCare
+            )
+            AmountSelectDialogContent(
+                viewModel = amountViewModel,
+                onDismiss = { navController.popBackStack() },
+                onAmountSelected = {
+                    amountViewModel.equals()
                     navController.previousBackStackEntry
                         ?.savedStateHandle
-                        ?.set("amount", it.toString())
-                }
-                navController.popBackStack()
-            }
+                        ?.set("amount", amountViewModel.currentNumber)
+                    navController.popBackStack()
+                })
         }
 
         dialog(
