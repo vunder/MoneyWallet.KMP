@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,7 +45,7 @@ fun ShortcutEditPreferencesContent(
     onProjectClear: () -> Unit,
     contactText: MutableState<String>,
     tags: MutableList<String>,
-    allTags: ImmutableList<String>
+    allTags: State<List<String>>
 ) {
     val scrollState = rememberScrollState()
 
@@ -124,7 +125,7 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(8.dp))
         TagsComponent(
             tags = tags,
-            allTags = allTags,
+            allTags = allTags.value,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -156,7 +157,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },
             tags = remember { mutableListOf("Foo", "Boo", "Goo") },
-            allTags = emptyList<String>().toImmutableList()
+            allTags = remember { mutableStateOf(emptyList()) }
         )
     }
 }

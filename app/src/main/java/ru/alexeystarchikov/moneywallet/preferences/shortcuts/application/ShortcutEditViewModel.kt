@@ -1,0 +1,48 @@
+package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.util.UUID
+import javax.inject.Inject
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ShortcutEditViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
+) : ViewModel() {
+    fun getAccountID() = savedStateHandle.get<UUID>("accountId") ?: emptyGuid()
+    val accountId = savedStateHandle.getStateFlow<UUID?>("accountId", null)
+        .map { it ?: preferenceAccessor.lastUsedAccountId }
+    val account = accountId
+        .flatMapLatest { id ->
+            database.accountDao.getWithCurrencyFlow(id)
+                .map { it ?: database.accountDao.firstWithCurrency() }
+        }
+        .map {
+            it ?: AccountWithCurrency().apply {
+                account = Account()
+                currency = Currency.UNKNOWN
+            }
+        }
+
+    val allTags = database.tagDao.allNamesFlow()
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
+
+    fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
+}

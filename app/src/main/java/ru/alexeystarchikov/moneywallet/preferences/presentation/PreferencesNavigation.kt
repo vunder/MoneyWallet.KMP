@@ -4,19 +4,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 
 @Composable
 fun PreferencesNavigation(
@@ -89,7 +94,35 @@ fun PreferencesNavigation(
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            ShortcutEditPreferencesScreen(shortcutId)
+            ShortcutEditPreferencesScreen(
+                shortcutId = shortcutId,
+                onAccountSelectRequest = { accountId ->
+                    val route = buildString {
+                        append(PrefsScreen.AccountSelectScreen.route)
+                        if (accountId.isNotEmpty())
+                            append("?accountId=").append(accountId.asString())
+                    }
+                    navController.navigate(route)
+                }
+            )
+        }
+
+        dialog(
+            route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
+            arguments = listOf(navArgument("accountId") {
+                type = NavType.StringType
+                nullable = true
+            }),
+            dialogProperties = DialogProperties(dismissOnClickOutside = false)
+        ) {
+            AccountSelectDialogContent { accountId ->
+                accountId?.let {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("accountId", it)
+                }
+                navController.popBackStack()
+            }
         }
 
         composable(route = PrefsScreen.ConfirmationsScreen.route) {
