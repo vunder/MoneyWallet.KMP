@@ -28,7 +28,9 @@ fun AccountComponent(
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
-                modifier = Modifier.padding(start = 4.dp).weight(1f),
+                modifier = Modifier
+                    .padding(start = 4.dp)
+                    .weight(1f),
                 text = stringResource(id = R.string.AccountText),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall,
@@ -46,6 +48,7 @@ fun AccountComponent(
         Button(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
+                contentColor = MaterialTheme.colorScheme.primary,
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(
                     alpha = 80 / 255f
                 )

@@ -12,10 +12,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -106,10 +102,7 @@ fun PreferencesNavigation(
                 shortcutId = shortcutId,
                 accountId = selectedAccountId,
                 onAccountSelectRequest = {
-                    CoroutineScope(Dispatchers.Main).launch {
-                        delay(200)
-                        navController.navigate(PrefsScreen.AccountSelectScreen.route)
-                    }
+                    navController.navigate(PrefsScreen.AccountSelectScreen.route)
                 }
             )
         }

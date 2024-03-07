@@ -43,6 +43,7 @@ fun CategoryComponent(
             Button(
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(
                         alpha = 80 / 255f
                     )
