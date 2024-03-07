@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -143,7 +142,6 @@ fun PreferencesNavigation(
             val inputAmount = BigDecimal(backStackEntry.arguments?.getString("amount") ?: "0")
             val inputCurrencyId = backStackEntry.arguments?.getUUID("currencyId") ?: emptyGuid()
             val amountViewModel = hiltViewModel<AmountViewModel>()
-            Log.d("", "setup amount")
             amountViewModel.setup(
                 inputAmount,
                 inputCurrencyId,
