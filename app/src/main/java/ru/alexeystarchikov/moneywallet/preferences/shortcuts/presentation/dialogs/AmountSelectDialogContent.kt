@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
 
+import android.view.KeyEvent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,9 +17,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -73,11 +80,68 @@ private fun AmountSelectDialogContentInternal(
     onDismiss: () -> Unit,
     onAmountSelected: () -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+
     LazyVerticalGrid(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(top = 16.dp, start = 16.dp, end = 16.dp),
+            .padding(top = 16.dp, start = 16.dp, end = 16.dp)
+            .onKeyEvent { event ->
+                if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN)
+                    return@onKeyEvent false
+
+                val keyCode = event.nativeKeyEvent.keyCode
+                when {
+                    keyCode == KeyEvent.KEYCODE_8 && event.nativeKeyEvent.isShiftPressed ->
+                        onMultiply()
+
+                    keyCode == KeyEvent.KEYCODE_EQUALS && event.nativeKeyEvent.isShiftPressed ->
+                        onAdd()
+
+                    else ->
+                        when (keyCode) {
+                            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
+                                onDigit((keyCode - KeyEvent.KEYCODE_0).toString())
+
+                            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
+                                onDigit((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
+
+                            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
+                                onCalculate()
+
+                            KeyEvent.KEYCODE_PLUS ->
+                                onAdd()
+
+                            KeyEvent.KEYCODE_MINUS ->
+                                onSubtract()
+
+                            KeyEvent.KEYCODE_NUMPAD_MULTIPLY ->
+                                onMultiply()
+
+                            KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE ->
+                                onDivide()
+
+                            KeyEvent.KEYCODE_NUMPAD_DOT, KeyEvent.KEYCODE_NUMPAD_COMMA, KeyEvent.KEYCODE_COMMA ->
+                                onSeparator()
+
+                            KeyEvent.KEYCODE_DEL ->
+                                onBackspace()
+
+                            KeyEvent.KEYCODE_ESCAPE ->
+                                onDismiss()
+
+                            KeyEvent.KEYCODE_ENTER ->
+                                onAmountSelected()
+
+                            else -> return@onKeyEvent false
+                        }
+                }
+
+                return@onKeyEvent true
+            }
+            .focusRequester(focusRequester)
+            .focusable(),
         columns = GridCells.Fixed(4),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -136,6 +200,16 @@ private fun AmountSelectDialogContentInternal(
         item {
             TextButton(onClick = onAmountSelected) { Text(stringResource(id = R.string.dialog_ok)) }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        // Focus processing
+        // With requestFocus call only first button (reset) is getting focus
+        // and after pressing ENTER data is being reset,
+        // rather behave as "OK" click
+        focusRequester.requestFocus()
+        focusRequester.freeFocus()
+        focusRequester.captureFocus()
     }
 }
 
