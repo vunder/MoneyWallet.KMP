@@ -18,8 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -34,8 +32,8 @@ fun ShortcutEditPreferencesContent(
     receiverText: MutableState<String>,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
-    accountNameText: MutableState<String>,
-    accountBalanceText: MutableState<String>,
+    accountNameText: String,
+    accountBalanceText: String,
     onAccountChangeRequest: () -> Unit,
     confirmedValue: MutableState<Boolean>,
     useLocationValue: MutableState<Boolean>,
@@ -83,8 +81,8 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(8.dp))
         AccountComponent(
-            accountText = accountNameText.value,
-            balanceText = accountBalanceText.value,
+            accountText = accountNameText,
+            balanceText = accountBalanceText,
             onClick = onAccountChangeRequest
         )
 //        Spacer(modifier = Modifier.size(12.dp))
@@ -146,8 +144,8 @@ private fun PreviewShortcutEditPreferencesContent() {
             receiverText = remember { mutableStateOf("Some receiver") },
             onReceiverChangeRequest = {},
             onReceiverClear = {},
-            accountNameText = remember { mutableStateOf("Bank account") },
-            accountBalanceText = remember { mutableStateOf("$45612.12") },
+            accountNameText = "Bank account",
+            accountBalanceText = "$45612.12",
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
             useLocationValue = remember { mutableStateOf(true) },

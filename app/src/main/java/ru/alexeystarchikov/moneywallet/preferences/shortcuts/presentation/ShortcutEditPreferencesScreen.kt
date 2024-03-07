@@ -2,19 +2,23 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
+import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
 fun ShortcutEditPreferencesScreen(
     shortcutId: String?,
-    onAccountSelectRequest: (UUID) -> Unit
+    accountId: UUID?,
+    onAccountSelectRequest: () -> Unit
 ) {
     val viewModel: ShortcutEditViewModel = hiltViewModel()
+    accountId?.let { viewModel.setAccountId(it) }
+    val account by viewModel.account.collectAsState(initial = null)
     val allTags = viewModel.allTags.collectAsState()
     val amountText = remember { mutableStateOf("") }
     val categoryText = remember { mutableStateOf("") }
@@ -30,9 +34,11 @@ fun ShortcutEditPreferencesScreen(
         receiverText = remember { mutableStateOf("") },
         onReceiverChangeRequest = {},
         onReceiverClear = {},
-        accountNameText = remember { mutableStateOf("") },
-        accountBalanceText = remember { mutableStateOf("") },
-        onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountID()) },
+        accountNameText = account?.account?.name ?: "",
+        accountBalanceText = account?.currency?.amountToText(
+            account?.account?.balance ?: BigDecimal.ZERO
+        ) ?: "",
+        onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = remember { mutableStateOf(false) },
         useLocationValue = remember { mutableStateOf(true) },
         memoText = remember { mutableStateOf("") },
