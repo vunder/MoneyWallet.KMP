@@ -119,7 +119,7 @@ fun PreferencesNavigation(
                     navController.navigate(buildString {
                         append(PrefsScreen.AmountSelectScreen.route)
                         append("?amount=$amount")
-                        append("?currencyId=${currencyId.asString()}")
+                        append("&currencyId=${currencyId.asString()}")
                     })
                 },
                 accountId = selectedAccountId,
