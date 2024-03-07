@@ -14,19 +14,19 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCalculatorBinding
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
-import java.util.*
+import java.util.Locale
 
 @AndroidEntryPoint
 class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
@@ -54,7 +54,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel.sign() }
         binding.dialogCalculatorClear.setOnClickListener { mViewModel.reset() }
         binding.dialogCalculatorBackspace.setOnClickListener { mViewModel.back() }
-        binding.dialogCalculatorEquals.setOnClickListener { lifecycleScope.launch { mViewModel.equals() } }
+        binding.dialogCalculatorEquals.setOnClickListener { mViewModel.equals() }
         binding.dialogCalculatorAdd.setOnClickListener { mViewModel.plus() }
         binding.dialogCalculatorSubstract.setOnClickListener { mViewModel.minus() }
         binding.dialogCalculatorMultiply.setOnClickListener { mViewModel.multiply() }
@@ -189,12 +189,10 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 //                }
             }
         }
-        lifecycleScope.launch {
-            if (!mInitialized) {
-                mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
-                binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
-                mInitialized = true
-            }
+        if (!mInitialized) {
+            mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
+            binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
+            mInitialized = true
         }
     }
 
