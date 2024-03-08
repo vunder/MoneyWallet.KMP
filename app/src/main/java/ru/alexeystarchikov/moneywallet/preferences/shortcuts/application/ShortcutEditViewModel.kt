@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
@@ -27,8 +28,14 @@ class ShortcutEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
+    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
     private val accountId = savedStateHandle.getStateFlow<UUID?>("accountId", null)
         .map { it ?: preferenceAccessor.lastUsedAccountId }
+
+    val category = categoryId
+        .flatMapLatest { id ->
+            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
+        }
     val account = accountId
         .flatMapLatest { id ->
             database.accountDao.getWithCurrencyFlow(id)
@@ -53,5 +60,6 @@ class ShortcutEditViewModel @Inject constructor(
     fun getAmount(): BigDecimal = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
+    fun setCategoryId(value: UUID?) = savedStateHandle.set("categoryId", value)
     fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
 }

@@ -61,6 +61,9 @@ abstract class CategoryDao {
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     abstract operator fun get(id: UUID?): Category?
 
+    @Query("SELECT * FROM Category WHERE CategoryID=:id")
+    abstract fun getFlow(id: UUID?): Flow<Category?>
+
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?
 

@@ -26,7 +26,7 @@ fun ShortcutEditPreferencesContent(
     longTitleText: MutableState<String>,
     amountText: String,
     onAmountChangeRequest: () -> Unit,
-    categoryText: MutableState<String>,
+    categoryText: String?,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
     receiverText: MutableState<String>,
@@ -69,7 +69,7 @@ fun ShortcutEditPreferencesContent(
         AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(
-            valueText = categoryText.value,
+            valueText = categoryText,
             onClick = onCategoryChangeRequest,
             onClear = onCategoryClear
         )
@@ -138,7 +138,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             longTitleText = remember { mutableStateOf("Long long long") },
             amountText = "$100.43",
             onAmountChangeRequest = {},
-            categoryText = remember { mutableStateOf("Cat1:Cat2") },
+            categoryText = "Cat1:Cat2",
             onCategoryChangeRequest = {},
             onCategoryClear = {},
             receiverText = remember { mutableStateOf("Some receiver") },

@@ -39,7 +39,7 @@ fun ShortcutEditPreferencesScreen(
                 account?.currency?.id ?: emptyGuid()
             )
         },
-        categoryText = categoryText,
+        categoryText = categoryText.value,
         onCategoryChangeRequest = { onCategoryChangeRequest() },
         onCategoryClear = {},
         receiverText = remember { mutableStateOf("") },
