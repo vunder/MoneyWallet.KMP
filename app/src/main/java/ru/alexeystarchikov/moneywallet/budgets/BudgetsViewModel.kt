@@ -111,7 +111,7 @@ class BudgetsViewModel @Inject constructor(
             val mutableList = list.toMutableList()
             val mutableOrder = order.toMutableList()
             var i = 0
-            while (i < mutableList.size) {
+            while (i < mutableOrder.size) {
                 val model = mutableList.firstOrNull { it.id == mutableOrder[i] }
                 if (model != null) {
                     mutableList.remove(model)
