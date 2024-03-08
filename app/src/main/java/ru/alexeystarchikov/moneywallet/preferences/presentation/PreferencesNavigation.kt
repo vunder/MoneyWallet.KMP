@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPr
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
@@ -30,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialog
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
-import java.util.UUID
 
 @Composable
 fun PreferencesNavigation(
@@ -103,17 +103,10 @@ fun PreferencesNavigation(
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            val selectedAmount by backStackEntry.savedStateHandle.getStateFlow<BigDecimal>(
-                "amount",
-                BigDecimal.ZERO
-            ).collectAsState()
-            val selectedAccountId by backStackEntry.savedStateHandle.getStateFlow<UUID?>(
-                "accountId",
-                null
-            ).collectAsState()
+            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
+
             ShortcutEditPreferencesScreen(
-                shortcutId = shortcutId,
-                amount = selectedAmount,
+                viewModel = shortcutEditViewModel,
                 onAmountChangeRequest = { amount, currencyId ->
                     navController.navigate(buildString {
                         append(PrefsScreen.AmountSelectScreen.route)
@@ -124,7 +117,6 @@ fun PreferencesNavigation(
                 onCategoryChangeRequest = {
                     navController.navigate(PrefsScreen.CategorySelectScreen.route)
                 },
-                accountId = selectedAccountId,
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
                 }
@@ -153,14 +145,13 @@ fun PreferencesNavigation(
                 inputAmount <= BigDecimal.ZERO,
                 NegativeSignUsage.DontCare
             )
+            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
             AmountSelectDialogContent(
                 viewModel = amountViewModel,
                 onDismiss = { navController.popBackStack() },
                 onAmountSelected = {
                     amountViewModel.equals()
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set("amount", amountViewModel.currentNumber)
+                    shortcutEditViewModel.setAmount(amountViewModel.currentNumber)
                     navController.popBackStack()
                 })
         }
@@ -179,18 +170,15 @@ fun PreferencesNavigation(
             )
         ) {
             val categoryViewModel = hiltViewModel<CategorySelectViewModel>()
+            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
             CategorySelectDialogContent(
                 viewModel = categoryViewModel,
                 onCategorySelected = { categoryId ->
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set("categoryId", categoryId)
+                    shortcutEditViewModel.setCategoryId(categoryId)
                     navController.popBackStack()
                 },
                 onAccountSelected = { accountId ->
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set("accountId", accountId)
+//                    shortcutEditViewModel.setAccountCategoryId(accountId)
                     navController.popBackStack()
                 }
             )
@@ -224,10 +212,9 @@ fun PreferencesNavigation(
         ) {
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
+            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
             AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
-                navController.previousBackStackEntry
-                    ?.savedStateHandle
-                    ?.set("accountId", it)
+                shortcutEditViewModel.setAccountId(accountId)
                 navController.popBackStack()
             }
         }
