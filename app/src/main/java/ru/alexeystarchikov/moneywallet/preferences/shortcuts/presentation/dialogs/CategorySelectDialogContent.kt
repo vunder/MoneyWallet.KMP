@@ -97,56 +97,80 @@ private fun CategorySelectDialogContentInternal(
                 items = categories,
                 key = { it.id }
             ) { item ->
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onCategorySelected(item.id) }
-                    .padding(vertical = 12.dp)) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = String.format(
-                            "%s%s",
-                            String(CharArray(item.level * 5)).replace('\u0000', ' '),
-                            item.name
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = stringResource(id = if (item.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
-                        color = if (item.isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor
-                    )
-                }
+                CategoryListItemComponent(
+                    item = item,
+                    onClick = { onCategorySelected(item.id) },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             items(
                 items = accounts,
                 key = { it.account.id }
             ) { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onAccountSelected(item.account.id) }
-                        .padding(vertical = 16.dp)
-                ) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(id = R.string.category_transfer, item.account.name),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = item.currency.amountToText(item.account.balance ?: BigDecimal.ZERO),
-                        textAlign = TextAlign.End,
-                        color = when {
-                            item.account.balance == null -> customColors.accountNegativeBalanceColor
-                            item.account.balance!! > BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
-                            else -> customColors.accountNegativeBalanceColor
-                        }
-                    )
-                }
+                AccountListItemComponent(
+                    item = item,
+                    onClick = { onAccountSelected(item.account.id) },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun CategoryListItemComponent(
+    item: CategoryWithLevel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier
+        .clickable { onClick() }
+        .padding(vertical = 12.dp)) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = String.format(
+                "%s%s",
+                String(CharArray(item.level * 5)).replace('\u0000', ' '),
+                item.name
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
+        Text(
+            text = stringResource(id = if (item.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
+            color = if (item.isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor
+        )
+    }
+}
+
+@Composable
+private fun AccountListItemComponent(
+    item: AccountWithCurrency,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clickable { onClick() }
+            .padding(vertical = 16.dp)
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = stringResource(id = R.string.category_transfer, item.account.name),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
+        Text(
+            text = item.currency.amountToText(item.account.balance ?: BigDecimal.ZERO),
+            textAlign = TextAlign.End,
+            color = when {
+                item.account.balance == null -> customColors.accountNegativeBalanceColor
+                item.account.balance!! > BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
+                else -> customColors.accountNegativeBalanceColor
+            }
+        )
     }
 }
 

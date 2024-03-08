@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -18,6 +19,7 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class CategorySelectViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
