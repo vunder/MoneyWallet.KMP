@@ -28,13 +28,31 @@ class ShortcutEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
+//    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
     private val accountId = savedStateHandle.getStateFlow<UUID?>("accountId", null)
         .map { it ?: preferenceAccessor.lastUsedAccountId }
+    private val categoryIdOrAccountId =
+        savedStateHandle.getStateFlow("categoryOrAccount", "category")
 
-    val category = categoryId
-        .flatMapLatest { id ->
-            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
+//    val category = categoryId
+//        .flatMapLatest { id ->
+//            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
+//        }
+    val categoryText = categoryIdOrAccountId
+        .flatMapLatest { type ->
+            if (type == "category") {
+                val id = savedStateHandle.get<UUID?>("categoryId")
+                if (id != null)
+                    database.categoryDao.getFlow(id).map { it?.fullName }
+                else
+                    flowOf(null)
+            } else {
+                val id = savedStateHandle.get<UUID?>("transferAccountId")
+                if (id != null)
+                    database.accountDao.getLive(id).map { it?.name?.let { t -> "[$t]" } }
+                else
+                    flowOf(null)
+            }
         }
     val account = accountId
         .flatMapLatest { id ->
@@ -60,6 +78,18 @@ class ShortcutEditViewModel @Inject constructor(
     fun getAmount(): BigDecimal = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
-    fun setCategoryId(value: UUID?) = savedStateHandle.set("categoryId", value)
+
+    fun setCategoryId(value: UUID?) {
+        savedStateHandle.remove<UUID?>("transferAccountId")
+        savedStateHandle["categoryId"] = value
+        savedStateHandle["categoryOrAccount"] = "category"
+    }
+
+    fun setTransferAccountId(value: UUID?) {
+        savedStateHandle.remove<UUID?>("categoryId")
+        savedStateHandle["transferAccountId"] = value
+        savedStateHandle["categoryOrAccount"] = "account"
+    }
+
     fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
 }

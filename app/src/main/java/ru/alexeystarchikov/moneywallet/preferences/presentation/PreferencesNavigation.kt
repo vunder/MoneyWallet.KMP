@@ -178,7 +178,7 @@ fun PreferencesNavigation(
                     navController.popBackStack()
                 },
                 onAccountSelected = { accountId ->
-//                    shortcutEditViewModel.setAccountCategoryId(accountId)
+                    shortcutEditViewModel.setTransferAccountId(accountId)
                     navController.popBackStack()
                 }
             )

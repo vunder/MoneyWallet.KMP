@@ -19,7 +19,7 @@ fun ShortcutEditPreferencesScreen(
 ) {
     val account by viewModel.account.collectAsState(initial = null)
     val amountText by viewModel.amountText.collectAsState(initial = "")
-    val category by viewModel.category.collectAsState(initial = null)
+    val categoryText by viewModel.categoryText.collectAsState(initial = null)
     val allTags = viewModel.allTags.collectAsState()
 
     ShortcutEditPreferencesContent(
@@ -32,7 +32,7 @@ fun ShortcutEditPreferencesScreen(
                 account?.currency?.id ?: emptyGuid()
             )
         },
-        categoryText = category?.fullName,
+        categoryText = categoryText,
         onCategoryChangeRequest = { onCategoryChangeRequest() },
         onCategoryClear = { viewModel.setCategoryId(null) },
         receiverText = remember { mutableStateOf("") },
