@@ -40,7 +40,7 @@ import java.util.UUID
 @Composable
 fun AccountSelectDialogContent(
     accounts: ImmutableList<AccountWithCurrency>,
-    onAccountSelected: (UUID?) -> Unit
+    onAccountSelected: (UUID) -> Unit
 ) {
     Column(
         modifier = Modifier

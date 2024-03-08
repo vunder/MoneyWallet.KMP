@@ -170,11 +170,9 @@ fun PreferencesNavigation(
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
             AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
-                accountId?.let {
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set("accountId", it)
-                }
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set("accountId", it)
                 navController.popBackStack()
             }
         }
