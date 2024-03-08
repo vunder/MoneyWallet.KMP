@@ -36,6 +36,9 @@ class ShortcutEditViewModel @Inject constructor(
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
 
+    val shortText = savedStateHandle.get<String>("shortText") ?: ""
+    val longText = savedStateHandle.get<String>("longText") ?: ""
+
     //    val category = categoryId
 //        .flatMapLatest { id ->
 //            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
@@ -74,16 +77,20 @@ class ShortcutEditViewModel @Inject constructor(
         account.currency.amountToText(amount)
     }
 
+    val tags = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
 
     fun setShortcutId(value: String) {
         val info = provider.getById(value) ?: return
+        savedStateHandle["shortText"] = info.shortText
+        savedStateHandle["longText"] = info.longText
         setAmount(info.transaction.amount)
         info.transaction.categoryId?.let { setCategoryId(it) }
         setAccountId(info.transaction.accountId)
 //        info.transaction.receiverId?.let { setReceiverId(it) }
 //        info.transaction.projectId?.let { setProjectId(it) }
+        info.tags?.let { savedStateHandle["tags"] = it.toTypedArray() }
     }
 
     fun getAmount(): BigDecimal = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO

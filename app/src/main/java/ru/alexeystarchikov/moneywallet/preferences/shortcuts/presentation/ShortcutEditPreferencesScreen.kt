@@ -17,14 +17,17 @@ fun ShortcutEditPreferencesScreen(
     onCategoryChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit
 ) {
+    val shortText = remember { mutableStateOf(viewModel.shortText) }
+    val longText = remember { mutableStateOf(viewModel.longText) }
     val account by viewModel.account.collectAsState(initial = null)
     val amountText by viewModel.amountText.collectAsState(initial = "")
     val categoryText by viewModel.categoryText.collectAsState(initial = null)
+    val tags = remember { mutableListOf(*viewModel.tags) }
     val allTags = viewModel.allTags.collectAsState()
 
     ShortcutEditPreferencesContent(
-        shortTitleText = remember { mutableStateOf("") },
-        longTitleText = remember { mutableStateOf("") },
+        shortTitleText = shortText,
+        longTitleText = longText,
         amountText = amountText,
         onAmountChangeRequest = {
             onAmountChangeRequest(
@@ -50,7 +53,7 @@ fun ShortcutEditPreferencesScreen(
         onProjectChangeRequest = {},
         onProjectClear = {},
         contactText = remember { mutableStateOf("") },
-        tags = remember { mutableListOf() },
+        tags = tags,
         allTags = allTags
     )
 }
