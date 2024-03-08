@@ -9,15 +9,17 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Currency
+import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
 @HiltViewModel
-class CategorySelectViewModel(
+class CategorySelectViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
@@ -54,6 +56,8 @@ class CategorySelectViewModel(
                     .forEach { account -> account.currency = Currency.UNKNOWN }
             }
             .map { it.toImmutableList() }
+
+    fun setFilter(value: String) = _filterFlow.update { value }
 
     private fun filterCategories(
         categories: List<CategoryWithLevel>,

@@ -24,16 +24,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -42,7 +42,7 @@ import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
- fun CategorySelectDialogContent(
+fun CategorySelectDialogContent(
     viewModel: CategorySelectViewModel,
     onCategorySelected: (UUID) -> Unit,
     onAccountSelected: (UUID) -> Unit
@@ -53,6 +53,7 @@ import java.util.UUID
     CategorySelectDialogContentInternal(
         categories = categories,
         accounts = accounts,
+        onQueryChange = { viewModel.setFilter(it) },
         onCategorySelected = onCategorySelected,
         onAccountSelected = onAccountSelected
     )
@@ -63,6 +64,7 @@ import java.util.UUID
 private fun CategorySelectDialogContentInternal(
     categories: ImmutableList<CategoryWithLevel>,
     accounts: ImmutableList<AccountWithCurrency>,
+    onQueryChange: (String) -> Unit,
     onCategorySelected: (UUID) -> Unit,
     onAccountSelected: (UUID) -> Unit
 ) {
@@ -75,8 +77,14 @@ private fun CategorySelectDialogContentInternal(
         var searchQuery by remember { mutableStateOf("") }
         SearchBar(
             query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearch = { searchQuery = it },
+            onQueryChange = {
+                searchQuery = it
+                onQueryChange(it)
+            },
+            onSearch = {
+                searchQuery = it
+                onQueryChange(it)
+            },
             active = false,
             onActiveChange = { },
             leadingIcon = { Icon(Icons.Default.Search, null) }
@@ -84,25 +92,34 @@ private fun CategorySelectDialogContentInternal(
 
         Spacer(modifier = Modifier.size(16.dp))
 
-        val filteredCategories = remember(searchQuery, categories) {
-            categories.filter {
-                searchQuery.isBlank() or it.name.contains(
-                    searchQuery.trim(),
-                    true
-                )
-            }
-        }
-        val filteredAccounts = remember(searchQuery, accounts) {
-            accounts.filter {
-                searchQuery.isBlank() or it.account.name.contains(
-                    searchQuery.trim(),
-                    true
-                )
-            }
-        }
         LazyColumn {
             items(
-                items = filteredAccounts,
+                items = categories,
+                key = { it.id }
+            ) { item ->
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onCategorySelected(item.id) }
+                    .padding(vertical = 12.dp)) {
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = String.format(
+                            "%s%s",
+                            String(CharArray(item.level * 5)).replace('\u0000', ' '),
+                            item.name
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = stringResource(id = if (item.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
+                        color = if (item.isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor
+                    )
+                }
+            }
+
+            items(
+                items = accounts,
                 key = { it.account.id }
             ) { item ->
                 Row(
@@ -113,9 +130,10 @@ private fun CategorySelectDialogContentInternal(
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),
-                        text = item.account.name,
+                        text = stringResource(id = R.string.category_transfer, item.account.name),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
                     )
                     Text(
                         text = item.currency.amountToText(item.account.balance ?: BigDecimal.ZERO),
@@ -137,7 +155,32 @@ private fun CategorySelectDialogContentInternal(
 private fun PreviewCategorySelectDialogContentInternal() {
     AppTheme {
         CategorySelectDialogContentInternal(
-            categories = emptyList<CategoryWithLevel>().toImmutableList(),
+            categories = listOf(
+                CategoryWithLevel().apply {
+                    id = UUID.randomUUID()
+                    name = "Salary"
+                    isIncome = true
+                    level = 0
+                },
+                CategoryWithLevel().apply {
+                    id = UUID.randomUUID()
+                    name = "Home"
+                    isIncome = false
+                    level = 0
+                },
+                CategoryWithLevel().apply {
+                    id = UUID.randomUUID()
+                    name = "Furniture"
+                    isIncome = false
+                    level = 1
+                },
+                CategoryWithLevel().apply {
+                    id = UUID.randomUUID()
+                    name = "Fees"
+                    isIncome = false
+                    level = 0
+                }
+            ).toImmutableList(),
             accounts = listOf(
                 AccountWithCurrency().apply {
                     account = Account(
@@ -146,7 +189,17 @@ private fun PreviewCategorySelectDialogContentInternal() {
                         balance = BigDecimal(144.2)
                     )
                     currency = Currency(suffix = "$", isPrefix = true)
-                }).toImmutableList(),
+                },
+                AccountWithCurrency().apply {
+                    account = Account(
+                        id = UUID.randomUUID(),
+                        name = "Credit card",
+                        balance = BigDecimal(-504.2)
+                    )
+                    currency = Currency(suffix = "$", isPrefix = true)
+                }
+            ).toImmutableList(),
+            onQueryChange = {},
             onCategorySelected = {},
             onAccountSelected = {}
         )
