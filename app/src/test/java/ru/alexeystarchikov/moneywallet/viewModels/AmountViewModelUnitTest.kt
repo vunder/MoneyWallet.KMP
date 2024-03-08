@@ -42,7 +42,7 @@ class AmountViewModelUnitTest {
         currency = Currency(digits = 2)
 
         daoMock = Mockito.mock(CurrencyDao::class.java)
-        Mockito.`when`(daoMock.byId(any(UUID::class.java))).thenReturn(flowOf(currency))
+        Mockito.`when`(daoMock.get(any(UUID::class.java))).thenReturn(currency)
 
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         Mockito.`when`(dbMock.currencyDao).thenReturn(daoMock)
