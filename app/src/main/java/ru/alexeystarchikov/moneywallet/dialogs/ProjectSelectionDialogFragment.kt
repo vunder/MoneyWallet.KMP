@@ -62,7 +62,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         lifecycleScope.launch {
             mDatabase
                 .projectDao
-                .getStructured("")
+                .getStructured()
                 .take(1)
                 .collect { list ->
                     mAdapter?.submitList(list)
@@ -80,7 +80,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge { query ->
-                        mDatabase.projectDao.getStructured("")
+                        mDatabase.projectDao.getStructured()
                             .map { filterProjects(it, query) }
                     }
                     .collectLatest { mAdapter?.submitList(it) }

@@ -120,7 +120,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         frequentAdapter.submitList(topFrequentCategories)
 
         combine(
-            database.categoryDao.getStructured(""),
+            database.categoryDao.getStructured(),
             if (showAccounts)
                 database
                     .accountRepo

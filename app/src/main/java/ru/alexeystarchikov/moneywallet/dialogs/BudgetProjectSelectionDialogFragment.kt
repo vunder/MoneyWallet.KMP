@@ -114,7 +114,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
         lifecycleScope.launch {
             database
                 .projectDao
-                .getStructured("")
+                .getStructured()
                 .take(1)
                 .collect { list ->
                     mProjects = list
@@ -133,7 +133,7 @@ class BudgetProjectSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge { query ->
-                        database.projectDao.getStructured("")
+                        database.projectDao.getStructured()
                             .map { filterProjects(it, query) }
                     }
                     .collectLatest(mAdapter::submitList)

@@ -20,7 +20,7 @@ class CategoriesViewModel @Inject constructor(
     val categoriesTree: Flow<List<Category>>
         get() = query.map { it.trim() }
             .flatMapLatest { query ->
-                database.categoryDao.getStructured("")
+                database.categoryDao.getStructured()
                     .map { filterCategories(it, query) }
             }
             .map { list ->
