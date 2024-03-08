@@ -16,6 +16,7 @@ fun ShortcutEditPreferencesScreen(
     shortcutId: String?,
     amount: BigDecimal?,
     onAmountChangeRequest: (BigDecimal, UUID) -> Unit,
+    onCategoryChangeRequest: () -> Unit,
     accountId: UUID?,
     onAccountSelectRequest: () -> Unit
 ) {
@@ -39,7 +40,7 @@ fun ShortcutEditPreferencesScreen(
             )
         },
         categoryText = categoryText,
-        onCategoryChangeRequest = {},
+        onCategoryChangeRequest = { onCategoryChangeRequest() },
         onCategoryClear = {},
         receiverText = remember { mutableStateOf("") },
         onReceiverChangeRequest = {},

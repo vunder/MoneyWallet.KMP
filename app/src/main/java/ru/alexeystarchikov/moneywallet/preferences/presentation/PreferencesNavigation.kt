@@ -119,6 +119,9 @@ fun PreferencesNavigation(
                         append("&currencyId=${currencyId.asString()}")
                     })
                 },
+                onCategoryChangeRequest = {
+                    navController.navigate(PrefsScreen.CategorySelectScreen.route)
+                },
                 accountId = selectedAccountId,
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
