@@ -60,9 +60,17 @@ fun AccountSelectDialogContent(
 
         Spacer(modifier = Modifier.size(16.dp))
 
+        val filteredAccounts = remember(searchQuery, accounts) {
+            accounts.filter {
+                searchQuery.isBlank() or it.account.name.contains(
+                    searchQuery.trim(),
+                    true
+                )
+            }
+        }
         LazyColumn {
             items(
-                items = accounts,
+                items = filteredAccounts,
                 key = { it.account.id }
             ) { item ->
                 Row(
@@ -99,7 +107,11 @@ private fun PreviewAccountSelectDialogContent() {
         AccountSelectDialogContent(
             accounts = listOf(
                 AccountWithCurrency().apply {
-                    account = Account(id = UUID.randomUUID(), name = "Bank account", balance = BigDecimal(144.2))
+                    account = Account(
+                        id = UUID.randomUUID(),
+                        name = "Bank account",
+                        balance = BigDecimal(144.2)
+                    )
                     currency = Currency(suffix = "$", isPrefix = true)
                 },
                 AccountWithCurrency().apply {
@@ -107,7 +119,11 @@ private fun PreviewAccountSelectDialogContent() {
                     currency = Currency(suffix = "p.", isPrefix = false)
                 },
                 AccountWithCurrency().apply {
-                    account = Account(id = UUID.randomUUID(), name = "Credit Card", balance = BigDecimal(-29654.34))
+                    account = Account(
+                        id = UUID.randomUUID(),
+                        name = "Credit Card",
+                        balance = BigDecimal(-29654.34)
+                    )
                     currency = Currency(suffix = "$", isPrefix = true)
                 },
             ).toImmutableList()
