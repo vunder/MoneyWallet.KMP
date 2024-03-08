@@ -581,6 +581,17 @@ class PreferenceAccessorImpl(
     override val isProVersionFlow: Flow<Boolean>
         get() = _proVersionStatusFlow.map { proVersionStatus == PurchaseStatus.Purchased }
 
+    override var lastUsedCategoryId: UUID
+        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
+        set(value) {
+            _preferences.edit {
+                putUUID(PreferencesHelper.LAST_USED_CATEGORY_ID, value)
+            }
+        }
+
+    override fun resetLastUsedCategory() =
+        _preferences.edit { remove(PreferencesHelper.LAST_USED_CATEGORY_ID) }
+
     override var lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
         set(value) {

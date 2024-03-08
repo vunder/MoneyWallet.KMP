@@ -46,6 +46,7 @@ object PreferencesHelper {
     const val APP_LANGUAGE = "app_language"
     const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
+    const val LAST_USED_CATEGORY_ID = "last_used_category_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"
     const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
@@ -485,7 +486,7 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
-                    "last_used_category_id",
+                    LAST_USED_CATEGORY_ID,
                     value!!.toUUID()
                 )
 
@@ -1129,21 +1130,8 @@ object PreferencesHelper {
         }
     }
 
-    fun getAppExitConfirmation(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(APP_EXIT_CONFIRMATION, true)
-
     fun getPreserveDecimals(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
-
-    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): UUID {
-        var accountId = preferences.getUUID(LAST_USED_ACCOUNT_ID)
-        if (accountId.isNotEmpty() && db.accountDao[accountId] == null) {
-            accountId = emptyGuid()
-            preferences.edit { remove(LAST_USED_ACCOUNT_ID) }
-        }
-        return accountId
-    }
 
     fun getTransactionDateFormat(preferences: SharedPreferences): String {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
@@ -1186,13 +1174,6 @@ object PreferencesHelper {
     fun setExportGroupSeparator(context: Context, value: String?) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putString(EXPORT_GROUP_SEPARATOR, value) }
-    }
-
-    fun isFnsEnabled(context: Context): Boolean {
-        return (PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(FILL_SPLIT_FROM_RECEIPT, false)
-                && getFnsLogin(context).isNotBlank()
-                && getFnsPassword(context).isNotBlank())
     }
 
     fun setFnsLogin(context: Context, value: String?) {
@@ -1245,30 +1226,8 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
 
-    fun getSyncShowResults(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_SHOW_RESULTS, true)
-
-    fun getSyncShowWithResultsOnly(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SYNC_SHOW_WITH_RESULTS_ONLY, false)
-
-    fun getAutogenerateTransactionNumber(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
-
-    fun isQrCodeScanVisible(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(QRCODE_SCAN_ICON_VISIBLE, true)
-
-    fun getAutorunDatabaseCheck(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTORUN_DATABASE_CHECK, true)
-
     fun getShowHiddenAccounts(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
-
-    fun getShowHiddenAccounts(context: Context): Boolean =
-        getShowHiddenAccounts(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -1277,14 +1236,8 @@ object PreferencesHelper {
     fun getAccountsOrder(prefs: SharedPreferences): String =
         prefs.getString(ACCOUNTS_ORDER, "") ?: ""
 
-    fun getAccountsOrder(context: Context): String =
-        getAccountsOrder(PreferenceManager.getDefaultSharedPreferences(context))
-
     fun getShowGroupOfAccounts(prefs: SharedPreferences): Boolean =
         prefs.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
-
-    fun getShowGroupOfAccounts(context: Context): Boolean =
-        getShowGroupOfAccounts(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun setShowGroupOfAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -1310,12 +1263,12 @@ object PreferencesHelper {
                 database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
             setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
         }
-        if (preferences.contains("last_used_category_id") && preferences.all["last_used_category_id"] !is String) {
+        if (preferences.contains(LAST_USED_CATEGORY_ID) && preferences.all["last_used_category_id"] !is String) {
             val uuid = database.idReferenceDao.get(
                 "Category",
-                preferences.getInt("last_used_category_id", -1)
+                preferences.getInt(LAST_USED_CATEGORY_ID, -1)
             )
-            setUUID(preferences, "last_used_category_id", uuid)
+            setUUID(preferences, LAST_USED_CATEGORY_ID, uuid)
         }
         if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
             val uuid = database.idReferenceDao.get(
@@ -1465,7 +1418,7 @@ object PreferencesHelper {
         )
         updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedcategoryid",
-            "last_used_category_id",
+            LAST_USED_CATEGORY_ID,
             preferences,
             dao
         )

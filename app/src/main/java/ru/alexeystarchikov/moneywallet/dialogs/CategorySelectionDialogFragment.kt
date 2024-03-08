@@ -74,8 +74,8 @@ class CategorySelectionDialogFragment : DialogFragment() {
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         if (bundle.containsKey(ARG_CATEGORY_ID)) {
             categoryId = bundle.getUUID(ARG_CATEGORY_ID)
-        } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains("last_used_category_id")) {
-            categoryId = preferences.getUUID("last_used_category_id")
+        } else if (!bundle.containsKey(ARG_ACCOUNT_ID) && preferences.contains(PreferencesHelper.LAST_USED_CATEGORY_ID)) {
+            categoryId = preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
         }
         if (bundle.containsKey(ARG_ACCOUNT_ID)) {
             accountId = bundle.getUUID(ARG_ACCOUNT_ID)
@@ -195,7 +195,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         if (category != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
-                .putUUID("last_used_category_id", category.id)
+                .putUUID(PreferencesHelper.LAST_USED_CATEGORY_ID, category.id)
                 .remove("last_used_transfer_account_id")
                 .apply()
         }
@@ -209,7 +209,7 @@ class CategorySelectionDialogFragment : DialogFragment() {
         if (account != null) {
             val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
-                .remove("last_used_category_id")
+                .remove(PreferencesHelper.LAST_USED_CATEGORY_ID)
                 .putUUID("last_used_transfer_account_id", account.id)
                 .apply()
         }
