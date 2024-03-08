@@ -22,10 +22,12 @@ import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewMo
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.util.UUID
@@ -164,6 +166,56 @@ fun PreferencesNavigation(
         }
 
         dialog(
+            route = PrefsScreen.CategorySelectScreen.route + "?categoryId={categoryId}&accountId={accountId}",
+            arguments = listOf(
+                navArgument("categoryId") {
+                    type = NavType.StringType
+                    nullable = true
+                },
+                navArgument("accountId") {
+                    type = NavType.StringType
+                    nullable = true
+                }
+            )
+        ) {
+            val categoryViewModel = hiltViewModel<CategorySelectViewModel>()
+            CategorySelectDialogContent(
+                viewModel = categoryViewModel,
+                onCategorySelected = { categoryId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("categoryId", categoryId)
+                    navController.popBackStack()
+                },
+                onAccountSelected = { accountId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("accountId", accountId)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+//        dialog(
+//            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
+//            arguments = listOf(navArgument("accountId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) {
+//            val accountListViewModel = hiltViewModel<AccountListViewModel>()
+//            val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
+//            AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
+//                accountId?.let {
+//                    navController.previousBackStackEntry
+//                        ?.savedStateHandle
+//                        ?.set("accountId", it)
+//                }
+//                navController.popBackStack()
+//            }
+//        }
+
+        dialog(
             route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
             arguments = listOf(navArgument("accountId") {
                 type = NavType.StringType
@@ -179,6 +231,23 @@ fun PreferencesNavigation(
                 navController.popBackStack()
             }
         }
+
+//        dialog(
+//            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
+//            arguments = listOf(navArgument("accountId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) {
+//            val accountListViewModel = hiltViewModel<AccountListViewModel>()
+//            val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
+//            AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
+//                navController.previousBackStackEntry
+//                    ?.savedStateHandle
+//                    ?.set("accountId", it)
+//                navController.popBackStack()
+//            }
+//        }
 
         composable(route = PrefsScreen.ConfirmationsScreen.route) {
             ConfirmationsPreferencesContent()
