@@ -46,6 +46,36 @@ class ShortcutsProviderImpl @Inject constructor(
             TODO("VERSION.SDK_INT < N_MR1")
         }
 
+    override fun getById(id: String): ShortcutsInfo? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1 && id.isNotBlank()) {
+            val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+            shortcutManager.dynamicShortcuts.firstOrNull { it.id == id }
+                ?.let { shortcutInfo ->
+                    val intent = shortcutInfo.intent
+                    if (intent?.extras == null || !ShortcutsHelper.hasData(intent.extras)) return@let null
+                    val bundle = intent.extras!!
+                    val transaction = Transaction(
+                        isConfirmed = ShortcutsHelper.getConfirmed(bundle),
+                        categoryId = ShortcutsHelper.getCategoryId(bundle),
+                        receiverId = ShortcutsHelper.getReceiverId(bundle),
+                        projectId = ShortcutsHelper.getProjectId(bundle),
+                        memo = ShortcutsHelper.getMemo(bundle),
+                        amount = ShortcutsHelper.getAmount(bundle),
+                        accountId = ShortcutsHelper.getAccountId(bundle),
+                        contact = ShortcutsHelper.getContact(bundle)
+                    )
+                    ShortcutsInfo(
+                        shortcutInfo.id,
+                        shortcutInfo.shortLabel.toString(),
+                        shortcutInfo.longLabel.toString(),
+                        transaction,
+                        ShortcutsHelper.getTags(bundle)
+                    )
+                }
+        } else {
+            null
+        }
+
     override fun canAddMoreShortcuts(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             val shortcutManager = context.getSystemService(ShortcutManager::class.java)

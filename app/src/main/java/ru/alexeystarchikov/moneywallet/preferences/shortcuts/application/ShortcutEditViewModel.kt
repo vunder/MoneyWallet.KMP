@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -26,15 +27,16 @@ import javax.inject.Inject
 class ShortcutEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val provider: ShortcutsProvider
 ) : ViewModel() {
-//    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
+    //    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
     private val accountId = savedStateHandle.getStateFlow<UUID?>("accountId", null)
         .map { it ?: preferenceAccessor.lastUsedAccountId }
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
 
-//    val category = categoryId
+    //    val category = categoryId
 //        .flatMapLatest { id ->
 //            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
 //        }
@@ -74,6 +76,15 @@ class ShortcutEditViewModel @Inject constructor(
 
     val allTags = database.tagDao.allNamesFlow()
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
+
+    fun setShortcutId(value: String) {
+        val info = provider.getById(value) ?: return
+        setAmount(info.transaction.amount)
+        info.transaction.categoryId?.let { setCategoryId(it) }
+        setAccountId(info.transaction.accountId)
+//        info.transaction.receiverId?.let { setReceiverId(it) }
+//        info.transaction.projectId?.let { setProjectId(it) }
+    }
 
     fun getAmount(): BigDecimal = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
 

@@ -5,6 +5,8 @@ import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
 interface ShortcutsProvider {
     fun getShortcuts(): List<ShortcutsInfo>
 
+    fun getById(id: String): ShortcutsInfo?
+
     fun canAddMoreShortcuts(): Boolean
 
     /**
