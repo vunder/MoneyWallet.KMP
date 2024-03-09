@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.application
+package ru.alexeystarchikov.moneywallet.preferences.analytics.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

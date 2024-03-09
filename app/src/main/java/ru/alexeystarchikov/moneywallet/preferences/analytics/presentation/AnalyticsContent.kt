@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.presentation
+package ru.alexeystarchikov.moneywallet.preferences.analytics.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.application.AnalyticsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch

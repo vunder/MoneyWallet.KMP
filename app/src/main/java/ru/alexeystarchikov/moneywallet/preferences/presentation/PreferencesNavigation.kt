@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
