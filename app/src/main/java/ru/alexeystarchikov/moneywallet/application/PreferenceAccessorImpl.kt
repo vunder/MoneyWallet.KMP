@@ -614,6 +614,10 @@ class PreferenceAccessorImpl(
     override fun resetLastUsedAccount() =
         _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
 
+    override var lastUsedProjectId: UUID
+        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_PROJECT_ID)
+        set(value) = _preferences.edit { putUUID(PreferencesHelper.LAST_USED_PROJECT_ID, value) }
+
     override var accountsOrder: List<UUID>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""

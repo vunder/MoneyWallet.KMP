@@ -48,6 +48,7 @@ object PreferencesHelper {
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val LAST_USED_CATEGORY_ID = "last_used_category_id"
     const val LAST_USED_TRANSFER_ACCOUNT_ID = "last_used_transfer_account_id"
+    const val LAST_USED_PROJECT_ID = "last_used_project_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"
     const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
@@ -497,7 +498,7 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
-                    "last_used_project_id",
+                    LAST_USED_PROJECT_ID,
                     value!!.toUUID()
                 )
 
@@ -1278,12 +1279,12 @@ object PreferencesHelper {
             )
             setUUID(preferences, "last_used_transfer_account_id", uuid)
         }
-        if (preferences.contains("last_used_project_id") && preferences.all["last_used_project_id"] !is String) {
+        if (preferences.contains(LAST_USED_PROJECT_ID) && preferences.all[LAST_USED_PROJECT_ID] !is String) {
             val uuid = database.idReferenceDao.get(
                 "Project",
-                preferences.getInt("last_used_project_id", -1)
+                preferences.getInt(LAST_USED_PROJECT_ID, -1)
             )
-            setUUID(preferences, "last_used_project_id", uuid)
+            setUUID(preferences, LAST_USED_PROJECT_ID, uuid)
         }
     }
 
@@ -1431,7 +1432,7 @@ object PreferencesHelper {
         )
         updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedprojectid",
-            "last_used_project_id",
+            LAST_USED_PROJECT_ID,
             preferences,
             dao
         )
