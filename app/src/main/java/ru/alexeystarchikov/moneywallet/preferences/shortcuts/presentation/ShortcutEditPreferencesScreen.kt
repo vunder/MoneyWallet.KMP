@@ -15,6 +15,7 @@ fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
     onAmountChangeRequest: (BigDecimal, UUID) -> Unit,
     onCategoryChangeRequest: () -> Unit,
+    onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit
 ) {
     val shortText = remember { mutableStateOf(viewModel.shortText) }
@@ -22,6 +23,7 @@ fun ShortcutEditPreferencesScreen(
     val account by viewModel.account.collectAsState(initial = null)
     val amountText by viewModel.amountText.collectAsState(initial = "")
     val categoryText by viewModel.categoryText.collectAsState(initial = null)
+    val receiverText by viewModel.receiverText.collectAsState(initial = null)
     val tags = remember { mutableListOf(*viewModel.tags) }
     val allTags = viewModel.allTags.collectAsState()
 
@@ -38,9 +40,9 @@ fun ShortcutEditPreferencesScreen(
         categoryText = categoryText,
         onCategoryChangeRequest = { onCategoryChangeRequest() },
         onCategoryClear = { viewModel.setCategoryId(null) },
-        receiverText = remember { mutableStateOf("") },
-        onReceiverChangeRequest = {},
-        onReceiverClear = {},
+        receiverText = receiverText,
+        onReceiverChangeRequest = { onReceiverChangeRequest() },
+        onReceiverClear = { viewModel.setReceiver(null) },
         accountNameText = account?.account?.name ?: "",
         accountBalanceText = account?.currency?.amountToText(
             account?.account?.balance ?: BigDecimal.ZERO

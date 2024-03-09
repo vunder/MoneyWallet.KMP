@@ -30,7 +30,7 @@ fun ShortcutEditPreferencesContent(
     categoryText: String?,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
-    receiverText: MutableState<String>,
+    receiverText: String?,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
     accountNameText: String,
@@ -76,7 +76,7 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(8.dp))
         ReceiverComponent(
-            valueText = receiverText.value,
+            valueText = receiverText,
             onClick = onReceiverChangeRequest,
             onClear = onReceiverClear
         )
@@ -142,7 +142,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             categoryText = "Cat1:Cat2",
             onCategoryChangeRequest = {},
             onCategoryClear = {},
-            receiverText = remember { mutableStateOf("Some receiver") },
+            receiverText = "Some receiver",
             onReceiverChangeRequest = {},
             onReceiverClear = {},
             accountNameText = "Bank account",

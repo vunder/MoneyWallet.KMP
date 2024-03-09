@@ -29,7 +29,9 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.Shortc
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 
 @Composable
@@ -118,6 +120,9 @@ fun PreferencesNavigation(
                 onCategoryChangeRequest = {
                     navController.navigate(PrefsScreen.CategorySelectScreen.route)
                 },
+                onReceiverChangeRequest = {
+                    navController.navigate(PrefsScreen.ReceiverSelectScreen.route)
+                },
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
                 }
@@ -146,7 +151,8 @@ fun PreferencesNavigation(
                 inputAmount <= BigDecimal.ZERO,
                 NegativeSignUsage.DontCare
             )
-            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                hiltViewModel(navController.previousBackStackEntry!!)
             AmountSelectDialogContent(
                 viewModel = amountViewModel,
                 onDismiss = { navController.popBackStack() },
@@ -171,7 +177,8 @@ fun PreferencesNavigation(
             )
         ) {
             val categoryViewModel = hiltViewModel<CategorySelectViewModel>()
-            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                hiltViewModel(navController.previousBackStackEntry!!)
             CategorySelectDialogContent(
                 viewModel = categoryViewModel,
                 onCategorySelected = { categoryId ->
@@ -185,24 +192,21 @@ fun PreferencesNavigation(
             )
         }
 
-//        dialog(
-//            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
-//            arguments = listOf(navArgument("accountId") {
-//                type = NavType.StringType
-//                nullable = true
-//            })
-//        ) {
-//            val accountListViewModel = hiltViewModel<AccountListViewModel>()
-//            val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
-//            AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
-//                accountId?.let {
-//                    navController.previousBackStackEntry
-//                        ?.savedStateHandle
-//                        ?.set("accountId", it)
-//                }
-//                navController.popBackStack()
-//            }
-//        }
+        dialog(
+            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
+            arguments = listOf(navArgument("accountId") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) {
+            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                hiltViewModel(navController.previousBackStackEntry!!)
+            ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiverId ->
+                shortcutEditViewModel.setReceiver(receiverId)
+                navController.popBackStack()
+            }
+        }
 
         dialog(
             route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
@@ -213,7 +217,8 @@ fun PreferencesNavigation(
         ) {
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
-            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(navController.previousBackStackEntry!!)
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                hiltViewModel(navController.previousBackStackEntry!!)
             AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
                 shortcutEditViewModel.setAccountId(accountId)
                 navController.popBackStack()

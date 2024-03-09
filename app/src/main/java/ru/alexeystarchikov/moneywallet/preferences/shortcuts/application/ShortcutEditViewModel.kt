@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,18 +46,23 @@ class ShortcutEditViewModel @Inject constructor(
 //        }
     val categoryText = categoryIdOrAccountId
         .flatMapLatest { type ->
+            Log.d("", "categoryIdOrAccountId $type")
             if (type == "category") {
-                val id = savedStateHandle.get<UUID?>("categoryId")
-                if (id != null)
-                    database.categoryDao.getFlow(id).map { it?.fullName }
-                else
-                    flowOf(null)
+                savedStateHandle.getStateFlow<UUID?>("categoryId", null)
+                    .flatMapLatest { id ->
+                        if (id != null)
+                            database.categoryDao.getFlow(id).map { it?.fullName }
+                        else
+                            flowOf(null)
+                    }
             } else {
-                val id = savedStateHandle.get<UUID?>("transferAccountId")
-                if (id != null)
-                    database.accountDao.getLive(id).map { it?.name?.let { t -> "[$t]" } }
-                else
-                    flowOf(null)
+                savedStateHandle.getStateFlow<UUID?>("transferAccountId", null)
+                    .flatMapLatest { id ->
+                        if (id != null)
+                            database.accountDao.getLive(id).map { it?.name?.let { t -> "[$t]" } }
+                        else
+                            flowOf(null)
+                    }
             }
         }
     val account = accountId
@@ -76,6 +82,9 @@ class ShortcutEditViewModel @Inject constructor(
     ) { account, amount ->
         account.currency.amountToText(amount)
     }
+    val receiverText = savedStateHandle.getStateFlow<UUID?>("receiverId", null)
+        .flatMapLatest { if (it != null) database.receiverDao.getFlow(it) else flowOf(null) }
+        .map { it?.name }
 
     val tags = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
@@ -98,6 +107,7 @@ class ShortcutEditViewModel @Inject constructor(
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
 
     fun setCategoryId(value: UUID?) {
+        Log.d("", "setcategory=$value")
         savedStateHandle.remove<UUID?>("transferAccountId")
         savedStateHandle["categoryId"] = value
         savedStateHandle["categoryOrAccount"] = "category"
@@ -108,6 +118,8 @@ class ShortcutEditViewModel @Inject constructor(
         savedStateHandle["transferAccountId"] = value
         savedStateHandle["categoryOrAccount"] = "account"
     }
+
+    fun setReceiver(value: UUID?) = savedStateHandle.set("receiverId", value)
 
     fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
 }

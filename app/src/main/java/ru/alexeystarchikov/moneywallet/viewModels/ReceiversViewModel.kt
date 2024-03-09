@@ -24,9 +24,7 @@ class ReceiversViewModel @Inject constructor(
                     mDatabase.receiverDao.getAll(it)
             }
 
-    suspend fun setQuery(text: String) {
-        query.emit(text)
-    }
+    fun setQuery(text: String) = query.update { text }
 
     fun add(name: String?) {
         val receiver = Receiver(name!!)
