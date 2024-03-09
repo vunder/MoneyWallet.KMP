@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
-import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
@@ -12,20 +13,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
+import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun SecurityPreferencesContent() {
+fun SecurityPreferencesScreen() {
     val viewModel = hiltViewModel<SecurityPreferencesViewModel>()
     val passwordProtection = viewModel.passwordProtection.collectAsState()
     val lockInBackground = viewModel.lockInBackground.collectAsState()
     val useBiometric = viewModel.useBiometric.collectAsState()
+    val snackbarHostState = LocalSnackbarHostState.current
 
     val localContext = LocalContext.current
     val status = remember(localContext) {
@@ -67,8 +70,12 @@ fun SecurityPreferencesContent() {
             }
 
             else -> {
-                Toast.makeText(localContext, "Unknown Biometric result $status", Toast.LENGTH_SHORT)
-                    .show()
+                LaunchedEffect(Unit) {
+                    snackbarHostState.showSnackbar(
+                        message = "Unknown Biometric result $status",
+                        duration = SnackbarDuration.Short
+                    )
+                }
             }
         }
 
@@ -155,7 +162,7 @@ fun LockInBackgroundComponent(
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewPasswordProtectionComponent() {
     AppTheme {
@@ -166,7 +173,7 @@ private fun PreviewPasswordProtectionComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewChangePinComponent() {
     AppTheme {
@@ -176,7 +183,7 @@ private fun PreviewChangePinComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewFingerprintsComponent() {
     AppTheme {
@@ -188,7 +195,7 @@ private fun PreviewFingerprintsComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewProtectQuickInputComponent() {
     AppTheme {
@@ -200,7 +207,7 @@ private fun PreviewProtectQuickInputComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewLockInBackgroundComponent() {
     AppTheme {

@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.Co
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
-import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
@@ -94,7 +94,7 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.SecurityScreen.route) {
-            SecurityPreferencesContent()
+            SecurityPreferencesScreen()
         }
 
         composable(route = PrefsScreen.ApplicationScreen.route) {
