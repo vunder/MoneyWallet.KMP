@@ -57,6 +57,9 @@ class CategorySelectViewModel @Inject constructor(
                     .filter { account -> account.hasNoCurrency() }
                     .forEach { account -> account.currency = Currency.UNKNOWN }
             }
+            .combine(filter) {accounts, filter ->
+                accounts.filter { it.account.name.contains(filter, true) }
+            }
             .map { it.toImmutableList() }
 
     fun setFilter(value: String) = _filterFlow.update { value }
