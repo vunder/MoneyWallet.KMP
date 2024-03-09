@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -47,10 +49,12 @@ fun CategorySelectDialogContent(
     onCategorySelected: (UUID) -> Unit,
     onAccountSelected: (UUID) -> Unit
 ) {
+    val topCategories by viewModel.topFrequentCategories.collectAsState(initial = emptyList<Category>().toImmutableList())
     val categories by viewModel.categories.collectAsState(initial = emptyList<CategoryWithLevel>().toImmutableList())
 //    val accounts by viewModel.accounts.collectAsState(initial = emptyList<AccountWithCurrency>().toImmutableList())
 
     CategorySelectDialogContentInternal(
+        topCategories = topCategories,
         categories = categories,
 //        accounts = accounts,
         accounts = emptyList<AccountWithCurrency>().toImmutableList(),
@@ -63,6 +67,7 @@ fun CategorySelectDialogContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CategorySelectDialogContentInternal(
+    topCategories: ImmutableList<Category>,
     categories: ImmutableList<CategoryWithLevel>,
     accounts: ImmutableList<AccountWithCurrency>,
     onQueryChange: (String) -> Unit,
@@ -95,11 +100,26 @@ private fun CategorySelectDialogContentInternal(
 
         LazyColumn {
             items(
+                items = topCategories,
+                key = { "_${it.id}" }
+            ) { item ->
+                CategoryListItemComponent(
+                    name = item.name,
+                    isIncome = item.isIncome,
+                    emphasize = true,
+                    onClick = { onCategorySelected(item.id) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            items(
                 items = categories,
                 key = { it.id }
             ) { item ->
                 CategoryListItemComponent(
-                    item = item,
+                    name = item.name,
+                    level = item.level,
+                    isIncome = item.isIncome,
                     onClick = { onCategorySelected(item.id) },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -121,26 +141,34 @@ private fun CategorySelectDialogContentInternal(
 
 @Composable
 private fun CategoryListItemComponent(
-    item: CategoryWithLevel,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    name: String,
+    level: Int = 0,
+    isIncome: Boolean,
+    emphasize: Boolean = false,
+    onClick: () -> Unit
 ) {
     Row(modifier = modifier
         .clickable { onClick() }
         .padding(vertical = 12.dp)) {
+        val fontSize = MaterialTheme.typography.bodyLarge.fontSize
         Text(
             modifier = Modifier.weight(1f),
             text = String.format(
                 "%s%s",
-                String(CharArray(item.level * 5)).replace('\u0000', ' '),
-                item.name
+                String(CharArray(level * 5)).replace('\u0000', ' '),
+                name
             ),
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1
+            maxLines = 1,
+            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
+            fontSize = if (emphasize) fontSize * 1.2 else fontSize
         )
         Text(
-            text = stringResource(id = if (item.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
-            color = if (item.isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor
+            text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
+            color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
+            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
+            fontSize = if (emphasize) fontSize * 1.2 else fontSize
         )
     }
 }
@@ -180,6 +208,9 @@ private fun AccountListItemComponent(
 private fun PreviewCategorySelectDialogContentInternal() {
     AppTheme {
         CategorySelectDialogContentInternal(
+            topCategories = listOf(
+                Category("Food", false)
+            ).toImmutableList(),
             categories = listOf(
                 CategoryWithLevel().apply {
                     id = UUID.randomUUID()

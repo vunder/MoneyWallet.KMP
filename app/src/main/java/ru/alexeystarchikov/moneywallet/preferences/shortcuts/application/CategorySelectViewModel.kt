@@ -30,7 +30,8 @@ class CategorySelectViewModel @Inject constructor(
     private val filter = _filterFlow.debounce(300).distinctUntilChanged()
 
     val topFrequentCategories = filter
-        .map { if (it.isNotEmpty()) database.categoryDao.topFrequentCategories else emptyList() }
+        .map { if (it.isEmpty()) database.categoryDao.topFrequentCategories else emptyList() }
+        .map { it.toImmutableList() }
 
     val categories = combine(database.categoryDao.getStructured(), filter) { categories, filter ->
         filterCategories(categories, filter)
