@@ -99,7 +99,7 @@ fun SyncStatusComponent(
             } else if (lastStatus!!.status == Status.Failure) {
                 appendLine(stringResource(id = R.string.prefs_sync_summary_error))
             }
-        }
+        }.trim()
 
         LastSyncStatusComponent(
             status = summary,

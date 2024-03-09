@@ -61,7 +61,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                                     PrefsScreen.ShortcutsScreen.route -> R.string.prefs_shortcuts
                                     PrefsScreen.ConfirmationsScreen.route -> R.string.prefs_confirmations
                                     PrefsScreen.DatabaseScreen.route -> R.string.prefs_database
-                                    PrefsScreen.SynchronizationScreen.route -> R.string.prefs_sync
+                                    PrefsScreen.SynchronizationScreen.route, PrefsScreen.SynchronizationLogScreen.route -> R.string.prefs_sync
                                     PrefsScreen.SharedDataScreen.route -> R.string.prefs_shared_data
                                     PrefsScreen.NotificationsScreen.route -> R.string.prefs_notifications
                                     PrefsScreen.AnalyticsScreen.route -> R.string.prefs_app_analytics

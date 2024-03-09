@@ -92,7 +92,7 @@ fun PreferencesListContent(
 
         val syncSummary = if (syncStatus != null) {
             buildString(500) {
-                append(
+                appendLine(
                     stringResource(
                         id = R.string.prefs_sync_summary_time,
                         DateUtils.getRelativeTimeSpanString(
@@ -113,7 +113,7 @@ fun PreferencesListContent(
                 } else if (syncStatus.status == Status.Failure) {
                     appendLine(stringResource(id = R.string.prefs_sync_summary_error))
                 }
-            }
+            }.trim()
         } else {
             null
         }
