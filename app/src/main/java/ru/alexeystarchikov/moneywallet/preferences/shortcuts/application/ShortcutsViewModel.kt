@@ -49,7 +49,7 @@ class ShortcutsViewModel @Inject constructor(
                                 item.transaction.amount >= BigDecimal.ZERO
                             )
 
-                        item.transaction.amount >= BigDecimal.ZERO ->
+                        item.transaction.amount > BigDecimal.ZERO ->
                             Amount.IncomeAmount(amountText)
 
                         else -> Amount.ExpenseAmount(amountText)
