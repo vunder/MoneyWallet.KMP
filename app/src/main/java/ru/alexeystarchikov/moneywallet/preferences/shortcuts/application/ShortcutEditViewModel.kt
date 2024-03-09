@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
+import android.os.Build
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -16,8 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
 import java.util.UUID
@@ -96,8 +99,10 @@ class ShortcutEditViewModel @Inject constructor(
     val allTags = database.tagDao.allNamesFlow()
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
 
-    fun setShortcutId(value: String) {
-        val info = provider.getById(value) ?: return
+    fun setShortcutId(value: String?) {
+        val info = value?.let { provider.getById(it) } ?: return
+
+        savedStateHandle["id"] = value
         savedStateHandle["shortText"] = info.shortText
         savedStateHandle["longText"] = info.longText
         setAmount(info.transaction.amount)
@@ -116,7 +121,6 @@ class ShortcutEditViewModel @Inject constructor(
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
 
     fun setCategoryId(value: UUID?) {
-        Log.d("", "setcategory=$value")
         savedStateHandle.remove<UUID?>("transferAccountId")
         savedStateHandle["categoryId"] = value
         savedStateHandle["categoryOrAccount"] = "category"
@@ -133,4 +137,33 @@ class ShortcutEditViewModel @Inject constructor(
     fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
 
     fun setProjectId(value: UUID?) = savedStateHandle.set("projectId", value)
+
+    fun saveShortcut(
+        shortText: String,
+        longText: String,
+        memoText: String,
+        contactText: String
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1)
+            return
+
+        val transaction = Transaction().apply {
+            accountId = savedStateHandle["accountId"] ?: emptyGuid()
+            amount = savedStateHandle["amount"] ?: BigDecimal.ZERO
+            categoryId = savedStateHandle["categoryId"]
+            projectId = savedStateHandle["projectId"]
+            receiverId = savedStateHandle["receiverId"]
+            memo = memoText.trim().ifBlank { null }
+            isConfirmed = this@ShortcutEditViewModel.isConfirmed
+            contact = contactText.trim().ifBlank { null }
+        }
+
+        var id = savedStateHandle.get<String>("id")
+        if (id.isNullOrBlank()) {
+            id = provider.add(shortText, longText, transaction, tags.toList())
+            provider.pin(id)
+        } else {
+            provider.update(id, shortText, longText, transaction, tags.toList())
+        }
+    }
 }

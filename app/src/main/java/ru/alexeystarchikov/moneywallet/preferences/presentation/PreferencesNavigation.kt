@@ -108,7 +108,7 @@ fun PreferencesNavigation(
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
             val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
-            shortcutEditViewModel.setShortcutId(shortcutId ?: "")
+            shortcutEditViewModel.setShortcutId(shortcutId)
 
             ShortcutEditPreferencesScreen(
                 viewModel = shortcutEditViewModel,
@@ -130,7 +130,8 @@ fun PreferencesNavigation(
                 },
                 onProjectSelectRequest = {
                     navController.navigate(PrefsScreen.ProjectSelectScreen.route)
-                }
+                },
+                onGoBack = { navController.popBackStack() }
             )
         }
 

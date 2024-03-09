@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain
 
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
 
 interface ShortcutsProvider {
+    fun shortcutsSupported(): Boolean
+    fun pinningSupported(): Boolean
+
     fun getShortcuts(): List<ShortcutsInfo>
 
     fun getById(id: String): ShortcutsInfo?
@@ -12,7 +16,29 @@ interface ShortcutsProvider {
     /**
      * Pin a shortcut to a desktop
      */
-    fun pin(shortcutInfo: ShortcutsInfo)
+    fun pin(id: String)
+
+    /**
+     * Adds a new dynamic shortcut
+     * @return An identifier of the created shortcut
+     */
+    fun add(
+        shortText: String,
+        longText: String,
+        transaction: Transaction,
+        tags: List<String?>?
+    ): String
+
+    /**
+     * Update existing dynamic shortcut
+     */
+    fun update(
+        id: String,
+        shortText: String,
+        longText: String,
+        transaction: Transaction,
+        tags: List<String?>?
+    )
 
     /**
      * Remove shortcut with @param id

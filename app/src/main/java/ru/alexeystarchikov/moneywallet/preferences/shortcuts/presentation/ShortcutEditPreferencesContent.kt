@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ShortcutEditPreferencesContent(
+    modifier: Modifier = Modifier,
     shortTitleText: MutableState<String>,
     longTitleText: MutableState<String>,
     amountText: String,
@@ -48,8 +49,7 @@ fun ShortcutEditPreferencesContent(
     val scrollState = rememberScrollState()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
             .verticalScroll(scrollState)
             .padding(16.dp)
     ) {
