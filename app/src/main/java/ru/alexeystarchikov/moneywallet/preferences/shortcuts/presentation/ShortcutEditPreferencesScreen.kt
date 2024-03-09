@@ -16,7 +16,8 @@ fun ShortcutEditPreferencesScreen(
     onAmountChangeRequest: (BigDecimal, UUID) -> Unit,
     onCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
-    onAccountSelectRequest: () -> Unit
+    onAccountSelectRequest: () -> Unit,
+    onProjectSelectRequest: () -> Unit
 ) {
     val shortText = remember { mutableStateOf(viewModel.shortText) }
     val longText = remember { mutableStateOf(viewModel.longText) }
@@ -24,6 +25,7 @@ fun ShortcutEditPreferencesScreen(
     val amountText by viewModel.amountText.collectAsState(initial = "")
     val categoryText by viewModel.categoryText.collectAsState(initial = null)
     val receiverText by viewModel.receiverText.collectAsState(initial = null)
+    val projectText by viewModel.projectText.collectAsState(initial = null)
     val tags = remember { mutableListOf(*viewModel.tags) }
     val allTags = viewModel.allTags.collectAsState()
 
@@ -42,7 +44,7 @@ fun ShortcutEditPreferencesScreen(
         onCategoryClear = { viewModel.setCategoryId(null) },
         receiverText = receiverText,
         onReceiverChangeRequest = { onReceiverChangeRequest() },
-        onReceiverClear = { viewModel.setReceiver(null) },
+        onReceiverClear = { viewModel.setReceiverId(null) },
         accountNameText = account?.account?.name ?: "",
         accountBalanceText = account?.currency?.amountToText(
             account?.account?.balance ?: BigDecimal.ZERO
@@ -51,9 +53,9 @@ fun ShortcutEditPreferencesScreen(
         confirmedValue = remember { mutableStateOf(false) },
         useLocationValue = remember { mutableStateOf(true) },
         memoText = remember { mutableStateOf("") },
-        projectText = remember { mutableStateOf("") },
-        onProjectChangeRequest = {},
-        onProjectClear = {},
+        projectText = projectText,
+        onProjectChangeRequest = { onProjectSelectRequest() },
+        onProjectClear = { viewModel.setProjectId(null) },
         contactText = remember { mutableStateOf("") },
         tags = tags,
         allTags = allTags

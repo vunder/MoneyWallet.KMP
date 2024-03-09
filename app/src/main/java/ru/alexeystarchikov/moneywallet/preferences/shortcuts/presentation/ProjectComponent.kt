@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ProjectComponent(
-    valueText: String,
+    valueText: String?,
     onClick: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier
@@ -51,7 +51,7 @@ fun ProjectComponent(
                 onClick = onClick
             ) {
                 Text(
-                    text = valueText.ifEmpty { stringResource(id = R.string.EmptyText) },
+                    text = valueText ?: stringResource(id = R.string.EmptyText),
                     textAlign = TextAlign.Start,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,

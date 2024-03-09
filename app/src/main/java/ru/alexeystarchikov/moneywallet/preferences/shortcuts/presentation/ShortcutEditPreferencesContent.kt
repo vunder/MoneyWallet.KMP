@@ -39,7 +39,7 @@ fun ShortcutEditPreferencesContent(
     confirmedValue: MutableState<Boolean>,
     useLocationValue: MutableState<Boolean>,
     memoText: MutableState<String>,
-    projectText: MutableState<String>,
+    projectText: String?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     contactText: MutableState<String>,
@@ -111,7 +111,7 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(12.dp))
         ProjectComponent(
-            valueText = projectText.value,
+            valueText = projectText,
             onClick = onProjectChangeRequest,
             onClear = onProjectClear
         )
@@ -151,7 +151,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             confirmedValue = remember { mutableStateOf(false) },
             useLocationValue = remember { mutableStateOf(true) },
             memoText = remember { mutableStateOf("Some memo\nNew line") },
-            projectText = remember { mutableStateOf("Home") },
+            projectText = "Home",
             onProjectChangeRequest = {},
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },

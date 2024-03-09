@@ -29,8 +29,10 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.Shortc
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 
@@ -125,6 +127,9 @@ fun PreferencesNavigation(
                 },
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
+                },
+                onProjectSelectRequest = {
+                    navController.navigate(PrefsScreen.ProjectSelectScreen.route)
                 }
             )
         }
@@ -203,7 +208,7 @@ fun PreferencesNavigation(
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiverId ->
-                shortcutEditViewModel.setReceiver(receiverId)
+                shortcutEditViewModel.setReceiverId(receiverId)
                 navController.popBackStack()
             }
         }
@@ -225,22 +230,21 @@ fun PreferencesNavigation(
             }
         }
 
-//        dialog(
-//            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
-//            arguments = listOf(navArgument("accountId") {
-//                type = NavType.StringType
-//                nullable = true
-//            })
-//        ) {
-//            val accountListViewModel = hiltViewModel<AccountListViewModel>()
-//            val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
-//            AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
-//                navController.previousBackStackEntry
-//                    ?.savedStateHandle
-//                    ?.set("accountId", it)
-//                navController.popBackStack()
-//            }
-//        }
+        dialog(
+            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
+            arguments = listOf(navArgument("accountId") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) {
+            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                hiltViewModel(navController.previousBackStackEntry!!)
+            ProjectSelectDialogContent(viewModel = projectsViewModel) { projectId ->
+                shortcutEditViewModel.setProjectId(projectId)
+                navController.popBackStack()
+            }
+        }
 
         composable(route = PrefsScreen.ConfirmationsScreen.route) {
             ConfirmationsPreferencesContent()

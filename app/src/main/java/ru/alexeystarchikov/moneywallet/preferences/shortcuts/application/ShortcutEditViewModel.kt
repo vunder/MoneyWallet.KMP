@@ -83,8 +83,11 @@ class ShortcutEditViewModel @Inject constructor(
         account.currency.amountToText(amount)
     }
     val receiverText = savedStateHandle.getStateFlow<UUID?>("receiverId", null)
-        .flatMapLatest { if (it != null) database.receiverDao.getFlow(it) else flowOf(null) }
+        .map { if (it != null) database.receiverDao[it] else null }
         .map { it?.name }
+    val projectText = savedStateHandle.getStateFlow<UUID?>("projectId", null)
+        .map { if (it != null) database.projectDao[it] else null }
+        .map { it?.fullName }
 
     val tags = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
@@ -119,7 +122,9 @@ class ShortcutEditViewModel @Inject constructor(
         savedStateHandle["categoryOrAccount"] = "account"
     }
 
-    fun setReceiver(value: UUID?) = savedStateHandle.set("receiverId", value)
+    fun setReceiverId(value: UUID?) = savedStateHandle.set("receiverId", value)
 
     fun setAccountId(value: UUID) = savedStateHandle.set("accountId", value)
+
+    fun setProjectId(value: UUID?) = savedStateHandle.set("projectId", value)
 }
