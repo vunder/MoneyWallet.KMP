@@ -22,10 +22,13 @@ fun ShortcutEditPreferencesScreen(
     val shortText = remember { mutableStateOf(viewModel.shortText) }
     val longText = remember { mutableStateOf(viewModel.longText) }
     val account by viewModel.account.collectAsState(initial = null)
-    val amountText by viewModel.amountText.collectAsState(initial = "")
+    val amountText by viewModel.amountText.collectAsState(initial = "?")
     val categoryText by viewModel.categoryText.collectAsState(initial = null)
     val receiverText by viewModel.receiverText.collectAsState(initial = null)
     val projectText by viewModel.projectText.collectAsState(initial = null)
+    val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
+    val memoText = remember { mutableStateOf(viewModel.memoText) }
+    val contactText = remember { mutableStateOf(viewModel.contactText) }
     val tags = remember { mutableListOf(*viewModel.tags) }
     val allTags = viewModel.allTags.collectAsState()
 
@@ -50,13 +53,12 @@ fun ShortcutEditPreferencesScreen(
             account?.account?.balance ?: BigDecimal.ZERO
         ) ?: "",
         onAccountChangeRequest = onAccountSelectRequest,
-        confirmedValue = remember { mutableStateOf(false) },
-        useLocationValue = remember { mutableStateOf(true) },
-        memoText = remember { mutableStateOf("") },
+        confirmedValue = confirmation,
+        memoText = memoText,
         projectText = projectText,
         onProjectChangeRequest = { onProjectSelectRequest() },
         onProjectClear = { viewModel.setProjectId(null) },
-        contactText = remember { mutableStateOf("") },
+        contactText = contactText,
         tags = tags,
         allTags = allTags
     )

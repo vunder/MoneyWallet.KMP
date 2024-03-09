@@ -37,7 +37,6 @@ fun ShortcutEditPreferencesContent(
     accountBalanceText: String,
     onAccountChangeRequest: () -> Unit,
     confirmedValue: MutableState<Boolean>,
-    useLocationValue: MutableState<Boolean>,
     memoText: MutableState<String>,
     projectText: String?,
     onProjectChangeRequest: () -> Unit,
@@ -97,11 +96,11 @@ fun ShortcutEditPreferencesContent(
                 onChange = { confirmedValue.value = it },
                 modifier = Modifier.padding(vertical = 8.dp)
             )
-            UseLocationComponent(
-                value = useLocationValue.value,
-                onChange = { useLocationValue.value = it },
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+//            UseLocationComponent(
+//                value = useLocationValue.value,
+//                onChange = { useLocationValue.value = it },
+//                modifier = Modifier.padding(vertical = 8.dp)
+//            )
         }
 //        Spacer(modifier = Modifier.size(12.dp))
         MemoComponent(
@@ -149,7 +148,6 @@ private fun PreviewShortcutEditPreferencesContent() {
             accountBalanceText = "$45612.12",
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
-            useLocationValue = remember { mutableStateOf(true) },
             memoText = remember { mutableStateOf("Some memo\nNew line") },
             projectText = "Home",
             onProjectChangeRequest = {},

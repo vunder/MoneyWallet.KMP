@@ -88,6 +88,9 @@ class ShortcutEditViewModel @Inject constructor(
     val projectText = savedStateHandle.getStateFlow<UUID?>("projectId", null)
         .map { if (it != null) database.projectDao[it] else null }
         .map { it?.fullName }
+    val isConfirmed = savedStateHandle.get<Boolean>("confirmation") ?: false
+    val memoText = savedStateHandle.get<String>("memo") ?: ""
+    val contactText = savedStateHandle.get<String>("contact") ?: ""
 
     val tags = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
@@ -100,8 +103,11 @@ class ShortcutEditViewModel @Inject constructor(
         setAmount(info.transaction.amount)
         info.transaction.categoryId?.let { setCategoryId(it) }
         setAccountId(info.transaction.accountId)
-//        info.transaction.receiverId?.let { setReceiverId(it) }
-//        info.transaction.projectId?.let { setProjectId(it) }
+        info.transaction.receiverId?.let { setReceiverId(it) }
+        info.transaction.projectId?.let { setProjectId(it) }
+        savedStateHandle["confirmation"] = info.transaction.isConfirmed
+        savedStateHandle["memo"] = info.transaction.memo
+        savedStateHandle["contact"] = info.transaction.contact
         info.tags?.let { savedStateHandle["tags"] = it.toTypedArray() }
     }
 
