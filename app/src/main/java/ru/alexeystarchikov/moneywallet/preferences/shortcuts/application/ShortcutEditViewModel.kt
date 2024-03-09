@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -17,6 +16,8 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -70,7 +71,16 @@ class ShortcutEditViewModel @Inject constructor(
     val account = accountId
         .flatMapLatest { id ->
             database.accountDao.getWithCurrencyFlow(id)
-                .map { it ?: database.accountDao.firstWithCurrency() }
+                .map {
+                    it?.let {
+                        if (savedStateHandle.get<UUID>("accountId")?.isNotEmpty() != true)
+                            savedStateHandle["accountId"] = it.account.id
+                        it
+                    } ?: database.accountDao.firstWithCurrency()?.let { item ->
+                        savedStateHandle["accountId"] = item.account.id
+                        item
+                    }
+                }
         }
         .map {
             it ?: AccountWithCurrency().apply {
@@ -138,14 +148,14 @@ class ShortcutEditViewModel @Inject constructor(
 
     fun setProjectId(value: UUID?) = savedStateHandle.set("projectId", value)
 
-    suspend fun saveShortcut(
+    fun saveShortcut(
         shortText: String,
         longText: String,
         memoText: String,
         contactText: String
     ) {
         val transaction = Transaction().apply {
-            accountId = account.first().account.id
+            accountId = savedStateHandle["accountId"] ?: emptyGuid()
             amount = savedStateHandle["amount"] ?: BigDecimal.ZERO
             categoryId = savedStateHandle["categoryId"]
             projectId = savedStateHandle["projectId"]
