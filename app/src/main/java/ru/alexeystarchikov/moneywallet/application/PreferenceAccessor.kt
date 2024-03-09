@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.application
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Theme
-import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.util.UUID
 

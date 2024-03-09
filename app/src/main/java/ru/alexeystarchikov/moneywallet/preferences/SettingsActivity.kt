@@ -46,12 +46,8 @@ class SettingsActivity :
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            if (_viewModel?.screenValue != null) {
-                _viewModel?.setActiveScreen(null)
-            } else {
-                this.remove()
-                onBackPressedDispatcher.onBackPressed()
-            }
+            this.remove()
+            onBackPressedDispatcher.onBackPressed()
         }
     }
 

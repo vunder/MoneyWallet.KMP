@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -19,10 +20,13 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
+import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.ConfirmationsPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
@@ -33,6 +37,9 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialog
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -49,6 +56,13 @@ fun PreferencesNavigation(
     val isProVersion by viewModel.isProVersion.collectAsState()
     val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
     val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
+
+    LaunchedEffect(Unit) {
+        navController.currentBackStackEntryFlow
+            .collect {
+                viewModel.traceScreen(it.destination.route ?: "")
+            }
+    }
 
     NavHost(
         modifier = modifier,

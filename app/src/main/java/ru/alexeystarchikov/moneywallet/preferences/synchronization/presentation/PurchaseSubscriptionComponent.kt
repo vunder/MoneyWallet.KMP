@@ -1,0 +1,25 @@
+package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun PurchaseSubscriptionComponent(onClick: () -> Unit) {
+    SettingsClickable(
+        name = stringResource(id = R.string.prefs_sync_buy),
+        description = stringResource(id = R.string.prefs_sync_buy_description),
+        onClick = onClick
+    )
+}
+
+@Preview
+@Composable
+fun PreviewPurchaseSubscriptionComponent() {
+    AppTheme {
+        PurchaseSubscriptionComponent {}
+    }
+}

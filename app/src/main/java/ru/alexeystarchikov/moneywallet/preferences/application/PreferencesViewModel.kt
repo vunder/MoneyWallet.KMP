@@ -14,38 +14,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
     private val preferenceAccessor: PreferenceAccessor,
     private val tracer: AppTracer
 ) : ViewModel() {
-    val screenValue: PreferenceScreen?
-        get() {
-            val value = savedStateHandle.get<String>("preference_screen")
-            return if (value.isNullOrBlank())
-                null
-            else
-                PreferenceScreen.from(value)
-        }
-
-    val screen
-        get() = savedStateHandle.getStateFlow("preference_screen", "")
-            .map {
-                if (it.isBlank())
-                    null
-                else
-                    PreferenceScreen.from(it)
-            }
-            .stateIn(viewModelScope, SharingStarted.Lazily, null)
-
-    fun setActiveScreen(value: PreferenceScreen?) {
-        if (value != null) {
-            tracer.event("PreferenceNavigation", mapOf("screen" to value.toString()))
-            savedStateHandle["preference_screen"] = value.toString()
-        } else {
-            tracer.event("PreferenceNavigation", mapOf("screen" to "default"))
-            savedStateHandle["preference_screen"] = ""
-        }
-    }
+    fun traceScreen(screenName: String) =
+        tracer.event("PreferenceNavigation", mapOf("screen" to screenName))
 
     val extendedPreferences
         get() = preferenceAccessor.extendedPreferencesFlow.stateIn(

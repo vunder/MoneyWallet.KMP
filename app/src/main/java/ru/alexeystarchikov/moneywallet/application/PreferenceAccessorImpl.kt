@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Theme
-import ru.alexeystarchikov.moneywallet.preferences.domain.SyncPeriod
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat

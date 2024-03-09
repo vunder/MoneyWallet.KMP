@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
-import ru.alexeystarchikov.moneywallet.preferences.domain.SyncStatus
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Calendar

@@ -1,0 +1,60 @@
+package ru.alexeystarchikov.moneywallet.preferences.app.application
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.models.Theme
+import javax.inject.Inject
+
+@HiltViewModel
+class ApplicationPreferencesViewModel @Inject constructor(
+    private val preferenceAccessor: PreferenceAccessor
+) : ViewModel() {
+    val theme
+        get() = preferenceAccessor.themeFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.theme
+        )
+
+    fun setTheme(value: Theme) {
+        preferenceAccessor.theme = value
+    }
+
+    val language
+        get() = preferenceAccessor.languageFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.language
+        )
+
+    fun setLanguage(value: String) {
+        preferenceAccessor.language = value
+    }
+
+    val yearlyValues
+        get() = preferenceAccessor.yearlyDashboardValuesFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.yearlyDashboardValues
+            )
+
+    fun setYearlyValues(value: Boolean) {
+        preferenceAccessor.yearlyDashboardValues = value
+    }
+
+    val extendedPreferences
+        get() = preferenceAccessor.extendedPreferencesFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.extendedPreferences
+        )
+
+    fun setExtendedPreferences(value: Boolean) {
+        preferenceAccessor.extendedPreferences = value
+    }
+}
