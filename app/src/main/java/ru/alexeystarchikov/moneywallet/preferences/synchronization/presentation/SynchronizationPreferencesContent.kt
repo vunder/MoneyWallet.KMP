@@ -22,15 +22,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import java.util.Date
 
 @Composable
 fun SynchronizationPreferencesContent(
     viewModel: SynchronizationPreferencesViewModel,
+    onLogScreen: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -122,6 +123,10 @@ fun SynchronizationPreferencesContent(
                 PrefsDivider()
 
                 SyncStatusComponent(snackbarHostState, viewModel)
+
+                val extendedPreferences by viewModel.extendedPreferences.collectAsState()
+                if (extendedPreferences)
+                    SyncLogComponent { onLogScreen() }
 
                 PrefsDivider()
 

@@ -6,7 +6,6 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
@@ -26,8 +25,8 @@ import androidx.work.WorkInfo
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.Calendar
@@ -41,7 +40,6 @@ fun SyncStatusComponent(
     viewModel: SynchronizationPreferencesViewModel
 ) {
     val lastStatus by viewModel.latestStatusFlow.collectAsState(initial = null)
-    val extendedPreferences by viewModel.extendedPreferences.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
 
@@ -116,17 +114,6 @@ fun SyncStatusComponent(
             }
         )
     }
-
-    if (extendedPreferences)
-        SyncLogComponent {
-            ///TODO: Show sync log
-            coroutineScope.launch {
-                snackbarHostState.showSnackbar(
-                    message = "need to show log!!!",
-                    duration = SnackbarDuration.Long
-                )
-            }
-        }
 }
 
 @OptIn(ExperimentalAnimationGraphicsApi::class)
@@ -170,15 +157,6 @@ fun LastSyncStatusComponent(
     )
 }
 
-@Composable
-fun SyncLogComponent(onClick: () -> Unit) {
-    SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_view_sync_log),
-        icon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-        onClick = onClick
-    )
-}
-
 @Preview
 @Composable
 fun PreviewRunSyncComponent() {
@@ -203,13 +181,5 @@ fun PreviewLastSyncStatusComponent() {
             status = "foo",
             onClick = {}
         )
-    }
-}
-
-@Preview
-@Composable
-fun PreviewSyncLogComponent() {
-    AppTheme {
-        SyncLogComponent {}
     }
 }

@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialog
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -280,8 +281,13 @@ fun PreferencesNavigation(
         composable(route = PrefsScreen.SynchronizationScreen.route) {
             SynchronizationPreferencesContent(
                 syncViewModel,
+                onLogScreen = {navController.navigate(PrefsScreen.SynchronizationLogScreen.route)},
                 onGoBack = onNavigateBack
             )
+        }
+
+        composable(route = PrefsScreen.SynchronizationLogScreen.route) {
+            SynchronizationLogScreen()
         }
 
         composable(route = PrefsScreen.SharedDataScreen.route) {
