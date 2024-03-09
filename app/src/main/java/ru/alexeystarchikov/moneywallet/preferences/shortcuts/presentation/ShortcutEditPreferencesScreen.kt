@@ -71,7 +71,7 @@ fun ShortcutEditPreferencesScreen(
             amountText = amountText,
             onAmountChangeRequest = {
                 onAmountChangeRequest(
-                    viewModel.getAmount(),
+                    viewModel.amount,
                     account?.currency?.id ?: emptyGuid()
                 )
             },

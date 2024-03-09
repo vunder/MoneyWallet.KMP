@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
-import android.os.Build
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -18,7 +17,6 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -41,8 +39,8 @@ class ShortcutEditViewModel @Inject constructor(
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
 
-    val shortText = savedStateHandle.get<String>("shortText") ?: ""
-    val longText = savedStateHandle.get<String>("longText") ?: ""
+    val shortText get() = savedStateHandle.get<String>("shortText") ?: ""
+    val longText get() = savedStateHandle.get<String>("longText") ?: ""
 
     //    val category = categoryId
 //        .flatMapLatest { id ->
@@ -92,11 +90,11 @@ class ShortcutEditViewModel @Inject constructor(
     val projectText = savedStateHandle.getStateFlow<UUID?>("projectId", null)
         .map { if (it != null) database.projectDao[it] else null }
         .map { it?.fullName }
-    val isConfirmed = savedStateHandle.get<Boolean>("confirmation") ?: false
-    val memoText = savedStateHandle.get<String>("memo") ?: ""
-    val contactText = savedStateHandle.get<String>("contact") ?: ""
+    val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
+    val memoText get() = savedStateHandle.get<String>("memo") ?: ""
+    val contactText get() = savedStateHandle.get<String>("contact") ?: ""
 
-    val tags = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
+    val tags get() = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
 
@@ -117,7 +115,8 @@ class ShortcutEditViewModel @Inject constructor(
         info.tags?.let { savedStateHandle["tags"] = it.toTypedArray() }
     }
 
-    fun getAmount(): BigDecimal = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
+    val amount: BigDecimal
+        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
 
@@ -145,9 +144,6 @@ class ShortcutEditViewModel @Inject constructor(
         memoText: String,
         contactText: String
     ) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1)
-            return
-
         val transaction = Transaction().apply {
             accountId = account.first().account.id
             amount = savedStateHandle["amount"] ?: BigDecimal.ZERO
