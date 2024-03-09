@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -138,7 +139,7 @@ class ShortcutEditViewModel @Inject constructor(
 
     fun setProjectId(value: UUID?) = savedStateHandle.set("projectId", value)
 
-    fun saveShortcut(
+    suspend fun saveShortcut(
         shortText: String,
         longText: String,
         memoText: String,
@@ -148,7 +149,7 @@ class ShortcutEditViewModel @Inject constructor(
             return
 
         val transaction = Transaction().apply {
-            accountId = savedStateHandle["accountId"] ?: emptyGuid()
+            accountId = account.first().account.id
             amount = savedStateHandle["amount"] ?: BigDecimal.ZERO
             categoryId = savedStateHandle["categoryId"]
             projectId = savedStateHandle["projectId"]

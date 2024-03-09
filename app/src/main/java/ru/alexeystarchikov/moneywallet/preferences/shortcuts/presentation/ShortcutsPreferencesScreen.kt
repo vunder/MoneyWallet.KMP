@@ -16,14 +16,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 
 @Composable
-fun ShortcutsPreferencesScreen(onNavigate: (String?) -> Unit) {
-    val viewmodel = hiltViewModel<ShortcutsViewModel>()
-    val shortcuts by viewmodel.shortcuts().collectAsState(initial = emptyList())
+fun ShortcutsPreferencesScreen(
+    viewModel: ShortcutsViewModel,
+    onNavigate: (String?) -> Unit
+) {
+    val shortcuts by viewModel.shortcuts().collectAsState(initial = emptyList())
     var itemToRemove by remember { mutableStateOf<ShortcutData?>(null) }
 
     Scaffold(
@@ -39,7 +40,7 @@ fun ShortcutsPreferencesScreen(onNavigate: (String?) -> Unit) {
             RemoveShortcutDialog(
                 shortcutName = itemToRemove!!.shortText,
                 onDismiss = { itemToRemove = null },
-                onSubmit = { viewmodel.removeShortcut(itemToRemove!!.id) }
+                onSubmit = { viewModel.removeShortcut(itemToRemove!!.id) }
             )
         }
 
@@ -53,19 +54,8 @@ fun ShortcutsPreferencesScreen(onNavigate: (String?) -> Unit) {
                     shortText = it.shortText,
                     longText = it.longText,
                     model = it.transaction,
-                    onClick = {
-                        onNavigate(it.id)
-//                        val data = viewmodel.getData(it.id)
-//                        if (data != null) {
-//                            val intent = Intent(localContext, ShortcutEditActivity::class.java)
-//                            ShortcutsHelper.setData(intent, data.transaction, data.tags)
-//                            ShortcutsHelper.setId(intent, it.id)
-//                            ShortcutsHelper.setShortTitle(intent, it.shortText)
-//                            ShortcutsHelper.setLongTitle(intent, it.longText)
-//                            localContext.startActivity(intent)
-//                        }
-                    },
-                    onLongClick = { viewmodel.pinShortcut(it.id) },
+                    onClick = { onNavigate(it.id) },
+                    onLongClick = { viewModel.pinShortcut(it.id) },
                     onDeleteClick = { itemToRemove = it }
                 )
             }

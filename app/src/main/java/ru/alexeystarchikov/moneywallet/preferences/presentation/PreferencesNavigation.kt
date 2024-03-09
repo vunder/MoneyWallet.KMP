@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
@@ -88,8 +89,9 @@ fun PreferencesNavigation(
             TransactionsPreferencesContent()
         }
 
-        composable(route = PrefsScreen.ShortcutsScreen.route) {
-            ShortcutsPreferencesScreen { shortcutId ->
+        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
+            val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
+            ShortcutsPreferencesScreen(shortcutsViewmodel) { shortcutId ->
                 navController.navigate(
                     if (shortcutId.isNullOrEmpty())
                         PrefsScreen.ShortcutEditScreen.route
@@ -109,6 +111,8 @@ fun PreferencesNavigation(
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
             val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
+            val shortcutsViewmodel =
+                hiltViewModel<ShortcutsViewModel>(navController.previousBackStackEntry!!)
 
             ShortcutEditPreferencesScreen(
                 viewModel = shortcutEditViewModel,
@@ -131,7 +135,10 @@ fun PreferencesNavigation(
                 onProjectSelectRequest = {
                     navController.navigate(PrefsScreen.ProjectSelectScreen.route)
                 },
-                onGoBack = { navController.popBackStack() }
+                onGoBack = {
+                    shortcutsViewmodel.refreshList()
+                    navController.popBackStack()
+                }
             )
         }
 

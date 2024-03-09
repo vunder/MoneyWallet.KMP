@@ -12,7 +12,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import java.math.BigDecimal
@@ -41,18 +43,21 @@ fun ShortcutEditPreferencesScreen(
     val tags = remember { mutableListOf(*viewModel.tags) }
     val allTags = viewModel.allTags.collectAsState()
 
+    val coroutineScope = rememberCoroutineScope()
     Scaffold(floatingActionButton = {
         FloatingActionButton(onClick = {
             if (shortText.value.isEmpty() || longText.value.isEmpty())
                 return@FloatingActionButton
 
-            viewModel.saveShortcut(
-                shortText.value,
-                longText.value,
-                memoText.value,
-                contactText.value
-            )
-            onGoBack()
+            coroutineScope.launch {
+                viewModel.saveShortcut(
+                    shortText.value,
+                    longText.value,
+                    memoText.value,
+                    contactText.value
+                )
+                onGoBack()
+            }
         }) {
             Icon(Icons.Default.Save, null)
         }

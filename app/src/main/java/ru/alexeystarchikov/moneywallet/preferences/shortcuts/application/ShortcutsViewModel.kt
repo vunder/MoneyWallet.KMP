@@ -6,11 +6,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
@@ -28,12 +29,11 @@ class ShortcutsViewModel @Inject constructor(
         val result = ArrayList<ShortcutData>()
         for (item in data) {
             val account =
-                database.accountRepo.getWithCurrency(item.transaction.accountId) ?: continue
-            val otherAccount = if (item.transaction.otherTransactionId != null)
-                database.accountDao[database.transactionDao[item.transaction.otherTransactionId!!]?.accountId
-                    ?: emptyGuid()]
-            else
-                null
+                database.accountRepo.getWithCurrency(item.transaction.accountId)
+                    ?: AccountWithCurrency().apply {
+                        account = Account()
+                        currency = Currency.UNKNOWN
+                    }
             val amountText = account.currency.amountToText(item.transaction.amount)
             val shortcut = ShortcutData(
                 item.id,
@@ -65,9 +65,7 @@ class ShortcutsViewModel @Inject constructor(
                     accountType = account.account.type,
                     receiverName = database.receiverDao[item.transaction.receiverId]?.name,
                     categoryName = database.categoryDao[item.transaction.categoryId]?.name,
-                    projectName = database.projectDao[item.transaction.projectId]?.name,
-                    otherAccountName = otherAccount?.name,
-                    otherAccountType = otherAccount?.type
+                    projectName = database.projectDao[item.transaction.projectId]?.name
                 )
             )
             result.add(shortcut)
@@ -76,8 +74,6 @@ class ShortcutsViewModel @Inject constructor(
         return@map result
     }
 
-    fun getData(id: String): ShortcutsInfo? = provider.getShortcuts().firstOrNull { it.id == id }
-
     fun pinShortcut(id: String) = provider.pin(id)
 
     fun removeShortcut(id: String) {
@@ -85,5 +81,5 @@ class ShortcutsViewModel @Inject constructor(
         refreshList()
     }
 
-    private fun refreshList() = _updatesFlow.update { it + 1 }
+    fun refreshList() = _updatesFlow.update { it + 1 }
 }
