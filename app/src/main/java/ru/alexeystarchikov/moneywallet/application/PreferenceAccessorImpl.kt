@@ -592,6 +592,17 @@ class PreferenceAccessorImpl(
     override fun resetLastUsedCategory() =
         _preferences.edit { remove(PreferencesHelper.LAST_USED_CATEGORY_ID) }
 
+    override var lastUsedTransferAccountId: UUID
+        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID)
+        set(value) {
+            _preferences.edit {
+                putUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID, value)
+            }
+        }
+
+    override fun resetLastUsedTransferAccount() =
+        _preferences.edit { remove(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID) }
+
     override var lastUsedAccountId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
         set(value) {
@@ -599,9 +610,6 @@ class PreferenceAccessorImpl(
                 putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, value)
             }
         }
-
-    override fun resetLastUsedAccount() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
 
     override var accountsOrder: List<UUID>
         get() {

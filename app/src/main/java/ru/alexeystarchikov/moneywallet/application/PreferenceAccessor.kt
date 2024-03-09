@@ -109,8 +109,9 @@ interface PreferenceAccessor {
 
     var lastUsedCategoryId: UUID
     fun resetLastUsedCategory()
+    var lastUsedTransferAccountId: UUID
+    fun resetLastUsedTransferAccount()
     var lastUsedAccountId: UUID
-    fun resetLastUsedAccount()
     var accountsOrder: List<UUID>
     val accountsOrderFlow: Flow<List<UUID>>
     var budgetsOrder: List<UUID>

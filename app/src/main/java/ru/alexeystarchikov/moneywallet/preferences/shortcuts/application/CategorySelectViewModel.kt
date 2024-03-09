@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -63,6 +64,16 @@ class CategorySelectViewModel @Inject constructor(
             .map { it.toImmutableList() }
 
     fun setFilter(value: String) = _filterFlow.update { value }
+
+    fun setLastUsedCategoryId(value: UUID) {
+        preferenceAccessor.resetLastUsedTransferAccount()
+        preferenceAccessor.lastUsedCategoryId = value
+    }
+
+    fun setLastUsedTransferAccountId(value: UUID) {
+        preferenceAccessor.resetLastUsedCategory()
+        preferenceAccessor.lastUsedTransferAccountId = value
+    }
 
     private fun filterCategories(
         categories: List<CategoryWithLevel>,

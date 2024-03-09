@@ -47,6 +47,7 @@ object PreferencesHelper {
     const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val LAST_USED_CATEGORY_ID = "last_used_category_id"
+    const val LAST_USED_TRANSFER_ACCOUNT_ID = "last_used_transfer_account_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"
     const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"

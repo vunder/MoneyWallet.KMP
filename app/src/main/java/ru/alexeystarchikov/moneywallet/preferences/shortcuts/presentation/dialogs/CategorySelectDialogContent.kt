@@ -48,11 +48,12 @@ fun CategorySelectDialogContent(
     onAccountSelected: (UUID) -> Unit
 ) {
     val categories by viewModel.categories.collectAsState(initial = emptyList<CategoryWithLevel>().toImmutableList())
-    val accounts by viewModel.accounts.collectAsState(initial = emptyList<AccountWithCurrency>().toImmutableList())
+//    val accounts by viewModel.accounts.collectAsState(initial = emptyList<AccountWithCurrency>().toImmutableList())
 
     CategorySelectDialogContentInternal(
         categories = categories,
-        accounts = accounts,
+//        accounts = accounts,
+        accounts = emptyList<AccountWithCurrency>().toImmutableList(),
         onQueryChange = { viewModel.setFilter(it) },
         onCategorySelected = onCategorySelected,
         onAccountSelected = onAccountSelected
