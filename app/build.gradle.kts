@@ -172,7 +172,6 @@ android {
         }
     }
     buildFeatures {
-        dataBinding = true
         //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
         viewBinding = true
         compose = true
