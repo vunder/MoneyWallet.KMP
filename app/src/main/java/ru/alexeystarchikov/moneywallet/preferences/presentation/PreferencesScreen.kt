@@ -76,7 +76,9 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                                                 R.string.prefs_shortcuts_create
                                             else
                                                 R.string.prefs_shortcuts_edit
-                                        } else
+                                        } else if (entry.destination.route?.startsWith(PrefsScreen.SecurityPinEnterScreen.route) == true)
+                                            R.string.prefs_security
+                                        else
                                             R.string.prefs_activity_title
                                     }
                                 }
