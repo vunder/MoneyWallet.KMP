@@ -18,6 +18,11 @@ sealed class PrefsScreen(val route: String) {
             append(route)
             append("?mode=${PinEnterMode.AskToDisable}")
         }
+
+        fun change() = buildString {
+            append(route)
+            append("?mode=${PinEnterMode.Update}")
+        }
     }
 
     data object ApplicationScreen : PrefsScreen("prefs-application")

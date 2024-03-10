@@ -24,41 +24,93 @@ fun PinEnterScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val keyboardController = LocalSoftwareKeyboardController.current
-    var pinMode by remember { mutableStateOf(PinInputMode.New) }
     val pinsNotEqualError = stringResource(id = R.string.prefs_security_pins_not_equal)
     val pinIncorrectError = stringResource(id = R.string.prefs_security_incorrect_pin)
-    if (mode == PinEnterMode.Create) {
-        var newPinValue by remember { mutableStateOf("") }
-        var newPinConfirmedValue by remember { mutableStateOf("") }
 
-        PinInputComponent(mode = pinMode) {
-            keyboardController?.hide()
-            if (newPinValue.isEmpty()) {
-                newPinValue = it
-                pinMode = PinInputMode.Confirm
-            } else if (newPinConfirmedValue.isEmpty()) {
-                newPinConfirmedValue = it
-                if (newPinValue != newPinConfirmedValue) {
-                    newPinValue = ""
-                    newPinConfirmedValue = ""
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(pinsNotEqualError)
+    when (mode) {
+        PinEnterMode.Create -> {
+            var pinMode by remember { mutableStateOf(PinInputMode.New) }
+            var newPinValue by remember { mutableStateOf("") }
+            var newPinConfirmedValue by remember { mutableStateOf("") }
+
+            PinInputComponent(mode = pinMode) {
+                keyboardController?.hide()
+                if (newPinValue.isEmpty()) {
+                    newPinValue = it
+                    pinMode = PinInputMode.Confirm
+                } else if (newPinConfirmedValue.isEmpty()) {
+                    newPinConfirmedValue = it
+                    if (newPinValue != newPinConfirmedValue) {
+                        newPinValue = ""
+                        newPinConfirmedValue = ""
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(pinsNotEqualError)
+                        }
+                        pinMode = PinInputMode.New
+                    } else {
+                        onEnter(newPinValue)
                     }
-                    pinMode = PinInputMode.New
-                } else {
-                    onEnter(newPinValue)
                 }
             }
         }
-    } else if (mode == PinEnterMode.AskToDisable) {
-        PinInputComponent(mode = PinInputMode.Enter) {
-            if (isCorrect(it))
-                onEnter("xxxx")
-            else {
-                keyboardController?.hide()
-                coroutineScope.launch {
-                    snackbarHostState.showSnackbar(pinIncorrectError)
+
+        PinEnterMode.AskToDisable -> {
+            PinInputComponent(mode = PinInputMode.Enter) {
+                if (isCorrect(it))
+                    onEnter("xxxx")
+                else {
+                    keyboardController?.hide()
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(pinIncorrectError)
+                    }
                 }
+            }
+        }
+
+        PinEnterMode.Update -> {
+            var pinMode by remember { mutableStateOf(PinInputMode.Enter) }
+            var pinAsked by remember { mutableStateOf(false) }
+            var newPinValue by remember { mutableStateOf("") }
+            var newPinConfirmedValue by remember { mutableStateOf("") }
+
+            PinInputComponent(mode = pinMode) {
+                keyboardController?.hide()
+                if (!pinAsked) {
+                    if (isCorrect(it)) {
+                        pinMode = PinInputMode.New
+                        pinAsked = true
+                    } else {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(pinIncorrectError)
+                        }
+                    }
+                } else if (newPinValue.isEmpty()) {
+                    newPinValue = it
+                    pinMode = PinInputMode.Confirm
+                } else if (newPinConfirmedValue.isEmpty()) {
+                    newPinConfirmedValue = it
+                    if (newPinValue != newPinConfirmedValue) {
+                        newPinValue = ""
+                        newPinConfirmedValue = ""
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(pinsNotEqualError)
+                        }
+                        pinMode = PinInputMode.New
+                    } else {
+                        onEnter(newPinValue)
+                    }
+                }
+            }
+        }
+
+        PinEnterMode.Ask -> {
+            PinInputComponent(mode = PinInputMode.Enter) {
+                if (isCorrect(it))
+                    onEnter(it)
+                else
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(pinIncorrectError)
+                    }
             }
         }
     }

@@ -106,7 +106,8 @@ fun PreferencesNavigation(
                         navController.navigate(PrefsScreen.SecurityPinEnterScreen.setupNewPin())
                     else
                         navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
-                }
+                },
+                onChangePin = {navController.navigate(PrefsScreen.SecurityPinEnterScreen.change())}
             )
         }
 

@@ -24,7 +24,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SecurityPreferencesScreen(
     viewModel: SecurityPreferencesViewModel,
-    onSecurityEnableChanged: (Boolean) -> Unit
+    onSecurityEnableChanged: (Boolean) -> Unit,
+    onChangePin: () -> Unit
 ) {
     val passwordProtection = viewModel.passwordProtection.collectAsState()
     val lockInBackground = viewModel.lockInBackground.collectAsState()
@@ -44,7 +45,8 @@ fun SecurityPreferencesScreen(
         )
 
         ChangePinComponent(
-            enabled = passwordProtection
+            enabled = passwordProtection,
+            onClick = onChangePin
         )
 
         when (status) {
@@ -107,12 +109,13 @@ fun PasswordProtectionComponent(
 
 @Composable
 fun ChangePinComponent(
-    enabled: State<Boolean>
+    enabled: State<Boolean>,
+    onClick: () -> Unit
 ) {
     SettingsClickable(
         name = stringResource(id = R.string.prefs_security_change_pin),
         enabled = enabled.value,
-        onClick = {}
+        onClick = onClick
     )
 }
 
@@ -179,7 +182,8 @@ private fun PreviewPasswordProtectionComponent() {
 private fun PreviewChangePinComponent() {
     AppTheme {
         ChangePinComponent(
-            enabled = remember { mutableStateOf(true) }
+            enabled = remember { mutableStateOf(true) },
+            onClick = {}
         )
     }
 }
