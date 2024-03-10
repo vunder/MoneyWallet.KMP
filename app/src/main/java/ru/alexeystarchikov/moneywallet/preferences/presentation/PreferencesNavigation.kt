@@ -119,7 +119,10 @@ fun PreferencesNavigation(
             val securityPreferencesViewModel =
                 hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
 
-            PinEnterScreen(mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: ""))
+            PinEnterScreen(
+                mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: ""),
+                onEnter = { }
+            )
         }
 
         composable(route = PrefsScreen.ApplicationScreen.route) {

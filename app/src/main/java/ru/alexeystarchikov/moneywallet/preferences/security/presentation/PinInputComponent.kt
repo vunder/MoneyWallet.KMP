@@ -17,11 +17,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -30,31 +33,48 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun PinInputComponent(
-    isNewPin: Boolean,
+    mode: PinInputMode,
     onPinInput: (String) -> Unit
 ) {
     var otpValue by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+
+    SideEffect {
+        focusRequester.requestFocus()
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Spacer(modifier = Modifier.height(40.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(id = if (isNewPin) R.string.prefs_security_enter_new_pin else R.string.prefs_security_enter_pin),
+            text = stringResource(
+                id = when (mode) {
+                    PinInputMode.New -> R.string.prefs_security_enter_new_pin
+                    PinInputMode.Confirm -> R.string.prefs_security_confirm_pin
+                    PinInputMode.Enter -> R.string.prefs_security_enter_pin
+                }
+            ),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(modifier = Modifier.height(10.dp))
         BasicTextField(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
             value = otpValue,
             onValueChange = {
                 otpValue = it.filter { c -> c.isDigit() }
-                if (otpValue.length >= 4)
+                if (otpValue.length >= 4) {
                     onPinInput(otpValue.take(4))
+                    focusRequester.freeFocus()
+                    otpValue = ""
+                }
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.NumberPassword,
@@ -119,7 +139,7 @@ private fun CharView(
 private fun PreviewPinInputComponentEnterPin() {
     AppTheme {
         PinInputComponent(
-            isNewPin = false,
+            mode = PinInputMode.Enter,
             onPinInput = {}
         )
     }
@@ -130,7 +150,18 @@ private fun PreviewPinInputComponentEnterPin() {
 private fun PreviewPinInputComponentNewPin() {
     AppTheme {
         PinInputComponent(
-            isNewPin = true,
+            mode = PinInputMode.New,
+            onPinInput = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPinInputComponentConfirmPin() {
+    AppTheme {
+        PinInputComponent(
+            mode = PinInputMode.Confirm,
             onPinInput = {}
         )
     }
