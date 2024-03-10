@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import com.microsoft.appcenter.analytics.Analytics
 
-class AppTracerImpl:AppTracer {
+class AppTracerImpl : AppTracer {
     override fun event(name: String) {
         Analytics.trackEvent(name)
     }

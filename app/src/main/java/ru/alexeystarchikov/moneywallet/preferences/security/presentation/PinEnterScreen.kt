@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
@@ -24,8 +24,7 @@ fun PinEnterScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val keyboardController = LocalSoftwareKeyboardController.current
-    val pinsNotEqualError = stringResource(id = R.string.prefs_security_pins_not_equal)
-    val pinIncorrectError = stringResource(id = R.string.prefs_security_incorrect_pin)
+    val localContext = LocalContext.current
 
     when (mode) {
         PinEnterMode.Create -> {
@@ -44,7 +43,7 @@ fun PinEnterScreen(
                         newPinValue = ""
                         newPinConfirmedValue = ""
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(pinsNotEqualError)
+                            snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_pins_not_equal))
                         }
                         pinMode = PinInputMode.New
                     } else {
@@ -61,7 +60,7 @@ fun PinEnterScreen(
                 else {
                     keyboardController?.hide()
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar(pinIncorrectError)
+                        snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                     }
                 }
             }
@@ -81,7 +80,7 @@ fun PinEnterScreen(
                         pinAsked = true
                     } else {
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(pinIncorrectError)
+                            snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                         }
                     }
                 } else if (newPinValue.isEmpty()) {
@@ -93,7 +92,7 @@ fun PinEnterScreen(
                         newPinValue = ""
                         newPinConfirmedValue = ""
                         coroutineScope.launch {
-                            snackbarHostState.showSnackbar(pinsNotEqualError)
+                            snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_pins_not_equal))
                         }
                         pinMode = PinInputMode.New
                     } else {
@@ -109,7 +108,7 @@ fun PinEnterScreen(
                     onEnter(it)
                 else
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar(pinIncorrectError)
+                        snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                     }
             }
         }

@@ -1,24 +1,25 @@
 package ru.alexeystarchikov.moneywallet.preferences.application
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import javax.inject.Inject
 
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
-    private val tracer: AppTracer
+    private val tracer: AppTracer,
+    private val screenLogger: ScreenLogger
 ) : ViewModel() {
-    fun traceScreen(screenName: String) =
+    fun traceScreen(screenName: String) {
+        screenLogger.pageStart(screenName, screenName)
         tracer.event("PreferenceNavigation", mapOf("screen" to screenName))
+    }
 
     val extendedPreferences
         get() = preferenceAccessor.extendedPreferencesFlow.stateIn(

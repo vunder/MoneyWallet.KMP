@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import android.content.Context
 import android.os.Bundle
 import android.view.MenuItem
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import javax.inject.Inject
 
 @AndroidEntryPoint
-abstract class ComposableActivityBase : ComponentActivity() {
+abstract class ComposableActivityBase : FragmentActivity() {
     @Inject
     lateinit var screenLogger: ScreenLogger
 

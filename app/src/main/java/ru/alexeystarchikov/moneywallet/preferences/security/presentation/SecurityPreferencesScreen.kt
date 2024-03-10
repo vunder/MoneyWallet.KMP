@@ -1,19 +1,24 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
 import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -32,11 +37,11 @@ fun SecurityPreferencesScreen(
     val useBiometric = viewModel.useBiometric.collectAsState()
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val localContext = LocalContext.current
-    val status = remember(localContext) {
-        val biometricManager = BiometricManager.from(localContext)
-        biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-    }
+    val localContext = LocalContext.current as FragmentActivity
+    val biometricManager = remember { BiometricManager.from(localContext) }
+    val status =
+        remember { biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
+    val coroutineScope = rememberCoroutineScope()
 
     Column(modifier = Modifier.fillMaxSize()) {
         PasswordProtectionComponent(
@@ -51,11 +56,48 @@ fun SecurityPreferencesScreen(
 
         when (status) {
             BiometricManager.BIOMETRIC_SUCCESS -> {
+                val biometricPrompt = remember {
+                    BiometricPrompt(
+                        localContext,
+                        object : BiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                                super.onAuthenticationSucceeded(result)
+                                viewModel.setUseBiometric(true)
+                            }
+
+                            override fun onAuthenticationError(
+                                errorCode: Int, errString: CharSequence
+                            ) {
+                                super.onAuthenticationError(errorCode, errString)
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(errString.toString())
+                                }
+                                viewModel.setUseBiometric(false)
+                            }
+                        })
+                }
+
                 FingerprintsComponent(
                     value = useBiometric,
                     enabled = passwordProtection,
-                    onChange = viewModel::setUseBiometric
+                    onChange = {
+                        if (it) {
+                            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                                .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
+                                .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
+                                .setNegativeButtonText(localContext.getString(R.string.dialog_cancel))
+                                .build()
+                            biometricPrompt.authenticate(promptInfo)
+                        } else
+                            viewModel.setUseBiometric(false)
+                    }
                 )
+
+                DisposableEffect(Unit) {
+                    onDispose {
+                        biometricPrompt.cancelAuthentication()
+                    }
+                }
             }
 
             BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE, BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
