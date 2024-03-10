@@ -119,9 +119,29 @@ fun PreferencesNavigation(
             val securityPreferencesViewModel =
                 hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
 
+            val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
             PinEnterScreen(
-                mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: ""),
-                onEnter = { }
+                mode = mode,
+                isCorrect = securityPreferencesViewModel::isCorrectPin,
+                onEnter = {
+                    if (it.isNotBlank()) {
+                        when (mode) {
+                            PinEnterMode.Create -> {
+                                securityPreferencesViewModel.setPin(it)
+                                securityPreferencesViewModel.setPasswordProtection(true)
+                            }
+
+                            PinEnterMode.AskToDisable ->
+                                securityPreferencesViewModel.setPasswordProtection(false)
+
+                            PinEnterMode.Update ->
+                                securityPreferencesViewModel.setPin(it)
+
+                            else -> {}
+                        }
+                    }
+                    navController.popBackStack()
+                }
             )
         }
 

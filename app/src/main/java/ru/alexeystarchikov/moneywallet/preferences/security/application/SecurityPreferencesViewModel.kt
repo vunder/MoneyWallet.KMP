@@ -48,5 +48,9 @@ class SecurityPreferencesViewModel @Inject constructor(
         preferenceAccessor.lockInBackground = value
     }
 
-    var pin = preferenceAccessor.passwordPin
+    fun setPin(value: String) {
+        preferenceAccessor.passwordPin = value
+    }
+
+    fun isCorrectPin(value: String) = preferenceAccessor.passwordPin == value
 }
