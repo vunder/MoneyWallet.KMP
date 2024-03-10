@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -23,8 +22,10 @@ import ru.alexeystarchikov.moneywallet.preferences.security.application.Security
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun SecurityPreferencesScreen() {
-    val viewModel = hiltViewModel<SecurityPreferencesViewModel>()
+fun SecurityPreferencesScreen(
+    viewModel: SecurityPreferencesViewModel,
+    onSecurityEnableChanged: (Boolean) -> Unit
+) {
     val passwordProtection = viewModel.passwordProtection.collectAsState()
     val lockInBackground = viewModel.lockInBackground.collectAsState()
     val useBiometric = viewModel.useBiometric.collectAsState()
@@ -39,7 +40,7 @@ fun SecurityPreferencesScreen() {
     Column(modifier = Modifier.fillMaxSize()) {
         PasswordProtectionComponent(
             value = passwordProtection,
-            onChange = viewModel::setPasswordProtection
+            onChange = onSecurityEnableChanged
         )
 
         ChangePinComponent(

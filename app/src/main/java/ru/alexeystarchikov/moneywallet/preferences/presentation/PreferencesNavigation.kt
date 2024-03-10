@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -15,7 +16,6 @@ import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
@@ -26,6 +26,9 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.Co
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
+import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
@@ -93,8 +96,30 @@ fun PreferencesNavigation(
             }
         }
 
-        composable(route = PrefsScreen.SecurityScreen.route) {
-            SecurityPreferencesScreen()
+        composable(route = PrefsScreen.SecurityScreen.route) { backStackEntry ->
+            val securityPreferencesViewModel =
+                hiltViewModel<SecurityPreferencesViewModel>(backStackEntry)
+            SecurityPreferencesScreen(
+                viewModel = securityPreferencesViewModel,
+                onSecurityEnableChanged = { enableSecurity ->
+                    if (enableSecurity)
+                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.setupNewPin())
+                    else
+                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
+                }
+            )
+        }
+
+        composable(
+            route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",
+            arguments = listOf(navArgument("mode") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val securityScreenEntry =
+                remember(backStackEntry) { navController.getBackStackEntry(PrefsScreen.SecurityScreen.route) }
+            val securityPreferencesViewModel =
+                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
+
+            PinEnterScreen(mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: ""))
         }
 
         composable(route = PrefsScreen.ApplicationScreen.route) {
@@ -112,7 +137,7 @@ fun PreferencesNavigation(
                     if (shortcutId.isNullOrEmpty())
                         PrefsScreen.ShortcutEditScreen.route
                     else
-                        PrefsScreen.ShortcutEditScreen.route + "?shortcutId=$shortcutId"
+                        PrefsScreen.ShortcutEditScreen.edit(shortcutId)
                 )
             }
         }
@@ -133,11 +158,7 @@ fun PreferencesNavigation(
             ShortcutEditPreferencesScreen(
                 viewModel = shortcutEditViewModel,
                 onAmountChangeRequest = { amount, currencyId ->
-                    navController.navigate(buildString {
-                        append(PrefsScreen.AmountSelectScreen.route)
-                        append("?amount=$amount")
-                        append("&currencyId=${currencyId.asString()}")
-                    })
+                    navController.navigate(PrefsScreen.AmountSelectScreen.input(amount, currencyId))
                 },
                 onCategoryChangeRequest = {
                     navController.navigate(PrefsScreen.CategorySelectScreen.route)
@@ -281,7 +302,7 @@ fun PreferencesNavigation(
         composable(route = PrefsScreen.SynchronizationScreen.route) {
             SynchronizationPreferencesContent(
                 syncViewModel,
-                onLogScreen = {navController.navigate(PrefsScreen.SynchronizationLogScreen.route)},
+                onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) },
                 onGoBack = onNavigateBack
             )
         }
