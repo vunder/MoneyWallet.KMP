@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
 import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,7 +24,7 @@ fun PinEnterScreen(
     mode: PinEnterMode,
     isCorrect: (String) -> Boolean,
     onEnter: (String) -> Unit,
-    useBiometrics: Boolean = false
+    useBiometrics: Boolean
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
@@ -29,8 +32,31 @@ fun PinEnterScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val localContext = LocalContext.current as FragmentActivity
     val biometricManager = remember { BiometricManager.from(localContext) }
-    val status =
-        remember { biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
+    val biometricsAccessible =
+        remember { useBiometrics && biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS }
+
+    val biometricPrompt = remember {
+        BiometricPrompt(
+            localContext,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    onEnter("xxx")
+                }
+
+                override fun onAuthenticationError(
+                    errorCode: Int, errString: CharSequence
+                ) {
+                    super.onAuthenticationError(errorCode, errString)
+                    if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON)
+                        keyboardController?.show()
+                    else
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(errString.toString())
+                        }
+                }
+            })
+    }
 
     when (mode) {
         PinEnterMode.Create -> {
@@ -59,17 +85,25 @@ fun PinEnterScreen(
                         }
                     }
                 },
-                useBiometrics = false,
-                onBiometricsClick = {}
+                showBiometricButton = false,
+                onBiometricClick = {}
             )
         }
 
         PinEnterMode.AskToDisable -> {
+            val promptInfo = remember {
+                BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
+                    .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
+                    .setNegativeButtonText(localContext.getString(R.string.prefs_security_enter_pin))
+                    .build()
+            }
+
             PinInputComponent(
                 mode = PinInputMode.Enter,
                 onPinInput = {
                     if (isCorrect(it))
-                        onEnter("xxxx")
+                        onEnter("xxx")
                     else {
                         keyboardController?.hide()
                         coroutineScope.launch {
@@ -77,9 +111,16 @@ fun PinEnterScreen(
                         }
                     }
                 },
-                useBiometrics = false,
-                onBiometricsClick = {}
+                showBiometricButton = biometricsAccessible,
+                onBiometricClick = {
+                    if (biometricsAccessible)
+                        biometricPrompt.authenticate(promptInfo)
+                }
             )
+            LaunchedEffect(true) {
+                if (biometricsAccessible)
+                    biometricPrompt.authenticate(promptInfo)
+            }
         }
 
         PinEnterMode.Update -> {
@@ -118,12 +159,20 @@ fun PinEnterScreen(
                         }
                     }
                 },
-                useBiometrics = false,
-                onBiometricsClick = {}
+                showBiometricButton = false,
+                onBiometricClick = {}
             )
         }
 
         PinEnterMode.Ask -> {
+            val promptInfo = remember {
+                BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
+                    .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
+                    .setNegativeButtonText(localContext.getString(R.string.dialog_cancel))
+                    .build()
+            }
+
             PinInputComponent(
                 mode = PinInputMode.Enter,
                 onPinInput = {
@@ -134,9 +183,22 @@ fun PinEnterScreen(
                             snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                         }
                 },
-                useBiometrics = false,
-                onBiometricsClick = {}
+                showBiometricButton = biometricsAccessible,
+                onBiometricClick = {
+                    if (biometricsAccessible)
+                        biometricPrompt.authenticate(promptInfo)
+                }
             )
+            LaunchedEffect(true) {
+                if (biometricsAccessible)
+                    biometricPrompt.authenticate(promptInfo)
+            }
+        }
+    }
+
+    DisposableEffect(biometricPrompt) {
+        onDispose {
+            biometricPrompt.cancelAuthentication()
         }
     }
 }

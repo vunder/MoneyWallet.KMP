@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
+import android.util.Log
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -56,32 +56,31 @@ fun SecurityPreferencesScreen(
 
         when (status) {
             BiometricManager.BIOMETRIC_SUCCESS -> {
-                val biometricPrompt = remember {
-                    BiometricPrompt(
-                        localContext,
-                        object : BiometricPrompt.AuthenticationCallback() {
-                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                                super.onAuthenticationSucceeded(result)
-                                viewModel.setUseBiometric(true)
-                            }
-
-                            override fun onAuthenticationError(
-                                errorCode: Int, errString: CharSequence
-                            ) {
-                                super.onAuthenticationError(errorCode, errString)
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(errString.toString())
-                                }
-                                viewModel.setUseBiometric(false)
-                            }
-                        })
-                }
-
                 FingerprintsComponent(
                     value = useBiometric,
                     enabled = passwordProtection,
                     onChange = {
+                        Log.d("", "FingerprintsComponent change $it")
                         if (it) {
+                            val biometricPrompt = BiometricPrompt(
+                                localContext,
+                                object : BiometricPrompt.AuthenticationCallback() {
+                                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                                        super.onAuthenticationSucceeded(result)
+                                        viewModel.setUseBiometric(true)
+                                    }
+
+                                    override fun onAuthenticationError(
+                                        errorCode: Int, errString: CharSequence
+                                    ) {
+                                        super.onAuthenticationError(errorCode, errString)
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(errString.toString())
+                                        }
+                                        Log.d("", "security component $errorCode $errString")
+                                        viewModel.setUseBiometric(false)
+                                    }
+                                })
                             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                                 .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
                                 .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
@@ -92,12 +91,6 @@ fun SecurityPreferencesScreen(
                             viewModel.setUseBiometric(false)
                     }
                 )
-
-                DisposableEffect(Unit) {
-                    onDispose {
-                        biometricPrompt.cancelAuthentication()
-                    }
-                }
             }
 
             BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE, BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {

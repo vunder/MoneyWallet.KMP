@@ -107,7 +107,7 @@ fun PreferencesNavigation(
                     else
                         navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
                 },
-                onChangePin = {navController.navigate(PrefsScreen.SecurityPinEnterScreen.change())}
+                onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
             )
         }
 
@@ -132,8 +132,10 @@ fun PreferencesNavigation(
                                 securityPreferencesViewModel.setPasswordProtection(true)
                             }
 
-                            PinEnterMode.AskToDisable ->
+                            PinEnterMode.AskToDisable -> {
                                 securityPreferencesViewModel.setPasswordProtection(false)
+                                securityPreferencesViewModel.setUseBiometric(false)
+                            }
 
                             PinEnterMode.Update ->
                                 securityPreferencesViewModel.setPin(it)
@@ -142,7 +144,8 @@ fun PreferencesNavigation(
                         }
                     }
                     navController.popBackStack()
-                }
+                },
+                useBiometrics = securityPreferencesViewModel.useBiometricValue
             )
         }
 

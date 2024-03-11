@@ -31,6 +31,7 @@ class SecurityPreferencesViewModel @Inject constructor(
                 SharingStarted.Lazily,
                 preferenceAccessor.useBiometric
             )
+    val useBiometricValue get() = preferenceAccessor.useBiometric
 
     fun setUseBiometric(value: Boolean) {
         preferenceAccessor.useBiometric = value
