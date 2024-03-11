@@ -91,7 +91,7 @@ fun PinInputComponent(
             decorationBox = {
                 Row(horizontalArrangement = Arrangement.Center) {
                     repeat(4) { index ->
-                        CharView(
+                        PinCharComponent(
                             index = index,
                             text = otpValue
                         )
