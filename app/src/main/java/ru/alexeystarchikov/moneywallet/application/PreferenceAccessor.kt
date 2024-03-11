@@ -106,6 +106,7 @@ interface PreferenceAccessor {
     val proVersionStatus: PurchaseStatus
     val isProVersion: Boolean
     val isProVersionFlow: Flow<Boolean>
+    fun fulfillProVersion(fulfilled: Boolean)
 
     var lastUsedCategoryId: UUID
     fun resetLastUsedCategory()

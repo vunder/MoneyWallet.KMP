@@ -32,6 +32,7 @@ class PreferencesViewModel @Inject constructor(
         get() = preferenceAccessor.isProVersionFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.extendedPreferences
+            preferenceAccessor.isProVersion
         )
+    val isProVersionValue get() = preferenceAccessor.isProVersion
 }

@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -580,6 +581,16 @@ class PreferenceAccessorImpl(
         get() = proVersionStatus == PurchaseStatus.Purchased
     override val isProVersionFlow: Flow<Boolean>
         get() = _proVersionStatusFlow.map { proVersionStatus == PurchaseStatus.Purchased }
+
+    override fun fulfillProVersion(fulfilled: Boolean) {
+        _preferences.edit {
+            putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, fulfilled)
+            if (fulfilled)
+                putLong(PreferencesHelper.PRO_VERSION_LAST_CHECK, Date().time)
+            else
+                remove(PreferencesHelper.PRO_VERSION_LAST_CHECK)
+        }
+    }
 
     override var lastUsedCategoryId: UUID
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)

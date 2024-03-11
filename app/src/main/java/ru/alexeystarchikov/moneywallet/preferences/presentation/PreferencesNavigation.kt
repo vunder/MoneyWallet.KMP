@@ -1,11 +1,26 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,11 +29,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -60,12 +78,17 @@ fun PreferencesNavigation(
     val isProVersion by viewModel.isProVersion.collectAsState()
     val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
     val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
+    val billingHelper = LocalBillingHelper.current
+    val snackbarHostStae = LocalSnackbarHostState.current
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         navController.currentBackStackEntryFlow
             .collect {
                 viewModel.traceScreen(it.destination.route ?: "")
             }
+        if (!isProVersion)
+            billingHelper.checkPurchase()
     }
 
     NavHost(
@@ -87,11 +110,26 @@ fun PreferencesNavigation(
                     PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
                     PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                     PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                    PreferenceScreen.SharedData -> navController.navigate(PrefsScreen.SharedDataScreen.route)
+                    PreferenceScreen.SharedData -> {
+                        if (isProVersion)
+                            navController.navigate(PrefsScreen.SharedDataScreen.route)
+                        else
+                        navController.navigate(
+                            PrefsScreen.UnavailableInFreeVersionScreen.feature("shared-data")
+                        )
+                    }
+
                     PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
                     PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
                     PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
-                    PreferenceScreen.Purchase -> {}
+                    PreferenceScreen.Purchase -> {
+                        if (viewModel.isProVersionValue)
+                            coroutineScope.launch {
+                                snackbarHostStae.showSnackbar("Already bought this")
+                            }
+                        else
+                            billingHelper.purchaseProVersion()
+                    }
                 }
             }
         }
@@ -351,6 +389,47 @@ fun PreferencesNavigation(
 
         composable(route = PrefsScreen.AboutScreen.route) {
             AppAboutContent()
+        }
+
+        dialog(
+            route = PrefsScreen.UnavailableInFreeVersionScreen.route + "?feature={feature}",
+            arguments = listOf(navArgument("feature") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val featureName = backStackEntry.arguments?.getString("feature")
+            Column(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    textAlign = TextAlign.Center,
+                    text = stringResource(id = R.string.prefs_purchase_unlock_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Spacer(modifier = Modifier.size(16.dp))
+                Text(
+                    textAlign = TextAlign.Justify,
+                    text = stringResource(id = R.string.prefs_purchase_unlock_shared_data)
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    TextButton(onClick = {
+                        billingHelper.purchaseProVersion()
+                        navController.popBackStack()
+                    }) {
+                        Text(text = stringResource(id = R.string.dialog_purchase))
+                    }
+                    TextButton(onClick = { navController.popBackStack() }) {
+                        Text(text = stringResource(id = R.string.dialog_no))
+                    }
+                }
+            }
         }
     }
 }

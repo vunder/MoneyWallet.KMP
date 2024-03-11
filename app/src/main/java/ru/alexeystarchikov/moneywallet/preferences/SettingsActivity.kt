@@ -7,19 +7,24 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import javax.inject.Inject
 import kotlin.math.pow
+
+val LocalBillingHelper =
+    staticCompositionLocalOf<BillingHelper> { error("No SnackbarHostState provided") }
 
 @AndroidEntryPoint
 class SettingsActivity :
@@ -28,7 +33,10 @@ class SettingsActivity :
     @Inject
     lateinit var tracer: AppTracer
 
-    private var _viewModel: PreferencesViewModel? = null
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
+    private var billingHelper: BillingHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +50,12 @@ class SettingsActivity :
         tracer.event("PreferenceNavigation", mapOf("screen" to "default"))
 
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+
+        billingHelper = BillingHelper(this).apply {
+            setOnPurchaseListener {
+                preferenceAccessor.fulfillProVersion(it)
+            }
+        }
     }
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
@@ -54,16 +68,21 @@ class SettingsActivity :
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
 
-//        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? SettingsFragment)
-//            ?.onNewIntent(intent)
+        billingHelper?.onNewIntent(intent)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        billingHelper?.onActivityResult(requestCode, data)
     }
 
     @Composable
     override fun ScreenContent() {
-        _viewModel = hiltViewModel()
-        PreferencesScreen(
-//            viewModel = _viewModel!!,
-            onNavigateBack = { onBackPressedDispatcher.onBackPressed() })
+        CompositionLocalProvider(LocalBillingHelper provides billingHelper!!) {
+            PreferencesScreen(
+                onNavigateBack = { onBackPressedDispatcher.onBackPressed() })
+        }
     }
 
     @SuppressLint("VisibleForTests")
