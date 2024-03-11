@@ -15,19 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -43,6 +40,11 @@ class AppAboutActivity : ComposableActivityBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tracer.event("AppAbout", mapOf("mode" to "activity"))
+        _billingHelper = BillingHelper(this).apply {
+            setOnPurchaseListener {
+                preferenceAccessor.fulfillProVersion(it)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -60,18 +62,6 @@ class AppAboutActivity : ComposableActivityBase() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
-        val viewModel = hiltViewModel<AppAboutViewModel>()
-        val localContext = LocalContext.current
-
-        LaunchedEffect(true) {
-            preferenceAccessor.proVersionStatus.let { status ->
-                if (status == PurchaseStatus.Unknown)
-                    createBillingClient(false) { viewModel.setPurchased(it) }
-                else
-                    viewModel.setPurchased(status == PurchaseStatus.Purchased)
-            }
-        }
-
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -88,25 +78,16 @@ class AppAboutActivity : ComposableActivityBase() {
                 )
             }
         ) { innerPaddings ->
+            val isProVersion by preferenceAccessor.isProVersionFlow.collectAsState(initial = preferenceAccessor.isProVersion)
+            val purchaseStatus by preferenceAccessor.proVersionStatusFlow.collectAsState(initial = preferenceAccessor.proVersionStatus)
             AppAboutContent(
                 modifier = Modifier.padding(innerPaddings),
-                onRequestPurchase = { createBillingClient(true, it) },
-                onRestorePurchase = { createBillingClient(false, it) }
+                isProVersion = isProVersion,
+                purchaseStatus = purchaseStatus,
+                isRussian = preferenceAccessor.isRussian,
+                onRequestPurchase = { _billingHelper?.checkPurchase() },
+                onRestorePurchase = { _billingHelper?.purchaseProVersion() }
             )
-        }
-    }
-
-    private fun createBillingClient(purchase: Boolean, onPurchaseStatus: (Boolean) -> Unit) {
-        _billingHelper = BillingHelper(this).apply {
-            setOnPurchaseListener {
-                PreferencesHelper.fulfillProVersion(this@AppAboutActivity, it)
-                onPurchaseStatus(it)
-                _billingHelper = null
-            }
-            if (purchase)
-                purchaseProVersion()
-            else
-                checkPurchase()
         }
     }
 

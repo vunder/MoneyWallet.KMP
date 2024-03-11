@@ -76,6 +76,7 @@ fun PreferencesNavigation(
     val viewModel = hiltViewModel<PreferencesViewModel>()
     val extendedPreferences by viewModel.extendedPreferences.collectAsState()
     val isProVersion by viewModel.isProVersion.collectAsState()
+    val proVersionStatus by viewModel.proVersionStatus.collectAsState()
     val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
     val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
     val billingHelper = LocalBillingHelper.current
@@ -114,9 +115,9 @@ fun PreferencesNavigation(
                         if (isProVersion)
                             navController.navigate(PrefsScreen.SharedDataScreen.route)
                         else
-                        navController.navigate(
-                            PrefsScreen.UnavailableInFreeVersionScreen.feature("shared-data")
-                        )
+                            navController.navigate(
+                                PrefsScreen.UnavailableInFreeVersionScreen.feature("shared-data")
+                            )
                     }
 
                     PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
@@ -388,7 +389,13 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.AboutScreen.route) {
-            AppAboutContent()
+            AppAboutContent(
+                isProVersion = isProVersion,
+                purchaseStatus = proVersionStatus,
+                isRussian = viewModel.isRussian,
+                onRequestPurchase = { billingHelper.checkPurchase() },
+                onRestorePurchase = { billingHelper.purchaseProVersion() }
+            )
         }
 
         dialog(

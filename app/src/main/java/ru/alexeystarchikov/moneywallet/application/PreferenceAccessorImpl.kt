@@ -577,6 +577,9 @@ class PreferenceAccessorImpl(
                 )
             ) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
         }
+    override val proVersionStatusFlow: Flow<PurchaseStatus>
+        get() = _proVersionStatusFlow.map { proVersionStatus }
+
     override val isProVersion: Boolean
         get() = proVersionStatus == PurchaseStatus.Purchased
     override val isProVersionFlow: Flow<Boolean>

@@ -19,8 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,30 +26,32 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun AppAboutContent(
     modifier: Modifier = Modifier,
-    onRequestPurchase: ((onPurchaseStatus: (Boolean) -> Unit) -> Unit)? = null,
-    onRestorePurchase: ((onPurchaseStatus: (Boolean) -> Unit) -> Unit)? = null
+    isProVersion: Boolean,
+    purchaseStatus: PurchaseStatus,
+    isRussian: Boolean,
+    onRequestPurchase: () -> Unit,
+    onRestorePurchase: () -> Unit
 ) {
-    val viewModel = hiltViewModel<AppAboutViewModel>()
     val localContext = LocalContext.current
 
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                AppAboutHelpers.sendEmail(localContext, viewModel.isProVersion)
+                AppAboutHelpers.sendEmail(localContext, isProVersion)
             }) {
                 Icon(Icons.Filled.Email, "")
             }
@@ -114,11 +114,10 @@ fun AppAboutContent(
                 }
 
                 // Purchase status
-                val purchasedStatus by viewModel.purchaseState.collectAsStateWithLifecycle()
                 PurchaseStatusComponent(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp),
-                    status = purchasedStatus,
-                    onClick = { onRequestPurchase?.invoke { viewModel.setPurchased(it) } }
+                    status = purchaseStatus,
+                    onClick = onRequestPurchase
                 )
 
                 // Icons
@@ -142,8 +141,7 @@ fun AppAboutContent(
                         .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    val fbVisible = remember { !viewModel.isRussian }
-                    if (fbVisible)
+                    if (isRussian)
                         Image(
                             modifier = Modifier
                                 .size(80.dp)
@@ -152,57 +150,40 @@ fun AppAboutContent(
                             painter = painterResource(R.drawable.social_fb),
                             contentDescription = null
                         )
-                    Image(
-                        modifier = Modifier
-                            .size(80.dp)
-                            .padding(end = 8.dp)
-                            .clickable { AppAboutHelpers.openVkPage(localContext) },
-                        painter = painterResource(R.drawable.social_vk),
-                        contentDescription = null
-                    )
+                    else
+                        Image(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .padding(end = 8.dp)
+                                .clickable { AppAboutHelpers.openVkPage(localContext) },
+                            painter = painterResource(R.drawable.social_vk),
+                            contentDescription = null
+                        )
                 }
             }
 
-            if (onRestorePurchase != null)
-                Button(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 16.dp, bottom = 16.dp),
-                    onClick = { onRestorePurchase { viewModel.setPurchased(it) } }
-                ) {
-                    Text(stringResource(R.string.prefs_about_restore_purchases))
-                }
+            Button(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, bottom = 16.dp),
+                onClick = onRestorePurchase
+            ) {
+                Text(stringResource(R.string.prefs_about_restore_purchases))
+            }
         }
     }
 }
 
+@PreviewLightDark
 @Composable
-fun PurchaseStatusComponent(
-    modifier: Modifier = Modifier,
-    status: PurchaseStatus,
-    onClick: (() -> Unit)?
-) {
-    Row(
-        modifier = modifier
-    ) {
-        Text(stringResource(R.string.prefs_about_purchase_caption))
-        val textColor = if (status == PurchaseStatus.Purchased)
-            MaterialTheme.colorScheme.onSurface
-        else
-            MaterialTheme.colorScheme.primary
-        Text(
-            modifier = Modifier
-                .padding(start = 8.dp)
-                .clickable(
-                    enabled = onClick != null && status != PurchaseStatus.Purchased,
-                    onClick = { onClick?.invoke() }
-                ),
-            color = textColor,
-            text = when (status) {
-                PurchaseStatus.Unknown -> "N/A"
-                PurchaseStatus.Purchased -> stringResource(R.string.prefs_about_purchase_status_true)
-                PurchaseStatus.NotPurchased -> stringResource(R.string.prefs_about_purchase_status_false)
-            }
+private fun PreviewAppAbout() {
+    AppTheme {
+        AppAboutContent(
+            isProVersion = true,
+            purchaseStatus = PurchaseStatus.Purchased,
+            isRussian = false,
+            onRequestPurchase = {},
+            onRestorePurchase = {}
         )
     }
 }
