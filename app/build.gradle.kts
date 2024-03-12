@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
+
+//    alias(libs.plugins.composeInvestigator)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
@@ -177,7 +179,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.9"
+        kotlinCompilerExtensionVersion = "1.5.10"
     }
     // Configuring release uploads
     playConfigs {
