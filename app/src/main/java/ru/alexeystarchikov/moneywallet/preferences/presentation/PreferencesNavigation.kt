@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.application.Security
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
+import ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation.SharedDataPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
@@ -378,6 +379,7 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.SharedDataScreen.route) {
+            SharedDataPreferencesScreen()
         }
 
         composable(route = PrefsScreen.NotificationsScreen.route) {
