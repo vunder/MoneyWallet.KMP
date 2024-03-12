@@ -43,9 +43,8 @@ fun SettingsClickable(
         }
         Column(modifier = Modifier.weight(1.0f)) {
             NameItem(text = name)
-            description?.let {
-                ValueItem(text = it)
-            }
+            if (!description.isNullOrEmpty())
+                ValueItem(text = description)
         }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Icon(

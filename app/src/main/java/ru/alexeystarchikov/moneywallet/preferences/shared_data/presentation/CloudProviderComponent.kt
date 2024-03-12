@@ -1,0 +1,63 @@
+package ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun CloudProviderComponent(
+    signedIn: Boolean,
+    noSubscribers: Boolean,
+    featureDisabled: Boolean
+) {
+    SettingsClickable(
+        name = if (signedIn)
+            stringResource(id = R.string.prefs_shared_data_cloud_provider) + " (OneDrive)"
+        else
+            stringResource(id = R.string.prefs_shared_data_cloud_provider),
+        description = when {
+            !signedIn -> stringResource(id = R.string.prefs_shared_data_messages_not_signed_in)
+            noSubscribers -> stringResource(id = R.string.prefs_shared_data_messages_no_subscribers)
+            featureDisabled -> stringResource(id = R.string.prefs_shared_data_messages_sync_disabled)
+            else -> null
+        }
+    ) {
+
+    }
+}
+
+
+@Preview
+@Composable
+private fun PreviewNotSigned() {
+    AppTheme {
+        CloudProviderComponent(signedIn = false, noSubscribers = false, featureDisabled = false)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSignedNoSubscribers() {
+    AppTheme {
+        CloudProviderComponent(signedIn = true, noSubscribers = true, featureDisabled = false)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSignedDisabled() {
+    AppTheme {
+        CloudProviderComponent(signedIn = true, noSubscribers = false, featureDisabled = true)
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSignedReady() {
+    AppTheme {
+        CloudProviderComponent(signedIn = true, noSubscribers = false, featureDisabled = false)
+    }
+}

@@ -19,9 +19,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SharedDataPreferencesContent() {
     Column(modifier = Modifier.fillMaxWidth()) {
-        SettingsClickable(name = stringResource(id = R.string.prefs_shared_data_cloud_provider)) {
-
-        }
+        CloudProviderComponent(signedIn = false, noSubscribers = false, featureDisabled = false)
 
         SettingsClickable(name = stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out)) {
 
