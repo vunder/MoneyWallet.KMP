@@ -136,12 +136,4 @@ interface PreferenceAccessor {
     val autoSendCrashReportsFlow: Flow<Boolean>
     var sendAnalytics: Boolean
     val sendAnalyticsFlow: Flow<Boolean>
-
-    // Shared Data
-    var sharedDataEnabled: Boolean
-    val sharedDataEnabledFlow: Flow<Boolean>
-    var sharedDataDeviceName: String?
-    val sharedDataDeviceNameFlow: Flow<String?>
-    var sharedDataSubscribers: List<String>
-    val sharedDataSubscribersFlow: Flow<List<String>>
 }

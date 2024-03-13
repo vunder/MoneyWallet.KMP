@@ -26,7 +26,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
-import java.util.regex.Pattern
 
 class PreferenceAccessorImpl(
     context: Context,
@@ -97,11 +96,6 @@ class PreferenceAccessorImpl(
     private val _showAccountGroupsFlow = MutableStateFlow(0)
 
     private val _proVersionStatusFlow = MutableStateFlow(0)
-
-    // Shared data
-    private val _sharedDataEnabledFlow = MutableStateFlow(0)
-    private val _sharedDataDeviceNameFlow = MutableStateFlow(0)
-    private val _sharedDataSubscribersFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -743,44 +737,6 @@ class PreferenceAccessorImpl(
             }
         }
 
-    override var sharedDataEnabled: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, value)
-            }
-        }
-    override val sharedDataEnabledFlow: Flow<Boolean>
-        get() = _sharedDataEnabledFlow.map { sharedDataEnabled }
-
-    override var sharedDataDeviceName: String?
-        get() = _preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, null)
-        set(value) {
-            _preferences.edit {
-                if (value.isNullOrEmpty())
-                    remove(PreferencesHelper.SHARED_DATA_DEVICE_NAME)
-                else
-                    putString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, value)
-            }
-        }
-    override val sharedDataDeviceNameFlow: Flow<String?>
-        get() = _sharedDataDeviceNameFlow.map { sharedDataDeviceName }
-
-    override var sharedDataSubscribers: List<String>
-        get() = _preferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, null)?.split(
-            Pattern.quote(",").toRegex()
-        ) ?: emptyList()
-        set(value) {
-            _preferences.edit {
-                if (value.isNotEmpty())
-                    putString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, value.joinToString(","))
-                else
-                    remove(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
-            }
-        }
-    override val sharedDataSubscribersFlow: Flow<List<String>>
-        get() = _sharedDataSubscribersFlow.map { sharedDataSubscribers }
-
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -835,9 +791,6 @@ class PreferenceAccessorImpl(
             PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
             PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
             PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_ENABLED -> _sharedDataEnabledFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_DEVICE_NAME -> _sharedDataDeviceNameFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> _sharedDataSubscribersFlow.update { it + 1 }
         }
     }
 }
