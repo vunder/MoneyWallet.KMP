@@ -39,9 +39,8 @@ fun SharedDataPreferencesContent() {
                 state = remember { mutableStateOf("") },
                 onSave = {}
             )
-            SettingsClickable(name = stringResource(id = R.string.prefs_shared_data_dialog_subscribers)) {
+            SharedDataSubscribersComponent()
 
-            }
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_wifi_only),
                 state = remember { mutableStateOf(false) },
