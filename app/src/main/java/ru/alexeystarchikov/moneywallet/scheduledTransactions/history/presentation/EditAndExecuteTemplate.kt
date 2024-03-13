@@ -64,18 +64,17 @@ fun EditAndExecuteTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) 
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
             )
-            if (prevItem != null)
-                Row {
-                    Text(
-                        text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        modifier = Modifier.padding(start = 4.dp),
-                        text = prevItem.nextPayDateText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+            Row {
+                Text(
+                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = item.nextPayDateText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
 
             val changeLog = buildChangelog(item = item, prevItem = prevItem)
             if (changeLog.isNotBlank())
