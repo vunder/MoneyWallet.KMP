@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding

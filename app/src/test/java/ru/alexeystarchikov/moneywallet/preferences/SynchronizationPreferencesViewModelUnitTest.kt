@@ -9,7 +9,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.jupiter.api.BeforeEach
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.shared_data.application
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import javax.inject.Inject
 

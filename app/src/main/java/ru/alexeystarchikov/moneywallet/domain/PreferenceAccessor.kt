@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.application
+package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
