@@ -3,23 +3,48 @@ package ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsText
+import ru.alexeystarchikov.moneywallet.preferences.shared_data.application.SharedDataPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun SharedDataPreferencesContent() {
+    val viewModel: SharedDataPreferencesViewModel = hiltViewModel()
+    val coroutineScope = rememberCoroutineScope()
+    var signedIn by remember { mutableStateOf(false) }
+
+    SideEffect {
+        coroutineScope.launch {
+            signedIn = viewModel.init()
+        }
+    }
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        CloudProviderComponent(signedIn = false, noSubscribers = false, featureDisabled = false)
+        CloudProviderComponent(
+            signedIn = signedIn,
+            noSubscribers = false,
+            featureDisabled = false,
+            onClick = {
+                coroutineScope.launch {
+                    signedIn = viewModel.init()
+                }
+            }
+        )
 
         SettingsClickable(name = stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out)) {
 
@@ -39,7 +64,12 @@ fun SharedDataPreferencesContent() {
                 state = remember { mutableStateOf("") },
                 onSave = {}
             )
-            SharedDataSubscribersComponent()
+            SharedDataSubscribersComponent(
+                subscribers = emptyList(),
+                deviceName = "",
+                onGetSubscribers = viewModel::getSubscribers,
+                onItemsChanged = {}
+            )
 
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_wifi_only),
@@ -55,6 +85,6 @@ fun SharedDataPreferencesContent() {
 @Composable
 private fun PreviewSharedDataPreferencesContent() {
     AppTheme {
-        SharedDataPreferencesContent()
+//        SharedDataPreferencesContent()
     }
 }

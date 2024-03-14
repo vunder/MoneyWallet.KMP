@@ -11,7 +11,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun CloudProviderComponent(
     signedIn: Boolean,
     noSubscribers: Boolean,
-    featureDisabled: Boolean
+    featureDisabled: Boolean,
+    onClick: () -> Unit
 ) {
     SettingsClickable(
         name = if (signedIn)
@@ -23,10 +24,9 @@ fun CloudProviderComponent(
             noSubscribers -> stringResource(id = R.string.prefs_shared_data_messages_no_subscribers)
             featureDisabled -> stringResource(id = R.string.prefs_shared_data_messages_sync_disabled)
             else -> null
-        }
-    ) {
-
-    }
+        },
+        onClick = onClick
+    )
 }
 
 
@@ -34,7 +34,12 @@ fun CloudProviderComponent(
 @Composable
 private fun PreviewNotSigned() {
     AppTheme {
-        CloudProviderComponent(signedIn = false, noSubscribers = false, featureDisabled = false)
+        CloudProviderComponent(
+            signedIn = false,
+            noSubscribers = false,
+            featureDisabled = false,
+            onClick = {}
+        )
     }
 }
 
@@ -42,7 +47,11 @@ private fun PreviewNotSigned() {
 @Composable
 private fun PreviewSignedNoSubscribers() {
     AppTheme {
-        CloudProviderComponent(signedIn = true, noSubscribers = true, featureDisabled = false)
+        CloudProviderComponent(
+            signedIn = true,
+            noSubscribers = true,
+            featureDisabled = false,
+            onClick = {})
     }
 }
 
@@ -50,7 +59,11 @@ private fun PreviewSignedNoSubscribers() {
 @Composable
 private fun PreviewSignedDisabled() {
     AppTheme {
-        CloudProviderComponent(signedIn = true, noSubscribers = false, featureDisabled = true)
+        CloudProviderComponent(
+            signedIn = true,
+            noSubscribers = false,
+            featureDisabled = true,
+            onClick = {})
     }
 }
 
@@ -58,6 +71,10 @@ private fun PreviewSignedDisabled() {
 @Composable
 private fun PreviewSignedReady() {
     AppTheme {
-        CloudProviderComponent(signedIn = true, noSubscribers = false, featureDisabled = false)
+        CloudProviderComponent(
+            signedIn = true,
+            noSubscribers = false,
+            featureDisabled = false,
+            onClick = {})
     }
 }
