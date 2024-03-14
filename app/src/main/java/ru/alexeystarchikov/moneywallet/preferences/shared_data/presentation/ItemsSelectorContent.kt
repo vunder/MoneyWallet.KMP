@@ -31,7 +31,7 @@ fun ItemsSelectorContent(
                 })
                 Text(
                     text = item,
-                    style = MaterialTheme.typography.headlineMedium.copy(color = MaterialTheme.colorScheme.onSurface)
+                    style = MaterialTheme.typography.headlineSmall.copy(color = MaterialTheme.colorScheme.onSurface)
                 )
             }
         }

@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,15 +37,22 @@ fun SharedDataSubscribersComponent(
         AlertDialog(
             title = {},
             text = {
-                Box {
-                    var allItems by remember { mutableStateOf(emptyList<String>()) }
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .size(65.dp)
-                            .align(Alignment.Center)
-                    )
+                var isProgress by remember { mutableStateOf(true) }
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    val allItems = remember { mutableListOf<String>() }
+                    if (isProgress)
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .size(65.dp)
+                                .align(Alignment.Center)
+                        )
                     LaunchedEffect(key1 = Unit) {
-                        allItems = onGetSubscribers() - deviceName
+                        val newList = onGetSubscribers() - deviceName
+                        isProgress = false
+                        Log.d("", "newList=${newList.joinToString()}")
+                        allItems.removeAll { !newList.contains(it) }
+                        allItems.addAll(newList.filter { !allItems.contains(it) })
+                        Log.d("", "allItems=${allItems.joinToString()}")
                     }
                     ItemsSelectorContent(
                         items = allItems,
@@ -56,10 +67,18 @@ fun SharedDataSubscribersComponent(
             },
             onDismissRequest = { subscribersSelector = false },
             confirmButton = {
-                subscribersSelector = false
-                onItemsChanged(selected)
+                TextButton(onClick = {
+                    subscribersSelector = false
+                    onItemsChanged(selected)
+                }) {
+                    Text(stringResource(id = R.string.ok))
+                }
             },
-            dismissButton = { subscribersSelector = false }
+            dismissButton = {
+                TextButton(onClick = { subscribersSelector = false }) {
+                    Text(stringResource(id = R.string.cancel))
+                }
+            }
         )
     }
 
