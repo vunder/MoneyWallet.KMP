@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.coroutines.launch
@@ -25,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsText
 import ru.alexeystarchikov.moneywallet.preferences.shared_data.application.SharedDataPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.Date
 
 @Composable
 fun SharedDataPreferencesContent(
@@ -100,11 +103,44 @@ fun SharedDataPreferencesContent(
         ) {
             val deviceName = viewModel.deviceName.collectAsState()
             val snackbarHostState = LocalSnackbarHostState.current
+            val localContext = LocalContext.current
+            var showDataProcessingDialog by remember { mutableStateOf(false) }
+            if (showDataProcessingDialog) {
+                AlertDialog(
+                    title = { Text(stringResource(id = R.string.prefs_shared_data_data_processing)) },
+                    text = { Text(stringResource(id = R.string.prefs_shared_data_data_processing_message)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showDataProcessingDialog = false
+                            val prefs =
+                                localContext.getSharedPreferences(
+                                    "shared_data",
+                                    Context.MODE_PRIVATE
+                                )
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }) {
+                            Text(stringResource(id = R.string.dialog_ok))
+                        }
+                    },
+                    onDismissRequest = {
+                        showDataProcessingDialog = false
+                        val prefs =
+                            localContext.getSharedPreferences("shared_data", Context.MODE_PRIVATE)
+                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                    }
+                )
+            }
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data),
                 state = enabled,
                 enabled = signedIn,
                 onClick = {
+                    val prefs =
+                        localContext.getSharedPreferences("shared_data", Context.MODE_PRIVATE)
+                    if (prefs.getLong("ever_asked", 0L) == 0L) {
+                        showDataProcessingDialog = true
+                    }
+
                     val newEnabled = !enabled.value
                     viewModel.setEnabled(newEnabled)
                     coroutineScope.launch {
