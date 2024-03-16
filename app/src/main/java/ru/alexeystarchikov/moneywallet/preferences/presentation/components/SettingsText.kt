@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,14 +42,15 @@ fun SettingsText(
     name: String,
     state: State<String>,
     onSave: (String) -> Unit,
-    onCheck: (String) -> Boolean = { true }
+    onCheck: (String) -> Boolean = { true },
+    enabled: Boolean = true
 ) {
     // if the dialog is visible
     var isDialogShown by remember { mutableStateOf(false) }
 
     // conditional visibility in dependence to state
     if (isDialogShown) {
-        AlertDialog(onDismissRequest = {
+        BasicAlertDialog(onDismissRequest = {
             // dismiss the dialog on touch outside
             isDialogShown = false
         }) {
@@ -63,7 +64,7 @@ fun SettingsText(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { isDialogShown = true }
+            .clickable(enabled = enabled) { isDialogShown = true }
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -73,9 +74,9 @@ fun SettingsText(
             Spacer(modifier = Modifier.width(32.dp))
         }
         Column(modifier = Modifier.weight(1.0f)) {
-            NameItem(text = name)
+            NameItem(text = name, enabled = enabled)
             // Current value
-            ValueItem(text = state.value)
+            ValueItem(text = state.value, enabled = enabled)
         }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Switch(
