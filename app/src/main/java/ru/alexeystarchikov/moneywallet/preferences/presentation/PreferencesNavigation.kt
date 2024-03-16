@@ -436,6 +436,7 @@ fun PreferencesNavigation(
                             "shared-data" -> R.string.prefs_purchase_unlock_title
                             "csv-export" -> R.string.prefs_database_export_csv_title
                             "excel-export" -> R.string.prefs_database_export_excel_title
+                            "csv-import" -> R.string.prefs_purchase_unlock_title
                             else -> R.string.prefs_purchase_unlock_title
                         }
                     ),
@@ -449,6 +450,7 @@ fun PreferencesNavigation(
                             "shared-data" -> R.string.prefs_purchase_unlock_shared_data
                             "csv-export" -> R.string.prefs_database_export_csv_not_available
                             "excel-export" -> R.string.prefs_database_export_excel_not_available
+                            "csv-import" -> R.string.prefs_database_import_from_csv_not_available_in_free_version
                             else -> R.string.prefs_purchase_unlock_shared_data
                         }
                     )
