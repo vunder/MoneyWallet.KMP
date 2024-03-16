@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun SharedDataSubscribersComponent(
     subscribers: List<String>,
     deviceName: String,
+    enabled: Boolean,
     onGetSubscribers: suspend () -> List<String>,
     onItemsChanged: (List<String>) -> Unit
 ) {
@@ -84,7 +85,8 @@ fun SharedDataSubscribersComponent(
 
     SettingsClickable(
         name = stringResource(id = R.string.prefs_shared_data_dialog_subscribers),
-        description = subscribers.joinToString(", ")
+        description = subscribers.joinToString(", "),
+        enabled = enabled
     ) {
         subscribersSelector = true
     }
@@ -106,7 +108,8 @@ private fun PreviewSharedDataSubscribersComponent() {
             ),
             deviceName = "",
             onGetSubscribers = { emptyList() },
-            onItemsChanged = {}
+            onItemsChanged = {},
+            enabled = true
         )
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,37 +47,54 @@ fun SharedDataPreferencesContent() {
             }
         )
 
-        SettingsClickable(name = stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out)) {
-
+        if (signedIn) {
+            SettingsClickable(
+                name = stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out),
+                onClick = {
+                    coroutineScope.launch {
+                        viewModel.signOut()
+                    }
+                }
+            )
         }
 
         SettingsGroup(
             name = stringResource(id = R.string.prefs_shared_data_settings),
             description = stringResource(id = R.string.prefs_shared_data_configure_description)
         ) {
+            val enabled = viewModel.enabled.collectAsState()
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data),
-                state = remember { mutableStateOf(false) }) {
+                state = enabled,
+                enabled = signedIn,
+                onClick = { viewModel.setEnabled(!enabled.value) }
+            )
 
-            }
+            val deviceName = viewModel.deviceName.collectAsState()
             SettingsText(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_device_name),
-                state = remember { mutableStateOf("") },
-                onSave = {}
-            )
-            SharedDataSubscribersComponent(
-                subscribers = emptyList(),
-                deviceName = "",
-                onGetSubscribers = viewModel::getSubscribers,
-                onItemsChanged = {}
+                state = deviceName,
+                enabled = signedIn && enabled.value,
+                onSave = viewModel::setDeviceName
             )
 
+            val subscribers by viewModel.subscribers.collectAsState()
+            SharedDataSubscribersComponent(
+                enabled = signedIn && enabled.value,
+                subscribers = subscribers,
+                deviceName = deviceName.value,
+                onGetSubscribers = viewModel::getAvailableSubscribers,
+                onItemsChanged = viewModel::setSubscribers
+            )
+
+            val wifiOnly = viewModel.useWifi.collectAsState()
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_wifi_only),
-                state = remember { mutableStateOf(false) },
-                enabled = false,
-                description = stringResource(id = if (false) R.string.prefs_shared_data_dialog_wifi_only_on else R.string.prefs_shared_data_dialog_wifi_only_off)
-            ) {}
+                state = wifiOnly,
+                enabled = signedIn && enabled.value,
+                description = stringResource(id = if (wifiOnly.value) R.string.prefs_shared_data_dialog_wifi_only_on else R.string.prefs_shared_data_dialog_wifi_only_off),
+                onClick = { viewModel.setUseWifi(!wifiOnly.value) }
+            )
         }
     }
 }
