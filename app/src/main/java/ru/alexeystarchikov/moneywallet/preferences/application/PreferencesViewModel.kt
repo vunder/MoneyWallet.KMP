@@ -43,4 +43,6 @@ class PreferencesViewModel @Inject constructor(
     val isProVersionValue get() = preferenceAccessor.isProVersion
 
     val isRussian get() = preferenceAccessor.isRussian
+
+    val isSyncEnabled get() = preferenceAccessor.syncEnabled
 }

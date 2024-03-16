@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -24,12 +23,14 @@ import ru.alexeystarchikov.moneywallet.preferences.shared_data.application.Share
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun SharedDataPreferencesContent() {
-    val viewModel: SharedDataPreferencesViewModel = hiltViewModel()
+fun SharedDataPreferencesContent(
+    viewModel: SharedDataPreferencesViewModel,
+    isProVersion: Boolean
+) {
     val coroutineScope = rememberCoroutineScope()
     var signedIn by remember { mutableStateOf(false) }
 
-    if (viewModel.isProVersion) {
+    if (isProVersion) {
         SideEffect {
             coroutineScope.launch {
                 signedIn = viewModel.init()
@@ -41,7 +42,7 @@ fun SharedDataPreferencesContent() {
     val subscribers by viewModel.subscribers.collectAsState()
     Column(modifier = Modifier.fillMaxWidth()) {
         CloudProviderComponent(
-            enabled = viewModel.isProVersion,
+            enabled = isProVersion,
             signedIn = signedIn,
             noSubscribers = subscribers.isEmpty(),
             featureDisabled = !enabled.value,

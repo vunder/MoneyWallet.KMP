@@ -379,7 +379,17 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.SharedDataScreen.route) {
-            SharedDataPreferencesScreen()
+            SharedDataPreferencesScreen(
+                isSyncEnabled = viewModel.isSyncEnabled,
+                isProVersion = viewModel.isProVersionValue,
+                onGoBack = {
+                    navController.popBackStack()
+                },
+                onGotoSync = {
+                    navController.popBackStack()
+                    navController.navigate(PrefsScreen.SynchronizationScreen.route)
+                }
+            )
         }
 
         composable(route = PrefsScreen.NotificationsScreen.route) {
@@ -429,8 +439,8 @@ fun PreferencesNavigation(
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     TextButton(onClick = {
-                        billingHelper.purchaseProVersion()
                         navController.popBackStack()
+                        billingHelper.purchaseProVersion()
                     }) {
                         Text(text = stringResource(id = R.string.dialog_purchase))
                     }

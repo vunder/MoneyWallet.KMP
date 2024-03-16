@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import javax.inject.Inject
 
@@ -14,11 +13,7 @@ import javax.inject.Inject
 class SharedDataPreferencesViewModel @Inject constructor(
     private val wrapper: CloudService,
     private val sharedDataPreferenceAccessor: SharedDataPreferenceAccessor,
-    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    val isProVersion
-        get() = preferenceAccessor.isProVersion
-
     suspend fun init() = wrapper.init()
 
     suspend fun signOut() = wrapper.signOut()
