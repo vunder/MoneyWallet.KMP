@@ -2,6 +2,9 @@ package ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -26,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun SharedDataPreferencesContent(
     viewModel: SharedDataPreferencesViewModel,
     isProVersion: Boolean,
-    onShowQuotaWarning:(Long)->Unit
+    onShowQuotaWarning: (Long) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     var signedIn by remember { mutableStateOf(false) }
@@ -58,13 +61,32 @@ fun SharedDataPreferencesContent(
         )
 
         if (signedIn) {
+            var showSignOutDialog by remember { mutableStateOf(false) }
+            if (showSignOutDialog) {
+                AlertDialog(
+                    title = { Text(stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out)) },
+                    text = { Text(stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out_ask)) },
+                    dismissButton = {
+                        TextButton(onClick = { showSignOutDialog = false }) {
+                            Text(stringResource(id = R.string.dialog_no))
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showSignOutDialog = false
+                            coroutineScope.launch {
+                                viewModel.signOut()
+                            }
+                        }) {
+                            Text(stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out))
+                        }
+                    },
+                    onDismissRequest = { showSignOutDialog = false }
+                )
+            }
             SettingsClickable(
                 name = stringResource(id = R.string.prefs_shared_data_cloud_provider_sign_out),
-                onClick = {
-                    coroutineScope.launch {
-                        viewModel.signOut()
-                    }
-                }
+                onClick = { showSignOutDialog = true }
             )
         }
 
