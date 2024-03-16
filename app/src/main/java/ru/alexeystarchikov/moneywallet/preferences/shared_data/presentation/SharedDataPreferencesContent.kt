@@ -39,6 +39,9 @@ fun SharedDataPreferencesContent(
         SideEffect {
             coroutineScope.launch {
                 signedIn = viewModel.init()
+                if (signedIn) {
+                    viewModel.checkRegistration()
+                }
             }
         }
     }
