@@ -8,11 +8,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import java.util.UUID
 
 interface SharedDataPreferenceAccessor {
-    val proVersionStatus: PurchaseStatus
-    val proVersionStatusFlow: Flow<PurchaseStatus>
-    val isProVersion: Boolean
-    val isProVersionFlow: Flow<Boolean>
-
     var enabled: Boolean
     val enabledFlow: Flow<Boolean>
     var deviceName: String

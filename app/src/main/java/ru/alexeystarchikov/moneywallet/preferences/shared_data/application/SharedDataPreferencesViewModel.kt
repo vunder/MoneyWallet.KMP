@@ -6,14 +6,19 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import javax.inject.Inject
 
 @HiltViewModel
 class SharedDataPreferencesViewModel @Inject constructor(
     private val wrapper: CloudService,
-    private val preferenceAccessor: SharedDataPreferenceAccessor
+    private val sharedDataPreferenceAccessor: SharedDataPreferenceAccessor,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
+    val isProVersion
+        get() = preferenceAccessor.isProVersion
+
     suspend fun init() = wrapper.init()
 
     suspend fun signOut() = wrapper.signOut()
@@ -24,46 +29,46 @@ class SharedDataPreferencesViewModel @Inject constructor(
     }
 
     val enabled
-        get() = preferenceAccessor.enabledFlow.stateIn(
+        get() = sharedDataPreferenceAccessor.enabledFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.enabled
+            sharedDataPreferenceAccessor.enabled
         )
 
     fun setEnabled(value: Boolean) {
-        preferenceAccessor.enabled = value
+        sharedDataPreferenceAccessor.enabled = value
     }
 
     val deviceName
-        get() = preferenceAccessor.deviceNameFlow.stateIn(
+        get() = sharedDataPreferenceAccessor.deviceNameFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.deviceName
+            sharedDataPreferenceAccessor.deviceName
         )
 
     fun setDeviceName(value: String) {
-        preferenceAccessor.deviceName = value
+        sharedDataPreferenceAccessor.deviceName = value
     }
 
     val subscribers
-        get() = preferenceAccessor.subscribersFlow.stateIn(
+        get() = sharedDataPreferenceAccessor.subscribersFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.subscribers
+            sharedDataPreferenceAccessor.subscribers
         )
 
     fun setSubscribers(value: List<String>) {
-        preferenceAccessor.subscribers = value
+        sharedDataPreferenceAccessor.subscribers = value
     }
 
     val useWifi
-        get() = preferenceAccessor.wifiOnlyFlow.stateIn(
+        get() = sharedDataPreferenceAccessor.wifiOnlyFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.wifiOnly
+            sharedDataPreferenceAccessor.wifiOnly
         )
 
     fun setUseWifi(value: Boolean) {
-        preferenceAccessor.wifiOnly = value
+        sharedDataPreferenceAccessor.wifiOnly = value
     }
 }

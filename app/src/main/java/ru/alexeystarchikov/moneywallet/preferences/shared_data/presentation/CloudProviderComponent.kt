@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun CloudProviderComponent(
+    enabled: Boolean,
     signedIn: Boolean,
     noSubscribers: Boolean,
     featureDisabled: Boolean,
@@ -25,6 +26,7 @@ fun CloudProviderComponent(
             featureDisabled -> stringResource(id = R.string.prefs_shared_data_messages_sync_disabled)
             else -> null
         },
+        enabled = enabled,
         onClick = onClick
     )
 }
@@ -35,6 +37,7 @@ fun CloudProviderComponent(
 private fun PreviewNotSigned() {
     AppTheme {
         CloudProviderComponent(
+            enabled = true,
             signedIn = false,
             noSubscribers = false,
             featureDisabled = false,
@@ -48,10 +51,12 @@ private fun PreviewNotSigned() {
 private fun PreviewSignedNoSubscribers() {
     AppTheme {
         CloudProviderComponent(
+            enabled = true,
             signedIn = true,
             noSubscribers = true,
             featureDisabled = false,
-            onClick = {})
+            onClick = {}
+        )
     }
 }
 
@@ -60,10 +65,12 @@ private fun PreviewSignedNoSubscribers() {
 private fun PreviewSignedDisabled() {
     AppTheme {
         CloudProviderComponent(
+            enabled = true,
             signedIn = true,
             noSubscribers = false,
             featureDisabled = true,
-            onClick = {})
+            onClick = {}
+        )
     }
 }
 
@@ -72,9 +79,11 @@ private fun PreviewSignedDisabled() {
 private fun PreviewSignedReady() {
     AppTheme {
         CloudProviderComponent(
+            enabled = true,
             signedIn = true,
             noSubscribers = false,
             featureDisabled = false,
-            onClick = {})
+            onClick = {}
+        )
     }
 }

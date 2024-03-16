@@ -29,9 +29,11 @@ fun SharedDataPreferencesContent() {
     val coroutineScope = rememberCoroutineScope()
     var signedIn by remember { mutableStateOf(false) }
 
-    SideEffect {
-        coroutineScope.launch {
-            signedIn = viewModel.init()
+    if (viewModel.isProVersion) {
+        SideEffect {
+            coroutineScope.launch {
+                signedIn = viewModel.init()
+            }
         }
     }
 
@@ -39,6 +41,7 @@ fun SharedDataPreferencesContent() {
     val subscribers by viewModel.subscribers.collectAsState()
     Column(modifier = Modifier.fillMaxWidth()) {
         CloudProviderComponent(
+            enabled = viewModel.isProVersion,
             signedIn = signedIn,
             noSubscribers = subscribers.isEmpty(),
             featureDisabled = !enabled.value,
