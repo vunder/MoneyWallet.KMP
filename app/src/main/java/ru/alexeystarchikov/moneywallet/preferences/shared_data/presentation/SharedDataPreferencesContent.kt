@@ -35,11 +35,13 @@ fun SharedDataPreferencesContent() {
         }
     }
 
+    val enabled = viewModel.enabled.collectAsState()
+    val subscribers by viewModel.subscribers.collectAsState()
     Column(modifier = Modifier.fillMaxWidth()) {
         CloudProviderComponent(
             signedIn = signedIn,
-            noSubscribers = false,
-            featureDisabled = false,
+            noSubscribers = subscribers.isEmpty(),
+            featureDisabled = !enabled.value,
             onClick = {
                 coroutineScope.launch {
                     signedIn = viewModel.init()
@@ -62,7 +64,6 @@ fun SharedDataPreferencesContent() {
             name = stringResource(id = R.string.prefs_shared_data_settings),
             description = stringResource(id = R.string.prefs_shared_data_configure_description)
         ) {
-            val enabled = viewModel.enabled.collectAsState()
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data),
                 state = enabled,
@@ -78,7 +79,6 @@ fun SharedDataPreferencesContent() {
                 onSave = viewModel::setDeviceName
             )
 
-            val subscribers by viewModel.subscribers.collectAsState()
             SharedDataSubscribersComponent(
                 enabled = signedIn && enabled.value,
                 subscribers = subscribers,
