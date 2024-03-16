@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -94,14 +95,36 @@ fun SharedDataPreferencesContent(
             name = stringResource(id = R.string.prefs_shared_data_settings),
             description = stringResource(id = R.string.prefs_shared_data_configure_description)
         ) {
+            val deviceName = viewModel.deviceName.collectAsState()
+            val snackbarHostState = LocalSnackbarHostState.current
             SettingsSwitch(
                 name = stringResource(id = R.string.prefs_shared_data),
                 state = enabled,
                 enabled = signedIn,
-                onClick = { viewModel.setEnabled(!enabled.value) }
+                onClick = {
+                    val newEnabled = !enabled.value
+                    viewModel.setEnabled(newEnabled)
+                    coroutineScope.launch {
+                        if (newEnabled) {
+                            snackbarHostState.showSnackbar("Registering device \"${deviceName}\"...")
+                            val registered = viewModel.register()
+                            snackbarHostState.showSnackbar(if (registered) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"")
+                            if (registered) {
+                                val quota = viewModel.getQuota()
+                                if (quota.remaining <= 10_000_000)
+                                    onShowQuotaWarning(quota.remaining)
+                            } else {
+                                viewModel.setEnabled(false)
+                            }
+                        } else {
+                            snackbarHostState.showSnackbar("Unregistering device \"${deviceName}\"...")
+                            val unregistered = viewModel.unregister()
+                            snackbarHostState.showSnackbar(if (unregistered) "Unregistered with device name \"$deviceName\"!" else "Error while unregistering device \"$deviceName\"")
+                        }
+                    }
+                }
             )
 
-            val deviceName = viewModel.deviceName.collectAsState()
             SettingsText(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_device_name),
                 state = deviceName,

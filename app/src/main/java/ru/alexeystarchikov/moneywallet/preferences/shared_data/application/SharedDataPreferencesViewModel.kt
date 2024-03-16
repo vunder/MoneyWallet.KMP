@@ -20,6 +20,12 @@ class SharedDataPreferencesViewModel @Inject constructor(
 
     suspend fun signOut() = wrapper.signOut()
 
+    suspend fun register() =
+        wrapper.init() && wrapper.register(sharedDataPreferenceAccessor.deviceName)
+
+    suspend fun unregister() =
+        wrapper.init() && wrapper.unregister(sharedDataPreferenceAccessor.deviceName)
+
     suspend fun getAvailableSubscribers(): List<String> {
         init()
         return wrapper.getSubscribers()
