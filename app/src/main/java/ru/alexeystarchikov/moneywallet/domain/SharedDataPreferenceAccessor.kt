@@ -13,10 +13,12 @@ interface SharedDataPreferenceAccessor {
     val isProVersion: Boolean
     val isProVersionFlow: Flow<Boolean>
 
-    var sharedDataEnabled: Boolean
-    val sharedDataEnabledFlow: Flow<Boolean>
-    var sharedDataDeviceName: String?
-    val sharedDataDeviceNameFlow: Flow<String?>
-    var sharedDataSubscribers: List<String>
-    val sharedDataSubscribersFlow: Flow<List<String>>
+    var enabled: Boolean
+    val enabledFlow: Flow<Boolean>
+    var deviceName: String
+    val deviceNameFlow: Flow<String>
+    var subscribers: List<String>
+    val subscribersFlow: Flow<List<String>>
+    var wifiOnly: Boolean
+    val wifiOnlyFlow: Flow<Boolean>
 }

@@ -75,6 +75,7 @@ object PreferencesHelper {
     const val SHARED_DATA_ENABLED = "shared_data_enabled"
     const val SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers"
     const val SHARED_DATA_DEVICE_NAME = "shared_data_device_name"
+    const val SHARED_DATA_WIFI_ONLY = "sync_use_wifi_only"
     const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"

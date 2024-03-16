@@ -25,9 +25,10 @@ class SharedDataPreferenceAccessorImpl(
     private val _proVersionStatusFlow = MutableStateFlow(0)
 
     // Shared data
-    private val _sharedDataEnabledFlow = MutableStateFlow(0)
-    private val _sharedDataDeviceNameFlow = MutableStateFlow(0)
-    private val _sharedDataSubscribersFlow = MutableStateFlow(0)
+    private val _enabledFlow = MutableStateFlow(0)
+    private val _deviceNameFlow = MutableStateFlow(0)
+    private val _subscribersFlow = MutableStateFlow(0)
+    private val _wifiOnlyFlow = MutableStateFlow(0)
 
     override val proVersionStatus: PurchaseStatus
         get() {
@@ -60,30 +61,30 @@ class SharedDataPreferenceAccessorImpl(
     override val isProVersionFlow: Flow<Boolean>
         get() = _proVersionStatusFlow.map { proVersionStatus == PurchaseStatus.Purchased }
 
-    override var sharedDataEnabled: Boolean
+    override var enabled: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.SHARED_DATA_ENABLED, false)
         set(value) {
             _preferences.edit {
                 putBoolean(PreferencesHelper.SHARED_DATA_ENABLED, value)
             }
         }
-    override val sharedDataEnabledFlow: Flow<Boolean>
-        get() = _sharedDataEnabledFlow.map { sharedDataEnabled }
+    override val enabledFlow: Flow<Boolean>
+        get() = _enabledFlow.map { enabled }
 
-    override var sharedDataDeviceName: String?
-        get() = _preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, null)
+    override var deviceName: String
+        get() = _preferences.getString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, "") ?: ""
         set(value) {
             _preferences.edit {
-                if (value.isNullOrEmpty())
+                if (value.isEmpty())
                     remove(PreferencesHelper.SHARED_DATA_DEVICE_NAME)
                 else
                     putString(PreferencesHelper.SHARED_DATA_DEVICE_NAME, value)
             }
         }
-    override val sharedDataDeviceNameFlow: Flow<String?>
-        get() = _sharedDataDeviceNameFlow.map { sharedDataDeviceName }
+    override val deviceNameFlow: Flow<String>
+        get() = _deviceNameFlow.map { deviceName }
 
-    override var sharedDataSubscribers: List<String>
+    override var subscribers: List<String>
         get() = _preferences.getString(PreferencesHelper.SHARED_DATA_SUBSCRIBERS, null)?.split(
             Pattern.quote(",").toRegex()
         ) ?: emptyList()
@@ -95,8 +96,19 @@ class SharedDataPreferenceAccessorImpl(
                     remove(PreferencesHelper.SHARED_DATA_SUBSCRIBERS)
             }
         }
-    override val sharedDataSubscribersFlow: Flow<List<String>>
-        get() = _sharedDataSubscribersFlow.map { sharedDataSubscribers }
+    override val subscribersFlow: Flow<List<String>>
+        get() = _subscribersFlow.map { subscribers }
+
+    override var wifiOnly: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SHARED_DATA_WIFI_ONLY, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SHARED_DATA_WIFI_ONLY, value)
+            }
+        }
+
+    override val wifiOnlyFlow: Flow<Boolean>
+        get() = _wifiOnlyFlow.map { wifiOnly }
 
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
@@ -108,9 +120,10 @@ class SharedDataPreferenceAccessorImpl(
 
         when (key) {
             PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_ENABLED -> _sharedDataEnabledFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_DEVICE_NAME -> _sharedDataDeviceNameFlow.update { it + 1 }
-            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> _sharedDataSubscribersFlow.update { it + 1 }
+            PreferencesHelper.SHARED_DATA_ENABLED -> _enabledFlow.update { it + 1 }
+            PreferencesHelper.SHARED_DATA_DEVICE_NAME -> _deviceNameFlow.update { it + 1 }
+            PreferencesHelper.SHARED_DATA_SUBSCRIBERS -> _subscribersFlow.update { it + 1 }
+            PreferencesHelper.SHARED_DATA_WIFI_ONLY -> _wifiOnlyFlow.update { it + 1 }
         }
     }
 }
