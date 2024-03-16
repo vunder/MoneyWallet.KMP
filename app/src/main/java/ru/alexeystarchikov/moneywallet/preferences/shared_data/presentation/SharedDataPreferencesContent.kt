@@ -25,7 +25,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SharedDataPreferencesContent(
     viewModel: SharedDataPreferencesViewModel,
-    isProVersion: Boolean
+    isProVersion: Boolean,
+    onShowQuotaWarning:(Long)->Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     var signedIn by remember { mutableStateOf(false) }
@@ -49,6 +50,9 @@ fun SharedDataPreferencesContent(
             onClick = {
                 coroutineScope.launch {
                     signedIn = viewModel.init()
+                    val quota = viewModel.getQuota()
+                    if (quota.remaining <= 10_000_000)
+                        onShowQuotaWarning(quota.remaining)
                 }
             }
         )

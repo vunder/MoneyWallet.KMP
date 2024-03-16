@@ -16,6 +16,8 @@ class SharedDataPreferencesViewModel @Inject constructor(
 ) : ViewModel() {
     suspend fun init() = wrapper.init()
 
+    suspend fun getQuota() = wrapper.getQuota()
+
     suspend fun signOut() = wrapper.signOut()
 
     suspend fun getAvailableSubscribers(): List<String> {
