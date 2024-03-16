@@ -2,13 +2,9 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.widget.Toast
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,9 +20,9 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState.None.isNotInProgress
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
@@ -37,7 +33,10 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun DatabaseImportExportPreferencesContent() {
+fun DatabaseImportExportPreferencesContent(
+    onCsvExportLimitations: () -> Unit,
+    onExcelExportLimitations: () -> Unit
+) {
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
     val viewModel: DatabasePreferencesViewModel = hiltViewModel()
@@ -57,23 +56,6 @@ fun DatabaseImportExportPreferencesContent() {
             }
         )
 
-        var showNonProVersionLimitations by remember { mutableStateOf(false) }
-        var showNonProVersionLimitationsForCsv by remember { mutableStateOf(false) }
-        if (showNonProVersionLimitations) {
-            NonProVersionLimitationsDialog(
-                csvExport = showNonProVersionLimitationsForCsv,
-                onPurchase = {
-                    showNonProVersionLimitations = false
-                    ///TODO: Request purchase
-                    Toast.makeText(
-                        localContext,
-                        "Please go to \"About\" page to purchase the app",
-                        Toast.LENGTH_LONG
-                    ).show()
-                },
-                onDismiss = { showNonProVersionLimitations = false }
-            )
-        }
         var showCsvExportDialog by remember { mutableStateOf(false) }
         if (showCsvExportDialog) {
             ExportToCsvDialog(
@@ -90,8 +72,7 @@ fun DatabaseImportExportPreferencesContent() {
             available = viewModel.hasAccounts,
             onClick = {
                 if (viewModel.hasNoProLicense) {
-                    showNonProVersionLimitationsForCsv = true
-                    showNonProVersionLimitations = true
+                    onCsvExportLimitations()
                 } else
                     showCsvExportDialog = true
             }
@@ -113,8 +94,7 @@ fun DatabaseImportExportPreferencesContent() {
             available = viewModel.hasAccounts,
             onClick = {
                 if (viewModel.hasNoProLicense) {
-                    showNonProVersionLimitationsForCsv = false
-                    showNonProVersionLimitations = true
+                    onExcelExportLimitations()
                 } else
                     showExcelExportDialog = true
             }
@@ -266,29 +246,6 @@ fun ExportToExcelComponent(
     )
 }
 
-@Composable
-fun NonProVersionLimitationsDialog(
-    csvExport: Boolean,
-    onPurchase: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        title = { Text(text = stringResource(id = if (csvExport) R.string.prefs_database_export_csv_title else R.string.prefs_database_export_excel_title)) },
-        text = { Text(text = stringResource(id = if (csvExport) R.string.prefs_database_export_csv_not_available else R.string.prefs_database_export_excel_not_available)) },
-        onDismissRequest = onDismiss,
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onPurchase) {
-                Text(text = stringResource(id = R.string.prefs_purchase))
-            }
-        }
-    )
-}
-
 @Preview
 @Composable
 private fun PreviewImportFromCsvComponent() {
@@ -326,29 +283,5 @@ private fun PreviewExportToCsvComponent() {
 private fun PreviewExportToExcelComponent() {
     AppTheme {
         ExportToExcelComponent(enabled = true, available = true, onClick = {})
-    }
-}
-
-@Preview
-@Composable
-fun PreviewCsvNonProVersionLimitationsDialog() {
-    AppTheme {
-        NonProVersionLimitationsDialog(
-            csvExport = true,
-            onPurchase = {},
-            onDismiss = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-fun PreviewExcelNonProVersionLimitationsDialog() {
-    AppTheme {
-        NonProVersionLimitationsDialog(
-            csvExport = false,
-            onPurchase = {},
-            onDismiss = {}
-        )
     }
 }

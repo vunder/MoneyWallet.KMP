@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun DatabasePreferencesContent() {
+fun DatabasePreferencesContent(
+    onPurchaseDialog:(String)->Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -20,7 +22,10 @@ fun DatabasePreferencesContent() {
 
         DatabaseSavedBackupsPreferencesContent()
 
-        DatabaseImportExportPreferencesContent()
+        DatabaseImportExportPreferencesContent(
+            onCsvExportLimitations = {onPurchaseDialog("csv-export")},
+            onExcelExportLimitations =  {onPurchaseDialog("excel-export")}
+        )
 
         DatabaseOtherPreferencesContent()
     }

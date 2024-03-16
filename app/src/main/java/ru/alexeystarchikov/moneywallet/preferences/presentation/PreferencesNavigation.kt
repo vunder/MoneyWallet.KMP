@@ -363,7 +363,13 @@ fun PreferencesNavigation(
         }
 
         composable(route = PrefsScreen.DatabaseScreen.route) {
-            DatabasePreferencesContent()
+            DatabasePreferencesContent(
+                onPurchaseDialog = {
+                    navController.navigate(
+                        PrefsScreen.UnavailableInFreeVersionScreen.feature(it)
+                    )
+                }
+            )
         }
 
         composable(route = PrefsScreen.SynchronizationScreen.route) {
@@ -425,13 +431,27 @@ fun PreferencesNavigation(
             ) {
                 Text(
                     textAlign = TextAlign.Center,
-                    text = stringResource(id = R.string.prefs_purchase_unlock_title),
+                    text = stringResource(
+                        id = when (featureName) {
+                            "shared-data" -> R.string.prefs_purchase_unlock_title
+                            "csv-export" -> R.string.prefs_database_export_csv_title
+                            "excel-export" -> R.string.prefs_database_export_excel_title
+                            else -> R.string.prefs_purchase_unlock_title
+                        }
+                    ),
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(modifier = Modifier.size(16.dp))
                 Text(
                     textAlign = TextAlign.Justify,
-                    text = stringResource(id = R.string.prefs_purchase_unlock_shared_data)
+                    text = stringResource(
+                        id = when (featureName) {
+                            "shared-data" -> R.string.prefs_purchase_unlock_shared_data
+                            "csv-export" -> R.string.prefs_database_export_csv_not_available
+                            "excel-export" -> R.string.prefs_database_export_excel_not_available
+                            else -> R.string.prefs_purchase_unlock_shared_data
+                        }
+                    )
                 )
                 Spacer(modifier = Modifier.size(8.dp))
                 Row(
@@ -445,7 +465,7 @@ fun PreferencesNavigation(
                         Text(text = stringResource(id = R.string.dialog_purchase))
                     }
                     TextButton(onClick = { navController.popBackStack() }) {
-                        Text(text = stringResource(id = R.string.dialog_no))
+                        Text(text = stringResource(id = R.string.dialog_cancel))
                     }
                 }
             }
