@@ -132,7 +132,18 @@ fun SharedDataPreferencesContent(
                 name = stringResource(id = R.string.prefs_shared_data_dialog_device_name),
                 state = deviceName,
                 enabled = signedIn && enabled.value,
-                onSave = viewModel::setDeviceName
+                onSave = {
+                    viewModel.setDeviceName(it)
+                    if (enabled.value) {
+                        coroutineScope.launch {
+                            val registered = viewModel.register()
+                            snackbarHostState.showSnackbar(if (registered) "Registered with device name \"$deviceName\"!" else "Error while registering device \"$deviceName\"")
+                            if (!registered) {
+                                viewModel.setEnabled(false)
+                            }
+                        }
+                    }
+                }
             )
 
             SharedDataSubscribersComponent(
