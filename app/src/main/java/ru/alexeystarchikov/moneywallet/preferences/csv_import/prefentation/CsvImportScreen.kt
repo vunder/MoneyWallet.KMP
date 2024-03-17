@@ -2,11 +2,14 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportConfigurationStep
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
 
 @Composable
@@ -27,7 +30,30 @@ fun CsvImportScreen(onBack: () -> Unit) {
         ErrorDialog(error, onBack)
     }
 
+    val stage by viewModel.stage.collectAsState()
+
     Column(modifier = Modifier.fillMaxSize()) {
+        val modifier = remember {
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        }
+        when (stage) {
+            CsvImportConfigurationStep.WelcomeAndFileSelect ->
+                WelcomeAndFileSelectStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.FileParameters ->
+                FileParametersStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.AccountSettings ->
+                AccountSettingsStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.ImportProgress ->
+                ImportProgressStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.Finish -> {}
+        }
+
         BottomNavigation(
             hasBack = hasPrev,
             canGoBack = canPrev,
