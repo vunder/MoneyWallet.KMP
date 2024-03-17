@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.Analyt
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.ConfirmationsPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation.CsvImportScreen
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
@@ -370,6 +371,17 @@ fun PreferencesNavigation(
                     )
                 }
             )
+        }
+
+        composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
+            if (viewModel.isProVersionValue)
+                CsvImportScreen { navController.popBackStack() }
+            else {
+                navController.popBackStack()
+                navController.navigate(
+                    PrefsScreen.UnavailableInFreeVersionScreen.feature("csv-import")
+                )
+            }
         }
 
         composable(route = PrefsScreen.SynchronizationScreen.route) {
