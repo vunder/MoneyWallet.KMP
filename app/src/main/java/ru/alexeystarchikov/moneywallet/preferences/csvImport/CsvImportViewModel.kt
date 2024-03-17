@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.csvImport
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,8 +41,8 @@ class CsvImportViewModel @Inject constructor(
     private val mSkipFirstRowFlow = MutableStateFlow(false)
     private var mSkipSetted = false
     private val mSeparatorFlow = MutableStateFlow(",")
-    private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>())
-    private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>())
+    private val mFieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>().toImmutableList())
+    private val mAccountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>().toImmutableList())
     private val mImportStatusFlow = MutableStateFlow(ImportProgressStatus.None)
     private val mImportProgressFlow = MutableStateFlow(0)
     private val mResultsFlow = MutableStateFlow<ImportStatistics?>(null)
@@ -184,7 +185,7 @@ class CsvImportViewModel @Inject constructor(
                     mSeparatorFlow.value
                 )
                 mSkipFirstRowFlow.emit(hasHeaders)
-                mAccountsMappingFlow.emit(emptyList())
+                mAccountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
             }
         }
     }
@@ -197,8 +198,8 @@ class CsvImportViewModel @Inject constructor(
                     mInputStream!!,
                     mSeparatorFlow.value
                 )
-                mFieldsMappingFlow.emit(fields)
-                mAccountsMappingFlow.emit(emptyList())
+                mFieldsMappingFlow.emit(fields.toImmutableList())
+                mAccountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
             }
         }
     }
@@ -215,7 +216,7 @@ class CsvImportViewModel @Inject constructor(
                     mFieldsMappingFlow.value,
                     mDatabase
                 )
-                mAccountsMappingFlow.emit(result.first)
+                mAccountsMappingFlow.emit(result.first.toImmutableList())
                 checkIfCanNextOrPrev(mStepFlow.value)
                 mTotalRows = result.second
             }
