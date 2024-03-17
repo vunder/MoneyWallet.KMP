@@ -3,14 +3,21 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportConfigurationStep
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
+import java.io.FileNotFoundException
 
 @Composable
 fun CsvImportScreen(onBack: () -> Unit) {
@@ -39,8 +46,32 @@ fun CsvImportScreen(onBack: () -> Unit) {
                 .weight(1f)
         }
         when (stage) {
-            CsvImportConfigurationStep.WelcomeAndFileSelect ->
-                WelcomeAndFileSelectStageScreen(viewModel, modifier)
+            CsvImportConfigurationStep.WelcomeAndFileSelect -> {
+                val localContext = LocalContext.current
+                val snackbarHostState = LocalSnackbarHostState.current
+                val coroutineScope = rememberCoroutineScope()
+
+                WelcomeAndFileSelectStageContent(
+                    modifier = modifier,
+                    onUriSelected = { uri ->
+                        try {
+                            localContext.contentResolver.openInputStream(uri).use { inputStream ->
+                                viewModel.inputStream = inputStream!!
+                            }
+                        } catch (e: Throwable) {
+                            if (e is FileNotFoundException) {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        "Cannot open file from uri: $uri",
+                                        duration = SnackbarDuration.Long
+                                    )
+                                }
+                            } else {
+                                CrashesHelper.logError(e, "CsvImport.FileSelect")
+                            }
+                        }
+                    })
+            }
 
             CsvImportConfigurationStep.FileParameters ->
                 FileParametersStageScreen(viewModel, modifier)
