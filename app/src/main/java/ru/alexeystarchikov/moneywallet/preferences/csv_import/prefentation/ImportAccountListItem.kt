@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Checkbox
@@ -21,9 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -43,29 +50,37 @@ fun ImportAccountListItem() {
             Checkbox(checked = false, onCheckedChange = {})
         }
 
-        var dropDownMenu by remember { mutableStateOf(false) }
-        Text(stringResource(id = R.string.account_edit_type))
-        Row(
-            modifier = Modifier
-                .clickable { dropDownMenu = true },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                modifier = Modifier.padding(2.dp),
-                text = "Item 1"
-            )
-            Icon(Icons.Default.ArrowDropDown, null)
-        }
+        AccountTypeSelector(AccountType.Other, {})
 
         TextField(
             value = "",
             onValueChange = {},
             label = { Text(stringResource(id = R.string.account_edit_name)) }
         )
+
+        CurrencySelector(
+            value = Currency.UNKNOWN,
+            items = emptyList<Currency>().toImmutableList()
+        ) {}
+
+        AmountComponent(
+            amountText = "0",
+            onClick = {},
+            title = R.string.account_edit_initial_balance
+        )
+
+        TextField(
+            label = { Text(stringResource(id = R.string.account_details_description)) },
+            value = "",
+            onValueChange = {},
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+        )
+
+//        ExistingAccountSelector()
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewImportAccountListItem() {
     AppTheme {
