@@ -61,7 +61,8 @@ fun ExistingAccountSelector(
 private fun AccountName(account: Account) {
     Text(
         text = account.name,
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface,
+//        style = MaterialTheme.typography.headlineSmall
     )
 }
 
