@@ -19,16 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ExistingAccountSelector(
-    value: AccountWithCurrency,
-    items: ImmutableList<AccountWithCurrency>,
-    onChange: (AccountWithCurrency) -> Unit
+    value: Account,
+    items: ImmutableList<Account>,
+    onChange: (Account) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
     Row(
@@ -60,9 +58,9 @@ fun ExistingAccountSelector(
 }
 
 @Composable
-private fun AccountName(account: AccountWithCurrency) {
+private fun AccountName(account: Account) {
     Text(
-        text = "${account.account.name}, ${account.currency.suffix}",
+        text = account.name,
         color = MaterialTheme.colorScheme.onSurface
     )
 }
@@ -72,11 +70,8 @@ private fun AccountName(account: AccountWithCurrency) {
 private fun PreviewExistingAccountSelector() {
     AppTheme {
         ExistingAccountSelector(
-            value = AccountWithCurrency().apply {
-                account = Account(name = "Some account")
-                currency = Currency.UNKNOWN
-            },
-            items = emptyList<AccountWithCurrency>().toImmutableList(),
+            value = Account(name = "Some account"),
+            items = emptyList<Account>().toImmutableList(),
             onChange = {}
         )
     }
