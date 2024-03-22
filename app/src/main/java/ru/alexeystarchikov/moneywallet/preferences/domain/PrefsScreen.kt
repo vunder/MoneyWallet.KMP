@@ -35,14 +35,6 @@ sealed class PrefsScreen(val route: String) {
         }
     }
 
-    data object AmountSelectScreen : PrefsScreen("prefs-shortcut-edit-amount") {
-        fun input(amount: BigDecimal, currencyId: UUID) = buildString {
-            append(route)
-            append("?amount=$amount")
-            append("&currencyId=${currencyId.asString()}")
-        }
-    }
-
     data object CategorySelectScreen : PrefsScreen("prefs-shortcut-edit-category")
     data object ReceiverSelectScreen : PrefsScreen("prefs-shortcut-edit-receiver")
     data object AccountSelectScreen : PrefsScreen("prefs-shortcut-edit-account")

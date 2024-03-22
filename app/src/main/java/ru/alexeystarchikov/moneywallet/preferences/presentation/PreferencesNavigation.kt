@@ -33,9 +33,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
@@ -56,7 +53,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
@@ -64,10 +60,8 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
-import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import java.math.BigDecimal
 
 @Composable
 fun PreferencesNavigation(
@@ -225,9 +219,6 @@ fun PreferencesNavigation(
 
             ShortcutEditPreferencesScreen(
                 viewModel = shortcutEditViewModel,
-                onAmountChangeRequest = { amount, currencyId ->
-                    navController.navigate(PrefsScreen.AmountSelectScreen.input(amount, currencyId))
-                },
                 onCategoryChangeRequest = {
                     navController.navigate(PrefsScreen.CategorySelectScreen.route)
                 },
@@ -245,40 +236,6 @@ fun PreferencesNavigation(
                     navController.popBackStack()
                 }
             )
-        }
-
-        dialog(
-            route = PrefsScreen.AmountSelectScreen.route + "?amount={amount}&currencyId={currencyId}",
-            arguments = listOf(
-                navArgument("amount") {
-                    type = NavType.StringType
-                    nullable = true
-                },
-                navArgument("currencyId") {
-                    type = NavType.StringType
-                    nullable = true
-                }
-            )
-        ) { backStackEntry ->
-            val inputAmount = BigDecimal(backStackEntry.arguments?.getString("amount") ?: "0")
-            val inputCurrencyId = backStackEntry.arguments?.getUUID("currencyId") ?: emptyGuid()
-            val amountViewModel = hiltViewModel<AmountViewModel>()
-            amountViewModel.setup(
-                inputAmount,
-                inputCurrencyId,
-                inputAmount <= BigDecimal.ZERO,
-                NegativeSignUsage.DontCare
-            )
-            val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-            AmountSelectDialogContent(
-                viewModel = amountViewModel,
-                onDismiss = { navController.popBackStack() },
-                onAmountSelected = {
-                    amountViewModel.equals()
-                    shortcutEditViewModel.setAmount(amountViewModel.currentNumber)
-                    navController.popBackStack()
-                })
         }
 
         dialog(

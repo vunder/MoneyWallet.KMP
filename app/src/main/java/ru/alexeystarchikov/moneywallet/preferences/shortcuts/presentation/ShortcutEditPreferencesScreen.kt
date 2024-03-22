@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -13,17 +15,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
-import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
-    onAmountChangeRequest: (BigDecimal, UUID) -> Unit,
     onCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
@@ -62,6 +68,27 @@ fun ShortcutEditPreferencesScreen(
             Icon(Icons.Default.Save, null)
         }
     }) { padding ->
+        var amountDialog by remember { mutableStateOf(false) }
+        if (amountDialog) {
+            val amountViewModel = hiltViewModel<AmountViewModel>()
+            amountViewModel.setup(
+                viewModel.amount,
+                account?.currency?.id ?: emptyGuid(),
+                viewModel.amount <= BigDecimal.ZERO,
+                NegativeSignUsage.DontCare
+            )
+            BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
+                AmountSelectDialogContent(
+                    viewModel = amountViewModel,
+                    onDismiss = { amountDialog = false },
+                    onAmountSelected = {
+                        amountViewModel.equals()
+                        viewModel.setAmount(amountViewModel.currentNumber)
+                        amountDialog = false
+                    })
+            }
+        }
+
         ShortcutEditPreferencesContent(
             modifier = Modifier
                 .fillMaxSize()
@@ -70,10 +97,7 @@ fun ShortcutEditPreferencesScreen(
             longTitleText = longText,
             amountText = amountText,
             onAmountChangeRequest = {
-                onAmountChangeRequest(
-                    viewModel.amount,
-                    account?.currency?.id ?: emptyGuid()
-                )
+                amountDialog = true
             },
             categoryText = categoryText,
             onCategoryChangeRequest = { onCategoryChangeRequest() },
