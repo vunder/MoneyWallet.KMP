@@ -365,6 +365,9 @@ fun PreferencesNavigation(
 
         composable(route = PrefsScreen.DatabaseScreen.route) {
             DatabasePreferencesContent(
+                onNavigateToImport = {
+                    navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
+                },
                 onPurchaseDialog = {
                     navController.navigate(
                         PrefsScreen.UnavailableInFreeVersionScreen.feature(it)

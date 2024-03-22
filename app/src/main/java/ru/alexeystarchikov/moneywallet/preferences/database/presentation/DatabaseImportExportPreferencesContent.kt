@@ -20,7 +20,6 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportActivity
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
@@ -34,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DatabaseImportExportPreferencesContent(
+    onNavigateToImport: () -> Unit,
     onCsvExportLimitations: () -> Unit,
     onExcelExportLimitations: () -> Unit
 ) {
@@ -51,9 +51,7 @@ fun DatabaseImportExportPreferencesContent(
         ImportFromCsvComponent(
             enabled = exportState.isNotInProgress(),
             available = viewModel.hasAccounts,
-            onClick = {
-                localContext.startActivity(Intent(localContext, CsvImportActivity::class.java))
-            }
+            onClick = onNavigateToImport
         )
 
         var showCsvExportDialog by remember { mutableStateOf(false) }

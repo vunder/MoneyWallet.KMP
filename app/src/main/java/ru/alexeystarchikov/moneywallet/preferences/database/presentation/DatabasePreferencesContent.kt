@@ -9,7 +9,8 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun DatabasePreferencesContent(
-    onPurchaseDialog:(String)->Unit
+    onNavigateToImport: () -> Unit,
+    onPurchaseDialog: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -23,8 +24,9 @@ fun DatabasePreferencesContent(
         DatabaseSavedBackupsPreferencesContent()
 
         DatabaseImportExportPreferencesContent(
-            onCsvExportLimitations = {onPurchaseDialog("csv-export")},
-            onExcelExportLimitations =  {onPurchaseDialog("excel-export")}
+            onNavigateToImport = onNavigateToImport,
+            onCsvExportLimitations = { onPurchaseDialog("csv-export") },
+            onExcelExportLimitations = { onPurchaseDialog("excel-export") }
         )
 
         DatabaseOtherPreferencesContent()
