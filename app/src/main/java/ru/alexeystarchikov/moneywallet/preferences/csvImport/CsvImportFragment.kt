@@ -17,6 +17,8 @@ import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 
 @AndroidEntryPoint
 class CsvImportFragment : FragmentBase() {

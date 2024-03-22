@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportConfigurationStep
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import java.io.FileNotFoundException
 

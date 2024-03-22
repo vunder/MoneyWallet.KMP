@@ -27,7 +27,7 @@ import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

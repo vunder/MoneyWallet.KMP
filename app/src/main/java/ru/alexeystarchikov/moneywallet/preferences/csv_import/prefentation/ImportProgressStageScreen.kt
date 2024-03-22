@@ -15,8 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
-import ru.alexeystarchikov.moneywallet.preferences.csvImport.ImportProgressStatus
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 
 @Composable
 fun ImportProgressStageScreen(

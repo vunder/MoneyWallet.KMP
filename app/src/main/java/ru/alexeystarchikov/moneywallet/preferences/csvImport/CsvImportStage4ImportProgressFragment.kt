@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportProgressBinding
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 
 class CsvImportStage4ImportProgressFragment : FragmentBase() {
     private val mViewModel: CsvImportViewModel by activityViewModels()

@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportWelcomeBinding
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import java.io.FileNotFoundException
 
 @AndroidEntryPoint

@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCsvImportFileParametersBinding
 import ru.alexeystarchikov.moneywallet.databinding.ListItemCsvFieldMappingBinding
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.rxExtensions.textChangesFlow
 
 class CsvImportStage2FileParametersFragment : FragmentBase() {

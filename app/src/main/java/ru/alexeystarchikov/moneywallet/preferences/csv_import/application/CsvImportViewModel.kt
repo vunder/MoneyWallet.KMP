@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.csvImport
+package ru.alexeystarchikov.moneywallet.preferences.csv_import.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +23,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream

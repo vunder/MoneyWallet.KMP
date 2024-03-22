@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint

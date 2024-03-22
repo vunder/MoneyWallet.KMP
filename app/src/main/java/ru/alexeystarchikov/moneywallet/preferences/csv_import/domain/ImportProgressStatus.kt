@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.csvImport
+package ru.alexeystarchikov.moneywallet.preferences.csv_import.domain
 
 enum class ImportProgressStatus {
     None,
