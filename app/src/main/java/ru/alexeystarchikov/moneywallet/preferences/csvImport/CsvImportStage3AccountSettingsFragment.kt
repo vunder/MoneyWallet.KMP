@@ -262,7 +262,6 @@ class CsvImportStage3AccountSettingsFragment : FragmentBase() {
                 ) =
                     oldItem.sourceName == newItem.sourceName
                             && oldItem.allowSelectExistingAccount == newItem.allowSelectExistingAccount
-                            && oldItem.canUseExistingAccount == newItem.canUseExistingAccount
                             && oldItem.useExistingAccount == newItem.useExistingAccount
                             && oldItem.existingAccount == newItem.existingAccount
                             && oldItem.name == newItem.name

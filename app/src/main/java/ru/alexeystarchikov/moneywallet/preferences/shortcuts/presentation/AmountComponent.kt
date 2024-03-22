@@ -23,12 +23,12 @@ fun AmountComponent(
     amountText: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes title: Int = R.string.AmountText
+    @StringRes titleResId: Int = R.string.AmountText
 ) {
     Column(modifier = modifier) {
         Text(
             modifier = Modifier.padding(start = 4.dp),
-            text = stringResource(id = R.string.AmountText),
+            text = stringResource(id = titleResId),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light

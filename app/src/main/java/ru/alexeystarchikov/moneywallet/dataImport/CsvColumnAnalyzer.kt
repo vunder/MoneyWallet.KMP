@@ -135,10 +135,8 @@ class CsvColumnAnalyzer {
             ImportAccountInfo(
                 sourceName = sourceAccount,
                 allowSelectExistingAccount = !clearDatabase && hasAccounts,
-                canUseExistingAccount = hasAccounts,
-                useExistingAccount = hasAccounts && !clearDatabase && database.accountDao.findExact(
-                    sourceAccount
-                ) != null,
+                useExistingAccount = !clearDatabase && hasAccounts
+                        && database.accountDao.findExact(sourceAccount) != null,
                 existingAccount = account!!,
                 name = sourceAccount,
                 type = AccountType.BankAccount,

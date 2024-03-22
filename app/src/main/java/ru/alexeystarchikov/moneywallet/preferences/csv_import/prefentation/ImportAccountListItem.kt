@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
@@ -30,66 +32,75 @@ import java.math.BigDecimal
 import java.util.Date
 
 @Composable
-fun ImportAccountListItem(item: ImportAccountInfo) {
+fun ImportAccountListItem(
+    item: ImportAccountInfo,
+    currencies: ImmutableList<Currency>,
+    accounts: ImmutableList<Account>
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Account"
+            text = "Account",
+            style = MaterialTheme.typography.titleLarge
         )
 
         if (item.allowSelectExistingAccount)
             Row(
                 modifier = Modifier.selectable(
                     selected = false,
-                    onClick = {},
+                    onClick = { item.useExistingAccount = !item.useExistingAccount },
                     role = Role.Checkbox
                 ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Checkbox(checked = false, onCheckedChange = {})
+                Checkbox(
+                    checked = item.useExistingAccount,
+                    onCheckedChange = null
+                )
                 Text(stringResource(id = R.string.prefs_database_import_from_csv_account_settings_use_existing_account))
             }
 
-        if ((!item.useExistingAccount || !item.canUseExistingAccount) && item.allowSelectExistingAccount) {
+        if (!item.useExistingAccount || !item.allowSelectExistingAccount) {
             Spacer(modifier = Modifier.size(8.dp))
 
-            AccountTypeSelector(AccountType.Other, {})
+            AccountTypeSelector(item.type) { item.type = it }
 
             Spacer(modifier = Modifier.size(8.dp))
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                value = "",
-                onValueChange = {},
+                value = item.name,
+                onValueChange = { item.name = it },
                 label = { Text(stringResource(id = R.string.account_edit_name)) }
             )
 
             Spacer(modifier = Modifier.size(8.dp))
 
             CurrencySelector(
-                value = Currency.UNKNOWN,
-                items = emptyList<Currency>().toImmutableList()
-            ) {}
+                value = item.currency,
+                items = currencies,
+                onChange = { item.currency = it }
+            )
 
             Spacer(modifier = Modifier.size(8.dp))
 
             AmountComponent(
-                amountText = "0",
+                amountText = item.startBalance.toString(),
                 onClick = {},
-                title = R.string.account_edit_initial_balance
+                titleResId = R.string.account_edit_initial_balance,
             )
 
             Spacer(modifier = Modifier.size(8.dp))
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(id = R.string.account_details_description)) },
-                value = "",
-                onValueChange = {},
+                value = item.description,
+                onValueChange = { item.description = it },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
             )
         } else {
             ExistingAccountSelector(
                 value = item.existingAccount,
-                items = emptyList<Account>().toImmutableList(),
+                items = accounts,
                 onChange = { item.existingAccount = it }
             )
         }
@@ -104,7 +115,6 @@ private fun PreviewNewAccount() {
             ImportAccountInfo(
                 sourceName = "",
                 allowSelectExistingAccount = true,
-                canUseExistingAccount = true,
                 useExistingAccount = false,
                 existingAccount = Account(name = "foo"),
                 name = "",
@@ -114,7 +124,9 @@ private fun PreviewNewAccount() {
                 isOpen = true,
                 startBalance = BigDecimal.TEN,
                 startBalanceDate = Date()
-            )
+            ),
+            emptyList<Currency>().toImmutableList(),
+            emptyList<Account>().toImmutableList()
         )
     }
 }
@@ -127,7 +139,6 @@ private fun PreviewExistingAccount() {
             ImportAccountInfo(
                 sourceName = "",
                 allowSelectExistingAccount = true,
-                canUseExistingAccount = true,
                 useExistingAccount = true,
                 existingAccount = Account(name = "foo"),
                 name = "",
@@ -137,7 +148,9 @@ private fun PreviewExistingAccount() {
                 isOpen = true,
                 startBalance = BigDecimal.TEN,
                 startBalanceDate = Date()
-            )
+            ),
+            emptyList<Currency>().toImmutableList(),
+            emptyList<Account>().toImmutableList()
         )
     }
 }
@@ -149,8 +162,7 @@ private fun PreviewNoExistingAccounts() {
         ImportAccountListItem(
             ImportAccountInfo(
                 sourceName = "",
-                allowSelectExistingAccount = true,
-                canUseExistingAccount = false,
+                allowSelectExistingAccount = false,
                 useExistingAccount = true,
                 existingAccount = Account(name = "foo"),
                 name = "",
@@ -160,7 +172,9 @@ private fun PreviewNoExistingAccounts() {
                 isOpen = true,
                 startBalance = BigDecimal.TEN,
                 startBalanceDate = Date()
-            )
+            ),
+            emptyList<Currency>().toImmutableList(),
+            emptyList<Account>().toImmutableList()
         )
     }
 }

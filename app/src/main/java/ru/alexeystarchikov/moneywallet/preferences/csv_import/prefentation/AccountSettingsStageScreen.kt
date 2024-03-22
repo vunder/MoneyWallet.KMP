@@ -10,7 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -19,7 +22,9 @@ fun AccountSettingsStageScreen(
     viewModel: CsvImportViewModel,
     modifier: Modifier
 ) {
-    val accounts by viewModel.accountsMapping.collectAsState()
+    val accountToImport by viewModel.accountsMapping.collectAsState()
+    val currencies by viewModel.currencies.collectAsState(initial = emptyList<Currency>().toImmutableList())
+    val accounts by viewModel.accounts.collectAsState(initial = emptyList<Account>().toImmutableList())
 
     LazyColumn(modifier = modifier) {
         stickyHeader {
@@ -28,8 +33,12 @@ fun AccountSettingsStageScreen(
                 fontSize = 18.sp
             )
         }
-        items(items = accounts) {
-            ImportAccountListItem(it)
+        items(items = accountToImport, key = { it.sourceName }) {
+            ImportAccountListItem(
+                item = it,
+                currencies = currencies,
+                accounts = accounts
+            )
         }
     }
 }
