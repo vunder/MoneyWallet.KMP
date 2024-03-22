@@ -2,24 +2,36 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.csvImport.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import java.math.BigDecimal
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSettingsStageScreen(
     viewModel: CsvImportViewModel,
@@ -29,7 +41,31 @@ fun AccountSettingsStageScreen(
     val currencies by viewModel.currencies.collectAsState(initial = emptyList<Currency>().toImmutableList())
     val accounts by viewModel.accounts.collectAsState(initial = emptyList<Account>().toImmutableList())
 
-    LazyColumn(modifier = modifier) {
+    var amountDialog by remember { mutableStateOf(false) }
+    var accountName by remember { mutableStateOf("") }
+    var amountValue by remember { mutableStateOf(BigDecimal.ZERO) }
+    var amountCurrency by remember { mutableStateOf(emptyGuid()) }
+    if (amountDialog) {
+        val amountViewModel = hiltViewModel<AmountViewModel>()
+        amountViewModel.setup(
+            amountValue,
+            amountCurrency,
+            amountValue <= BigDecimal.ZERO,
+            NegativeSignUsage.DontCare
+        )
+        BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
+            AmountSelectDialogContent(
+                viewModel = amountViewModel,
+                onDismiss = { amountDialog = false },
+                onAmountSelected = {
+                    amountViewModel.equals()
+                    viewModel.setStartBalance(accountName, amountViewModel.currentNumber)
+                    amountDialog = false
+                })
+        }
+    }
+
+    LazyColumn(modifier = modifier.padding(16.dp)) {
         stickyHeader {
             Text(
                 text = stringResource(id = R.string.prefs_database_import_from_csv_account_settings_message),
@@ -37,7 +73,7 @@ fun AccountSettingsStageScreen(
             )
         }
 
-        item { Spacer(modifier = Modifier.size(8.dp)) }
+        item { Spacer(modifier = Modifier.size(16.dp)) }
 
         items(items = accountToImport, key = { it.sourceName }) { item ->
             ImportAccountListItem(
@@ -56,7 +92,12 @@ fun AccountSettingsStageScreen(
                 description = item.description,
                 onDescriptionChange = { viewModel.setAccountDescription(item.sourceName, it) },
                 balanceText = item.currency.amountToText(item.startBalance),
-                onBalanceClick = {},
+                onBalanceClick = {
+                    accountName = item.sourceName
+                    amountCurrency = item.currency.id
+                    amountValue = item.startBalance
+                    amountDialog = true
+                },
                 account = item.existingAccount,
                 onAccountChange = { viewModel.setAccount(item.sourceName, it) },
             )

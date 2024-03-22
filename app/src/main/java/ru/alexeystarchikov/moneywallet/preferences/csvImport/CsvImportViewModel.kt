@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.math.BigDecimal
 import javax.inject.Inject
 import kotlin.time.measureTime
 
@@ -174,6 +175,14 @@ class CsvImportViewModel @Inject constructor(
         _accountsMappingFlow.update {
             it
                 .map { i -> if (i.sourceName == name) i.copy(description = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setStartBalance(name: String, value: BigDecimal) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(startBalance = value) else i }
                 .toImmutableList()
         }
     }
