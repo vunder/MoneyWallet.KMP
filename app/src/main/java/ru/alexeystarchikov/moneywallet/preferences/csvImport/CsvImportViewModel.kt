@@ -10,6 +10,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -19,6 +20,9 @@ import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -45,8 +49,10 @@ class CsvImportViewModel @Inject constructor(
     private val _skipFirstRowFlow = MutableStateFlow(false)
     private var _skipSetted = false
     private val _separatorFlow = MutableStateFlow(",")
-    private val _fieldsMappingFlow = MutableStateFlow(emptyList<FieldPositionInfo>().toImmutableList())
-    private val _accountsMappingFlow = MutableStateFlow(emptyList<ImportAccountInfo>().toImmutableList())
+    private val _fieldsMappingFlow =
+        MutableStateFlow(emptyList<FieldPositionInfo>().toImmutableList())
+    private val _accountsMappingFlow =
+        MutableStateFlow(emptyList<ImportAccountInfo>().toImmutableList())
     private val _importStatusFlow = MutableStateFlow(ImportProgressStatus.None)
     private val _importProgressFlow = MutableStateFlow(0)
     private val _resultsFlow = MutableStateFlow<ImportStatistics?>(null)
@@ -132,6 +138,54 @@ class CsvImportViewModel @Inject constructor(
             goForward()
         }
 
+    fun setUseExisting(name: String, value: Boolean) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(useExistingAccount = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setAccountType(name: String, value: AccountType) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(type = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setAccountName(name: String, value: String) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(name = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setAccountCurrency(name: String, value: Currency) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(currency = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setAccountDescription(name: String, value: String) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(description = value) else i }
+                .toImmutableList()
+        }
+    }
+
+    fun setAccount(name: String, value: Account) {
+        _accountsMappingFlow.update {
+            it
+                .map { i -> if (i.sourceName == name) i.copy(existingAccount = value) else i }
+                .toImmutableList()
+        }
+    }
+
     private fun setStep(value: CsvImportConfigurationStep, backward: Boolean = false) {
         viewModelScope.launch {
             _stepFlow.emit(value)
@@ -164,18 +218,22 @@ class CsvImportViewModel @Inject constructor(
                 _canDoPrevFlow.emit(false)
                 _canDoNextFlow.emit(_inputStream != null)
             }
+
             CsvImportConfigurationStep.FileParameters -> {
                 _canDoPrevFlow.emit(true)
                 _canDoNextFlow.emit(_separatorFlow.value.isNotEmpty())
             }
+
             CsvImportConfigurationStep.AccountSettings -> {
                 _canDoPrevFlow.emit(true)
                 _canDoNextFlow.emit(_accountsMappingFlow.value.isNotEmpty())
             }
+
             CsvImportConfigurationStep.ImportProgress -> {
                 _canDoPrevFlow.emit(_job == null)
                 _canDoNextFlow.emit(false)
             }
+
             CsvImportConfigurationStep.Finish -> {
                 _canDoPrevFlow.emit(false)
                 _canDoNextFlow.emit(false)

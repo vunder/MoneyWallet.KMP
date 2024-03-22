@@ -33,11 +33,26 @@ fun AccountSettingsStageScreen(
                 fontSize = 18.sp
             )
         }
-        items(items = accountToImport, key = { it.sourceName }) {
+        items(items = accountToImport, key = { it.sourceName }) { item ->
             ImportAccountListItem(
-                item = it,
+                sourceName = item.sourceName,
                 currencies = currencies,
-                accounts = accounts
+                accounts = accounts,
+                allowSelectAccount = item.allowSelectExistingAccount,
+                useExistingAccount = item.useExistingAccount,
+                onUseExistingAccountChange = { viewModel.setUseExisting(item.sourceName, it) },
+                accountType = item.type,
+                onAccountTypeChange = { viewModel.setAccountType(item.sourceName, it) },
+                accountName = item.name,
+                onAccountNameChange = { viewModel.setAccountName(item.sourceName, it) },
+                currency = item.currency,
+                onCurrencyChange = { viewModel.setAccountCurrency(item.sourceName, it) },
+                description = item.description,
+                onDescriptionChange = { viewModel.setAccountDescription(item.sourceName, it) },
+                balanceText = item.currency.amountToText(item.startBalance),
+                onBalanceClick = {},
+                account = item.existingAccount,
+                onAccountChange = { viewModel.setAccount(item.sourceName, it) },
             )
         }
     }
