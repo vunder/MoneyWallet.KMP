@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -9,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
@@ -33,6 +36,9 @@ fun AccountSettingsStageScreen(
                 fontSize = 18.sp
             )
         }
+
+        item { Spacer(modifier = Modifier.size(8.dp)) }
+
         items(items = accountToImport, key = { it.sourceName }) { item ->
             ImportAccountListItem(
                 sourceName = item.sourceName,
