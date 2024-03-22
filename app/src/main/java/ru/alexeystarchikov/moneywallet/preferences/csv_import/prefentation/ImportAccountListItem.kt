@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,9 +38,9 @@ fun ImportAccountListItem(
     currencies: ImmutableList<Currency>,
     accounts: ImmutableList<Account>
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().animateContentSize()) {
         Text(
-            text = "Account",
+            text = item.sourceName,
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -161,11 +162,11 @@ private fun PreviewNoExistingAccounts() {
     AppTheme {
         ImportAccountListItem(
             ImportAccountInfo(
-                sourceName = "",
+                sourceName = "1",
                 allowSelectExistingAccount = false,
                 useExistingAccount = true,
                 existingAccount = Account(name = "foo"),
-                name = "",
+                name = "2",
                 type = AccountType.Loan,
                 currency = Currency.UNKNOWN,
                 description = "",

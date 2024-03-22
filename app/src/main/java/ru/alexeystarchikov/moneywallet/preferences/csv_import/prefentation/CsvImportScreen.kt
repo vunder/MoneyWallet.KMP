@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,12 +40,55 @@ fun CsvImportScreen(onBack: () -> Unit) {
 
     val stage by viewModel.stage.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
         val modifier = remember {
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
         }
+
+//        AnimatedVisibility(modifier = modifier,
+//            visible = stage == CsvImportConfigurationStep.WelcomeAndFileSelect) {
+//            val localContext = LocalContext.current
+//            val snackbarHostState = LocalSnackbarHostState.current
+//            val coroutineScope = rememberCoroutineScope()
+//
+//            WelcomeAndFileSelectStageContent(
+//                onUriSelected = { uri ->
+//                    try {
+//                        localContext.contentResolver.openInputStream(uri).use { inputStream ->
+//                            viewModel.inputStream = inputStream!!
+//                        }
+//                    } catch (e: Throwable) {
+//                        if (e is FileNotFoundException) {
+//                            coroutineScope.launch {
+//                                snackbarHostState.showSnackbar(
+//                                    "Cannot open file from uri: $uri",
+//                                    duration = SnackbarDuration.Long
+//                                )
+//                            }
+//                        } else {
+//                            CrashesHelper.logError(e, "CsvImport.FileSelect")
+//                        }
+//                    }
+//                })
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.FileParameters) {
+//            FileParametersStageScreen(viewModel, modifier)
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.AccountSettings) {
+//            AccountSettingsStageScreen(viewModel, modifier)
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.ImportProgress) {
+//            ImportProgressStageScreen(viewModel, modifier)
+//        }
+
         when (stage) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
                 val localContext = LocalContext.current

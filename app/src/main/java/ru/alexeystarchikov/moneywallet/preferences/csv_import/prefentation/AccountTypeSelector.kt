@@ -89,6 +89,6 @@ fun AccountTypeSelector(
 @Composable
 private fun PreviewAccountTypeSelector() {
     AppTheme {
-        AccountTypeSelector(AccountType.Investments, {})
+        AccountTypeSelector(AccountType.Investments) {}
     }
 }
