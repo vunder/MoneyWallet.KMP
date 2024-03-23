@@ -14,12 +14,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
@@ -30,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -43,7 +46,8 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val sharedDataPreferenceAccessor: SharedDataPreferenceAccessor
+    private val sharedDataPreferenceAccessor: SharedDataPreferenceAccessor,
+    private val purchaseService: PurchaseService
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
         .filterNotNull()
@@ -247,5 +251,20 @@ class SynchronizationPreferencesViewModel @Inject constructor(
 
     fun disableSharedData() {
         sharedDataPreferenceAccessor.enabled = false
+    }
+
+    val isProVersion get() = preferenceAccessor.isProVersion
+
+     fun getLicenseViaProVersion(context: Context) {
+        viewModelScope.launch {
+            purchaseProVersion(
+                context,
+                licenseService,
+                purchaseService,
+                authWrapper
+            )
+            // Update license
+            refreshLicenseStatus(context)
+        }
     }
 }

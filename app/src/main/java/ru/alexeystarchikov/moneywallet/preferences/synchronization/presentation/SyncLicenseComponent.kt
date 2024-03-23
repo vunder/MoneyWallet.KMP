@@ -4,21 +4,29 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Support
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
-import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormat
 import java.util.Date
@@ -30,6 +38,34 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val localContext = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
+
+    var showFreeMonthDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(signedIn, status) {
+        if (signedIn && status == SyncLicenseStatus.Invalid && !viewModel.isProVersion)
+            showFreeMonthDialog = true
+    }
+
+    if (showFreeMonthDialog) {
+        AlertDialog(
+            properties = DialogProperties(dismissOnBackPress = false),
+            title = { Text(stringResource(id = R.string.prefs_sync_free_title)) },
+            text = { Text(stringResource(id = R.string.prefs_sync_free_message)) },
+            dismissButton = {
+                TextButton(onClick = { showFreeMonthDialog = false }) {
+                    Text(stringResource(id = R.string.dialog_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFreeMonthDialog = false
+                    viewModel.getLicenseViaProVersion(localContext)
+                }) {
+                    Text(stringResource(id = R.string.prefs_sync_free_agree))
+                }
+            },
+            onDismissRequest = { showFreeMonthDialog = false }
+        )
+    }
 
     LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
         coroutineScope.launch {
