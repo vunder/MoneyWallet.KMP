@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AppSettingsAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -140,7 +142,7 @@ fun ExtendedPreferencesComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        iconResId = R.drawable.baseline_app_settings_alt_24,
+        Icons.Default.AppSettingsAlt,
         name = stringResource(id = R.string.prefs_app_extended_preferences),
         state = value,
         onClick = { onChange(!value.value) }
