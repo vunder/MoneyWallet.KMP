@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Receipt
@@ -89,7 +90,7 @@ fun PreferencesListContent(
         SettingsClickable(
             name = stringResource(id = R.string.prefs_database),
             description = stringResource(id = R.string.prefs_database_description),
-            icon = { Icon(painterResource(id = R.drawable.ic_data_usage_black_24dp), null) }
+            icon = { Icon(Icons.Default.DataUsage, null) }
         ) {
             onScreenClick(PreferenceScreen.Database)
         }

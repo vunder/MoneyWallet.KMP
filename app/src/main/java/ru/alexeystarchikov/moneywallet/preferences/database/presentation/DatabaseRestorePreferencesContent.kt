@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -14,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,7 +37,7 @@ import java.io.OutputStream
 fun DatabaseRestorePreferencesContent() {
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_section_restoring),
-        icon = { Icon(painterResource(id = R.drawable.ic_cloud_download_black_24dp), null) }
+        icon = { Icon(Icons.Default.CloudDownload, null) }
     ) {
         val localContext = LocalContext.current
         val viewModel: DatabasePreferencesViewModel = hiltViewModel()

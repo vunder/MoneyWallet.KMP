@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -18,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,7 @@ fun DatabaseOtherPreferencesContent() {
 
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_section_other),
-        icon = { Icon(painterResource(id = R.drawable.ic_data_usage_black_24dp), null) }
+        icon = { Icon(Icons.Default.DataUsage, null) }
     ) {
         RunDatabaseCheckAutomaticallyComponent(
             enabled = viewModel.hasAccounts,

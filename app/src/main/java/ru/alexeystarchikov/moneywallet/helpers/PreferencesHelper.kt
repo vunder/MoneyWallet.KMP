@@ -18,7 +18,16 @@ import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.Encryption.encrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -33,7 +42,10 @@ import java.io.StringReader
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
 
 object PreferencesHelper {
@@ -109,7 +121,6 @@ object PreferencesHelper {
 
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)

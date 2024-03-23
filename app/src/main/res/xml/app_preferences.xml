@@ -3,13 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
-        app:key="database_preferences"
-        app:fragment="ru.alexeystarchikov.moneywallet.preferences.DatabasePreferenceFragment"
-        app:icon="@drawable/ic_data_usage_black_24dp"
-        app:summary="@string/prefs_database_description"
-        app:title="@string/prefs_database" />
-
-    <Preference
         app:key="sync_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.SynchronizationPreferenceFragment"
         app:icon="@drawable/ic_sync_black_24dp"

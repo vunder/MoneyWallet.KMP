@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -13,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.FileProvider
@@ -46,7 +47,7 @@ fun DatabaseImportExportPreferencesContent(
 
     SettingsGroup(
         name = stringResource(id = R.string.prefs_database_import_export),
-        icon = { Icon(painterResource(id = R.drawable.baseline_import_export_24), null) }
+        icon = { Icon(Icons.Default.ImportExport, null) }
     ) {
         ImportFromCsvComponent(
             enabled = exportState.isNotInProgress(),

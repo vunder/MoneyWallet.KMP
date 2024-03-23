@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,7 +32,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -143,7 +145,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                 id = R.string.prefs_database_saved_backups_description,
                 savedBackups.size
             ),
-            icon = { Icon(painterResource(id = R.drawable.ic_file_copy_black_24dp), null) }
+            icon = { Icon(Icons.Default.FileCopy, null) }
         ) {
             savedBackups.forEach {
                 SavedBackupComponent(
@@ -214,7 +216,7 @@ fun FileBottomSheetDialog(
             .padding(16.dp)
         ) {
             Row {
-                Icon(painterResource(id = R.drawable.ic_backup_black_24dp), null)
+                Icon(Icons.Default.CloudUpload, null)
                 Text(
                     modifier = Modifier.padding(start = 20.dp),
                     text = stringResource(id = R.string.prefs_backup),
@@ -241,7 +243,7 @@ fun FileBottomSheetDialog(
             .padding(16.dp)
         ) {
             Row {
-                Icon(painterResource(id = R.drawable.ic_cloud_download_black_24dp), null)
+                Icon(Icons.Default.CloudDownload, null)
                 Text(
                     modifier = Modifier.padding(start = 20.dp),
                     text = stringResource(id = R.string.prefs_database_saved_backups_file_upload),
