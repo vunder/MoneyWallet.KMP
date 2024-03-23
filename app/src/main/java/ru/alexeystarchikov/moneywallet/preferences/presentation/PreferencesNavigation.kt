@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,14 +24,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
-import androidx.preference.Preference
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -106,6 +103,7 @@ fun PreferencesNavigation(
                     "transactions_preferences" -> navController.navigate(PrefsScreen.TransactionsScreen.route)
                     "sync_preferences" -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
                     "database_preferences" -> navController.navigate(PrefsScreen.DatabaseScreen.route)
+                    "shared_data_preferences" -> navController.navigate(PrefsScreen.SharedDataScreen.route)
                 }
             }
         }
