@@ -3,13 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
-        app:key="transactions_preferences"
-        app:fragment="ru.alexeystarchikov.moneywallet.preferences.TransactionsPreferenceFragment"
-        app:icon="@drawable/ic_receipt_black_24dp"
-        app:summary="@string/prefs_transactions_description"
-        app:title="@string/prefs_transactions" />
-
-    <Preference
         app:key="shortcuts_preferences"
         app:icon="@drawable/ic_shortcut_black_24dp"
         app:summary="@string/prefs_shortcuts_description"

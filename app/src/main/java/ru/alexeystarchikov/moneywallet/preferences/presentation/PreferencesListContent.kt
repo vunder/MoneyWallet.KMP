@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
@@ -63,7 +64,7 @@ fun PreferencesListContent(
         SettingsClickable(
             name = stringResource(id = R.string.prefs_transactions),
             description = stringResource(id = R.string.prefs_transactions_description),
-            icon = { Icon(painterResource(id = R.drawable.ic_receipt_black_24dp), null) }
+            icon = { Icon(Icons.Default.Receipt, null) }
         ) {
             onScreenClick(PreferenceScreen.Transactions)
         }

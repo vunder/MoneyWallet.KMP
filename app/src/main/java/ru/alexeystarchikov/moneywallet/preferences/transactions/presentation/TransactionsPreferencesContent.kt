@@ -241,7 +241,7 @@ fun DateFormatComponent(
     value: State<String>,
     onChange: (String) -> Unit
 ) {
-    val values = listOf("dd/MM", "d/M", "MM/dd", "M/d")
+    val values = stringArrayResource(id = R.array.prefs_trn_view_date_format_values)
     val names = stringArrayResource(id = R.array.prefs_trn_view_date_format_titles)
 
     SettingsSelector(
