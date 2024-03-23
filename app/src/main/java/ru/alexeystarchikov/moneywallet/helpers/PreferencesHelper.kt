@@ -30,13 +30,11 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
@@ -706,33 +704,6 @@ object PreferencesHelper {
             .remove("review_year_expense")
             .remove("review_total_balance")
             .remove("review_last_update_date")
-    }
-
-    fun proVersionStatus(context: Context): PurchaseStatus {
-        if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
-
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.add(Calendar.DATE, -7)
-        val weekAgo = calendar.time.time
-
-        //No check timestamp or last time checked is more than a week ago
-        if (!sharedPreferences.contains(PRO_VERSION_AVAILABILITY) ||
-            !sharedPreferences.contains(PRO_VERSION_LAST_CHECK) || ((sharedPreferences.getLong(
-                PRO_VERSION_LAST_CHECK,
-                0
-            ) - weekAgo) < 0)
-        ) return PurchaseStatus.Unknown
-
-        return if (sharedPreferences.getBoolean(
-                PRO_VERSION_AVAILABILITY,
-                false
-            )
-        ) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
-    }
-
-    fun isProVersion(context: Context): Boolean {
-        return proVersionStatus(context) == PurchaseStatus.Purchased
     }
 
     fun fulfillProVersion(context: Context, fulfilled: Boolean) {
