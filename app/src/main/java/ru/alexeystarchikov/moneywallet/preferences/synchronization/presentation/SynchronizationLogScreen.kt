@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
-import ru.alexeystarchikov.moneywallet.preferences.SynchronizationLogViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors

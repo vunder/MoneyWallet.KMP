@@ -8,15 +8,11 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
-import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
-import ru.alexeystarchikov.moneywallet.Encryption.encrypt
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
@@ -40,8 +36,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -121,8 +115,6 @@ object PreferencesHelper {
 
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
             sharedPreferences.edit {
@@ -695,12 +687,6 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    fun resetDashboard(fragment: Fragment) {
-        fragment.context?.let {
-            resetDashboard(it)
-        }
-    }
-
     fun resetDashboard(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val editor = preferences.edit()
@@ -1150,112 +1136,24 @@ object PreferencesHelper {
     fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
-    fun getExportDateFormat(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString())!!
-    }
-
-    fun setExportDateFormat(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_DATE_FORMAT, value) }
-    }
-
-    fun getExportDecimalSeparator(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(
-                EXPORT_DECIMAL_SEPARATOR,
-                DecimalFormatSymbols.getInstance().decimalSeparator.toString()
-            )!!
-    }
-
-    fun setExportDecimalSeparator(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_DECIMAL_SEPARATOR, value) }
-    }
-
-    fun getExportGroupSeparator(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(
-                EXPORT_GROUP_SEPARATOR,
-                DecimalFormatSymbols.getInstance().groupingSeparator.toString()
-            )!!
-    }
-
-    fun setExportGroupSeparator(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_GROUP_SEPARATOR, value) }
-    }
-
-    fun setFnsLogin(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(FNS_LK_LOGIN, encrypt(value!!)) }
-    }
-
-    fun getFnsLogin(context: Context): String {
-        val value = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(FNS_LK_LOGIN, "")
-        return if (!value.isNullOrBlank()) decrypt(value) else value!!
-    }
-
-    fun setFnsPassword(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(FNS_LK_PASSWORD, encrypt(value!!)) }
-    }
-
-    fun getFnsPassword(context: Context): String {
-        val value = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(FNS_LK_PASSWORD, "")
-        return if (!value.isNullOrBlank()) decrypt(value) else value!!
-    }
-
     fun getSharedDataEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(SHARED_DATA_ENABLED, false)
 
-    fun setSharedDataEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit {
-                putBoolean(SHARED_DATA_ENABLED, value)
-            }
-
-    fun getSyncEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
-
-    fun setSyncEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(SYNC_ENABLED, value) }
-
     fun getAutoSyncEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
-
-    fun setAutoSyncEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(AUTO_SYNC, value) }
 
     fun getAutoSyncWifiOnly(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
 
-    fun getShowHiddenAccounts(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
-
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
-    fun getAccountsOrder(prefs: SharedPreferences): String =
-        prefs.getString(ACCOUNTS_ORDER, "") ?: ""
-
-    fun getShowGroupOfAccounts(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
-
     fun setShowGroupOfAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
-
-    fun isShowYearlyValuesOnDashboard(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {

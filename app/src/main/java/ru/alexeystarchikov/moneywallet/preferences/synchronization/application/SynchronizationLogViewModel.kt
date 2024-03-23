@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.preferences
+package ru.alexeystarchikov.moneywallet.preferences.synchronization.application
 
-import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
