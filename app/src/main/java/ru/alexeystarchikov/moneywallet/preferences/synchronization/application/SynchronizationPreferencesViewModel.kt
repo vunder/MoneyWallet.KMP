@@ -238,4 +238,6 @@ class SynchronizationPreferencesViewModel @Inject constructor(
         licenseService.resetSavedLicense(context)
         return authWrapper.signOut().first()
     }
+
+    suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
 }

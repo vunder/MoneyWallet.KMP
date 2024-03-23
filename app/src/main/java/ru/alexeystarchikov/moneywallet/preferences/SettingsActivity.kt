@@ -81,7 +81,8 @@ class SettingsActivity :
     override fun ScreenContent() {
         CompositionLocalProvider(LocalBillingHelper provides billingHelper!!) {
             PreferencesScreen(
-                onNavigateBack = { onBackPressedDispatcher.onBackPressed() })
+                onNavigateBack = { onBackPressedDispatcher.onBackPressed() }
+            )
         }
     }
 

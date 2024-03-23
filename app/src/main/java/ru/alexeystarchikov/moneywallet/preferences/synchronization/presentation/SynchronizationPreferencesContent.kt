@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
+import android.app.Activity
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -35,6 +38,19 @@ fun SynchronizationPreferencesContent(
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
+    val localContext = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        (localContext as? Activity)?.intent?.let { intent ->
+            if (intent.extras?.getString("action") == "ResetLicense") {
+                intent.removeExtra("action")
+                runBlocking {
+                    viewModel.resetLicense(localContext)
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -61,7 +77,6 @@ fun SynchronizationPreferencesContent(
             )
             return
         }
-        val localContext = LocalContext.current
         val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
         LaunchedEffect(signedIn) {
             viewModel.refreshLicenseStatus(localContext)

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,22 +14,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import androidx.preference.Preference
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
@@ -78,6 +84,7 @@ fun PreferencesNavigation(
     val billingHelper = LocalBillingHelper.current
     val snackbarHostStae = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
+    val localContext = LocalContext.current
 
     LaunchedEffect(Unit) {
         navController.currentBackStackEntryFlow
@@ -86,6 +93,22 @@ fun PreferencesNavigation(
             }
         if (!isProVersion)
             billingHelper.checkPurchase()
+    }
+    LaunchedEffect(Unit) {
+        val extras = (localContext as? Activity)?.intent?.extras
+        if (extras?.containsKey("navigateTo") == true) {
+            val destination = extras.getString("navigateTo", "")
+            // Removing navigation key
+            (localContext as? Activity)?.intent?.removeExtra("navigateTo")
+            coroutineScope.launch {
+                delay(200)
+                when (destination) {
+                    "transactions_preferences" -> navController.navigate(PrefsScreen.TransactionsScreen.route)
+                    "sync_preferences" -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
+                    "database_preferences" -> navController.navigate(PrefsScreen.DatabaseScreen.route)
+                }
+            }
+        }
     }
 
     NavHost(
