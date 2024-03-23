@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.presentation
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,15 +19,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -36,15 +42,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.delay
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
+import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Locale
 
@@ -70,10 +77,26 @@ fun TransactionsPreferencesContent() {
     val fnsLogin = viewModel.fnsLogin.collectAsState()
     val fnsPassword = viewModel.fnsPassword.collectAsState()
 
+    val scrollState = rememberScrollState()
+    var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(Unit) {
+        (localContext as? Activity)?.intent?.let {
+            if (it.extras?.containsKey("scrollTo") == true) {
+                val destination = it.extras?.getString("scrollTo", "")
+                it.removeExtra("scrollTo")
+                if (destination == "fns_login_key") {
+                    delay(200)
+                    scrollState.animateScrollTo(fnsLoginItemPosition.toInt())
+                }
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
     ) {
         PreserveDecimalsComponent(
             value = preserveDecimals,
@@ -169,6 +192,9 @@ fun TransactionsPreferencesContent() {
                     onChange = viewModel::setFillSplitsFromReceipt
                 )
 
+                Spacer(modifier = Modifier.then(Modifier.onGloballyPositioned {
+                    fnsLoginItemPosition = it.positionInRoot().y
+                }))
                 SignInToFnsComponent(
                     signedIn = fnsSignedIn,
                     enabled = fillSplitsFromReceipt,
@@ -540,7 +566,10 @@ private fun FnsLoginDialog(login: MutableState<String?>, password: MutableState<
             label = { Text(stringResource(id = R.string.prefs_trn_scan_receipt_password)) },
             value = password.value ?: "",
             onValueChange = { password.value = it.ifBlank { null } },
-            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Password, autoCorrect = false),
+            keyboardOptions = KeyboardOptions.Default.copy(
+                keyboardType = KeyboardType.Password,
+                autoCorrect = false
+            ),
             visualTransformation = PasswordVisualTransformation()
         )
     }
