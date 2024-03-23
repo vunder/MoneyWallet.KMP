@@ -5,6 +5,8 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -162,7 +164,7 @@ fun FingerprintsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        iconResId = R.drawable.ic_fingerprint_black_24dp,
+        icon = Icons.Default.Fingerprint,
         name = stringResource(id = R.string.prefs_security_biometrics),
         description = summary
             ?: stringResource(id = R.string.prefs_security_biometrics_description),

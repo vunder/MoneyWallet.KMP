@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.preferences.SecurityPreferenceFragment"
-        app:icon="@drawable/ic_security_black_24dp"
-        app:summary="@string/prefs_security"
-        app:title="@string/prefs_security_description" />
 
     <Preference
         app:key="transactions_preferences"

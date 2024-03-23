@@ -109,7 +109,6 @@ object PreferencesHelper {
 
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
