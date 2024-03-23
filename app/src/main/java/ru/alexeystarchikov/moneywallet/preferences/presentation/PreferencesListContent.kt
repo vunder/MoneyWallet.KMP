@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
@@ -72,7 +73,7 @@ fun PreferencesListContent(
         SettingsClickable(
             name = stringResource(id = R.string.prefs_shortcuts),
             description = stringResource(id = R.string.prefs_shortcuts_description),
-            icon = { Icon(painterResource(id = R.drawable.ic_shortcut_black_24dp), null) }
+            icon = { Icon(Icons.Default.Link, null) }
         ) {
             onScreenClick(PreferenceScreen.Shortcuts)
         }

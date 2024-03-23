@@ -3,16 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
-        app:key="shortcuts_preferences"
-        app:icon="@drawable/ic_shortcut_black_24dp"
-        app:summary="@string/prefs_shortcuts_description"
-        app:title="@string/prefs_shortcuts">
-        <intent
-            android:targetClass="ru.alexeystarchikov.moneywallet.preferences.ShortcutsActivity"
-            android:targetPackage="ru.alexeystarchikov.moneywallet" />
-    </Preference>
-
-    <Preference
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.ConfirmationsPreferenceFragment"
         app:icon="@drawable/ic_confirmed_black_24dp"
         app:summary="@string/prefs_confirmations_description"
