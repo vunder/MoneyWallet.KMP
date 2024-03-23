@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SynchronizationPreferencesViewModelUnitTest {
@@ -23,6 +24,7 @@ class SynchronizationPreferencesViewModelUnitTest {
     lateinit var wdb: WorkDatabase
     lateinit var authWrapper: AuthLayerWrapper
     lateinit var licenseService: LicenseService
+    lateinit var purchaseService: PurchaseService
     lateinit var sut: SynchronizationPreferencesViewModel
 
     @get:Rule
@@ -42,8 +44,16 @@ class SynchronizationPreferencesViewModelUnitTest {
         wdb = Mockito.mock(WorkDatabase::class.java)
         authWrapper = Mockito.mock(AuthLayerWrapper::class.java)
         licenseService = Mockito.mock(LicenseService::class.java)
+        purchaseService = Mockito.mock(PurchaseService::class.java)
 
-        sut = SynchronizationPreferencesViewModel(prefsAccessor, wdb, authWrapper, licenseService, sharedDataPrefsAccessor)
+        sut = SynchronizationPreferencesViewModel(
+            prefsAccessor,
+            wdb,
+            authWrapper,
+            licenseService,
+            sharedDataPrefsAccessor,
+            purchaseService
+        )
     }
 
 //    @Test
