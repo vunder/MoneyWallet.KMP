@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup

@@ -13,8 +13,8 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.util.Calendar
 import java.util.Locale

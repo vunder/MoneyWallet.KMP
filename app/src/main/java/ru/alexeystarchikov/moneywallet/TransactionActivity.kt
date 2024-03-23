@@ -9,7 +9,7 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.math.BigDecimal
 import java.util.*
 

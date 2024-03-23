@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences
+package ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain
 
 import ru.alexeystarchikov.moneywallet.models.Transaction
 

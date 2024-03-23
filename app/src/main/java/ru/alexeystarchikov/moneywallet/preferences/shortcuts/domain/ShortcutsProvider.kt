@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain
 
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsInfo
 
 interface ShortcutsProvider {
     fun shortcutsSupported(): Boolean

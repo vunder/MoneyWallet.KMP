@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences
+package ru.alexeystarchikov.moneywallet.preferences.shortcuts
 
 import android.content.Context
 import android.content.Intent
@@ -53,7 +53,7 @@ object ShortcutsHelper {
             .setPackage(BuildConfig.APPLICATION_ID)
             .setClass(context, MainActivity::class.java)
         intent.data = Uri.parse("SCAN_QR_CODE")
-        intent.putExtra(ShortcutsHelper.ID, "qrcode_scan")
+        intent.putExtra(ID, "qrcode_scan")
         val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
             .setShortLabel(context.getString(R.string.qrcode_scan))
             .setLongLabel(context.getString(R.string.qrcode_scan))
