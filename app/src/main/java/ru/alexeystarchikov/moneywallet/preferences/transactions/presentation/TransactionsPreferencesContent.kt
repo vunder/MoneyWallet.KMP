@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +43,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
@@ -53,6 +57,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
+import java.lang.StringBuilder
 import java.util.Locale
 
 @Composable
@@ -192,6 +198,21 @@ fun TransactionsPreferencesContent() {
                     onChange = viewModel::setFillSplitsFromReceipt
                 )
 
+                val coroutineScope = rememberCoroutineScope()
+                var fnsMessage by remember { mutableStateOf("") }
+                if (fnsMessage.isNotBlank()) {
+                    AlertDialog(
+                        title = { Text("ЛК ФНС") },
+                        text = { Text(fnsMessage) },
+                        confirmButton = {
+                            TextButton(onClick = { fnsMessage = "" }) {
+                                Text(stringResource(id = R.string.dialog_ok))
+                            }
+                        },
+                        onDismissRequest = { fnsMessage = "" }
+                    )
+                }
+
                 Spacer(modifier = Modifier.then(Modifier.onGloballyPositioned {
                     fnsLoginItemPosition = it.positionInRoot().y
                 }))
@@ -201,8 +222,20 @@ fun TransactionsPreferencesContent() {
                     login = fnsLogin,
                     password = fnsPassword,
                     onSave = { l, p ->
-                        viewModel.setFnsLogin(l)
-                        viewModel.setFnsPassword(p)
+                        coroutineScope.launch {
+                            val loginResult = ReceiptInfoService().login(l ?: "", p ?: "")
+                            withContext(Dispatchers.Main) {
+                                if (loginResult is ReceiptInfoService.NetworkResult.Error) {
+                                    val messageBuilder = StringBuilder(100)
+                                        .appendLine("Ошибка входа в сервис")
+                                        .append(loginResult.getMessage(localContext))
+                                    fnsMessage = messageBuilder.toString()
+                                } else {
+                                    viewModel.setFnsLogin(l)
+                                    viewModel.setFnsPassword(p)
+                                }
+                            }
+                        }
                     }
                 )
             }
