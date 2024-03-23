@@ -8,12 +8,6 @@
         app:title="@string/prefs_security_description" />
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.preferences.ApplicationPreferenceFragment"
-        app:icon="@drawable/ic_settings_black_24dp"
-        app:summary="@string/prefs_app_description"
-        app:title="@string/prefs_application" />
-
-    <Preference
         app:key="transactions_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.TransactionsPreferenceFragment"
         app:icon="@drawable/ic_receipt_black_24dp"

@@ -103,7 +103,7 @@ fun LanguageComponent(
     value: State<String>,
     onChange: (String) -> Unit
 ) {
-    val values = listOf("System", "en-US", "cs-CZ", "ru-RU")
+    val values = stringArrayResource(id = R.array.prefs_app_language_values)
     val names = stringArrayResource(id = R.array.prefs_app_language_names)
 
     SettingsSelector(
