@@ -1,14 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.util.Log
-import android.view.View
 import com.android.billingclient.api.*
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -43,7 +39,7 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, onUnavailableError: () -> Unit) {
+    fun launchBilling(activity: Activity, onError: (String) -> Unit) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
             .enablePendingPurchases()
@@ -148,7 +144,7 @@ class SubscriptionHelper(
                             querySkuDetails(activity)
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    onUnavailableError()
+                    onError(activity.getString(R.string.prefs_purchase_google_error))
                     destroyGoogleBillingClient()
                 } else {
                     logError("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")

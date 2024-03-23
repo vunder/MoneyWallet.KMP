@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -130,31 +126,36 @@ fun SynchronizationPreferencesContent(
                     }
 
                     subscriptionHelper.launchBilling(localContext as Activity) {
+                        snackbarHostState.currentSnackbarData?.dismiss()
                         coroutineScope.launch {
-                            val result = snackbarHostState.showSnackbar(
-                                message = localContext.getString(R.string.prefs_purchase_google_error),
-                                duration = SnackbarDuration.Long,
-                                actionLabel = localContext.getString(R.string.prefs_purchase_google_sign_in)
+                            snackbarHostState.showSnackbar(
+                                message = it,
+                                duration = SnackbarDuration.Long
                             )
-                            if (result == SnackbarResult.ActionPerformed) {
-                                val appPackageName: String =
-                                    localContext.packageName // getPackageName() from Context or Activity object
-                                try {
-                                    localContext.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("market://details?id=$appPackageName")
-                                        )
-                                    )
-                                } catch (anfe: ActivityNotFoundException) {
-                                    localContext.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
-                                        )
-                                    )
-                                }
-                            }
+//                            val result = snackbarHostState.showSnackbar(
+//                                message = localContext.getString(R.string.prefs_purchase_google_error),
+//                                duration = SnackbarDuration.Long,
+//                                actionLabel = localContext.getString(R.string.prefs_purchase_google_sign_in)
+//                            )
+//                            if (result == SnackbarResult.ActionPerformed) {
+//                                val appPackageName: String =
+//                                    localContext.packageName // getPackageName() from Context or Activity object
+//                                try {
+//                                    localContext.startActivity(
+//                                        Intent(
+//                                            Intent.ACTION_VIEW,
+//                                            Uri.parse("market://details?id=$appPackageName")
+//                                        )
+//                                    )
+//                                } catch (anfe: ActivityNotFoundException) {
+//                                    localContext.startActivity(
+//                                        Intent(
+//                                            Intent.ACTION_VIEW,
+//                                            Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
+//                                        )
+//                                    )
+//                                }
+//                            }
                         }
                     }
                 }

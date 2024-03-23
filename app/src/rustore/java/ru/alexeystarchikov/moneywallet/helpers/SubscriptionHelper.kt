@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.view.View
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -52,8 +50,8 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, view: View) =
-        createRuStoreBilling(activity, view)
+    fun launchBilling(activity: Activity, onError: (String) -> Unit) =
+        createRuStoreBilling(activity, onError)
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
 
@@ -63,7 +61,7 @@ class SubscriptionHelper(
 
     private fun createRuStoreBilling(
         activity: Activity,
-        view: View
+        onError: (String) -> Unit
     ) {
         _client = RuStoreBillingClientFactory.create(
             activity,
@@ -99,20 +97,20 @@ class SubscriptionHelper(
                         purchase.subscriptionToken
                     )
                 } else {
-                    launchRuStoreBilling(activity, view)
+                    launchRuStoreBilling(activity, onError)
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->
                 if (throwable is RuStoreNotInstalledException) {
-                    error(view, "RuStore is not installed")
+                    onError("RuStore is not installed")
                 } else if (throwable is RuStoreUserUnauthorizedException) {
-                    error("RuStore User Not Authorized")
+                    onError("RuStore User Not Authorized")
                 } else {
                     CrashesHelper.logError(
                         throwable,
                         "SubscriptionHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
                     )
-                    error(view, "Exception while getting RuStore purchases")
+                    onError("Exception while getting RuStore purchases")
                     if (throwable is RuStoreException)
                         throwable.resolveForBilling(activity)
                 }
@@ -120,7 +118,7 @@ class SubscriptionHelper(
             }
     }
 
-    private fun launchRuStoreBilling(activity: Activity, view: View) {
+    private fun launchRuStoreBilling(activity: Activity, onResult: (String) -> Unit) {
         _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
             orderId = UUID.randomUUID().toString(),
@@ -145,7 +143,7 @@ class SubscriptionHelper(
                                     developerPayload = "{anyAppInnerId: '123'}",
                                     subscriptionToken = paymentResult.subscriptionToken
                                 )
-                                error(view, "Payment complete")
+                                onResult("Payment complete")
                             }
                             ?.addOnFailureListener {
                                 payComplete(
@@ -160,16 +158,16 @@ class SubscriptionHelper(
                                     developerPayload = "{anyAppInnerId: '123'}",
                                     subscriptionToken = paymentResult.subscriptionToken
                                 )
-                                error(view, "Payment complete")
+                                onResult( "Payment complete")
                             }
                     }
 
                     is PaymentResult.Cancelled ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
-                        error(view, "Purchase cancelled id=${paymentResult.purchaseId}")
+                        onResult( "Purchase cancelled id=${paymentResult.purchaseId}")
 
                     is PaymentResult.Failure -> {
-                        error(view, "Payment failure with code=${paymentResult.errorCode}")
+                        onResult("Payment failure with code=${paymentResult.errorCode}")
 
                         val properties =
                             hashMapOf<String, String>().apply {
@@ -189,7 +187,7 @@ class SubscriptionHelper(
 
                     is PaymentResult.InvalidPaymentState ->
                         // при завершении оплаты отсутствует состояние
-                        error(view, "Unknown payment state")
+                        onResult( "Unknown payment state")
                 }
             }
 
@@ -248,11 +246,4 @@ class SubscriptionHelper(
             licenseService.refreshLicenceStatus(context)
         }
     }
-
-    private fun error(view: View, message: String) =
-        Snackbar.make(
-            view,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
 }

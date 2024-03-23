@@ -15,19 +15,34 @@ import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.InAppPurchaseData
 import com.huawei.hms.iap.entity.OwnedPurchasesReq
 import com.huawei.hms.iap.entity.OwnedPurchasesResult
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
-import java.util.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.util.Calendar
+import java.util.Locale
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
@@ -281,7 +296,6 @@ class LicenseServiceImpl(
         //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
     }
 
-    @Suppress("DEPRECATION")
     private fun isNetworkEnabled(context: Context): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager

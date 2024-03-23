@@ -9,7 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.transition.Explode
-import android.view.*
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.Window
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,7 +28,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback
-import androidx.work.*
+import androidx.work.WorkInfo
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,7 +39,6 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
@@ -43,8 +46,17 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.DashboardFragment
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
+import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
@@ -55,7 +67,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingN
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import java.util.*
+import java.util.Date
 import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import javax.inject.Named
@@ -92,7 +104,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
         mBillingHelper?.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        onScanActivityResult(this, requestCode, resultCode, data)
+        onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
     }
 
     private fun changeCurrentTab(id: Int): Boolean {

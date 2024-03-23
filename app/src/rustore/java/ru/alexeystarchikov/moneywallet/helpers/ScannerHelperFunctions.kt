@@ -19,7 +19,6 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.lang.Exception
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = GmsBarcodeScannerOptions.Builder()
@@ -124,5 +123,5 @@ class GmsCodeScannerWrapper(
     }
 }
 
-fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?, isProVersion: Boolean) {
 }
