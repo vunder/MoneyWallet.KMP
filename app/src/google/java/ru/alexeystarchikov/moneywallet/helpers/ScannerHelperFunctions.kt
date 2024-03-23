@@ -124,5 +124,5 @@ class GmsCodeScannerWrapper(
     }
 }
 
-fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?, isProVersion: Boolean) {
 }
