@@ -3,12 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Preference
-        app:fragment="ru.alexeystarchikov.moneywallet.preferences.ConfirmationsPreferenceFragment"
-        app:icon="@drawable/ic_confirmed_black_24dp"
-        app:summary="@string/prefs_confirmations_description"
-        app:title="@string/prefs_confirmations" />
-
-    <Preference
         app:key="database_preferences"
         app:fragment="ru.alexeystarchikov.moneywallet.preferences.DatabasePreferenceFragment"
         app:icon="@drawable/ic_data_usage_black_24dp"
