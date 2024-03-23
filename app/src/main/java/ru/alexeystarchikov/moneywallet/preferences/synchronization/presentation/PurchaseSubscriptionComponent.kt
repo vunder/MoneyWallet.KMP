@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -16,7 +16,7 @@ fun PurchaseSubscriptionComponent(onClick: () -> Unit) {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 fun PreviewPurchaseSubscriptionComponent() {
     AppTheme {

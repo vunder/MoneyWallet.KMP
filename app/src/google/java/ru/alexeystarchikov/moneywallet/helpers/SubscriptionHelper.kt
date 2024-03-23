@@ -43,7 +43,7 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, view: View) {
+    fun launchBilling(activity: Activity, onUnavailableError: () -> Unit) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
             .enablePendingPurchases()
@@ -148,31 +148,7 @@ class SubscriptionHelper(
                             querySkuDetails(activity)
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    Snackbar.make(
-                        view,
-                        R.string.prefs_purchase_google_error,
-                        Snackbar.LENGTH_LONG
-                    )
-                        .setAction(R.string.prefs_purchase_google_sign_in) {
-                            val appPackageName: String =
-                                activity.packageName // getPackageName() from Context or Activity object
-                            try {
-                                activity.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("market://details?id=$appPackageName")
-                                    )
-                                )
-                            } catch (anfe: ActivityNotFoundException) {
-                                activity.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
-                                    )
-                                )
-                            }
-                        }
-                        .show()
+                    onUnavailableError()
                     destroyGoogleBillingClient()
                 } else {
                     logError("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
@@ -186,7 +162,8 @@ class SubscriptionHelper(
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    }
 
     private fun querySkuDetails(activity: Activity) {
         val queryProductDetailsParams =

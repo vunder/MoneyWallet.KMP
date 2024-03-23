@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
@@ -18,13 +19,20 @@ import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.pow
 
 val LocalBillingHelper =
-    staticCompositionLocalOf<BillingHelper> { error("No SnackbarHostState provided") }
+    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
+val LocalSubscriptionHelper =
+    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 
 @AndroidEntryPoint
 class SettingsActivity :
@@ -36,7 +44,18 @@ class SettingsActivity :
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
+    @Inject
+    lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var licenseService: LicenseService
+
+    @Inject
+    @Named("GenericSync")
+    lateinit var authWrapper: AuthLayerWrapper
+
     private var billingHelper: BillingHelper? = null
+    private var subscriptionHelper: SubscriptionHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +75,12 @@ class SettingsActivity :
                 preferenceAccessor.fulfillProVersion(it)
             }
         }
+        subscriptionHelper = SubscriptionHelper(
+            purchaseService = purchaseService,
+            licenseService = licenseService,
+            authWrapper = authWrapper,
+            scope = lifecycleScope
+        )
     }
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
@@ -79,7 +104,10 @@ class SettingsActivity :
 
     @Composable
     override fun ScreenContent() {
-        CompositionLocalProvider(LocalBillingHelper provides billingHelper!!) {
+        CompositionLocalProvider(
+            LocalBillingHelper provides billingHelper!!,
+            LocalSubscriptionHelper provides subscriptionHelper!!
+        ) {
             PreferencesScreen(
                 onNavigateBack = { onBackPressedDispatcher.onBackPressed() }
             )

@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,14 +23,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.LocalSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -41,6 +49,7 @@ fun SynchronizationPreferencesContent(
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val localContext = LocalContext.current
+    val subscriptionHelper = LocalSubscriptionHelper.current
 
     LaunchedEffect(Unit) {
         (localContext as? Activity)?.intent?.let { intent ->
@@ -95,8 +104,61 @@ fun SynchronizationPreferencesContent(
                 .map { it is SyncLicenseStatus.FreeSubscription || it is SyncLicenseStatus.Subscription }
                 .collectAsState(initial = false)
 
-            if (!hasLicense)
-                PurchaseSubscriptionComponent {}
+            if (!hasLicense) {
+                val coroutineScope = rememberCoroutineScope()
+                PurchaseSubscriptionComponent {
+                    subscriptionHelper.setShowProgressHandler {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = it,
+                                duration = SnackbarDuration.Indefinite,
+                                withDismissAction = true
+                            )
+                        }
+                    }
+                    subscriptionHelper.setHideProgressHandler { snackbarHostState.currentSnackbarData?.dismiss() }
+                    subscriptionHelper.setErrorHandler {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = localContext.getString(R.string.prefs_sync_license_error),
+                                duration = SnackbarDuration.Indefinite,
+                                withDismissAction = true
+                            )
+                        }
+                    }
+
+                    subscriptionHelper.launchBilling(localContext as Activity) {
+                        coroutineScope.launch {
+                            val result = snackbarHostState.showSnackbar(
+                                message = localContext.getString(R.string.prefs_purchase_google_error),
+                                duration = SnackbarDuration.Long,
+                                actionLabel = localContext.getString(R.string.prefs_purchase_google_sign_in)
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                val appPackageName: String =
+                                    localContext.packageName // getPackageName() from Context or Activity object
+                                try {
+                                    localContext.startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("market://details?id=$appPackageName")
+                                        )
+                                    )
+                                } catch (anfe: ActivityNotFoundException) {
+                                    localContext.startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             val syncEnabled = viewModel.syncEnabled.collectAsState()
             var showDataUsage by remember { mutableStateOf(false) }

@@ -277,7 +277,7 @@ class SynchronizationPreferenceFragment : PreferenceFragmentCompat() {
                         findPreference<Preference>("license_status")?.setSummary(R.string.prefs_sync_license_error)
                     }
                 }
-                subscriptionHelper?.launchBilling(requireActivity(), requireView())
+//                subscriptionHelper?.launchBilling(requireActivity(), requireView())
                 return true
             }
 
