@@ -1111,13 +1111,6 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(SHARED_DATA_ENABLED, false)
 
-    fun getAutoSyncEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
-
-    fun getAutoSyncWifiOnly(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
-
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
