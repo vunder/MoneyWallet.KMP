@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -145,7 +146,7 @@ fun PreferencesListContent(
         SettingsClickable(
             name = stringResource(id = R.string.prefs_app_analytics),
             description = stringResource(id = R.string.prefs_app_analytics_description),
-            icon = { Icon(painterResource(id = R.drawable.ic_bug_report_24dp), null) }
+            icon = { Icon(Icons.Default.BugReport, null) }
         ) {
             onScreenClick(PreferenceScreen.Analytics)
         }

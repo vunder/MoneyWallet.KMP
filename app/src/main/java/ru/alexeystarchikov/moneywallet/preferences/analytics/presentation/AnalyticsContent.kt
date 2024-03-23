@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.analytics.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -30,9 +31,10 @@ fun AnalyticsContent() {
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
+        Icons.Default.BugReport
         SettingsGroup(
             name = stringResource(id = R.string.prefs_app_analytics_crashes),
-            icon = { Icon(painterResource(id = R.drawable.ic_bug_report_24dp), null) }
+            icon = { Icon(Icons.Default.BugReport, null) }
         ) {
             CrashReportsComponent(
                 value = crashReports,

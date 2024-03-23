@@ -114,7 +114,6 @@ object PreferencesHelper {
         PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false)
         PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
