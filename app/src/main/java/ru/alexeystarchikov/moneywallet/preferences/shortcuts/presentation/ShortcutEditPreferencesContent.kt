@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -43,6 +44,8 @@ fun ShortcutEditPreferencesContent(
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     contactText: MutableState<String>,
+    contactSuggestions: ImmutableList<String>,
+    onGetContactSuggestions: () -> Unit,
     tags: MutableList<String>,
     allTags: State<List<String>>
 ) {
@@ -117,8 +120,13 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(
             value = contactText.value,
-            onChange = { contactText.value = it },
-            modifier = Modifier.fillMaxWidth()
+            onChange = {
+                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
+                    onGetContactSuggestions()
+                contactText.value = it
+            },
+            modifier = Modifier.fillMaxWidth(),
+            suggestions = contactSuggestions
         )
         Spacer(modifier = Modifier.size(8.dp))
         TagsComponent(
@@ -154,7 +162,9 @@ private fun PreviewShortcutEditPreferencesContent() {
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },
             tags = remember { mutableListOf("Foo", "Boo", "Goo") },
-            allTags = remember { mutableStateOf(emptyList()) }
+            allTags = remember { mutableStateOf(emptyList()) },
+            contactSuggestions = emptyList<String>().toImmutableList(),
+            onGetContactSuggestions = {}
         )
     }
 }

@@ -1,5 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import android.Manifest
+import android.content.Context
+import android.provider.ContactsContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,9 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
@@ -89,6 +97,22 @@ fun ShortcutEditPreferencesScreen(
             }
         }
 
+        val localContext = LocalContext.current
+        var systemContacts by remember {
+            mutableStateOf(
+                if (localContext.isPermissionGranted(Manifest.permission.READ_CONTACTS))
+                    getContacts(localContext)
+                else
+                    emptyList()
+            )
+        }
+        val requestContactsLauncher =
+            rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
+                if (!it)
+                    return@rememberLauncherForActivityResult
+                systemContacts = getContacts(localContext).toImmutableList()
+            }
+
         ShortcutEditPreferencesContent(
             modifier = Modifier
                 .fillMaxSize()
@@ -117,7 +141,25 @@ fun ShortcutEditPreferencesScreen(
             onProjectClear = { viewModel.setProjectId(null) },
             contactText = contactText,
             tags = tags,
-            allTags = allTags
+            allTags = allTags,
+            contactSuggestions = systemContacts.toImmutableList(),
+            onGetContactSuggestions = { requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
         )
     }
 }
+
+private fun getContacts(context: Context): List<String> =
+    context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
+        .use { cursor ->
+            val contacts = ArrayList<String>()
+            val colIndex =
+                cursor?.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME) ?: -1
+            if ((cursor?.count ?: 0) > 0 && colIndex >= 0) {
+                while (cursor!!.moveToNext()) {
+                    cursor.getString(colIndex)?.let { name ->
+                        contacts.add(name)
+                    }
+                }
+            }
+            contacts.distinct()
+        }

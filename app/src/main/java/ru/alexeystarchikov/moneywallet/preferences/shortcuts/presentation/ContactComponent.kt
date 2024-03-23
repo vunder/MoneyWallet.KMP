@@ -8,8 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.presentation.AutoCompleteTextField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -19,7 +20,7 @@ fun ContactComponent(
     value: String,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    suggestions: List<String> = emptyList()
+    suggestions: ImmutableList<String>
 ) {
     AutoCompleteTextField(
         modifier = modifier,
@@ -27,7 +28,7 @@ fun ContactComponent(
         value = value,
         onValueChange = onChange,
         suggestions = suggestions,
-        onQuery = { value.isNotEmpty() && it.contains(value) },
+        onQuery = { true },//value.isNotEmpty() && it.contains(value, true) },
         onItemClick = onChange,
         itemContent = { Text(it) }
     )
@@ -44,7 +45,7 @@ fun ContactComponent(
 private fun PreviewContactComponent() {
     AppTheme {
         var text by remember {mutableStateOf("John Smith")}
-        ContactComponent(text, {text = it}, suggestions = listOf("aaa","aa","a2","a b", "bbb", "ccc"))
+        ContactComponent(text, {text = it}, suggestions = listOf("aaa","aa","a2","a b", "bbb", "ccc").toImmutableList())
 //        ContactComponent("Jack Black", {})
     }
 }
