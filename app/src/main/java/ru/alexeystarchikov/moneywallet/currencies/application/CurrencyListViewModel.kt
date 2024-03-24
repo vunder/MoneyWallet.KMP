@@ -99,74 +99,78 @@ class CurrencyListViewModel @Inject constructor(
     fun getAccountsWithCurrency(currencyId: UUID) =
         database.accountDao.getAccountsWithCurrency(currencyId)
 
-    suspend fun refreshCurrencyRate(currency: CurrencyModel) {
-        val main = database.currencyRepo.mainCurrency.first()
-        currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
-            .catch { error ->
-                if (error !is CancellationException) {
-                    CrashesHelper.logError(
-                        error,
-                        "CurrencyListViewModel.currency_item_menu_refresh_rate"
-                    )
+    fun refreshCurrencyRate(currency: CurrencyModel) {
+        viewModelScope.launch {
+            val main = database.currencyRepo.mainCurrency.first()
+            currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
+                .catch { error ->
+                    if (error !is CancellationException) {
+                        CrashesHelper.logError(
+                            error,
+                            "CurrencyListViewModel.currency_item_menu_refresh_rate"
+                        )
+                    }
+                    _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
-                _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
-            }
-            .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-            .collect {
-                if (it == null || it.code.isBlank()) {
-                    _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
-                } else {
-                    val currentCalendar = Calendar.getInstance(Locale.getDefault())
-                        .apply { timeInMillis = it.updateTime }
-                    val rate = CurrencyRate(
-                        date = currentCalendar.time,
-                        rate = it.rate,
-                        parentCurrencyId = currency.id
-                    )
-                    database.currencyRateDao.add(rate)
-                    GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                    _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+                .collect {
+                    if (it == null || it.code.isBlank()) {
+                        _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
+                    } else {
+                        val currentCalendar = Calendar.getInstance(Locale.getDefault())
+                            .apply { timeInMillis = it.updateTime }
+                        val rate = CurrencyRate(
+                            date = currentCalendar.time,
+                            rate = it.rate,
+                            parentCurrencyId = currency.id
+                        )
+                        database.currencyRateDao.add(rate)
+                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                        _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                    }
                 }
-            }
+        }
     }
 
-    suspend fun setAsPrimary(currencyId: UUID) {
-        val currency = database.currencyDao[currencyId]!!
-        val allCurrencies = database.currencyDao.observeAll().first()
-            .filter { !it.isMain && it.id != currency.id }
-        val mainCurrency = database.currencyRepo.mainCurrency.first()
-        database.runInTransaction {
-            //New rate for old currency
-            val currencyRate = database.currencyRateDao.getRateForCurrency(currency.id)
-            var rate = CurrencyRate(
-                Calendar.getInstance(Locale.getDefault()).time,
-                1.0 / currencyRate,
-                mainCurrency
-            )
-            database.currencyRateDao.removeRates(mainCurrency.id)
-            database.currencyRateDao.add(rate)
-            //Adding new rates for all other currencies
-            for (c in allCurrencies) {
+    fun setAsPrimary(currencyId: UUID) {
+        viewModelScope.launch {
+            val currency = database.currencyDao[currencyId]!!
+            val allCurrencies = database.currencyDao.observeAll().first()
+                .filter { !it.isMain && it.id != currency.id }
+            val mainCurrency = database.currencyRepo.mainCurrency.first()
+            database.runInTransaction {
+                //New rate for old currency
+                val currencyRate = database.currencyRateDao.getRateForCurrency(currency.id)
+                var rate = CurrencyRate(
+                    Calendar.getInstance(Locale.getDefault()).time,
+                    1.0 / currencyRate,
+                    mainCurrency
+                )
+                database.currencyRateDao.removeRates(mainCurrency.id)
+                database.currencyRateDao.add(rate)
+                //Adding new rates for all other currencies
+                for (c in allCurrencies) {
+                    rate = CurrencyRate(
+                        Calendar.getInstance(Locale.getDefault()).time,
+                        database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
+                        c
+                    )
+                    database.currencyRateDao.removeRates(c.id)
+                    database.currencyRateDao.add(rate)
+                }
+                //New rate for new main currency
                 rate = CurrencyRate(
                     Calendar.getInstance(Locale.getDefault()).time,
-                    database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
-                    c
+                    1.0,
+                    currency
                 )
-                database.currencyRateDao.removeRates(c.id)
+                database.currencyRateDao.removeRates(currency.id)
                 database.currencyRateDao.add(rate)
+                mainCurrency.isMain = false
+                database.currencyDao.update(mainCurrency)
+                currency.isMain = true
+                database.currencyDao.update(currency)
             }
-            //New rate for new main currency
-            rate = CurrencyRate(
-                Calendar.getInstance(Locale.getDefault()).time,
-                1.0,
-                currency
-            )
-            database.currencyRateDao.removeRates(currency.id)
-            database.currencyRateDao.add(rate)
-            mainCurrency.isMain = false
-            database.currencyDao.update(mainCurrency)
-            currency.isMain = true
-            database.currencyDao.update(currency)
         }
     }
 

@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -50,11 +49,7 @@ fun CurrenciesListContent(
         CurrencyBottomSheet(
             bottomSheetCurrency!!,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = {
-                scope.launch {
-                    viewModel.refreshCurrencyRate(it)
-                }
-            },
+            onRefreshRate = viewModel::refreshCurrencyRate,
             onEdit = { onCurrencyEdit(it.id) },
             onDelete = {
                 scope.launch {
@@ -80,7 +75,6 @@ fun CurrenciesListContent(
     }
 
     if (primaryCurrencyCandidate != null) {
-        val scope = rememberCoroutineScope()
         val localContext = LocalContext.current
 
         AlertDialog(
@@ -96,13 +90,11 @@ fun CurrenciesListContent(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    scope.launch {
-                        viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
-                        // Clearing "Review" data
-                        PreferencesHelper.resetDashboard(localContext)
+                    viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
+                    // Clearing "Review" data
+                    PreferencesHelper.resetDashboard(localContext)
 
-                        primaryCurrencyCandidate = null
-                    }
+                    primaryCurrencyCandidate = null
                 }) {
                     Text(text = stringResource(id = R.string.dialog_ok))
                 }
@@ -157,7 +149,7 @@ fun CurrenciesListContent(
     }
 
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-
+    Log.d("", "rateUpdateEvent=$rateUpdateEvent")
     when (rateUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rate)
