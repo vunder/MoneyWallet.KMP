@@ -25,7 +25,7 @@ fun CurrenciesNavigation(
         startDestination = Screen.CurrenciesScreen.route
     ) {
         composable(route = Screen.CurrenciesScreen.route) {
-            CurrenciesScreen {
+            CurrencyListScreen {
                 navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
             }
         }
