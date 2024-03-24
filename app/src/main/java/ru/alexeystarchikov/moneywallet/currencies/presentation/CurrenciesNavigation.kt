@@ -12,27 +12,24 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 
 @Composable
 fun CurrenciesNavigation(
     modifier: Modifier = Modifier,
-    navController: NavHostController,
-    startDestination: String
+    navController: NavHostController
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = startDestination
+        startDestination = Screen.CurrenciesScreen.route
     ) {
         composable(route = Screen.CurrenciesScreen.route) {
-            CurrenciesScreen(
-                navController = navController,
-                snackbarHostState = snackbarHostState
-            )
+            CurrenciesScreen {
+                navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
+            }
         }
 
         composable(
@@ -52,7 +49,6 @@ fun CurrenciesNavigation(
 
             CurrencyEditScreen(
                 viewModel = viewModel,
-                snackbarHostState = snackbarHostState,
                 onGoBack = { navController.popBackStack() }
             )
         }

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,14 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.currencies.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 
 @Composable
 fun CurrencyEditScreen(
     viewModel: CurrencyViewModel,
-    snackbarHostState: SnackbarHostState,
     onGoBack:() -> Unit
 ) {
+    val snackbarHostState = LocalSnackbarHostState.current
     val currencies = viewModel.currencies.collectAsState()
     val currencyName = viewModel.currencyName.collectAsState()
     val isoCode = viewModel.isoCode.collectAsState()
