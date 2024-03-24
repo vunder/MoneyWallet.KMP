@@ -121,7 +121,7 @@ class BudgetsViewModel @Inject constructor(
                     mutableOrder.removeAt(i)
                 }
             }
-            if (mutableOrder.size != order.size)
+            if (mutableOrder.toSet() != order.toSet())
                 preferenceAccessor.budgetsOrder = mutableOrder
             mutableList
         }
