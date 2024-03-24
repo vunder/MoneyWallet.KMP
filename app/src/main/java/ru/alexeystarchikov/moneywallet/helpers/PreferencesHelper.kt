@@ -96,6 +96,7 @@ object PreferencesHelper {
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
+    const val YEARLY_VALUES_ON_DASHBOARD_MONTH = "yearly_values_on_dashboard_month"
     const val BUDGETS_ORDER = "budgets_order"
     const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
     const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"

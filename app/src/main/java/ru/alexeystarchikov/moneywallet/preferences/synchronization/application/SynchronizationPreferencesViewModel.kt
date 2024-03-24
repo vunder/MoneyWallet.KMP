@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
@@ -42,6 +43,7 @@ import javax.inject.Named
 @HiltViewModel
 class SynchronizationPreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val workDb: WorkDatabase,
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
@@ -163,11 +165,11 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     }
 
     val extendedPreferences
-        get() = preferenceAccessor.extendedPreferencesFlow
+        get() = appPreferenceAccessor.extendedPreferencesFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.extendedPreferences
+                appPreferenceAccessor.extendedPreferences
             )
 
     val authHeader get() = authWrapper.authHeader

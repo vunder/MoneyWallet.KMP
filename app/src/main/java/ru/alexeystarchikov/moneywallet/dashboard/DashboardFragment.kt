@@ -45,12 +45,13 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.ScheduledTransactionMenuBottomSheetFragment
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -71,6 +72,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
 
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
@@ -229,7 +233,7 @@ class DashboardFragment : FragmentBase(), OnSharedPreferenceChangeListener, Menu
 
     private fun updateYearlyCardsVisibility() {
         _binding?.cards?.yearlyLayout?.visibility =
-            if (preferenceAccessor.yearlyDashboardValues)
+            if (appPreferenceAccessor.yearlyDashboardValues)
                 View.VISIBLE
             else
                 View.GONE

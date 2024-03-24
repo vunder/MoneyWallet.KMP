@@ -9,8 +9,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.jupiter.api.BeforeEach
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -20,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 @OptIn(ExperimentalCoroutinesApi::class)
 class SynchronizationPreferencesViewModelUnitTest {
     lateinit var prefsAccessor: PreferenceAccessor
+    lateinit var appPrefsAccessor: ApplicationPreferenceAccessor
     lateinit var sharedDataPrefsAccessor: SharedDataPreferenceAccessor
     lateinit var wdb: WorkDatabase
     lateinit var authWrapper: AuthLayerWrapper
@@ -40,6 +42,7 @@ class SynchronizationPreferencesViewModelUnitTest {
     @BeforeEach
     fun setup() {
         prefsAccessor = Mockito.mock(PreferenceAccessor::class.java)
+        appPrefsAccessor = Mockito.mock(ApplicationPreferenceAccessor::class.java)
         sharedDataPrefsAccessor = Mockito.mock(SharedDataPreferenceAccessor::class.java)
         wdb = Mockito.mock(WorkDatabase::class.java)
         authWrapper = Mockito.mock(AuthLayerWrapper::class.java)
@@ -48,6 +51,7 @@ class SynchronizationPreferencesViewModelUnitTest {
 
         sut = SynchronizationPreferencesViewModel(
             prefsAccessor,
+            appPrefsAccessor,
             wdb,
             authWrapper,
             licenseService,

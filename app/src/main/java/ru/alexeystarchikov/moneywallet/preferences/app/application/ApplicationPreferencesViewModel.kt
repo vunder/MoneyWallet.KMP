@@ -5,13 +5,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Theme
 import javax.inject.Inject
 
 @HiltViewModel
 class ApplicationPreferencesViewModel @Inject constructor(
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     val theme
         get() = preferenceAccessor.themeFlow.stateIn(
@@ -43,8 +43,20 @@ class ApplicationPreferencesViewModel @Inject constructor(
                 preferenceAccessor.yearlyDashboardValues
             )
 
+    val yearlyValuesMonth
+        get() = preferenceAccessor.yearlyDashboardValuesMonthFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.yearlyDashboardValuesMonth
+            )
+
     fun setYearlyValues(value: Boolean) {
         preferenceAccessor.yearlyDashboardValues = value
+    }
+
+    fun setYearlyValuesMonth(value: Int) {
+        preferenceAccessor.yearlyDashboardValuesMonth = value
     }
 
     val extendedPreferences

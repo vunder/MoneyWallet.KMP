@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -89,6 +90,9 @@ open class App : Application(),
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -197,7 +201,7 @@ open class App : Application(),
             }
         }
         if (mTransactionsWatcherService == null) {
-            mTransactionsWatcherService = TransactionsWatcherService(this, mDatabase)
+            mTransactionsWatcherService = TransactionsWatcherService(this, mDatabase, appPreferenceAccessor)
         }
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this, mDatabase, mWrapper)

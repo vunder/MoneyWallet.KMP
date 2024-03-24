@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.text.DecimalFormatSymbols
@@ -41,12 +40,6 @@ class PreferenceAccessorImpl(
     private val _useBiometricFlow = MutableStateFlow(0)
     private val _protectQuickInputFlow = MutableStateFlow(0)
     private val _lockInBackgroundFlow = MutableStateFlow(0)
-
-    // Application
-    private val _themeFlow = MutableStateFlow(0)
-    private val _languageFlow = MutableStateFlow(0)
-    private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
-    private val _extendedPreferencesFlow = MutableStateFlow(0)
 
     // Transactions
     private val _preserveDecimalsFlow = MutableStateFlow(0)
@@ -155,48 +148,6 @@ class PreferenceAccessorImpl(
         }
     override val lockInBackgroundFlow: Flow<Boolean>
         get() = _lockInBackgroundFlow.map { lockInBackground }
-
-    override var theme: Theme
-        get() = Theme.fromString(
-            _preferences.getString(PreferencesHelper.APP_THEME, "Default") ?: "Default"
-        )
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.APP_THEME, value.name)
-            }
-        }
-    override val themeFlow: Flow<Theme>
-        get() = _themeFlow.map { theme }
-
-    override var language: String
-        get() = _preferences.getString(PreferencesHelper.APP_LANGUAGE, "System") ?: "System"
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.APP_LANGUAGE, value)
-            }
-        }
-    override val languageFlow: Flow<String>
-        get() = _languageFlow.map { language }
-
-    override var yearlyDashboardValues: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, value)
-            }
-        }
-    override val yearlyDashboardValuesFlow: Flow<Boolean>
-        get() = _yearlyDashboardValuesFlow.map { yearlyDashboardValues }
-
-    override var extendedPreferences: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, value)
-            }
-        }
-    override val extendedPreferencesFlow: Flow<Boolean>
-        get() = _extendedPreferencesFlow.map { extendedPreferences }
 
     override var preserveDecimals: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
@@ -752,10 +703,6 @@ class PreferenceAccessorImpl(
             PreferencesHelper.BIOMETRICS_PROTECTION -> _useBiometricFlow.update { it + 1 }
             PreferencesHelper.PROTECT_QUICK_INPUT -> _protectQuickInputFlow.update { it + 1 }
             PreferencesHelper.LOCK_IN_BACKGROUND -> _lockInBackgroundFlow.update { it + 1 }
-            PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
-            PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
-            PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
-            PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
