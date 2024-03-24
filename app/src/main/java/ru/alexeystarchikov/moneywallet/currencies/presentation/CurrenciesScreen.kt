@@ -118,6 +118,7 @@ fun CurrenciesScreen(
             }
         ) { innerPaddings ->
             CurrenciesNavigation(
+                viewModel = viewModel,
                 modifier = Modifier.padding(innerPaddings),
                 navController = navController
             )

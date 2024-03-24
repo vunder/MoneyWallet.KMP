@@ -149,7 +149,6 @@ fun CurrenciesListContent(
     }
 
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-    Log.d("", "rateUpdateEvent=$rateUpdateEvent")
     when (rateUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rate)
@@ -188,7 +187,7 @@ fun CurrenciesListContent(
         }
 
         is RateUpdateEvent.Error -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
         }
 
         is RateUpdateEvent.Updated -> {
