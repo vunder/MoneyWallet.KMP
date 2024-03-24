@@ -22,7 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel

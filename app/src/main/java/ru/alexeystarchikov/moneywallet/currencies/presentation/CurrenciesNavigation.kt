@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -10,7 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
