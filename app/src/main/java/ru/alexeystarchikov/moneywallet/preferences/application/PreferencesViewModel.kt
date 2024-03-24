@@ -8,11 +8,13 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import javax.inject.Inject
 
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val tracer: AppTracer,
     private val screenLogger: ScreenLogger
 ) : ViewModel() {
@@ -22,10 +24,10 @@ class PreferencesViewModel @Inject constructor(
     }
 
     val extendedPreferences
-        get() = preferenceAccessor.extendedPreferencesFlow.stateIn(
+        get() = appPreferenceAccessor.extendedPreferencesFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.extendedPreferences
+            appPreferenceAccessor.extendedPreferences
         )
 
     val proVersionStatus

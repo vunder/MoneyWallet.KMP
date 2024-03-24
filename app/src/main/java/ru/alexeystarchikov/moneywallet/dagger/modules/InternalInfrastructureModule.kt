@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
+import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -75,6 +77,11 @@ class InternalInfrastructureModule {
         appTracerConfigurator: AppTracerConfigurator
     ): PreferenceAccessor =
         PreferenceAccessorImpl(context, appTracerConfigurator)
+
+    @Provides
+    @Singleton
+    fun provideApplicationPreferenceAccessor(@ApplicationContext context: Context): ApplicationPreferenceAccessor =
+        ApplicationPreferenceAccessorImpl(context)
 
     @Provides
     @Singleton

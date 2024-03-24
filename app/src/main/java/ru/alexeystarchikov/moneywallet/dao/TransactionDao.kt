@@ -269,10 +269,11 @@ abstract class TransactionDao {
     fun getReviewTransactions(
         reviewType: ReviewType,
         filter: String,
-        filterMode: TransactionFilterModeEnum
+        filterMode: TransactionFilterModeEnum,
+        startMonth: Int
     ): DataSource.Factory<Int, Transaction> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
         val query = SimpleSQLiteQuery(
             "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
             parameters.toTypedArray()
@@ -283,10 +284,11 @@ abstract class TransactionDao {
     fun getReviewSum(
         reviewType: ReviewType,
         filter: String,
-        filterMode: TransactionFilterModeEnum
+        filterMode: TransactionFilterModeEnum,
+        startMonth: Int
     ): Flow<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + getCurrencyRateStatementForCurrency(
                 "Account.CurrencyCurrencyID"
@@ -297,10 +299,11 @@ abstract class TransactionDao {
     fun getReviewCount(
         reviewType: ReviewType,
         filter: String,
-        filterMode: TransactionFilterModeEnum
+        filterMode: TransactionFilterModeEnum,
+        startMonth: Int
     ): Flow<Int> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters)
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
         return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
@@ -310,7 +313,8 @@ abstract class TransactionDao {
         reviewType: ReviewType,
         filter: String,
         filterMode: TransactionFilterModeEnum,
-        parameters: MutableList<Any>
+        parameters: MutableList<Any>,
+        startMonth: Int
     ): String {
         val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
@@ -342,7 +346,7 @@ abstract class TransactionDao {
         if (reviewType !== ReviewType.Total) {
             if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
             conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<date(?)))")
-            val reviewHelper = DashboardHelper()
+            val reviewHelper = DashboardHelper(startMonth)
             val dateStart: Date
             val dateEnd: Date
             when {

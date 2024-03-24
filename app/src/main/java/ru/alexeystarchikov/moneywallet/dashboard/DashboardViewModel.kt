@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -35,7 +36,8 @@ data class History(val previous: BigDecimal, val current: BigDecimal, val init: 
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val mSavedStateHandle: SavedStateHandle,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     private var mInternalCounter = 0
     private val mChangesFlow = MutableStateFlow(mInternalCounter)
@@ -110,7 +112,7 @@ class DashboardViewModel @Inject constructor(
             calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
             calendar[1900, 0] = 0
         }
-        val reviewHelper = DashboardHelper()
+        val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
         if (calendar.time.before(reviewHelper.dayStart)
             || calendar.time.after(reviewHelper.dayEnd)
             || calendar.time.before(reviewHelper.weekStart)

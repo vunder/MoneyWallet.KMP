@@ -5,18 +5,30 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
+import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.models.*
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 class TransactionsWatcherService(
     private val mApp: App,
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+    private val preferenceAccessor: ApplicationPreferenceAccessor
 ) {
     private var mEventsReceiver = EventsReceiver()
 
@@ -82,7 +94,7 @@ class TransactionsWatcherService(
         val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
         if (preferences.contains("review_total_balance")) {
             val positiveAmount = amount!! > BigDecimal.ZERO
-            val reviewHelper = DashboardHelper()
+            val reviewHelper = DashboardHelper(preferenceAccessor.yearlyDashboardValuesMonth)
             val editor = preferences.edit()
             if (!isTransfer) {
                 var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))

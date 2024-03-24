@@ -21,18 +21,6 @@ interface PreferenceAccessor {
     var lockInBackground: Boolean
     val lockInBackgroundFlow: Flow<Boolean>
 
-    // Application
-    var theme: Theme
-    val themeFlow: Flow<Theme>
-    var language: String
-    val languageFlow: Flow<String>
-    var yearlyDashboardValues: Boolean
-    val yearlyDashboardValuesFlow: Flow<Boolean>
-    var yearlyDashboardValuesMonth: Int
-    val yearlyDashboardValuesMonthFlow: Flow<Int>
-    var extendedPreferences: Boolean
-    val extendedPreferencesFlow: Flow<Boolean>
-
     // Transactions
     var preserveDecimals: Boolean
     val preserveDecimalsFlow: Flow<Boolean>
