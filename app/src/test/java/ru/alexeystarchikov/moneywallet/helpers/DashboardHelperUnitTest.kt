@@ -16,7 +16,7 @@ class DashboardHelperUnitTest {
     fun rangeWeeklyBudget() {
         val calendar = Calendar.getInstance(mLocale)
         calendar[2018, 2] = 11
-        val helper = DashboardHelper(mLocale, calendar.time)
+        val helper = DashboardHelper(mLocale, calendar.time, 0)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
         Assertions.assertEquals("05/03/2018", sdf.format(helper.weekStart!!), "Wrong week start")
         Assertions.assertEquals("12/03/2018", sdf.format(helper.weekEnd!!), "Wrong week end")
@@ -27,7 +27,7 @@ class DashboardHelperUnitTest {
         mLocale = Locale("en", "us")
         val calendar = Calendar.getInstance(mLocale)
         calendar[2019, 1] = 21
-        val helper = DashboardHelper(mLocale, calendar.time)
+        val helper = DashboardHelper(mLocale, calendar.time, 0)
         val sdf = SimpleDateFormat("dd/MM/yyyy")
         Assertions.assertEquals("17/02/2019", sdf.format(helper.weekStart!!), "Wrong week start")
         Assertions.assertEquals("24/02/2019", sdf.format(helper.weekEnd!!), "Wrong week end")
