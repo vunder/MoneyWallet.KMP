@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
 import android.app.Activity
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -9,25 +10,30 @@ import androidx.compose.material.icons.filled.AppSettingsAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 @Composable
 fun ApplicationPreferencesContent() {
@@ -36,6 +42,7 @@ fun ApplicationPreferencesContent() {
     val theme = viewModel.theme.collectAsState()
     val language = viewModel.language.collectAsState()
     val yearlyValues = viewModel.yearlyValues.collectAsState()
+    val yearlyValuesMonth = viewModel.yearlyValuesMonth.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -67,6 +74,13 @@ fun ApplicationPreferencesContent() {
             value = yearlyValues,
             onChange = viewModel::setYearlyValues
         )
+
+        AnimatedVisibility(visible = yearlyValues.value) {
+            YearlyDashboardValuesMonthComponent(
+                value = yearlyValuesMonth,
+                onChange = viewModel::setYearlyValuesMonth
+            )
+        }
 
         PrefsDivider()
 
@@ -137,6 +151,30 @@ fun YearlyDashboardValuesComponent(
 }
 
 @Composable
+fun YearlyDashboardValuesMonthComponent(
+    value: State<Int>,
+    onChange: (Int) -> Unit
+) {
+    val items = remember {
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+            resetTime()
+        }
+        val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
+        (0..11).associateWith {
+            calendar[Calendar.MONTH] = it
+            sdf.format(calendar.time)
+        }.toPersistentMap()
+    }
+    SettingsSelector(
+        name = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month),
+        description = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month_description, items[value.value] ?: ""),
+        state = value,
+        items = items,
+        onSave = onChange
+    )
+}
+
+@Composable
 fun ExtendedPreferencesComponent(
     value: State<Boolean>,
     onChange: (Boolean) -> Unit
@@ -149,7 +187,7 @@ fun ExtendedPreferencesComponent(
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewThemeComponent() {
     AppTheme {
@@ -160,7 +198,7 @@ private fun PreviewThemeComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewLanguageComponent() {
     AppTheme {
@@ -171,7 +209,7 @@ private fun PreviewLanguageComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewYearlyDashboardValuesComponent() {
     AppTheme {
@@ -182,7 +220,18 @@ private fun PreviewYearlyDashboardValuesComponent() {
     }
 }
 
-@Preview
+@PreviewLightDark
+@Composable
+private fun PreviewYearlyDashboardValuesMonthComponent() {
+    AppTheme {
+        YearlyDashboardValuesMonthComponent(
+            value = remember { mutableIntStateOf(0) },
+            onChange = {}
+        )
+    }
+}
+
+@PreviewLightDark
 @Composable
 private fun PreviewExtendedPreferencesComponent() {
     AppTheme {

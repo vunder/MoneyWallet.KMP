@@ -46,6 +46,7 @@ class PreferenceAccessorImpl(
     private val _themeFlow = MutableStateFlow(0)
     private val _languageFlow = MutableStateFlow(0)
     private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
+    private val _yearlyDashboardValuesMonthFlow = MutableStateFlow(0)
     private val _extendedPreferencesFlow = MutableStateFlow(0)
 
     // Transactions
@@ -187,6 +188,16 @@ class PreferenceAccessorImpl(
         }
     override val yearlyDashboardValuesFlow: Flow<Boolean>
         get() = _yearlyDashboardValuesFlow.map { yearlyDashboardValues }
+
+    override var yearlyDashboardValuesMonth: Int
+        get() = _preferences.getInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, 0)
+        set(value) {
+            _preferences.edit {
+                putInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, value)
+            }
+        }
+    override val yearlyDashboardValuesMonthFlow: Flow<Int>
+        get() = _yearlyDashboardValuesMonthFlow.map { yearlyDashboardValuesMonth }
 
     override var extendedPreferences: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, false)
@@ -756,6 +767,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
             PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
             PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }
+            PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH -> _yearlyDashboardValuesMonthFlow.update { it + 1 }
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }

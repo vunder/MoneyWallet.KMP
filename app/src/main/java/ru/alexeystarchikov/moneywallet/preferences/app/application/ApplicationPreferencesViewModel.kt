@@ -43,8 +43,20 @@ class ApplicationPreferencesViewModel @Inject constructor(
                 preferenceAccessor.yearlyDashboardValues
             )
 
+    val yearlyValuesMonth
+        get() = preferenceAccessor.yearlyDashboardValuesMonthFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.yearlyDashboardValuesMonth
+            )
+
     fun setYearlyValues(value: Boolean) {
         preferenceAccessor.yearlyDashboardValues = value
+    }
+
+    fun setYearlyValuesMonth(value: Int) {
+        preferenceAccessor.yearlyDashboardValuesMonth = value
     }
 
     val extendedPreferences

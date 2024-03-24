@@ -79,7 +79,7 @@ fun BudgetInfo(info: BudgetInfoModel) {
 }
 
 @Composable
-private fun NameValueRow(name: String, value: String) {
+fun NameValueRow(name: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
