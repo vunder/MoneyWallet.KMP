@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.domain
 
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
-import java.math.BigDecimal
-import java.util.UUID
 
 sealed class PrefsScreen(val route: String) {
     data object ListScreen : PrefsScreen("prefs-list")
