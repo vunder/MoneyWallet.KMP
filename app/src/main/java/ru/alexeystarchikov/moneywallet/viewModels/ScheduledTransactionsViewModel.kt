@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -19,7 +20,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScheduledTransactionsViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     val mainCurrency = mDatabase.currencyRepo.mainCurrency
     val schedule = combine(
@@ -38,6 +40,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
                         item.otherProject = otherItem.project
                     }
             }
+        val preserveDecimals = preferenceAccessor.preserveDecimals
+        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
         val mainCurrency = currencies.first { it.isMain }
         details.forEach { item ->
             item.currency =

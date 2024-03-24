@@ -89,7 +89,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
 
         lifecycleScope.launch {
             mDatabase.categoryDao
-                .getStructured("")
+                .getStructured()
                 .take(1)
                 .collect { categories ->
                     mCategories = categories
@@ -107,7 +107,7 @@ class BudgetCategorySelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge { query ->
-                        mDatabase.categoryDao.getStructured("")
+                        mDatabase.categoryDao.getStructured()
                             .map { filterCategories(it, query) }
                     }
                     .collectLatest(mAdapter::submitList)

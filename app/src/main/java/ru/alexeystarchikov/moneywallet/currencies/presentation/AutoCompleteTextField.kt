@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
+import android.view.KeyEvent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,7 +44,8 @@ fun <T> AutoCompleteTextField(
     onItemClick: (T) -> Unit,
     itemContent: @Composable (T) -> Unit,
     hasError: Boolean = false,
-    errorText: String = ""
+    errorText: String = "",
+    onPressEnter: (() -> Unit)? = null
 ) {
     val filteredSuggestions = remember(value) {
         suggestions.filter { onQuery(it) }
@@ -59,7 +62,17 @@ fun <T> AutoCompleteTextField(
     ) {
         item {
             TextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onKeyEvent {
+                        if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
+                            || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
+                        ) {
+                            onPressEnter.invoke()
+                            true
+                        } else
+                            false
+                    },
                 label = { Text(text = label) },
                 value = value,
                 onValueChange = {

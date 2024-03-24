@@ -30,7 +30,8 @@ data class ScheduleUiModel(
         fun from(
             details: ScheduleDetails,
             yearProvider: (Date) -> Int?,
-            dateProvider: (Date) -> String
+            dateProvider: (Date) -> String,
+            memoProcessor: MemoProcessor
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -56,7 +57,7 @@ data class ScheduleUiModel(
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = details.transaction.memo,
+                memo = memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate),
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 accountName = details.accountName,

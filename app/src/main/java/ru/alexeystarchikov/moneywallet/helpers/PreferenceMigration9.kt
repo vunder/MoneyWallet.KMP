@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.util.*
 

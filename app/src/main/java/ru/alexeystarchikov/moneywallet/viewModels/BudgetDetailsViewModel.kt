@@ -8,12 +8,13 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -35,7 +36,8 @@ import javax.inject.Inject
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _budgetIdFlow = MutableStateFlow(emptyGuid())
@@ -119,16 +121,13 @@ class BudgetDetailsViewModel @Inject constructor(
                 Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
                     .map { pagingData ->
                         val dateFormat = SimpleDateFormat(
-                            preferenceAccessor.transactionDateFormat,
+                            preferenceAccessor.dateFormat,
                             Locale.getDefault()
                         )
-                        val timeFormat = SimpleDateFormat(
-                            preferenceAccessor.transactionTimeFormat,
-                            Locale.getDefault()
-                        )
+                        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
                         val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
                         val timeProvider: ((Date) -> String) =
-                            if (preferenceAccessor.showTransactionTime) { date ->
+                            if (preferenceAccessor.showTime) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
                         val currentYear = DateTimeHelper.year
@@ -147,7 +146,8 @@ class BudgetDetailsViewModel @Inject constructor(
                                 it,
                                 yearProvider,
                                 dateProvider,
-                                timeProvider
+                                timeProvider,
+                                memoProcessor
                             )
                         }
                     }

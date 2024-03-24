@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
@@ -21,19 +20,23 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -50,7 +53,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
-import java.util.*
+import java.util.Date
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -60,7 +64,7 @@ open class App : Application(),
     SharedPreferences.OnSharedPreferenceChangeListener,
     Configuration.Provider {
 
-    private var mActivity: WeakReference<AppCompatActivity?>? = null
+    private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
@@ -83,6 +87,9 @@ open class App : Application(),
     @Inject
     lateinit var mWrapper: CloudService
 
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -100,7 +107,12 @@ open class App : Application(),
             Crashes::class.java
         )
         // Configuring crashes and analytics
-        PreferencesHelper.configureAnalytics(this)
+        val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
+        if (prefs.getLong("ever_asked", 0L) != 0L) {
+            preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
+            preferenceAccessor.crashReports = preferenceAccessor.crashReports
+            preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
+        }
 
         StoreHelper.configure(this)
 
@@ -136,13 +148,10 @@ open class App : Application(),
         unsubscribe()
     }
 
-    val activity: AppCompatActivity?
+    val activity: Activity?
         get() = mActivity?.get()
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
-        if (activity !is AppCompatActivity)
-            return
-
         mActivity = WeakReference(activity)
     }
 
@@ -150,14 +159,10 @@ open class App : Application(),
         var runReviewCheck = false
         if (activitiesRunning == 0) {
             // app went from background
-            val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
-            if (preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)) {
-                val pin = decrypt(preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, ""))
+            if (preferenceAccessor.passwordProtection) {
+                val pin = preferenceAccessor.passwordPin
                 if (pin.isBlank()) {
-                    preferences.edit()
-                        .putBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-                        .remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                        .apply()
+                    preferenceAccessor.passwordProtection = false
                     runReviewCheck = true
                 } else if (activity is FragmentActivity) {
                     val fragmentManager = activity.supportFragmentManager
@@ -172,19 +177,14 @@ open class App : Application(),
                     val orientationChanged = resources.configuration.orientation != prevOrientation
                     appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation)
                         .apply()
-                    if (fragments.isEmpty() || hasPinDialog || preferences.getBoolean(
-                            PreferencesHelper.LOCK_IN_BACKGROUND,
-                            true
-                        ) && !orientationChanged
+                    if (fragments.isEmpty() || hasPinDialog || preferenceAccessor.lockInBackground
+                        && !orientationChanged
                     ) {
                         CoroutineScope(Dispatchers.Main).launch {
                             PINDialogFragment.askPin(
                                 pin,
                                 false,
-                                preferences.getBoolean(
-                                    PreferencesHelper.BIOMETRICS_PROTECTION,
-                                    false
-                                ),
+                                preferenceAccessor.useBiometric,
                                 fragmentManager
                             )
                                 .filter { it }
@@ -211,9 +211,6 @@ open class App : Application(),
     }
 
     override fun onActivityResumed(activity: Activity) {
-        if (activity !is AppCompatActivity)
-            return
-
         mActivity = WeakReference(activity)
     }
 
@@ -291,19 +288,14 @@ open class App : Application(),
                     .setTitle(R.string.crash_confirmation_dialog_title)
                     .setMessage(R.string.crash_confirmation_dialog_message)
                     .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.SEND)
+                        preferenceAccessor.autoSendCrashReports = false
+                        preferenceAccessor.crashReports = true
                     }
                     .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", false).apply()
-                        Crashes.notifyUserConfirmation(Crashes.DONT_SEND)
+                        preferenceAccessor.crashReports = false
                     }
                     .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                        PreferenceManager.getDefaultSharedPreferences(this@App).edit()
-                            .putBoolean("crash_reports_auto_send", true).apply()
-                        Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
+                        preferenceAccessor.autoSendCrashReports = true
                     }
                     .create().show()
 
@@ -350,7 +342,7 @@ open class App : Application(),
 
     @OptIn(FlowPreview::class)
     private fun subscribe() {
-        if (PreferencesHelper.getAutoSyncEnabled(this))
+        if (preferenceAccessor.autoSyncEnabled)
             job4Sync = CoroutineScope(Dispatchers.IO).launch {
                 mSyncFlow
                     .debounce(10.seconds)
@@ -408,13 +400,13 @@ open class App : Application(),
     }
 
     private fun onTransactionNotification() {
-        if (PreferencesHelper.getSyncEnabled(this) && PreferencesHelper.getAutoSyncEnabled(this)) {
+        if (preferenceAccessor.syncEnabled && preferenceAccessor.autoSyncEnabled) {
             // Do not keep sync notification
             SynchronizationWorker.launchOnce(
                 this,
                 forceHideNotification = true,
                 autoLaunch = true,
-                wifiOnly = PreferencesHelper.getAutoSyncWifiOnly(this)
+                wifiOnly = preferenceAccessor.autoSyncWifiOnly
             )
         }
     }

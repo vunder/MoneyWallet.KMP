@@ -4,13 +4,17 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabase.CursorFactory
 import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import java.io.File
+import java.io.FileInputStream
+import java.io.InputStream
 
 object DatabaseHelper {
     enum class Error {
@@ -146,6 +150,68 @@ object DatabaseHelper {
             false
         } finally {
             database.endTransaction()
+        }
+    }
+
+    fun prepareDatabaseBackup(
+        database: MoneyWalletDatabase,
+        context: Context,
+        outputFile: File,
+        performVacuum: Boolean = true
+    ): Boolean {
+        // Preparing database file
+        Log.d("db helper", "prepare: start")
+        PreferencesHelper.check(context, database)
+        PreferencesHelper.backupValues(context, database.optionDao)
+        if (performVacuum) {
+            Log.d("db helper", "prepare: vacuum")
+            database.openHelper.writableDatabase.execSQL("VACUUM;")
+        }
+
+        Log.d("db helper", "prepare: file copy start")
+        val databaseCopyFile = File.createTempFile("dbBackup", ".sqlite", context.cacheDir)
+        context.getDatabasePath("moneywallet.sqlite").copyTo(databaseCopyFile, overwrite = true)
+        Log.d("db helper", "prepare: file copy finish")
+
+        try {
+            Log.d("db helper", "prepare: disableSync start")
+            DbHelper(context, databaseCopyFile.path, null, DB_VERSION)
+                .use { it.disableSync() }
+            Log.d("db helper", "prepare: disableSync finish")
+        } catch (e: Exception) {
+            CrashesHelper.logError(
+                e,
+                "DatabaseHelper.prepareDatabaseBackup.deprovision"
+            )
+            databaseCopyFile.delete()
+            File(databaseCopyFile.path + "-journal").delete()
+            Log.d("db helper", "prepare: error")
+            return false
+        }
+
+        // Encrypting data
+        val inputStream: InputStream
+        return try {
+            Log.d("db helper", "prepare: encrypt start")
+            inputStream =
+                FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
+            outputFile.outputStream().use { outputStream ->
+                Encryption.encrypt(
+                    inputStream,
+                    outputStream
+                )
+                Log.d("db helper", "prepare: encrypt finish")
+            }
+            inputStream.close()
+            databaseCopyFile.delete()
+            File(databaseCopyFile.path + "-journal").delete()
+            Log.d("db helper", "prepare: finish")
+            true
+        } catch (e: Exception) {
+            if (outputFile.exists())
+                outputFile.delete()
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
+            false
         }
     }
 

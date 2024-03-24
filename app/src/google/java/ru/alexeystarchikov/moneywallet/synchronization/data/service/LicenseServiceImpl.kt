@@ -10,23 +10,42 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.android.billingclient.api.*
-import kotlinx.coroutines.*
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.QueryPurchasesParams
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
-import java.util.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import java.util.Calendar
+import java.util.Locale
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
-    private val purchaseService: PurchaseService
+    private val purchaseService: PurchaseService,
+    private val preferenceAccessor: PreferenceAccessor
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
@@ -76,8 +95,10 @@ class LicenseServiceImpl(
         return purchase
     }
 
-    override suspend fun resetSavedLicense(context: Context) =
+    override suspend fun resetSavedLicense(context: Context) {
         saveLicense(context, null)
+        _licenseStatus.emit(null)
+    }
 
     private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
         if (!isNetworkEnabled(context))
@@ -93,7 +114,7 @@ class LicenseServiceImpl(
         calendar.add(Calendar.DATE, -7)
         val tenDaysAgo = calendar.timeInMillis
 
-        if ((PreferencesHelper.getSyncEnabled(context) || forceCheck) && loadLicense(context)?.isValid != true) {
+        if ((preferenceAccessor.syncEnabled || forceCheck) && loadLicense(context)?.isValid != true) {
             val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
@@ -103,14 +124,14 @@ class LicenseServiceImpl(
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
                     // If more than 10 days license is invalid and last time checked it recently - disabling sync
-                    PreferencesHelper.setSyncEnabled(context, false)
+                    preferenceAccessor.syncEnabled = false
                 }
             }
         }
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (PreferencesHelper.getSyncEnabled(context) && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
+        if (forceCheck || (preferenceAccessor.syncEnabled && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
                 Locale.getDefault()
             ).timeInMillis > license.expiresOn.time)))
         ) {

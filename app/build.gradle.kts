@@ -1,14 +1,16 @@
 plugins {
-    id("com.android.application")
-    kotlin("android")
-    kotlin("plugin.serialization")
-    kotlin("plugin.parcelize")
-    id("dagger.hilt.android.plugin")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.jetbrainsKotlin)
+    alias(libs.plugins.jetbrainsKotlinParcelize)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
+    alias(libs.plugins.daggerHilt)
+    alias(libs.plugins.ksp)
 
-    id("com.github.ben-manes.versions")
-    id("com.github.triplet.play")
-    id("ru.cian.huawei-publish-gradle-plugin")
+    alias(libs.plugins.gradleVersions)
+    alias(libs.plugins.googlePublish)
+    alias(libs.plugins.huaweiPublish)
+
+//    alias(libs.plugins.composeInvestigator)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
@@ -83,7 +85,7 @@ fun getVersionTag(): String {
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk = 34
-    buildToolsVersion = "33.0.2"
+    buildToolsVersion = "34.0.0"
     defaultConfig {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = 23
@@ -172,13 +174,12 @@ android {
         }
     }
     buildFeatures {
-        dataBinding = true
         //https://developer.android.com/topic/libraries/view-binding?utm_medium=studio-assistant-stable&utm_source=android-studio-3-6
         viewBinding = true
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
+        kotlinCompilerExtensionVersion = "1.5.11"
     }
     // Configuring release uploads
     playConfigs {
@@ -232,7 +233,6 @@ android {
                 "META-INF/DEPENDENCIES",
                 "META-INF/maven/**"
             )
-
         }
     }
     // Excel libs from https://github.com/andruhon/android5xlsx
@@ -267,7 +267,7 @@ play {
 huaweiPublish {
     instances {
         create("huaweiRelease") {
-            credentialsPath = "$rootDir\\app\\huawei-appgallery-builds-upload-key.json"
+            credentialsPath = file("huawei-appgallery-builds-upload-key.json").path
             buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
             deployType = ru.cian.huawei.publish.DeployType.DRAFT // confirm manually
             val localeOverride = mapOf(
@@ -308,213 +308,202 @@ ksp {
     arg("room.incremental", "true")
 }
 
-val kotlin_version: String by project
-val hilt_version: String by project
-val junit_version: String by project
-val room_version: String by project
-val coroutines_version: String by project
-val serialization_version: String by project
-val lifecycle_version: String by project
-
 val googleImplementation by configurations
 val huaweiImplementation by configurations
 val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")// for Calendar lib (when minSdkVersion<26)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)// for Calendar lib (when minSdkVersion<26)
     implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1") {
         exclude(group = "com.android.support", module = "support-annotations")
     }
 
     //Kotlin
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serialization_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serialization_version")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serialization_version")
+    implementation(libs.kotlin.stdlib.jdk8)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.jetbrains.serialization.core)
+    implementation(libs.jetbrains.serialization.json)
+    implementation(libs.jetbrains.serialization.core.jvm)
 
     //AndroidX
-    implementation("androidx.core:core-ktx:1.12.0")
-    implementation("androidx.vectordrawable:vectordrawable:1.1.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
-    implementation("androidx.constraintlayout:constraintlayout-solver:2.0.4")
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
-
-    //Lifecycle
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-common-java8:$lifecycle_version")
-
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.recyclerview:recyclerview-selection:1.1.0")
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.exifinterface:exifinterface:1.3.7")
-    implementation("androidx.work:work-runtime-ktx:2.9.0")
-    implementation("androidx.biometric:biometric:1.1.0")
-    implementation("androidx.viewpager2:viewpager2:1.1.0-beta02")
-    implementation("androidx.activity:activity-ktx:1.8.2")
-    implementation("androidx.fragment:fragment-ktx:1.6.2")
-    implementation("androidx.paging:paging-runtime-ktx:3.2.1")
-    implementation("androidx.paging:paging-compose:3.3.0-alpha02")
-    implementation("androidx.startup:startup-runtime:1.1.1")
+    implementation(libs.core.ktx)
+    implementation(libs.vectordrawable)
+    implementation(libs.constraintlayout)
+    implementation(libs.constraintlayout.solver)
+    implementation(libs.datastore.preferences)
+    implementation(libs.recyclerview)
+    implementation(libs.recyclerview.selection)
+    implementation(libs.appcompat)
+    implementation(libs.preference.ktx)
+    implementation(libs.exifinterface)
+    implementation(libs.work.runtime.ktx)
+    implementation(libs.biometric)
+    implementation(libs.viewpager2)
+    implementation(libs.activity.ktx)
+    implementation(libs.fragment.ktx)
+    implementation(libs.paging.runtime.ktx)
+    implementation(libs.paging.compose)
+    implementation(libs.startup.runtime)
 //    implementation("androidx.window:window:1.2.0-beta04")
 
+    //Lifecycle
+    implementation(libs.lifecycle.runtime.ktx)
+    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(libs.lifecycle.viewmodel.savedstate)
+    implementation(libs.lifecycle.common.java8)
+
     //Room
-    implementation("androidx.room:room-runtime:$room_version")
-    ksp("androidx.room:room-compiler:$room_version")
-    androidTestImplementation("androidx.room:room-testing:$room_version")
-    implementation("androidx.room:room-ktx:$room_version")
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    androidTestImplementation(libs.room.testing)
+    implementation(libs.room.ktx)
 
     // Hilt (IoC)
-    implementation("com.google.dagger:hilt-android:$hilt_version")
-    ksp("com.google.dagger:hilt-android-compiler:$hilt_version")
-    implementation("androidx.hilt:hilt-work:1.1.0") // for WorkManager injection
-    ksp("androidx.hilt:hilt-compiler:1.1.0") // for WorkManager injection
-    implementation("androidx.hilt:hilt-navigation-compose:1.1.0") // for compose navigation
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.work) // for WorkManager injection
+    ksp(libs.androidx.hilt.compiler) // for WorkManager injection
+    implementation(libs.androidx.hilt.navigation.compose) // for compose navigation
     // Hilt For instrumentation tests
-    androidTestImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    androidTestImplementation(libs.hilt.android.testing)
     // Hilt For local unit tests
-    testImplementation("com.google.dagger:hilt-android-testing:$hilt_version")
-    kspAndroidTest("com.google.dagger:hilt-compiler:$hilt_version")
+    testImplementation(libs.google.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
 
     // Unit tests
-    testImplementation("androidx.arch.core:core-testing:2.2.0")
-    testImplementation("androidx.test:runner:1.5.2")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-api:$junit_version")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:$junit_version")
-    testImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
-    androidTestImplementation("org.junit.jupiter:junit-jupiter-params:$junit_version")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:$junit_version")
-    testImplementation("org.junit.platform:junit-platform-launcher:1.10.1")
-    testImplementation("org.powermock:powermock-module-junit4:2.0.9")
-    testImplementation("org.powermock:powermock-api-mockito2:2.0.9")
+    testImplementation(libs.androidx.core.testing)
+    testImplementation(libs.androidx.runner)
+    testImplementation(libs.junit.jupiter.api)
+    androidTestImplementation(libs.jupiter.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testImplementation(libs.junit.jupiter.params)
+    androidTestImplementation(libs.jupiter.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.vintage.engine)
+    testImplementation(libs.junit.platform.launcher)
+    testImplementation(libs.powermock.module.junit4)
+    testImplementation(libs.powermock.api.mockito2)
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version")
+    testImplementation(libs.kotlinx.coroutines.test)
 
     //Material
-    implementation("com.google.android.material:material:1.10.0")
+    implementation(libs.material)
 
     //Compose
-    val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
-    implementation(composeBom)
-    androidTestImplementation(composeBom)
-    implementation("androidx.constraintlayout:constraintlayout-compose:1.0.1")
+    implementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.constraintlayout.compose)
     //To combine View and Compose
-    implementation("androidx.compose.ui:ui")
+    implementation(libs.androidx.compose.ui)
 //    implementation("androidx.compose.ui:ui-viewbinding")
 //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.navigation:navigation-compose:2.7.6")
-    implementation("androidx.compose.material3:material3-window-size-class:1.1.2")
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.compose.material3.windowssizeclass)
+    implementation(libs.androidx.compose.animation.graphics)
     // Android Studio Preview support
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
     // UI Tests
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     // Optional - Integration with activities
-    implementation("androidx.activity:activity-compose:1.8.2")
+    implementation(libs.androidx.activity.compose)
     // Optional - Integration with ViewModels
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version")
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
     // Tracing
 //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
     //Glance
-    implementation("androidx.glance:glance-appwidget:1.0.0")
-    implementation("androidx.glance:glance-material3:1.0.0")
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     // to prompt to download HMS Core (https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/integrate-sdk-installer-0000001271165922)
-    huaweiImplementation("com.huawei.hms:hmscoreinstaller:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:location:6.11.0.301")
-    huaweiImplementation("com.huawei.hms:maps:6.11.2.301")
-    huaweiImplementation("com.huawei.hms:iap:6.13.0.300")
+    huaweiImplementation(libs.hms.hmscoreinstaller)
+    huaweiImplementation(libs.hms.location)
+    huaweiImplementation(libs.hms.maps)
+    huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-    huaweiImplementation("com.huawei.hms:appservice:6.10.0.301")
-    huaweiImplementation("com.huawei.hms:push:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:hianalytics:6.12.0.300")
-    huaweiImplementation("com.huawei.hms:scanplus:2.12.0.301")
+    huaweiImplementation(libs.hms.appservice)
+    huaweiImplementation(libs.hms.push)
+    huaweiImplementation(libs.hms.hianalytics)
+    huaweiImplementation(libs.hms.scanplus)
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
-    huaweiImplementation("com.huawei.agconnect:agconnect-crash:1.9.1.301")
+    huaweiImplementation(libs.agconnect.crash)
     //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
-    huaweiImplementation("com.huawei.agconnect:agconnect-apms:1.6.2.300")
+    huaweiImplementation(libs.agconnect.apms)
     //Google
-    googleImplementation("com.google.android.gms:play-services-base:18.3.0")
-    googleImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    googleImplementation("com.google.maps.android:android-maps-utils:3.8.2")
-    googleImplementation("com.google.android.gms:play-services-basement:18.3.0")
-    googleImplementation("com.google.android.gms:play-services-location:21.1.0")
-    googleImplementation("com.android.billingclient:billing-ktx:6.1.0")
-    googleImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    googleImplementation("com.google.android.play:app-update:2.1.0")
-    googleImplementation("com.google.android.play:app-update-ktx:2.1.0")
-    googleImplementation("com.google.android.play:review:2.0.1")
-    googleImplementation("com.google.android.play:review-ktx:2.0.1")
-    googleImplementation("com.microsoft.azure:notification-hubs-android-sdk-fcm:1.1.6")
+    googleImplementation(libs.play.services.base)
+    googleImplementation(libs.play.services.maps)
+    googleImplementation(libs.android.maps.utils)
+    googleImplementation(libs.play.services.basement)
+    googleImplementation(libs.play.services.location)
+    googleImplementation(libs.billingclient.billing.ktx)
+    googleImplementation(libs.play.services.code.scanner)
+    googleImplementation(libs.play.app.update.ktx)
+    googleImplementation(libs.play.review.ktx)
+    googleImplementation(libs.notification.hubs.android.sdk.fcm)
     //Amazon
-    amazonImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    amazonImplementation("com.google.maps.android:android-maps-utils:3.8.2")
-    amazonImplementation("com.amazon.device:amazon-appstore-sdk:3.0.4")
+    amazonImplementation(libs.play.services.maps)
+    amazonImplementation(libs.android.maps.utils)
+    amazonImplementation(libs.amazon.appstore.sdk)
     //RuStore
-    rustoreImplementation("ru.rustore.sdk:billingclient:5.0.0")
-    rustoreImplementation("ru.rustore.sdk:pushclient:1.3.0")
-    rustoreImplementation("ru.rustore.sdk:review:2.0.0")
-    rustoreImplementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    rustoreImplementation("com.google.android.gms:play-services-maps:18.2.0")
-    rustoreImplementation("com.google.maps.android:android-maps-utils:3.8.2")
-    rustoreImplementation("com.google.android.gms:play-services-location:21.1.0")
+    rustoreImplementation(libs.rustore.billingclient)
+    rustoreImplementation(libs.rustore.pushclient)
+    rustoreImplementation(libs.rustore.review)
+    rustoreImplementation(libs.play.services.code.scanner)
+    rustoreImplementation(libs.play.services.maps)
+    rustoreImplementation(libs.android.maps.utils)
+    rustoreImplementation(libs.play.services.location)
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
-    rustoreImplementation("ru.rustore.sdk:appupdate:2.0.0")
+    rustoreImplementation(libs.rustore.appupdate)
 
     // MS Auth
-    implementation("com.microsoft.identity.client:msal:5.0.1")
+    implementation(libs.msal)
     // Yandex Auth
-    implementation("com.yandex.android:authsdk:2.5.1")
+    implementation(libs.yandex.authsdk)
 
     //Third-party
-    implementation("com.brandongogetap:stickyheaders:0.6.2")
-    implementation("com.github.PhilJay:MPAndroidChart:3.1.0")
-    implementation("com.jaredrummler:colorpicker:1.1.0")
-    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3")
-    implementation("com.kizitonwose.calendar:compose:2.4.1")
-    implementation("com.github.yeocak:ComposableTimelineView:0.6")
-    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.3.7")
+    implementation(libs.stickyheaders)
+    implementation(libs.mpandroidchart)
+    implementation(libs.colorpicker)
+    implementation(libs.kotlin.csv.jvm)
+    implementation(libs.compose)
+    implementation(libs.composabletimelineview)
+    implementation(libs.kotlinx.collections.immutable)
     // FlowBus
-    implementation("com.github.Kosert.FlowBus:FlowBus:1.1")
-    implementation("com.github.Kosert.FlowBus:FlowBus-android:1.1")
+    implementation(libs.flowbus)
+    implementation(libs.flowbus.android)
     // Compose helpers
-    implementation("com.maxkeppeler.sheets-compose-dialogs:core:1.2.1")
-    implementation("com.maxkeppeler.sheets-compose-dialogs:calendar:1.2.1")
+    implementation(libs.compose.dialogs.core)
+    implementation(libs.compose.dialogs.calendar)
     // Compose reorder
-    implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
+    implementation(libs.reorderable)
 
-    implementation("com.github.vunder:dotmimsync:1.0.5")
+    implementation(libs.dotmimsync)
 
     // Retrofit
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
-    implementation("com.squareup.okhttp3:okhttp:5.0.0-alpha.2")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit2.kotlinx.serialization.converter)
+    implementation(libs.okhttp)
 //    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation("com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.2")
-    implementation("ru.gildor.coroutines:kotlin-coroutines-okhttp:1.0")
+    implementation(libs.okhttp.urlconnection)
+    implementation(libs.kotlin.coroutines.okhttp)
 
     //AppCenter
-    implementation("com.microsoft.appcenter:appcenter-analytics:5.0.4")
-    implementation("com.microsoft.appcenter:appcenter-crashes:5.0.4")
+    implementation(libs.appcenter.analytics)
+    implementation(libs.appcenter.crashes)
     //GoogleAnalytics
-    implementation(platform("com.google.firebase:firebase-bom:32.4.0"))
-    implementation("com.google.firebase:firebase-analytics-ktx")
-    implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation(platform(libs.google.firebase.bom))
+    implementation(libs.google.firebase.analytics.ktx)
+    implementation(libs.google.firebase.firestore.ktx)
 
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }

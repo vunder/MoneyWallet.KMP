@@ -1,3 +1,4 @@
+Updated application preferences UI
 Fixed transaction image removal
 Fixed database restore
 Fixed currencies list screen state

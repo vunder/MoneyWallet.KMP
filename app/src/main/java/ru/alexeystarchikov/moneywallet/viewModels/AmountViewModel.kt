@@ -6,17 +6,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
 import java.math.BigInteger
@@ -52,7 +46,7 @@ class AmountViewModel @Inject constructor(
     private val _currentNumberSubjectFlow = MutableStateFlow(currentNumber.toString())
     private val _historySubjectFlow = MutableStateFlow("")
 
-    suspend fun setup(
+    fun setup(
         amount: BigDecimal,
         currencyId: UUID,
         isNegative: Boolean,
@@ -61,8 +55,8 @@ class AmountViewModel @Inject constructor(
         mAmount = null
         savedStateHandle["sign-usage"] = signUsage
         currencyDigits =
-            (database.currencyDao.byId(currencyId).first() ?: database.currencyDao.mainCurrency()
-                .first()).digits
+            (database.currencyDao[currencyId] ?: database.currencyDao.main()
+            ?: Currency.UNKNOWN).digits
         mIsNegative = isNegative || amount < BigDecimal.ZERO
         currentNumber = amount
         if (amount.compareTo(BigDecimal.ZERO) != 0) {

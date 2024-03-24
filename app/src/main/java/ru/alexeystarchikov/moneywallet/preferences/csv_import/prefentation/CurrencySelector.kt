@@ -1,0 +1,86 @@
+package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun CurrencySelector(
+    value: Currency,
+    items: ImmutableList<Currency>,
+    onChange: (Currency) -> Unit
+) {
+    var dropDownMenu by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(id = R.string.account_edit_currency),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodySmall
+        )
+        Row(
+            modifier = Modifier
+                .clickable { dropDownMenu = true },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CurrencyName(value)
+            Icon(
+                Icons.Default.ArrowDropDown,
+                null,
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        DropdownMenu(
+            expanded = dropDownMenu,
+            onDismissRequest = { dropDownMenu = false }
+        ) {
+            items.forEach {
+                DropdownMenuItem(
+                    text = { CurrencyName(it) },
+                    onClick = {
+                        dropDownMenu = false
+                        onChange(it)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrencyName(currency: Currency) {
+    Text(
+        text = "${currency.isoCode}, ${currency.suffix}",
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+
+@PreviewLightDark
+@Composable
+private fun PreviewCurrencySelector() {
+    AppTheme {
+        CurrencySelector(Currency.UNKNOWN, emptyList<Currency>().toImmutableList(), {})
+    }
+}

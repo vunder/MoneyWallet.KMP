@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountProjectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -49,7 +50,10 @@ class AccountProjectionFragment : FragmentBase() {
         _binging = FragmentAccountProjectionBinding.inflate(inflater, container, false)
         binging.projectionSlider.setLabelFormatter {
             val length = it.toInt()
-            if (length < 11) "${length + 1} month(s)" else "${length - 10} year(s)"
+            if (length < 11)
+                getString(R.string.account_details_projection_months, length + 1)
+            else
+                getString(R.string.account_details_projection_years, length - 10)
         }
         binging.projectionSlider.addOnChangeListener { _, value, fromUser ->
             if (fromUser) {

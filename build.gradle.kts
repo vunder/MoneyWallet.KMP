@@ -1,18 +1,16 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
-    id("com.android.application") version "8.1.4" apply false
-    kotlin("android") version "1.9.22" apply false
-    kotlin("plugin.serialization") version "1.9.22" apply false
-    kotlin("plugin.parcelize") version "1.9.22" apply false
-    id("com.google.devtools.ksp") version "1.9.22-1.0.17" apply false
+    alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.jetbrainsKotlin) apply false
+    alias(libs.plugins.jetbrainsKotlinParcelize) apply false
+    alias(libs.plugins.jetbrainsKotlinSerialization) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.daggerHilt) apply false
+    alias(libs.plugins.googleServices) apply false
 
-    id("com.google.dagger.hilt.android") version "2.50" apply false
-
-    id("com.google.gms.google-services") version "4.4.0" apply false
-
-    id("com.github.ben-manes.versions") version "0.51.0" apply false
-    id("com.github.triplet.play") version "3.8.6" apply false
-    id("ru.cian.huawei-publish-gradle-plugin") version "1.4.2" apply false
+    alias(libs.plugins.gradleVersions) apply false
+    alias(libs.plugins.googlePublish) apply false
+    alias(libs.plugins.huaweiPublish) apply false
 }
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.

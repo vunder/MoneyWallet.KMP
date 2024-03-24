@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.budgets.domain
 
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.UUID
 
-@Stable
+@Immutable
 data class BudgetUiModel(
     val id: UUID,
     val period: String,

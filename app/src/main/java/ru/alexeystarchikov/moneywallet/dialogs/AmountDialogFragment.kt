@@ -14,19 +14,19 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCalculatorBinding
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
-import java.util.*
+import java.util.Locale
 
 @AndroidEntryPoint
 class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
@@ -54,7 +54,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
         binding.dialogCalculatorChangeSign.setOnClickListener { mViewModel.sign() }
         binding.dialogCalculatorClear.setOnClickListener { mViewModel.reset() }
         binding.dialogCalculatorBackspace.setOnClickListener { mViewModel.back() }
-        binding.dialogCalculatorEquals.setOnClickListener { lifecycleScope.launch { mViewModel.equals() } }
+        binding.dialogCalculatorEquals.setOnClickListener { mViewModel.equals() }
         binding.dialogCalculatorAdd.setOnClickListener { mViewModel.plus() }
         binding.dialogCalculatorSubstract.setOnClickListener { mViewModel.minus() }
         binding.dialogCalculatorMultiply.setOnClickListener { mViewModel.multiply() }
@@ -65,11 +65,9 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 
         return AlertDialog.Builder(requireContext())
             .setPositiveButton(R.string.dialog_ok) { dialogInterface: DialogInterface, _: Int ->
-                lifecycleScope.launch {
-                    mViewModel.equals()
-                    amountDialogListener?.invoke(mViewModel.currentNumber)
-                    dialogInterface.dismiss()
-                }
+                mViewModel.equals()
+                amountDialogListener?.invoke(mViewModel.currentNumber)
+                dialogInterface.dismiss()
             }
             .setNegativeButton(R.string.dialog_cancel) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             .setOnKeyListener(this)
@@ -112,7 +110,7 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                         mViewModel.inputNumber((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
 
                     KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
-                        lifecycleScope.launch { mViewModel.equals() }
+                        mViewModel.equals()
 
                     KeyEvent.KEYCODE_PLUS ->
                         mViewModel.plus()
@@ -136,11 +134,9 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
                         dialog.dismiss()
 
                     KeyEvent.KEYCODE_ENTER -> {
-                        lifecycleScope.launch {
-                            mViewModel.equals()
-                            amountDialogListener?.invoke(mViewModel.currentNumber)
-                            dialog.dismiss()
-                        }
+                        mViewModel.equals()
+                        amountDialogListener?.invoke(mViewModel.currentNumber)
+                        dialog.dismiss()
                     }
 
                     else -> return false
@@ -189,12 +185,10 @@ class AmountDialogFragment : DialogFragment(), DialogInterface.OnKeyListener {
 //                }
             }
         }
-        lifecycleScope.launch {
-            if (!mInitialized) {
-                mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
-                binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
-                mInitialized = true
-            }
+        if (!mInitialized) {
+            mViewModel.setup(amount, bundle.getUUID(ARG_CURRENCY_ID), isNegative, signUsage)
+            binding.dialogCalculatorSeparator.isEnabled = mViewModel.canHaveDecimalsFlow
+            mInitialized = true
         }
     }
 

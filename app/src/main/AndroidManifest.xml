@@ -120,8 +120,6 @@
 
         <activity android:name=".accounts.groups.AccountGroupEditActivity" android:exported="false" />
 
-        <activity android:name=".preferences.ShortcutsActivity" android:exported="false" />
-        <activity android:name=".preferences.ShortcutEditActivity" android:exported="false" />
         <activity android:name=".preferences.csvImport.CsvImportActivity" android:exported="false" />
 
         <activity

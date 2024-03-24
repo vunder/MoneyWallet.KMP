@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -391,8 +391,8 @@ class ReportsActivity : ComposableActivityBase() {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (reportCalculationProgress != null) {
                                     LinearProgressIndicator(
+                                        progress = { (reportCalculationProgress ?: 0) / 100f },
                                         modifier = Modifier.fillMaxWidth(),
-                                        progress = (reportCalculationProgress ?: 0) / 100f
                                     )
                                 }
 
@@ -419,7 +419,7 @@ class ReportsActivity : ComposableActivityBase() {
                             ReportSettingsScreen(viewModel, database)
                         }
 
-                        Divider()
+                        HorizontalDivider()
 
                         Row(
                             modifier = Modifier
@@ -430,8 +430,8 @@ class ReportsActivity : ComposableActivityBase() {
                             Box(modifier = Modifier.fillMaxSize()) {
                                 if (reportCalculationProgress != null) {
                                     LinearProgressIndicator(
+                                        progress = { (reportCalculationProgress ?: 0) / 100f },
                                         modifier = Modifier.fillMaxWidth(),
-                                        progress = (reportCalculationProgress ?: 0) / 100f
                                     )
                                 }
 

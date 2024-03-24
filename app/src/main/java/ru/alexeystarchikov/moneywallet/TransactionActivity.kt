@@ -8,13 +8,22 @@ import android.os.Build
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.helpers.*
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.math.BigDecimal
-import java.util.*
+import java.util.Date
+import java.util.UUID
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class TransactionActivity : SingleFragmentActivity() {
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
@@ -81,7 +90,7 @@ class TransactionActivity : SingleFragmentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        onScanActivityResult(this, requestCode, resultCode, data)
+        onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
     }
 
     override fun onNewIntent(intent: Intent?) {

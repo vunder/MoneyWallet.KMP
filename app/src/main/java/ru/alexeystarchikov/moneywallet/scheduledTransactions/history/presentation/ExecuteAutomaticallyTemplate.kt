@@ -9,7 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -21,7 +20,6 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -31,8 +29,6 @@ import java.util.Date
 
 @Composable
 fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
-    val localContext = LocalContext.current
-
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
         val (node, data) = createRefs()
 
@@ -66,7 +62,7 @@ fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemMo
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
             )
-            if (prevItem != null)
+            prevItem?.let {
                 Row {
                     Text(
                         text = stringResource(id = R.string.schedule_history_planned_date),
@@ -78,6 +74,18 @@ fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemMo
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
+            }
+            Row {
+                Text(
+                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(start = 4.dp),
+                    text = item.nextPayDateText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
 
             ConstraintLayout(
                 modifier = Modifier
@@ -155,12 +163,7 @@ fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemMo
             }
             Text(
                 modifier = Modifier.fillMaxWidth(),
-                text = MemoTemplatesHelper.processTemplates(
-                    localContext,
-                    item.memo,
-                    item.nextPayDate
-                )
-                    ?: "",
+                text = item.memo ?: "",
                 fontSize = 10.sp
             )
         }

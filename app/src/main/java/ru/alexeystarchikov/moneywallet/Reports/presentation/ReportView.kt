@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomLineChartReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomListViewReportPresenter
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
@@ -113,8 +111,8 @@ fun ReportViewScreen(
         ) {
             if (reportCalculationProgress != null) {
                 LinearProgressIndicator(
+                    progress = { (reportCalculationProgress ?: 0) / 100f },
                     modifier = Modifier.fillMaxWidth(),
-                    progress = (reportCalculationProgress ?: 0) / 100f
                 )
             }
 
@@ -123,9 +121,7 @@ fun ReportViewScreen(
                 val chartItems by viewModel.chartItems().collectAsStateWithLifecycle()
                 val reportCurrency by viewModel.reportCurrency()
                     .collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
-                reportCurrency.setPreserveDecimals(
-                    PreferencesHelper.getPreserveDecimals(LocalContext.current)
-                )
+                reportCurrency.setPreserveDecimals(viewModel.preserveDecimals)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     // Getting custom renderer class

@@ -20,6 +20,8 @@ import java.util.Locale
 import java.util.UUID
 
 class CsvDataImporter {
+    private val defFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+    private val defFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())
     private lateinit var dateFormat: SimpleDateFormat
 
     fun importAccounts(database: MoneyWalletDatabase, accounts: List<ImportAccountInfo>, job: Job) {
@@ -325,9 +327,9 @@ class CsvDataImporter {
             try {
                 if (!::dateFormat.isInitialized) {
                     dateFormat = if (value.split(' ').firstOrNull()?.length == 8)
-                        DefFormatterShortYear
+                        defFormatterShortYear
                     else
-                        DefFormatterLongYear
+                        defFormatterLongYear
                 }
                 dateFormat.parse(value)
             } catch (ex: ParseException) {
@@ -342,7 +344,7 @@ class CsvDataImporter {
     private fun resolveAmount(value: String?): BigDecimal {
         if (value.isNullOrBlank())
             return BigDecimal.ZERO
-        return value.toBigDecimal()
+        return value.replace(Char(160).toString(), "").toBigDecimal()
     }
 
     private fun resolveCategory(
@@ -415,10 +417,5 @@ class CsvDataImporter {
 
         if (!database.tagDao.hasTag(name))
             database.tagDao.add(Tag(name))
-    }
-
-    companion object {
-        val DefFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
-        val DefFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())
     }
 }

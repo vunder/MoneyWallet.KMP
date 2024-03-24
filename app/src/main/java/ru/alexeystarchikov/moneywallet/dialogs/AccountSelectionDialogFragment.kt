@@ -13,7 +13,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,6 +22,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -37,6 +37,9 @@ import javax.inject.Inject
 class AccountSelectionDialogFragment : DialogFragment() {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var mAccountSelectionDialogListener: ((Account?) -> Unit)? = null
     private var mAdapter: AccountAdapter? = null
@@ -135,9 +138,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     private fun setSelectedAccount(account: Account?) {
         mAccountSelectionDialogListener?.let {
             if (account != null && setAccountAsDefault) {
-                val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                preferences.edit().putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.id)
-                    .apply()
+                preferenceAccessor.lastUsedAccountId = account.id
             }
             it.invoke(account)
         }
@@ -238,7 +239,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
             var currency = mCurrencies[account.currencyId]
             if (currency == null) {
                 currency = mDatabase.currencyDao[account.currencyId] ?: Currency.UNKNOWN
-                currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(holder.itemView.context))
+                currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
                 mCurrencies.put(account.currencyId, currency)
             }
             holder.bind(account, currency)

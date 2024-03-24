@@ -32,6 +32,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetInfo
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetStatisticsRow
@@ -41,13 +42,19 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import java.util.UUID
+import java.util.*
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetDetailsActivity : ComposableActivityBase() {
+    @Inject
+    lateinit var tracer: AppTracer
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
+        tracer.event("BudgetDetails")
+
         val viewModel = hiltViewModel<BudgetDetailsViewModel>()
 
         val budgetId = intent?.extras?.getUUID(EXTRA_BUDGET_ID) ?: emptyGuid()

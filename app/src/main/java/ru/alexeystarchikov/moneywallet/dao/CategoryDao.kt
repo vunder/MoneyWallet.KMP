@@ -50,16 +50,19 @@ abstract class CategoryDao {
                 "\n" +
                 "SELECT Level, Category.* FROM category_levels\n" +
                 "JOIN Category ON Category.CategoryID=category_levels.n\n" +
-                "WHERE Category.FullName LIKE '%' || :query || '%'\n" +
+//                "WHERE Category.FullName LIKE '%' || :query || '%'\n" +
                 "ORDER BY Category.IsIncome DESC, Category.FullName"
     )
-    abstract fun getStructured(query: String): Flow<List<CategoryWithLevel>>
+    abstract fun getStructured(): Flow<List<CategoryWithLevel>>
 
     @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     abstract operator fun get(id: UUID?): Category?
+
+    @Query("SELECT * FROM Category WHERE CategoryID=:id")
+    abstract fun getFlow(id: UUID?): Flow<Category?>
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?

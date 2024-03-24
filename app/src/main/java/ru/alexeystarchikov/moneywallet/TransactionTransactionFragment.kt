@@ -86,7 +86,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         val contactAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
-            contactList
+            contactList.distinct()
         )
         binding.contactField.contact.setAdapter(contactAdapter)
     }
@@ -248,7 +248,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         val accountCurrency = viewModel.currencyFlow.onEach {
-            it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+            it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -471,7 +471,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             viewModel.currencyFlow
                 .take(1)
                 .onEach {
-                    it.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+                    it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
                 }
                 .flatMapLatest { currency ->
                     AmountDialogFragment.compute(
@@ -498,7 +498,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             if (locateReceiver && location != null) location.longitude else null
         )
         fragment.setOnReceiverSelectionDialogListener {
-            viewModel.setReceiver(it, requireContext())
+            viewModel.setReceiver(it)
         }
         fragment.show(requireActivity().supportFragmentManager, "Receiver")
     }
@@ -588,7 +588,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             )
             fragment.setOnCategorySelectionDialogListener(object : CategorySelectionDialogListener {
                 override fun onCategorySelected(category: Category?) {
-                    viewModel.setCategory(category, requireContext())
+                    viewModel.setCategory(category)
                 }
 
                 override fun onAccountSelected(account: Account?) {

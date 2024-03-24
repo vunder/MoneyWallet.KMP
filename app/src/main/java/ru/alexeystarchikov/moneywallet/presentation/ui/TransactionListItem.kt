@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,25 +66,29 @@ fun TransactionListItem(
                 }
             )
             //Location
-            DrawableResource(
-                modifier = Modifier
-                    .size(if (item.hasLocation) 9.dp else 0.dp)
-                    .constrainAs(locationIcon) {
-                        bottom.linkTo(parent.bottom, margin = 5.dp)
-                        start.linkTo(parent.start)
-                    },
-                drawableResId = R.drawable.ic_my_location_black_24dp
-            )
+            if (item.hasLocation)
+                Icon(
+                    modifier = Modifier
+                        .size(9.dp)
+                        .constrainAs(locationIcon) {
+                            bottom.linkTo(parent.bottom, margin = 5.dp)
+                            start.linkTo(parent.start)
+                        },
+                    imageVector = Icons.Default.MyLocation,
+                    contentDescription = null
+                )
             //Images
-            DrawableResource(
-                modifier = Modifier
-                    .size(if (item.hasImages) 10.dp else 0.dp)
-                    .constrainAs(imagesIcon) {
-                        top.linkTo(parent.top, margin = 1.dp)
-                        start.linkTo(parent.start)
-                    },
-                drawableResId = R.drawable.ic_attach_file_black_24dp
-            )
+            if (item.hasImages)
+                Icon(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .constrainAs(imagesIcon) {
+                            top.linkTo(parent.top, margin = 1.dp)
+                            start.linkTo(parent.start)
+                        },
+                    imageVector = Icons.Default.AttachFile,
+                    contentDescription = null
+                )
             //Confirmation
             if (item.isConfirmed)
                 DrawableResource(
@@ -288,6 +296,7 @@ fun PreviewExpense() {
             ),
             hasLocation = true,
             hasImages = true,
+            isConfirmed = true,
             accountName = "Test account",
             receiverName = "C&A",
             categoryName = "Clothes",

@@ -46,6 +46,9 @@ abstract class CurrencyDao {
     @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     abstract fun mainCurrency(): Flow<Currency>
 
+    @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
+    abstract fun main(): Currency?
+
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract fun getRates(currencyId: UUID): List<CurrencyRate>
 

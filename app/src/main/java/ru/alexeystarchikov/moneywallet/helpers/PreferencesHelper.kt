@@ -8,19 +8,22 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
-import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.Encryption.decrypt
-import ru.alexeystarchikov.moneywallet.Encryption.encrypt
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -28,33 +31,37 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Option
-import ru.alexeystarchikov.moneywallet.preferences.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
 
 object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    private const val PRO_VERSION_AVAILABILITY = "has_pro_version"
-    private const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
+    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
+    const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
-    private const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
+    const val APP_LANGUAGE = "app_language"
+    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
+    const val LAST_USED_CATEGORY_ID = "last_used_category_id"
+    const val LAST_USED_TRANSFER_ACCOUNT_ID = "last_used_transfer_account_id"
+    const val LAST_USED_PROJECT_ID = "last_used_project_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val ACCOUNTS_ORDER = "accounts_order"
     const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
     const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
-    private const val RESET_DATABASE_SETTINGS = "clear_database"
+    const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val PRESERVE_DECIMALS = "preserve_decimals"
-    private const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
+    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
     const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
     const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION =
         "transaction_changes_cancellation_confirmation"
@@ -63,31 +70,42 @@ object PreferencesHelper {
     const val PASSWORD_PIN_VALUE = "password_pin_value"
     const val PASSWORD_PROTECTION = "password_protection"
     const val BIOMETRICS_PROTECTION = "security_biometrics"
-    private const val PROTECT_QUICK_INPUT = "protect_quick_input"
+    const val PROTECT_QUICK_INPUT = "protect_quick_input"
     const val LOCK_IN_BACKGROUND = "lock_in_background"
-    private const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
-    private const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
-    private const val EXPORT_DATE_FORMAT = "export_date_format"
+    const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
+    const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
+    const val EXPORT_DATE_FORMAT = "export_date_format"
     const val EXPORT_FIELDS_ORDER = "export_fields_order"
     const val SHARED_DATA_ENABLED = "shared_data_enabled"
     const val SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers"
     const val SHARED_DATA_DEVICE_NAME = "shared_data_device_name"
+    const val SHARED_DATA_WIFI_ONLY = "sync_use_wifi_only"
     const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
-    const val TRANSACTION_AUTO_FILL = "transactionautofill"
-    private const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
+    const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
+    const val AUTH_PROVIDER = "auth_provider"
     const val SYNC_ENABLED = "sync_enabled"
     const val AUTO_SYNC = "auto_sync"
     const val AUTO_SYNC_PERIOD = "auto_sync_period"
     const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
-    private const val SYNC_SHOW_RESULTS = "sync_show_results"
-    private const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
+    const val SYNC_SHOW_RESULTS = "sync_show_results"
+    const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
     const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
     const val BUDGETS_ORDER = "budgets_order"
+    const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
+    const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
+    const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
+    const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
+    const val USE_CONTACTS = "use_contacts"
+    const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
+    const val CRASH_REPORTS_ENABLED = "crash_reports_enabled"
+    const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
+    const val ANALYTICS_ENABLED = "analytics_enabled"
 
     //Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -95,13 +113,6 @@ object PreferencesHelper {
 
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_security, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_application, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_transactions, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_database, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_shared_data, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_analytics, false)
-        PreferenceManager.setDefaultValues(context, R.xml.preferences_synchronization, false)
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
             sharedPreferences.edit {
@@ -394,6 +405,24 @@ object PreferencesHelper {
             }
         }
         sharedPreferences.edit { putInt(PREFS_VERSION, 15) }
+        if (version < 16) {
+            if (sharedPreferences.contains("transactionautofill")) {
+                val value = sharedPreferences.getBoolean("transactionautofill", true)
+                sharedPreferences.edit {
+                    putBoolean("transaction_auto_fill", value)
+                    remove("transactionautofill")
+                }
+            }
+        }
+        if (version < 17) {
+            if (sharedPreferences.contains(AUTO_SYNC_PERIOD)) {
+                val value = sharedPreferences.getString(AUTO_SYNC_PERIOD, "0")?.toIntOrNull() ?: 0
+                sharedPreferences.edit {
+                    putInt(AUTO_SYNC_PERIOD, value)
+                }
+            }
+        }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 17) }
     }
 
     fun readyToRestore(context: Context) {
@@ -446,9 +475,9 @@ object PreferencesHelper {
             when (name.lowercase(Locale.getDefault())) {
                 APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
                 APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
-                    editor.putString("app_language", value)
+                    editor.putString(APP_LANGUAGE, value)
                 } else {
-                    editor.remove("app_language")
+                    editor.remove(APP_LANGUAGE)
                 }
 
                 APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
@@ -457,7 +486,7 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
-                    "last_used_category_id",
+                    LAST_USED_CATEGORY_ID,
                     value!!.toUUID()
                 )
 
@@ -467,7 +496,7 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
-                    "last_used_project_id",
+                    LAST_USED_PROJECT_ID,
                     value!!.toUUID()
                 )
 
@@ -485,17 +514,27 @@ object PreferencesHelper {
                 )
 
                 APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
-                    "activate_receiver_search",
+                    ACTIVATE_RECEIVER_SEARCH,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean(
-                    "activate_category_search",
+                    ACTIVATE_CATEGORY_SEARCH,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean(
-                    "activate_project_search",
+                    ACTIVATE_PROJECT_SEARCH,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
+                APPLICATION_PREFIX + "usecontacts" -> editor.putBoolean(
+                    USE_CONTACTS,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
+                APPLICATION_PREFIX + "qrcodescanvisible" -> editor.putBoolean(
+                    QRCODE_SCAN_ICON_VISIBLE,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
@@ -518,17 +557,17 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
                 APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
                 APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean(
-                    "crash_reports_enabled",
+                    CRASH_REPORTS_ENABLED,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean(
-                    "crash_reports_auto_send",
+                    CRASH_REPORTS_AUTO_SEND,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean(
-                    "analytics_enabled",
+                    ANALYTICS_ENABLED,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
@@ -646,12 +685,6 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    fun resetDashboard(fragment: Fragment) {
-        fragment.context?.let {
-            resetDashboard(it)
-        }
-    }
-
     fun resetDashboard(context: Context) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val editor = preferences.edit()
@@ -671,33 +704,6 @@ object PreferencesHelper {
             .remove("review_year_expense")
             .remove("review_total_balance")
             .remove("review_last_update_date")
-    }
-
-    fun proVersionStatus(context: Context): PurchaseStatus {
-        if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
-
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.add(Calendar.DATE, -7)
-        val weekAgo = calendar.time.time
-
-        //No check timestamp or last time checked is more than a week ago
-        if (!sharedPreferences.contains(PRO_VERSION_AVAILABILITY) ||
-            !sharedPreferences.contains(PRO_VERSION_LAST_CHECK) || ((sharedPreferences.getLong(
-                PRO_VERSION_LAST_CHECK,
-                0
-            ) - weekAgo) < 0)
-        ) return PurchaseStatus.Unknown
-
-        return if (sharedPreferences.getBoolean(
-                PRO_VERSION_AVAILABILITY,
-                false
-            )
-        ) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
-    }
-
-    fun isProVersion(context: Context): Boolean {
-        return proVersionStatus(context) == PurchaseStatus.Purchased
     }
 
     fun fulfillProVersion(context: Context, fulfilled: Boolean) {
@@ -1091,25 +1097,8 @@ object PreferencesHelper {
         }
     }
 
-    fun getAppExitConfirmation(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(APP_EXIT_CONFIRMATION, true)
-
-    fun getExtentedPreferences(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("application_extended_preferences", false)
-
     fun getPreserveDecimals(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
-
-    fun getLastUsedAccountId(preferences: SharedPreferences, db: MoneyWalletDatabase): UUID {
-        var accountId = preferences.getUUID(LAST_USED_ACCOUNT_ID)
-        if (accountId.isNotEmpty() && db.accountDao[accountId] == null) {
-            accountId = emptyGuid()
-            preferences.edit { remove(LAST_USED_ACCOUNT_ID) }
-        }
-        return accountId
-    }
 
     fun getTransactionDateFormat(preferences: SharedPreferences): String {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
@@ -1118,147 +1107,17 @@ object PreferencesHelper {
     fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
-    fun getExportDateFormat(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(EXPORT_DATE_FORMAT, SimpleDateFormat.getDateInstance().toString())!!
-    }
-
-    fun setExportDateFormat(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_DATE_FORMAT, value) }
-    }
-
-    fun getExportDecimalSeparator(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(
-                EXPORT_DECIMAL_SEPARATOR,
-                DecimalFormatSymbols.getInstance().decimalSeparator.toString()
-            )!!
-    }
-
-    fun setExportDecimalSeparator(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_DECIMAL_SEPARATOR, value) }
-    }
-
-    fun getExportGroupSeparator(context: Context): String {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(
-                EXPORT_GROUP_SEPARATOR,
-                DecimalFormatSymbols.getInstance().groupingSeparator.toString()
-            )!!
-    }
-
-    fun setExportGroupSeparator(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(EXPORT_GROUP_SEPARATOR, value) }
-    }
-
-    fun isFnsEnabled(context: Context): Boolean {
-        return (PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(FILL_SPLIT_FROM_RECEIPT, false)
-                && getFnsLogin(context).isNotBlank()
-                && getFnsPassword(context).isNotBlank())
-    }
-
-    fun setFnsLogin(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(FNS_LK_LOGIN, encrypt(value!!)) }
-    }
-
-    fun getFnsLogin(context: Context): String {
-        val value = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(FNS_LK_LOGIN, "")
-        return if (!value.isNullOrBlank()) decrypt(value) else value!!
-    }
-
-    fun setFnsPassword(context: Context, value: String?) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putString(FNS_LK_PASSWORD, encrypt(value!!)) }
-    }
-
-    fun getFnsPassword(context: Context): String {
-        val value = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(FNS_LK_PASSWORD, "")
-        return if (!value.isNullOrBlank()) decrypt(value) else value!!
-    }
-
     fun getSharedDataEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(SHARED_DATA_ENABLED, false)
-
-    fun setSharedDataEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit {
-                putBoolean(SHARED_DATA_ENABLED, value)
-            }
-
-    fun getSyncEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_ENABLED, false)
-
-    fun setSyncEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(SYNC_ENABLED, value) }
-
-    fun getAutoSyncEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(AUTO_SYNC, false)
-
-    fun setAutoSyncEnabled(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(AUTO_SYNC, value) }
-
-    fun getAutoSyncWifiOnly(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTO_SYNC_WIFI_ONLY, false)
-
-    fun getSyncShowResults(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYNC_SHOW_RESULTS, true)
-
-    fun getSyncShowWithResultsOnly(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SYNC_SHOW_WITH_RESULTS_ONLY, false)
-
-    fun getAutogenerateTransactionNumber(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTO_GENERATE_TRANSACTION_NUMBER, false)
-
-    fun isQrCodeScanVisible(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("qrcode_scan_icon_visible", true)
-
-    fun getAutorunDatabaseCheck(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(AUTORUN_DATABASE_CHECK, true)
-
-    fun getShowHiddenAccounts(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
-
-    fun getShowHiddenAccounts(context: Context): Boolean =
-        getShowHiddenAccounts(PreferenceManager.getDefaultSharedPreferences(context))
 
     fun setShowHiddenAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
-    fun getAccountsOrder(prefs: SharedPreferences): String =
-        prefs.getString(ACCOUNTS_ORDER, "") ?: ""
-
-    fun getAccountsOrder(context: Context): String =
-        getAccountsOrder(PreferenceManager.getDefaultSharedPreferences(context))
-
-    fun getShowGroupOfAccounts(prefs: SharedPreferences): Boolean =
-        prefs.getBoolean(VIEW_GROUPS_OF_ACCOUNTS, false)
-
-    fun getShowGroupOfAccounts(context: Context): Boolean =
-        getShowGroupOfAccounts(PreferenceManager.getDefaultSharedPreferences(context))
-
     fun setShowGroupOfAccounts(context: Context, value: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
-
-    fun isShowYearlyValuesOnDashboard(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
@@ -1276,12 +1135,12 @@ object PreferencesHelper {
                 database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
             setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
         }
-        if (preferences.contains("last_used_category_id") && preferences.all["last_used_category_id"] !is String) {
+        if (preferences.contains(LAST_USED_CATEGORY_ID) && preferences.all["last_used_category_id"] !is String) {
             val uuid = database.idReferenceDao.get(
                 "Category",
-                preferences.getInt("last_used_category_id", -1)
+                preferences.getInt(LAST_USED_CATEGORY_ID, -1)
             )
-            setUUID(preferences, "last_used_category_id", uuid)
+            setUUID(preferences, LAST_USED_CATEGORY_ID, uuid)
         }
         if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
             val uuid = database.idReferenceDao.get(
@@ -1290,12 +1149,12 @@ object PreferencesHelper {
             )
             setUUID(preferences, "last_used_transfer_account_id", uuid)
         }
-        if (preferences.contains("last_used_project_id") && preferences.all["last_used_project_id"] !is String) {
+        if (preferences.contains(LAST_USED_PROJECT_ID) && preferences.all[LAST_USED_PROJECT_ID] !is String) {
             val uuid = database.idReferenceDao.get(
                 "Project",
-                preferences.getInt("last_used_project_id", -1)
+                preferences.getInt(LAST_USED_PROJECT_ID, -1)
             )
-            setUUID(preferences, "last_used_project_id", uuid)
+            setUUID(preferences, LAST_USED_PROJECT_ID, uuid)
         }
     }
 
@@ -1400,17 +1259,27 @@ object PreferencesHelper {
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activatereceiversearch",
-            preferences.getBoolean("activate_receiver_search", false),
+            preferences.getBoolean(ACTIVATE_RECEIVER_SEARCH, true),
             dao
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activatecategorysearch",
-            preferences.getBoolean("activate_category_search", false),
+            preferences.getBoolean(ACTIVATE_CATEGORY_SEARCH, true),
             dao
         )
         updateOptionsValue(
             APPLICATION_PREFIX + "activateprojectsearch",
-            preferences.getBoolean("activate_project_search", false),
+            preferences.getBoolean(ACTIVATE_PROJECT_SEARCH, true),
+            dao
+        )
+        updateOptionsValue(
+            APPLICATION_PREFIX + "usecontacts",
+            preferences.getBoolean(USE_CONTACTS, true),
+            dao
+        )
+        updateOptionsValue(
+            APPLICATION_PREFIX + "qrcodescanvisible",
+            preferences.getBoolean(QRCODE_SCAN_ICON_VISIBLE, true),
             dao
         )
         updateOrRemoveUUIDOptionsValue(
@@ -1421,7 +1290,7 @@ object PreferencesHelper {
         )
         updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedcategoryid",
-            "last_used_category_id",
+            LAST_USED_CATEGORY_ID,
             preferences,
             dao
         )
@@ -1433,7 +1302,7 @@ object PreferencesHelper {
         )
         updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedprojectid",
-            "last_used_project_id",
+            LAST_USED_PROJECT_ID,
             preferences,
             dao
         )
@@ -1471,21 +1340,21 @@ object PreferencesHelper {
         //AppCenter
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "crashesenabled",
-            "crash_reports_enabled",
+            CRASH_REPORTS_ENABLED,
             true,
             preferences,
             dao
         )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "crashesautosend",
-            "crash_reports_auto_send",
+            CRASH_REPORTS_AUTO_SEND,
             false,
             preferences,
             dao
         )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "analyticsenabled",
-            "analytics_enabled",
+            ANALYTICS_ENABLED,
             true,
             preferences,
             dao
@@ -1534,7 +1403,7 @@ object PreferencesHelper {
             )
         } else
             removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
-        val language = preferences.getString("app_language", null)
+        val language = preferences.getString(APP_LANGUAGE, null)
         if (!language.isNullOrBlank() && language != "System") {
             updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
         } else {
@@ -1722,26 +1591,6 @@ object PreferencesHelper {
                 }
             }
         }
-    }
-
-    @SuppressLint("VisibleForTests")
-    fun configureAnalytics(context: Context) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val analyticsEnabled = preferences.getBoolean("analytics_enabled", true)
-        val crashReportsEnabled = preferences.getBoolean("crash_reports_enabled", true)
-        val autoSend = preferences.getBoolean("crash_reports_auto_send", false)
-        // AppCenter
-        Analytics.setEnabled(analyticsEnabled)
-        Crashes.setEnabled(crashReportsEnabled)
-        if (autoSend) {
-            Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-        } else {
-            context.getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit {
-                remove(Crashes.PREF_KEY_ALWAYS_SEND)
-            }
-        }
-
-        AnalyticsHelper.configureAnalytics(context, analyticsEnabled, crashReportsEnabled)
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
@@ -2171,9 +2020,5 @@ object PreferencesHelper {
         } else if (option != null) {
             dao.remove(option)
         }
-    }
-
-    enum class PurchaseStatus {
-        Purchased, NotPurchased, Unknown
     }
 }

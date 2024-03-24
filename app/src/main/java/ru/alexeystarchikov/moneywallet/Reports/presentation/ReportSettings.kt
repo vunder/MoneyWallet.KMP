@@ -171,7 +171,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openCategoriesDialog) {
-        val categories by database.categoryDao.getStructured("")
+        val categories by database.categoryDao.getStructured()
             .collectAsStateWithLifecycle(initialValue = emptyList())
         val items = categories.filter {
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories
@@ -207,7 +207,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openProjectsDialog) {
-        val projects by database.projectDao.getStructured("")
+        val projects by database.projectDao.getStructured()
             .collectAsStateWithLifecycle(initialValue = emptyList())
         val canHasEmptyProject =
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Projects

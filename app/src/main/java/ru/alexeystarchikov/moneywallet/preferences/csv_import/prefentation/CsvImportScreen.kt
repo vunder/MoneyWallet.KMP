@@ -1,0 +1,141 @@
+package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
+import java.io.FileNotFoundException
+
+@Composable
+fun CsvImportScreen(onBack: () -> Unit) {
+    val viewModel = hiltViewModel<CsvImportViewModel>()
+
+    val hasPrev by viewModel.hasPrev.collectAsState()
+    val canPrev by viewModel.canDoPrev.collectAsState()
+    val hasNext by viewModel.hasNext.collectAsState()
+    val canNext by viewModel.canDoNext.collectAsState()
+    val result by viewModel.results.collectAsState()
+    val error by viewModel.errors.collectAsState()
+
+    result?.let {
+        ResultDialog(it, onBack)
+    }
+    if (error.isNotBlank()) {
+        ErrorDialog(error, onBack)
+    }
+
+    val stage by viewModel.stage.collectAsState()
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        val modifier = remember {
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        }
+
+//        AnimatedVisibility(modifier = modifier,
+//            visible = stage == CsvImportConfigurationStep.WelcomeAndFileSelect) {
+//            val localContext = LocalContext.current
+//            val snackbarHostState = LocalSnackbarHostState.current
+//            val coroutineScope = rememberCoroutineScope()
+//
+//            WelcomeAndFileSelectStageContent(
+//                onUriSelected = { uri ->
+//                    try {
+//                        localContext.contentResolver.openInputStream(uri).use { inputStream ->
+//                            viewModel.inputStream = inputStream!!
+//                        }
+//                    } catch (e: Throwable) {
+//                        if (e is FileNotFoundException) {
+//                            coroutineScope.launch {
+//                                snackbarHostState.showSnackbar(
+//                                    "Cannot open file from uri: $uri",
+//                                    duration = SnackbarDuration.Long
+//                                )
+//                            }
+//                        } else {
+//                            CrashesHelper.logError(e, "CsvImport.FileSelect")
+//                        }
+//                    }
+//                })
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.FileParameters) {
+//            FileParametersStageScreen(viewModel, modifier)
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.AccountSettings) {
+//            AccountSettingsStageScreen(viewModel, modifier)
+//        }
+//
+//        AnimatedVisibility(modifier = modifier,visible = stage == CsvImportConfigurationStep.ImportProgress) {
+//            ImportProgressStageScreen(viewModel, modifier)
+//        }
+
+        when (stage) {
+            CsvImportConfigurationStep.WelcomeAndFileSelect -> {
+                val localContext = LocalContext.current
+                val snackbarHostState = LocalSnackbarHostState.current
+                val coroutineScope = rememberCoroutineScope()
+
+                WelcomeAndFileSelectStageContent(
+                    modifier = modifier,
+                    onUriSelected = { uri ->
+                        try {
+                            localContext.contentResolver.openInputStream(uri).use { inputStream ->
+                                viewModel.inputStream = inputStream!!
+                            }
+                        } catch (e: Throwable) {
+                            if (e is FileNotFoundException) {
+                                coroutineScope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        "Cannot open file from uri: $uri",
+                                        duration = SnackbarDuration.Long
+                                    )
+                                }
+                            } else {
+                                CrashesHelper.logError(e, "CsvImport.FileSelect")
+                            }
+                        }
+                    })
+            }
+
+            CsvImportConfigurationStep.FileParameters ->
+                FileParametersStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.AccountSettings ->
+                AccountSettingsStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.ImportProgress ->
+                ImportProgressStageScreen(viewModel, modifier)
+
+            CsvImportConfigurationStep.Finish -> {}
+        }
+
+        BottomNavigation(
+            hasBack = hasPrev,
+            canGoBack = canPrev,
+            onBack = viewModel::goBack,
+            hasForward = hasNext,
+            canGoForward = canNext,
+            onForward = viewModel::goForward
+        )
+    }
+}

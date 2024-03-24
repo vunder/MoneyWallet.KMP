@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -39,7 +38,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartContent
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsContent
@@ -148,7 +146,6 @@ class LoanCalculatorActivity : ComposableActivityBase() {
         }
 
         val currency by viewModel.mainCurrency.collectAsStateWithLifecycle()
-        currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(LocalContext.current))
         val payment by viewModel.payment.collectAsStateWithLifecycle()
         val price by viewModel.price.collectAsStateWithLifecycle()
         val paymentText = remember(currency, payment) {

@@ -8,22 +8,25 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class ProjectsViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
     val projectsTree: Flow<List<Project>>
         get() = query.map { it.trim() }
             .flatMapLatest { query ->
-                database.projectDao.getStructured("")
+                database.projectDao.getStructured()
                     .map { filterProjects(it, query) }
             }
             .map { list ->
@@ -67,6 +70,10 @@ class ProjectsViewModel @Inject constructor(
             database.projectDao.delete(dbProject)
         }
         GlobalBus.post(DataChangeNotification("Project", dbProject))
+    }
+
+    fun setLastUsedProjectId(value: UUID) {
+        preferenceAccessor.lastUsedProjectId = value
     }
 
     private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {

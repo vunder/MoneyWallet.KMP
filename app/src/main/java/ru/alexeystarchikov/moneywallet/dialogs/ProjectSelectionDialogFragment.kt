@@ -62,12 +62,12 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         lifecycleScope.launch {
             mDatabase
                 .projectDao
-                .getStructured("")
+                .getStructured()
                 .take(1)
                 .collect { list ->
                     mAdapter?.submitList(list)
                     val projectId = arguments?.getUUID(ARG_PROJECT_ID)
-                        ?: preferences.getUUID("last_used_project_id")
+                        ?: preferences.getUUID(PreferencesHelper.LAST_USED_PROJECT_ID)
                     val index = list.indexOfFirst { it.id == projectId }
                     if (index >= 0)
                         (binding.recyclerView.layoutManager as? LinearLayoutManager)
@@ -80,7 +80,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge { query ->
-                        mDatabase.projectDao.getStructured("")
+                        mDatabase.projectDao.getStructured()
                             .map { filterProjects(it, query) }
                     }
                     .collectLatest { mAdapter?.submitList(it) }
@@ -110,7 +110,7 @@ class ProjectSelectionDialogFragment : DialogFragment() {
         mProjectSelectionDialogListener?.let {
             val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
             preferences.edit()
-                .putUUID("last_used_project_id", project.id)
+                .putUUID(PreferencesHelper.LAST_USED_PROJECT_ID, project.id)
                 .apply()
             it.invoke(project)
         }

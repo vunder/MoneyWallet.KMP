@@ -1,0 +1,109 @@
+package ru.alexeystarchikov.moneywallet.preferences.presentation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.compose.rememberNavController
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+
+val LocalSnackbarHostState =
+    staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PreferencesScreen(onNavigateBack: () -> Unit) {
+    val navController = rememberNavController()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    title = {
+                        var toolbarTextResource by remember { mutableIntStateOf(R.string.prefs_activity_title) }
+
+                        val lifeCycleOwner = LocalLifecycleOwner.current
+                        LaunchedEffect(lifeCycleOwner.lifecycle) {
+                            navController.currentBackStackEntryFlow.collect { entry ->
+                                toolbarTextResource = when (entry.destination.route) {
+                                    PrefsScreen.SecurityScreen.route -> R.string.prefs_security
+                                    PrefsScreen.ApplicationScreen.route -> R.string.prefs_application
+                                    PrefsScreen.TransactionsScreen.route -> R.string.prefs_transactions
+                                    PrefsScreen.ShortcutsScreen.route -> R.string.prefs_shortcuts
+                                    PrefsScreen.ConfirmationsScreen.route -> R.string.prefs_confirmations
+                                    PrefsScreen.DatabaseScreen.route -> R.string.prefs_database
+                                    PrefsScreen.SynchronizationScreen.route, PrefsScreen.SynchronizationLogScreen.route -> R.string.prefs_sync
+                                    PrefsScreen.SharedDataScreen.route -> R.string.prefs_shared_data
+                                    PrefsScreen.NotificationsScreen.route -> R.string.prefs_notifications
+                                    PrefsScreen.AnalyticsScreen.route -> R.string.prefs_app_analytics
+                                    PrefsScreen.AboutScreen.route -> R.string.prefs_about
+//                                    PrefsScreen.PurchaseScreen.route -> R.string.prefs_purchase
+
+                                    else -> {
+                                        if (entry.destination.route?.startsWith(PrefsScreen.ShortcutEditScreen.route) == true) {
+                                            if (entry.arguments?.getString("shortcutId")
+                                                    .isNullOrBlank()
+                                            )
+                                                R.string.prefs_shortcuts_create
+                                            else
+                                                R.string.prefs_shortcuts_edit
+                                        } else if (entry.destination.route?.startsWith(PrefsScreen.SecurityPinEnterScreen.route) == true)
+                                            R.string.prefs_security
+                                        else
+                                            R.string.prefs_activity_title
+                                    }
+                                }
+                            }
+                        }
+
+                        Text(text = stringResource(id = toolbarTextResource))
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            if (!navController.popBackStack())
+                                onNavigateBack()
+                        }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        }
+                    },
+                )
+            }
+        ) { innerPaddings ->
+            PreferencesNavigation(
+                modifier = Modifier.padding(innerPaddings),
+                navController = navController,
+                onNavigateBack = onNavigateBack
+            )
+        }
+    }
+}

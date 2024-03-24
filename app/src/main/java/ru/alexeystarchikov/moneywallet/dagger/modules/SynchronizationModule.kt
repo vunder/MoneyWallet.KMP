@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
-import android.app.Application
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.ExperimentalSerializationApi
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.*
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.*
 import javax.inject.Named
@@ -13,6 +14,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class SynchronizationModule {
+    @OptIn(ExperimentalSerializationApi::class)
     @Provides
     @Singleton
     fun providePurchaseService(): PurchaseService = PurchaseServiceImpl()
@@ -34,9 +36,10 @@ class SynchronizationModule {
     fun provideLicenseService(
         @Named("GenericSync")
         authWrapper: AuthLayerWrapper,
-        purchaseService: PurchaseService
+        purchaseService: PurchaseService,
+        preferenceAccessor: PreferenceAccessor
     ): LicenseService =
-        LicenseServiceImpl(authWrapper, purchaseService)
+        LicenseServiceImpl(authWrapper, purchaseService, preferenceAccessor)
 
     @Provides
     @Singleton
@@ -58,11 +61,11 @@ class SynchronizationModule {
     @Singleton
     @Named("GenericSync")
     fun provideGenericSyncAuthWrapper(
-        application: Application,
+        preferenceAccessor: PreferenceAccessor,
         @Named("Sync")
         msal: AuthLayerWrapper,
         @Named("YSync")
         yal: AuthLayerWrapper
     ): AuthLayerWrapper =
-        GenericALWrapperImpl(application, msal, yal)
+        GenericALWrapperImpl(preferenceAccessor, msal, yal)
 }

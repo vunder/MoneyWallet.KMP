@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
-import android.content.Context
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.*
@@ -14,15 +12,17 @@ import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.*
 
-class CsvDataExporter(context: Context, private val database: MoneyWalletDatabase) : DataExporter {
-    private val fieldsOrder: Map<ExportField, Boolean> = ExportField.getFieldsOrder(context)
+class CsvDataExporter(
+    private val fieldsOrder: Map<ExportField, Boolean>,
+    private val dateFormat: String,
+    private val decimalSeparator: String,
+    private val groupSeparator: String,
+    private val database: MoneyWalletDatabase
+) : DataExporter {
     private val accountNames: MutableMap<UUID, String?> = HashMap()
     private val categoryNames: MutableMap<UUID, String?> = HashMap()
     private val projectNames: MutableMap<UUID, String?> = HashMap()
     private val receiverNames: MutableMap<UUID, String?> = HashMap()
-    private var dateFormat: String = PreferencesHelper.getExportDateFormat(context)
-    private var decimalSeparator: String = PreferencesHelper.getExportDecimalSeparator(context)
-    private var groupSeparator: String = PreferencesHelper.getExportGroupSeparator(context)
 
     override fun exportAllAccounts(
         startDate: Date,

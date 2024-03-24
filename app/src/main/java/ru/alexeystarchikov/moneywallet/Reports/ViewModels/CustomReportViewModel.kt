@@ -32,8 +32,10 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -53,8 +55,9 @@ import javax.inject.Inject
 @Stable
 open class CustomReportViewModel @Inject constructor(
     protected val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
 ) : ViewModel() {
+    private lateinit var memoProcessor: MemoProcessor
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
@@ -72,6 +75,8 @@ open class CustomReportViewModel @Inject constructor(
     private val _configurationChangeCounter = MutableStateFlow(0)
     val configurationChangeCounter = _configurationChangeCounter.asStateFlow()
 
+    val preserveDecimals get() = preferenceAccessor.preserveDecimals
+
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
 
@@ -81,6 +86,8 @@ open class CustomReportViewModel @Inject constructor(
         reCreate: Boolean,
         resetSelected: Boolean = false
     ) {
+        memoProcessor = MemoProcessorImpl(context)
+
         if (resetSelected)
             _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
 
@@ -459,16 +466,16 @@ open class CustomReportViewModel @Inject constructor(
         }
         .map { list ->
             val dateFormat = SimpleDateFormat(
-                preferenceAccessor.transactionDateFormat,
+                preferenceAccessor.dateFormat,
                 Locale.getDefault()
             )
             val timeFormat = SimpleDateFormat(
-                preferenceAccessor.transactionTimeFormat,
+                preferenceAccessor.timeFormat,
                 Locale.getDefault()
             )
             val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
             val timeProvider: ((Date) -> String) =
-                if (preferenceAccessor.showTransactionTime) { date ->
+                if (preferenceAccessor.showTime) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
             val currentYear = DateTimeHelper.year
@@ -480,7 +487,15 @@ open class CustomReportViewModel @Inject constructor(
                     null
             }
 
-            list.map { TransactionUiModel.from(it, yearProvider, dateProvider, timeProvider) }
+            list.map {
+                TransactionUiModel.from(
+                    it,
+                    yearProvider,
+                    dateProvider,
+                    timeProvider,
+                    memoProcessor
+                )
+            }
         }
 
     companion object {

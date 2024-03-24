@@ -14,8 +14,6 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
-import androidx.lifecycle.asFlow
-import androidx.preference.PreferenceManager
 import androidx.work.*
 import com.mimetis.dotmim.sync.*
 import com.mimetis.dotmim.sync.args.ProgressArgs
@@ -45,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -77,7 +76,8 @@ class SynchronizationWorker @AssistedInject constructor(
     private val syncService: SyncService,
     @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
-    wdb: WorkDatabase
+    wdb: WorkDatabase,
+    private val preferenceAccessor: PreferenceAccessor
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -90,36 +90,42 @@ class SynchronizationWorker @AssistedInject constructor(
 
     override fun canDoWork(lastWork: Work?): Boolean {
         // Do not process in case sync disabled
-        if (!PreferencesHelper.getSyncEnabled(applicationContext))
+        if (!preferenceAccessor.syncEnabled) {
+            Log.d("sync", "Can not run sync, it is disabled")
             return false
+        }
 
         // Do not process in case auto-sync disabled and this is periodic task
         if (inputData.getString(JOB_TYPE) == "periodic"
-            && !PreferencesHelper.getAutoSyncEnabled(applicationContext)
-        )
+            && !preferenceAccessor.autoSyncEnabled
+        ) {
+            Log.d("sync", "Can not run periodic sync, autosync it is disabled")
             return false
+        }
 
         // Do not process if there is a running task
 //        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
-        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1)
+        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1) {
+            Log.d("sync", "Can not run sync, while other is in progress")
             return false
+        }
 
         // For manual sync and sync after changes in app - always allow to run
         if (inputData.getString(JOB_TYPE) == "auto" || inputData.getString(JOB_TYPE) == "manual")
             return true
 
         if (lastWork != null) {
-            val period = PreferenceManager.getDefaultSharedPreferences(applicationContext)
-                .getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
-                ?.toIntOrNull() ?: 0
+            val period = preferenceAccessor.autoSyncPeriod.value
             val milliSecondsPeriod = 2.0.pow(period) * 60 * 60 * 1000
 
             // Do process if difference between last run and current time is less than 75% of sync period
             if (lastWork.status == Status.Success
                 && lastWork.finishDate != null
                 && (Date().time - lastWork.finishDate!!.time) < milliSecondsPeriod * 0.75
-            )
+            ) {
+                Log.d("sync", "Can not run periodic sync, sync period was not reached")
                 return false
+            }
         }
 
         return true
@@ -141,8 +147,8 @@ class SynchronizationWorker @AssistedInject constructor(
         //Creating notification
         createNotificationChannel()
 
-        showSyncResults = PreferencesHelper.getSyncShowResults(applicationContext)
-        showWithResultsOnly = PreferencesHelper.getSyncShowWithResultsOnly(applicationContext)
+        showSyncResults = preferenceAccessor.syncShowResults
+        showWithResultsOnly = preferenceAccessor.autoSyncWifiOnly
 
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -1119,8 +1125,7 @@ class SynchronizationWorker @AssistedInject constructor(
             WorkManager.getInstance(context).getWorkInfosByTag(ANY_JOB_UNIQUE_NAME).get()
 
         fun getWorkInfosFlow(context: Context): Flow<List<WorkInfo>> =
-            WorkManager.getInstance(context).getWorkInfosByTagLiveData(ANY_JOB_UNIQUE_NAME)
-                .asFlow()
+            WorkManager.getInstance(context).getWorkInfosByTagFlow(ANY_JOB_UNIQUE_NAME)
 
         fun launchPeriodically(
             context: Context,

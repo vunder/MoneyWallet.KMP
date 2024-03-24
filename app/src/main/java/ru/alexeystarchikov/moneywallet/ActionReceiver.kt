@@ -6,10 +6,16 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import dagger.hilt.android.AndroidEntryPoint
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ActionReceiver : BroadcastReceiver() {
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(context!!)
@@ -32,6 +38,7 @@ class ActionReceiver : BroadcastReceiver() {
                 "BackgroundSync" -> {
                     messageBuilder.appendLine("Error while checking server license")
                 }
+
                 "LicenseInvalid" -> {
                     messageBuilder.appendLine("License was not approved")
                 }
@@ -47,7 +54,7 @@ class ActionReceiver : BroadcastReceiver() {
                 .appendLine()
                 .appendLine("App ${BuildConfig.VERSION_NAME}")
                 .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-                .append(if (PreferencesHelper.isProVersion(context!!)) "Pro" else "(NoPro)")
+                .append(if (preferenceAccessor.isProVersion) "Pro" else "(NoPro)")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                 data = Uri.parse("mailto:")
@@ -58,7 +65,7 @@ class ActionReceiver : BroadcastReceiver() {
                 )
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }
-            context.startActivity(
+            context?.startActivity(
                 Intent.createChooser(emailIntent, "Send email...")
                     .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK })
             intent.removeExtra(SUPPORT_REQUEST_ID)
@@ -75,7 +82,7 @@ class ActionReceiver : BroadcastReceiver() {
                     ?: false,
                 forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
                 wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                        && PreferencesHelper.getAutoSyncWifiOnly(context)
+                        && preferenceAccessor.autoSyncWifiOnly
             )
             intent?.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
         }

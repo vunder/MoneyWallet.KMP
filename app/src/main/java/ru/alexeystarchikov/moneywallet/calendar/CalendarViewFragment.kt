@@ -68,11 +68,12 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.calendar.domain.IntCollection
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
@@ -280,7 +281,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     isToday = today == day.date,
                     todayColor = todayColor,
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                    { infos[day.date] ?: IntCollection(emptyList()) }
+                    { infos[day.date] ?: persistentListOf<Int>() }
                 ) { clickedDay ->
                     if (selectedDate != clickedDay.date) {
                         selectedDate = clickedDay.date
@@ -299,7 +300,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         isToday: Boolean,
         todayColor: Color,
         dayTextColor: Color,
-        infoProvider: () -> IntCollection,
+        infoProvider: () -> PersistentList<Int>,
         onClick: (CalendarDay) -> Unit
     ) {
         val c0 = customColors.colorAccentLight
@@ -323,7 +324,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     val offsetY = this.size.height - 80
 
                     val dayInfo = infoProvider()
-                    val count = min(9, dayInfo.items.size)
+                    val count = min(9, dayInfo.size)
                     for (i in 0 until count) {
                         drawPath(
                             path = Path().apply {
@@ -337,7 +338,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                                     )
                                 )
                             },
-                            color = when (dayInfo.items[i]) {
+                            color = when (dayInfo[i]) {
                                 0 -> c0
                                 1 -> c1
                                 2 -> c2

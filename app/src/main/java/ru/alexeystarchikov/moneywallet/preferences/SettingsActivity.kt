@@ -1,42 +1,61 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.os.Build
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.TaskStackBuilder
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentTransaction
-import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
-import androidx.work.*
-import com.microsoft.appcenter.crashes.Crashes
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.*
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
+import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesScreen
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import java.util.*
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.math.pow
 
+val LocalBillingHelper =
+    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
+val LocalSubscriptionHelper =
+    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
+
 @AndroidEntryPoint
-class SettingsActivity : SingleFragmentActivity(),
-    PreferenceFragmentCompat.OnPreferenceStartFragmentCallback, OnSharedPreferenceChangeListener {
+class SettingsActivity :
+    ComposableActivityBase(),
+    OnSharedPreferenceChangeListener {
     @Inject
-    lateinit var cloudWrapper: CloudService
+    lateinit var tracer: AppTracer
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var licenseService: LicenseService
+
+    @Inject
+    @Named("GenericSync")
+    lateinit var authWrapper: AuthLayerWrapper
+
+    private var billingHelper: BillingHelper? = null
+    private var subscriptionHelper: SubscriptionHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,97 +66,59 @@ class SettingsActivity : SingleFragmentActivity(),
                 intent?.extras?.getInt(SignInHandlerActivity.NOTIFICATION_ID) ?: -1
             )
         }
+        tracer.event("PreferenceNavigation", mapOf("screen" to "default"))
+
+        onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+
+        billingHelper = BillingHelper(this).apply {
+            setOnPurchaseListener {
+                preferenceAccessor.fulfillProVersion(it)
+            }
+        }
+        subscriptionHelper = SubscriptionHelper(
+            purchaseService = purchaseService,
+            licenseService = licenseService,
+            authWrapper = authWrapper,
+            scope = lifecycleScope
+        )
+    }
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            this.remove()
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
 
-        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? SettingsFragment)
-            ?.onNewIntent(intent)
+        billingHelper?.onNewIntent(intent)
     }
 
-    override fun createFragment(): Fragment {
-        return SettingsFragment()
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        billingHelper?.onActivityResult(requestCode, data)
     }
 
-    override fun onPreferenceStartFragment(
-        caller: PreferenceFragmentCompat,
-        pref: Preference
-    ): Boolean {
-        // Instantiate the new Fragment
-        val args = pref.extras
-        val fragment = supportFragmentManager.fragmentFactory.instantiate(
-            classLoader,
-            pref.fragment ?: ""
-        )
-        fragment.arguments = args
-        fragment.setTargetFragment(caller, 0)
-        // Replace the existing Fragment with the new Fragment
-        supportFragmentManager.commit {
-            setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-            replace(R.id.fragment_container, fragment)
-            addToBackStack(null)
+    @Composable
+    override fun ScreenContent() {
+        CompositionLocalProvider(
+            LocalBillingHelper provides billingHelper!!,
+            LocalSubscriptionHelper provides subscriptionHelper!!
+        ) {
+            PreferencesScreen(
+                onNavigateBack = { onBackPressedDispatcher.onBackPressed() }
+            )
         }
-        title = pref.title
-        return true
     }
 
     @SuppressLint("VisibleForTests")
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
-            "app_theme" ->                 //Recreating app main activity when changing theme
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-
-            "app_language" -> {
-                // Just restarting activity when changing language
-                TaskStackBuilder.create(this)
-                    .addNextIntent(Intent(this, MainActivity::class.java))
-                    .addNextIntent(this.intent)
-                    .startActivities()
-            }
-
-            "crash_reports_auto_send" -> {
-                val autoSend = sharedPreferences.getBoolean(key, false)
-                if (autoSend) {
-                    Crashes.notifyUserConfirmation(Crashes.ALWAYS_SEND)
-                } else {
-                    getSharedPreferences("AppCenter", Context.MODE_PRIVATE).edit()
-                        .remove(Crashes.PREF_KEY_ALWAYS_SEND).apply()
-                }
-            }
-
-            "analytics_enabled", "crash_reports_enabled" -> {
-                PreferencesHelper.configureAnalytics(this)
-            }
-
-            PreferencesHelper.DATABASE_AUTO_BACKUP, PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> {
-                configureAutoBackup(sharedPreferences)
-            }
-
             PreferencesHelper.AUTO_SYNC, PreferencesHelper.AUTO_SYNC_PERIOD, PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> {
                 configureAutoSync(sharedPreferences)
-            }
-
-            "qrcode_scan_icon_visible" -> {
-                if (Locale.getDefault().language.lowercase()
-                        .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
-                ) {
-                    if (PreferencesHelper.isQrCodeScanVisible(this)) {
-                        ShortcutsHelper.installQrCodeScanShortcut(this)
-                    } else {
-                        ShortcutsHelper.removeQrCodeScanShortcut(this)
-                    }
-                }
-            }
-
-            PreferencesHelper.AUTORUN_DATABASE_CHECK -> {
-                if (PreferencesHelper.getAutorunDatabaseCheck(this))
-                    DatabaseMaintenanceWorker.runPeriodically(this)
-                else
-                    DatabaseMaintenanceWorker.cancelPeriodically(this)
             }
         }
     }
@@ -152,26 +133,6 @@ class SettingsActivity : SingleFragmentActivity(),
         super.onStop()
         PreferenceManager.getDefaultSharedPreferences(this)
             .unregisterOnSharedPreferenceChangeListener(this)
-    }
-
-    private fun configureAutoBackup(sharedPreferences: SharedPreferences) {
-        val enabled = sharedPreferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
-        val period =
-            sharedPreferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
-        if (enabled) {
-            lifecycleScope.launch {
-                if (cloudWrapper.init()) {
-                    val quota = cloudWrapper.getQuota()
-                    quota.checkQuotaAndShowDialog(this@SettingsActivity)
-                    BackupWorker.launchPeriodically(this@SettingsActivity, getDays(period))
-                } else {
-                    sharedPreferences.edit()
-                        .putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false).apply()
-                }
-            }
-        } else {
-            BackupWorker.cancelPeriodically(this)
-        }
     }
 
     private fun configureAutoSync(sharedPreferences: SharedPreferences) {
@@ -191,14 +152,5 @@ class SettingsActivity : SingleFragmentActivity(),
         } else {
             SynchronizationWorker.cancelPeriodically(this)
         }
-    }
-
-    private fun getDays(value: String?): Int {
-        when (value) {
-            "1day" -> return 1
-            "3days" -> return 3
-            "7days" -> return 7
-        }
-        return 1
     }
 }

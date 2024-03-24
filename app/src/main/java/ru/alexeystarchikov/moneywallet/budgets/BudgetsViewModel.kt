@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -75,7 +75,7 @@ class BudgetsViewModel @Inject constructor(
                 }
 
                 BudgetType.Yearly -> {
-                    SimpleDateFormat("MMM", Locale.getDefault())
+                    SimpleDateFormat("LLLL", Locale.getDefault())
                 }
             }
             val text =
@@ -111,7 +111,7 @@ class BudgetsViewModel @Inject constructor(
             val mutableList = list.toMutableList()
             val mutableOrder = order.toMutableList()
             var i = 0
-            while (i < mutableList.size) {
+            while (i < mutableOrder.size) {
                 val model = mutableList.firstOrNull { it.id == mutableOrder[i] }
                 if (model != null) {
                     mutableList.remove(model)

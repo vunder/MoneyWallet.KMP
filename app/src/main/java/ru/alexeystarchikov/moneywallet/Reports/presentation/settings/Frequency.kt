@@ -81,7 +81,7 @@ fun ReportFrequencySelectDialog(
                                 onClick = { selectedItemState = value },
                                 role = Role.RadioButton
                             )
-                            .padding(top = 8.dp),
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -154,7 +154,7 @@ private fun MonthSelector(
                 expanded = yearMonthSelectorExpanded,
                 onDismissRequest = { yearMonthSelectorExpanded = false }
             ) {
-                java.time.Month.values().forEach {
+                java.time.Month.entries.forEach {
                     DropdownMenuItem(
                         text = {
                             Text(

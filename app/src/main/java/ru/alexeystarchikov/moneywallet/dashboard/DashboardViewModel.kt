@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
@@ -33,7 +34,8 @@ data class History(val previous: BigDecimal, val current: BigDecimal, val init: 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
-    private val mSavedStateHandle: SavedStateHandle
+    private val mSavedStateHandle: SavedStateHandle,
+    private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private var mInternalCounter = 0
     private val mChangesFlow = MutableStateFlow(mInternalCounter)
@@ -62,6 +64,7 @@ class DashboardViewModel @Inject constructor(
             mChangesFlow,
             _currentDate
         ) { currency, _, _ -> currency }
+            .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
     val dailyIncome = dailyIncomeFlow.asSharedFlow().runningHistory()
         .onEach { Log.d("dashboard", "onEach dailyIncome ${it.previous} - ${it.current}") }
     val dailyExpense = dailyExpenseFlow.asSharedFlow().runningHistory()

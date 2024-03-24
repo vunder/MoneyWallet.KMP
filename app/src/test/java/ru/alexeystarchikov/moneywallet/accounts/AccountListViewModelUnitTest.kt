@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.any
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
@@ -34,6 +35,7 @@ class AccountListViewModelUnitTest {
     private lateinit var sut: AccountListViewModel
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
+    private lateinit var preferenceAccessor: PreferenceAccessor
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -59,10 +61,15 @@ class AccountListViewModelUnitTest {
         Mockito.`when`(dbMock.currencyDao).thenReturn(currencyDaoMock)
         Mockito.`when`(dbMock.currencyRateDao).thenReturn(currencyRateDaoMock)
 
-        sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock))
-        sut.setAccountsOrder("")
-        sut.setShowClosedAccounts(true)
-        sut.setViewGroups(false)
+        preferenceAccessor = Mockito.mock(PreferenceAccessor::class.java)
+        Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
+            .thenReturn(flowOf(false))
+        Mockito.`when`(preferenceAccessor.accountsOrderFlow)
+            .thenReturn(flowOf(emptyList()))
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(true))
+
+        sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock), preferenceAccessor)
     }
 
     @Test
@@ -160,6 +167,8 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(true))
         Mockito.`when`(accountDaoMock.allWithCurrency())
             .thenReturn(
                 flowOf(
@@ -179,7 +188,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setShowClosedAccounts(true)
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(true))
 
         val accounts = sut.accounts.first()
 
@@ -192,6 +202,8 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(false))
         Mockito.`when`(accountDaoMock.allWithCurrency())
             .thenReturn(
                 flowOf(
@@ -211,7 +223,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setShowClosedAccounts(false)
+        Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
+            .thenReturn(flowOf(false))
 
         val accounts = sut.accounts.first()
 
@@ -248,7 +261,8 @@ class AccountListViewModelUnitTest {
             )
         Mockito.`when`(accountDaoMock.getBalance(any(UUID::class.java)))
             .thenReturn(BigDecimal(1))
-        sut.setViewGroups(true)
+        Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
+            .thenReturn(flowOf(true))
 
         sut.accountGroups.first()
 
@@ -273,7 +287,8 @@ class AccountListViewModelUnitTest {
                     )
                 )
             )
-        sut.setViewGroups(true)
+        Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
+            .thenReturn(flowOf(true))
 
         val (groups, _) = sut.accountGroups.first()
 

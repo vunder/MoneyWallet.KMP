@@ -9,10 +9,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
@@ -30,7 +31,8 @@ import javax.inject.Inject
 class CalendarViewModel @Inject constructor(
     private val useCases: CalendarUseCases,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
     private val _currentDateFlow = MutableStateFlow(LocalDate.now())
@@ -46,16 +48,16 @@ class CalendarViewModel @Inject constructor(
                     day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
                 )
                 val dateFormat = SimpleDateFormat(
-                    preferenceAccessor.transactionDateFormat,
+                    preferenceAccessor.dateFormat,
                     Locale.getDefault()
                 )
                 val timeFormat = SimpleDateFormat(
-                    preferenceAccessor.transactionTimeFormat,
+                    preferenceAccessor.timeFormat,
                     Locale.getDefault()
                 )
                 val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
                 val timeProvider: ((Date) -> String) =
-                    if (preferenceAccessor.showTransactionTime) { d -> timeFormat.format(d) } else { _ -> "" }
+                    if (preferenceAccessor.showTime) { d -> timeFormat.format(d) } else { _ -> "" }
                 val currentYear = DateTimeHelper.year
                 val yearProvider: ((Date) -> Int?) = {
                     val yearValue = it.getDateYear()
@@ -72,7 +74,7 @@ class CalendarViewModel @Inject constructor(
                         .map { list ->
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                ScheduleUiModel.from(it, yearProvider, dateProvider)
+                                ScheduleUiModel.from(it, yearProvider, dateProvider, memoProcessor)
                             }
                         },
                     database.transactionDao
@@ -84,7 +86,8 @@ class CalendarViewModel @Inject constructor(
                                     it,
                                     yearProvider,
                                     dateProvider,
-                                    timeProvider
+                                    timeProvider,
+                                    memoProcessor
                                 )
                             }
                         }

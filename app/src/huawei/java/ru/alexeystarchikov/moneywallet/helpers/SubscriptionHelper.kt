@@ -5,13 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.util.Log
-import android.view.View
 import android.widget.Toast
-import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
-import com.huawei.hms.iap.entity.*
+import com.huawei.hms.iap.entity.InAppPurchaseData
+import com.huawei.hms.iap.entity.OrderStatusCode
+import com.huawei.hms.iap.entity.OwnedPurchasesReq
+import com.huawei.hms.iap.entity.OwnedPurchasesResult
+import com.huawei.hms.iap.entity.PurchaseIntentReq
+import com.huawei.hms.iap.entity.PurchaseIntentResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -34,7 +37,6 @@ class SubscriptionHelper(
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
     private var weakActivity: WeakReference<Activity>? = null
-    private var weakView: WeakReference<View>? = null
 
     fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
@@ -48,9 +50,8 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, view: View) {
+    fun launchBilling(activity: Activity, onError: (String) -> Unit) {
         weakActivity = WeakReference(activity)
-        weakView = WeakReference(view)
         Iap.getIapClient(activity)
             .isEnvReady
             .addOnSuccessListener {
@@ -79,7 +80,7 @@ class SubscriptionHelper(
                         }
                     }
                     .addOnFailureListener {
-                        error(activity, "Error getting current purchases")
+                        onError("Error getting current purchases")
                         val properties =
                             hashMapOf<String, String>().apply { fillOSProperties(activity) }
                         CrashesHelper.logError(
@@ -98,7 +99,7 @@ class SubscriptionHelper(
                                 111
                             )//Constant.REQUEST_CODE_LOGIN)
                         } catch (ex: IntentSender.SendIntentException) {
-                            error(activity, "Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                            onError("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                             val properties = hashMapOf(
                                 "SourceStatusCode" to e.statusCode.toString(),
                                 "SourceStatusErrorString" to e.status.errorString,
@@ -113,13 +114,15 @@ class SubscriptionHelper(
                     } else {
                         when (e.status.statusCode) {
                             OrderStatusCode.ORDER_HWID_NOT_LOGIN -> {
-                                error(activity, "You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
+                                onError("You have to login to Huawei AppGallery account (${e.status.statusCode}: ${e.status.errorString})")
                             }
+
                             OrderStatusCode.ORDER_ACCOUNT_AREA_NOT_SUPPORTED -> {
-                                error(activity, "This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
+                                onError("This is unavailable in your country/region (${e.status.statusCode}: ${e.status.errorString})")
                             }
+
                             else -> {
-                                error(activity, "Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
+                                onError("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                                 val properties = hashMapOf(
                                     "Source" to "SynchronizationPreferenceFragment.getIapClient.isEnvReady_unknown",
                                     "StatusCode" to e.status.statusCode.toString(),
@@ -132,7 +135,7 @@ class SubscriptionHelper(
                         }
                     }
                 } else {
-                    error(activity, "Cannot access AppGallery (${e.message})")
+                    onError("Cannot access AppGallery (${e.message})")
                     val properties =
                         hashMapOf<String, String>().apply { fillOSProperties(activity) }
                     CrashesHelper.logError(
@@ -227,6 +230,7 @@ class SubscriptionHelper(
                         iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
                     )
                 }
+
                 OrderStatusCode.ORDER_STATE_CANCEL -> {
                     // Cancelled purchase
                     Toast.makeText(
@@ -235,6 +239,7 @@ class SubscriptionHelper(
                         Toast.LENGTH_LONG
                     ).show()
                 }
+
                 else -> {
                     Toast.makeText(
                         weakActivity?.get(),
@@ -245,22 +250,12 @@ class SubscriptionHelper(
             }
         } else if (requestCode == 111 && data?.extras?.getInt("returnCode") == 0) {
             //After correct Huawei sign-in re-starting payment flow
-            launchBilling(weakActivity?.get()!!, weakView?.get()!!)
+            launchBilling(weakActivity?.get()!!) {}
         }
     }
 
     override fun close() {
         weakActivity?.clear()
         weakActivity = null
-        weakView?.clear()
-        weakView = null
-    }
-
-    private fun error(activity: Activity, message: String) {
-        Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
     }
 }

@@ -34,7 +34,7 @@
     <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
     <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
     <string name="currency_save_error_parse_rate">Cannot parse rate value %1$s</string>
-    <string name="currency_set_as_current">Set as main currency</string>
+    <string name="currency_set_as_current">Set as primary currency</string>
     <string name="currency_set_as_current_message">Are you sure to set "%1$s" as current currency (rates of all currencies will be recalculated)?</string>
     <string name="currency_transfer">Currency transfer</string>
     <string name="currency_transfer_source">From currency</string>
@@ -303,6 +303,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_database_autorun_check_description">Runs database integrity check automatically approximately every two days</string>
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the automatic run</string>
+    <string name="prefs_database_check_not_available_without_accounts">Database check not available since there are no accounts</string>
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_data_processing">Synchronization data processing</string>
     <string name="prefs_sync_data_processing_message">None of the information entered by the user is used as advertising and is not transferred to third parties\n
@@ -446,6 +447,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_restore_restore_error_database_create">Database create error</string>
     <string name="prefs_restore_restore_error_database_helper">Database helper error</string>
     <string name="prefs_restore_restore_error_database_query">Database query error</string>
+    <string name="prefs_restore_restore_error_unknown">Unknown error (%1$s)</string>
     <string name="prefs_database_import_export">Import or Export data</string>
     <string name="prefs_database_import_from_csv_title">Import from CSV</string>
     <string name="prefs_database_import_from_csv_summary">Import financial data from CSV file format</string>
@@ -470,7 +472,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_error">An error occurred while processing CSV import\n
 %s</string>
     <string name="prefs_database_export">Export</string>
-    <string name="prefs_database_export_not_available_without_accounts">Export not available since there are no accounts</string>
+    <string name="prefs_database_export_not_available_without_accounts">Import/Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
     <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
@@ -642,11 +644,13 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
     <string name="account_details_exchange_rate">Exchange rate</string>
-    <string name="account_details_exchange_rate_balance">Balance in main currency</string>
+    <string name="account_details_exchange_rate_balance">Balance in primary currency</string>
     <string name="account_details_debit_card_overdraft">Overdraft</string>
     <string name="account_details_debit_card_available_balance">Available balance</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
     <string name="account_details_projection">Projection</string>
+    <string name="account_details_projection_months">months: %d</string>
+    <string name="account_details_projection_years">years: %d</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
@@ -730,7 +734,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="review_title_year_incomes">This year incomes</string>
     <string name="review_title_year_expenses">This year expenses</string>
     <string name="review_title_all_transactions">All transactions</string>
-    <string name="review_main_currency_null_title">Main currency is not available</string>
+    <string name="review_main_currency_null_title">Primary currency is not available</string>
     <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
     <!-- Category editor -->

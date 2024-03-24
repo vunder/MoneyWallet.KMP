@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
@@ -171,8 +171,9 @@ private fun RowScope.HeaderCell(
                 max = if (width > 0) Dp(width + 16) else Dp.Unspecified
             ),
         text = header,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         maxLines = 1,
+        softWrap = false,
         onTextLayout = { with(density) { onWidthMeasure(it.size.width.toDp().value) } }
     )
 }
@@ -193,13 +194,14 @@ private fun RowScope.DataCell(
                 max = if (width > 0) Dp(width + 16) else Dp.Unspecified
             ),
         text = text,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
         maxLines = 1,
+        softWrap = false,
         onTextLayout = { with(density) { onWidthMeasure(it.size.width.toDp().value) } }
     )
 }
 
-@Preview(widthDp = 360)
+@PreviewLightDark()
 @Composable
 fun PreviewReportTable() {
     val currency = Currency(suffix = "Kč")
@@ -208,9 +210,9 @@ fun PreviewReportTable() {
             chartItems = listOf(
                 ProfitAndLossChartItem().apply {
                     Title = "dec 22"
-                    profit = BigDecimal(150911.31)
-                    loss = BigDecimal(-143253.85)
-                    Value = BigDecimal(7657.46)
+                    profit = BigDecimal(1150911.31)
+                    loss = BigDecimal(-1143253.85)
+                    Value = BigDecimal(71657.46)
                     profitText = currency.amountToText(profit)
                     lossText = currency.amountToText(loss)
                     ValueText = currency.amountToText(Value)
@@ -244,7 +246,7 @@ fun PreviewReportTable() {
                 },
                 ProfitAndLossChartItem().apply {
                     Title = "4"
-                    profit = BigDecimal(161646.52)
+                    profit = BigDecimal(1142212851646.52)
                     loss = BigDecimal(-2970488.54)
                     Value = BigDecimal(2808842.02)
                     profitText = currency.amountToText(profit)

@@ -29,6 +29,9 @@ abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
     abstract operator fun get(id: UUID?): Receiver?
 
+    @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
+    abstract fun getFlow(id: UUID?): Flow<Receiver?>
+
     @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
     abstract fun hasItems(): Flow<Boolean>
 

@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,11 +29,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -78,9 +79,7 @@ fun ScheduledTransactionListItem(
                 .padding(start = 10.dp)
         ) {
             val once = item.type === ScheduleType.Once
-            DrawableResource(
-                drawableResId = if (once) R.drawable.ic_insert_invitation_black_24dp else R.drawable.ic_repeat_black_24dp
-            )
+            Icon(if (once) Icons.Default.Today else Icons.Default.Repeat, null)
             Column {
                 //Year
                 item.date.year?.let {
@@ -143,11 +142,7 @@ fun ScheduledTransactionListItem(
             //Memo
             if (!item.memo.isNullOrBlank())
                 Text(
-                    text = MemoTemplatesHelper.processTemplates(
-                        LocalContext.current,
-                        item.memo,
-                        item.date.value
-                    ) ?: "",
+                    text = item.memo,
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                     lineHeight = 12.sp
@@ -274,7 +269,8 @@ fun PreviewScheduledTransfer() {
             accountName = "Test account",
             projectName = "Wife",
             otherAccountName = "Bank Account",
-            otherAccountType = AccountType.BankAccount
+            otherAccountType = AccountType.BankAccount,
+            type = ScheduleType.Once
         ),
         onClick = {}
     )

@@ -9,7 +9,6 @@ import java.util.*
 data class ImportAccountInfo(
     val sourceName: String,
     val allowSelectExistingAccount: Boolean,
-    val canUseExistingAccount: Boolean,
     var useExistingAccount: Boolean,
     var existingAccount: Account,
     var name: String,

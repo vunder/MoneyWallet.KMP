@@ -45,13 +45,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -63,6 +62,9 @@ import kotlin.math.min
 class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Inject
     lateinit var database: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -94,12 +96,8 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
             emptyList()
         )
         val accounts = sourceAccounts.toMutableList()
-        val orderString = PreferencesHelper.getAccountsOrder(LocalContext.current)
-        if (orderString.isNotEmpty()) {
-            val order = orderString
-                .split(",".toRegex())
-                .filter { it.isNotBlank() }
-                .map { it.toUUID() }
+        val order = preferenceAccessor.accountsOrder
+        if (order.isNotEmpty()) {
             for ((index, id) in order.withIndex()) {
                 accounts.find { it.account.id == id }?.let {
                     accounts.remove(it)

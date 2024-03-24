@@ -31,7 +31,7 @@ class SubscriptionHelper(
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, view: View) {
+    fun launchBilling(activity: Activity, onUnavailableError: () -> Unit) {
         TODO("not implemented")
     }
 

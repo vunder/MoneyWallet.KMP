@@ -37,6 +37,9 @@ abstract class TagDao {
     @Query("SELECT * FROM Tags ORDER BY Name")
     abstract fun allFlow(): Flow<List<Tag>>
 
+    @Query("SELECT Name FROM Tags ORDER BY Name")
+    abstract fun allNamesFlow(): Flow<List<String>>
+
     @Query("SELECT * FROM Tags ORDER BY Name")
     abstract fun observeAll(): Flow<List<Tag>>
 

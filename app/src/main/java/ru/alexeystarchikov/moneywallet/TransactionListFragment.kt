@@ -39,13 +39,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.IdHolder
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionListBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
@@ -74,6 +74,9 @@ import javax.inject.Inject
 class TransactionListFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
+
+    @Inject
+    lateinit var preferenceAccessor: PreferenceAccessor
 
     private val mViewModel: TransactionsListViewModel by activityViewModels()
     private var _binding: FragmentTransactionListBinding? = null
@@ -770,7 +773,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 
         lifecycleScope.launch {
             val currency = mDatabase.currencyRepo.mainCurrency.first()
-            currency.setPreserveDecimals(PreferencesHelper.getPreserveDecimals(requireContext()))
+            currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
             (activity as? SingleFragmentActivity)?.supportActionBar?.let { actionBar ->
                 actionBar.title =
                     if (selectionMode)

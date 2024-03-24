@@ -65,7 +65,7 @@ fun startScanQrCode(activity: FragmentActivity) {
     }
 }
 
-fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?, isProVersion: Boolean) {
     if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.HMS_REQUEST_CODE_SCAN) {
         val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
         if (obj != null) {
@@ -91,7 +91,7 @@ fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, 
                             putExtra(
                                 Intent.EXTRA_TEXT,
                                 "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
-                                        if (PreferencesHelper.isProVersion(activity)) "Pro" else "(NoPro)"
+                                        if (isProVersion) "Pro" else "(NoPro)"
                             )
                         }
                         activity.startActivity(Intent.createChooser(emailIntent, "Send email..."))
