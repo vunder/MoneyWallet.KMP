@@ -1,19 +1,10 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import android.util.Log
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,17 +15,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
@@ -43,23 +30,15 @@ import java.util.UUID
 
 @Composable
 fun CurrenciesListContent(
+    viewModel: CurrencyListViewModel,
     modifier: Modifier = Modifier,
 //    currencies: PersistentList<CurrencyModel>,
-    snackbarHostState: SnackbarHostState,
     onCurrencyEdit: (UUID) -> Unit
 ) {
+    val snackbarHostState = LocalSnackbarHostState.current
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
-    val viewModel = hiltViewModel<CurrencyListViewModel>()
     Log.d("compose", "CurrenciesListContent with CurrencyListViewModel[${viewModel.hashCode()}]")
     val currencies by viewModel.currencies.collectAsState()
-
-    LazyColumn(modifier = modifier) {
-        items(items = currencies, key = { it.id }) {
-            CurrencyItem(it) { item ->
-                bottomSheetCurrency = item
-            }
-        }
-    }
 
     var primaryCurrencyCandidate by remember { mutableStateOf<CurrencyModel?>(null) }
     var currencyDeleteEvent by remember { mutableStateOf<CurrencyDeleteEvent>(CurrencyDeleteEvent.None) }
@@ -70,11 +49,7 @@ fun CurrenciesListContent(
         CurrencyBottomSheet(
             bottomSheetCurrency!!,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = {
-                scope.launch {
-                    viewModel.refreshCurrencyRate(it)
-                }
-            },
+            onRefreshRate = viewModel::refreshCurrencyRate,
             onEdit = { onCurrencyEdit(it.id) },
             onDelete = {
                 scope.launch {
@@ -100,7 +75,6 @@ fun CurrenciesListContent(
     }
 
     if (primaryCurrencyCandidate != null) {
-        val scope = rememberCoroutineScope()
         val localContext = LocalContext.current
 
         AlertDialog(
@@ -116,13 +90,11 @@ fun CurrenciesListContent(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    scope.launch {
-                        viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
-                        // Clearing "Review" data
-                        PreferencesHelper.resetDashboard(localContext)
+                    viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
+                    // Clearing "Review" data
+                    PreferencesHelper.resetDashboard(localContext)
 
-                        primaryCurrencyCandidate = null
-                    }
+                    primaryCurrencyCandidate = null
                 }) {
                     Text(text = stringResource(id = R.string.dialog_ok))
                 }
@@ -177,7 +149,6 @@ fun CurrenciesListContent(
     }
 
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-
     when (rateUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rate)
@@ -216,7 +187,7 @@ fun CurrenciesListContent(
         }
 
         is RateUpdateEvent.Error -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
         }
 
         is RateUpdateEvent.Updated -> {
@@ -228,58 +199,12 @@ fun CurrenciesListContent(
 
         else -> {}
     }
-}
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CurrencyItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = {},
-                onLongClick = { onLongClick(item) }
-            )
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column {
-            Row {
-                Text(
-                    text = item.isoCode,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontSize = 20.sp,
-                )
-                Text(
-                    modifier = Modifier.padding(start = 16.dp, end = 8.dp),
-                    text = item.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontSize = 20.sp,
-                    maxLines = 1
-                )
+    LazyColumn(modifier = modifier) {
+        items(items = currencies, key = { it.id }) {
+            CurrencyListItem(it) { item ->
+                bottomSheetCurrency = item
             }
-
-            if (item.isMain)
-                Text(
-                    text = stringResource(id = R.string.currency_maincurrency),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 12.sp
-                )
         }
-
-        if (!item.isMain)
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = item.rateText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 18.sp,
-                    maxLines = 1
-                )
-                Text(
-                    text = item.dateText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1
-                )
-            }
     }
 }

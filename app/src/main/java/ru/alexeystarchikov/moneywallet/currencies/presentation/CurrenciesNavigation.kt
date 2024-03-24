@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -10,29 +8,28 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 
 @Composable
 fun CurrenciesNavigation(
+    viewModel: CurrencyListViewModel,
     modifier: Modifier = Modifier,
-    navController: NavHostController,
-    startDestination: String
+    navController: NavHostController
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = startDestination
+        startDestination = Screen.CurrenciesScreen.route
     ) {
         composable(route = Screen.CurrenciesScreen.route) {
-            CurrenciesScreen(
-                navController = navController,
-                snackbarHostState = snackbarHostState
-            )
+            CurrencyListScreen(viewModel) {
+                navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
+            }
         }
 
         composable(
@@ -47,12 +44,11 @@ fun CurrenciesNavigation(
         ) { backStackEntry ->
             val currencyId =
                 backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
-            val viewModel = hiltViewModel<CurrencyViewModel>()
-            viewModel.setCurrencyId(currencyId)
+            val currencyViewModel = hiltViewModel<CurrencyViewModel>()
+            currencyViewModel.setCurrencyId(currencyId)
 
             CurrencyEditScreen(
-                viewModel = viewModel,
-                snackbarHostState = snackbarHostState,
+                viewModel = currencyViewModel,
                 onGoBack = { navController.popBackStack() }
             )
         }

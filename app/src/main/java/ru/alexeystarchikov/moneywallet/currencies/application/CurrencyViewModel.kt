@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.currencies
+package ru.alexeystarchikov.moneywallet.currencies.application
 
 import android.util.Log
 import androidx.compose.runtime.Stable

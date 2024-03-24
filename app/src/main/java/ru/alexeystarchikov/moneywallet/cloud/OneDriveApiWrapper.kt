@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.cloud
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -11,6 +12,7 @@ import retrofit2.http.*
 import ru.alexeystarchikov.moneywallet.cloud.models.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.readByteArray
+import ru.alexeystarchikov.moneywallet.helpers.readString
 
 /**
  * Wraps retrofit and REST calls into user methods
@@ -256,6 +258,19 @@ class OneDriveApiWrapper(
 
                     else -> if (!response.isSuccessful)
                         CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+                }
+
+                if (request.url.pathSegments.contains("drive")) {
+                    val responseJson = response.body?.readString() ?: ""
+                    try {
+                        json.decodeFromString(serializer<Drive>(), responseJson)
+                    } catch (e: Exception) {
+                        CrashesHelper.logError(
+                            response,
+                            "OneDriveClientWrapper -> Interceptor:deserialize drive response",
+                            mapOf("responseJson" to responseJson)
+                        )
+                    }
                 }
 
                 return@addInterceptor response
