@@ -1,3 +1,4 @@
 Fixed transaction image removal
 Fixed database restore
+Fixed currencies list screen state
 Improved app stability in some cases
