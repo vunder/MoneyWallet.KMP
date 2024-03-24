@@ -8,22 +8,21 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.UUID
 
 @Composable
 fun CurrencyListScreen(
+    viewModel: CurrencyListViewModel,
     onCurrencyEdit: (UUID) -> Unit
 ) {
     Log.d("", "composable CurrenciesScreen")
-    val snackbarHostState = LocalSnackbarHostState.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onCurrencyEdit(emptyGuid()) }) {
                 Icon(Icons.Default.Add, "")
@@ -31,6 +30,7 @@ fun CurrencyListScreen(
         }
     ) { innerPaddings ->
         CurrenciesListContent(
+            viewModel = viewModel,
             modifier = Modifier
                 .padding(innerPaddings)
                 .fillMaxSize(),

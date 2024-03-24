@@ -31,13 +31,13 @@ import java.util.UUID
 
 @Composable
 fun CurrenciesListContent(
+    viewModel: CurrencyListViewModel,
     modifier: Modifier = Modifier,
 //    currencies: PersistentList<CurrencyModel>,
     onCurrencyEdit: (UUID) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
-    val viewModel = hiltViewModel<CurrencyListViewModel>()
     Log.d("compose", "CurrenciesListContent with CurrencyListViewModel[${viewModel.hashCode()}]")
     val currencies by viewModel.currencies.collectAsState()
 

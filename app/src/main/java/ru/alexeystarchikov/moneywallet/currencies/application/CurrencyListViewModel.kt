@@ -47,43 +47,43 @@ class CurrencyListViewModel @Inject constructor(
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
-    val currencies
-        get() = combine(
-            database.currencyDao.observeAll(),
-            database.currencyRateDao.all(),
-            _localChangesFlow
-        ) { currencies, allRates, _ ->
-            Log.d("viewmodel", "CurrencyListViewModel.combine_currencies")
-            currencies
-                .map { c ->
-                    val r = allRates.filter { it.parentCurrencyId == c.id }
-                        .maxByOrNull { it.date ?: Date() }
 
-                    val format = "%.${max(c.digits, 1) * 2}f"
-                    val rateText = r?.rate?.let {
-                        String.format(
+    val currencies = combine(
+        database.currencyDao.observeAll(),
+        database.currencyRateDao.all(),
+        _localChangesFlow
+    ) { currencies, allRates, _ ->
+        Log.d("viewmodel", "CurrencyListViewModel.combine_currencies")
+        currencies
+            .map { c ->
+                val r = allRates.filter { it.parentCurrencyId == c.id }
+                    .maxByOrNull { it.date ?: Date() }
+
+                val format = "%.${max(c.digits, 1) * 2}f"
+                val rateText = r?.rate?.let {
+                    String.format(
 //                            Locale.getDefault(),
-                            format,
-                            it
-                        )
-                    } ?: "-"
-
-                    val dateText = r?.date?.let {
-                        SimpleDateFormat.getDateInstance().format(it)
-                    } ?: "-"
-
-                    CurrencyModel(
-                        c.id,
-                        c.name,
-                        c.isoCode,
-                        c.suffix ?: "",
-                        c.isMain,
-                        rateText,
-                        dateText
+                        format,
+                        it
                     )
-                }
-                .toPersistentList()
-        }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+                } ?: "-"
+
+                val dateText = r?.date?.let {
+                    SimpleDateFormat.getDateInstance().format(it)
+                } ?: "-"
+
+                CurrencyModel(
+                    c.id,
+                    c.name,
+                    c.isoCode,
+                    c.suffix ?: "",
+                    c.isMain,
+                    rateText,
+                    dateText
+                )
+            }
+            .toPersistentList()
+    }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent

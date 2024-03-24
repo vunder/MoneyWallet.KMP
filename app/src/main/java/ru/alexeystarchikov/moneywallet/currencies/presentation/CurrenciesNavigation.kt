@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.Screen
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -25,7 +26,8 @@ fun CurrenciesNavigation(
         startDestination = Screen.CurrenciesScreen.route
     ) {
         composable(route = Screen.CurrenciesScreen.route) {
-            CurrencyListScreen {
+            val viewModel = hiltViewModel<CurrencyListViewModel>()
+            CurrencyListScreen(viewModel) {
                 navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
             }
         }
