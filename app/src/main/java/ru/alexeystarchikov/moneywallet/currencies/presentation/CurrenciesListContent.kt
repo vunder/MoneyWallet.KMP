@@ -5,10 +5,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -148,25 +149,31 @@ fun CurrenciesListContent(
         else -> {}
     }
 
+    val coroutineScope = rememberCoroutineScope()
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
     when (rateUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
-            val text = stringResource(id = R.string.currency_refreshing_rate)
-            LaunchedEffect(true) {
-                snackbarHostState.showSnackbar(
-                    text,
-                    duration = SnackbarDuration.Indefinite
-                )
-            }
+            snack(
+                coroutineScope,
+                snackbarHostState,
+                stringResource(id = R.string.currency_refreshing_rate),
+                SnackbarDuration.Indefinite
+            )
         }
 
-        is RateUpdateEvent.Error -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
-        }
+        is RateUpdateEvent.Error ->
+            snack(
+                coroutineScope,
+                snackbarHostState,
+                "Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}"
+            )
 
-        is RateUpdateEvent.NotFound -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found")
-        }
+        is RateUpdateEvent.NotFound ->
+            snack(
+                coroutineScope,
+                snackbarHostState,
+                "Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found"
+            )
 
         is RateUpdateEvent.Updated -> PreferencesHelper.resetDashboard(LocalContext.current)
 
@@ -178,17 +185,11 @@ fun CurrenciesListContent(
     when (currenciesUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rates)
-            LaunchedEffect(true) {
-                snackbarHostState.showSnackbar(
-                    text,
-                    duration = SnackbarDuration.Indefinite
-                )
-            }
+            snack(coroutineScope, snackbarHostState, text, SnackbarDuration.Indefinite)
         }
 
-        is RateUpdateEvent.Error -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
-        }
+        is RateUpdateEvent.Error ->
+            snack(coroutineScope, snackbarHostState, "Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
 
         is RateUpdateEvent.Updated -> {
             if ((currenciesUpdateEvent as RateUpdateEvent.Updated).updatedCount > 0)
@@ -206,5 +207,19 @@ fun CurrenciesListContent(
                 bottomSheetCurrency = item
             }
         }
+    }
+}
+
+private fun snack(
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+    message: String,
+    duration: SnackbarDuration = SnackbarDuration.Short
+) {
+    scope.launch {
+        snackbarHostState.showSnackbar(
+            message = message,
+            duration = duration
+        )
     }
 }
