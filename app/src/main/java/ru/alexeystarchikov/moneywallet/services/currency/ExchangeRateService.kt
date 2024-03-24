@@ -78,7 +78,7 @@ class ExchangeRateService {
             null
         }
 
-        if (apiResult == null || apiResult.code.isEmpty() || apiResult.date > Date())
+        if (apiResult == null || apiResult.code.isEmpty())
             return null
 
         return CurrencyRateInfo(

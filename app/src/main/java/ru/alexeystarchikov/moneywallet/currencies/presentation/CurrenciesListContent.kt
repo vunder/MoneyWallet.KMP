@@ -18,12 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListViewModel
-import ru.alexeystarchikov.moneywallet.currencies.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
@@ -32,13 +30,13 @@ import java.util.UUID
 
 @Composable
 fun CurrenciesListContent(
+    viewModel: CurrencyListViewModel,
     modifier: Modifier = Modifier,
 //    currencies: PersistentList<CurrencyModel>,
     onCurrencyEdit: (UUID) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
-    val viewModel = hiltViewModel<CurrencyListViewModel>()
     Log.d("compose", "CurrenciesListContent with CurrencyListViewModel[${viewModel.hashCode()}]")
     val currencies by viewModel.currencies.collectAsState()
 
@@ -51,11 +49,7 @@ fun CurrenciesListContent(
         CurrencyBottomSheet(
             bottomSheetCurrency!!,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = {
-                scope.launch {
-                    viewModel.refreshCurrencyRate(it)
-                }
-            },
+            onRefreshRate = viewModel::refreshCurrencyRate,
             onEdit = { onCurrencyEdit(it.id) },
             onDelete = {
                 scope.launch {
@@ -81,7 +75,6 @@ fun CurrenciesListContent(
     }
 
     if (primaryCurrencyCandidate != null) {
-        val scope = rememberCoroutineScope()
         val localContext = LocalContext.current
 
         AlertDialog(
@@ -97,13 +90,11 @@ fun CurrenciesListContent(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    scope.launch {
-                        viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
-                        // Clearing "Review" data
-                        PreferencesHelper.resetDashboard(localContext)
+                    viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
+                    // Clearing "Review" data
+                    PreferencesHelper.resetDashboard(localContext)
 
-                        primaryCurrencyCandidate = null
-                    }
+                    primaryCurrencyCandidate = null
                 }) {
                     Text(text = stringResource(id = R.string.dialog_ok))
                 }
@@ -158,7 +149,6 @@ fun CurrenciesListContent(
     }
 
     val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-
     when (rateUpdateEvent) {
         is RateUpdateEvent.GettingValue -> {
             val text = stringResource(id = R.string.currency_refreshing_rate)
@@ -197,7 +187,7 @@ fun CurrenciesListContent(
         }
 
         is RateUpdateEvent.Error -> LaunchedEffect(true) {
-            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(rateUpdateEvent as RateUpdateEvent.Error).message}")
+            snackbarHostState.showSnackbar("Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
         }
 
         is RateUpdateEvent.Updated -> {
