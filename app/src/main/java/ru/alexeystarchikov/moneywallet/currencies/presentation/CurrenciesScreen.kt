@@ -21,6 +21,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -42,7 +43,7 @@ val LocalSnackbarHostState =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrenciesScreen(
-    onNavigate:(String)->Unit,
+    onNavigate: (String) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val navController = rememberNavController()
@@ -56,6 +57,8 @@ fun CurrenciesScreen(
             onNavigate(entryName)
         }
     }
+
+    var isListScreen by remember { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         Scaffold(
@@ -72,6 +75,9 @@ fun CurrenciesScreen(
 
                         LaunchedEffect(lifeCycleOwner.lifecycle) {
                             navController.currentBackStackEntryFlow.collect { entry ->
+                                isListScreen =
+                                    entry.destination.route == Screen.CurrenciesScreen.route
+
                                 toolbarTextResource = when {
                                     entry.destination.route == Screen.CurrenciesScreen.route ->
                                         R.string.title_activity_currencies
@@ -103,9 +109,10 @@ fun CurrenciesScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { viewModel.refreshCurrencies() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                        }
+                        if (isListScreen)
+                            IconButton(onClick = { viewModel.refreshCurrencies() }) {
+                                Icon(Icons.Default.Refresh, contentDescription = null)
+                            }
                     }
                 )
             }
