@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flowOf
@@ -102,6 +102,7 @@ class CurrencyListViewModel @Inject constructor(
     fun refreshCurrencyRate(currency: CurrencyModel) {
         viewModelScope.launch {
             val main = database.currencyRepo.mainCurrency.first()
+            val latestRates = database.currencyRateDao.latestRates().first()
             currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
                 .catch { error ->
                     if (error !is CancellationException) {
@@ -113,20 +114,25 @@ class CurrencyListViewModel @Inject constructor(
                     _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
                 .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .collect {
-                    if (it == null || it.code.isBlank()) {
+                .collect {rateInfo ->
+                    if (rateInfo == null || rateInfo.code.isBlank()) {
                         _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
                     } else {
                         val currentCalendar = Calendar.getInstance(Locale.getDefault())
-                            .apply { timeInMillis = it.updateTime }
-                        val rate = CurrencyRate(
-                            date = currentCalendar.time,
-                            rate = it.rate,
-                            parentCurrencyId = currency.id
-                        )
-                        database.currencyRateDao.add(rate)
-                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                        _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                            .apply { timeInMillis = rateInfo.updateTime }
+
+                        val lastUpdateDate = latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
+
+                        if (lastUpdateDate != null && lastUpdateDate < currentCalendar.time) {
+                            val rate = CurrencyRate(
+                                date = currentCalendar.time,
+                                rate = rateInfo.rate,
+                                parentCurrencyId = currency.id
+                            )
+                            database.currencyRateDao.add(rate)
+                            GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                            _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                        }
                     }
                 }
         }
@@ -184,7 +190,8 @@ class CurrencyListViewModel @Inject constructor(
     fun refreshCurrencies() {
         viewModelScope.launch {
             val main = mainCurrency.first()
-            val list = database.currencyDao.observeAll().first().filter { !it.isMain }
+            val latestRates = database.currencyRateDao.latestRates().first()
+            val list = database.currencyRepo.observeAll.first().filter { !it.isMain }
             var updated = 0
             flowOf(*list.toTypedArray())
 //                    .filter {
@@ -198,24 +205,27 @@ class CurrencyListViewModel @Inject constructor(
 //                    }
                 .map { it.isoCode }
                 .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main.isoCode) }
-                .filter { it != null }
+                .filterNotNull()
                 .catch { error ->
                     _currenciesUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
                 .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
                 .onCompletion { _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) } }
                 .collect { rateInfo ->
-                    list.firstOrNull { it.isoCode == rateInfo?.code }?.let {
-                        ++updated
-                        val calendar = Calendar.getInstance(Locale.getDefault())
-                            .apply { timeInMillis = rateInfo?.updateTime ?: 0 }
-                        val rate = CurrencyRate(
-                            calendar.time,
-                            rateInfo?.rate ?: 1.0,
-                            it
-                        )
-                        database.currencyRateDao.add(rate)
-                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                    list.firstOrNull { it.isoCode == rateInfo.code }?.let { currency ->
+                        val lastUpdateDate = latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
+                        if (lastUpdateDate != null && lastUpdateDate < Date()) {
+                            ++updated
+                            val calendar = Calendar.getInstance(Locale.getDefault())
+                                .apply { timeInMillis = rateInfo.updateTime }
+                            val rate = CurrencyRate(
+                                calendar.time,
+                                rateInfo.rate,
+                                currency
+                            )
+                            database.currencyRateDao.add(rate)
+                            GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                        }
                     }
                 }
         }
