@@ -12,15 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
-import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun BudgetInfo(info: BudgetInfoModel) {
@@ -38,7 +36,7 @@ fun BudgetInfo(info: BudgetInfoModel) {
                 )
             else
                 info.periodStart,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
         )
 
         NameValueRow(stringResource(id = R.string.budget_limit), info.limit)
@@ -81,7 +79,7 @@ fun BudgetInfo(info: BudgetInfoModel) {
 }
 
 @Composable
-fun NameValueRow(name: String, value: String) {
+private fun NameValueRow(name: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -95,48 +93,24 @@ fun NameValueRow(name: String, value: String) {
 }
 
 @Composable
-fun NameText(text: String) {
+private fun NameText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium
+        style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface)
     )
 }
 
 @Composable
-fun ValueText(text: String) {
+private fun ValueText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium
+        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
     )
 }
 
+@PreviewLightDark
 @Composable
-fun BudgetStatisticsRow(row: StatisticsModel) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(text = row.period.ifBlank { stringResource(id = R.string.total) })
-        Row {
-            if (row.amount.isNotBlank())
-                Text(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    text = row.amount
-                )
-            Text(
-                text = row.amountDiff,
-                color = if (row.isDiffPositive)
-                    customColors.amountPositiveColor
-                else
-                    customColors.amountNegativeColor
-            )
-        }
-    }
-}
-
-@Preview
-@Composable
-fun PreviewBudgetInfo() {
+private fun PreviewBudgetInfo() {
     AppTheme {
         BudgetInfo(
             BudgetInfoModel(
@@ -149,21 +123,6 @@ fun PreviewBudgetInfo() {
                 spendPart = .8912f,
                 leftStatus = AmountLeft.NotEarned,
                 left = "$23,123.45"
-            )
-        )
-    }
-}
-
-@Preview
-@Composable
-fun PreviewBudgetStatisticsRow() {
-    AppTheme {
-        BudgetStatisticsRow(
-            StatisticsModel(
-                "01.11 - 30.11",
-                "$100.10",
-                "+$3.99",
-                isDiffPositive = true
             )
         )
     }
