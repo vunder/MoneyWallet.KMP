@@ -318,6 +318,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                     this.remove()
                     onBackPressedDispatcher.onBackPressed()
                     onBackPressedDispatcher.addCallback(this)
+                    finish()
                 } else {
                     backpressToast = Toast.makeText(
                         baseContext,
