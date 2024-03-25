@@ -5,6 +5,9 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.map
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.yearMonth
@@ -441,28 +444,18 @@ open class CustomReportViewModel @Inject constructor(
         TODO("Not implemented")
     }
 
-//    @OptIn(ExperimentalCoroutinesApi::class)
-//    fun getTransactions() = selectedChartItem()
-//        .flatMapLatest {
-//            val factory =
-//                database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
-//            val config = PagingConfig(
-//                enablePlaceholders = true,
-//                prefetchDistance = 50,
-//                pageSize = 25,
-//                initialLoadSize = 50
-//            )
-//            return@flatMapLatest Pager(
-//                config,
-//                pagingSourceFactory = factory.asPagingSourceFactory()
-//            ).flow
-//        }
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun getTransactionsList() = _selectedChartItemFlow
+    val getTransactionsList = _selectedChartItemFlow
         .flatMapLatest {
             Log.d("report", "getTransactionsList.flatMapLatest")
-            database.transactionDao.getTransactionsDetailsList(createTransactionsQuery(it))
+            val factory = database.transactionDao.getTransactionsDetails(createTransactionsQuery(it)).asPagingSourceFactory()
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config = config, pagingSourceFactory = factory).flow
         }
         .map { list ->
             val dateFormat = SimpleDateFormat(
