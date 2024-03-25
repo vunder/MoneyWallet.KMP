@@ -22,7 +22,7 @@ class SynchronizationLogViewModel @Inject constructor(
             val factory = database.workDao.getWorkLog(SynchronizationWorker::class.java.name)
                 .asPagingSourceFactory()
             val config = PagingConfig(
-                enablePlaceholders = true,
+                enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
                 initialLoadSize = 50

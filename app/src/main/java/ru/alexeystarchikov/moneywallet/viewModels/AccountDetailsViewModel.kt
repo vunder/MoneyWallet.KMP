@@ -68,7 +68,7 @@ open class AccountDetailsViewModel @Inject constructor(
                 it.third
             )
             val config = PagingConfig(
-                enablePlaceholders = true,
+                enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
                 initialLoadSize = 50

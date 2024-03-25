@@ -450,7 +450,7 @@ open class CustomReportViewModel @Inject constructor(
             Log.d("report", "getTransactionsList.flatMapLatest")
             val factory = database.transactionDao.getTransactionsDetails(createTransactionsQuery(it)).asPagingSourceFactory()
             val config = PagingConfig(
-                enablePlaceholders = true,
+                enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
                 initialLoadSize = 50
