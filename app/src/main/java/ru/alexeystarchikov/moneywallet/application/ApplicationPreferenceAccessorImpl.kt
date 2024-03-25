@@ -63,8 +63,10 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         set(value) {
             _preferences.edit {
                 putInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, value)
+                PreferencesHelper.resetDashboard(this)
             }
         }
+
     override val yearlyDashboardValuesMonthFlow: Flow<Int>
         get() = _yearlyDashboardValuesMonthFlow.map { yearlyDashboardValuesMonth }
 

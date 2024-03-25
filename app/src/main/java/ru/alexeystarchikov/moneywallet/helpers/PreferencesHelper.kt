@@ -693,7 +693,7 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    private fun resetDashboard(editor: SharedPreferences.Editor) {
+    fun resetDashboard(editor: SharedPreferences.Editor) {
         editor
             .remove("review_day_income")
             .remove("review_day_expense")
