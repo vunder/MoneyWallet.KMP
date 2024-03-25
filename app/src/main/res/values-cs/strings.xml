@@ -724,7 +724,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="review_title_month_expenses">This month expenses</string>
     <string name="review_title_year_incomes">This year incomes</string>
     <string name="review_title_year_expenses">This year expenses</string>
-    <string name="review_title_all_transactions">All transactions</string>
+    <string name="review_title_all_transactions">Všechny platby</string>
     <string name="review_main_currency_null_title">Primary currency is not available</string>
     <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
@@ -876,6 +876,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_view_total_value_title">Total</string>
     <string name="report_view_show_percent">Show percent</string>
     <string name="report_view_pie_other">Other…</string>
+    <string name="report_transactions">Platby: %1$s</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>
