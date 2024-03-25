@@ -175,7 +175,7 @@ fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemMo
 fun ExecuteAutomaticallyTemplatePreview() {
     ExecuteAutomaticallyTemplate(
         item = HistoryItemModel(
-            id = emptyGuid(),
+            id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",
@@ -194,7 +194,7 @@ fun ExecuteAutomaticallyTemplatePreview() {
             payedCount = 0
         ),
         prevItem = HistoryItemModel(
-            id = emptyGuid(),
+            id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",

@@ -64,7 +64,7 @@ fun DeleteTemplate(item: HistoryItemModel) {
 fun DeleteTemplatePreview() {
     DeleteTemplate(
         HistoryItemModel(
-            emptyGuid(),
+            "",
             ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",

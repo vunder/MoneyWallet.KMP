@@ -76,7 +76,7 @@ fun PostponeTemplate(item: HistoryItemModel) {
 fun PostponeTemplatePreview() {
     PostponeTemplate(
         HistoryItemModel(
-            emptyGuid(),
+            "",
             ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",

@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain
 
+import androidx.compose.runtime.Stable
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
 
+//@Stable
 data class HistoryItemModel(
-    val id: UUID,
+    val id: String,
     val editMode: ScheduleEditHistory,
     val processingDateText: String,
     val receiverName: String?,

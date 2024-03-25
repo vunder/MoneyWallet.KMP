@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.CreateTemplate
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.DeleteTemplate
