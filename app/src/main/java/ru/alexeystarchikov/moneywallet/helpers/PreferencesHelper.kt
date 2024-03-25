@@ -108,7 +108,7 @@ object PreferencesHelper {
     const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
     const val ANALYTICS_ENABLED = "analytics_enabled"
 
-    //Containers
+    // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
     const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
