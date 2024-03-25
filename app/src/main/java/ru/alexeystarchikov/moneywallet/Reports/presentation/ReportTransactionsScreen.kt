@@ -3,26 +3,27 @@ package ru.alexeystarchikov.moneywallet.Reports.presentation
 import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import java.util.UUID
 
 @Composable
 fun ReportTransactionsScreen(
-    transactions: List<TransactionUiModel>,
+    transactions: LazyPagingItems<TransactionUiModel>,
     onClick: (UUID) -> Unit
 ) {
-    Log.d("report", "ReportTransactionsScreen ${transactions.size}")
+    Log.d("report", "ReportTransactionsScreen ${transactions.itemCount}")
 
     LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
         items(
-            items = transactions,
-            key = { item -> item.id }
-        ) { transaction ->
+            count = transactions.itemCount,
+            key = { transactions[it]?.id ?: UUID.randomUUID() }
+        ) { index ->
+            val transaction = transactions[index]!!
             TransactionListItem(
                 item = transaction,
                 onClick = { onClick(transaction.id) }

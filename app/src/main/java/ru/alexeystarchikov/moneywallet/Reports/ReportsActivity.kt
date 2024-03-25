@@ -52,6 +52,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.paging.compose.collectAsLazyPagingItems
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
@@ -462,7 +463,7 @@ class ReportsActivity : ComposableActivityBase() {
                         }
                     }
 
-                val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
+                val transactions = viewModel.getTransactionsList.collectAsLazyPagingItems()
 
                 Log.d("report", "Screen.ReportTransactionsScreen.route")
 
@@ -566,7 +567,7 @@ class ReportsActivity : ComposableActivityBase() {
                         }
                     }
 
-                val transactions by viewModel.getTransactionsList().collectAsState(emptyList())
+                val transactions = viewModel.getTransactionsList.collectAsLazyPagingItems()
 
                 Log.d("report", "Screen.ReportTransactionsScreen.route")
 
