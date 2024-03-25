@@ -88,14 +88,16 @@ fun ScheduledTransactionListItem(
                         text = it.toString(),
                         textAlign = TextAlign.End,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
+                        lineHeight = 11.sp
                     )
                 }
                 //Date
                 Text(
                     text = item.date.dateText,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp
                 )
             }
         }
@@ -115,6 +117,7 @@ fun ScheduledTransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
+                    lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Receiver
@@ -126,6 +129,7 @@ fun ScheduledTransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 10.sp,
+                    lineHeight = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -137,6 +141,7 @@ fun ScheduledTransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
+                    lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Memo
@@ -156,6 +161,7 @@ fun ScheduledTransactionListItem(
             Text(
                 text = item.amount.text,
                 fontSize = 14.sp,
+                lineHeight = 16.sp,
                 color = when (item.amount) {
                     is Amount.TransferAmount -> customColors.amountTransferColor
                     is Amount.IncomeAmount -> customColors.amountPositiveColor
@@ -165,6 +171,7 @@ fun ScheduledTransactionListItem(
             Text(
                 text = item.accountName ?: "[unknown]",
                 fontSize = 11.sp,
+                lineHeight = 13.sp,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
