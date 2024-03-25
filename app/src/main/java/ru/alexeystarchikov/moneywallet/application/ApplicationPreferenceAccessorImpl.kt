@@ -63,7 +63,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         set(value) {
             _preferences.edit {
                 putInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, value)
-                PreferencesHelper.resetDashboard(this)
+                resetDashboard()
             }
         }
 
@@ -79,6 +79,23 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         }
     override val extendedPreferencesFlow: Flow<Boolean>
         get() = _extendedPreferencesFlow.map { extendedPreferences }
+
+    override fun resetDashboard() {
+        _preferences.edit { resetDashboard() }
+    }
+
+    private fun SharedPreferences.Editor.resetDashboard() {
+        remove("review_day_income")
+        remove("review_day_expense")
+        remove("review_week_income")
+        remove("review_week_expense")
+        remove("review_month_income")
+        remove("review_month_expense")
+        remove("review_year_income")
+        remove("review_year_expense")
+        remove("review_total_balance")
+        remove("review_last_update_date")
+    }
 
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
