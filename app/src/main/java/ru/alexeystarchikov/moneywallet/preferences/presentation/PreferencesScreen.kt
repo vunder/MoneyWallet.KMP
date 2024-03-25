@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.rememberNavController
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
@@ -44,10 +45,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = topAppBarColorsDefault(),
                     title = {
                         var toolbarTextResource by remember { mutableIntStateOf(R.string.prefs_activity_title) }
 

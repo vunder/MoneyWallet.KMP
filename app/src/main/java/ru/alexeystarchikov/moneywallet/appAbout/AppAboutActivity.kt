@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -65,10 +66,7 @@ class AppAboutActivity : ComposableActivityBase() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = topAppBarColorsDefault(),
                     title = { Text(text = stringResource(id = R.string.app_name)) },
                     navigationIcon = {
                         IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {

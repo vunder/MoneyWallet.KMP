@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import java.util.*
 import javax.inject.Inject
@@ -66,10 +67,7 @@ class BudgetDetailsActivity : ComposableActivityBase() {
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = topAppBarColorsDefault(),
                     title = {
                         info?.let {
                             Text(

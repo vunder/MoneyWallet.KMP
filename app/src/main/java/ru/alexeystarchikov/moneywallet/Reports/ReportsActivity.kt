@@ -69,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.util.UUID
 import javax.inject.Inject
 
@@ -186,10 +187,7 @@ class ReportsActivity : ComposableActivityBase() {
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     TopAppBar(
-                        colors = topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                            titleContentColor = MaterialTheme.colorScheme.onSurface
-                        ),
+                        colors = topAppBarColorsDefault(),
                         title = {
                             val reports by _viewModel.reports.collectAsState()
                             val sortedReports = remember(reports) {
@@ -262,10 +260,7 @@ class ReportsActivity : ComposableActivityBase() {
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     TopAppBar(
-                        colors = topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                            titleContentColor = MaterialTheme.colorScheme.onSurface
-                        ),
+                        colors = topAppBarColorsDefault(),
                         title = {
                             Text(
                                 if (isReportList)

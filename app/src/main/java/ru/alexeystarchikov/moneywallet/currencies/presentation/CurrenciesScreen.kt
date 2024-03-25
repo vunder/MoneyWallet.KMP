@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewMo
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
@@ -66,10 +67,7 @@ fun CurrenciesScreen(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = topAppBarColorsDefault(),
                     title = {
                         var toolbarTextResource by remember { mutableIntStateOf(0) }
 

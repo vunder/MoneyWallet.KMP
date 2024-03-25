@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartContent
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsContent
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
@@ -63,10 +64,7 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 .fillMaxSize(),
             topBar = {
                 TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f),
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                    colors = topAppBarColorsDefault(),
                     title = { Text(text = stringResource(id = R.string.loan_calculator_title)) },
                     navigationIcon = {
                         IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
