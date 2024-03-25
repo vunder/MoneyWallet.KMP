@@ -260,7 +260,7 @@ class OneDriveApiWrapper(
                         CrashesHelper.logError(response, "OneDriveClientWrapper.request")
                 }
 
-                if (request.url.pathSegments.contains("drive")) {
+                if (request.url.pathSegments.lastOrNull() == "drive") {
                     val responseJson = response.body?.readString() ?: ""
                     try {
                         json.decodeFromString(serializer<Drive>(), responseJson)
