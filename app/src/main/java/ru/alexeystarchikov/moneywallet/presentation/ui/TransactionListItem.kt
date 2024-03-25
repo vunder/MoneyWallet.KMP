@@ -112,28 +112,32 @@ fun TransactionListItem(
                     text = it.toString(),
                     textAlign = TextAlign.End,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 9.sp
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp
                 )
             }
             //Date
             Text(
                 text = item.date.dateText,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                lineHeight = 14.sp
             )
             //Time
             if (item.date.timeText.isNotBlank()) {
                 Text(
                     text = item.date.timeText,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 9.sp
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp
                 )
             }
             //Number
             if (!item.number.isNullOrBlank())
                 Text(
                     text = item.number.trim(),
-                    fontSize = 8.sp
+                    fontSize = 8.sp,
+                    lineHeight = 8.sp
                 )
         }
 
@@ -152,6 +156,7 @@ fun TransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
+                    lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             val paymentDestText = getDestString(item)
@@ -162,6 +167,7 @@ fun TransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
+                    lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Receiver
@@ -172,6 +178,7 @@ fun TransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 10.sp,
+                    lineHeight = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -183,6 +190,7 @@ fun TransactionListItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
+                    lineHeight = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             //Memo
@@ -204,6 +212,7 @@ fun TransactionListItem(
             Text(
                 text = item.amount.text,
                 fontSize = 14.sp,
+                lineHeight = 16.sp,
                 color = when (item.amount) {
                     is Amount.TransferAmount -> customColors.amountTransferColor
                     is Amount.IncomeAmount -> customColors.amountPositiveColor
@@ -213,6 +222,7 @@ fun TransactionListItem(
             Text(
                 text = item.accountName ?: "[unknown]",
                 fontSize = 11.sp,
+                lineHeight = 13.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }

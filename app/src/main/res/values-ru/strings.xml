@@ -876,6 +876,7 @@
     <string name="report_view_total_value_title">Итого</string>
     <string name="report_view_show_percent">Отображать проценты</string>
     <string name="report_view_pie_other">Другие…</string>
+    <string name="report_transactions">Платежи: %1$s</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">Без фильтра</string>

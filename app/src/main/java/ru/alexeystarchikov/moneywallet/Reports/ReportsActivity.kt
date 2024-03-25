@@ -253,6 +253,9 @@ class ReportsActivity : ComposableActivityBase() {
             val isReportSettings = remember(currentBackStackEntry) {
                 currentBackStackEntry?.destination?.route == Screen.ReportSettingsScreen.route
             }
+            val isReportTransactions = remember(currentBackStackEntry) {
+                currentBackStackEntry?.destination?.route == Screen.ReportTransactionsScreen.route
+            }
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -266,6 +269,8 @@ class ReportsActivity : ComposableActivityBase() {
                             Text(
                                 if (isReportList)
                                     stringResource(id = R.string.title_activity_reports)
+                                else if (isReportTransactions)
+                                    stringResource(id = R.string.report_transactions, selectedReport.name)
                                 else
                                     selectedReport.name
                             )
