@@ -2,11 +2,11 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,11 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
@@ -30,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.DataUiModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.CreateTemplate
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.DeleteTemplate
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.EditAndExecuteTemplate
@@ -68,47 +68,50 @@ class ScheduledTransactionHistoryActivity : ComposableActivityBase() {
             }
         ) { innerPaddings ->
             Box(modifier = Modifier.padding(innerPaddings)) {
-                val data by viewModel.uiData.collectAsState(initial = emptyList())
-
+                val data = viewModel.uiData.collectAsLazyPagingItems()
                 Content(data = data)
             }
         }
     }
 
     @Composable
-    fun Content(data: List<DataUiModel>) {
+    fun Content(data: LazyPagingItems<HistoryItemModel>) {
+        Log.d("", "data.count=${data.itemCount}")
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(
-                items = data,
-                key = { it.current.id.toString() + it.previous?.id?.toString() }) { item ->
-                when (item.current.editMode) {
-                    ScheduleEditHistory.Create -> CreateTemplate(item = item.current)
+                count = data.itemCount,
+                key = { data[it]?.id ?: UUID.randomUUID() }) {
+                val item = data[it]!!
+                val prevItem = if (it < (data.itemCount - 1)) data[it + 1]!! else null
+
+                when (item.editMode) {
+                    ScheduleEditHistory.Create -> CreateTemplate(item = item)
                     ScheduleEditHistory.Edit -> EditTemplate(
-                        item = item.current,
-                        prevItem = item.previous
+                        item = item,
+                        prevItem = prevItem
                     )
 
-                    ScheduleEditHistory.Delete -> DeleteTemplate(item = item.current)
-                    ScheduleEditHistory.Skip -> SkipTemplate(item = item.current)
-                    ScheduleEditHistory.Postpone -> PostponeTemplate(item = item.current)
+                    ScheduleEditHistory.Delete -> DeleteTemplate(item = item)
+                    ScheduleEditHistory.Skip -> SkipTemplate(item = item)
+                    ScheduleEditHistory.Postpone -> PostponeTemplate(item = item)
                     ScheduleEditHistory.Execute -> ExecuteTemplate(
-                        item = item.current,
-                        prevItem = item.previous
+                        item = item,
+                        prevItem = prevItem
                     )
 
                     ScheduleEditHistory.EditAndExecute -> EditAndExecuteTemplate(
-                        item = item.current,
-                        prevItem = item.previous
+                        item = item,
+                        prevItem = prevItem
                     )
 
-                    ScheduleEditHistory.NothingToExecute -> NothingToExecuteTemplate(item = item.current)
+                    ScheduleEditHistory.NothingToExecute -> NothingToExecuteTemplate(item = item)
                     ScheduleEditHistory.ExecuteAutomatically -> ExecuteAutomaticallyTemplate(
-                        item = item.current,
-                        prevItem = item.previous
+                        item = item,
+                        prevItem = prevItem
                     )
 
                     ScheduleEditHistory.NothingToExecuteAutomatically -> NothingToExecuteAutomaticallyTemplate(
-                        item = item.current
+                        item = item
                     )
                 }
             }

@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history
 
 import androidx.lifecycle.ViewModel
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -12,14 +15,12 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.DataUiModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.text.DateFormat
 import java.util.UUID
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ScheduledTransactionHistoryViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -27,44 +28,24 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
 ) : ViewModel() {
     private val _scheduleIdFlow = MutableStateFlow(emptyGuid())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val history
-        get() = _scheduleIdFlow
-            .filter { it.isNotEmpty() }
-            .flatMapLatest { database.historyScheduledTransactionDao.getHistory(it) }
-            .map { list ->
-                list
-                    .mapIndexed { index, item ->
-                        val prevItem =
-                            if (item.schedule.editMode == ScheduleEditHistory.EditAndExecute) {
-                                // Skip all items before current EditAndExecute, including itself
-                                // Then skip all EditAndExecute items since they do not have any changes in current schedule
-                                list.drop(index + 1)
-                                    .dropWhile { it.schedule.editMode == ScheduleEditHistory.EditAndExecute }
-                                    .firstOrNull()
-                            } else {
-                                if (index < (list.size - 1))
-                                    list[index + 1]
-                                else
-                                    null
-                            }
-                        item to prevItem
-                    }
-                    .map { HistoryDataModel(it.first, it.second) }
-            }
-
-    val uiData
-        get() = history
-            .map { list ->
-                val dateTimeFormatter = DateFormat.getDateTimeInstance()
-                val dateFormatter = DateFormat.getDateInstance()
-                list.map {
-                    DataUiModel(
-                        it.current.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor),
-                        it.previous?.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor)
-                    )
-                }
-            }
+    val uiData = _scheduleIdFlow
+        .filterNotNull()
+        .flatMapLatest {
+            val factory = database.historyScheduledTransactionDao.getHistory(it)
+                .asPagingSourceFactory()
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config = config, pagingSourceFactory = factory).flow
+        }
+        .map {
+            val dateTimeFormatter = DateFormat.getDateTimeInstance()
+            val dateFormatter = DateFormat.getDateInstance()
+            it.map { x -> x.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor) }
+        }
 
     fun setScheduleId(id: UUID) = _scheduleIdFlow.update { id }
 
