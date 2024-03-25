@@ -448,12 +448,15 @@ open class CustomReportViewModel @Inject constructor(
     val getTransactionsList = _selectedChartItemFlow
         .flatMapLatest {
             Log.d("report", "getTransactionsList.flatMapLatest")
-            val factory = database.transactionDao.getTransactionsDetails(createTransactionsQuery(it)).asPagingSourceFactory()
+            val factory =
+                database.transactionDao.getTransactionsDetails(createTransactionsQuery(it))
+                    .asPagingSourceFactory()
             val config = PagingConfig(
                 enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
-                initialLoadSize = 50
+                initialLoadSize = 50,
+                maxSize = 100
             )
             Pager(config = config, pagingSourceFactory = factory).flow
         }

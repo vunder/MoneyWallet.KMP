@@ -47,7 +47,8 @@ class TransactionsListViewModel @Inject constructor(
                 enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
-                initialLoadSize = 50
+                initialLoadSize = 50,
+                maxSize = 100
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
@@ -57,8 +58,18 @@ class TransactionsListViewModel @Inject constructor(
         .flatMapLatest {
             combine(
                 database.currencyRepo.mainCurrency,
-                database.transactionDao.getReviewSum(it.first, it.second, it.third, preferenceAccessor.yearlyDashboardValuesMonth),
-                database.transactionDao.getReviewCount(it.first, it.second, it.third, preferenceAccessor.yearlyDashboardValuesMonth)
+                database.transactionDao.getReviewSum(
+                    it.first,
+                    it.second,
+                    it.third,
+                    preferenceAccessor.yearlyDashboardValuesMonth
+                ),
+                database.transactionDao.getReviewCount(
+                    it.first,
+                    it.second,
+                    it.third,
+                    preferenceAccessor.yearlyDashboardValuesMonth
+                )
             ) { currency, amount, count ->
                 currency.amountToText(amount) to count
             }

@@ -36,7 +36,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
                 enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
-                initialLoadSize = 50
+                initialLoadSize = 50,
+                maxSize = 100
             )
             Pager(config = config, pagingSourceFactory = factory).flow
         }
