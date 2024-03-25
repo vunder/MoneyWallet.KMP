@@ -172,7 +172,7 @@ fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
 fun EditTemplatePreview() {
     EditTemplate(
         item = HistoryItemModel(
-            id = emptyGuid(),
+            id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",
@@ -191,7 +191,7 @@ fun EditTemplatePreview() {
             payedCount = 0
         ),
         prevItem = HistoryItemModel(
-            id = emptyGuid(),
+            id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",

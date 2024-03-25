@@ -1,0 +1,51 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
+import java.util.UUID
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScheduledTransactionsHistoryScreen(
+    scheduleId: UUID,
+    onBack: () -> Unit
+) {
+    val viewModel = hiltViewModel<ScheduledTransactionHistoryViewModel>()
+    viewModel.setScheduleId(scheduleId)
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = topAppBarColorsDefault(),
+                title = { Text(text = stringResource(id = R.string.schedule_show_history)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { innerPaddings ->
+        val data = viewModel.uiData.collectAsLazyPagingItems()
+        ScheduledTransactionsHistoryContent(
+            modifier = Modifier.fillMaxSize().padding(innerPaddings),
+            data = data
+        )
+    }
+}

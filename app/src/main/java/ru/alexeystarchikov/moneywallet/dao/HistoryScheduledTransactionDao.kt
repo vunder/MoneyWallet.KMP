@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.paging.DataSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room.RawQuery
 import androidx.room.Update
+import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
-import java.util.*
+import java.util.UUID
 
 @Dao
 abstract class HistoryScheduledTransactionDao {
@@ -35,9 +39,8 @@ abstract class HistoryScheduledTransactionDao {
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
     abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
 
-    @Transaction
-    @Query(
-        """
+    fun getHistory(scheduledTransactionId: UUID): DataSource.Factory<Int, ScheduleHistoryDetails> {
+        val sql = """
 SELECT
     hst.*,
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
@@ -47,12 +50,16 @@ JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE
-  hst.ParentScheduledTransactionID=:scheduledTransactionId
+  hst.ParentScheduledTransactionID=?
   AND hst.Type>0
 ORDER BY ProcessingDate DESC
 """
-    )
-    abstract fun getHistory(scheduledTransactionId: UUID): Flow<List<ScheduleHistoryDetails>>
+        val query = SimpleSQLiteQuery(sql, arrayOf(scheduledTransactionId.asString()))
+        return getHistory(query)
+    }
+
+    @RawQuery(observedEntities = [ScheduleHistoryDetails::class])
+    abstract fun getHistory(query: SupportSQLiteQuery): DataSource.Factory<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
