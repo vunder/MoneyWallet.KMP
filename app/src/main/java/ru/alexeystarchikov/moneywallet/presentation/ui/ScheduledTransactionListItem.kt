@@ -87,7 +87,7 @@ fun ScheduledTransactionListItem(
                         modifier = Modifier.fillMaxWidth(),
                         text = it.toString(),
                         textAlign = TextAlign.End,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                         fontSize = 9.sp,
                         lineHeight = 11.sp
                     )
@@ -95,7 +95,7 @@ fun ScheduledTransactionListItem(
                 //Date
                 Text(
                     text = item.date.dateText,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     fontSize = 12.sp,
                     lineHeight = 14.sp
                 )
@@ -118,7 +118,7 @@ fun ScheduledTransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
                     lineHeight = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 )
             //Receiver
             val receiverText = getScheduleReceiverString(item)
@@ -131,7 +131,7 @@ fun ScheduledTransactionListItem(
                     fontSize = 10.sp,
                     lineHeight = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 )
             //Project
             if (item.hasSplits || !item.projectName.isNullOrBlank())
@@ -142,14 +142,14 @@ fun ScheduledTransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
                     lineHeight = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                 )
             //Memo
             if (!item.memo.isNullOrBlank())
                 Text(
                     text = item.memo,
                     fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     lineHeight = 12.sp
                 )
         }
@@ -162,17 +162,19 @@ fun ScheduledTransactionListItem(
                 text = item.amount.text,
                 fontSize = 14.sp,
                 lineHeight = 16.sp,
-                color = when (item.amount) {
-                    is Amount.TransferAmount -> customColors.amountTransferColor
-                    is Amount.IncomeAmount -> customColors.amountPositiveColor
-                    else -> customColors.amountNegativeColor
-                }
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = when (item.amount) {
+                        is Amount.TransferAmount -> customColors.amountTransferColor
+                        is Amount.IncomeAmount -> customColors.amountPositiveColor
+                        else -> customColors.amountNegativeColor
+                    }
+                )
             )
             Text(
                 text = item.accountName ?: "[unknown]",
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             )
         }
     }
