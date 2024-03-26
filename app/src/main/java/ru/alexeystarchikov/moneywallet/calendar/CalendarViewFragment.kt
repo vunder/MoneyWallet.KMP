@@ -38,7 +38,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +63,7 @@ import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
+import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.nextMonth
 import com.kizitonwose.calendar.core.previousMonth
@@ -73,6 +73,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -80,6 +81,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListI
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -163,17 +165,16 @@ class CalendarViewFragment : ComposableFragmentBase() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun CalendarToolbar(calendarState: CalendarState) {
-        val monthYearText by remember {
-            derivedStateOf {
-                calendarState.firstVisibleMonth.yearMonth.let {
-                    "${it.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${it.year}"
-                }
-            }
-        }
         val coroutineScope = rememberCoroutineScope()
 
         CenterAlignedTopAppBar(
             title = {
+                val format = remember { SimpleDateFormat("LLLL yyyy", Locale.getDefault()) }
+                val monthYearText = remember(calendarState.firstVisibleMonth.yearMonth) {
+                    calendarState.firstVisibleMonth.yearMonth.let {
+                        format.format(it.atStartOfMonth().toDateWithoutTime())
+                    }
+                }
                 Text(
                     text = monthYearText,
                     maxLines = 1
