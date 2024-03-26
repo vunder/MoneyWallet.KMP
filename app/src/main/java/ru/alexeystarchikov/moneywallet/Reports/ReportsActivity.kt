@@ -22,11 +22,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
@@ -268,7 +266,9 @@ class ReportsActivity : ComposableActivityBase() {
                                 else if (isReportTransactions)
                                     stringResource(id = R.string.report_transactions, selectedReport.name)
                                 else
-                                    selectedReport.name
+                                    selectedReport.name,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         },
                         navigationIcon = {
