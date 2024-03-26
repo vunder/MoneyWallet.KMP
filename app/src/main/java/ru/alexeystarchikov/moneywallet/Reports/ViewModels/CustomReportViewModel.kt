@@ -456,7 +456,7 @@ open class CustomReportViewModel @Inject constructor(
                 prefetchDistance = 50,
                 pageSize = 25,
                 initialLoadSize = 50,
-                maxSize = 100
+                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
             )
             Pager(config = config, pagingSourceFactory = factory).flow
         }
