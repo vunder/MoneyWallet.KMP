@@ -27,6 +27,7 @@ class DashboardHelper(locale: Locale, date: Date, startMonth: Int) {
             time = date
             resetTime()
         }
+        val currentMonth = calendar[Calendar.MONTH]
         dayStart = calendar.time
         calendar.add(Calendar.DATE, 1)
         dayEnd = calendar.time
@@ -60,6 +61,12 @@ class DashboardHelper(locale: Locale, date: Date, startMonth: Int) {
         calendar.time = date
         calendar[Calendar.DAY_OF_MONTH] = 1
         calendar[Calendar.MONTH] = startMonth
+        if (startMonth > 0) {
+            // If current date is ahead of the start month (current month is after the fiscal month)
+            // then we need to get "previous" year results
+            if (currentMonth < startMonth)
+                calendar.add(Calendar.YEAR, -1)
+        }
         yearStart = calendar.time
         calendar.add(Calendar.YEAR, 1)
         yearEnd = calendar.time
