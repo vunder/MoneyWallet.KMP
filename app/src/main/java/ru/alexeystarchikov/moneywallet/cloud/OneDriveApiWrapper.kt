@@ -3,13 +3,30 @@ package ru.alexeystarchikov.moneywallet.cloud
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
-import okhttp3.*
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
-import retrofit2.http.*
-import ru.alexeystarchikov.moneywallet.cloud.models.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Url
+import ru.alexeystarchikov.moneywallet.cloud.models.Drive
+import ru.alexeystarchikov.moneywallet.cloud.models.Folder
+import ru.alexeystarchikov.moneywallet.cloud.models.Item
+import ru.alexeystarchikov.moneywallet.cloud.models.ItemsWrapper
+import ru.alexeystarchikov.moneywallet.cloud.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.models.UploadProgress
+import ru.alexeystarchikov.moneywallet.cloud.models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.readByteArray
 import ru.alexeystarchikov.moneywallet.helpers.readString
@@ -260,8 +277,9 @@ class OneDriveApiWrapper(
                         CrashesHelper.logError(response, "OneDriveClientWrapper.request")
                 }
 
-                if (request.url.pathSegments.lastOrNull() == "drive") {
+                if (request.url.encodedPath.endsWith("/drive", ignoreCase = true)) {
                     val responseJson = response.body?.readString() ?: ""
+                    com.microsoft.appcenter.analytics.Analytics.trackEvent("drive", mapOf("response" to responseJson))
                     try {
                         json.decodeFromString(serializer<Drive>(), responseJson)
                     } catch (e: Exception) {
