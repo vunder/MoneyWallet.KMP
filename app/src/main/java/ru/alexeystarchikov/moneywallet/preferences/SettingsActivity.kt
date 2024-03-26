@@ -15,7 +15,6 @@ import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
-import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -38,9 +37,6 @@ val LocalSubscriptionHelper =
 class SettingsActivity :
     ComposableActivityBase(),
     OnSharedPreferenceChangeListener {
-    @Inject
-    lateinit var tracer: AppTracer
-
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
@@ -66,7 +62,6 @@ class SettingsActivity :
                 intent?.extras?.getInt(SignInHandlerActivity.NOTIFICATION_ID) ?: -1
             )
         }
-        tracer.event("PreferenceNavigation", mapOf("screen" to "default"))
 
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
 

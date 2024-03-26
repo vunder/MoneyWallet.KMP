@@ -48,14 +48,9 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BudgetDetailsActivity : ComposableActivityBase() {
-    @Inject
-    lateinit var tracer: AppTracer
-
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
-        tracer.event("BudgetDetails")
-
         val viewModel = hiltViewModel<BudgetDetailsViewModel>()
 
         val budgetId = intent?.extras?.getUUID(EXTRA_BUDGET_ID) ?: emptyGuid()

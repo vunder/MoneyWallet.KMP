@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
+import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -16,6 +17,9 @@ import javax.inject.Inject
 abstract class ComposableActivityBase : FragmentActivity() {
     @Inject
     lateinit var screenLogger: ScreenLogger
+
+    @Inject
+    lateinit var tracer: AppTracer
 
     override fun onStart() {
         super.onStart()
@@ -29,6 +33,8 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        tracer.event("Navigation", mapOf("screen" to this.javaClass.name))
 
         onSettingContent(savedInstanceState)
 
