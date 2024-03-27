@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet.cloud
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import org.w3c.dom.Document
 import org.w3c.dom.Element
-import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
-import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
-import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.LocationModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.SplitModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.TransactionModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.ByteArrayOutputStream
 import java.util.*

@@ -16,9 +16,9 @@ import org.w3c.dom.Node
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory
-import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
-import ru.alexeystarchikov.moneywallet.cloud.models.SplitModel
-import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.LocationModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.SplitModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.TransactionModel
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase

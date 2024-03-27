@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.cloud.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
 
 interface CloudService {
     val isRegistered: Boolean

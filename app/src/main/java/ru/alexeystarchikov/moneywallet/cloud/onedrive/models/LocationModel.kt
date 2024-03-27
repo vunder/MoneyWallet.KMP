@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.cloud.models
+package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum

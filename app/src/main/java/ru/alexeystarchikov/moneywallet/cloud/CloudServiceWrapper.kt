@@ -9,14 +9,14 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
-import ru.alexeystarchikov.moneywallet.cloud.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Item
 import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.lang.ref.WeakReference
-import java.util.*
 
 class CloudServiceWrapper(
     app: App,
@@ -137,7 +137,7 @@ class CloudServiceWrapper(
         }
     }
 
-    private suspend fun getOrCreateSubscriberFolder(subscriber: String): ru.alexeystarchikov.moneywallet.cloud.models.Item {
+    private suspend fun getOrCreateSubscriberFolder(subscriber: String): Item {
         val path = "/MoneyWallet/Synchronization/$subscriber"
 
         return wrapper.getItemByPath(path)
@@ -147,7 +147,7 @@ class CloudServiceWrapper(
             }
     }
 
-    private suspend fun getOrCreateSyncFolder(): ru.alexeystarchikov.moneywallet.cloud.models.Item {
+    private suspend fun getOrCreateSyncFolder(): Item {
         val path = "/MoneyWallet/Synchronization"
         return wrapper.getItemByPath(path)
             ?: run {

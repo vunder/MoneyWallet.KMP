@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.cloud.models
+package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -9,21 +9,21 @@ import java.math.BigDecimal
 import java.util.*
 
 data class TransactionModel(
-        var ID: String? = null,
-        var Account: String? = null,
-        var Date: String? = null,
-        var Receiver: String? = null,
-        var Amount: String? = null,
-        var Category: String? = null,
-        var Project: String? = null,
-        var Memo: String? = null,
-        var Number: String? = null,
-        var IsConfirmed: Boolean = false,
-        var Contact: String? = null,
-        var Splits: MutableList<SplitModel>? = null,
-        var Position: LocationModel? = null,
-        var Tags: List<String>? = null,
-        var OtherTransaction: TransactionModel? = null
+    var ID: String? = null,
+    var Account: String? = null,
+    var Date: String? = null,
+    var Receiver: String? = null,
+    var Amount: String? = null,
+    var Category: String? = null,
+    var Project: String? = null,
+    var Memo: String? = null,
+    var Number: String? = null,
+    var IsConfirmed: Boolean = false,
+    var Contact: String? = null,
+    var Splits: MutableList<SplitModel>? = null,
+    var Position: LocationModel? = null,
+    var Tags: List<String>? = null,
+    var OtherTransaction: TransactionModel? = null
 )  {
 
     companion object {

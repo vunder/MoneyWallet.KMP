@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.cloud.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
 
 const val QUOTA_LIMIT = 10_000_000
 
