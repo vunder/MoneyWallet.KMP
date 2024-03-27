@@ -20,7 +20,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Url
-import ru.alexeystarchikov.moneywallet.cloud.CloudFileUploader
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
@@ -39,8 +39,8 @@ import ru.alexeystarchikov.moneywallet.helpers.readString
  * Wraps retrofit and REST calls into user methods
  */
 class OneDriveApiWrapper(
-    val authHeader: String = ""
-): CloudFileUploader {
+    var authHeader: String = ""
+): CloudStorageUploader {
     private interface OneDriveRestApi {
         @GET("drive")
         suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive

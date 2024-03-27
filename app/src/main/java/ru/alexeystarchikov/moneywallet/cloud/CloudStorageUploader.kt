@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 /**
  * Upload files to cloud
  */
-interface CloudFileUploader {
+interface CloudStorageUploader {
     suspend fun getQuota(): QuotaInfo
     suspend fun createUploadSession(path: String, filename: String): UploadUrl
     suspend fun uploadBytesToSession(

@@ -18,7 +18,7 @@ import retrofit2.http.Header
 import retrofit2.http.PUT
 import retrofit2.http.Query
 import retrofit2.http.Url
-import ru.alexeystarchikov.moneywallet.cloud.CloudFileUploader
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
  */
 class YandexDiskApiWrapper(
     val authHeader: String = ""
-): CloudFileUploader {
+): CloudStorageUploader {
     private interface YandexDiskRestApi {
         @GET("")
         suspend fun getDisk(@Header("AuthHeader") authHeader: String): DiskInfo

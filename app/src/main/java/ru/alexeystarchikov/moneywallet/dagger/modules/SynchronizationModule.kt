@@ -49,7 +49,7 @@ class SynchronizationModule {
     @Provides
     @Singleton
     @Named("YSync")
-    fun provideYAL1Wrapper(): AuthLayerWrapper =
+    fun provideYALWrapper(): AuthLayerWrapper =
         YALWrapperImpl(
             arrayOf(
                 "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
