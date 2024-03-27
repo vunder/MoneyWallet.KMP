@@ -6,11 +6,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Identity(
     @SerialName("displayName")
-    var displayName: String? = null,
+    val displayName: String? = null,
 
     /**
      * The Id.
      */
     @SerialName("id")
-    var id: String
+    val id: String? = null,
+
+    @SerialName("email")
+    val email: String? = null
 )
