@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
  * Wraps retrofit and REST calls into user methods
  */
 class YandexDiskApiWrapper(
-    var authHeader: String = ""
+    val authHeader: String = ""
 ): CloudFileUploader {
     private interface YandexDiskRestApi {
         @GET("")

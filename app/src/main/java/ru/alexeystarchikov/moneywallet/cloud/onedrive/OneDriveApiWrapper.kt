@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.readString
  * Wraps retrofit and REST calls into user methods
  */
 class OneDriveApiWrapper(
-    var authHeader: String = ""
+    val authHeader: String = ""
 ): CloudFileUploader {
     private interface OneDriveRestApi {
         @GET("drive")
