@@ -91,7 +91,7 @@ class YandexDiskApiWrapper(
             "bytes $offset-${offset + byteCount - 1}/$totalCount",
             content.toRequestBody(offset = 0, byteCount = byteCount)
         )
-        return UploadResult(0)
+        return UploadResult(emptyArray())
     }
 
     override suspend fun cancelUploadSession(sessionUrl: String): Boolean {

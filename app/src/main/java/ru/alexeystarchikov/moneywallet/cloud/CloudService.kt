@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
+import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 
 interface CloudService {
     val isRegistered: Boolean
@@ -12,6 +12,6 @@ interface CloudService {
     suspend fun unregister(deviceName: String): Boolean
     suspend fun sendTransaction(subscriber: String, filename: String, content: String)
     fun getTransactions(subscriber: String): Flow<ByteArray>
-    suspend fun getQuota(): Quota
+    suspend fun getQuota(): QuotaInfo
     val isNetworkEnabled: Boolean
 }

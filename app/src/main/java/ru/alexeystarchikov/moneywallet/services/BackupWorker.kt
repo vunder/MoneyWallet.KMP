@@ -13,20 +13,37 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
-import androidx.work.*
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
-import ru.alexeystarchikov.moneywallet.cloud.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -36,7 +53,9 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import kotlin.math.min
@@ -149,7 +168,7 @@ class BackupWorker @AssistedInject constructor(
                 finishWithError(wdb, work, "createUploadSession", e)
                 return Result.retry()
             }
-            uploadUrl = uploadSession.uploadUrl
+            uploadUrl = uploadSession.url
             //Uploading data by SESSION_PART_SIZE
             file.inputStream().use { inputStream ->
                 var position = 0
@@ -162,7 +181,7 @@ class BackupWorker @AssistedInject constructor(
 
                     val uploadProgress = try {
                         wrapper.uploadBytesToSession(
-                            uploadSession.uploadUrl,
+                            uploadSession.url,
                             buffer,
                             position,
                             length,
@@ -171,7 +190,7 @@ class BackupWorker @AssistedInject constructor(
                     } catch (_: CancellationException) {
                         file.delete()
                         notificationManager?.cancel(notificationId)
-                        wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                        wrapper.cancelUploadSession(uploadSession.url)
                         finishWithError(wdb, work, "backup", "Task was cancelled")
                         Log.d("backup", "CancellationException during session upload")
                         return Result.failure(resultData)
@@ -186,7 +205,7 @@ class BackupWorker @AssistedInject constructor(
 //                            CrashesHelper.logError(e, properties, null)
                             file.delete()
                             finishWithError(wdb, work, "file-request.socket", e)
-                            wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                            wrapper.cancelUploadSession(uploadSession.url)
                             Result.retry()
                         } else {
                             continue
@@ -195,7 +214,7 @@ class BackupWorker @AssistedInject constructor(
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
                             errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                            wrapper.cancelUploadSession(uploadSession.uploadUrl)
+                            wrapper.cancelUploadSession(uploadSession.url)
                             if (e !is UnknownHostException && e !is ConnectException) {
                                 val properties = hashMapOf("Source" to "Send part io exception")
                                 CrashesHelper.logError(e, properties)
@@ -207,10 +226,10 @@ class BackupWorker @AssistedInject constructor(
                             continue
                         }
                     }
-                    if (uploadProgress.nextExpectedRanges.isEmpty()) {
+                    if (uploadProgress.x.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
-                        val chunks = uploadProgress.nextExpectedRanges[0].split("-".toRegex()).map {
+                        val chunks = uploadProgress.x[0].split("-".toRegex()).map {
                             it.toIntOrNull() ?: -1
                         }
                         position = chunks[0]

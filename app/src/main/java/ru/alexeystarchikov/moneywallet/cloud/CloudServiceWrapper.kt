@@ -9,6 +9,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
+import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Item
 import ru.alexeystarchikov.moneywallet.dagger.App
@@ -182,8 +184,8 @@ class CloudServiceWrapper(
             }
         }
 
-    override suspend fun getQuota(): Quota =
-        wrapper.getQuota()
+    override suspend fun getQuota(): QuotaInfo =
+        wrapper.getQuota().let { QuotaInfo(it.total, it.used) }
 
     override val isNetworkEnabled: Boolean
         get() {

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.cloud
+package ru.alexeystarchikov.moneywallet.cloud.onedrive
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -20,11 +20,15 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Url
+import ru.alexeystarchikov.moneywallet.cloud.CloudFileUploader
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
+import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
+import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
+import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Drive
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Folder
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Item
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.ItemsWrapper
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Quota
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadProgress
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -36,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.readString
  */
 class OneDriveApiWrapper(
     var authHeader: String = ""
-) {
+): CloudFileUploader {
     private interface OneDriveRestApi {
         @GET("drive")
         suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive
@@ -122,9 +126,9 @@ class OneDriveApiWrapper(
     }
     private val service: OneDriveRestApi
 
-    suspend fun getQuota(): Quota {
+    override suspend fun getQuota(): QuotaInfo {
         val drive = service.getDrive(authHeader)
-        return drive.quota
+        return QuotaInfo(drive.quota.total, drive.quota.used)
     }
 
     suspend fun getItemByPath(path: String): Item? =
@@ -200,8 +204,8 @@ class OneDriveApiWrapper(
         return response.body()?.readByteArray()
     }
 
-    suspend fun createUploadSession(path: String, filename: String): UploadSession {
-        return service.createUploadSession(
+    override suspend fun createUploadSession(path: String, filename: String): UploadUrl {
+        val session = service.createUploadSession(
             authHeader,
             "$path/$filename",
             ("{\n" +
@@ -212,26 +216,28 @@ class OneDriveApiWrapper(
                     "  }\n" +
                     "}").toRequestBody("application/json".toMediaType())
         )
+        return UploadUrl(session.uploadUrl)
     }
 
-    suspend fun uploadBytesToSession(
+    override suspend fun uploadBytesToSession(
         sessionUrl: String,
         content: ByteArray,
         offset: Int,
         byteCount: Int,
         totalCount: Int
-    ): UploadProgress {
-        return service.uploadBytesToSession(
+    ): UploadResult {
+        val progress = service.uploadBytesToSession(
             authHeader,
             sessionUrl,
             byteCount,
             "bytes $offset-${offset + byteCount - 1}/$totalCount",
             content.toRequestBody(offset = 0, byteCount = byteCount)
         )
+        return UploadResult(progress.nextExpectedRanges)
     }
 
-    suspend fun cancelUploadSession(uploadUrl: String): Boolean {
-        val response = service.deleteUploadSession(uploadUrl)
+    override suspend fun cancelUploadSession(sessionUrl: String): Boolean {
+        val response = service.deleteUploadSession(sessionUrl)
         return response.code() == 204
     }
 
@@ -306,5 +312,3 @@ class OneDriveApiWrapper(
         private const val BASE_URL = "https://graph.microsoft.com/v1.0/"
     }
 }
-
-class UnauthorizedException : Exception()
