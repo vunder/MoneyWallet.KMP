@@ -3,49 +3,41 @@ package ru.alexeystarchikov.moneywallet.dagger.modules
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.scopes.ViewModelScoped
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Named
-import javax.inject.Singleton
 
-@InstallIn(SingletonComponent::class)
+@InstallIn(ViewModelComponent::class)
 @Module
 class CloudBackupModule {
     @Provides
-    @Singleton
-    @Named("OneDriveStorage")
-    fun provideSyncAuthWrapper(): AuthLayerWrapper =
+    @ViewModelScoped
+    @Named("OneDriveStorageAL")
+    fun provideOneDriveAuthWrapper(): AuthLayerWrapper =
         MSALWrapperImpl(
-            "SyncMSALWrapper",
-            arrayOf(
-                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-            )
+            "OneDriveStorageALWrapper",
+            arrayOf("files.readwrite")
         )
 
     @Provides
-    @Singleton
-    @Named("YandexDiskStorage")
-    fun provideYALWrapper(): AuthLayerWrapper =
-        YALWrapperImpl(
-            arrayOf(
-                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-            )
-        )
+    @ViewModelScoped
+    @Named("YandexDiskStorageAL")
+    fun provideYandexAuthWrapper(): AuthLayerWrapper =
+        YALWrapperImpl(emptyArray())
 
     @Provides
-    @Singleton
+    @ViewModelScoped
     @Named("GenericCloudStorage")
     fun provideGenericSyncAuthWrapper(
         preferenceAccessor: PreferenceAccessor,
-        @Named("Sync")
+        @Named("OneDriveStorageAL")
         msal: AuthLayerWrapper,
-        @Named("YSync")
+        @Named("YandexDiskStorageAL")
         yal: AuthLayerWrapper
     ): AuthLayerWrapper =
         GenericALWrapperImpl(preferenceAccessor, msal, yal)
