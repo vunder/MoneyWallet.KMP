@@ -39,9 +39,9 @@ class BillingHelper(
 
     private fun createRuStoreBilling(startPurchase: Boolean = true) {
         _client = RuStoreBillingClientFactory.create(
-            activity,
-            "278490047",
-            "mwapp",
+            context = activity,
+            consoleApplicationId = "278490047",
+            deeplinkScheme = "mwapp",
             externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_BillingHelper") },
             debugLogs = true
         )
@@ -56,6 +56,7 @@ class BillingHelper(
                     launchRuStoreBilling()
                 } else {
                     raiseListener(false)
+                    _client = null
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->
@@ -73,6 +74,7 @@ class BillingHelper(
                     if (throwable is RuStoreException)
                         throwable.resolveForBilling(activity)
                 }
+                _client = null
             }
     }
 
@@ -120,7 +122,9 @@ class BillingHelper(
                     is PaymentResult.InvalidPaymentState ->
                         // при завершении оплаты отсутствует состояние
                         error("Unknown payment state")
+
                 }
+                _client = null
             }
             ?.addOnFailureListener { throwable: Throwable ->
                 CrashesHelper.logError(
@@ -131,6 +135,7 @@ class BillingHelper(
                 raiseListener(false)
                 if (throwable is RuStoreException)
                     throwable.resolveForBilling(activity)
+                _client = null
             }
 
     private fun payComplete() = raiseListener(true)
@@ -138,11 +143,13 @@ class BillingHelper(
     private fun error(message: String) {
         showErrorHandler?.let {
             it(message)
-        } ?: Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
+        } ?: run {
+            Snackbar.make(
+                activity.findViewById<View>(android.R.id.content).rootView,
+                message,
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
         raiseListener(false)
     }
 

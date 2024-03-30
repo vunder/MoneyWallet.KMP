@@ -45,10 +45,12 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(true) {
         billingHelper.showErrorHandler = { errorMessage ->
+            snackbarHostState.currentSnackbarData?.dismiss()
             scope.launch {
                 snackbarHostState.showSnackbar(
                     message = errorMessage,
-                    duration = SnackbarDuration.Long
+                    duration = SnackbarDuration.Long,
+                    withDismissAction = true
                 )
             }
         }
