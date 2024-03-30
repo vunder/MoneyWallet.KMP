@@ -1404,14 +1404,16 @@ class TransactionEditViewModel @Inject constructor(
                     mDatabase,
                     otherScheduledTransaction,
                     scheduledSplits,
-                    editMode
+                    editMode,
+                    increaseTime = false
                 )
                 if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
                     scheduledTransaction.updateHistory(
                         mDatabase,
                         otherScheduledTransaction,
                         scheduledSplits,
-                        ScheduleEditHistory.NothingToExecute
+                        ScheduleEditHistory.NothingToExecute,
+                        increaseTime = true
                     )
                 }
             }
