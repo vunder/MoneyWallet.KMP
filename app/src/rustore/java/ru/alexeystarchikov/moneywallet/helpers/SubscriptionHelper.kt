@@ -53,7 +53,7 @@ class SubscriptionHelper(
     fun launchBilling(activity: Activity, onError: (String) -> Unit) =
         createRuStoreBilling(activity, onError)
 
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {}
+    fun onActivityResult(requestCode: Int, data: Intent?) {}
 
     fun onNewIntent(intent: Intent?) = _client?.onNewIntent(intent)
 
@@ -64,16 +64,18 @@ class SubscriptionHelper(
         onError: (String) -> Unit
     ) {
         _client = RuStoreBillingClientFactory.create(
-            activity,
-            "278490047",
-            "mwapp",
+            context = activity,
+            consoleApplicationId = "278490047",
+            deeplinkScheme = "mwapp",
             externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_SubscriptionHelper") },
-            debugLogs = true
+            debugLogs = true,
+            themeProvider = null
         )
         _client?.purchases?.getPurchases()
             ?.addOnSuccessListener { purchases: List<Purchase> ->
                 val purchase = purchases
-                    .filter { it.productId == SyncInfo.SUBSCRIPTION_ID }
+                    .filter { (it.purchaseState == PurchaseState.CONFIRMED || it.purchaseState == PurchaseState.PAID)
+                            && it.productId == SyncInfo.SUBSCRIPTION_ID }
                     .sortedByDescending { it.purchaseTime }
                     .firstOrNull()
                 val monthAgo = Calendar.getInstance(Locale.getDefault()).apply {
@@ -96,6 +98,7 @@ class SubscriptionHelper(
                         purchase.developerPayload,
                         purchase.subscriptionToken
                     )
+                    _client = null
                 } else {
                     launchRuStoreBilling(activity, onError)
                 }
@@ -114,6 +117,7 @@ class SubscriptionHelper(
                     if (throwable is RuStoreException)
                         throwable.resolveForBilling(activity)
                 }
+                _client = null
                 errorHandler?.invoke()
             }
     }
@@ -123,7 +127,7 @@ class SubscriptionHelper(
             productId = SyncInfo.SUBSCRIPTION_ID,
             orderId = UUID.randomUUID().toString(),
             quantity = 1,
-            developerPayload = "{anyAppInnerId: '123'}"
+            developerPayload = "{anyAppInnerId: '123', foo: '1'}"
         )
             ?.addOnSuccessListener { paymentResult: PaymentResult ->
                 when (paymentResult) {
@@ -167,7 +171,10 @@ class SubscriptionHelper(
                         onResult( "Purchase cancelled id=${paymentResult.purchaseId}")
 
                     is PaymentResult.Failure -> {
-                        onResult("Payment failure with code=${paymentResult.errorCode}")
+                        when (paymentResult.errorCode) {
+                            40012 -> onResult("Subscription already purchased")
+                            else -> onResult("Payment failure with code=${paymentResult.errorCode}")
+                        }
 
                         val properties =
                             hashMapOf<String, String>().apply {
@@ -189,24 +196,18 @@ class SubscriptionHelper(
                         // при завершении оплаты отсутствует состояние
                         onResult( "Unknown payment state")
                 }
+                _client = null
             }
-
-        try {
-            _client?.purchases?.purchaseProduct(
-                productId = PreferencesHelper.PRO_VERSION,
-                orderId = UUID.randomUUID().toString(),
-                quantity = 1,
-                developerPayload = "{anyAppInnerId: '123'}"
-            )
-        } catch (e: Throwable) {
-            CrashesHelper.logError(
-                e,
-                "SubscriptionHelper.createRuStoreBilling launchRuStoreBilling RuStoreBillingClient.purchases.purchaseProduct"
-            )
-            if (e is RuStoreException)
-                e.resolveForBilling(activity)
-            errorHandler?.invoke()
-        }
+            ?.addOnFailureListener { throwable: Throwable ->
+                CrashesHelper.logError(
+                    throwable,
+                    "SubscriptionHelper.launchRuStoreBilling RuStoreBillingClient.purchases.purchaseProduct"
+                )
+                onResult("Exception while purchasing subscription: ${throwable.message}")
+                if (throwable is RuStoreException)
+                    throwable.resolveForBilling(activity)
+                _client = null
+            }
     }
 
     private fun payComplete(

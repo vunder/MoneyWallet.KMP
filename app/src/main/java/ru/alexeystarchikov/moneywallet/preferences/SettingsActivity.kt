@@ -89,12 +89,14 @@ class SettingsActivity :
         super.onNewIntent(intent)
 
         billingHelper?.onNewIntent(intent)
+        subscriptionHelper?.onNewIntent(intent)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
         billingHelper?.onActivityResult(requestCode, data)
+        subscriptionHelper?.onActivityResult(requestCode, data)
     }
 
     @Composable

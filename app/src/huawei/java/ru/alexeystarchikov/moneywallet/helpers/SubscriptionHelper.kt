@@ -202,7 +202,7 @@ class SubscriptionHelper(
         }
     }
 
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    fun onActivityResult(requestCode: Int, data: Intent?) {
         Log.d("HMS", data?.extras?.keySet()?.joinToString(",") { "$it=${data.extras?.get(it)}" }
             ?: "")
 
@@ -252,6 +252,10 @@ class SubscriptionHelper(
             //After correct Huawei sign-in re-starting payment flow
             launchBilling(weakActivity?.get()!!) {}
         }
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+    fun onNewIntent(intent: Intent?) {
     }
 
     override fun close() {

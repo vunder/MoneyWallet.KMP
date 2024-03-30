@@ -21,8 +21,11 @@ class BillingHelper(
     private var _client: RuStoreBillingClient? = null
     private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
 
+    var showErrorHandler: ((String) -> Unit)? = null
+
     fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
+        showErrorHandler = null
         return this
     }
 
@@ -36,9 +39,9 @@ class BillingHelper(
 
     private fun createRuStoreBilling(startPurchase: Boolean = true) {
         _client = RuStoreBillingClientFactory.create(
-            activity,
-            "278490047",
-            "mwapp",
+            context = activity,
+            consoleApplicationId = "278490047",
+            deeplinkScheme = "mwapp",
             externalPaymentLoggerFactory = { tag -> PaymentLogger("${tag}_BillingHelper") },
             debugLogs = true
         )
@@ -53,6 +56,7 @@ class BillingHelper(
                     launchRuStoreBilling()
                 } else {
                     raiseListener(false)
+                    _client = null
                 }
             }
             ?.addOnFailureListener { throwable: Throwable ->
@@ -70,6 +74,7 @@ class BillingHelper(
                     if (throwable is RuStoreException)
                         throwable.resolveForBilling(activity)
                 }
+                _client = null
             }
     }
 
@@ -117,7 +122,9 @@ class BillingHelper(
                     is PaymentResult.InvalidPaymentState ->
                         // при завершении оплаты отсутствует состояние
                         error("Unknown payment state")
+
                 }
+                _client = null
             }
             ?.addOnFailureListener { throwable: Throwable ->
                 CrashesHelper.logError(
@@ -128,16 +135,21 @@ class BillingHelper(
                 raiseListener(false)
                 if (throwable is RuStoreException)
                     throwable.resolveForBilling(activity)
+                _client = null
             }
 
     private fun payComplete() = raiseListener(true)
 
     private fun error(message: String) {
-        Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
+        showErrorHandler?.let {
+            it(message)
+        } ?: run {
+            Snackbar.make(
+                activity.findViewById<View>(android.R.id.content).rootView,
+                message,
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
         raiseListener(false)
     }
 

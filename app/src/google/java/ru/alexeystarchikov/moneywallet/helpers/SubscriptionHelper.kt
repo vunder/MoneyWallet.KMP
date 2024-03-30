@@ -158,7 +158,11 @@ class SubscriptionHelper(
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    fun onActivityResult(requestCode: Int, data: Intent?) {
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+    fun onNewIntent(intent: Intent?) {
     }
 
     private fun querySkuDetails(activity: Activity) {
