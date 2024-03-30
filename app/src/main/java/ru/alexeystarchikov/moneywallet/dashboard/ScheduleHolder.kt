@@ -33,15 +33,17 @@ class ScheduleHolder(
         }
         val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime()}
 
-        val days = TimeUnit.DAYS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt()
+        val daysInt = TimeUnit.DAYS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt()
+        val hours = TimeUnit.HOURS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt() + 1
+        val days = hours / 24.0
         mBinding.highlight.setBackgroundColor(
             ContextCompat.getColor(
                 itemView.context,
-                if (days < 0)
+                if (daysInt < 0)
                     R.color.amountNegative
-                else if (days == 0)
+                else if (daysInt < 1)
                     R.color.today
-                else if (days <= 2)
+                else if (daysInt <= 2)
                     R.color.amountPositive
                 else
                     R.color.transparent
@@ -52,15 +54,15 @@ class ScheduleHolder(
             days < -2 ->
                 // %d days expired
                 itemView.context.getString(R.string.notifications_schedule_reminder_days_ago, abs(days))
-            days == -2 ->
+            days < -1 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_day_before_yesterday)
-            days == -1 ->
+            days < 0 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_yesterday)
-            days == 0 ->
+            days < 1 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_today)
-            days == 1 ->
+            days < 2 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_tomorrow)
-            days == 2 ->
+            days < 3 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_day_after_tomorrow)
             else ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_days_later, days)

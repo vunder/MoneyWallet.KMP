@@ -1406,7 +1406,7 @@ class TransactionEditViewModel @Inject constructor(
                     scheduledSplits,
                     editMode
                 )
-                if (scheduledTransaction.isNothingToExecute()) {
+                if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
                     scheduledTransaction.updateHistory(
                         mDatabase,
                         otherScheduledTransaction,
