@@ -105,7 +105,7 @@ class LicenseServiceImpl(
                 if (purchases.isNotEmpty()) {
                     val purchase = purchases
                         .sortedByDescending { it.purchaseTime }
-                        .firstOrNull { p -> p.productId == productId }
+                        .firstOrNull { it.productId == productId }
                     // CONFIRMED state is necessary for non-consumable purchases
                     val purchaseResult =
                         if (purchase?.purchaseState == PurchaseState.CONFIRMED || purchase?.purchaseState == PurchaseState.PAID)
@@ -120,6 +120,7 @@ class LicenseServiceImpl(
                         channel.send(null)
                     }
                 }
+                _client = null
             }
             ?.addOnFailureListener { throwable: Throwable ->
                 if (throwable is RuStoreNotInstalledException) {
@@ -138,6 +139,7 @@ class LicenseServiceImpl(
                 CoroutineScope(Dispatchers.IO).launch {
                     channel.send(null)
                 }
+                _client = null
             }
 
         return channel.receive()
