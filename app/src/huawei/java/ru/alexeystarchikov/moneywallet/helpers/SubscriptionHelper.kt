@@ -254,6 +254,10 @@ class SubscriptionHelper(
         }
     }
 
+    @Suppress("UNUSED_PARAMETER")
+    fun onNewIntent(intent: Intent?) {
+    }
+
     override fun close() {
         weakActivity?.clear()
         weakActivity = null

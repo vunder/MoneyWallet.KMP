@@ -161,6 +161,10 @@ class SubscriptionHelper(
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
     }
 
+    @Suppress("UNUSED_PARAMETER")
+    fun onNewIntent(intent: Intent?) {
+    }
+
     private fun querySkuDetails(activity: Activity) {
         val queryProductDetailsParams =
             QueryProductDetailsParams.newBuilder()
