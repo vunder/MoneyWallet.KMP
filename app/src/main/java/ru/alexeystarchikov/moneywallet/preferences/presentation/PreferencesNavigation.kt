@@ -79,7 +79,7 @@ fun PreferencesNavigation(
     val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
     val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
     val billingHelper = LocalBillingHelper.current
-    val snackbarHostStae = LocalSnackbarHostState.current
+    val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
 
@@ -143,7 +143,7 @@ fun PreferencesNavigation(
                     PreferenceScreen.Purchase -> {
                         if (viewModel.isProVersionValue)
                             coroutineScope.launch {
-                                snackbarHostStae.showSnackbar("Already bought this")
+                                snackbarHostState.showSnackbar("Already bought this")
                             }
                         else
                             billingHelper.purchaseProVersion()

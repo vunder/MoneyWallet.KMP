@@ -25,8 +25,11 @@ class BillingHelper(
     private var googleBillingClient: BillingClient? = null
     private val googleSkuDetailsMap: MutableMap<String, ProductDetails> = HashMap()
 
+    var showErrorHandler: ((String) -> Unit)? = null
+
     fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
+        showErrorHandler = null
         return this
     }
 
@@ -207,7 +210,9 @@ class BillingHelper(
     }
 
     private fun error(message: String) {
-        Snackbar.make(
+        showErrorHandler?.let {
+            it(message)
+        } ?: Snackbar.make(
             activity.findViewById<View>(android.R.id.content).rootView,
             message,
             Snackbar.LENGTH_LONG

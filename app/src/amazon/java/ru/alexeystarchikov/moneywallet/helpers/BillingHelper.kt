@@ -16,8 +16,11 @@ class BillingHelper(
 ) : PurchasingListener {
     private var purchaseListener: ((purchased: Boolean) -> Unit)? = null
 
+    var showErrorHandler: ((String) -> Unit)? = null
+
     fun setOnPurchaseListener(listener: ((purchased: Boolean) -> Unit)?): BillingHelper {
         purchaseListener = listener
+        showErrorHandler = null
         return this
     }
 
@@ -64,7 +67,9 @@ class BillingHelper(
     }
 
     private fun showError(message: String) {
-        Snackbar.make(
+        showErrorHandler?.let {
+            it(message)
+        } ?: Snackbar.make(
             activity.findViewById<View>(android.R.id.content).rootView,
             message,
             Snackbar.LENGTH_LONG
