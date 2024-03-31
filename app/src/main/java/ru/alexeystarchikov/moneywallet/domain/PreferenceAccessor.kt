@@ -71,6 +71,8 @@ interface PreferenceAccessor {
     val autoBackupFlow: Flow<Boolean>
     var autoBackupPeriod: String
     val autoBackupPeriodFlow: Flow<String>
+    var autoBackupAuthProvider: AuthProvider
+    val autoBackupAuthProviderFlow: Flow<AuthProvider>
     var autoRunDatabaseCheck: Boolean
     val autoRunDatabaseCheckFlow: Flow<Boolean>
     var resetDatabaseSettings: String?

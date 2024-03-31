@@ -7,7 +7,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
+import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SharedDataPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 
 @Module
@@ -17,4 +19,9 @@ class ViewModelScopedModule {
     @ViewModelScoped
     fun provideSharedDataPreferenceAccessor(@ApplicationContext context: Context): SharedDataPreferenceAccessor =
         SharedDataPreferenceAccessorImpl(context)
+
+    @Provides
+    @ViewModelScoped
+    fun provideDatabasePreferenceAccessor(@ApplicationContext context: Context): DatabasePreferenceAccessor =
+        DatabasePreferenceAccessorImpl(context)
 }
