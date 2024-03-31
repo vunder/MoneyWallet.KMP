@@ -31,38 +31,46 @@ class ScheduleHolder(
             time = transaction.transaction.nextPayDate
             resetTime()
         }
-        val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime()}
+        val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
 
-        val daysInt = TimeUnit.DAYS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt()
-        val hours = TimeUnit.HOURS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt() + 1
-        val days = hours / 24.0
         mBinding.highlight.setBackgroundColor(
             ContextCompat.getColor(
                 itemView.context,
-                if (daysInt < 0)
+                if (calendar < todayCalendar)
                     R.color.amountNegative
-                else if (daysInt < 1)
+                else if (calendar == todayCalendar)
                     R.color.today
-                else if (daysInt <= 2)
-                    R.color.amountPositive
-                else
-                    R.color.transparent
+                else {
+                    val c = Calendar.getInstance(Locale.getDefault()).apply {
+                        time = transaction.transaction.nextPayDate
+                        resetTime()
+                        add(Calendar.DATE, 2)
+                    }
+                    if (calendar <= c)
+                        R.color.amountPositive
+                    else
+                        R.color.transparent
+                }
             )
         )
 
+        val days = TimeUnit.DAYS.convert(
+            calendar.timeInMillis - todayCalendar.timeInMillis + 1,
+            TimeUnit.MILLISECONDS
+        ).toInt()
         mBinding.highlight.text = when {
             days < -2 ->
                 // %d days expired
                 itemView.context.getString(R.string.notifications_schedule_reminder_days_ago, abs(days))
-            days < -1 ->
+            days == -2 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_day_before_yesterday)
-            days < 0 ->
+            days == -1 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_yesterday)
-            days < 1 ->
+            days == 0 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_today)
-            days < 2 ->
+            days == 1 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_tomorrow)
-            days < 3 ->
+            days == 2 ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_day_after_tomorrow)
             else ->
                 itemView.context.getString(R.string.notifications_schedule_reminder_days_later, days)
@@ -127,10 +135,12 @@ class ScheduleHolder(
                     mBinding.scheduleCategory.text = transaction.category?.fullName
                     mBinding.scheduleCategory.visibility = View.VISIBLE
                 }
+
                 transaction.hasSplits -> {
                     mBinding.scheduleCategory.setText(R.string.has_splits_text)
                     mBinding.scheduleCategory.visibility = View.VISIBLE
                 }
+
                 else -> {
                     mBinding.scheduleCategory.visibility = View.GONE
                 }
@@ -140,10 +150,12 @@ class ScheduleHolder(
                     mBinding.scheduleProject.text = transaction.project?.fullName
                     mBinding.scheduleProject.visibility = View.VISIBLE
                 }
+
                 transaction.hasSplits -> {
                     mBinding.scheduleProject.setText(R.string.has_splits_text)
                     mBinding.scheduleProject.visibility = View.VISIBLE
                 }
+
                 else -> {
                     mBinding.scheduleProject.visibility = View.GONE
                 }
