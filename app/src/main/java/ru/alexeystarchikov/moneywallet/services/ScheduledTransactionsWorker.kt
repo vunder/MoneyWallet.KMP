@@ -91,7 +91,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val schedules = database.scheduledTransactionDao.schedule
         for (scheduledTransaction in schedules) {
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
-            val id = scheduledTransaction.execute(applicationContext, database)
+            val id = scheduledTransaction.execute(applicationContext, database, automatically = true)
             val transactionNotification = toNotification(database, database.transactionDao[id])!!
             if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
                 val newTransaction = toTransactionModel(transactionNotification)

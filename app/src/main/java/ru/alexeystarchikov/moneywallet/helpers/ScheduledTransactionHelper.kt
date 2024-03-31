@@ -18,7 +18,8 @@ fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase
 fun ScheduledTransaction.execute(
     context: Context,
     database: MoneyWalletDatabase,
-    sync: Boolean = false
+    sync: Boolean = false,
+    automatically: Boolean = false
 ): UUID {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val otherTransaction =
@@ -32,13 +33,23 @@ fun ScheduledTransaction.execute(
         sync
     )
     //Updating history
-    this.updateHistory(database, otherTransaction, scheduledSplits, ScheduleEditHistory.Execute)
+    this.updateHistory(
+        database,
+        otherTransaction,
+        scheduledSplits,
+        if (automatically) ScheduleEditHistory.ExecuteAutomatically else ScheduleEditHistory.Execute,
+        increaseTime = false
+    )
     if (this.isNothingToExecute()) {
         this.updateHistory(
             database,
             otherTransaction,
             scheduledSplits,
-            ScheduleEditHistory.NothingToExecute
+            if (automatically)
+                ScheduleEditHistory.NothingToExecuteAutomatically
+            else
+                ScheduleEditHistory.NothingToExecute,
+            increaseTime = true
         )
     }
     return id
@@ -48,14 +59,15 @@ fun ScheduledTransaction.updateHistory(
     database: MoneyWalletDatabase,
     otherModel: ScheduledTransaction?,
     scheduledSplits: List<ScheduledSplit?>,
-    editMode: ScheduleEditHistory?
+    editMode: ScheduleEditHistory?,
+    increaseTime: Boolean
 ) {
     val dao = database.historyScheduledTransactionDao
-    val historyScheduledTransaction = fromScheduledTransaction(this, editMode)
+    val historyScheduledTransaction = fromScheduledTransaction(this, editMode, increaseTime)
     if (historyScheduledTransaction != null) {
         dao.add(historyScheduledTransaction)
         if (otherModel != null) {
-            val otherHistoryScheduledTransaction = fromScheduledTransaction(otherModel, editMode)
+            val otherHistoryScheduledTransaction = fromScheduledTransaction(otherModel, editMode, increaseTime)
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
@@ -74,7 +86,7 @@ fun ScheduledTransaction.updateHistory(
 }
 
 fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
-    this.payedCount = this.payedCount + 1
+    this.payedCount += 1
     if (otherModel != null) {
         otherModel.payedCount = this.payedCount
     }

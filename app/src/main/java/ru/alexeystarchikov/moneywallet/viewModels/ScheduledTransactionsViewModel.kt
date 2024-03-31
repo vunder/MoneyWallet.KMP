@@ -90,14 +90,16 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 mDatabase,
                 transaction.otherTransaction,
                 scheduledSplits,
-                ScheduleEditHistory.Skip
+                ScheduleEditHistory.Skip,
+                increaseTime = false
             )
             if (transaction.transaction.isNothingToExecute()) {
                 transaction.transaction.updateHistory(
                     mDatabase,
                     transaction.otherTransaction,
                     scheduledSplits,
-                    ScheduleEditHistory.NothingToExecute
+                    ScheduleEditHistory.NothingToExecute,
+                    increaseTime = true
                 )
             }
             GlobalBus.post(
@@ -123,7 +125,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
             mDatabase,
             transaction.otherTransaction,
             scheduledSplits,
-            ScheduleEditHistory.Postpone
+            ScheduleEditHistory.Postpone,
+            increaseTime = false
         )
         GlobalBus.post(
             DataChangeNotification(
@@ -143,7 +146,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
             mDatabase,
             transaction.otherTransaction,
             scheduledSplits,
-            ScheduleEditHistory.Delete
+            ScheduleEditHistory.Delete,
+            increaseTime = false
         )
         GlobalBus.post(
             DataChangeNotification(

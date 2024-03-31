@@ -5,14 +5,21 @@ import java.util.*
 
 object HistoryScheduledTransactionFactory {
     @JvmStatic
-    fun fromScheduledTransaction(scheduledTransaction: ScheduledTransaction?,
-                                 editMode: ScheduleEditHistory?): HistoryScheduledTransaction? {
+    fun fromScheduledTransaction(
+        scheduledTransaction: ScheduledTransaction?,
+        editMode: ScheduleEditHistory?,
+        increaseTime: Boolean
+    ): HistoryScheduledTransaction? {
         if (scheduledTransaction == null) {
             return null
         }
         return HistoryScheduledTransaction().apply {
             this.editMode = editMode!!
-            processingDate = Calendar.getInstance(Locale.getDefault()).time
+            processingDate = Calendar.getInstance(Locale.getDefault())
+                .apply {
+                    if (increaseTime)
+                        add(Calendar.MILLISECOND, 1)
+                }.time
             parentId = scheduledTransaction.id
             receiverId = scheduledTransaction.receiverId
             date = scheduledTransaction.date

@@ -31,23 +31,33 @@ class ScheduleHolder(
             time = transaction.transaction.nextPayDate
             resetTime()
         }
-        val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime()}
+        val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
 
-        val days = TimeUnit.DAYS.convert(calendar.timeInMillis - todayCalendar.timeInMillis, TimeUnit.MILLISECONDS).toInt()
         mBinding.highlight.setBackgroundColor(
             ContextCompat.getColor(
                 itemView.context,
-                if (days < 0)
+                if (calendar < todayCalendar)
                     R.color.amountNegative
-                else if (days == 0)
+                else if (calendar == todayCalendar)
                     R.color.today
-                else if (days <= 2)
-                    R.color.amountPositive
-                else
-                    R.color.transparent
+                else {
+                    val c = Calendar.getInstance(Locale.getDefault()).apply {
+                        time = transaction.transaction.nextPayDate
+                        resetTime()
+                        add(Calendar.DATE, 2)
+                    }
+                    if (calendar <= c)
+                        R.color.amountPositive
+                    else
+                        R.color.transparent
+                }
             )
         )
 
+        val days = TimeUnit.DAYS.convert(
+            calendar.timeInMillis - todayCalendar.timeInMillis + 1,
+            TimeUnit.MILLISECONDS
+        ).toInt()
         mBinding.highlight.text = when {
             days < -2 ->
                 // %d days expired
@@ -125,10 +135,12 @@ class ScheduleHolder(
                     mBinding.scheduleCategory.text = transaction.category?.fullName
                     mBinding.scheduleCategory.visibility = View.VISIBLE
                 }
+
                 transaction.hasSplits -> {
                     mBinding.scheduleCategory.setText(R.string.has_splits_text)
                     mBinding.scheduleCategory.visibility = View.VISIBLE
                 }
+
                 else -> {
                     mBinding.scheduleCategory.visibility = View.GONE
                 }
@@ -138,10 +150,12 @@ class ScheduleHolder(
                     mBinding.scheduleProject.text = transaction.project?.fullName
                     mBinding.scheduleProject.visibility = View.VISIBLE
                 }
+
                 transaction.hasSplits -> {
                     mBinding.scheduleProject.setText(R.string.has_splits_text)
                     mBinding.scheduleProject.visibility = View.VISIBLE
                 }
+
                 else -> {
                     mBinding.scheduleProject.visibility = View.GONE
                 }
