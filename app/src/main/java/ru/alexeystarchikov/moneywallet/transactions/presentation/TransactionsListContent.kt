@@ -14,10 +14,14 @@ import java.util.UUID
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
-    onTransactionClick: (UUID) -> Unit
+    selectedItems: List<UUID>,
+    onItemClick: (UUID) -> Unit,
+    onItemLongClick: (UUID) -> Unit
 ) {
-    LazyColumn(modifier = Modifier
-        .fillMaxWidth()) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+    ) {
         items(
             count = transactions.itemCount,
             key = { transactions[it]?.id ?: UUID.randomUUID() }
@@ -25,8 +29,10 @@ fun TransactionsListContent(
             val transaction = transactions[index]!!
             TransactionListItem(
                 item = transaction,
-                onClick = { onTransactionClick(transaction.id) },
-                modifier = Modifier.padding(horizontal = 10.dp)
+                onClick = { onItemClick(transaction.id) },
+                onLongClick = { onItemLongClick(transaction.id) },
+                modifier = Modifier.padding(horizontal = 10.dp),
+                isSelected = selectedItems.contains(transaction.id)
             )
         }
         // transactions.loadState.refresh - FIRST LOAD
