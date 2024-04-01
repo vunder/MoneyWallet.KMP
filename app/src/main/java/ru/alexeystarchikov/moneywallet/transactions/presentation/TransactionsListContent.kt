@@ -12,8 +12,13 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import java.util.UUID
 
 @Composable
-fun TransactionsListContent(transactions: LazyPagingItems<TransactionUiModel>) {
-    LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+fun TransactionsListContent(
+    transactions: LazyPagingItems<TransactionUiModel>,
+    onTransactionClick: (UUID) -> Unit
+) {
+    LazyColumn(modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 8.dp)) {
         items(
             count = transactions.itemCount,
             key = { transactions[it]?.id ?: UUID.randomUUID() }
@@ -21,7 +26,7 @@ fun TransactionsListContent(transactions: LazyPagingItems<TransactionUiModel>) {
             val transaction = transactions[index]!!
             TransactionListItem(
                 item = transaction,
-                onClick = { }
+                onClick = { onTransactionClick(transaction.id) }
             )
         }
         // transactions.loadState.refresh - FIRST LOAD
