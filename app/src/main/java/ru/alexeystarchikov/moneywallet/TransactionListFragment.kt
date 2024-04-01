@@ -245,7 +245,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
 //                    }
 //                }
             launch {
-                mViewModel.getFilterPanelText().collect { (amountText, count) ->
+                mViewModel.getFilterPanelTextOld().collect { (amountText, count) ->
                     val text = getString(
                         R.string.transactions_filter_total_sum,
                         amountText,

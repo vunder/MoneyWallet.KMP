@@ -21,12 +21,16 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
+import ru.alexeystarchikov.moneywallet.helpers.getId
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +44,7 @@ class TransactionsListViewModel @Inject constructor(
 ) : ViewModel() {
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
+    private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
 
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
@@ -122,7 +127,37 @@ class TransactionsListViewModel @Inject constructor(
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
 
-    fun getFilterPanelText() = commonParameters
+    val selectedAmountText = combine(
+        database.currencyRepo.mainCurrency,
+        _selectedIds
+    ) { currency, ids ->
+        val amount = database.transactionDao.sumTransactions(ids.map { it.toUUID() })
+        currency.amountToText(amount)
+    }
+
+    val filterPanelText = commonParameters
+        .filter { it.second.isNotBlank() || it.third.isNotNone }
+        .flatMapLatest {
+            combine(
+                database.currencyRepo.mainCurrency,
+                database.transactionDao.getReviewSum(
+                    it.first,
+                    it.second,
+                    it.third,
+                    applicationPrefsAccessor.yearlyDashboardValuesMonth
+                ),
+                database.transactionDao.getReviewCount(
+                    it.first,
+                    it.second,
+                    it.third,
+                    applicationPrefsAccessor.yearlyDashboardValuesMonth
+                )
+            ) { currency, amount, count ->
+                currency.amountToText(amount) to count
+            }
+        }
+
+    fun getFilterPanelTextOld() = commonParameters
         .filter { it.second.isNotBlank() || it.third.isNotNone }
         .flatMapLatest {
             combine(
@@ -162,7 +197,15 @@ class TransactionsListViewModel @Inject constructor(
         setFilter(TransactionFilterModeEnum.None)
     }
 
+    fun setSelectedIds(value: List<UUID>) {
+        savedStateHandle["selected_ids"] = value.map { it.asString() }
+    }
+
     fun hasSearchPattern() = _searchPattern.value.isNotBlank()
     fun getSearchPattern() = _searchPattern.value
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
+
+    val hasFilter = combine(_searchPattern, filter) { s, f ->
+        s.isNotBlank() || f != TransactionFilterModeEnum.None
+    }
 }

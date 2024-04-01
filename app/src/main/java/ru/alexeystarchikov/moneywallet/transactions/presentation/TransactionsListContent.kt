@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -16,12 +15,10 @@ fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
     selectedItems: List<UUID>,
     onItemClick: (UUID) -> Unit,
-    onItemLongClick: (UUID) -> Unit
+    onItemLongClick: (UUID) -> Unit,
+    modifier: Modifier
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
+    LazyColumn(modifier = modifier) {
         items(
             count = transactions.itemCount,
             key = { transactions[it]?.id ?: UUID.randomUUID() }
