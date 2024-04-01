@@ -9,6 +9,7 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -50,6 +52,7 @@ class TransactionsListViewModel @Inject constructor(
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
+    private val _forceUpdate = MutableStateFlow(0)
 
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
@@ -64,6 +67,7 @@ class TransactionsListViewModel @Inject constructor(
     ) { reviewType, pattern, filter -> Triple(reviewType, pattern, filter) }
 
     val transactions = commonParameters
+        .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
             val factory = database.transactionDao.getReviewTransactions(
                 it.first,
@@ -248,6 +252,7 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun removeLocationForSelected() {
+        var hasChanged = false
         for (transactionId in selectedIds.value) {
             if (database.transactionDao.hasLocation(transactionId)) {
                 val transaction = database.transactionDao[transactionId]
@@ -261,9 +266,12 @@ class TransactionsListViewModel @Inject constructor(
                     )
                 )
                 GlobalBus.post(DataChangeNotification("TransactionLocation", null))
+                hasChanged = true
             }
         }
 
         clearSelectedIds()
+        if (hasChanged)
+            _forceUpdate.update { it + 1 }
     }
 }
