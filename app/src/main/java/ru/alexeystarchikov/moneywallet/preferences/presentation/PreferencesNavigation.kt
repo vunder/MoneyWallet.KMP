@@ -58,11 +58,11 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.Shortc
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
@@ -290,7 +290,7 @@ fun PreferencesNavigation(
 
         dialog(
             route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
-            arguments = listOf(navArgument("accountId") {
+            arguments = listOf(navArgument("receiverId") {
                 type = NavType.StringType
                 nullable = true
             })
@@ -298,10 +298,16 @@ fun PreferencesNavigation(
             val receiversViewModel = hiltViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiver ->
-                shortcutEditViewModel.setReceiverId(receiver.id)
-                navController.popBackStack()
-            }
+
+            val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            SelectReceiverDialogContent(
+                receivers = receivers.toImmutableList(),
+                onQueryChange = { receiversViewModel.setQuery(it) },
+                onReceiverSelected = { receiver ->
+                    shortcutEditViewModel.setReceiverId(receiver.id)
+                    navController.popBackStack()
+                }
+            )
         }
 
         dialog(
@@ -323,7 +329,7 @@ fun PreferencesNavigation(
 
         dialog(
             route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
-            arguments = listOf(navArgument("accountId") {
+            arguments = listOf(navArgument("projectId") {
                 type = NavType.StringType
                 nullable = true
             })

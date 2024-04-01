@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,25 +29,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.UUID
-
-@Composable
-fun ReceiverSelectDialogContent(
-    viewModel: ReceiversViewModel,
-    onReceiverSelected: (Receiver) -> Unit
-) {
-    val receivers by viewModel.receivers.collectAsState(initial = emptyList())
-    ReceiverSelectDialogContentInternal(
-        receivers = receivers.toImmutableList(),
-        onQueryChange = { viewModel.setQuery(it) },
-        onReceiverSelected = onReceiverSelected
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReceiverSelectDialogContentInternal(
+fun SelectReceiverDialogContent(
     receivers: ImmutableList<Receiver>,
     onQueryChange: (String) -> Unit,
     onReceiverSelected: (Receiver) -> Unit
@@ -110,9 +95,9 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
 
 @PreviewLightDark
 @Composable
-private fun PreviewReceiverSelectDialogContentInternal() {
+private fun PreviewSelectReceiverDialogContent() {
     AppTheme {
-        ReceiverSelectDialogContentInternal(
+        SelectReceiverDialogContent(
             receivers = listOf(
                 Receiver(UUID.randomUUID(), "Name 1"),
                 Receiver(UUID.randomUUID(), "Name 2"),

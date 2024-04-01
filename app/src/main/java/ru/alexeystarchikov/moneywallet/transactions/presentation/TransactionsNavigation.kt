@@ -12,9 +12,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -83,10 +84,16 @@ fun TransactionsNavigation(
                 }
             } else {
                 val receiversViewModel = hiltViewModel<ReceiversViewModel>()
-                ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiver ->
-                    selectedReceiver = receiver
-                    confirmationDialog = true
-                }
+                val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+
+                SelectReceiverDialogContent(
+                    receivers = receivers.toImmutableList(),
+                    onQueryChange = { receiversViewModel.setQuery(it) },
+                    onReceiverSelected = { receiver ->
+                        selectedReceiver = receiver
+                        confirmationDialog = true
+                    }
+                )
             }
         }
 
