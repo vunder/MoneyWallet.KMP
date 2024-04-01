@@ -77,7 +77,7 @@ fun DatabaseBackupPreferencesContent() {
                 isDialogShown = false
                 if (it == 0) {
                     coroutineScope.launch {
-                        backupToOneDrive(viewModel, activity)
+                        backupToCloudStorage(viewModel, activity)
                     }
                 } else {
                     backupToOtherApp(activity, viewModel.database)
@@ -257,11 +257,11 @@ fun AutoBackupPeriodComponent(
     )
 }
 
-private suspend fun backupToOneDrive(
+private suspend fun backupToCloudStorage(
     viewModel: DatabasePreferencesViewModel,
     activity: Activity
 ) {
-    if (viewModel.initOneDrive(activity)) {
+    if (viewModel.initCloudStorage(activity)) {
         viewModel.launchDatabaseBackup(activity)
     }
 }

@@ -53,8 +53,7 @@ enum class DaysEnum(val days: Int) {
 @HiltViewModel
 class DatabasePreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
-    @Named("OneDrive")
-    private val authenticator: AuthLayerWrapper,
+    @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
     workDb: WorkDatabase
 ) : ViewModel() {
@@ -109,7 +108,7 @@ class DatabasePreferencesViewModel @Inject constructor(
             }
         }
 
-    suspend fun initOneDrive(activity: Activity): Boolean {
+    suspend fun initCloudStorage(activity: Activity): Boolean {
         val channel = Channel<Boolean>()
         authenticator.initialize(activity, true)
         CoroutineScope(Dispatchers.IO + Job()).launch {

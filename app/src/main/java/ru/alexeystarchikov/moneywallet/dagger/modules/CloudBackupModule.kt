@@ -43,7 +43,7 @@ class CloudBackupModule {
     @Singleton
     @Named("GenericCloudStorageAuthenticator")
     fun provideGenericCloudStorageAuthWrapper(
-        preferenceAccessor: PreferenceAccessor,
+        preferenceAccessor: DatabasePreferenceAccessor,
         @Named("OneDriveStorageAL")
         msal: AuthLayerWrapper,
         @Named("YandexDiskStorageAL")

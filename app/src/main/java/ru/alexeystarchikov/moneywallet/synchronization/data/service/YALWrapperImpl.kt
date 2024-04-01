@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.yandex.authsdk.YandexAuthLoginOptions
@@ -123,7 +123,7 @@ class YALWrapperImpl(
             return
         }
         clearToken()
-        if (context !is AppCompatActivity) {
+        if (context !is FragmentActivity) {
             updateState(AuthState.NeedToSignIn)
             return
         }
@@ -206,7 +206,7 @@ class YALWrapperImpl(
     ): Boolean {
         val channel = Channel<YandexAuthToken?>()
         val yandexAuthContract = YandexAuthContract(emptySet())// scopes.toSet())
-        val contract = (activity as AppCompatActivity).activityResultRegistry.register(
+        val contract = (activity as FragmentActivity).activityResultRegistry.register(
             "YandexAuthContract",
             yandexAuthContract
         ) { channel.trySend(it) }
