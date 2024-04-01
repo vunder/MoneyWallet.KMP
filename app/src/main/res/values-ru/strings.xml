@@ -179,7 +179,7 @@
     <string name="prefs_app_description">Общие настройки приложений</string>
     <string name="prefs_database_backup_select_target_title">Отправить архив базы данных в…</string>
     <string-array name="prefs_database_backup_target">
-        <item>OneDrive</item>
+        <item>облачное хранилище</item>
         <item>другое приложение…</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Автоматическая архивация</string>

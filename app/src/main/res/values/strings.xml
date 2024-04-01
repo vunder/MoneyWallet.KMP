@@ -274,7 +274,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_shared_data_description">Sharing data via cloud</string>
     <string name="prefs_database_backup_select_target_title">Send database backup to…</string>
     <string-array name="prefs_database_backup_target">
-        <item>OneDrive</item>
+        <item>cloud storage</item>
         <item>other application…</item>
     </string-array>
     <string name="prefs_database_backup_auto_backup">Automatically back up</string>

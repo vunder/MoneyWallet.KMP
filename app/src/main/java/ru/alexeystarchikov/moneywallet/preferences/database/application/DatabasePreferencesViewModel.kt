@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
@@ -72,6 +73,20 @@ class DatabasePreferencesViewModel @Inject constructor(
 
     fun setAutoBackup(value: Boolean) {
         preferenceAccessor.autoBackup = value
+    }
+
+    val isRussian get() = preferenceAccessor.isRussian
+
+    val authProvider
+        get() = preferenceAccessor.autoBackupAuthProviderFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.autoBackupAuthProvider
+            )
+
+    fun setAuthProvider(value: AuthProvider) {
+        preferenceAccessor.autoBackupAuthProvider = value
     }
 
     val autoBackupPeriod
