@@ -3,16 +3,21 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 
 @Composable
@@ -58,9 +63,30 @@ fun TransactionsNavigation(
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
 
-            ChangeReceiverDialog {
-                transactionsViewModel.changeReceiverForSelected(it)
+            if (confirmationDialog) {
+                if (selectedReceiver == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeReceiverDialog(
+                        name = selectedReceiver!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeReceiverForSelected(selectedReceiver!!.id)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+                ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiver ->
+                    selectedReceiver = receiver
+                    confirmationDialog = true
+                }
             }
         }
 

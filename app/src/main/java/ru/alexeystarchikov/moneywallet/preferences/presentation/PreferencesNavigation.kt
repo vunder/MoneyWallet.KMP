@@ -298,8 +298,8 @@ fun PreferencesNavigation(
             val receiversViewModel = hiltViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiverId ->
-                shortcutEditViewModel.setReceiverId(receiverId)
+            ReceiverSelectDialogContent(viewModel = receiversViewModel) { receiver ->
+                shortcutEditViewModel.setReceiverId(receiver.id)
                 navController.popBackStack()
             }
         }

@@ -36,7 +36,7 @@ import java.util.UUID
 @Composable
 fun ReceiverSelectDialogContent(
     viewModel: ReceiversViewModel,
-    onReceiverSelected: (UUID) -> Unit
+    onReceiverSelected: (Receiver) -> Unit
 ) {
     val receivers by viewModel.receivers.collectAsState(initial = emptyList())
     ReceiverSelectDialogContentInternal(
@@ -51,7 +51,7 @@ fun ReceiverSelectDialogContent(
 private fun ReceiverSelectDialogContentInternal(
     receivers: ImmutableList<Receiver>,
     onQueryChange: (String) -> Unit,
-    onReceiverSelected: (UUID) -> Unit
+    onReceiverSelected: (Receiver) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -84,7 +84,7 @@ private fun ReceiverSelectDialogContentInternal(
             ) { item ->
                 ReceiverListItem(
                     item = item,
-                    onClick = { onReceiverSelected(item.id) },
+                    onClick = { onReceiverSelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }

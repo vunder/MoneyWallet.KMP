@@ -29,7 +29,9 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -237,8 +239,31 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun changeReceiverForSelected(receiverId: UUID) {
-//        selectedIds.value
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeReceiverTransaction(transaction, receiverId)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeReceiverTransaction(otherTransaction, receiverId)
+                    }
+                }
+            }
+        }
         clearSelectedIds()
+    }
+
+    private fun changeReceiverTransaction(transaction: Transaction, receiverId: UUID) {
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        transaction.receiverId = receiverId
+        database.transactionDao.update(transaction)
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     fun changeCategoryForSelected(categoryId: UUID) {
