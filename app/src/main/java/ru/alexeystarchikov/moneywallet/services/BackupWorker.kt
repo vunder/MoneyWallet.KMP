@@ -38,8 +38,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -65,9 +65,10 @@ import kotlin.random.Random
 class BackupWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    @Named("OneDrive") private val authenticator: AuthLayerWrapper,
+    @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     wdb: WorkDatabase,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val cloudStorageFactory: CloudStorageFactory
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
@@ -93,7 +94,7 @@ class BackupWorker @AssistedInject constructor(
 
         var authHeader = inputData.getString(AUTH_HEADER)
         if (authHeader.isNullOrBlank()) {
-            if (!initOneDrive()) {
+            if (!initCloudStorage()) {
                 signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
                 finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
                 return Result.failure(resultData)
@@ -101,7 +102,7 @@ class BackupWorker @AssistedInject constructor(
                 authHeader = authenticator.authHeader
             }
         }
-        val wrapper = OneDriveApiWrapper(authHeader)
+        val wrapper = cloudStorageFactory.getStorage(authHeader)
         var uploadUrl = ""
         var file: File? = null
 
@@ -487,7 +488,7 @@ class BackupWorker @AssistedInject constructor(
         notificationManager!!.notify(notificationId, builder.build())
     }
 
-    private suspend fun initOneDrive(): Boolean {
+    private suspend fun initCloudStorage(): Boolean {
         val channel = Channel<Boolean>()
         authenticator.initialize(applicationContext)
         CoroutineScope(Dispatchers.IO + Job()).launch {
