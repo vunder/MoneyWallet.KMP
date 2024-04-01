@@ -129,6 +129,11 @@ class OneDriveApiWrapper(
         return QuotaInfo(drive.quota.total, drive.quota.used)
     }
 
+    override suspend fun createFolder(path: String) {
+        // Do not need to implement
+        // File upload will create a folder
+    }
+
     suspend fun getItemByPath(path: String): Item? =
         service.getItemByPath(
             authHeader,

@@ -37,6 +37,12 @@ class YandexDiskApiWrapper(
         @GET("disk/")
         suspend fun getDisk(@Header("AuthHeader") authHeader: String): DiskInfo
 
+        @PUT("disk/resources")
+        suspend fun createFolder(
+            @Header("AuthHeader") authHeader: String,
+            @Query("path") path: String,
+        ): retrofit2.Response<ResponseBody>
+
         @GET("disk/resources/upload?overwrite=true")
         suspend fun createUploadSession(
             @Header("AuthHeader") authHeader: String,
@@ -68,6 +74,10 @@ class YandexDiskApiWrapper(
     override suspend fun getQuota(): QuotaInfo {
         val disk = service.getDisk(authHeader)
         return QuotaInfo(disk.totalSpace, disk.usedSpace)
+    }
+
+    override suspend fun createFolder(path: String) {
+        service.createFolder(authHeader, path)
     }
 
     override suspend fun createUploadSession(path: String, filename: String): UploadUrl {

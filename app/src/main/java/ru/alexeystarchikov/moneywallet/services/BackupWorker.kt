@@ -148,6 +148,9 @@ class BackupWorker @AssistedInject constructor(
                 return Result.failure(resultData)
             }
 
+            // Create folder
+            wrapper.createFolder("/MoneyWallet/Backup")
+
             //Uploading file
             updateNotification(R.string.notifications_backup_sending_file)
             val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
