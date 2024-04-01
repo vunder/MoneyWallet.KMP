@@ -1,0 +1,195 @@
+package ru.alexeystarchikov.moneywallet.application
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.preference.PreferenceManager
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import java.util.Locale
+
+class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor,
+    SharedPreferences.OnSharedPreferenceChangeListener {
+    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
+
+    private val _preserveDecimalsFlow = MutableStateFlow(0)
+    private val _showTimeFlow = MutableStateFlow(0)
+    private val _dateFormatFlow = MutableStateFlow(0)
+    private val _transactionAutoFillFlow = MutableStateFlow(0)
+    private val _autoFillingFieldsFlow = MutableStateFlow(0)
+    private val _autoCorrectAmountFlow = MutableStateFlow(0)
+    private val _useLocationByDefaultFlow = MutableStateFlow(0)
+    private val _activateCategorySearchFlow = MutableStateFlow(0)
+    private val _activateReceiverSearchFlow = MutableStateFlow(0)
+    private val _activateProjectSearchFlow = MutableStateFlow(0)
+    private val _useContactsFlow = MutableStateFlow(0)
+    private val _generateTransactionNumberFlow = MutableStateFlow(0)
+    private val _showQrScanIconFlow = MutableStateFlow(0)
+    private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
+    private val _fnsLoginFlow = MutableStateFlow(0)
+    private val _fnsPasswordFlow = MutableStateFlow(0)
+
+    // Confirmations
+    private val _exitConfirmationFlow = MutableStateFlow(0)
+    private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
+    private val _confirmChangesCancellationFlow = MutableStateFlow(0)
+
+    override val isRussian: Boolean
+        get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
+
+    override var preserveDecimals: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
+            }
+        }
+    override val preserveDecimalsFlow: Flow<Boolean>
+        get() = _preserveDecimalsFlow.map { preserveDecimals }
+
+    override var showTime: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, value)
+            }
+        }
+    override val showTimeFlow: Flow<Boolean>
+        get() = _showTimeFlow.map { showTime }
+
+    override var dateFormat: String
+        get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
+            ?: "dd/MM"
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.TRANSACTION_DATE_FORMAT, value)
+            }
+        }
+    override val dateFormatFlow: Flow<String>
+        get() = _dateFormatFlow.map { dateFormat }
+
+    override val timeFormat: String
+        get() = "HH:mm"
+
+    override var transactionAutoFill: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, value)
+            }
+        }
+    override val transactionAutoFillFlow: Flow<Boolean>
+        get() = _transactionAutoFillFlow.map { transactionAutoFill }
+
+    override var autoFillingFields: String?
+        get() = _preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.AUTO_FILLING_FIELDS, value)
+            }
+        }
+    override val autoFillingFieldsFlow: Flow<String?>
+        get() = _autoFillingFieldsFlow.map { autoFillingFields }
+
+    override var autoCorrectAmount: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, value)
+            }
+        }
+    override val autoCorrectAmountFlow: Flow<Boolean>
+        get() = _autoCorrectAmountFlow.map { autoCorrectAmount }
+
+    override var useLocationByDefault: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, value)
+            }
+        }
+    override val useLocationByDefaultFlow: Flow<Boolean>
+        get() = _useLocationByDefaultFlow.map { useLocationByDefault }
+
+    override var activateReceiverSearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, value)
+            }
+        }
+    override val activateReceiverSearchFlow: Flow<Boolean>
+        get() = _activateReceiverSearchFlow.map { activateReceiverSearch }
+
+    override var activateCategorySearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, value)
+            }
+        }
+    override val activateCategorySearchFlow: Flow<Boolean>
+        get() = _activateCategorySearchFlow.map { activateCategorySearch }
+
+    override var activateProjectSearch: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, value)
+            }
+        }
+    override val activateProjectSearchFlow: Flow<Boolean>
+        get() = _activateProjectSearchFlow.map { activateProjectSearch }
+
+    override var useContacts: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.USE_CONTACTS, value)
+            }
+        }
+    override val useContactsFlow: Flow<Boolean>
+        get() = _useContactsFlow.map { useContacts }
+
+    override var generateTransactionNumber: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, value)
+            }
+        }
+    override val generateTransactionNumberFlow: Flow<Boolean>
+        get() = _generateTransactionNumberFlow.map { generateTransactionNumber }
+
+    init {
+        _preferences.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
+        if (sharedPreferences == null || key == null)
+            return
+
+        when (key) {
+            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
+            PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmountFlow.update { it + 1 }
+            PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefaultFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearchFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearchFlow.update { it + 1 }
+            PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearchFlow.update { it + 1 }
+            PreferencesHelper.USE_CONTACTS -> _useContactsFlow.update { it + 1 }
+            PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumberFlow.update { it + 1 }
+            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
+            PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
+            PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
+            PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
+            PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
+        }
+    }
+}
