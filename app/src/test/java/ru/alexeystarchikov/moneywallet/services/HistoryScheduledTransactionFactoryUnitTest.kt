@@ -5,8 +5,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
-import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
+import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.*
@@ -35,7 +34,7 @@ class HistoryScheduledTransactionFactoryUnitTest {
             memo = "For something {year}"
             isConfirmed = true
         }
-        val historyScheduledTransaction = fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit)
+        val historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit, false)
         Assertions.assertEquals(ScheduleType.EveryFirstBankingDayOfMonth, historyScheduledTransaction!!.type)
         Assertions.assertEquals(15, historyScheduledTransaction.payedCount.toLong())
         Assertions.assertEquals(true, historyScheduledTransaction.isGenerateNumber)
@@ -64,7 +63,7 @@ class HistoryScheduledTransactionFactoryUnitTest {
             projectId = UUID.fromString(pid.toString())
             memo = "rrree"
         }
-        val (_, _, categoryId, projectId, amount, memo) = fromScheduledSplit(scheduledSplit)
+        val (_, _, categoryId, projectId, amount, memo) = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit)
         Assertions.assertEquals(BigDecimal.valueOf(654.233), amount)
         Assertions.assertEquals(cid, categoryId)
         Assertions.assertEquals(pid, projectId)
