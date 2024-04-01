@@ -9,12 +9,15 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -26,6 +29,9 @@ import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -205,7 +211,10 @@ class TransactionsListViewModel @Inject constructor(
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     val selectionMode = _selectedIds.map { it.isNotEmpty() }
-    val selectedIds = _selectedIds.map { it.map { i -> i.toUUID() } }
+    val selectedIds = _selectedIds
+        .map { it.map { i -> i.toUUID() } }
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
     fun triggerSelected(id: UUID) {
         savedStateHandle.get<List<String>>("selected_ids")?.let { list ->
             val set = list.toMutableSet()
@@ -221,5 +230,40 @@ class TransactionsListViewModel @Inject constructor(
 
     val hasFilter = combine(_searchPattern, filter) { s, f ->
         s.isNotBlank() || f != TransactionFilterModeEnum.None
+    }
+
+    fun changeReceiverForSelected(receiverId: UUID) {
+//        selectedIds.value
+        clearSelectedIds()
+    }
+
+    fun changeCategoryForSelected(categoryId: UUID) {
+//        selectedIds.value
+        clearSelectedIds()
+    }
+
+    fun changeProjectForSelected(projectId: UUID) {
+//        selectedIds.value
+        clearSelectedIds()
+    }
+
+    fun removeLocationForSelected() {
+        for (transactionId in selectedIds.value) {
+            if (database.transactionDao.hasLocation(transactionId)) {
+                val transaction = database.transactionDao[transactionId]
+                val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+                database.transactionDao.removeLocation(transactionId)
+                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+                GlobalBus.post(
+                    TransactionNotificationPair(
+                        oldTransactionNotification,
+                        newTransactionNotification
+                    )
+                )
+                GlobalBus.post(DataChangeNotification("TransactionLocation", null))
+            }
+        }
+
+        clearSelectedIds()
     }
 }

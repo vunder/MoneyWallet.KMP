@@ -34,17 +34,19 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsListScreen(
     viewModel: TransactionsListViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onActionOverSelection: (ActionOverSelection) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
-    val selectedItems by viewModel.selectedIds.collectAsState(initial = emptyList())
+    val selectedItems by viewModel.selectedIds.collectAsState()
     val hasFilter by viewModel.hasFilter.collectAsState(initial = false)
 
     Scaffold(
@@ -109,10 +111,34 @@ fun TransactionsListScreen(
                             onDismissRequest = { menuExpanded = false },
                             properties = PopupProperties(dismissOnBackPress = true)
                         ) {
-                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_receiver)) }, onClick = { menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_category)) }, onClick = { menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_project)) }, onClick = { menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transaction_remove_location)) }, onClick = { menuExpanded = false })
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.transactions_change_receiver)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ChangeReceiver)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.transactions_change_category)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ChangeCategory)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.transactions_change_project)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ChangeProject)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = R.string.transaction_remove_location)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.RemoveLocationData)
+                                }
+                            )
                         }
                     }
                 }
