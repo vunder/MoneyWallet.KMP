@@ -22,7 +22,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,8 +43,8 @@ fun TransactionsListScreen(
     onNavigateBack: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    var selectionMode by remember { mutableStateOf(false) }
-    val selectedItems = remember { mutableStateListOf<UUID>() }
+    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+    val selectedItems by viewModel.selectedIds.collectAsState(initial = emptyList())
     val hasFilter by viewModel.hasFilter.collectAsState(initial = false)
 
     Scaffold(
@@ -87,8 +85,7 @@ fun TransactionsListScreen(
                 navigationIcon = {
                     IconButton(onClick = {
                         if (selectionMode) {
-                            selectedItems.clear()
-                            selectionMode = false
+                            viewModel.clearSelectedIds()
                         } else if (hasFilter)
                             viewModel.resetFilters()
                         else
@@ -127,8 +124,7 @@ fun TransactionsListScreen(
 
         BackHandler(selectionMode || hasFilter) {
             if (selectionMode) {
-                selectedItems.clear()
-                selectionMode = false
+                viewModel.clearSelectedIds()
             } else if (hasFilter)
                 viewModel.resetFilters()
         }
@@ -141,24 +137,14 @@ fun TransactionsListScreen(
             selectedItems = selectedItems,
             onItemClick = { id ->
                 if (selectedItems.isNotEmpty()) {
-                    if (selectedItems.contains(id))
-                        selectedItems.remove(id)
-                    else
-                        selectedItems.add(id)
-                    viewModel.setSelectedIds(selectedItems)
-                    selectionMode = selectedItems.isNotEmpty()
+                    viewModel.triggerSelected(id)
                 } else {
                     val transactionIntent = TransactionActivity.newIntent(localContext, id)
                     localContext.startActivity(transactionIntent)
                 }
             },
             onItemLongClick = { id ->
-                if (selectedItems.contains(id))
-                    selectedItems.remove(id)
-                else
-                    selectedItems.add(id)
-                viewModel.setSelectedIds(selectedItems)
-                selectionMode = selectedItems.isNotEmpty()
+                viewModel.triggerSelected(id)
             }
         )
     }

@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
-import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
@@ -197,13 +196,28 @@ class TransactionsListViewModel @Inject constructor(
         setFilter(TransactionFilterModeEnum.None)
     }
 
-    fun setSelectedIds(value: List<UUID>) {
-        savedStateHandle["selected_ids"] = value.map { it.asString() }
+    fun clearSelectedIds() {
+        savedStateHandle["selected_ids"] = emptyList<String>()
     }
 
     fun hasSearchPattern() = _searchPattern.value.isNotBlank()
     fun getSearchPattern() = _searchPattern.value
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
+
+    val selectionMode = _selectedIds.map { it.isNotEmpty() }
+    val selectedIds = _selectedIds.map { it.map { i -> i.toUUID() } }
+    fun triggerSelected(id: UUID) {
+        savedStateHandle.get<List<String>>("selected_ids")?.let { list ->
+            val set = list.toMutableSet()
+            val key = id.asString()
+            val updated = if (set.contains(key))
+                set.remove(key)
+            else
+                set.add(key)
+            if (updated)
+                savedStateHandle["selected_ids"] = set.toList()
+        }
+    }
 
     val hasFilter = combine(_searchPattern, filter) { s, f ->
         s.isNotBlank() || f != TransactionFilterModeEnum.None
