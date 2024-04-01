@@ -34,10 +34,10 @@ class YandexDiskApiWrapper(
     val authHeader: String = ""
 ): CloudStorageUploader {
     private interface YandexDiskRestApi {
-        @GET("")
+        @GET("disk/")
         suspend fun getDisk(@Header("AuthHeader") authHeader: String): DiskInfo
 
-        @GET("resources/upload?overwrite=true")
+        @GET("disk/resources/upload?overwrite=true")
         suspend fun createUploadSession(
             @Header("AuthHeader") authHeader: String,
             @Query("path") path: String,
@@ -153,6 +153,6 @@ class YandexDiskApiWrapper(
     }
 
     companion object {
-        private const val BASE_URL = "https://cloud-api.yandex.net/v1/disk/"
+        private const val BASE_URL = "https://cloud-api.yandex.net/v1/"
     }
 }
