@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.PopupProperties
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
@@ -96,6 +100,25 @@ fun TransactionsListScreen(
                         )
                     }
                 },
+                actions = {
+                    if (selectionMode) {
+                        // When has selection - show menu
+                        var menuExpanded by remember { mutableStateOf(false) }
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, null)
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                            properties = PopupProperties(dismissOnBackPress = true)
+                        ) {
+                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_receiver)) }, onClick = { menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_category)) }, onClick = { menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transactions_change_project)) }, onClick = { menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(id = R.string.transaction_remove_location)) }, onClick = { menuExpanded = false })
+                        }
+                    }
+                }
             )
         }
     ) { innerPaddings ->

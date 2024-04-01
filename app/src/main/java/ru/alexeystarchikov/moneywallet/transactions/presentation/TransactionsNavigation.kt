@@ -7,6 +7,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
@@ -30,6 +31,10 @@ fun TransactionsNavigation(
             viewModel.setReviewType(reviewType)
 
             TransactionsListScreen(viewModel = viewModel, onNavigateBack = onNavigateBack)
+        }
+
+        dialog(route = TransactionsScreen.ChangeReceiver.route) {
+
         }
     }
 }
