@@ -17,8 +17,7 @@ fun TransactionsListContent(
     onTransactionClick: (UUID) -> Unit
 ) {
     LazyColumn(modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 8.dp)) {
+        .fillMaxWidth()) {
         items(
             count = transactions.itemCount,
             key = { transactions[it]?.id ?: UUID.randomUUID() }
@@ -26,7 +25,8 @@ fun TransactionsListContent(
             val transaction = transactions[index]!!
             TransactionListItem(
                 item = transaction,
-                onClick = { onTransactionClick(transaction.id) }
+                onClick = { onTransactionClick(transaction.id) },
+                modifier = Modifier.padding(horizontal = 10.dp)
             )
         }
         // transactions.loadState.refresh - FIRST LOAD

@@ -15,11 +15,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,7 +30,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetInfo
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetStatisticsRow
@@ -43,8 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
-import java.util.*
-import javax.inject.Inject
+import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetDetailsActivity : ComposableActivityBase() {
@@ -148,14 +144,17 @@ class BudgetDetailsActivity : ComposableActivityBase() {
                     key = { transactions[it]?.id ?: UUID.randomUUID() }
                 ) { index ->
                     transactions[index]?.let { item ->
-                        TransactionListItem(item = item) {
-                            startActivity(
-                                TransactionActivity.newIntent(
-                                    this@BudgetDetailsActivity,
-                                    item.id
+                        TransactionListItem(
+                            item = item,
+                            onClick = {
+                                startActivity(
+                                    TransactionActivity.newIntent(
+                                        this@BudgetDetailsActivity,
+                                        item.id
+                                    )
                                 )
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }

@@ -36,13 +36,15 @@ import java.util.Date
 @Composable
 fun TransactionListItem(
     item: TransactionUiModel,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp)
+            .then(modifier)
     ) {
         ConstraintLayout(
             modifier = Modifier
