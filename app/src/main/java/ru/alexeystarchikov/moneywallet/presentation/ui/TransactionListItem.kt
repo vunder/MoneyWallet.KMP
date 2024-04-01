@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -54,13 +55,16 @@ fun TransactionListItem(
             .padding(vertical = 10.dp)
             .then(modifier)
     ) {
-        if (isSelected)
+        AnimatedVisibility(visible = isSelected) {
             Icon(
-                modifier = Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .padding(end = 8.dp),
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
+        }
         ConstraintLayout(
             modifier = Modifier
                 .padding(top = 2.dp, end = 2.dp, start = 0.dp)
