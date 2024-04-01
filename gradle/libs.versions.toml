@@ -86,7 +86,7 @@ stickyheaders = "0.6.2"
 vectordrawable = "1.1.0"
 viewpager2 = "1.1.0-beta02"
 work-runtime-ktx = "2.9.0"
-yandex-authsdk = "2.5.1"
+yandex-authsdk = "3.1.0"
 
 [libraries]
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
