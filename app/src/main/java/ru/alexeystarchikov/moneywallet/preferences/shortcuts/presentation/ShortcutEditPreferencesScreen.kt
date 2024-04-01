@@ -33,13 +33,14 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
     onCategoryChangeRequest: () -> Unit,
-    onReceiverChangeRequest: () -> Unit,
+    onReceiverChangeRequest: (UUID?) -> Unit,
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
     onGoBack: () -> Unit
@@ -127,7 +128,7 @@ fun ShortcutEditPreferencesScreen(
             onCategoryChangeRequest = { onCategoryChangeRequest() },
             onCategoryClear = { viewModel.setCategoryId(null) },
             receiverText = receiverText,
-            onReceiverChangeRequest = { onReceiverChangeRequest() },
+            onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },
             onReceiverClear = { viewModel.setReceiverId(null) },
             accountNameText = account?.account?.name ?: "",
             accountBalanceText = account?.currency?.amountToText(

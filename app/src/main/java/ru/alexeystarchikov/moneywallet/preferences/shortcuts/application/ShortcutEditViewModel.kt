@@ -173,4 +173,6 @@ class ShortcutEditViewModel @Inject constructor(
             provider.update(id, shortText, longText, transaction, tags.toList())
         }
     }
+
+    fun getReceiverId(): UUID? = savedStateHandle["receiverId"]
 }

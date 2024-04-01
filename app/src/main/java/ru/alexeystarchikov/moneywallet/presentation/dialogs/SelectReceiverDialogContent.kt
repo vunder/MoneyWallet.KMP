@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +29,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
@@ -35,6 +38,7 @@ import java.util.UUID
 @Composable
 fun SelectReceiverDialogContent(
     receivers: ImmutableList<Receiver>,
+    scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
     onReceiverSelected: (Receiver) -> Unit
 ) {
@@ -62,7 +66,18 @@ fun SelectReceiverDialogContent(
 
         Spacer(modifier = Modifier.size(16.dp))
 
-        LazyColumn {
+        val lazyListState = rememberLazyListState()
+        if (scrollToItem != null && scrollToItem.isNotEmpty()) {
+            var scrolled by remember { mutableStateOf(false) }
+            LaunchedEffect(receivers) {
+                if (receivers.isNotEmpty()) {
+                    val index = receivers.indexOfFirst { i -> i.id == scrollToItem }
+                    lazyListState.scrollToItem(index.coerceAtLeast(1))
+                    scrolled = true
+                }
+            }
+        }
+        LazyColumn(state = lazyListState) {
             items(
                 items = receivers,
                 key = { it.id }

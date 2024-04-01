@@ -36,6 +36,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
@@ -244,7 +246,12 @@ fun PreferencesNavigation(
                     navController.navigate(PrefsScreen.CategorySelectScreen.route)
                 },
                 onReceiverChangeRequest = {
-                    navController.navigate(PrefsScreen.ReceiverSelectScreen.route)
+                    navController.navigate(
+                        if (it != null)
+                            PrefsScreen.ReceiverSelectScreen.selected(it)
+                        else
+                            PrefsScreen.ReceiverSelectScreen.route
+                    )
                 },
                 onAccountSelectRequest = {
                     navController.navigate(PrefsScreen.AccountSelectScreen.route)
@@ -294,14 +301,16 @@ fun PreferencesNavigation(
                 type = NavType.StringType
                 nullable = true
             })
-        ) {
+        ) { backStackEntry ->
             val receiversViewModel = hiltViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
 
+            val selectedId = remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
             SelectReceiverDialogContent(
                 receivers = receivers.toImmutableList(),
+                scrollToItem = selectedId,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onReceiverSelected = { receiver ->
                     shortcutEditViewModel.setReceiverId(receiver.id)
