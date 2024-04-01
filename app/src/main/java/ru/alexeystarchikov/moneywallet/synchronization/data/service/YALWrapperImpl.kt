@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
-import androidx.activity.result.contract.ActivityResultContract
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import androidx.fragment.app.FragmentActivity
 import androidx.preference.PreferenceManager
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.yandex.authsdk.YandexAuthLoginOptions
 import com.yandex.authsdk.YandexAuthOptions
+import com.yandex.authsdk.YandexAuthResult
 import com.yandex.authsdk.YandexAuthSdk
 import com.yandex.authsdk.YandexAuthToken
 import com.yandex.authsdk.internal.strategy.LoginType
@@ -36,46 +36,22 @@ import java.util.Date
 import java.util.Locale
 
 class YALWrapperImpl(
-    scopes: Array<String>
+    scopes: Array<String>,
+    private val jwtResult: Boolean = true
 ) : AuthLayerBase("SyncYALWrapper", scopes) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexAuthToken? = null
 
     override val authHeader: String
-        get() = if (jwt.isNullOrBlank()) "" else "Bearer $jwt"
+        get() =
+            if (jwtResult)
+                if (jwt.isNullOrBlank()) "" else "Bearer $jwt"
+            else
+                if (oauthToken == null ) "" else "OAuth ${oauthToken?.value}"
 
     override val userId: String
         get() = userInfo?.psuid ?: "" // Not Signed-In
-
-    class YandexAuthContract(
-        private val scopes: Set<String>
-    ) : ActivityResultContract<Boolean, YandexAuthToken?>() {
-        private lateinit var mSdk: YandexAuthSdk
-
-        fun getJwt(token: YandexAuthToken) = mSdk.getJwt(token).trimIndent()
-
-        override fun createIntent(context: Context, input: Boolean): Intent {
-            mSdk = YandexAuthSdk(
-                context,
-                YandexAuthOptions(context, true)
-            )
-            val loginOptionsBuilder: YandexAuthLoginOptions.Builder =
-                YandexAuthLoginOptions.Builder()
-                    .setLoginType(LoginType.NATIVE)
-                    .setForceConfirm(input)
-//                    .setUid(input)
-                    .setRequiredScopes(scopes)
-            return mSdk.createLoginIntent(loginOptionsBuilder.build())
-        }
-
-        override fun parseResult(resultCode: Int, intent: Intent?): YandexAuthToken? {
-            if (resultCode != Activity.RESULT_OK) {
-                return null
-            }
-            return mSdk.extractToken(resultCode, intent)
-        }
-    }
 
     @Serializable
     data class YandexUserInfo(
@@ -107,7 +83,7 @@ class YALWrapperImpl(
             return
         }
         CoroutineScope(Dispatchers.Default).launch {
-            if (doSigninInternal(activity, false)) {
+            if (doSigninInternal(activity)) {
                 saveToken(activity)
                 updateState(AuthState.SignedIn)
             } else {
@@ -123,13 +99,13 @@ class YALWrapperImpl(
             return
         }
         clearToken()
-        if (context !is AppCompatActivity) {
+        if (context !is FragmentActivity) {
             updateState(AuthState.NeedToSignIn)
             return
         }
 
         CoroutineScope(Dispatchers.Default).launch {
-            if (doSigninInternal(context, false)) {
+            if (doSigninInternal(context)) {
                 saveToken(context)
                 updateState(AuthState.SignedIn)
             } else {
@@ -154,7 +130,7 @@ class YALWrapperImpl(
     override fun getTokenExpiration(): Date? {
         if (oauthToken != null) {
             return Calendar.getInstance(Locale.getDefault()).apply {
-                add(Calendar.SECOND, oauthToken!!.expiresIn().toInt())
+                add(Calendar.SECOND, oauthToken!!.expiresIn.toInt())
             }.time
         }
         return null
@@ -179,8 +155,10 @@ class YALWrapperImpl(
         userInfo = null
     }
 
+    private fun getStorageName() = "${name}_$jwtResult"
+
     private fun checkToken(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = context.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
         if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
             val token = YandexAuthToken(
                 prefs.getString(TOKEN_VALUE, "")!!,
@@ -188,35 +166,42 @@ class YALWrapperImpl(
             )
             val calendar = Calendar.getInstance(Locale.getDefault()).apply {
                 timeInMillis = prefs.getLong(TIME_STAMP, 0)
-                add(Calendar.SECOND, token.expiresIn().toInt())
+                add(Calendar.SECOND, token.expiresIn.toInt())
             }
             if (Calendar.getInstance(Locale.getDefault()) < calendar) {
                 oauthToken = token
-                userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
-                jwt = prefs.getString(JWT, "")!!
+                if (prefs.contains(USER_INFO))
+                    userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
+                if (prefs.contains(JWT))
+                    jwt = prefs.getString(JWT, "")!!
                 return true
             }
         }
         return false
     }
 
-    private suspend fun doSigninInternal(
-        activity: Activity,
-        canUseInteractiveFlow: Boolean
-    ): Boolean {
+    private suspend fun doSigninInternal(activity: Activity): Boolean {
         val channel = Channel<YandexAuthToken?>()
-        val yandexAuthContract = YandexAuthContract(emptySet())// scopes.toSet())
-        val contract = (activity as AppCompatActivity).activityResultRegistry.register(
-            "YandexAuthContract",
-            yandexAuthContract
-        ) { channel.trySend(it) }
-        contract.launch(canUseInteractiveFlow)
+        val sdk = YandexAuthSdk.create(YandexAuthOptions(activity, loggingEnabled = true))
+        val contract = (activity as FragmentActivity).activityResultRegistry.register(
+            name,
+            sdk.contract
+        ) {
+            if (it is YandexAuthResult.Success)
+                channel.trySend(it.token)
+            else
+                channel.trySend(null)
+        }
+        contract.launch(YandexAuthLoginOptions(LoginType.NATIVE))
         oauthToken = channel.receive()
         contract.unregister()
         if (oauthToken == null) {
             resetState()
             return false
         }
+
+        if (!jwtResult)
+            return true
 
         try {
             val okHttpClient = OkHttpClient.Builder()
@@ -241,7 +226,7 @@ class YALWrapperImpl(
                 .build()
             val service = retrofit.create(YandexApi::class.java)
             userInfo = service.getInfo()
-            jwt = yandexAuthContract.getJwt(oauthToken!!)
+            jwt = sdk.getJwt(oauthToken!!)
 
             return true
         } catch (ex: Exception) {
@@ -252,14 +237,16 @@ class YALWrapperImpl(
     }
 
     private fun saveToken(context: Context) {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        prefs.edit()
-            .putString(TOKEN_VALUE, oauthToken!!.value)
-            .putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn())
-            .putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
-            .putString(USER_INFO, json.encodeToString(userInfo!!))
-            .putString(JWT, jwt)
-            .apply()
+        val prefs = context.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
+        prefs.edit {
+            putString(TOKEN_VALUE, oauthToken!!.value)
+            putLong(TOKEN_EXPIRES, oauthToken!!.expiresIn)
+            putLong(TIME_STAMP, Calendar.getInstance(Locale.getDefault()).timeInMillis)
+            if (userInfo != null)
+                putString(USER_INFO, json.encodeToString(userInfo!!))
+            if (!jwt.isNullOrEmpty())
+                putString(JWT, jwt)
+        }
     }
 
     companion object {

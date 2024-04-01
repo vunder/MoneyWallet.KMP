@@ -66,7 +66,6 @@ fun SyncProviderComponent(
         items = providerValues,
         onSave = onChange
     )
-
 }
 
 @Composable

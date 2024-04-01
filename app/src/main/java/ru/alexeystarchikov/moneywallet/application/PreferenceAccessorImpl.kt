@@ -67,6 +67,7 @@ class PreferenceAccessorImpl(
     // Database
     private val _autoBackupFlow = MutableStateFlow(0)
     private val _autoBackupPeriodFlow = MutableStateFlow(0)
+    private val _autoBackupAuthProviderFlow = MutableStateFlow(0)
     private val _autoRunDatabaseCheckFlow = MutableStateFlow(0)
     private val _resetDatabaseSettingsFlow = MutableStateFlow(0)
 
@@ -450,6 +451,20 @@ class PreferenceAccessorImpl(
     override val autoBackupPeriodFlow: Flow<String>
         get() = _autoBackupPeriodFlow.map { autoBackupPeriod }
 
+    override var autoBackupAuthProvider: AuthProvider
+        get() = AuthProvider.valueOf(
+            _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, null)
+                ?: AuthProvider.Microsoft.name
+        )
+        set(value) {
+            _preferences.edit {
+                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, value.name)
+            }
+        }
+
+    override val autoBackupAuthProviderFlow: Flow<AuthProvider>
+        get() = _autoBackupAuthProviderFlow.map { autoBackupAuthProvider }
+
     override var autoRunDatabaseCheck: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, true)
         set(value) {
@@ -730,6 +745,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
             PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> _autoBackupPeriodFlow.update { it + 1 }
+            PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER -> _autoBackupAuthProviderFlow.update { it + 1 }
             PreferencesHelper.AUTORUN_DATABASE_CHECK -> _autoRunDatabaseCheckFlow.update { it + 1 }
             PreferencesHelper.RESET_DATABASE_SETTINGS -> _resetDatabaseSettingsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }

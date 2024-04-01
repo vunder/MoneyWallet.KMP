@@ -1,0 +1,16 @@
+package ru.alexeystarchikov.moneywallet.cloud
+
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.OneDriveApiWrapper
+import ru.alexeystarchikov.moneywallet.cloud.yandex.YandexDiskApiWrapper
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+
+class CloudStorageFactoryImpl(
+    private val preferenceAccessor: DatabasePreferenceAccessor
+) : CloudStorageFactory {
+    override fun getStorage(authToken: String): CloudStorageUploader =
+        if (preferenceAccessor.autoBackupAuthProvider == AuthProvider.Microsoft)
+            OneDriveApiWrapper(authToken)
+        else
+            YandexDiskApiWrapper(authToken)
+}

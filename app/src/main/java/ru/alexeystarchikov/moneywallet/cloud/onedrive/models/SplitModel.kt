@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.cloud.models
+package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString

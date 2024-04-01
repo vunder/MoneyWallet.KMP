@@ -67,6 +67,7 @@ object PreferencesHelper {
         "transaction_changes_cancellation_confirmation"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
+    const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
     const val PASSWORD_PIN_VALUE = "password_pin_value"
     const val PASSWORD_PROTECTION = "password_protection"
     const val BIOMETRICS_PROTECTION = "security_biometrics"

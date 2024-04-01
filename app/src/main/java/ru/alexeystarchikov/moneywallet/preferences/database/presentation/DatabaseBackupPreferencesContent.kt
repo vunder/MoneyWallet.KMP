@@ -33,10 +33,12 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
@@ -52,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -74,7 +77,7 @@ fun DatabaseBackupPreferencesContent() {
                 isDialogShown = false
                 if (it == 0) {
                     coroutineScope.launch {
-                        backupToOneDrive(viewModel, activity)
+                        backupToCloudStorage(viewModel, activity)
                     }
                 } else {
                     backupToOtherApp(activity, viewModel.database)
@@ -87,6 +90,14 @@ fun DatabaseBackupPreferencesContent() {
         name = stringResource(id = R.string.prefs_database_section_backup),
         icon = { Icon(Icons.Default.CloudUpload, null) }
     ) {
+        if (viewModel.isRussian) {
+            val authProvider = viewModel.authProvider.collectAsState()
+            AutoBackupProviderComponent(
+                value = authProvider,
+                onChange = viewModel::setAuthProvider
+            )
+        }
+
         BackupComponent {
             isDialogShown = true
         }
@@ -211,6 +222,20 @@ fun AutoBackupComponent(
 }
 
 @Composable
+fun AutoBackupProviderComponent(
+    value: State<AuthProvider>,
+    onChange: (AuthProvider) -> Unit
+) {
+    val providerValues = AuthProvider.entries.associateWith { it.name }.toPersistentMap()
+    SettingsSelector(
+        name = stringResource(id = R.string.prefs_sync_provider),
+        state = value,
+        items = providerValues,
+        onSave = onChange
+    )
+}
+
+@Composable
 fun AutoBackupPeriodComponent(
     value: State<DaysEnum>,
     enabled: State<Boolean>,
@@ -232,11 +257,11 @@ fun AutoBackupPeriodComponent(
     )
 }
 
-private suspend fun backupToOneDrive(
+private suspend fun backupToCloudStorage(
     viewModel: DatabasePreferencesViewModel,
     activity: Activity
 ) {
-    if (viewModel.initOneDrive(activity)) {
+    if (viewModel.initCloudStorage(activity)) {
         viewModel.launchDatabaseBackup(activity)
     }
 }
@@ -330,6 +355,28 @@ private fun PreviewAutoBackupComponent() {
         AutoBackupComponent(
             value = remember { mutableStateOf(true) },
             lastFinishedWork = remember { mutableStateOf("") },
+            onChange = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewAutoBackupProviderComponent_Microsoft() {
+    AppTheme {
+        AutoBackupProviderComponent(
+            value = remember { mutableStateOf(AuthProvider.Microsoft) },
+            onChange = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewAutoBackupProviderComponent_Yandex() {
+    AppTheme {
+        AutoBackupProviderComponent(
+            value = remember { mutableStateOf(AuthProvider.Yandex) },
             onChange = {}
         )
     }

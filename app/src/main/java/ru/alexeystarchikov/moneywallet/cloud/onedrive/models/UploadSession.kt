@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.cloud.models
+package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

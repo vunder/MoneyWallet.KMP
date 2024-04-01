@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
@@ -52,8 +53,7 @@ enum class DaysEnum(val days: Int) {
 @HiltViewModel
 class DatabasePreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
-    @Named("OneDrive")
-    private val authenticator: AuthLayerWrapper,
+    @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
     workDb: WorkDatabase
 ) : ViewModel() {
@@ -72,6 +72,20 @@ class DatabasePreferencesViewModel @Inject constructor(
 
     fun setAutoBackup(value: Boolean) {
         preferenceAccessor.autoBackup = value
+    }
+
+    val isRussian get() = preferenceAccessor.isRussian
+
+    val authProvider
+        get() = preferenceAccessor.autoBackupAuthProviderFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.autoBackupAuthProvider
+            )
+
+    fun setAuthProvider(value: AuthProvider) {
+        preferenceAccessor.autoBackupAuthProvider = value
     }
 
     val autoBackupPeriod
@@ -94,7 +108,7 @@ class DatabasePreferencesViewModel @Inject constructor(
             }
         }
 
-    suspend fun initOneDrive(activity: Activity): Boolean {
+    suspend fun initCloudStorage(activity: Activity): Boolean {
         val channel = Channel<Boolean>()
         authenticator.initialize(activity, true)
         CoroutineScope(Dispatchers.IO + Job()).launch {

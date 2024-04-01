@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.cloud
 
 import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.cloud.XmlGeneratorFactory.serializeTransaction
-import ru.alexeystarchikov.moneywallet.cloud.models.TransactionModel
-import ru.alexeystarchikov.moneywallet.cloud.models.LocationModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.TransactionModel
+import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.LocationModel
 
 class XmlGeneratorFactoryUnitTest {
     @Test
