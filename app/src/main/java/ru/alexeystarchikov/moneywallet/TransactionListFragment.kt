@@ -276,7 +276,7 @@ class TransactionListFragment : FragmentBase(), MenuProvider {
             }
         }
         CoroutineScope(Dispatchers.IO).launch {
-            mViewModel.getTransactions()
+            mViewModel.getTransactionsOld()
                 .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                 .collectLatest {
                     adapter.submitData(it)

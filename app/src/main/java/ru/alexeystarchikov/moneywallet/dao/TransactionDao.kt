@@ -266,7 +266,23 @@ abstract class TransactionDao {
 
     @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun hasImages(transactionId: UUID): Boolean
+
     fun getReviewTransactions(
+        reviewType: ReviewType,
+        filter: String,
+        filterMode: TransactionFilterModeEnum,
+        startMonth: Int
+    ): DataSource.Factory<Int, TransactionDetails> {
+        val parameters: MutableList<Any> = ArrayList()
+        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
+        val query = SimpleSQLiteQuery(
+            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
+            parameters.toTypedArray()
+        )
+        return getTransactionsDetails(query)
+    }
+
+    fun getReviewTransactionsOld(
         reviewType: ReviewType,
         filter: String,
         filterMode: TransactionFilterModeEnum,
