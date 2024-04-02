@@ -304,8 +304,40 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun changeProjectForSelected(projectId: UUID) {
-//        selectedIds.value
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeProjectTransaction(transaction, projectId)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeProjectTransaction(otherTransaction, projectId)
+                    }
+                }
+            }
+        }
         clearSelectedIds()
+    }
+
+    private fun changeProjectTransaction(transaction: Transaction, projectId: UUID) {
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        val dao = database.transactionDao
+        if (dao.hasSplits(transaction.id)) {
+            //Updating split's project
+            for (split in dao.getSplits(transaction.id)) {
+                split.projectId = projectId
+                dao.update(split)
+            }
+        } else {
+            transaction.projectId = projectId
+            dao.update(transaction)
+        }
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     fun removeLocationForSelected() {
