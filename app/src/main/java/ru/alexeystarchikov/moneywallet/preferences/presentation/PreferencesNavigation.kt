@@ -315,7 +315,8 @@ fun PreferencesNavigation(
                 onReceiverSelected = { receiver ->
                     shortcutEditViewModel.setReceiverId(receiver.id)
                     navController.popBackStack()
-                }
+                },
+                isSearchActive = receiversViewModel.activateReceiverSearch
             )
         }
 

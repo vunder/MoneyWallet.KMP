@@ -92,7 +92,8 @@ fun TransactionsNavigation(
                     onReceiverSelected = { receiver ->
                         selectedReceiver = receiver
                         confirmationDialog = true
-                    }
+                    },
+                    isSearchActive = receiversViewModel.activateReceiverSearch
                 )
             }
         }

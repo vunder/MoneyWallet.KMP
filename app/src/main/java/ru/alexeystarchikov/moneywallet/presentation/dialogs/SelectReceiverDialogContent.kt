@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -13,18 +15,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
@@ -34,13 +43,13 @@ import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectReceiverDialogContent(
     receivers: ImmutableList<Receiver>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onReceiverSelected: (Receiver) -> Unit
+    onReceiverSelected: (Receiver) -> Unit,
+    isSearchActive: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -49,20 +58,37 @@ fun SelectReceiverDialogContent(
             .padding(16.dp)
     ) {
         var searchQuery by remember { mutableStateOf("") }
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = {
+        val focusRequester = remember { FocusRequester() }
+        var requireFocus by remember { mutableStateOf(isSearchActive) }
+        LaunchedEffect(Unit) {
+            if (requireFocus) {
+                Log.d("", "request focus")
+//                focusRequester.captureFocus()
+//                focusRequester.requestFocus()
+                requireFocus = false
+            }
+        }
+//        LocalSoftwareKeyboardController.current
+//        LocalFocusManager.current
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .onFocusChanged {
+                    Log.d(
+                        "",
+                        "FocusState=$it: hasFocus=${it.hasFocus} isFocused=${it.isFocused} isCaptured=${it.isCaptured}"
+                    )
+//                    if (!it.isCaptured) focusRequester.freeFocus()
+                },
+            value = searchQuery,
+            onValueChange = {
                 searchQuery = it
                 onQueryChange(it)
             },
-            onSearch = {
-                searchQuery = it
-                onQueryChange(it)
-            },
-            active = false,
-            onActiveChange = { },
+            singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, null) }
-        ) { }
+        )
 
         Spacer(modifier = Modifier.size(16.dp))
 
