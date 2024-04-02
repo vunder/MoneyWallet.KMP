@@ -44,7 +44,7 @@ fun SelectCategoryDialogContent(
     categories: ImmutableList<CategoryWithLevel>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onCategorySelected: (Category) -> Unit,
+    onSelected: (Category) -> Unit,
     isSearchActive: Boolean = false
 ) {
     Column(
@@ -75,7 +75,7 @@ fun SelectCategoryDialogContent(
                     name = item.name,
                     isIncome = item.isIncome,
                     emphasize = true,
-                    onClick = { onCategorySelected(item) },
+                    onClick = { onSelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -89,7 +89,7 @@ fun SelectCategoryDialogContent(
                     level = item.level,
                     isIncome = item.isIncome,
                     onClick = {
-                        onCategorySelected(
+                        onSelected(
                             Category(
                                 id = item.id,
                                 name = item.name,
@@ -235,7 +235,7 @@ private fun PreviewSelectCategoryDialogContent() {
 //                }
 //            ).toImmutableList(),
             onQueryChange = {},
-            onCategorySelected = {},
+            onSelected = {},
         )
     }
 }

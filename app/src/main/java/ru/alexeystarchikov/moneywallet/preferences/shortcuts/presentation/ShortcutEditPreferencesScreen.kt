@@ -41,8 +41,8 @@ fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
     onCategoryChangeRequest: (UUID?) -> Unit,
     onReceiverChangeRequest: (UUID?) -> Unit,
-    onAccountSelectRequest: () -> Unit,
-    onProjectSelectRequest: () -> Unit,
+    onAccountSelectRequest: (UUID?) -> Unit,
+    onProjectSelectRequest: (UUID?) -> Unit,
     onGoBack: () -> Unit
 ) {
     val shortText = remember { mutableStateOf(viewModel.shortText) }
@@ -134,11 +134,11 @@ fun ShortcutEditPreferencesScreen(
             accountBalanceText = account?.currency?.amountToText(
                 account?.account?.balance ?: BigDecimal.ZERO
             ) ?: "",
-            onAccountChangeRequest = onAccountSelectRequest,
+            onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
             confirmedValue = confirmation,
             memoText = memoText,
             projectText = projectText,
-            onProjectChangeRequest = { onProjectSelectRequest() },
+            onProjectChangeRequest = { onProjectSelectRequest(viewModel.getProjectId()) },
             onProjectClear = { viewModel.setProjectId(null) },
             contactText = contactText,
             tags = tags,

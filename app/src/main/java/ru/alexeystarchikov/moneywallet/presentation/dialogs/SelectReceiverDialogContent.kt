@@ -42,7 +42,7 @@ fun SelectReceiverDialogContent(
     receivers: ImmutableList<Receiver>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onReceiverSelected: (Receiver) -> Unit,
+    onSelected: (Receiver) -> Unit,
     isSearchActive: Boolean = false
 ) {
     Column(
@@ -104,7 +104,7 @@ fun SelectReceiverDialogContent(
             ) { item ->
                 ReceiverListItem(
                     item = item,
-                    onClick = { onReceiverSelected(item) },
+                    onClick = { onSelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -139,7 +139,7 @@ private fun PreviewSelectReceiverDialogContent() {
                 Receiver(UUID.randomUUID(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
-            onReceiverSelected = {}
+            onSelected = {}
         )
     }
 }

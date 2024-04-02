@@ -176,4 +176,6 @@ class ShortcutEditViewModel @Inject constructor(
 
     fun getReceiverId(): UUID? = savedStateHandle["receiverId"]
     fun getCategoryId(): UUID? = savedStateHandle["categoryId"]
+    fun getProjectId(): UUID? = savedStateHandle["projectId"]
+    fun getAccountId(): UUID? = savedStateHandle["accountId"]
 }

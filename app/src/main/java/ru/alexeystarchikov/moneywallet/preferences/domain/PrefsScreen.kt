@@ -46,8 +46,18 @@ sealed class PrefsScreen(val route: String) {
             append("?receiverId=${id.asString()}")
         }
     }
-    data object AccountSelectScreen : PrefsScreen("prefs-shortcut-edit-account")
-    data object ProjectSelectScreen : PrefsScreen("prefs-shortcut-edit-project")
+    data object AccountSelectScreen : PrefsScreen("prefs-shortcut-edit-account") {
+        fun selected(id: UUID) = buildString {
+            append(route)
+            append("?accountId=${id.asString()}")
+        }
+    }
+    data object ProjectSelectScreen : PrefsScreen("prefs-shortcut-edit-project") {
+        fun selected(id: UUID) = buildString {
+            append(route)
+            append("?projectId=${id.asString()}")
+        }
+    }
     data object ConfirmationsScreen : PrefsScreen("prefs-confirmations")
     data object DatabaseScreen : PrefsScreen("prefs-database")
     data object DatabaseCsvImportScreen : PrefsScreen("prefs-database-csv-import")

@@ -14,13 +14,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
 
@@ -92,7 +95,7 @@ fun TransactionsNavigation(
                 SelectReceiverDialogContent(
                     receivers = receivers.toImmutableList(),
                     onQueryChange = { receiversViewModel.setQuery(it) },
-                    onReceiverSelected = { receiver ->
+                    onSelected = { receiver ->
                         selectedReceiver = receiver
                         confirmationDialog = true
                     },
@@ -132,7 +135,7 @@ fun TransactionsNavigation(
                     topCategories = topCategories.toImmutableList(),
                     categories = categories.toImmutableList(),
                     onQueryChange = { categoriesViewModel.setFilter(it) },
-                    onCategorySelected = { category ->
+                    onSelected = { category ->
                         selectedCategory = category
                         confirmationDialog = true
                     },
@@ -145,9 +148,37 @@ fun TransactionsNavigation(
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedProject by remember { mutableStateOf<Project?>(null) }
 
-            ChangeProjectDialog {
-                transactionsViewModel.changeProjectForSelected(it)
+            if (confirmationDialog) {
+                if (selectedProject == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeProjectDialog(
+                        name = selectedProject!!.fullName ?: selectedProject!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeCategoryForSelected(selectedProject!!.id)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+                val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+
+                SelectProjectDialogContent(
+                    projects = projects.toImmutableList(),
+                    onQueryChange = { projectsViewModel.setQuery(it) },
+                    onSelected = { category ->
+                        selectedProject = category
+                        confirmationDialog = true
+                    },
+                    isSearchActive = projectsViewModel.activateProjectSearch
+                )
             }
         }
 
