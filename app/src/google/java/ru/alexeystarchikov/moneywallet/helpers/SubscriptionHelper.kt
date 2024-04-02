@@ -179,11 +179,13 @@ class SubscriptionHelper(
                 .build()
         googleBillingClient!!.queryProductDetailsAsync(queryProductDetailsParams) { billingResult, list ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                val productDetails = list.first { it.productId == SyncInfo.SUBSCRIPTION_ID }
                 val billingFlowParams = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(
                         listOf(
                             BillingFlowParams.ProductDetailsParams.newBuilder()
-                                .setProductDetails(list.first { it.productId == SyncInfo.SUBSCRIPTION_ID })
+                                .setProductDetails(productDetails)
+                                .setOfferToken(productDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken ?: "")
                                 .build()
                         )
                     )
