@@ -39,7 +39,7 @@ import java.util.UUID
 @Composable
 fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
-    onCategoryChangeRequest: () -> Unit,
+    onCategoryChangeRequest: (UUID?) -> Unit,
     onReceiverChangeRequest: (UUID?) -> Unit,
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
@@ -125,7 +125,7 @@ fun ShortcutEditPreferencesScreen(
                 amountDialog = true
             },
             categoryText = categoryText,
-            onCategoryChangeRequest = { onCategoryChangeRequest() },
+            onCategoryChangeRequest = { onCategoryChangeRequest(viewModel.getCategoryId()) },
             onCategoryClear = { viewModel.setCategoryId(null) },
             receiverText = receiverText,
             onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },

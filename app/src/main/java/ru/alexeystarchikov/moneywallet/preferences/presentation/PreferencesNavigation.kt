@@ -58,12 +58,12 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.CategorySelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -243,7 +243,12 @@ fun PreferencesNavigation(
             ShortcutEditPreferencesScreen(
                 viewModel = shortcutEditViewModel,
                 onCategoryChangeRequest = {
-                    navController.navigate(PrefsScreen.CategorySelectScreen.route)
+                    navController.navigate(
+                        if (it != null)
+                            PrefsScreen.CategorySelectScreen.selected(it)
+                        else
+                            PrefsScreen.CategorySelectScreen.route
+                    )
                 },
                 onReceiverChangeRequest = {
                     navController.navigate(
@@ -279,19 +284,21 @@ fun PreferencesNavigation(
                 }
             )
         ) {
-            val categoryViewModel = hiltViewModel<CategorySelectViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            CategorySelectDialogContent(
-                viewModel = categoryViewModel,
-                onCategorySelected = { categoryId ->
-                    shortcutEditViewModel.setCategoryId(categoryId)
+            val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
+            val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+
+            SelectCategoryDialogContent(
+                topCategories = topCategories.toImmutableList(),
+                categories = categories.toImmutableList(),
+                onQueryChange = { categoriesViewModel.setFilter(it) },
+                onCategorySelected = { category ->
+                    shortcutEditViewModel.setCategoryId(category.id)
                     navController.popBackStack()
                 },
-                onAccountSelected = { accountId ->
-                    shortcutEditViewModel.setTransferAccountId(accountId)
-                    navController.popBackStack()
-                }
+                isSearchActive = categoriesViewModel.activateCategorySearch
             )
         }
 

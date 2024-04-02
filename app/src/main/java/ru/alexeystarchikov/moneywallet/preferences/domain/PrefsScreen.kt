@@ -34,7 +34,12 @@ sealed class PrefsScreen(val route: String) {
         }
     }
 
-    data object CategorySelectScreen : PrefsScreen("prefs-shortcut-edit-category")
+    data object CategorySelectScreen : PrefsScreen("prefs-shortcut-edit-category") {
+        fun selected(id: UUID) = buildString {
+            append(route)
+            append("?categoryId=${id.asString()}")
+        }
+    }
     data object ReceiverSelectScreen : PrefsScreen("prefs-shortcut-edit-receiver") {
         fun selected(id: UUID) = buildString {
             append(route)

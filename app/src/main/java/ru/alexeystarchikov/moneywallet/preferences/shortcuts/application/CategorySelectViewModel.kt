@@ -11,9 +11,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
 import javax.inject.Inject
@@ -24,7 +25,8 @@ import kotlin.math.min
 @HiltViewModel
 class CategorySelectViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private val _filterFlow = MutableStateFlow("")
     private val filter = _filterFlow.debounce(300).distinctUntilChanged()
@@ -96,4 +98,7 @@ class CategorySelectViewModel @Inject constructor(
         }
         return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
+
+    val activateCategorySearch
+        get() = transactionPreferenceAccessor.activateCategorySearch
 }

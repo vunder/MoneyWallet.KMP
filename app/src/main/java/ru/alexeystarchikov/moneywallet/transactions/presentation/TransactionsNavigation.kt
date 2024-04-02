@@ -13,8 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
@@ -102,9 +105,39 @@ fun TransactionsNavigation(
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedCategory by remember { mutableStateOf<Category?>(null) }
 
-            ChangeCategoryDialog {
-                transactionsViewModel.changeCategoryForSelected(it)
+            if (confirmationDialog) {
+                if (selectedCategory == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeCategoryDialog(
+                        name = selectedCategory!!.fullName ?: selectedCategory!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeCategoryForSelected(selectedCategory!!.id)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+                val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
+                val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+
+                SelectCategoryDialogContent(
+                    topCategories = topCategories.toImmutableList(),
+                    categories = categories.toImmutableList(),
+                    onQueryChange = { categoriesViewModel.setFilter(it) },
+                    onCategorySelected = { category ->
+                        selectedCategory = category
+                        confirmationDialog = true
+                    },
+                    isSearchActive = categoriesViewModel.activateCategorySearch
+                )
             }
         }
 

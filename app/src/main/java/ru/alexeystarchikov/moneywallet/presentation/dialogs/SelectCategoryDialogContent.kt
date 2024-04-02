@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,10 +15,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,45 +33,21 @@ import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.util.UUID
 
-@Composable
-fun CategorySelectDialogContent(
-    viewModel: CategorySelectViewModel,
-    onCategorySelected: (UUID) -> Unit,
-    onAccountSelected: (UUID) -> Unit
-) {
-    val topCategories by viewModel.topFrequentCategories.collectAsState(initial = emptyList<Category>().toImmutableList())
-    val categories by viewModel.categories.collectAsState(initial = emptyList<CategoryWithLevel>().toImmutableList())
-//    val accounts by viewModel.accounts.collectAsState(initial = emptyList<AccountWithCurrency>().toImmutableList())
-
-    CategorySelectDialogContentInternal(
-        topCategories = topCategories,
-        categories = categories,
-//        accounts = accounts,
-        accounts = emptyList<AccountWithCurrency>().toImmutableList(),
-        onQueryChange = { viewModel.setFilter(it) },
-        onCategorySelected = onCategorySelected,
-        onAccountSelected = onAccountSelected
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CategorySelectDialogContentInternal(
+fun SelectCategoryDialogContent(
     topCategories: ImmutableList<Category>,
     categories: ImmutableList<CategoryWithLevel>,
-    accounts: ImmutableList<AccountWithCurrency>,
+    scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onCategorySelected: (UUID) -> Unit,
-    onAccountSelected: (UUID) -> Unit
+    onCategorySelected: (Category) -> Unit,
+    isSearchActive: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -81,20 +56,15 @@ private fun CategorySelectDialogContentInternal(
             .padding(16.dp)
     ) {
         var searchQuery by remember { mutableStateOf("") }
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = {
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = searchQuery,
+            onValueChange = {
                 searchQuery = it
                 onQueryChange(it)
             },
-            onSearch = {
-                searchQuery = it
-                onQueryChange(it)
-            },
-            active = false,
-            onActiveChange = { },
             leadingIcon = { Icon(Icons.Default.Search, null) }
-        ) { }
+        )
 
         Spacer(modifier = Modifier.size(16.dp))
 
@@ -107,7 +77,7 @@ private fun CategorySelectDialogContentInternal(
                     name = item.name,
                     isIncome = item.isIncome,
                     emphasize = true,
-                    onClick = { onCategorySelected(item.id) },
+                    onClick = { onCategorySelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -120,21 +90,32 @@ private fun CategorySelectDialogContentInternal(
                     name = item.name,
                     level = item.level,
                     isIncome = item.isIncome,
-                    onClick = { onCategorySelected(item.id) },
+                    onClick = {
+                        onCategorySelected(
+                            Category(
+                                id = item.id,
+                                name = item.name,
+                                fullName = item.fullName,
+                                parentId = item.parentId,
+                                isIncome = item.isIncome,
+                                description = item.description
+                            )
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            items(
-                items = accounts,
-                key = { it.account.id }
-            ) { item ->
-                AccountListItemComponent(
-                    item = item,
-                    onClick = { onAccountSelected(item.account.id) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+//            items(
+//                items = accounts,
+//                key = { it.account.id }
+//            ) { item ->
+//                AccountListItemComponent(
+//                    item = item,
+//                    onClick = { onAccountSelected(item.account.id) },
+//                    modifier = Modifier.fillMaxWidth()
+//                )
+//            }
         }
     }
 }
@@ -205,9 +186,9 @@ private fun AccountListItemComponent(
 
 @PreviewLightDark
 @Composable
-private fun PreviewCategorySelectDialogContentInternal() {
+private fun PreviewSelectCategoryDialogContent() {
     AppTheme {
-        CategorySelectDialogContentInternal(
+        SelectCategoryDialogContent(
             topCategories = listOf(
                 Category("Food", false)
             ).toImmutableList(),
@@ -237,27 +218,26 @@ private fun PreviewCategorySelectDialogContentInternal() {
                     level = 0
                 }
             ).toImmutableList(),
-            accounts = listOf(
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Bank account",
-                        balance = BigDecimal(144.2)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                },
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Credit card",
-                        balance = BigDecimal(-504.2)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                }
-            ).toImmutableList(),
+//            accounts = listOf(
+//                AccountWithCurrency().apply {
+//                    account = Account(
+//                        id = UUID.randomUUID(),
+//                        name = "Bank account",
+//                        balance = BigDecimal(144.2)
+//                    )
+//                    currency = Currency(suffix = "$", isPrefix = true)
+//                },
+//                AccountWithCurrency().apply {
+//                    account = Account(
+//                        id = UUID.randomUUID(),
+//                        name = "Credit card",
+//                        balance = BigDecimal(-504.2)
+//                    )
+//                    currency = Currency(suffix = "$", isPrefix = true)
+//                }
+//            ).toImmutableList(),
             onQueryChange = {},
             onCategorySelected = {},
-            onAccountSelected = {}
         )
     }
 }

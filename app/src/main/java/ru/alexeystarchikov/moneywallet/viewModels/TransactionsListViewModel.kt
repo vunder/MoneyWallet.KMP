@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
@@ -267,8 +266,41 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun changeCategoryForSelected(categoryId: UUID) {
-//        selectedIds.value
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeCategoryTransaction(transaction, categoryId)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeCategoryTransaction(otherTransaction, categoryId)
+                    }
+                }
+            }
+        }
         clearSelectedIds()
+    }
+
+    private fun changeCategoryTransaction(transaction: Transaction, categoryId: UUID) {
+        if (transaction.otherTransactionId == null) {
+            val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+            if (database.transactionDao.hasSplits(transaction.id)) {
+                //Updating split's project
+                for (split in database.transactionDao.getSplits(transaction.id)) {
+                    split.categoryId = categoryId
+                    database.transactionDao.update(split)
+                }
+            } else {
+                transaction.categoryId = categoryId
+                database.transactionDao.update(transaction)
+            }
+            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
+            )
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        }
     }
 
     fun changeProjectForSelected(projectId: UUID) {
