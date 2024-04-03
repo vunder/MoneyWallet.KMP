@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import androidx.compose.runtime.Stable
 import java.util.Date
 
+@Stable
 data class TransactionDate(
     /**
      * Year value

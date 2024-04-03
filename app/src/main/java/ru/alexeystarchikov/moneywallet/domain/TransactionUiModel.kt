@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import androidx.compose.runtime.Stable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -7,6 +8,7 @@ import java.math.BigDecimal
 import java.util.Date
 import java.util.UUID
 
+@Stable
 data class TransactionUiModel(
     val id: UUID = emptyGuid(),
     val date: TransactionDate = TransactionDate.Unknown,
