@@ -10,11 +10,11 @@ import androidx.compose.ui.res.painterResource
  * Because painterResource is unstable, while integer resource identification is stable
  */
 @Composable
-fun DrawableResource(drawableResId: Int, modifier: Modifier = Modifier) {
+fun DrawableResource(drawableResId: Int, modifier: Modifier = Modifier, contentDescription: String = "") {
     val painter = painterResource(id = drawableResId)
     Image(
         painter = painter,
-        contentDescription = "",
+        contentDescription = contentDescription,
         modifier = modifier
     )
 }

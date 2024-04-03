@@ -4,15 +4,22 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -24,15 +31,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.PopupProperties
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
@@ -100,8 +110,60 @@ fun TransactionsListScreen(
                     }
                 },
                 actions = {
-                    if (selectionMode) {
-                        // When has selection - show menu
+                    val coroutineScope = rememberCoroutineScope()
+                    if (!selectionMode) {
+                        // No selection
+                        // Filter
+                        IconButton(onClick = {
+                            coroutineScope.launch { snackbarHostState.showSnackbar("filter") }
+                        }) {
+                            Icon(Icons.Default.FilterAlt, stringResource(id = R.string.filter_none))
+                        }
+                        // Search
+                        IconButton(onClick = {
+                            coroutineScope.launch { snackbarHostState.showSnackbar("search") }
+                        }) {
+                            Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                        }
+                    } else {
+                        // When has selection
+                        // Confirm
+                        IconButton(onClick = {
+                            coroutineScope.launch { snackbarHostState.showSnackbar("confirm") }
+                        }) {
+                            DrawableResource(
+                                modifier = Modifier.size(InputChipDefaults.AvatarSize),
+                                drawableResId = R.drawable.ic_confirmed_black_24dp,
+                                contentDescription = stringResource(id = R.string.transaction_confirm)
+                            )
+                        }
+                        // Delete
+                        IconButton(onClick = {
+                            coroutineScope.launch { snackbarHostState.showSnackbar("delete") }
+                        }) {
+                            Icon(Icons.Default.Delete, stringResource(id = R.string.budget_delete))
+                        }
+                        if (selectedItems.size == 1) {
+                            // Duplicate
+                            IconButton(onClick = {
+                                coroutineScope.launch { snackbarHostState.showSnackbar("duplicate") }
+                            }) {
+                                Icon(
+                                    Icons.Default.ContentCopy,
+                                    stringResource(id = R.string.transaction_duplicate)
+                                )
+                            }
+                            // Schedule
+                            IconButton(onClick = {
+                                coroutineScope.launch { snackbarHostState.showSnackbar("schedule") }
+                            }) {
+                                Icon(
+                                    Icons.Default.Schedule,
+                                    stringResource(id = R.string.transaction_schedule)
+                                )
+                            }
+                        }
+                        // Group operations menu
                         var menuExpanded by remember { mutableStateOf(false) }
                         IconButton(onClick = { menuExpanded = true }) {
                             Icon(Icons.Default.MoreVert, null)
