@@ -7,12 +7,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -44,12 +47,43 @@ fun TransactionsNavigation(
                 remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
             val viewModel = hiltViewModel<TransactionsListViewModel>(entry)
             viewModel.setReviewType(reviewType)
+            val selectedItems by viewModel.selectedIds.collectAsState()
+
+            val localContext = LocalContext.current
 
             TransactionsListScreen(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
                 onActionOverSelection = {
                     when (it) {
+                        ActionOverSelection.Confirm ->
+                            navController.navigate(TransactionsScreen.Confirm.route)
+
+                        ActionOverSelection.Delete ->
+                            navController.navigate(TransactionsScreen.Delete.route)
+
+                        ActionOverSelection.Duplicate -> {
+//                            navController.navigate(TransactionsScreen.Duplicate.route)
+                            val transactionIntent =
+                                TransactionActivity.newIntent(
+                                    localContext,
+                                    transactionId = selectedItems.first(),
+                                    duplicate = true
+                                )
+                            localContext.startActivity(transactionIntent)
+                        }
+
+                        ActionOverSelection.Schedule -> {
+//                            navController.navigate(TransactionsScreen.Schedule.route)
+                            val transactionIntent =
+                                TransactionActivity.newIntent(
+                                    localContext,
+                                    transactionId = selectedItems.first(),
+                                    schedule = true
+                                )
+                            localContext.startActivity(transactionIntent)
+                        }
+
                         ActionOverSelection.ChangeReceiver ->
                             navController.navigate(TransactionsScreen.ChangeReceiver.route)
 
@@ -65,6 +99,11 @@ fun TransactionsNavigation(
                 }
             )
         }
+
+        dialog(route = TransactionsScreen.Confirm.route) { backStackEntry ->}
+        dialog(route = TransactionsScreen.Delete.route) { backStackEntry ->}
+//        dialog(route = TransactionsScreen.Duplicate.route) { backStackEntry ->}
+//        dialog(route = TransactionsScreen.Schedule.route) { backStackEntry ->}
 
         dialog(route = TransactionsScreen.ChangeReceiver.route) { backStackEntry ->
             val entry =
