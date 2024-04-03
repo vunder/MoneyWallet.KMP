@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import java.util.UUID
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
@@ -28,7 +30,9 @@ fun TransactionsListContent(
                 item = transaction,
                 onClick = { onItemClick(transaction.id) },
                 onLongClick = { onItemLongClick(transaction.id) },
-                modifier = Modifier.padding(horizontal = 10.dp),
+                modifier = Modifier
+                    .animateItemPlacement()
+                    .padding(horizontal = 10.dp),
                 isSelected = selectedItems.contains(transaction.id)
             )
         }
