@@ -61,7 +61,50 @@ class YandexDiskApiWrapper(
         suspend fun deleteUploadSession(@Url sessionUrl: String): retrofit2.Response<ResponseBody>
     }
 
-    private val httpClient: OkHttpClient
+    private val httpClient = OkHttpClient.Builder()
+        .addInterceptor { chain: Interceptor.Chain ->
+            val authHeader = chain.request().header("AuthHeader")
+                ?: chain.request().header("Authorization")
+                ?: ""
+            val request = chain.request().newBuilder()
+                .removeHeader("AuthHeader")
+                .header("Authorization", authHeader)
+                .build()
+
+            val response = chain.proceed(request)
+
+            when (response.code) {
+                404 -> return@addInterceptor Response.Builder()
+                    .code(200)
+                    .request(request)
+                    .protocol(response.protocol)
+                    .message(response.message)
+                    .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
+                    .build()
+
+                401 -> throw UnauthorizedException()
+
+                412 -> {
+                    // Part upload error
+                    // The uploaded fragment has already been received
+                    // Sending request to get session information
+                    response.close()
+                    val sessionInfoRequest = chain.request().newBuilder()
+                        .removeHeader("AuthHeader")
+                        .header("Authorization", authHeader)
+                        .get()
+                        .build()
+
+                    return@addInterceptor chain.proceed(sessionInfoRequest)
+                }
+
+                else -> if (!response.isSuccessful)
+                    CrashesHelper.logError(response, "YandexDiskApiWrapper.request")
+            }
+
+            return@addInterceptor response
+        }
+        .build()
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -106,7 +149,7 @@ class YandexDiskApiWrapper(
         byteCount: Int,
         totalCount: Int
     ): UploadResult {
-        val result = service.uploadBytesToSession(
+        /*val result =*/ service.uploadBytesToSession(
             sessionUrl,
             byteCount,
             "bytes $offset-${offset + byteCount - 1}/$totalCount",
@@ -121,50 +164,6 @@ class YandexDiskApiWrapper(
     }
 
     init {
-        httpClient = OkHttpClient.Builder()
-            .addInterceptor { chain: Interceptor.Chain ->
-                val authHeader = chain.request().header("AuthHeader")
-                    ?: chain.request().header("Authorization")
-                    ?: ""
-                val request = chain.request().newBuilder()
-                    .removeHeader("AuthHeader")
-                    .header("Authorization", authHeader)
-                    .build()
-
-                val response = chain.proceed(request)
-
-                when (response.code) {
-                    404 -> return@addInterceptor Response.Builder()
-                        .code(200)
-                        .request(request)
-                        .protocol(response.protocol)
-                        .message(response.message)
-                        .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
-                        .build()
-
-                    401 -> throw UnauthorizedException()
-
-                    412 -> {
-                        // Part upload error
-                        // The uploaded fragment has already been received
-                        // Sending request to get session information
-                        response.close()
-                        val sessionInfoRequest = chain.request().newBuilder()
-                            .removeHeader("AuthHeader")
-                            .header("Authorization", authHeader)
-                            .get()
-                            .build()
-
-                        return@addInterceptor chain.proceed(sessionInfoRequest)
-                    }
-
-                    else -> if (!response.isSuccessful)
-                        CrashesHelper.logError(response, "YandexDiskApiWrapper.request")
-                }
-
-                return@addInterceptor response
-            }
-            .build()
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(httpClient)
