@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -173,4 +173,9 @@ class ShortcutEditViewModel @Inject constructor(
             provider.update(id, shortText, longText, transaction, tags.toList())
         }
     }
+
+    fun getReceiverId(): UUID? = savedStateHandle["receiverId"]
+    fun getCategoryId(): UUID? = savedStateHandle["categoryId"]
+    fun getProjectId(): UUID? = savedStateHandle["projectId"]
+    fun getAccountId(): UUID? = savedStateHandle["accountId"]
 }

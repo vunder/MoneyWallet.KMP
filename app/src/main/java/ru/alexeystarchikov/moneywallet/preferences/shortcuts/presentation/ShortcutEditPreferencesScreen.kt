@@ -33,15 +33,16 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
-    onCategoryChangeRequest: () -> Unit,
-    onReceiverChangeRequest: () -> Unit,
-    onAccountSelectRequest: () -> Unit,
-    onProjectSelectRequest: () -> Unit,
+    onCategoryChangeRequest: (UUID?) -> Unit,
+    onReceiverChangeRequest: (UUID?) -> Unit,
+    onAccountSelectRequest: (UUID?) -> Unit,
+    onProjectSelectRequest: (UUID?) -> Unit,
     onGoBack: () -> Unit
 ) {
     val shortText = remember { mutableStateOf(viewModel.shortText) }
@@ -124,20 +125,20 @@ fun ShortcutEditPreferencesScreen(
                 amountDialog = true
             },
             categoryText = categoryText,
-            onCategoryChangeRequest = { onCategoryChangeRequest() },
+            onCategoryChangeRequest = { onCategoryChangeRequest(viewModel.getCategoryId()) },
             onCategoryClear = { viewModel.setCategoryId(null) },
             receiverText = receiverText,
-            onReceiverChangeRequest = { onReceiverChangeRequest() },
+            onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },
             onReceiverClear = { viewModel.setReceiverId(null) },
             accountNameText = account?.account?.name ?: "",
             accountBalanceText = account?.currency?.amountToText(
                 account?.account?.balance ?: BigDecimal.ZERO
             ) ?: "",
-            onAccountChangeRequest = onAccountSelectRequest,
+            onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
             confirmedValue = confirmation,
             memoText = memoText,
             projectText = projectText,
-            onProjectChangeRequest = { onProjectSelectRequest() },
+            onProjectChangeRequest = { onProjectSelectRequest(viewModel.getProjectId()) },
             onProjectClear = { viewModel.setProjectId(null) },
             contactText = contactText,
             tags = tags,

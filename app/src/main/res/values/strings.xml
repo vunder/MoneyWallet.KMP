@@ -578,7 +578,7 @@ Are you sure to restore this backup?</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %1$d selected transaction(s)</string>
     <string name="transactions_filter_total_sum">Filtered: %1$s (%2$d)</string>
-    <string name="transactions_filter_hide_total_sum">Hide</string>
+    <string name="transactions_filter_hide_total_sum">Reset</string>
 
     <string name="account_list_show_all">Show all accounts</string>
     <string name="account_list_show_only_open">Show only open accounts</string>

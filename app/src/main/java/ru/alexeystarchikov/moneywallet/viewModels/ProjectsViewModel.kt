@@ -2,15 +2,16 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.UUID
@@ -23,6 +24,7 @@ class ProjectsViewModel @Inject constructor(
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val projectsTree: Flow<List<Project>>
         get() = query.map { it.trim() }
             .flatMapLatest { query ->
@@ -107,4 +109,7 @@ class ProjectsViewModel @Inject constructor(
         }
         return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
+
+    val activateProjectSearch
+        get() = preferenceAccessor.activateProjectSearch
 }

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,20 +10,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,45 +36,21 @@ import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
-fun CategorySelectDialogContent(
-    viewModel: CategorySelectViewModel,
-    onCategorySelected: (UUID) -> Unit,
-    onAccountSelected: (UUID) -> Unit
-) {
-    val topCategories by viewModel.topFrequentCategories.collectAsState(initial = emptyList<Category>().toImmutableList())
-    val categories by viewModel.categories.collectAsState(initial = emptyList<CategoryWithLevel>().toImmutableList())
-//    val accounts by viewModel.accounts.collectAsState(initial = emptyList<AccountWithCurrency>().toImmutableList())
-
-    CategorySelectDialogContentInternal(
-        topCategories = topCategories,
-        categories = categories,
-//        accounts = accounts,
-        accounts = emptyList<AccountWithCurrency>().toImmutableList(),
-        onQueryChange = { viewModel.setFilter(it) },
-        onCategorySelected = onCategorySelected,
-        onAccountSelected = onAccountSelected
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CategorySelectDialogContentInternal(
+fun SelectCategoryDialogContent(
     topCategories: ImmutableList<Category>,
     categories: ImmutableList<CategoryWithLevel>,
-    accounts: ImmutableList<AccountWithCurrency>,
+    scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onCategorySelected: (UUID) -> Unit,
-    onAccountSelected: (UUID) -> Unit
+    onSelected: (Category) -> Unit,
+    isSearchActive: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -81,33 +59,56 @@ private fun CategorySelectDialogContentInternal(
             .padding(16.dp)
     ) {
         var searchQuery by remember { mutableStateOf("") }
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = {
+        val focusRequester = remember { FocusRequester() }
+        var requireFocus by remember { mutableStateOf(isSearchActive) }
+        LaunchedEffect(Unit) {
+            if (requireFocus) {
+                focusRequester.requestFocus()
+                requireFocus = false
+            }
+        }
+
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            value = searchQuery,
+            onValueChange = {
                 searchQuery = it
                 onQueryChange(it)
             },
-            onSearch = {
-                searchQuery = it
-                onQueryChange(it)
-            },
-            active = false,
-            onActiveChange = { },
+            singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, null) }
-        ) { }
+        )
 
         Spacer(modifier = Modifier.size(16.dp))
 
-        LazyColumn {
+        val lazyListState = rememberLazyListState()
+        if (scrollToItem != null && scrollToItem.isNotEmpty()) {
+            var scrolled by remember { mutableStateOf(false) }
+            if (!scrolled)
+                LaunchedEffect(categories) {
+                    if (categories.isNotEmpty()) {
+                        if (topCategories.indexOfFirst { i -> i.id == scrollToItem } < 0) {
+                            val index = categories.indexOfFirst { i -> i.id == scrollToItem }
+                            if (index >= 0) {
+                                lazyListState.scrollToItem(index + topCategories.size)
+                                scrolled = true
+                            }
+                        }
+                    }
+                }
+        }
+        LazyColumn(state = lazyListState) {
             items(
                 items = topCategories,
-                key = { "_${it.id}" }
+                key = { it.id }
             ) { item ->
                 CategoryListItemComponent(
                     name = item.name,
                     isIncome = item.isIncome,
                     emphasize = true,
-                    onClick = { onCategorySelected(item.id) },
+                    onClick = { onSelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -120,21 +121,32 @@ private fun CategorySelectDialogContentInternal(
                     name = item.name,
                     level = item.level,
                     isIncome = item.isIncome,
-                    onClick = { onCategorySelected(item.id) },
+                    onClick = {
+                        onSelected(
+                            Category(
+                                id = item.id,
+                                name = item.name,
+                                fullName = item.fullName,
+                                parentId = item.parentId,
+                                isIncome = item.isIncome,
+                                description = item.description
+                            )
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            items(
-                items = accounts,
-                key = { it.account.id }
-            ) { item ->
-                AccountListItemComponent(
-                    item = item,
-                    onClick = { onAccountSelected(item.account.id) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+//            items(
+//                items = accounts,
+//                key = { it.account.id }
+//            ) { item ->
+//                AccountListItemComponent(
+//                    item = item,
+//                    onClick = { onAccountSelected(item.account.id) },
+//                    modifier = Modifier.fillMaxWidth()
+//                )
+//            }
         }
     }
 }
@@ -205,9 +217,9 @@ private fun AccountListItemComponent(
 
 @PreviewLightDark
 @Composable
-private fun PreviewCategorySelectDialogContentInternal() {
+private fun PreviewSelectCategoryDialogContent() {
     AppTheme {
-        CategorySelectDialogContentInternal(
+        SelectCategoryDialogContent(
             topCategories = listOf(
                 Category("Food", false)
             ).toImmutableList(),
@@ -237,27 +249,26 @@ private fun PreviewCategorySelectDialogContentInternal() {
                     level = 0
                 }
             ).toImmutableList(),
-            accounts = listOf(
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Bank account",
-                        balance = BigDecimal(144.2)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                },
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Credit card",
-                        balance = BigDecimal(-504.2)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                }
-            ).toImmutableList(),
+//            accounts = listOf(
+//                AccountWithCurrency().apply {
+//                    account = Account(
+//                        id = UUID.randomUUID(),
+//                        name = "Bank account",
+//                        balance = BigDecimal(144.2)
+//                    )
+//                    currency = Currency(suffix = "$", isPrefix = true)
+//                },
+//                AccountWithCurrency().apply {
+//                    account = Account(
+//                        id = UUID.randomUUID(),
+//                        name = "Credit card",
+//                        balance = BigDecimal(-504.2)
+//                    )
+//                    currency = Currency(suffix = "$", isPrefix = true)
+//                }
+//            ).toImmutableList(),
             onQueryChange = {},
-            onCategorySelected = {},
-            onAccountSelected = {}
+            onSelected = {},
         )
     }
 }

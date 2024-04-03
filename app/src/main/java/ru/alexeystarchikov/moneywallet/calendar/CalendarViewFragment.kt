@@ -397,9 +397,12 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 items = transactions,
                 key = { it.id }
             ) {
-                TransactionListItem(item = it) {
-                    editTransactionObserver.launch(it.id)
-                }
+                TransactionListItem(
+                    item = it,
+                    onClick = {
+                        editTransactionObserver.launch(it.id)
+                    }
+                )
             }
         }
     }

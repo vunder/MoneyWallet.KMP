@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,17 +36,35 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResour
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.util.Date
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionListItem(
     item: TransactionUiModel,
-    onClick: () -> Unit
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    isSelected: Boolean = false
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
             .padding(vertical = 10.dp)
+            .then(modifier)
     ) {
+        AnimatedVisibility(visible = isSelected) {
+            Icon(
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .padding(end = 8.dp),
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
         ConstraintLayout(
             modifier = Modifier
                 .padding(top = 2.dp, end = 2.dp, start = 0.dp)
@@ -278,7 +299,7 @@ private fun getDestString(item: TransactionUiModel): String {
     return ""
 }
 
-@Preview(heightDp = 100)
+@Preview(heightDp = 70)
 @Composable
 fun PreviewIncome() {
     TransactionListItem(
@@ -294,7 +315,7 @@ fun PreviewIncome() {
     )
 }
 
-@Preview(heightDp = 100)
+@Preview(heightDp = 80)
 @Composable
 fun PreviewExpense() {
     TransactionListItem(
@@ -314,12 +335,11 @@ fun PreviewExpense() {
             receiverName = "C&A",
             categoryName = "Clothes",
             projectName = "Wife"
-        ),
-        onClick = {}
+        )
     )
 }
 
-@Preview(heightDp = 120)
+@Preview(heightDp = 100)
 @Composable
 fun PreviewTransfer() {
     TransactionListItem(
@@ -334,7 +354,22 @@ fun PreviewTransfer() {
             projectName = "Wife",
             otherAccountName = "Bank Account",
             otherAccountType = AccountType.BankAccount
+        )
+    )
+}
+
+@Preview(heightDp = 70)
+@Composable
+fun PreviewIncomeSelected() {
+    TransactionListItem(
+        TransactionUiModel(
+            amount = Amount.IncomeAmount("$136543.89"),
+            memo = "Monthly salary for Nov 2023",
+            isConfirmed = true,
+            accountName = "CitiBank",
+            categoryName = "Incomes:Salary",
+            projectName = "Work"
         ),
-        onClick = {}
+        isSelected = true
     )
 }

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,48 +10,38 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.util.UUID
 
 @Composable
-fun ReceiverSelectDialogContent(
-    viewModel: ReceiversViewModel,
-    onReceiverSelected: (UUID) -> Unit
-) {
-    val receivers by viewModel.receivers.collectAsState(initial = emptyList())
-    ReceiverSelectDialogContentInternal(
-        receivers = receivers.toImmutableList(),
-        onQueryChange = { viewModel.setQuery(it) },
-        onReceiverSelected = onReceiverSelected
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ReceiverSelectDialogContentInternal(
-    receivers: ImmutableList<Receiver>,
+fun SelectProjectDialogContent(
+    projects: ImmutableList<Project>,
+    scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onReceiverSelected: (UUID) -> Unit
+    onSelected: (Project) -> Unit,
+    isSearchActive: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -60,31 +50,50 @@ private fun ReceiverSelectDialogContentInternal(
             .padding(16.dp)
     ) {
         var searchQuery by remember { mutableStateOf("") }
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = {
+        val focusRequester = remember { FocusRequester() }
+        var requireFocus by remember { mutableStateOf(isSearchActive) }
+        LaunchedEffect(Unit) {
+            if (requireFocus) {
+                focusRequester.requestFocus()
+                requireFocus = false
+            }
+        }
+
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            value = searchQuery,
+            onValueChange = {
                 searchQuery = it
                 onQueryChange(it)
             },
-            onSearch = {
-                searchQuery = it
-                onQueryChange(it)
-            },
-            active = false,
-            onActiveChange = { },
+            singleLine = true,
             leadingIcon = { Icon(Icons.Default.Search, null) }
-        ) { }
+        )
 
         Spacer(modifier = Modifier.size(16.dp))
 
-        LazyColumn {
+        val lazyListState = rememberLazyListState()
+        if (scrollToItem != null && scrollToItem.isNotEmpty()) {
+            var scrolled by remember { mutableStateOf(false) }
+            if (!scrolled)
+                LaunchedEffect(projects) {
+                    if (projects.isNotEmpty()) {
+                        val index = projects.indexOfFirst { i -> i.id == scrollToItem }
+                        lazyListState.scrollToItem(index.coerceAtLeast(0))
+                        scrolled = true
+                    }
+                }
+        }
+        LazyColumn(state = lazyListState) {
             items(
-                items = receivers,
+                items = projects,
                 key = { it.id }
             ) { item ->
-                ReceiverListItem(
-                    item = item,
-                    onClick = { onReceiverSelected(item.id) },
+                ProjectListItem(
+                    name = item.name,
+                    onClick = { onSelected(item) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -93,7 +102,7 @@ private fun ReceiverSelectDialogContentInternal(
 }
 
 @Composable
-private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ProjectListItem(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clickable { onClick() }
@@ -101,7 +110,7 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
     ) {
         Text(
             modifier = Modifier.weight(1f),
-            text = item.name,
+            text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -110,16 +119,16 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
 
 @PreviewLightDark
 @Composable
-private fun PreviewReceiverSelectDialogContentInternal() {
+private fun PreviewSelectProjectDialogContent() {
     AppTheme {
-        ReceiverSelectDialogContentInternal(
-            receivers = listOf(
-                Receiver(UUID.randomUUID(), "Name 1"),
-                Receiver(UUID.randomUUID(), "Name 2"),
-                Receiver(UUID.randomUUID(), "Name 3")
+        SelectProjectDialogContent(
+            projects = listOf(
+                Project(UUID.randomUUID(), "Name 1"),
+                Project(UUID.randomUUID(), "Name 2"),
+                Project(UUID.randomUUID(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
-            onReceiverSelected = {}
+            onSelected = {}
         )
     }
 }
