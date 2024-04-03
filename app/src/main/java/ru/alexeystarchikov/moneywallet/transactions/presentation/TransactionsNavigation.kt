@@ -160,7 +160,7 @@ fun TransactionsNavigation(
                         name = selectedProject!!.fullName ?: selectedProject!!.name,
                         count = selectedItems.size,
                         onConfirm = {
-                            transactionsViewModel.changeCategoryForSelected(selectedProject!!.id)
+                            transactionsViewModel.changeProjectForSelected(selectedProject!!.id)
                             navController.popBackStack()
                         },
                         onDismiss = { navController.popBackStack() }
