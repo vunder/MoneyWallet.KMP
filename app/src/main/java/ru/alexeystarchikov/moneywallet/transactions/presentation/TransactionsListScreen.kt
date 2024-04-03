@@ -128,9 +128,7 @@ fun TransactionsListScreen(
                     } else {
                         // When has selection
                         // Confirm
-                        IconButton(onClick = {
-                            coroutineScope.launch { snackbarHostState.showSnackbar("confirm") }
-                        }) {
+                        IconButton(onClick = { onActionOverSelection(ActionOverSelection.Confirm) }) {
                             DrawableResource(
                                 modifier = Modifier.size(InputChipDefaults.AvatarSize),
                                 drawableResId = R.drawable.ic_confirmed_black_24dp,
@@ -138,25 +136,19 @@ fun TransactionsListScreen(
                             )
                         }
                         // Delete
-                        IconButton(onClick = {
-                            coroutineScope.launch { snackbarHostState.showSnackbar("delete") }
-                        }) {
+                        IconButton(onClick = { onActionOverSelection(ActionOverSelection.Delete) }) {
                             Icon(Icons.Default.Delete, stringResource(id = R.string.budget_delete))
                         }
                         if (selectedItems.size == 1) {
                             // Duplicate
-                            IconButton(onClick = {
-                                coroutineScope.launch { snackbarHostState.showSnackbar("duplicate") }
-                            }) {
+                            IconButton(onClick = { onActionOverSelection(ActionOverSelection.Duplicate) }) {
                                 Icon(
                                     Icons.Default.ContentCopy,
                                     stringResource(id = R.string.transaction_duplicate)
                                 )
                             }
                             // Schedule
-                            IconButton(onClick = {
-                                coroutineScope.launch { snackbarHostState.showSnackbar("schedule") }
-                            }) {
+                            IconButton(onClick = { onActionOverSelection(ActionOverSelection.Schedule) }) {
                                 Icon(
                                     Icons.Default.Schedule,
                                     stringResource(id = R.string.transaction_schedule)

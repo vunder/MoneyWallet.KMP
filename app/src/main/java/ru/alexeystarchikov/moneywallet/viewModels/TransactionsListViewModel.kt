@@ -237,6 +237,68 @@ class TransactionsListViewModel @Inject constructor(
         s.isNotBlank() || f != TransactionFilterModeEnum.None
     }
 
+    fun maskSelectedAsConfirmed() {
+        val transactionDao = database.transactionDao
+        for (transactionId in selectedIds.value) {
+            val transaction = transactionDao[transactionId]
+            transaction?.let { confirmTransaction(it) }
+        }
+        clearSelectedIds()
+    }
+
+    private fun confirmTransaction(transaction: Transaction) {
+        val transactionDao = database.transactionDao
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        transaction.isConfirmed = true
+        transactionDao.update(transaction)
+        if (transaction.otherTransactionId != null) {
+            val otherTransaction = transactionDao[transaction.otherTransactionId!!]
+            if (otherTransaction != null) {
+                otherTransaction.isConfirmed = true
+                transactionDao.update(otherTransaction)
+            }
+        }
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
+    }
+
+    fun deleteSelected() {
+        for (transactionId in selectedIds.value) {
+            val transaction = database.transactionDao[transactionId]
+            transaction?.let { deleteTransaction(it) }
+        }
+        clearSelectedIds()
+    }
+
+    private fun deleteTransaction(transaction: Transaction) {
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(TransactionNotificationPair(oldTransactionNotification, null))
+        var account = database.accountDao[transaction.accountId]
+        if (account!!.balance == null) {
+            account.balance = database.accountDao.getBalance(account.id)
+        }
+        account.balance = account.balance!!.subtract(transaction.amount)
+        database.accountDao.update(account)
+        if (transaction.otherTransactionId != null) {
+            val otherTransaction = database.transactionDao[transaction.otherTransactionId!!]
+            if (otherTransaction != null) {
+                account = database.accountDao[otherTransaction.accountId]
+                if (account!!.balance == null) account.balance =
+                    database.accountDao.getBalance(account.id)
+                account.balance = account.balance!!.subtract(otherTransaction.amount)
+                database.accountDao.update(account)
+            }
+        }
+        database.transactionDao.removeTransaction(transaction)
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
+    }
+
     fun changeReceiverForSelected(receiverId: UUID) {
         for (transactionId in selectedIds.value) {
             database.transactionDao[transactionId]?.let { transaction ->

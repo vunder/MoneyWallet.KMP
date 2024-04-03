@@ -26,6 +26,8 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
@@ -100,8 +102,38 @@ fun TransactionsNavigation(
             )
         }
 
-        dialog(route = TransactionsScreen.Confirm.route) { backStackEntry ->}
-        dialog(route = TransactionsScreen.Delete.route) { backStackEntry ->}
+        dialog(route = TransactionsScreen.Confirm.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            MarkSelectedAsConfirmedDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.maskSelectedAsConfirmed()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = TransactionsScreen.Delete.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            DeleteSelectedDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.deleteSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
 //        dialog(route = TransactionsScreen.Duplicate.route) { backStackEntry ->}
 //        dialog(route = TransactionsScreen.Schedule.route) { backStackEntry ->}
 
