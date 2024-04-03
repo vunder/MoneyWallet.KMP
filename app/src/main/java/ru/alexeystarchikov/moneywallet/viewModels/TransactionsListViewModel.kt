@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -146,25 +147,27 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     val filterPanelText = commonParameters
-        .filter { it.second.isNotBlank() || it.third.isNotNone }
         .flatMapLatest {
-            combine(
-                database.currencyRepo.mainCurrency,
-                database.transactionDao.getReviewSum(
-                    it.first,
-                    it.second,
-                    it.third,
-                    applicationPrefsAccessor.yearlyDashboardValuesMonth
-                ),
-                database.transactionDao.getReviewCount(
-                    it.first,
-                    it.second,
-                    it.third,
-                    applicationPrefsAccessor.yearlyDashboardValuesMonth
-                )
-            ) { currency, amount, count ->
-                currency.amountToText(amount) to count
-            }
+            if (it.second.isBlank() && it.third.isNone)
+                flowOf("" to 0)
+            else
+                combine(
+                    database.currencyRepo.mainCurrency,
+                    database.transactionDao.getReviewSum(
+                        it.first,
+                        it.second,
+                        it.third,
+                        applicationPrefsAccessor.yearlyDashboardValuesMonth
+                    ),
+                    database.transactionDao.getReviewCount(
+                        it.first,
+                        it.second,
+                        it.third,
+                        applicationPrefsAccessor.yearlyDashboardValuesMonth
+                    )
+                ) { currency, amount, count ->
+                    currency.amountToText(amount) to count
+                }
         }
 
     fun getFilterPanelTextOld() = commonParameters

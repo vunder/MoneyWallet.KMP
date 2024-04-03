@@ -21,11 +21,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +60,29 @@ fun TransactionsListScreen(
     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
     val selectedItems by viewModel.selectedIds.collectAsState()
     val hasFilter by viewModel.hasFilter.collectAsState(initial = false)
+    val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
+
+    if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
+        val message = stringResource(
+            id = R.string.transactions_filter_total_sum,
+            filterPanelData.first,
+            filterPanelData.second
+        )
+        val actionText = stringResource(id = R.string.transactions_filter_hide_total_sum)
+        LaunchedEffect(filterPanelData) {
+            if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
+                snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Indefinite,
+                actionLabel = actionText
+            )
+            if (result == SnackbarResult.ActionPerformed)
+                viewModel.resetFilters()
+        }
+    } else if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -135,7 +161,12 @@ fun TransactionsListScreen(
                         ) {
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_none_black_24dp) },
-                                text = { Text(stringResource(id = R.string.filter_none), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.filter_none),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.None)
                                     filterMenuOpened = false
@@ -143,7 +174,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_not_confirmed_black_24dp) },
-                                text = { Text(stringResource(id = R.string.filter_not_confirmed), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.filter_not_confirmed),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
                                     filterMenuOpened = false
@@ -151,7 +187,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_confirmed_black_24dp) },
-                                text = { Text(stringResource(id = R.string.filter_confirmed), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.filter_confirmed),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
                                     filterMenuOpened = false
@@ -159,7 +200,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_no_transfers_black_24dp) },
-                                text = { Text(stringResource(id = R.string.filter_no_transfers), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.filter_no_transfers),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
                                     filterMenuOpened = false
@@ -167,7 +213,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_transfers_only_black_24dp) },
-                                text = { Text(stringResource(id = R.string.filter_transfers_only), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.filter_transfers_only),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
                                     filterMenuOpened = false
@@ -175,7 +226,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_arrow_income_24dp) },
-                                text = { Text(stringResource(id = R.string.review_incomes), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.review_incomes),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.Incomes)
                                     filterMenuOpened = false
@@ -183,7 +239,12 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_arrow_expense_24dp) },
-                                text = { Text(stringResource(id = R.string.review_expenses), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.review_expenses),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     viewModel.setFilter(TransactionFilterModeEnum.Expenses)
                                     filterMenuOpened = false
@@ -237,28 +298,48 @@ fun TransactionsListScreen(
                             onDismissRequest = { menuExpanded = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(id = R.string.transactions_change_receiver), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.transactions_change_receiver),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     menuExpanded = false
                                     onActionOverSelection(ActionOverSelection.ChangeReceiver)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(id = R.string.transactions_change_category), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.transactions_change_category),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     menuExpanded = false
                                     onActionOverSelection(ActionOverSelection.ChangeCategory)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(id = R.string.transactions_change_project), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.transactions_change_project),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     menuExpanded = false
                                     onActionOverSelection(ActionOverSelection.ChangeProject)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(id = R.string.transaction_remove_location), style = MaterialTheme.typography.bodyMedium) },
+                                text = {
+                                    Text(
+                                        stringResource(id = R.string.transaction_remove_location),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                },
                                 onClick = {
                                     menuExpanded = false
                                     onActionOverSelection(ActionOverSelection.RemoveLocationData)
