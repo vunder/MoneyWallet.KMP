@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
  */
 class YandexDiskApiWrapper(
     val authHeader: String = ""
-): CloudStorageUploader {
+) : CloudStorageUploader {
     private interface YandexDiskRestApi {
         @GET("disk/")
         suspend fun getDisk(@Header("AuthHeader") authHeader: String): DiskInfo
@@ -77,7 +77,18 @@ class YandexDiskApiWrapper(
     }
 
     override suspend fun createFolder(path: String) {
-        service.createFolder(authHeader, path)
+        val pathItems = path.split('/').filter { it.isNotEmpty() }
+        val isRoot = path.startsWith('/')
+        for (i in 1..pathItems.size) {
+            service.createFolder(
+                authHeader = authHeader,
+                path = buildString {
+                    if (isRoot)
+                        append('/')
+                    append(pathItems.take(i).joinToString("/"))
+                }
+            )
+        }
     }
 
     override suspend fun createUploadSession(path: String, filename: String): UploadUrl {

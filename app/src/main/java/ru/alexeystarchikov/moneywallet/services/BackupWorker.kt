@@ -149,7 +149,6 @@ class BackupWorker @AssistedInject constructor(
             }
 
             // Create folder
-            wrapper.createFolder("/MoneyWallet")
             wrapper.createFolder("/MoneyWallet/Backup")
 
             //Uploading file
