@@ -15,7 +15,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.helpers.getId
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -30,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteS
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 
 @Composable
 fun TransactionsNavigation(

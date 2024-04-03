@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.transactions.application
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -59,9 +58,6 @@ class TransactionsListViewModel @Inject constructor(
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val searchText = _searchPattern
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
-    val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
-        filter.isNotNone || pattern.isNotBlank()
-    }
 
     private val commonParameters = combine(
         _reviewTypeFlow,
@@ -121,24 +117,6 @@ class TransactionsListViewModel @Inject constructor(
             }
         }
 
-    fun getTransactionsOld() = commonParameters
-        .flatMapLatest {
-            val factory = database.transactionDao.getReviewTransactionsOld(
-                it.first,
-                it.second,
-                it.third,
-                applicationPrefsAccessor.yearlyDashboardValuesMonth
-            )
-            val config = PagingConfig(
-                enablePlaceholders = false,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50,
-                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
-            )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-        }
-
     val selectedAmountText = combine(
         database.currencyRepo.mainCurrency,
         _selectedIds
@@ -171,28 +149,6 @@ class TransactionsListViewModel @Inject constructor(
                 }
         }
 
-    fun getFilterPanelTextOld() = commonParameters
-        .filter { it.second.isNotBlank() || it.third.isNotNone }
-        .flatMapLatest {
-            combine(
-                database.currencyRepo.mainCurrency,
-                database.transactionDao.getReviewSum(
-                    it.first,
-                    it.second,
-                    it.third,
-                    applicationPrefsAccessor.yearlyDashboardValuesMonth
-                ),
-                database.transactionDao.getReviewCount(
-                    it.first,
-                    it.second,
-                    it.third,
-                    applicationPrefsAccessor.yearlyDashboardValuesMonth
-                )
-            ) { currency, amount, count ->
-                currency.amountToText(amount) to count
-            }
-        }
-
     fun setReviewType(value: ReviewType) = viewModelScope.launch {
         _reviewTypeFlow.emit(value)
         savedStateHandle["review"] = value
@@ -214,10 +170,6 @@ class TransactionsListViewModel @Inject constructor(
     fun clearSelectedIds() {
         savedStateHandle["selected_ids"] = emptyList<String>()
     }
-
-    fun hasSearchPattern() = _searchPattern.value.isNotBlank()
-    fun getSearchPattern() = _searchPattern.value
-    fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     val selectionMode = _selectedIds.map { it.isNotEmpty() }
     val selectedIds = _selectedIds

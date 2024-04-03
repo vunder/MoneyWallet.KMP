@@ -51,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
-import ru.alexeystarchikov.moneywallet.viewModels.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,7 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.DataSource
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.TypeConverters
+import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
@@ -11,12 +17,20 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.models.TransactionImage
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.ParseException
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 
 @Dao
 abstract class TransactionDao {
@@ -286,21 +300,6 @@ abstract class TransactionDao {
         )
 
         return getTransactionsDetails(query)
-    }
-
-    fun getReviewTransactionsOld(
-        reviewType: ReviewType,
-        filter: String,
-        filterMode: TransactionFilterModeEnum,
-        startMonth: Int
-    ): DataSource.Factory<Int, Transaction> {
-        val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
-        val query = SimpleSQLiteQuery(
-            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
-            parameters.toTypedArray()
-        )
-        return getTransactions(query)
     }
 
     fun getReviewSum(
