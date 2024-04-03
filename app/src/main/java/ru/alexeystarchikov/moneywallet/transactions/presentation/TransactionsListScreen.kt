@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -33,13 +36,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -61,6 +65,9 @@ fun TransactionsListScreen(
     val selectedItems by viewModel.selectedIds.collectAsState()
     val hasFilter by viewModel.hasFilter.collectAsState(initial = false)
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
+    val searchText by viewModel.searchText.collectAsState()
+    var searchMode by remember { mutableStateOf(searchText.isNotEmpty()) }
+    val searchFocusRequester = remember { FocusRequester() }
 
     if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
         val message = stringResource(
@@ -69,7 +76,7 @@ fun TransactionsListScreen(
             filterPanelData.second
         )
         val actionText = stringResource(id = R.string.transactions_filter_hide_total_sum)
-        LaunchedEffect(filterPanelData) {
+        LaunchedEffect(filterPanelData, searchMode) {
             if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
                 snackbarHostState.currentSnackbarData?.dismiss()
             val result = snackbarHostState.showSnackbar(
@@ -104,20 +111,40 @@ fun TransactionsListScreen(
                         ReviewType.Total -> R.string.review_title_all_transactions
                     }
 
-                    if (selectionMode) {
-                        val selectedAmount by viewModel.selectedAmountText.collectAsState(initial = "")
-                        Column {
-                            Text(
-                                text = selectedItems.size.toString(),
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            Text(
-                                text = selectedAmount,
-                                style = MaterialTheme.typography.titleSmall
-                            )
+                    AnimatedVisibility(visible = searchMode) {
+                        OutlinedTextField(
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color.Transparent,
+                                unfocusedBorderColor = Color.Transparent,
+                                errorBorderColor = Color.Transparent,
+                                disabledBorderColor = Color.Transparent
+                            ),
+                            value = searchText,
+                            onValueChange = viewModel::setSearchPattern,
+                            modifier = Modifier.focusRequester(searchFocusRequester)
+                        )
+                        LaunchedEffect(Unit) {
+                            searchFocusRequester.requestFocus()
                         }
-                    } else
-                        Text(text = stringResource(id = getTitleResId))
+                    }
+                    if (!searchMode) {
+                        if (selectionMode) {
+                            val selectedAmount by viewModel.selectedAmountText.collectAsState(
+                                initial = ""
+                            )
+                            Column {
+                                Text(
+                                    text = selectedItems.size.toString(),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    text = selectedAmount,
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                        } else
+                            Text(text = stringResource(id = getTitleResId))
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = {
@@ -129,13 +156,12 @@ fun TransactionsListScreen(
                             onNavigateBack()
                     }) {
                         Icon(
-                            imageVector = if (selectionMode) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = if (selectionMode && !searchMode) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = null
                         )
                     }
                 },
                 actions = {
-                    val coroutineScope = rememberCoroutineScope()
                     if (!selectionMode) {
                         // No selection
                         // Filter
@@ -253,10 +279,12 @@ fun TransactionsListScreen(
                         }
 
                         // Search
-                        IconButton(onClick = {
-                            coroutineScope.launch { snackbarHostState.showSnackbar("search") }
-                        }) {
-                            Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                        AnimatedVisibility(visible = !searchMode) {
+                            IconButton(onClick = {
+                                searchMode = true
+                            }) {
+                                Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                            }
                         }
                     } else {
                         // When has selection
@@ -354,8 +382,11 @@ fun TransactionsListScreen(
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
         val localContext = LocalContext.current
 
-        BackHandler(selectionMode || hasFilter) {
-            if (selectionMode) {
+        BackHandler(selectionMode || hasFilter || searchMode) {
+            if (searchMode) {
+                searchMode = false
+                viewModel.setSearchPattern("")
+            } else if (selectionMode) {
                 viewModel.clearSelectedIds()
             } else if (hasFilter)
                 viewModel.resetFilters()

@@ -57,6 +57,7 @@ class TransactionsListViewModel @Inject constructor(
     private val _forceUpdate = MutableStateFlow(0)
 
     val reviewType = _reviewTypeFlow.asSharedFlow()
+    val searchText = _searchPattern
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
     val hasAnyFiltering = combine(filter, _searchPattern) { filter, pattern ->
         filter.isNotNone || pattern.isNotBlank()
