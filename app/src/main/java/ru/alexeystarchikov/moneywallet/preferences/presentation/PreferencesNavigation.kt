@@ -292,16 +292,18 @@ fun PreferencesNavigation(
                     nullable = true
                 }
             )
-        ) {
+        ) { backStackEntry ->
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
             val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+            val selectedId = remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
 
             SelectCategoryDialogContent(
                 topCategories = topCategories.toImmutableList(),
                 categories = categories.toImmutableList(),
+                scrollToItem = selectedId,
                 onQueryChange = { categoriesViewModel.setFilter(it) },
                 onSelected = { category ->
                     shortcutEditViewModel.setCategoryId(category.id)

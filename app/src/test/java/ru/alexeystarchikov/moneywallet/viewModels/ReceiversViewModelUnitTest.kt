@@ -9,9 +9,11 @@ import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 
 class ReceiversViewModelUnitTest {
     private lateinit var daoMock: ReceiverDao
+    private lateinit var preferenceAccessorMock: TransactionPreferenceAccessor
     private lateinit var sut: ReceiversViewModel
 
     @Before
@@ -21,7 +23,10 @@ class ReceiversViewModelUnitTest {
         Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
         Mockito.`when`(daoMock.getAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.receiverDao).thenReturn(daoMock)
-        sut = ReceiversViewModel(MoneyWalletDatabase(dbMock))
+
+        preferenceAccessorMock = Mockito.mock(TransactionPreferenceAccessor::class.java)
+
+        sut = ReceiversViewModel(MoneyWalletDatabase(dbMock), preferenceAccessorMock)
     }
 
     @Test
