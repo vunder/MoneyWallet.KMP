@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -21,14 +22,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,8 +51,8 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,16 +113,27 @@ fun TransactionsListScreen(
                     }
 
                     AnimatedVisibility(visible = searchMode) {
-                        OutlinedTextField(
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color.Transparent,
-                                unfocusedBorderColor = Color.Transparent,
-                                errorBorderColor = Color.Transparent,
-                                disabledBorderColor = Color.Transparent
+                        TextField(
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
                             ),
+                            singleLine = true,
                             value = searchText,
                             onValueChange = viewModel::setSearchPattern,
-                            modifier = Modifier.focusRequester(searchFocusRequester)
+                            modifier = Modifier.focusRequester(searchFocusRequester),
+                            placeholder = {
+                                if (searchText.isEmpty())
+                                    Icon(Icons.Default.Search, null)
+                            },
+                            trailingIcon = {
+                                if (searchText.isNotEmpty())
+                                IconButton(onClick = { viewModel.setSearchPattern("") }) {
+                                    Icon(Icons.Default.Clear, null)
+                                }
+                            }
                         )
                         LaunchedEffect(Unit) {
                             searchFocusRequester.requestFocus()
