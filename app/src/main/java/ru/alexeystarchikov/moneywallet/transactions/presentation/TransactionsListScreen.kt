@@ -383,11 +383,11 @@ fun TransactionsListScreen(
         val localContext = LocalContext.current
 
         BackHandler(selectionMode || hasFilter || searchMode) {
-            if (searchMode) {
+            if (selectionMode) {
+                viewModel.clearSelectedIds()
+            } else if (searchMode) {
                 searchMode = false
                 viewModel.setSearchPattern("")
-            } else if (selectionMode) {
-                viewModel.clearSelectedIds()
             } else if (hasFilter)
                 viewModel.resetFilters()
         }
