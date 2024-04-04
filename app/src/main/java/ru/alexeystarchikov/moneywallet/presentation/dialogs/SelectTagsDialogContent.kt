@@ -1,7 +1,35 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -9,10 +37,71 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SelectTagsDialogContent(
     tags: ImmutableList<String>,
-    selected: ImmutableList<String>,
-    onSelected: (List<String>) -> Unit
+    selected: SnapshotStateList<String>
 ) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp)
+    ) {
+        var searchQuery by remember { mutableStateOf("") }
 
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth(),
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            singleLine = true,
+            placeholder = { Icon(Icons.Default.Search, null) }
+        )
+
+        Spacer(modifier = Modifier.size(16.dp))
+
+        val tagsToRender = remember(tags, searchQuery) {
+            tags.filter {
+                searchQuery.isBlank() || it.contains(
+                    searchQuery,
+                    ignoreCase = true
+                )
+            }
+        }
+
+        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+            items(
+                items = tagsToRender,
+                key = { it }
+            ) { tag ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = selected.contains(tag),
+                            onClick = {
+                                if (selected.contains(tag))
+                                    selected.remove(tag)
+                                else
+                                    selected.add(tag)
+                            },
+                            role = Role.Checkbox
+                        )
+                        .padding(start = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = selected.contains(tag),
+                        onCheckedChange = null
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 18.sp,
+                        text = tag
+                    )
+                }
+            }
+        }
+    }
 }
 
 @PreviewLightDark
@@ -20,9 +109,8 @@ fun SelectTagsDialogContent(
 private fun PreviewSelectTagsDialogContent() {
     AppTheme {
         SelectTagsDialogContent(
-            tags = (1..5).map { it.toString() }.toImmutableList(),
-            selected = listOf("2", "5").toImmutableList(),
-            onSelected = {}
+            tags = (1..5).map { "Tag $it" }.toImmutableList(),
+            selected = remember { mutableStateListOf("Tag 2", "Tag 5") }
         )
     }
 }
