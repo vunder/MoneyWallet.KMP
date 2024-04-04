@@ -30,6 +30,8 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialog
 
 @Composable
 fun TransactionsNavigation(
@@ -85,6 +87,9 @@ fun TransactionsNavigation(
                             localContext.startActivity(transactionIntent)
                         }
 
+                        ActionOverSelection.ClearReceiver ->
+                            navController.navigate(TransactionsScreen.ClearReceiver.route)
+
                         ActionOverSelection.ChangeReceiver ->
                             navController.navigate(TransactionsScreen.ChangeReceiver.route)
 
@@ -93,6 +98,9 @@ fun TransactionsNavigation(
 
                         ActionOverSelection.ChangeProject ->
                             navController.navigate(TransactionsScreen.ChangeProject.route)
+
+                        ActionOverSelection.ClearProject ->
+                            navController.navigate(TransactionsScreen.ClearProject.route)
 
                         ActionOverSelection.RemoveLocationData ->
                             navController.navigate(TransactionsScreen.RemoveLocationData.route)
@@ -135,6 +143,22 @@ fun TransactionsNavigation(
 
 //        dialog(route = TransactionsScreen.Duplicate.route) { backStackEntry ->}
 //        dialog(route = TransactionsScreen.Schedule.route) { backStackEntry ->}
+
+        dialog(route = TransactionsScreen.ClearReceiver.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearReceiverDialog(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearReceiverForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
 
         dialog(route = TransactionsScreen.ChangeReceiver.route) { backStackEntry ->
             val entry =
@@ -198,7 +222,9 @@ fun TransactionsNavigation(
                 }
             } else {
                 val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
-                val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
+                val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(
+                    initial = emptyList()
+                )
                 val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
 
                 SelectCategoryDialogContent(
@@ -212,6 +238,22 @@ fun TransactionsNavigation(
                     isSearchActive = categoriesViewModel.activateCategorySearch
                 )
             }
+        }
+
+        dialog(route = TransactionsScreen.ClearProject.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearProjectDialog(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearProjectForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
         }
 
         dialog(route = TransactionsScreen.ChangeProject.route) { backStackEntry ->

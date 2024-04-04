@@ -331,10 +331,7 @@ fun TransactionsListScreen(
                         ) {
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        stringResource(id = R.string.transactions_change_receiver),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    ContextMenuText(stringResource(id = R.string.transactions_change_receiver))
                                 },
                                 onClick = {
                                     menuExpanded = false
@@ -343,10 +340,16 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        stringResource(id = R.string.transactions_change_category),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    ContextMenuText(stringResource(id = R.string.transactions_clear_receiver))
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ClearReceiver)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    ContextMenuText(stringResource(id = R.string.transactions_change_category))
                                 },
                                 onClick = {
                                     menuExpanded = false
@@ -355,10 +358,7 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        stringResource(id = R.string.transactions_change_project),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    ContextMenuText(stringResource(id = R.string.transactions_change_project))
                                 },
                                 onClick = {
                                     menuExpanded = false
@@ -367,10 +367,16 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        stringResource(id = R.string.transaction_remove_location),
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    ContextMenuText(stringResource(id = R.string.transactions_clear_project))
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ClearProject)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    ContextMenuText(stringResource(id = R.string.transaction_remove_location))
                                 },
                                 onClick = {
                                     menuExpanded = false
