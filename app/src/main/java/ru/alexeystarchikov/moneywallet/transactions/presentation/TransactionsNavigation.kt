@@ -30,8 +30,8 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
-import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialog
-import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialogContent
 
 @Composable
 fun TransactionsNavigation(
@@ -150,7 +150,7 @@ fun TransactionsNavigation(
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
             val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
-            ClearReceiverDialog(
+            ClearReceiverDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
                     transactionsViewModel.clearReceiverForSelected()
@@ -246,7 +246,7 @@ fun TransactionsNavigation(
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
             val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
-            ClearProjectDialog(
+            ClearProjectDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
                     transactionsViewModel.clearProjectForSelected()

@@ -10,22 +10,22 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun ClearReceiverDialog(
+fun ClearProjectDialogContent(
     count: Int,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.transactions_clear_receiver_title)) },
+        title = { Text(stringResource(id = R.string.transactions_clear_project_title)) },
         text = {
             Text(
-                stringResource(id = R.string.transactions_clear_receiver_message, count)
+                stringResource(id = R.string.transactions_clear_project_message, count)
             )
         },
         confirmButton = {
             TextButton(onClick = { onConfirm() }) {
-                Text(stringResource(id = R.string.clear_receiver))
+                Text(stringResource(id = R.string.clear_project))
             }
         },
         dismissButton = {
@@ -38,8 +38,8 @@ fun ClearReceiverDialog(
 
 @Preview
 @Composable
-private fun PreviewClearReceiverDialog() {
+private fun PreviewClearProjectDialog() {
     AppTheme {
-        ClearReceiverDialog(4, {},{})
+        ClearProjectDialogContent(4, {},{})
     }
 }
