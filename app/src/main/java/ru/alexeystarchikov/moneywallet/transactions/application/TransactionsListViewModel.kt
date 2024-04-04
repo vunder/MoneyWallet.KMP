@@ -162,8 +162,7 @@ class TransactionsListViewModel @Inject constructor(
         savedStateHandle["filter"] = value
     }
 
-    fun resetFilters() {
-        setSearchPattern("")
+    fun clearFilter() {
         setFilter(TransactionFilterModeEnum.None)
     }
 
@@ -189,9 +188,7 @@ class TransactionsListViewModel @Inject constructor(
         }
     }
 
-    val hasFilter = combine(_searchPattern, filter) { s, f ->
-        s.isNotBlank() || f != TransactionFilterModeEnum.None
-    }
+    val hasFilter = filter.map { it.isNotNone }
 
     fun maskSelectedAsConfirmed() {
         val transactionDao = database.transactionDao

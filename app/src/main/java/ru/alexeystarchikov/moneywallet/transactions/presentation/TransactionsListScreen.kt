@@ -85,7 +85,7 @@ fun TransactionsListScreen(
                 actionLabel = actionText
             )
             if (result == SnackbarResult.ActionPerformed)
-                viewModel.resetFilters()
+                viewModel.clearFilter()
         }
     } else if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite) {
         snackbarHostState.currentSnackbarData?.dismiss()
@@ -150,10 +150,14 @@ fun TransactionsListScreen(
                     IconButton(onClick = {
                         if (selectionMode) {
                             viewModel.clearSelectedIds()
-                        } else if (hasFilter)
-                            viewModel.resetFilters()
-                        else
+                        } else if (hasFilter) {
+                            viewModel.clearFilter()
+                        } else if (searchMode) {
+                            searchMode = false
+                            viewModel.setSearchPattern("")
+                        } else {
                             onNavigateBack()
+                        }
                     }) {
                         Icon(
                             imageVector = if (selectionMode && !searchMode) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
@@ -385,11 +389,12 @@ fun TransactionsListScreen(
         BackHandler(selectionMode || hasFilter || searchMode) {
             if (selectionMode) {
                 viewModel.clearSelectedIds()
+            } else if (hasFilter) {
+                viewModel.clearFilter()
             } else if (searchMode) {
                 searchMode = false
                 viewModel.setSearchPattern("")
-            } else if (hasFilter)
-                viewModel.resetFilters()
+            }
         }
 
         TransactionsListContent(
