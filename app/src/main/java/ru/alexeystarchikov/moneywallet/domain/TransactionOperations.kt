@@ -7,6 +7,14 @@ data class TransactionOperations(val value: Int) {
     operator fun minus(other: TransactionOperations) =
         TransactionOperations(this.value and other.value.inv())
 
+    fun split(): List<TransactionOperations> =
+        (0..12)
+            .map { TransactionOperations(1 shl it) }
+            .filter { this.contains(it) }
+
+    operator fun contains(value: Int): Boolean = (this.value and value) == value
+    operator fun contains(value: TransactionOperations): Boolean =
+        this.contains(value.value)
 
     companion object {
         val None = TransactionOperations(0)

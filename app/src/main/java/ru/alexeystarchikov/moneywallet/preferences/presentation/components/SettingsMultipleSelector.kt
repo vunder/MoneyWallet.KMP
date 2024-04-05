@@ -51,8 +51,8 @@ fun <T> SettingsMultipleSelector(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
     description: String? = null,
-    selected: PersistentList<T>,
     items: PersistentMap<T, String>,
+    selected: PersistentList<T>,
     enabled: Boolean = true,
     onSave: (List<T>) -> Unit
 ) {

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.models.Theme
 import javax.inject.Inject
 
@@ -53,6 +54,18 @@ class ApplicationPreferencesViewModel @Inject constructor(
 
     fun setYearlyValues(value: Boolean) {
         preferenceAccessor.yearlyDashboardValues = value
+    }
+
+    val transactionOperations
+        get() = preferenceAccessor.transactionOperationsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.transactionOperations
+            )
+
+    fun setTransactionOperations(value: TransactionOperations) {
+        preferenceAccessor.transactionOperations = value
     }
 
     fun setYearlyValuesMonth(value: Int) {
