@@ -109,6 +109,7 @@ object PreferencesHelper {
     const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
     const val ANALYTICS_ENABLED = "analytics_enabled"
     const val TRANSACTION_OPERATIONS = "transaction_operations"
+    const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -684,6 +685,10 @@ object PreferencesHelper {
 
                 APPLICATION_PREFIX + "transaction_operations" -> editor.putInt(
                     TRANSACTION_OPERATIONS,
+                    value!!.toInt()
+                )
+                APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
+                    TRANSACTION_TEMPLATE_FIELDS,
                     value!!.toInt()
                 )
             }
@@ -1455,6 +1460,13 @@ object PreferencesHelper {
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "transaction_operations",
             TRANSACTION_OPERATIONS,
+            0,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "transaction_template_fields",
+            TRANSACTION_TEMPLATE_FIELDS,
             0,
             preferences,
             dao

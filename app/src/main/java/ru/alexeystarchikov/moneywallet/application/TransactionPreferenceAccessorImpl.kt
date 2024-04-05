@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.Locale
 
@@ -32,6 +33,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
+    private val _transactionTemplateFields = MutableStateFlow(0)
 
     // Confirmations
     private val _exitConfirmationFlow = MutableStateFlow(0)
@@ -165,6 +167,21 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val generateTransactionNumberFlow: Flow<Boolean>
         get() = _generateTransactionNumberFlow.map { generateTransactionNumber }
 
+    override var transactionTemplateFields: TransactionTemplateFields
+        get() = TransactionTemplateFields(
+            _preferences.getInt(
+                PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS,
+                TransactionTemplateFields.all.value
+            )
+        )
+        set(value) {
+            _preferences.edit {
+                putInt(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS, value.value)
+            }
+        }
+    override val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
+        get() = _transactionTemplateFields.map { transactionTemplateFields }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -190,6 +207,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS -> _transactionTemplateFields.update { it + 1 }
         }
     }
 }

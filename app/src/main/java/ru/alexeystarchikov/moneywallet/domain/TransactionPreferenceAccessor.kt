@@ -30,4 +30,6 @@ interface TransactionPreferenceAccessor {
     val useContactsFlow: Flow<Boolean>
     var generateTransactionNumber: Boolean
     val generateTransactionNumberFlow: Flow<Boolean>
+    var transactionTemplateFields: TransactionTemplateFields
+    val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
 }
