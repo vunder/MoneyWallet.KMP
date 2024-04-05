@@ -173,7 +173,7 @@ class YALWrapperImpl(
                 if (prefs.contains(USER_INFO))
                     userInfo = json.decodeFromString(prefs.getString(USER_INFO, "")!!)
                 if (prefs.contains(JWT))
-                    jwt = prefs.getString(JWT, "")!!
+                    jwt = prefs.getString(JWT, "")?.trimEnd('\n')
                 return true
             }
         }
@@ -226,7 +226,7 @@ class YALWrapperImpl(
                 .build()
             val service = retrofit.create(YandexApi::class.java)
             userInfo = service.getInfo()
-            jwt = sdk.getJwt(oauthToken!!)
+            jwt = sdk.getJwt(oauthToken!!).trimEnd('\n')
 
             return true
         } catch (ex: Exception) {
