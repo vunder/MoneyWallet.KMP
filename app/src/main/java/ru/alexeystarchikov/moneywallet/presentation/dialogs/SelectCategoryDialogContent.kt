@@ -78,7 +78,7 @@ fun SelectCategoryDialogContent(
                 onQueryChange(it)
             },
             singleLine = true,
-            leadingIcon = { Icon(Icons.Default.Search, null) }
+            placeholder = { Icon(Icons.Default.Search, null) }
         )
 
         Spacer(modifier = Modifier.size(16.dp))

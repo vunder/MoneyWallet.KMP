@@ -108,6 +108,7 @@ object PreferencesHelper {
     const val CRASH_REPORTS_ENABLED = "crash_reports_enabled"
     const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
     const val ANALYTICS_ENABLED = "analytics_enabled"
+    const val TRANSACTION_OPERATIONS = "transaction_operations"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -679,6 +680,11 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "yearlyvaluesondashboard" -> editor.putBoolean(
                     SHOW_YEARLY_VALUES_ON_DASHBOARD,
                     java.lang.Boolean.parseBoolean(value)
+                )
+
+                APPLICATION_PREFIX + "transaction_operations" -> editor.putInt(
+                    TRANSACTION_OPERATIONS,
+                    value!!.toInt()
                 )
             }
         }
@@ -1443,6 +1449,13 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "yearlyvaluesondashboard",
             SHOW_YEARLY_VALUES_ON_DASHBOARD,
             true,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "transaction_operations",
+            TRANSACTION_OPERATIONS,
+            0,
             preferences,
             dao
         )

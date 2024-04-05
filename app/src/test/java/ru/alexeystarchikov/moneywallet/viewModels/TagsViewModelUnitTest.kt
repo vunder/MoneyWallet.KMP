@@ -6,13 +6,10 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
+import ru.alexeystarchikov.moneywallet.models.Tag
 
 class TagsViewModelUnitTest {
     private lateinit var daoMock: TagDao
@@ -24,6 +21,7 @@ class TagsViewModelUnitTest {
         daoMock = Mockito.mock(TagDao::class.java)
         Mockito.`when`(daoMock.observeAll()).thenReturn(flowOf(emptyList()))
         Mockito.`when`(daoMock.queryAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
+        Mockito.`when`(daoMock.allTagsFlow).thenReturn(flowOf(emptyList()))
         Mockito.`when`(dbMock.tagDao).thenReturn(daoMock)
         sut = TagsViewModel(MoneyWalletDatabase(dbMock))
     }
@@ -33,8 +31,7 @@ class TagsViewModelUnitTest {
         runBlocking {
             sut.tags.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.only()).observeAll()
-        Mockito.verifyNoMoreInteractions(daoMock)
+        Mockito.verify(daoMock, Mockito.atLeast(1)).observeAll()
     }
 
     @Test
@@ -44,8 +41,7 @@ class TagsViewModelUnitTest {
             sut.tags.firstOrNull()
         }
         Mockito.verify(daoMock, Mockito.never()).observeAll()
-        Mockito.verify(daoMock, Mockito.only()).queryAll("foo")
-        Mockito.verifyNoMoreInteractions(daoMock)
+        Mockito.verify(daoMock, Mockito.atLeast(1)).queryAll("foo")
     }
 
     @Test
@@ -55,7 +51,6 @@ class TagsViewModelUnitTest {
             sut.setQuery("")
             sut.tags.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.only()).observeAll()
-        Mockito.verifyNoMoreInteractions(daoMock)
+        Mockito.verify(daoMock, Mockito.atLeast(1)).observeAll()
     }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
@@ -22,6 +23,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
     private val _yearlyDashboardValuesMonthFlow = MutableStateFlow(0)
     private val _extendedPreferencesFlow = MutableStateFlow(0)
+    private val _transactionOperationsFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -80,6 +82,29 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val extendedPreferencesFlow: Flow<Boolean>
         get() = _extendedPreferencesFlow.map { extendedPreferences }
 
+    override var transactionOperations: TransactionOperations
+        get() = TransactionOperations(
+            _preferences.getInt(
+                PreferencesHelper.TRANSACTION_OPERATIONS,
+                (TransactionOperations.Confirm
+                        + TransactionOperations.Delete
+                        + TransactionOperations.Duplicate
+                        + TransactionOperations.Schedule
+                        + TransactionOperations.ChangeReceiver
+                        + TransactionOperations.ChangeCategory
+                        + TransactionOperations.ChangeProject
+                        + TransactionOperations.ClearLocation).value
+            )
+        )
+        set(value) {
+            _preferences.edit {
+                putInt(PreferencesHelper.TRANSACTION_OPERATIONS, value.value)
+            }
+        }
+
+    override val transactionOperationsFlow: Flow<TransactionOperations>
+        get() = _transactionOperationsFlow.map { transactionOperations }
+
     override fun resetDashboard() {
         _preferences.edit { resetDashboard() }
     }
@@ -111,6 +136,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
             PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }
             PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH -> _yearlyDashboardValuesMonthFlow.update { it + 1 }
+            PreferencesHelper.TRANSACTION_OPERATIONS -> _transactionOperationsFlow.update { it + 1 }
         }
     }
 }

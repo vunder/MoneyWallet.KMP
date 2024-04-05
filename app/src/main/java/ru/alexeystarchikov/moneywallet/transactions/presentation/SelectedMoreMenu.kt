@@ -1,0 +1,113 @@
+package ru.alexeystarchikov.moneywallet.transactions.presentation
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
+
+@Composable
+fun SelectedMoreMenu(
+    transactionOperations: TransactionOperations,
+    onAction: (ActionOverSelection) -> Unit
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    IconButton(onClick = { menuExpanded = true }) {
+        Icon(Icons.Default.MoreVert, null)
+    }
+    DropdownMenu(
+        expanded = menuExpanded,
+        onDismissRequest = { menuExpanded = false }
+    ) {
+        if (transactionOperations.contains(TransactionOperations.ChangeReceiver))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_change_receiver))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ChangeReceiver)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ClearReceiver))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_clear_receiver))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ClearReceiver)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ChangeCategory))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_change_category))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ChangeCategory)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ChangeProject))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_change_project))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ChangeProject)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ClearProject))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_clear_project))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ClearProject)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ChangeTags))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_change_tags))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ChangeTags)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ClearTags))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transactions_clear_tags))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.ClearTags)
+                }
+            )
+        if (transactionOperations.contains(TransactionOperations.ClearLocation))
+            DropdownMenuItem(
+                text = {
+                    ContextMenuText(stringResource(id = R.string.transaction_remove_location))
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAction(ActionOverSelection.RemoveLocationData)
+                }
+            )
+    }
+}

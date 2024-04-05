@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.AppSettingsAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ fun ApplicationPreferencesContent() {
     val language = viewModel.language.collectAsState()
     val yearlyValues = viewModel.yearlyValues.collectAsState()
     val yearlyValuesMonth = viewModel.yearlyValuesMonth.collectAsState()
+    val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -81,6 +83,11 @@ fun ApplicationPreferencesContent() {
                 onChange = viewModel::setYearlyValuesMonth
             )
         }
+
+        TransactionOperationsComponent(
+            value = transactionOperations,
+            onChange = viewModel::setTransactionOperations
+        )
 
         PrefsDivider()
 

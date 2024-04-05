@@ -252,6 +252,20 @@ class TransactionsListViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
+    fun clearReceiverForSelected() {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeReceiverTransaction(transaction, null)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeReceiverTransaction(otherTransaction, null)
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
     fun changeReceiverForSelected(receiverId: UUID) {
         for (transactionId in selectedIds.value) {
             database.transactionDao[transactionId]?.let { transaction ->
@@ -266,7 +280,7 @@ class TransactionsListViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    private fun changeReceiverTransaction(transaction: Transaction, receiverId: UUID) {
+    private fun changeReceiverTransaction(transaction: Transaction, receiverId: UUID?) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         transaction.receiverId = receiverId
         database.transactionDao.update(transaction)
@@ -318,6 +332,20 @@ class TransactionsListViewModel @Inject constructor(
         }
     }
 
+    fun clearProjectForSelected() {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeProjectTransaction(transaction, null)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeProjectTransaction(otherTransaction, null)
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
     fun changeProjectForSelected(projectId: UUID) {
         for (transactionId in selectedIds.value) {
             database.transactionDao[transactionId]?.let { transaction ->
@@ -332,7 +360,7 @@ class TransactionsListViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    private fun changeProjectTransaction(transaction: Transaction, projectId: UUID) {
+    private fun changeProjectTransaction(transaction: Transaction, projectId: UUID?) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         val dao = database.transactionDao
         if (dao.hasSplits(transaction.id)) {
@@ -345,6 +373,48 @@ class TransactionsListViewModel @Inject constructor(
             transaction.projectId = projectId
             dao.update(transaction)
         }
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
+    }
+
+    fun clearTagsForSelected() {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeTagsTransaction(transaction, emptyList())
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeTagsTransaction(otherTransaction, emptyList())
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
+    fun changeTagsForSelected(tags: List<String>) {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeTagsTransaction(transaction, tags)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeTagsTransaction(otherTransaction, tags)
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
+    private fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        database.tagDao.clear(transaction.id)
+        tags.forEach { database.tagDao.addTag(transaction.id, it) }
         val newTransactionNotification = ModelFactory.toNotification(database, transaction)
         GlobalBus.post(
             TransactionNotificationPair(
@@ -378,4 +448,12 @@ class TransactionsListViewModel @Inject constructor(
         if (hasChanged)
             _forceUpdate.update { it + 1 }
     }
+
+    val transactionOperations
+        get() = applicationPrefsAccessor.transactionOperationsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                applicationPrefsAccessor.transactionOperations
+            )
 }
