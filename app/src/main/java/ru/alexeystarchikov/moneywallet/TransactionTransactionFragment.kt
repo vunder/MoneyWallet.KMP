@@ -270,7 +270,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
                     }
                 }
                 launch {
-                    viewModel.accountFlow.collect { binding.accountField.account.text = it?.name }
+                    viewModel.accountFlow.collect { binding.accountField.account.text = it.name }
                 }
                 launch {
                     combine(
