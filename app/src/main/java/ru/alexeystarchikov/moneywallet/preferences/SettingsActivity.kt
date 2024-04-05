@@ -136,8 +136,7 @@ class SettingsActivity :
         val enabled = sharedPreferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false)
         val autoSync = sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
         if (enabled && autoSync) {
-            val period = sharedPreferences.getString(PreferencesHelper.AUTO_SYNC_PERIOD, "0")
-                ?.toIntOrNull() ?: 0
+            val period = sharedPreferences.getInt(PreferencesHelper.AUTO_SYNC_PERIOD, 0)
             SynchronizationWorker.launchPeriodically(
                 this,
                 2.0.pow(period),

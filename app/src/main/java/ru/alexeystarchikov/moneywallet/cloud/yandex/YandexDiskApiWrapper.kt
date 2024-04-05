@@ -98,6 +98,10 @@ class YandexDiskApiWrapper(
                     return@addInterceptor chain.proceed(sessionInfoRequest)
                 }
 
+                409 -> {
+                    // Folder already exists
+                }
+
                 else -> if (!response.isSuccessful)
                     CrashesHelper.logError(response, "YandexDiskApiWrapper.request")
             }
