@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,10 +40,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SelectTagsDialogContent(
     tags: ImmutableList<String>,
-    selected: SnapshotStateList<String>,
-    onConfirm: () -> Unit,
+    selected: ImmutableList<String>,
+    onConfirm: (List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val selectedState = remember { mutableStateListOf(*selected.toTypedArray()) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -82,12 +82,12 @@ fun SelectTagsDialogContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .selectable(
-                            selected = selected.contains(tag),
+                            selected = selectedState.contains(tag),
                             onClick = {
-                                if (selected.contains(tag))
-                                    selected.remove(tag)
+                                if (selectedState.contains(tag))
+                                    selectedState.remove(tag)
                                 else
-                                    selected.add(tag)
+                                    selectedState.add(tag)
                             },
                             role = Role.Checkbox
                         )
@@ -95,7 +95,7 @@ fun SelectTagsDialogContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
-                        checked = selected.contains(tag),
+                        checked = selectedState.contains(tag),
                         onCheckedChange = null
                     )
                     Text(
@@ -117,7 +117,7 @@ fun SelectTagsDialogContent(
                 Text(stringResource(id = R.string.dialog_cancel))
             }
             Spacer(modifier = Modifier.size(32.dp))
-            TextButton(onClick = onConfirm) {
+            TextButton(onClick = { onConfirm(selectedState) }) {
                 Text(stringResource(id = R.string.dialog_ok))
             }
         }
@@ -130,7 +130,7 @@ private fun PreviewSelectTagsDialogContent() {
     AppTheme {
         SelectTagsDialogContent(
             tags = (1..5).map { "Tag $it" }.toImmutableList(),
-            selected = remember { mutableStateListOf("Tag 2", "Tag 5") },
+            selected = listOf("Tag 2", "Tag 5").toImmutableList(),
             onConfirm = {},
             onDismiss = {}
         )

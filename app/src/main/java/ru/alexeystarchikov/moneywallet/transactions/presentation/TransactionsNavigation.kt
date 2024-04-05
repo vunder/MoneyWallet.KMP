@@ -330,27 +330,26 @@ fun TransactionsNavigation(
             val selectedTags = remember { mutableStateListOf<String>() }
 
             if (confirmationDialog) {
-                if (selectedTags.isEmpty()) {
-                    navController.popBackStack()
-                } else {
-                    ChangeTagsDialog(
-                        names = selectedTags.joinToString(", "),
-                        count = selectedItems.size,
-                        onConfirm = {
-                            transactionsViewModel.changeTagsForSelected(selectedTags)
-                            navController.popBackStack()
-                        },
-                        onDismiss = { navController.popBackStack() }
-                    )
-                }
+                ChangeTagsDialog(
+                    names = selectedTags.joinToString(", "),
+                    count = selectedItems.size,
+                    onConfirm = {
+                        transactionsViewModel.changeTagsForSelected(selectedTags)
+                        navController.popBackStack()
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
             } else {
                 val tagsViewModel = hiltViewModel<TagsViewModel>()
                 val tags by tagsViewModel.tagsFlat.collectAsState(initial = emptyList())
 
                 SelectTagsDialogContent(
                     tags = tags.toImmutableList(),
-                    selected = selectedTags,
-                    onConfirm = { confirmationDialog = true },
+                    selected = emptyList<String>().toImmutableList(),
+                    onConfirm = {
+                        selectedTags.addAll(it)
+                        confirmationDialog = true
+                    },
                     onDismiss = { navController.popBackStack() }
                 )
             }
